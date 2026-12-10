@@ -5,6 +5,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -67,11 +68,12 @@ func runPlan(args []string) error {
 func runDecide(args []string) error {
 	fs := flag.NewFlagSet("decide", flag.ContinueOnError)
 	by := fs.String("by", "", "who is deciding (required)")
-	reason := fs.String("reason", "", "why (required)")
-	keep := fs.Bool("keep-open-on-java", false, "answer every open operation question with keep-on-java")
+	reason := fs.String("reason", "", "why (required with -keep-open-on-java)")
+	keep := fs.Bool("keep-open-on-java", false, "answer every open question that permits keep-on-java with keep-on-java")
+	refresh := fs.Bool("refresh", false, "re-record each voided risk-free decision (keep-on-java, constrain) with the fingerprint its question now carries, keeping its kind, answer and reason; the voided questions are listed. Risky decisions are never refreshed")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago decide -keep-open-on-java -by WHO -reason WHY <jago.yaml>")
-		fmt.Fprintln(fs.Output(), "Only the risk-free keep-on-java kind can be recorded here. Other kinds are written by hand and need oracle evidence.")
+		fmt.Fprintln(fs.Output(), "Usage: jago decide (-keep-open-on-java -reason WHY | -refresh) -by WHO <jago.yaml>")
+		fmt.Fprintln(fs.Output(), "Only risk-free decisions are recorded here. Other kinds are written by hand and need oracle evidence. The questions are those jago build asks (it stops at them).")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -80,46 +82,68 @@ func runDecide(args []string) error {
 		}
 		return err
 	}
-	if fs.NArg() != 1 || !*keep || *by == "" || *reason == "" {
+	if fs.NArg() != 1 || *keep == *refresh || *by == "" || (*keep && *reason == "") {
 		fs.Usage()
-		return fmt.Errorf("decide: a manifest, -keep-open-on-java, -by and -reason are required")
+		return fmt.Errorf("decide: a manifest, -by and exactly one of -keep-open-on-java (with -reason) or -refresh are required")
 	}
 	m, err := build.LoadManifest(fs.Arg(0))
 	if err != nil {
 		return err
 	}
-	st, err := build.MakePlan(m, version)
-	if err != nil {
+	res, err := build.Build(m, &build.Options{Version: version, WiringOnly: true})
+	var qe *build.QuestionsError
+	switch {
+	case errors.As(err, &qe):
+	case err != nil:
 		return err
+	default:
+		fmt.Println("no open questions")
+		return nil
 	}
+	_ = res
 	path := m.Path(m.Decisions)
 	file, err := decisions.Load(path)
 	if err != nil {
 		return err
 	}
 	open := map[string]decisions.Question{}
-	for _, q := range st.Plan.Questions {
+	for _, q := range qe.Questions {
 		open[q.ID] = q
 	}
 	n := 0
-	// A voided or refused decision is replaced; others are kept.
 	var kept []decisions.Decision
 	for _, d := range file.Decisions {
-		if _, again := open[d.ID]; !again {
+		q, again := open[d.ID]
+		switch {
+		case !again:
 			kept = append(kept, d)
+		case *refresh && q.Voided != nil && decisions.RiskFree(d.Kind) && d.Kind != decisions.KindLowerLane:
+			fmt.Printf("refreshed %s (%s): fingerprint %s -> %s\n", d.ID, d.Kind, d.Fingerprint, q.Fingerprint)
+			d.Fingerprint, d.By = q.Fingerprint, *by
+			kept = append(kept, d)
+			delete(open, d.ID)
+			n++
+		case *refresh:
+			kept = append(kept, d)
+			delete(open, d.ID)
 		}
 	}
 	file.Decisions = kept
-	for _, q := range st.Plan.Questions {
-		permitted := false
-		for _, k := range q.Permitted {
-			permitted = permitted || k == decisions.KindKeepOnJava
+	if *keep {
+		for _, q := range qe.Questions {
+			if _, still := open[q.ID]; !still {
+				continue
+			}
+			permitted := false
+			for _, k := range q.Permitted {
+				permitted = permitted || k == decisions.KindKeepOnJava
+			}
+			if !permitted {
+				continue
+			}
+			file.Decisions = append(file.Decisions, decisions.Decision{ID: q.ID, Kind: decisions.KindKeepOnJava, Fingerprint: q.Fingerprint, By: *by, Reason: *reason})
+			n++
 		}
-		if !permitted {
-			continue
-		}
-		file.Decisions = append(file.Decisions, decisions.Decision{ID: q.ID, Kind: decisions.KindKeepOnJava, Fingerprint: q.Fingerprint, By: *by, Reason: *reason})
-		n++
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -127,6 +151,6 @@ func runDecide(args []string) error {
 	if err := file.Save(path); err != nil {
 		return err
 	}
-	fmt.Printf("recorded %d keep-on-java decisions in %s\n", n, path)
+	fmt.Printf("recorded %d decisions in %s\n", n, path)
 	return nil
 }

@@ -201,6 +201,23 @@ func (c *Context) Registered() []string {
 	return out
 }
 
+// RegisteredCandidates returns the registered candidates in
+// registration order.
+func (c *Context) RegisteredCandidates() []*Candidate {
+	return append([]*Candidate{}, c.registered...)
+}
+
+// Factory names what makes a candidate's bean as the witness reports
+// it: "class#method" (dotted) for a bean method, "" for a class
+// instantiated by its constructor.
+func (c *Candidate) Factory() string {
+	class, method, ok := strings.Cut(c.Source, "#")
+	if !ok || c.Type == class {
+		return ""
+	}
+	return strings.ReplaceAll(class, "/", ".") + "#" + method
+}
+
 // OfType returns the registered candidates assignable to a type.
 func (c *Context) OfType(typ string) []*Candidate {
 	var out []*Candidate

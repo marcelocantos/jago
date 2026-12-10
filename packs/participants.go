@@ -1,0 +1,143 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package packs
+
+import (
+	"bytes"
+	"fmt"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Participants is participants.yaml: what each definition-phase
+// participant jago models contributes (docs/design/generator.md,
+// "Definition-phase participants are decision points"). Every entry is
+// checked against the witness facts of the services at hand
+// (internal/spring's participant test). A participant not listed here
+// that is active in a reference configuration is a question.
+type Participants struct {
+	// Context are bean definitions the application context and Boot's
+	// own initialisers register before any configuration class is read.
+	Context []Registration `yaml:"context"`
+	// Imports are import selectors and registrars, by class.
+	Imports map[string]*Participant `yaml:"imports"`
+	// Processors are bean types that take part in the definition phase
+	// or in every request (post-processors, servlet context
+	// initialisers, filters), by type: what each does and which pack
+	// covers it, or why it changes nothing a converted operation
+	// observes.
+	Processors map[string]*Processor `yaml:"processors"`
+}
+
+// Participant is one import selector or registrar.
+type Participant struct {
+	// Source says where the behaviour was read (a class's bytecode at a
+	// version).
+	Source string `yaml:"source"`
+	// When are attribute values of the enabling annotation on the
+	// importing class the model covers ("EnableCaching.mode: PROXY");
+	// another value is unmodelled.
+	When map[string]string `yaml:"when"`
+	// Imports are configuration classes, selectors or registrars the
+	// participant imports, each when its IfPresent classes are present.
+	Imports []Import `yaml:"imports"`
+	// ImportsFromResource names a class-path resource whose lines are
+	// further imports (Boot's .imports files).
+	ImportsFromResource string `yaml:"imports_from_resource"`
+	// ImportsFromFactories names a spring.factories key whose values are
+	// further imports.
+	ImportsFromFactories string `yaml:"imports_from_factories"`
+	// ExcludeAnnotated drops resource or factories imports carrying an
+	// annotation attribute ("ManagementContextConfiguration.value: CHILD").
+	ExcludeAnnotated map[string]string `yaml:"exclude_annotated"`
+	// Registers are bean definitions it registers itself.
+	Registers []Registration `yaml:"registers"`
+}
+
+// Import is one class a participant imports.
+type Import struct {
+	Class     string   `yaml:"class"`
+	IfPresent []string `yaml:"if_present"`
+	IfAbsent  []string `yaml:"if_absent"`
+}
+
+// Registration is one bean definition a participant registers.
+type Registration struct {
+	Name      string   `yaml:"name"`
+	Type      string   `yaml:"type"`
+	IfPresent []string `yaml:"if_present"`
+	IfAbsent  []string `yaml:"if_absent"`
+	// Priority orders registrations of one name: the highest active one
+	// gives the bean its type (AopConfigUtils escalates the auto-proxy
+	// creator this way).
+	Priority int `yaml:"priority"`
+	// When are attribute values of the enabling annotation on the
+	// importing class under which it is registered
+	// ("EnableAspectJAutoProxy.proxyTargetClass": "true").
+	When map[string]string `yaml:"when"`
+}
+
+// Processor is one definition-phase or per-request participant type.
+type Processor struct {
+	// Effect says what it does to the application.
+	Effect string `yaml:"effect"`
+	// Covered says which pack implements that effect for converted
+	// operations, or why converted operations do not observe it.
+	Covered string `yaml:"covered"`
+}
+
+// LoadParticipants returns the embedded participants file, with class
+// names in internal form.
+func LoadParticipants() (*Participants, error) {
+	data, err := files.ReadFile("participants.yaml")
+	if err != nil {
+		return nil, err
+	}
+	p := &Participants{}
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(p); err != nil {
+		return nil, fmt.Errorf("packs/participants.yaml: %w", err)
+	}
+	in := func(s string) string { return strings.ReplaceAll(s, ".", "/") }
+	ins := func(ss []string) []string {
+		out := make([]string, len(ss))
+		for i, s := range ss {
+			out[i] = in(s)
+		}
+		return out
+	}
+	fixReg := func(rs []Registration) {
+		for i := range rs {
+			rs[i].Type = in(rs[i].Type)
+			rs[i].IfPresent = ins(rs[i].IfPresent)
+			rs[i].IfAbsent = ins(rs[i].IfAbsent)
+		}
+	}
+	fixReg(p.Context)
+	imports := map[string]*Participant{}
+	for k, v := range p.Imports {
+		if v == nil {
+			return nil, fmt.Errorf("packs/participants.yaml: %s has no entry", k)
+		}
+		for i := range v.Imports {
+			v.Imports[i].Class = in(v.Imports[i].Class)
+			v.Imports[i].IfPresent = ins(v.Imports[i].IfPresent)
+			v.Imports[i].IfAbsent = ins(v.Imports[i].IfAbsent)
+		}
+		fixReg(v.Registers)
+		imports[in(k)] = v
+	}
+	p.Imports = imports
+	procs := map[string]*Processor{}
+	for k, v := range p.Processors {
+		if v == nil || v.Effect == "" || v.Covered == "" {
+			return nil, fmt.Errorf("packs/participants.yaml: processor %s must say its effect and what covers it", k)
+		}
+		procs[in(k)] = v
+	}
+	p.Processors = procs
+	return p, nil
+}

@@ -8,11 +8,14 @@
 package decisions
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -57,20 +60,27 @@ type Decision struct {
 	By     string         `yaml:"by"`
 	Reason string         `yaml:"reason"`
 	// Evidence is required before a replacement or an assertion is
-	// honoured.
+	// honoured. It is not part of the build identity (Identity).
 	Evidence *Evidence `yaml:"evidence,omitempty"`
 }
 
-// Evidence ties a risky decision to an oracle run and to a reviewer
-// other than the decision's author.
+// Evidence ties a risky decision to an oracle run of this build and to
+// a reviewer other than the decision's author
+// (docs/design/generator.md, "Evidence covers the decision and the
+// build").
 type Evidence struct {
-	// OracleReport is the path of the oracle report that covers the
-	// decision, relative to the decisions file.
+	// OracleReport is the path of the oracle report, relative to the
+	// decisions file.
 	OracleReport string `yaml:"oracle_report"`
 	// ReportSHA256 pins the report.
 	ReportSHA256 string `yaml:"report_sha256"`
 	// Reviewer accepted the decision and is not its author.
 	Reviewer string `yaml:"reviewer"`
+	// BuildIdentity is the identity of the build the report judged
+	// (jago build prints it, the binary answers --jago.identity). Until
+	// the oracle records the candidate's identity itself the reviewer
+	// states it here; when the report records one, both must agree.
+	BuildIdentity string `yaml:"build_identity"`
 }
 
 // Question is an open decision point the pipeline cannot resolve.
@@ -80,9 +90,17 @@ type Question struct {
 	Site string `json:"site"`
 	// Observed says what the pipeline found there.
 	Observed any `json:"observed"`
-	// Permitted lists the kinds of decision that can answer it.
-	Permitted   []string `json:"permitted"`
-	Fingerprint string   `json:"fingerprint"`
+	// Permitted lists the kinds of decision that can answer it: each one
+	// the build honours when given.
+	Permitted []string `json:"permitted"`
+	// Offered says why the permitted kinds are those, when kinds a
+	// reader might expect are not offered.
+	Offered     string `json:"offered,omitempty"`
+	Fingerprint string `json:"fingerprint"`
+	// Affects are the converted operations a decision here can affect:
+	// a replacement or an assertion is honoured only with a passed
+	// oracle case for each of them.
+	Affects []string `json:"affects,omitempty"`
 	// Voided is set when a decision exists for this question but its
 	// fingerprint no longer matches the code.
 	Voided *Decision `json:"voided_decision,omitempty"`
@@ -92,7 +110,8 @@ type Question struct {
 	Refused string `json:"refused,omitempty"`
 }
 
-// Load reads a decisions file. A missing file is an empty one.
+// Load reads a decisions file. A missing file is an empty one. Unknown
+// fields are an error: a misspelt field must not pass for an absent one.
 func Load(path string) (*File, error) {
 	f := &File{Schema: 1}
 	data, err := os.ReadFile(path)
@@ -102,8 +121,13 @@ func Load(path string) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := yaml.Unmarshal(data, f); err != nil {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(f); err != nil && err.Error() != "EOF" {
 		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if f.Schema != 1 {
+		return nil, fmt.Errorf("%s: schema %d is not supported (want 1)", path, f.Schema)
 	}
 	seen := map[string]bool{}
 	for _, d := range f.Decisions {
@@ -122,14 +146,44 @@ func Load(path string) (*File, error) {
 	return f, nil
 }
 
-// Save writes the file with its decisions sorted by id.
+// Save writes the file with its decisions sorted by id, keeping the
+// comment block that heads the file it replaces.
 func (f *File) Save(path string) error {
 	sort.Slice(f.Decisions, func(i, j int) bool { return f.Decisions[i].ID < f.Decisions[j].ID })
 	data, err := yaml.Marshal(f)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0o644)
+	var head []byte
+	if old, err := os.ReadFile(path); err == nil {
+		for _, line := range bytes.SplitAfter(old, []byte("\n")) {
+			if !bytes.HasPrefix(line, []byte("#")) {
+				break
+			}
+			head = append(head, line...)
+		}
+	}
+	return os.WriteFile(path, append(head, data...), 0o644)
+}
+
+// Identity is the decisions file's part of the build identity: every
+// decision sorted by id, with every evidence entry removed, in one
+// canonical encoding. Adding or changing evidence does not change it;
+// changing anything else a decision says does. Comments and layout are
+// not part of it.
+func (f *File) Identity() []byte {
+	ds := make([]Decision, len(f.Decisions))
+	copy(ds, f.Decisions)
+	for i := range ds {
+		ds[i].Evidence = nil
+	}
+	sort.Slice(ds, func(i, j int) bool { return ds[i].ID < ds[j].ID })
+	data, err := yaml.Marshal(&File{Schema: f.Schema, Decisions: ds})
+	if err != nil {
+		// Every value was decoded from YAML, so it encodes again.
+		panic(err)
+	}
+	return data
 }
 
 // Resolver matches questions against a decisions file.
@@ -138,6 +192,16 @@ type Resolver struct {
 	// Dir is the directory of the decisions file; evidence paths are
 	// relative to it.
 	Dir string
+	// Identity is the build identity an oracle report must have judged.
+	Identity string
+	// ContextPaths are the servlet context paths the reference
+	// configurations serve under: an oracle case names the request it
+	// made ("POST /petclinic/api/owners"), an operation does not.
+	ContextPaths []string
+	// Provisional honours a replacement or assertion whose evidence
+	// does not pass the checks (jago build -provisional); each such
+	// decision is listed in ProvisionalHonoured.
+	Provisional bool
 
 	byID map[string]*Decision
 	used map[string]bool
@@ -145,11 +209,17 @@ type Resolver struct {
 	Open []Question
 	// Honoured are the decisions that answered a question this build.
 	Honoured []*Decision
+	// ProvisionalHonoured are honoured only because of Provisional,
+	// with the reason the evidence was not enough.
+	ProvisionalHonoured map[string]string
+	// StatedIdentity lists the honoured decisions whose build identity
+	// the reviewer stated because the report records none.
+	StatedIdentity []string
 }
 
 // NewResolver prepares a resolver.
 func NewResolver(f *File, dir string) *Resolver {
-	r := &Resolver{File: f, Dir: dir, byID: map[string]*Decision{}, used: map[string]bool{}}
+	r := &Resolver{File: f, Dir: dir, byID: map[string]*Decision{}, used: map[string]bool{}, ProvisionalHonoured: map[string]string{}}
 	for i := range f.Decisions {
 		r.byID[f.Decisions[i].ID] = &f.Decisions[i]
 	}
@@ -165,7 +235,7 @@ func (r *Resolver) Ask(q Question) *Decision {
 		return nil
 	}
 	r.used[q.ID] = true
-	if d.Fingerprint != q.Fingerprint {
+	if d.Fingerprint == "" || d.Fingerprint != q.Fingerprint {
 		q.Voided = d
 		r.Open = append(r.Open, q)
 		return nil
@@ -175,15 +245,27 @@ func (r *Resolver) Ask(q Question) *Decision {
 		permitted = permitted || k == d.Kind
 	}
 	if !permitted {
-		q.Refused = fmt.Sprintf("a %s decision cannot answer this question", d.Kind)
+		q.Refused = fmt.Sprintf("a %s decision cannot answer this question (permitted: %s)", d.Kind, strings.Join(q.Permitted, ", "))
+		if q.Offered != "" {
+			q.Refused += "; " + q.Offered
+		}
 		r.Open = append(r.Open, q)
 		return nil
 	}
 	if !RiskFree(d.Kind) {
-		if why := r.evidenceProblem(d); why != "" {
+		why, stated := r.evidenceProblem(d, q.Affects)
+		if why != "" {
+			if r.Provisional {
+				r.ProvisionalHonoured[d.ID] = why
+				r.Honoured = append(r.Honoured, d)
+				return d
+			}
 			q.Refused = why
 			r.Open = append(r.Open, q)
 			return nil
+		}
+		if stated {
+			r.StatedIdentity = append(r.StatedIdentity, d.ID)
 		}
 	}
 	r.Honoured = append(r.Honoured, d)
@@ -194,47 +276,84 @@ func (r *Resolver) Ask(q Question) *Decision {
 // asking the question.
 func (r *Resolver) Peek(id string) *Decision { return r.byID[id] }
 
+// Used marks a decision as answering a question this build although
+// the question was asked in an earlier round (a later stage's
+// keep-on-java that sent operations back to Java).
+func (r *Resolver) Used(id string) { r.used[id] = true }
+
 // Refuse turns an honoured decision back into an open question with a
-// reason: the pipeline cannot act on it.
-func (r *Resolver) Refuse(id, why string) {
+// reason: the pipeline cannot act on it. q is the question it
+// answered.
+func (r *Resolver) Refuse(q Question, why string) {
 	for i, d := range r.Honoured {
-		if d.ID == id {
+		if d.ID == q.ID {
 			r.Honoured = append(r.Honoured[:i], r.Honoured[i+1:]...)
-			r.Open = append(r.Open, Question{ID: id, Site: id, Fingerprint: d.Fingerprint, Permitted: []string{KindKeepOnJava}, Refused: why})
+			delete(r.ProvisionalHonoured, q.ID)
+			q.Refused = why
+			r.Open = append(r.Open, q)
 			return
 		}
 	}
 }
 
-// evidenceProblem says why a replacement or assertion is not yet
-// honoured, or returns "".
-func (r *Resolver) evidenceProblem(d *Decision) string {
+// evidenceProblem says why a replacement or assertion is not honoured,
+// or returns "". stated is set when the report records no identity and
+// the reviewer's statement of it was relied on.
+func (r *Resolver) evidenceProblem(d *Decision, affects []string) (why string, stated bool) {
 	e := d.Evidence
 	if e == nil || e.OracleReport == "" {
-		return "a " + d.Kind + " decision is not honoured until an oracle run that covers it has passed: no evidence recorded"
+		return "a " + d.Kind + " decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded", false
 	}
-	if e.Reviewer == "" || e.Reviewer == d.By {
-		return "a " + d.Kind + " decision must be accepted by a reviewer other than its author (" + d.By + ")"
+	if e.Reviewer == "" || strings.EqualFold(strings.TrimSpace(e.Reviewer), strings.TrimSpace(d.By)) {
+		return "a " + d.Kind + " decision must be accepted by a reviewer other than its author (" + d.By + ")", false
 	}
 	path := e.OracleReport
-	if r.Dir != "" && !isAbs(path) {
-		path = r.Dir + "/" + path
+	if r.Dir != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(r.Dir, path)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "oracle report not readable: " + err.Error()
+		return "oracle report not readable: " + err.Error(), false
 	}
 	sum := sha256.Sum256(data)
-	if hex.EncodeToString(sum[:]) != e.ReportSHA256 {
-		return "oracle report " + e.OracleReport + " does not match the recorded sha256"
+	if hex.EncodeToString(sum[:]) != strings.ToLower(e.ReportSHA256) {
+		return "oracle report " + e.OracleReport + " does not match the recorded sha256", false
 	}
-	if !ReportPassed(data) {
-		return "oracle report " + e.OracleReport + " records differences or errors"
+	rep, err := ReadReport(data)
+	if err != nil {
+		return "oracle report " + e.OracleReport + ": " + err.Error(), false
 	}
-	return ""
+	if !rep.Passed() {
+		return "oracle report " + e.OracleReport + " records differences or errors", false
+	}
+	// (d) the report judged this build.
+	switch {
+	case rep.CandidateIdentity != "" && rep.CandidateIdentity != r.Identity:
+		return fmt.Sprintf("oracle report %s judged build %s, not this build (%s)", e.OracleReport, rep.CandidateIdentity, r.Identity), false
+	case rep.CandidateIdentity != "" && e.BuildIdentity != "" && e.BuildIdentity != rep.CandidateIdentity:
+		return fmt.Sprintf("the evidence states build %s but the report records %s", e.BuildIdentity, rep.CandidateIdentity), false
+	case rep.CandidateIdentity == "" && e.BuildIdentity == "":
+		return "oracle report " + e.OracleReport + " records no candidate identity and the evidence states none (build_identity): nothing ties it to this build (" + r.Identity + ")", false
+	case rep.CandidateIdentity == "" && e.BuildIdentity != r.Identity:
+		return fmt.Sprintf("the evidence states that report %s judged build %s, not this build (%s)", e.OracleReport, e.BuildIdentity, r.Identity), false
+	}
+	stated = rep.CandidateIdentity == ""
+	// (e) the report covers every converted operation the decision can
+	// affect.
+	if len(affects) == 0 {
+		return "a " + d.Kind + " decision here affects no converted operation, so no oracle case can cover it: nothing to honour", false
+	}
+	var missing []string
+	for _, op := range affects {
+		if !rep.Covers(op, r.ContextPaths) {
+			missing = append(missing, op)
+		}
+	}
+	if len(missing) > 0 {
+		return fmt.Sprintf("oracle report %s has no passed case for %s, which this decision can affect: it does not cover the decision", e.OracleReport, strings.Join(missing, ", ")), false
+	}
+	return "", stated
 }
-
-func isAbs(p string) bool { return len(p) > 0 && p[0] == '/' }
 
 // Stale returns the decisions that answered no question this build:
 // the code they concerned is gone or no longer raises the question.

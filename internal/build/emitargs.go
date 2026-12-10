@@ -469,6 +469,8 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		}
 	}
 	_, a.JPA = st.App.Classes["org/hibernate/SessionFactory"]
+	a.Identity = st.identity
+	a.InactiveWhy = in.wplan.InactiveRefusals(in.region)
 	a.Region = st.regionDoc(in, a)
 	return a, nil
 }
@@ -587,8 +589,15 @@ func treeSum(root string) string {
 
 func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 	m := st.Manifest
-	d := &gen.RegionDoc{Application: m.Name, Version: st.Plan.Transpiler, Provisional: in.opt.Provisional, Decisions: st.Plan.Decisions.ByKind, Keys: in.region}
+	d := &gen.RegionDoc{Application: m.Name, Version: st.Plan.Transpiler, Provisional: in.opt.Provisional, Decisions: st.Plan.Decisions.ByKind, Keys: in.region, Identity: st.identity, Transpiler: TranspilerDigest()}
+	for _, id := range sortedKeys(st.Plan.Decisions.Provisional) {
+		d.ProvisionalDecisions = append(d.ProvisionalDecisions, fmt.Sprintf("`%s`: %s", id, st.Plan.Decisions.Provisional[id]))
+	}
+	d.StatedIdentity = st.Plan.Decisions.StatedIdentity
 	d.Inputs = append(d.Inputs, gen.Input{Name: "jar", Path: m.Jar, SHA256: fileSum(m.Path(m.Jar))})
+	for _, mod := range st.App.Modules {
+		d.Inputs = append(d.Inputs, gen.Input{Name: "project module (in the jar)", Path: mod, SHA256: "-"})
+	}
 	for _, r := range m.SourceRoots {
 		d.Inputs = append(d.Inputs, gen.Input{Name: "source root", Path: r, SHA256: treeSum(m.Path(r))})
 	}

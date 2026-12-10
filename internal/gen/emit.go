@@ -91,6 +91,13 @@ type EmitArgs struct {
 	ResponseStatus map[string][2]string
 	// Region is REGION.md's content.
 	Region *RegionDoc
+	// Identity is the build identity; the binary answers
+	// --jago.identity with it.
+	Identity string
+	// InactiveWhy is, for each inactive bean source, the refusal that
+	// names the keys whose values would register it and the values the
+	// region allows.
+	InactiveWhy map[string]string
 }
 
 // AdvisedMethod is one method Spring proxies.
@@ -476,6 +483,9 @@ var jagoResources embed.FS
 // without accepted evidence (jago build -provisional).
 const jagoProvisional = %v
 
+// jagoIdentity is the build identity (REGION.md, "Inputs").
+const jagoIdentity = %q
+
 // jagoTh is the logical thread that builds the beans.
 var jagoTh *java.Thread
 
@@ -499,7 +509,11 @@ func jagoRun(args []string) (status int) {
 	printBeans := false
 	var springArgs []string
 	for _, arg := range args {
-		if arg == "--jago.beans" {
+		switch arg {
+		case "--jago.identity":
+			fmt.Println(jagoIdentity)
+			return 0
+		case "--jago.beans":
 			printBeans = true
 			continue
 		}
@@ -539,15 +553,20 @@ func jagoRun(args []string) (status int) {
 		return jagoRefuse("%%v", err)
 	}
 	if printBeans {
-		for _, n := range ctx.Registered() {
-			fmt.Println(n)
+		// One line per registered bean, sorted by name: name, declared
+		// type and the factory that makes it, tab-separated (what jago
+		// wiringcheck compares with Spring's own registry).
+		cands := ctx.RegisteredCandidates()
+		sort.Slice(cands, func(i, j int) bool { return cands[i].Name < cands[j].Name })
+		for _, c := range cands {
+			fmt.Printf("%%s\t%%s\t%%s\n", c.Name, strings.ReplaceAll(c.Type, "/", "."), c.Factory())
 		}
 		return 0
 	}
 	if err := jagolog.Configure(&jagolog.Config{Levels: jagoLogLevels(env), Application: jagoGet(env, "spring.application.name")}); err != nil {
 		return jagoRefuse("%%v", err)
 	}
-`, a.Provisional, a.ApplicationVersion, e.webApplication())
+`, a.Provisional, a.Identity, a.ApplicationVersion, e.webApplication())
 	if a.Security != "" {
 		fmt.Fprintf(&b, `	// The Spring Security line of the original class path, before any
 	// bean is built.
@@ -934,10 +953,10 @@ func (e *emitter) regionCheck(b *strings.Builder) {
 	if a.JPA {
 		b.WriteString("\t// The JPA provider must not manage the schema: its mapping\n\t// annotations are modelled as consumed by nobody (DECISIONS.md G4).\n\tif v, ok := env.Get(\"spring.jpa.hibernate.ddl-auto\"); ok && v != \"none\" && v != \"validate\" {\n\t\treturn fmt.Errorf(\"configuration key spring.jpa.hibernate.ddl-auto is %q, outside the supported region; allowed: (unset), none, validate\", v)\n\t}\n\tif v, ok := env.Get(\"spring.jpa.generate-ddl\"); ok && strings.EqualFold(v, \"true\") {\n\t\treturn fmt.Errorf(\"configuration key spring.jpa.generate-ddl is %q, outside the supported region; allowed: (unset), false\", v)\n\t}\n")
 	}
-	b.WriteString("\tfor _, t := range traces {\n\t\tif t.Registered && jagoInactive[t.Candidate.Source] {\n\t\t\treturn fmt.Errorf(\"bean %s (%s) would be registered; no reference configuration registers it, so its code is not part of this binary\", t.Candidate.Name, strings.ReplaceAll(t.Candidate.Source, \"/\", \".\"))\n\t\t}\n\t}\n\treturn nil\n}\n\n")
-	b.WriteString("// jagoInactive are bean sources no reference configuration registers.\nvar jagoInactive = map[string]bool{\n")
+	b.WriteString("\tfor _, t := range traces {\n\t\tif why, ok := jagoInactive[t.Candidate.Source]; ok && t.Registered {\n\t\t\treturn fmt.Errorf(\"bean %s (%s) would be registered; no reference configuration registers it, so its code is not part of this binary%s\", t.Candidate.Name, strings.ReplaceAll(t.Candidate.Source, \"/\", \".\"), why)\n\t\t}\n\t}\n\treturn nil\n}\n\n")
+	b.WriteString("// jagoInactive are bean sources no reference configuration registers,\n// each with the keys that select it and the values the region allows.\nvar jagoInactive = map[string]string{\n")
 	for _, s := range sortedKeys(a.Wiring.Inactive) {
-		fmt.Fprintf(b, "\t%q: true,\n", s)
+		fmt.Fprintf(b, "\t%q: %q,\n", s, a.InactiveWhy[s])
 	}
 	b.WriteString("}\n\n")
 }

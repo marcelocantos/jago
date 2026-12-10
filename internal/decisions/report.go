@@ -3,36 +3,113 @@
 
 package decisions
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+	"strings"
+)
 
-// ReportPassed reads a report written by `jago-oracle replay` and says
-// whether it records a run in which every case passed. The oracle is a
-// separate program that this package does not import; only the fields
-// of its report that say pass or fail are read, and anything missing,
-// unreadable or unexpected is a failure.
-func ReportPassed(data []byte) bool {
-	var rep struct {
-		Result string `json:"result"`
-		Passed int    `json:"passed"`
-		Failed int    `json:"failed"`
-		Errors int    `json:"errors"`
-		Cases  []struct {
-			Case        string            `json:"case"`
-			Result      string            `json:"result"`
-			Error       string            `json:"error"`
-			Differences []json.RawMessage `json:"differences"`
-		} `json:"cases"`
+// Report is what this package reads of a report written by
+// `jago-oracle replay`. The oracle is a separate program that this
+// package does not import; only the fields that say what was judged
+// and whether it passed are read, and anything missing, unreadable or
+// unexpected counts against the report.
+type Report struct {
+	Result      string `json:"result"`
+	PassedCount int    `json:"passed"`
+	Failed      int    `json:"failed"`
+	Errors      int    `json:"errors"`
+	// Candidate names the stand the report judged. CandidateIdentity is
+	// the build identity of the candidate, when the oracle records it.
+	Candidate         string       `json:"candidate"`
+	CandidateIdentity string       `json:"candidate_identity"`
+	Cases             []ReportCase `json:"cases"`
+}
+
+// ReportCase is one case of a report.
+type ReportCase struct {
+	Case string `json:"case"`
+	// Operation is the request the case made, as "METHOD /path", the
+	// path as the client sent it (with the servlet context path).
+	Operation   string            `json:"operation"`
+	Result      string            `json:"result"`
+	Error       string            `json:"error"`
+	Differences []json.RawMessage `json:"differences"`
+}
+
+// ReadReport decodes a report.
+func ReadReport(data []byte) (*Report, error) {
+	rep := &Report{}
+	if err := json.Unmarshal(data, rep); err != nil {
+		return nil, errors.New("not a jago-oracle report: " + err.Error())
 	}
-	if err := json.Unmarshal(data, &rep); err != nil {
+	return rep, nil
+}
+
+// Passed reports whether the report records a run in which every case
+// passed.
+func (r *Report) Passed() bool {
+	if r.Result != "pass" || r.Failed != 0 || r.Errors != 0 || len(r.Cases) == 0 || r.PassedCount != len(r.Cases) {
 		return false
 	}
-	if rep.Result != "pass" || rep.Failed != 0 || rep.Errors != 0 || len(rep.Cases) == 0 || rep.Passed != len(rep.Cases) {
-		return false
-	}
-	for _, c := range rep.Cases {
+	for _, c := range r.Cases {
 		if c.Result != "pass" || c.Error != "" || len(c.Differences) > 0 {
 			return false
 		}
 	}
 	return true
+}
+
+// Covers reports whether a passed case exercised an operation. op is
+// jago's name for it ("POST /api/owners/{ownerId}"); a case names the
+// request ("POST /petclinic/api/owners/7" or the template), under one
+// of the context paths.
+func (r *Report) Covers(op string, contextPaths []string) bool {
+	method, path, ok := strings.Cut(op, " ")
+	if !ok {
+		return false
+	}
+	ctxs := append([]string{""}, contextPaths...)
+	for _, c := range r.Cases {
+		if c.Result != "pass" || c.Error != "" || len(c.Differences) > 0 {
+			continue
+		}
+		cm, cp, ok := strings.Cut(strings.TrimSpace(c.Operation), " ")
+		if !ok || !strings.EqualFold(cm, method) {
+			continue
+		}
+		cp, _, _ = strings.Cut(cp, "?")
+		for _, ctx := range ctxs {
+			ctx = strings.TrimSuffix(ctx, "/")
+			if rest, ok := strings.CutPrefix(cp, ctx); ok && pathMatches(path, rest) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// pathMatches matches a request path or template against an operation's
+// template: segments in braces match any one segment.
+func pathMatches(template, path string) bool {
+	ts := strings.Split(strings.Trim(template, "/"), "/")
+	ps := strings.Split(strings.Trim(path, "/"), "/")
+	if len(ts) != len(ps) {
+		return false
+	}
+	for i := range ts {
+		if strings.HasPrefix(ts[i], "{") && strings.HasSuffix(ts[i], "}") && ps[i] != "" {
+			continue
+		}
+		if ts[i] != ps[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// ReportPassed reads a report and says whether every case passed.
+func ReportPassed(data []byte) bool {
+	rep, err := ReadReport(data)
+	return err == nil && rep.Passed()
 }

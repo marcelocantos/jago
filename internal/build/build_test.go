@@ -238,6 +238,20 @@ func TestT9StopsWithStructuredQuestion(t *testing.T) {
 	if fmt.Sprint(cond.Permitted) != "[assertion keep-on-java]" {
 		t.Errorf("permitted kinds %v", cond.Permitted)
 	}
+	// The keys the condition reads, derived from its code
+	// (ExclaimCondition reads seed.quiet).
+	if !strings.Contains(string(obs), `"keys":["seed.quiet"]`) || !strings.Contains(string(obs), `"derived":true`) {
+		t.Errorf("the condition question does not name the keys its code reads: %s", obs)
+	}
+	// An operation question offers only what the build honours, says
+	// why, and lists every blocker.
+	if fmt.Sprint(env.Permitted) != "[keep-on-java]" || !strings.Contains(env.Offered, "no lower lane") {
+		t.Errorf("operation question offers %v (%q)", env.Permitted, env.Offered)
+	}
+	obs, _ = json.Marshal(env.Observed)
+	if !strings.Contains(string(obs), `"blockers":[`) {
+		t.Errorf("the operation question does not list its blockers: %s", obs)
+	}
 	if _, err := os.Stat(filepath.Join(dir, "out")); !os.IsNotExist(err) {
 		t.Errorf("a build with open questions wrote output")
 	}
@@ -299,7 +313,8 @@ func walk(t *testing.T, dir string) map[string][]byte {
 
 // T9 criterion 3: two builds from the same application, reference
 // configurations, decisions file and transpiler version produce
-// byte-identical Go. The first build is compiled (stage 6).
+// byte-identical output, the compiled binary included, from another
+// directory and another HOME and TMPDIR.
 func TestT9ByteIdenticalBuilds(t *testing.T) {
 	seedApp(t)
 	fingerprints(t)
@@ -311,9 +326,27 @@ func TestT9ByteIdenticalBuilds(t *testing.T) {
 	if a.Binary == "" {
 		t.Fatal("the first build was not compiled")
 	}
-	b, err := Build(m, &Options{Version: "test", Provisional: true, Output: filepath.Join(dir, "b"), NoCheck: true})
+	// The second build in another directory, with another HOME and
+	// TMPDIR (the caches pinned where they are, as a fresh HOME would
+	// otherwise move them).
+	for _, k := range []string{"GOCACHE", "GOMODCACHE"} {
+		out, err := exec.Command("go", "env", k).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv(k, strings.TrimSpace(string(out)))
+	}
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("TMPDIR", t.TempDir())
+	b, err := Build(m, &Options{Version: "test", Provisional: true, Output: filepath.Join(dir, "b")})
 	if err != nil {
 		t.Fatal(err)
+	}
+	// The binary too (finding F-binary).
+	ba, _ := os.ReadFile(a.Binary)
+	bb, _ := os.ReadFile(b.Binary)
+	if len(ba) == 0 || !bytes.Equal(ba, bb) {
+		t.Errorf("the compiled binaries differ (%d and %d bytes)", len(ba), len(bb))
 	}
 	if a.Digest != b.Digest {
 		t.Errorf("digests differ: %s %s", a.Digest, b.Digest)
@@ -332,63 +365,231 @@ func TestT9ByteIdenticalBuilds(t *testing.T) {
 	}
 }
 
-// T9 criterion 4: a replacement or assertion decision is not honoured
-// until an oracle run that covers it has passed and a reviewer other
-// than its author has accepted it. The oracle report here is a
-// synthetic file in the shape jago-oracle writes, made by this test to
-// exercise the gate; it is not evidence about the seeded application.
-func TestT9AssertionNeedsEvidenceAndAnotherReviewer(t *testing.T) {
+// identity is the build identity of a manifest, as the build states it.
+func identity(t *testing.T, m *Manifest) string {
+	t.Helper()
+	res, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatalf("a provisional build stopped: %v", err)
+	}
+	return res.Identity
+}
+
+// withEvidence writes the seed's decisions with evidence on the
+// ExclaimCondition assertion and the report beside them.
+func withEvidence(t *testing.T, assertion string, report []byte, reviewer, buildIdentity string) (*Manifest, string) {
+	t.Helper()
+	sum := sha256.Sum256(report)
+	dec := strings.Replace(decisionsFile(assertion), "    reason: the witness saw the bean exclaim registered\n",
+		fmt.Sprintf("    reason: the witness saw the bean exclaim registered\n    evidence: {oracle_report: report.json, report_sha256: %s, reviewer: %q, build_identity: %q}\n", hex.EncodeToString(sum[:]), reviewer, buildIdentity), 1)
+	m, dir := manifest(t, seed.jar, dec)
+	if err := os.WriteFile(filepath.Join(dir, "report.json"), report, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return m, dir
+}
+
+// oracleReport is a report in jago-oracle's format with the given
+// cases ("operation=result").
+func oracleReport(candidateIdentity string, cases ...string) []byte {
+	type c struct {
+		Case      string `json:"case"`
+		Operation string `json:"operation,omitempty"`
+		Result    string `json:"result"`
+	}
+	rep := map[string]any{"tool": "jago-oracle 0.1.0", "suite": "seed", "candidate": "seed-go", "errors": 0}
+	var cs []c
+	passed, failed := 0, 0
+	for i, x := range cases {
+		op, res, _ := strings.Cut(x, "=")
+		cs = append(cs, c{Case: fmt.Sprintf("case-%d", i), Operation: op, Result: res})
+		if res == "pass" {
+			passed++
+		} else {
+			failed++
+		}
+	}
+	rep["cases"], rep["passed"], rep["failed"] = cs, passed, failed
+	rep["result"] = "pass"
+	if failed > 0 {
+		rep["result"] = "fail"
+	}
+	if candidateIdentity != "" {
+		rep["candidate_identity"] = candidateIdentity
+	}
+	data, _ := json.Marshal(rep)
+	return data
+}
+
+// T9 criterion 4: a replacement or assertion decision is honoured only
+// with a passed oracle report of this build that covers it, accepted
+// by a reviewer other than its author. Each case below is a way to
+// cheat the gate (the review's and others); the reports are inputs of
+// the gate in jago-oracle's format, not evidence about the seed. The
+// assertion is about ExclaimCondition, which guards the wiring of the
+// converted GET /greeting, so a covering report needs a passed case
+// for GET /greeting.
+func TestT9AssertionNeedsEvidenceThatCoversThisBuild(t *testing.T) {
 	seedApp(t)
 	fingerprints(t)
-	// No evidence: refused, and the build stops.
 	m, _ := manifest(t, seed.jar, decisionsFile(""))
-	_, err := Build(m, &Options{Version: "test", NoCheck: true})
-	var qe *QuestionsError
-	if !errors.As(err, &qe) {
-		t.Fatalf("an assertion without evidence was honoured: %v", err)
+	id := identity(t, m)
+	// Evidence is not part of the identity.
+	if m2, _ := withEvidence(t, "", oracleReport(""), "x", "y"); identity(t, m2) != id {
+		t.Fatal("adding evidence changed the build identity")
 	}
-	q := questionByID(qe.Questions, "condition:seed.config.ExclaimCondition")
-	if q == nil || !strings.Contains(q.Refused, "no evidence") {
-		t.Fatalf("want the assertion refused for want of evidence, got %+v", q)
+	const elsewhere = "0000000000000000000000000000000000000000000000000000000000000000"
+	cheats := []struct {
+		name     string
+		report   []byte
+		reviewer string
+		identity string
+		why      string
+	}{
+		{"the author reviews it", oracleReport("", "GET /greeting=pass"), "build_test", id, "reviewer other than its author"},
+		{"a failing report", oracleReport("", "GET /greeting=pass", "GET /env=fail"), "another-reviewer", id, "records differences or errors"},
+		{"a case unrelated to the decision (the review's some-other-application)", oracleReport("", "=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"a case for another operation only", oracleReport("", "GET /env=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"another application's path", oracleReport("", "GET /other/greeting=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"no identity stated or recorded", oracleReport("", "GET /greeting=pass"), "another-reviewer", "", "nothing ties it to this build"},
+		{"the identity of another build stated", oracleReport("", "GET /greeting=pass"), "another-reviewer", elsewhere, "not this build"},
+		{"the report records another build", oracleReport(elsewhere, "GET /greeting=pass"), "another-reviewer", id, "not this build"},
+	}
+	for _, c := range cheats {
+		m, _ := withEvidence(t, "", c.report, c.reviewer, c.identity)
+		_, err := Build(m, &Options{Version: "test", WiringOnly: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) {
+			t.Errorf("%s: honoured (%v)", c.name, err)
+			continue
+		}
+		q := questionByID(qe.Questions, "condition:seed.config.ExclaimCondition")
+		if q == nil || !strings.Contains(q.Refused, c.why) {
+			t.Errorf("%s: want a refusal mentioning %q, got %+v", c.name, c.why, q)
+		}
+	}
+	// The report of an earlier build: the same report and identity,
+	// after a change to another decision (a reason) changed the build.
+	m, _ = withEvidence(t, "", oracleReport("", "GET /greeting=pass"), "another-reviewer", id)
+	dec, _ := os.ReadFile(m.Path(m.Decisions))
+	os.WriteFile(m.Path(m.Decisions), []byte(strings.Replace(string(dec), "reads Spring's Environment, which no pack models", "reads the Environment", 1)), 0o644)
+	if _, err := Build(m, &Options{Version: "test", WiringOnly: true}); err == nil {
+		t.Error("a report of an earlier build was honoured")
 	}
 
-	report := []byte(`{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"greeting","result":"pass"}]}`)
-	failing := []byte(`{"result":"fail","passed":0,"failed":1,"errors":0,"cases":[{"case":"greeting","result":"fail"}]}`)
-	sum := func(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
-	withEvidence := func(file string, data []byte, reviewer string) (*Manifest, string) {
-		dec := strings.Replace(decisionsFile(""), "    reason: the witness saw the bean exclaim registered\n",
-			fmt.Sprintf("    reason: the witness saw the bean exclaim registered\n    evidence: {oracle_report: %s, report_sha256: %s, reviewer: %s}\n", file, sum(data), reviewer), 1)
-		m, dir := manifest(t, seed.jar, dec)
-		if err := os.WriteFile(filepath.Join(dir, file), data, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return m, dir
-	}
-	// A passing report, but its author reviewed it: refused.
-	m, _ = withEvidence("report.json", report, "build_test")
-	_, err = Build(m, &Options{Version: "test", NoCheck: true})
-	if !errors.As(err, &qe) || !strings.Contains(questionByID(qe.Questions, "condition:seed.config.ExclaimCondition").Refused, "reviewer other than its author") {
-		t.Fatalf("an assertion its author reviewed was honoured: %v", err)
-	}
-	// A failing report: refused.
-	m, _ = withEvidence("report.json", failing, "another-reviewer")
-	_, err = Build(m, &Options{Version: "test", NoCheck: true})
-	if !errors.As(err, &qe) || !strings.Contains(questionByID(qe.Questions, "condition:seed.config.ExclaimCondition").Refused, "records differences or errors") {
-		t.Fatalf("an assertion with a failing report was honoured: %v", err)
-	}
-	// A passing report and another reviewer: honoured, and the build
-	// completes without -provisional.
-	m, dir := withEvidence("report.json", report, "another-reviewer")
+	// A covering report of this build, accepted by another reviewer:
+	// honoured without -provisional, and REGION.md says the identity
+	// was stated by the reviewer.
+	m, dir := withEvidence(t, "", oracleReport("", "GET /greeting=pass", "GET /env=pass"), "another-reviewer", id)
 	res, err := Build(m, &Options{Version: "test", NoCheck: true})
 	if err != nil {
-		t.Fatalf("an assertion with accepted evidence was not honoured: %v", err)
+		t.Fatalf("an assertion with covering evidence was not honoured: %v", err)
 	}
 	region, _ := os.ReadFile(filepath.Join(dir, "out", "REGION.md"))
-	if !strings.Contains(string(region), "condition `seed.config.ExclaimCondition` holds: true") || strings.Contains(string(region), "PROVISIONAL") {
-		t.Errorf("REGION.md does not state the assertion in force:\n%s", region)
+	for _, want := range []string{"condition `seed.config.ExclaimCondition` holds: true", "Build identity: `" + id + "`", "stated by the reviewer and not recorded by the oracle"} {
+		if !strings.Contains(string(region), want) {
+			t.Errorf("REGION.md lacks %q", want)
+		}
 	}
-	if res.State.Plan.Decisions.ByKind[decisions.KindAssertion] != 1 {
+	if strings.Contains(string(region), "PROVISIONAL") || res.State.Plan.Decisions.ByKind[decisions.KindAssertion] != 1 {
 		t.Errorf("decision counts %v", res.State.Plan.Decisions.ByKind)
+	}
+	// The derived key is constrained to its reference value.
+	if fmt.Sprint(res.Constrained["seed.quiet"]) != "[(unset)]" {
+		t.Errorf("seed.quiet is constrained to %v, want its reference value", res.Constrained["seed.quiet"])
+	}
+}
+
+// An assertion's content is checked against the code and the witness:
+// keys the condition does not read, and an outcome Spring contradicted
+// under a reference configuration, are refused even with -provisional.
+func TestT9AssertionContentIsChecked(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	for _, c := range []struct{ name, from, to, why string }{
+		{"a key the condition does not read", "answer: {holds: true}", "answer: {holds: true, keys: {seed.other: [x]}}", "does not read"},
+		{"an outcome the witness contradicts", "answer: {holds: true}", "answer: {holds: false}", "contradicts the witness"},
+		{"no outcome", "answer: {holds: true}", "answer: {holds: maybe}", "holds: true or false"},
+	} {
+		m, _ := manifest(t, seed.jar, strings.Replace(decisionsFile(""), c.from, c.to, 1))
+		_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) {
+			t.Errorf("%s: honoured (%v)", c.name, err)
+			continue
+		}
+		if q := questionByID(qe.Questions, "condition:seed.config.ExclaimCondition"); q == nil || !strings.Contains(q.Refused, c.why) {
+			t.Errorf("%s: want a refusal mentioning %q, got %+v", c.name, c.why, q)
+		}
+	}
+	// Values a reviewer adds for a key the condition reads widen it.
+	m, _ := manifest(t, seed.jar, strings.Replace(decisionsFile(""), "answer: {holds: true}", "answer: {holds: true, keys: {seed.quiet: [\"false\"]}}", 1))
+	res, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(res.Constrained["seed.quiet"]) != "[(unset) false]" {
+		t.Errorf("seed.quiet allowed %v", res.Constrained["seed.quiet"])
+	}
+}
+
+// keep-on-java answers a condition question: the operations whose
+// wiring the condition guards stay on Java (finding F-condition-keep).
+func TestT9ConditionKeepOnJava(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	dec := strings.Replace(decisionsFile(""), "    kind: assertion\n", "    kind: keep-on-java\n", 1)
+	dec = strings.Replace(dec, "    answer: {holds: true}\n", "", 1)
+	m, _ := manifest(t, seed.jar, dec)
+	res, err := Build(m, &Options{Version: "test", NoCheck: true})
+	if err != nil {
+		t.Fatalf("keep-on-java for a condition was not honoured: %v", err)
+	}
+	lanes := map[string]string{}
+	for _, op := range res.State.Plan.Operations {
+		lanes[op.Name] = op.Lane + ": " + op.Reason
+	}
+	if !strings.HasPrefix(lanes["GET /greeting"], "java: guarded by seed.config.ExclaimCondition") {
+		t.Errorf("GET /greeting: %s", lanes["GET /greeting"])
+	}
+	if res.State.Plan.Decisions.ByKind[decisions.KindKeepOnJava] != 2 || len(res.State.Plan.Decisions.Stale) != 0 {
+		t.Errorf("decisions %+v", res.State.Plan.Decisions)
+	}
+}
+
+// A constrain decision is tied to the code that reads its key: a wrong
+// or empty fingerprint voids it (finding F-constrain-no-fingerprint).
+func TestT9ConstrainNeedsItsFingerprint(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	constrain := func(fp string) string {
+		return decisionsFile(fmt.Sprintf("  - id: key:seed.greeting\n    kind: constrain\n    fingerprint: %q\n    answer: {allowed: [Hello]}\n    by: build_test\n    reason: test\n", fp))
+	}
+	var keyFP string
+	for _, fp := range []string{"deadbeef", "", "not-a-fingerprint"} {
+		m, _ := manifest(t, seed.jar, constrain(fp))
+		_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) {
+			t.Fatalf("constrain with fingerprint %q was honoured: %v", fp, err)
+		}
+		q := questionByID(qe.Questions, "key:seed.greeting")
+		if q == nil || q.Voided == nil {
+			t.Fatalf("constrain with fingerprint %q: want it voided, got %+v", fp, q)
+		}
+		obs, _ := json.Marshal(q.Observed)
+		if !strings.Contains(string(obs), "@Value") {
+			t.Errorf("the key question does not say what reads the key: %s", obs)
+		}
+		keyFP = q.Fingerprint
+	}
+	m, _ := manifest(t, seed.jar, constrain(keyFP))
+	res, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatalf("constrain with its fingerprint was not honoured: %v", err)
+	}
+	if fmt.Sprint(res.Constrained["seed.greeting"]) != "[Hello]" {
+		t.Errorf("seed.greeting constrained to %v", res.Constrained["seed.greeting"])
 	}
 }
 

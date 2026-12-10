@@ -46,6 +46,7 @@ func runBuild(args []string) error {
 	res, err := build.Build(m, &build.Options{Version: version, Provisional: *provisional, Output: *out, Work: *work})
 	var qe *build.QuestionsError
 	if res != nil && res.State != nil && res.State.Plan != nil {
+		fmt.Fprintf(os.Stderr, "jago: build identity %s\n", res.State.Plan.Identity)
 		data, _ := json.MarshalIndent(res.State.Plan, "", "  ")
 		data = append(data, '\n')
 		if *planOut != "" {
@@ -80,6 +81,10 @@ func runBuild(args []string) error {
 		fmt.Printf("%s %d", k, p.Decisions.ByKind[k])
 	}
 	fmt.Println(")")
+	fmt.Printf("build identity: %s\n", res.Identity)
+	if len(p.Decisions.Provisional) > 0 {
+		fmt.Printf("PROVISIONAL: %d risky decisions honoured without passing evidence\n", len(p.Decisions.Provisional))
+	}
 	fmt.Printf("output: %s (digest %s)\n", res.Dir, res.Digest)
 	if res.Binary != "" {
 		fmt.Printf("binary: %s\n", res.Binary)

@@ -371,3 +371,85 @@ func (p *WiringPlan) Region(reference map[string]wiring.Env, conditions map[stri
 	}
 	return out, nil
 }
+
+// GuardKeys lists the configuration keys a candidate's guards consult,
+// its configuration classes' gates included, with the condition as
+// written for each, sorted by key.
+func (p *WiringPlan) GuardKeys(c *wiring.Candidate) map[string][]string {
+	out := map[string][]string{}
+	seen := map[string]bool{}
+	var walk func(gs []wiring.Guard)
+	walk = func(gs []wiring.Guard) {
+		for _, g := range gs {
+			switch g.Kind {
+			case wiring.OnGate:
+				if seen[g.Gate] {
+					continue
+				}
+				seen[g.Gate] = true
+				if gate := p.Gates[g.Gate]; gate != nil {
+					walk(gate.Guards)
+					for _, imp := range gate.Importers {
+						walk([]wiring.Guard{{Kind: wiring.OnGate, Gate: imp}})
+					}
+				}
+			case wiring.OnProperty:
+				prefix := g.Prefix
+				if prefix != "" && !strings.HasSuffix(prefix, ".") {
+					prefix += "."
+				}
+				for _, n := range g.Names {
+					out[prefix+n] = append(out[prefix+n], g.Why)
+				}
+			case wiring.OnProfile:
+				out["spring.profiles.active"] = append(out["spring.profiles.active"], g.Why)
+			case wiring.OnThreading:
+				out["spring.threads.virtual.enabled"] = append(out["spring.threads.virtual.enabled"], g.Why)
+			case wiring.OnWebApplication, wiring.OnNotWebApplication:
+				out["spring.main.web-application-type"] = append(out["spring.main.web-application-type"], g.Why)
+			case wiring.Custom:
+				if g.Class == "jago/NotExcluded" {
+					out["spring.autoconfigure.exclude"] = append(out["spring.autoconfigure.exclude"], g.Why)
+				}
+			}
+		}
+	}
+	walk(c.Guards)
+	return out
+}
+
+// InactiveRefusals says, for each inactive bean source, which keys
+// select it and which values the region allows for each
+// (docs/design/generator.md, "A refusal names what to change"). A
+// source whose guards consult no key (only conditions or beans) says
+// so.
+func (p *WiringPlan) InactiveRefusals(region []KeyStatus) map[string]string {
+	byKey := map[string]KeyStatus{}
+	for _, k := range region {
+		byKey[canonicalKey(k.Key)] = k
+	}
+	out := map[string]string{}
+	for _, c := range p.Included {
+		if !p.Inactive[c.Source] {
+			continue
+		}
+		keys := p.GuardKeys(c)
+		if len(keys) == 0 {
+			out[c.Source] = "; its guards consult no configuration key (they depend on conditions or other beans), so no single value is to blame"
+			continue
+		}
+		var parts []string
+		for _, k := range sortedKeys(keys) {
+			ks, ok := byKey[canonicalKey(k)]
+			allowed := "not classified"
+			if ok && len(ks.Allowed) > 0 {
+				allowed = strings.Join(ks.Allowed, ", ")
+			}
+			whys := append([]string{}, keys[k]...)
+			sort.Strings(whys)
+			parts = append(parts, fmt.Sprintf("%s (%s; allowed: %s)", k, strings.Join(dedupeSorted(whys), "; "), allowed))
+		}
+		out[c.Source] = "; it is selected by " + strings.Join(parts, ", and ")
+	}
+	return out
+}

@@ -1,0 +1,9 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Definition-phase participants jago models (docs/design/generator.md,
+# "Definition-phase participants are decision points"; packs/participants.go
+# says what each field means). Filled in below.
+context: []
+imports: {}
+processors: {}

@@ -225,27 +225,199 @@ through the binary means both are up. Either process exiting stops the
 other. The context path for the probe is not read from the
 application's properties; the stand names the full path.
 
-## G15. A condition assertion names the keys its condition reads
+## G15. An assertion about a condition is held to the keys its code reads (revised after the first review)
 
 **Question.** An assertion fixes an opaque condition's value for the
 whole region; nothing stops a configuration from changing what the
-condition would read.
+condition would read. The first version let the assertion's author
+type the keys, and omitting them was the path on which Go and Spring
+disagreed (review finding F-g15-without-keys).
 
-**What was measured.** The T8 check on the seeded application:
-`ExclaimCondition` reads `seed.quiet`; with the assertion `holds: true`
-and `--seed.quiet=true`, the binary registered `exclaim` where Spring
-registered `period`.
+**Choice.** The keys come from the condition's code, never from the
+decision (`internal/build/reads.go`, `ConditionReads`). The build
+follows the condition class's methods, its superclasses' (stopping at
+Boot's `SpringBootCondition`, whose `matches` only logs and records
+what the subclass's `getMatchOutcome` decides) and every method they
+call that has a body on the class path, JDK classes excepted, and reads
+the constant arguments the class-file reader's symbolic stack recovers:
 
-**Choice.** An assertion's answer may carry `keys:`, each key with the
-values for which it holds (`(unset)` for absent). The build adds them to
-the constrained keys and the binary refuses any other value at startup,
-naming the key and the allowed set. The keys are part of the risky
-claim: the reviewer who accepts the assertion accepts the list.
-`--jago.beans` applies the region check before printing, so a refused
-configuration prints no beans.
+- `PropertyResolver.getProperty`, `getRequiredProperty`,
+  `containsProperty` with a constant key: that key;
+  `resolvePlaceholders`/`resolveRequiredPlaceholders` with a constant:
+  every `${key}` in it; the profile methods: `spring.profiles.active`.
+- A key that is not a constant, when the condition also reads the
+  attributes of the annotation that carries it (`AnnotatedTypeMetadata`,
+  `MergedAnnotations`): every string attribute value of that annotation
+  at each guarded site (`from_annotation_attributes`).
+
+Anything else that reaches the configuration makes the reads
+underivable, with the reason in the question: a key computed at run
+time, `Binder.bind` (a whole prefix), any other `Environment` method, the
+bean factory or registry (`ConditionContext.getBeanFactory`), JNDI,
+`System.getProperty`/`getenv`, the configuration handed to a method
+that cannot be followed (an interface or a class not on the class
+path), or more than 400 methods. Virtual calls are followed into the
+application's overrides; a framework override is fixed by the jar,
+which the build identity covers.
+
+A derivable condition's question permits `assertion` and
+`keep-on-java`; an underivable one only `keep-on-java`, and the
+question's `offered` says why. An honoured assertion constrains each
+key it reads to the values the reference configurations give it (where
+the witness observed the outcome) plus those the answer's `keys:` adds;
+`keys:` naming a key the condition does not read is refused. An
+assertion that contradicts what Spring did under a reference
+configuration (its condition report, or a registered bean, which means
+every condition on it held) is refused. The question's fingerprint
+covers the condition class, the digest of every method followed and
+the derived keys.
+
+**Measured.** The seeded application's `ExclaimCondition` derives
+`seed.quiet`; with the assertion honoured the build constrains it to
+`(unset)` (`TestT9AssertionNeedsEvidenceThatCoversThisBuild`), and
+`keys: {seed.other: ...}` and `holds: false` are refused
+(`TestT9AssertionContentIsChecked`).
 
 **Alternative.** Translating the condition class to run at startup
-(principles section 4's first option): the better answer where the
-condition's code closes.
+(principles section 4's first option): the better answer where its
+code closes; not done.
 
 **Reversal cost.** Low.
+
+## G16. What an operation question offers
+
+**Question.** The review found `lower-lane`, `replacement` and
+`assertion` offered for every operation and then refused as
+unimplemented (F-whole-operation-kinds). The contract: a question lists
+a kind only if answering with it works.
+
+**Choice.** An operation question permits `keep-on-java` alone, and its
+`offered` says why: this transpiler has one Go lane (the faithful
+source lane) and no lower lane to drop an operation to (the bytecode
+lane of the design is not built), and no whole-operation replacement or
+assertion is implemented. What converts a blocked operation is a pack
+model entry, or a `bean:<source>` replacement of the framework bean it
+needs (G9). A decision of another kind for an operation is refused as
+not permitted, naming what is. The question's `observed` lists every
+blocker (kind, name, where, whether cross-cutting), not only the first
+(F-notice-blockers).
+
+**Reversal cost.** Low: when a lower lane exists, the question offers it.
+
+## G17. Build identity
+
+As docs/design/generator.md states it. The SHA-256 of: the transpiler
+version; a digest of everything the transpiler embeds (the pack data,
+`packs.Digest`, and the runtime packs' sources, `rt.Sources`); the jar;
+the module patterns (G24); every source root's content; the javac
+release and options; each reference configuration (arguments and
+environment after expansion, the files of its directory) and its facts
+file; and the decisions file with every `evidence` entry removed, in
+one canonical encoding (decisions sorted by id, comments and layout
+dropped; `decisions.File.Identity`). Not in it: the compile class path
+file, which names jars by machine-specific paths (the jar carries every
+class read); the generators' own Go code beyond the version string.
+`jago build` prints it, the plan carries it (`build_identity`),
+`REGION.md` states it, and the binary answers `--jago.identity`.
+
+## G18. What a decision's fingerprint covers
+
+**An operation** (`closure.Result.Fingerprint`, the architect's): the
+declaration of every kept class in the closure (access, superclass,
+interfaces, signature, annotations with their values, fields with their
+constant values and annotations) and the digest of every kept method
+in it, constructors and static initialisers included. A method's digest
+covers its instructions with every constant-pool operand replaced by
+what it names, and, since commit 4b019085, its bootstrap methods and
+their arguments (a string concatenation's recipe). Measured by
+`TestT9FingerprintCoverage`: the fingerprint changes for a changed
+field initialiser, a changed superclass method, a constant changed two
+calls deep, a changed concatenation recipe and a changed annotation
+value on the handler; it does not change for a comment above the class
+(line numbers are not in the digest, which is wanted) or for a changed
+resource file the code reads by name.
+
+**A condition** (G15): its class, every method its reads were derived
+from, and the keys derived. **A constrain decision** (G20). **A bean
+replacement**: the candidate's source, type, types and guards.
+
+**What no fingerprint covers, and why that is sound.** Resource files,
+pack model entries and the packs' versions. A fingerprint voids a
+decision so its question returns; for the risk-free kinds a stale
+answer cannot make converted code wrong (keeping an operation on Java
+is correct whatever the packs do; a constrained key is checked at
+startup). The risky kinds are honoured only on an oracle report of
+this very build (G19), and the build identity changes with any byte of
+the jar (its resources included) and with any pack file. So a pack
+change does not void a keep-on-java decision about code translated
+through it; it does void every risky decision's evidence.
+
+## G19. Evidence covers the decision and the build
+
+As docs/design/generator.md states it (`decisions.Resolver.Ask`). A
+replacement or assertion is honoured only when its evidence names a
+report that hashes to the recorded value, passed with no failure and no
+error (`result: pass`, counts that agree with the cases, every case
+passed), was accepted by a reviewer other than the author (compared
+without case or surrounding space), judged this build, and covers the
+decision. *Judged this build*: the report's `candidate_identity` when
+the oracle records one, else the evidence's `build_identity`, equal to
+the build identity; when both exist they must agree. The oracle's
+reports do not record a candidate identity yet (sourced: the committed
+reports under `pilots/` and `corpus/suites/` carry `candidate`, a stand
+name and recording path), so today the reviewer states it, and
+`REGION.md` says so. *Covers*: a passed case for every converted
+operation the decision can affect, matching the case's `operation`
+(`METHOD /path` as sent) against the operation's template under each
+reference configuration's servlet context path. What a decision can
+affect: for a condition, every converted operation whose wiring
+consults it; for a bean replacement or a participant (G25), every
+converted operation. A decision that affects no converted operation
+honours nothing. `-provisional` still honours a fingerprint-matching
+risky decision whose evidence fails, lists each with the reason in the
+plan and `REGION.md`, and marks the binary's banner; it never honours a
+voided one. The decisions file rejects unknown fields, so a misspelt
+`evidence` is an error, not an absence. The cheats tried are in
+`TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer`
+(internal/decisions) and `TestT9AssertionNeedsEvidenceThatCoversThisBuild`
+(internal/build).
+
+## G20. A constrain decision is tied to the code that reads its key
+
+`key:<key>` is asked as a question whose fingerprint covers everything
+in the converted operations' wiring that reads the key: each guard on a
+candidate or a configuration class that consults it, each `@Value`
+placeholder naming it, and each condition whose derived reads include
+it (by that condition's fingerprint). The question's `observed` lists
+them in words. `region:single-point`'s fingerprint covers every
+candidate and gate of the wiring with its guards. A wrong or empty
+fingerprint voids the decision like any other. When an assertion and a
+constrain decision both limit a key, the binary allows their
+intersection.
+
+## G21. keep-on-java for a condition
+
+A condition question answered with `keep-on-java` sends every converted
+operation whose wiring consults the condition back to Java, with the
+reason; the decision is asked again in each later round so it counts
+and is not stale. With no operation converted the wiring is empty (no
+inactive beans either: a proxy builds no bean of the application's), so
+no condition question is asked.
+
+## G22. The binary is reproducible
+
+Stage 6 compiles with `-trimpath -buildvcs=false` in a fixed
+environment: no cgo, the local toolchain, `GOEXPERIMENT`, `GOAMD64`,
+`GOARM64` and `GODEBUG` pinned, only the caches, module proxy settings,
+`PATH`, `HOME` and `TMPDIR` taken from the caller (they change no output
+byte). Measured by `TestT9ByteIdenticalBuilds`: two builds in different
+directories, the second with another `HOME` and `TMPDIR`, give the same
+binary.
+
+## G23. A refusal of an inactive bean names what to change
+
+The binary's refusal of a configuration that registers an inactive bean
+names the keys its guards (its configuration classes' gates included)
+consult, the condition as written for each, and the values the region
+allows for that key. Where the guards consult no key (only conditions or
+other beans) the refusal says so.

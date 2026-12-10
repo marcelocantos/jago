@@ -9,6 +9,7 @@ import (
 	"io"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
@@ -21,10 +22,13 @@ func bytesReader(b []byte) io.Reader { return bytes.NewReader(b) }
 // Plan says, for every operation of the application, whether it is
 // converted or stays on Java, and why.
 type Plan struct {
-	Application string          `json:"application"`
-	Transpiler  string          `json:"transpiler_version"`
-	Operations  []PlannedOp     `json:"operations"`
-	Decisions   DecisionSummary `json:"decisions"`
+	Application string `json:"application"`
+	Transpiler  string `json:"transpiler_version"`
+	// Identity is the build identity (Identity): an oracle report about
+	// a risky decision must have judged a build with this identity.
+	Identity   string          `json:"build_identity"`
+	Operations []PlannedOp     `json:"operations"`
+	Decisions  DecisionSummary `json:"decisions"`
 	// Questions are the open decision points. A build with any
 	// question produces no Go.
 	Questions []decisions.Question `json:"questions"`
@@ -55,6 +59,12 @@ type DecisionSummary struct {
 	// question.
 	Voided []string `json:"voided"`
 	Stale  []string `json:"stale"`
+	// Provisional are risky decisions honoured only because the build
+	// ran with -provisional, with why their evidence was not enough.
+	Provisional map[string]string `json:"provisional,omitempty"`
+	// StatedIdentity are risky decisions honoured on a report that
+	// records no build identity: the reviewer stated it.
+	StatedIdentity []string `json:"identity_stated_by_reviewer,omitempty"`
 }
 
 // State is everything the later stages of a build share.
@@ -69,13 +79,18 @@ type State struct {
 
 	decisionsFile *decisions.File
 	decisionsDir  string
+	// identity is the build identity; provisional and contextPaths
+	// configure the resolver.
+	identity     string
+	provisional  bool
+	contextPaths []string
 }
 
 // MakePlan analyses the application and resolves every open decision
 // point against the decisions file. It is stage 1 alone: the region
 // (stage 2) is not applied, so every bean may be registered.
 func MakePlan(m *Manifest, version string) (*State, error) {
-	st, err := newState(m)
+	st, err := newState(m, version)
 	if err != nil {
 		return nil, err
 	}
@@ -84,9 +99,12 @@ func MakePlan(m *Manifest, version string) (*State, error) {
 }
 
 // newState loads the application, the packs and the decisions file.
-func newState(m *Manifest) (*State, error) {
+func newState(m *Manifest, version string) (*State, error) {
 	app, err := appjar.Load(m.Path(m.Jar), nil)
 	if err != nil {
+		return nil, err
+	}
+	if err := adoptModules(app, m); err != nil {
 		return nil, err
 	}
 	cat, err := packs.LoadCatalog()
@@ -105,6 +123,7 @@ func newState(m *Manifest) (*State, error) {
 	st := &State{Manifest: m, App: app, Catalog: cat, Model: model}
 	st.Analysis = closure.New(app, cat, model)
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
+	st.identity = Identity(m, version, file)
 	return st, nil
 }
 
@@ -116,6 +135,10 @@ type LaterBlocker struct {
 	Stage string `json:"stage"`
 	What  string `json:"what"`
 	Count int    `json:"count"`
+	// question is set when another decision (a keep-on-java answer to a
+	// condition or participant question) sent the operation back: it is
+	// asked again in every later round so that the decision counts.
+	question *decisions.Question
 }
 
 // replan (re)computes the plan: stage 1 with what later stages found.
@@ -124,13 +147,25 @@ type LaterBlocker struct {
 func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	m := st.Manifest
 	st.Resolver = decisions.NewResolver(st.decisionsFile, st.decisionsDir)
-	plan := &Plan{Application: m.Name, Transpiler: version}
+	st.Resolver.Identity, st.Resolver.ContextPaths, st.Resolver.Provisional = st.identity, st.contextPaths, st.provisional
+	plan := &Plan{Application: m.Name, Transpiler: version, Identity: st.identity}
+	asked := map[string]bool{}
 	for _, op := range st.Analysis.Ix.Operations() {
 		res := st.Analysis.Analyze(op)
 		po := PlannedOp{Name: op.Name, Class: op.Class, Method: op.Method, Fingerprint: res.Fingerprint, Blockers: len(res.Blockers), result: res}
 		id := "op:" + op.Name
 		lb := later[op.Name]
-		if res.Closes && lb == nil {
+		switch {
+		case lb != nil && lb.question != nil:
+			// Another decision keeps it on Java; that decision's
+			// question is asked again so it counts in this build.
+			if !asked[lb.question.ID] {
+				asked[lb.question.ID] = true
+				st.Resolver.Ask(*lb.question)
+			}
+			po.Lane, po.Reason = "java", lb.What
+			po.FirstBlocker = lb.Stage + ": " + lb.What
+		case res.Closes && lb == nil:
 			// A closed operation converts with no decision. The owner
 			// may still keep it on Java.
 			po.Lane, po.Reason = "go", "every unit in its closure is supported"
@@ -140,11 +175,27 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 					po.Lane, po.Reason = "java", "kept on Java by decision"
 				}
 			}
-		} else {
+		default:
+			var blockers []string
+			for _, b := range res.Blockers {
+				w := strings.ReplaceAll(b.Where.Class, "/", ".")
+				if b.Where.Member != "" {
+					w += "." + b.Where.Member
+				}
+				if b.Where.Line > 0 {
+					w += fmt.Sprintf(" line %d", b.Where.Line)
+				}
+				cc := ""
+				if b.CrossCutting {
+					cc = " (cross-cutting)"
+				}
+				blockers = append(blockers, fmt.Sprintf("%s %s at %s%s", b.Kind, b.Name, w, cc))
+			}
 			observed := map[string]any{
 				"closes":         false,
 				"first_blocker":  res.First,
 				"blocker_count":  len(res.Blockers),
+				"blockers":       blockers,
 				"closure_method": len(res.Methods),
 			}
 			first := ""
@@ -163,21 +214,14 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 				ID:          id,
 				Site:        fmt.Sprintf("operation %s (%s.%s)", op.Name, op.Class, op.Method),
 				Observed:    observed,
-				Permitted:   []string{decisions.KindKeepOnJava, decisions.KindReplacement, decisions.KindAssertion, decisions.KindLowerLane},
+				Permitted:   []string{decisions.KindKeepOnJava},
+				Offered:     opOffered,
 				Fingerprint: res.Fingerprint,
 			}
-			d := st.Resolver.Ask(q)
-			switch {
-			case d == nil:
+			if d := st.Resolver.Ask(q); d == nil {
 				po.Lane, po.Reason = "java", "open question: first blocker "+first
-			case d.Kind == decisions.KindKeepOnJava:
+			} else {
 				po.Lane, po.Reason = "java", "kept on Java by decision: first blocker "+first
-			default:
-				// Replacement, assertion and lower-lane answers to a
-				// whole operation are recorded but nothing implements
-				// them yet, so the operation cannot convert.
-				st.Resolver.Refuse(id, fmt.Sprintf("a %s decision for a whole operation is not implemented; only keep-on-java is", d.Kind))
-				po.Lane, po.Reason = "java", "open question: first blocker "+first
 			}
 			po.FirstBlocker = first
 		}
@@ -186,6 +230,11 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	st.Plan = plan
 	st.finishPlan()
 }
+
+// opOffered says why an operation question offers keep-on-java alone
+// (docs/design/generator.md, "The kinds a question offers are the
+// kinds the build honours"; internal/gen/DECISIONS.md G16).
+const opOffered = "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)"
 
 // finishPlan copies the resolver's open questions and counts into the
 // plan; called again after later stages ask their questions.
@@ -200,6 +249,11 @@ func (st *State) finishPlan() {
 
 func summarise(r *decisions.Resolver) DecisionSummary {
 	s := DecisionSummary{ByKind: r.Counts(), Voided: []string{}, Stale: []string{}}
+	if len(r.ProvisionalHonoured) > 0 {
+		s.Provisional = r.ProvisionalHonoured
+	}
+	s.StatedIdentity = append([]string{}, r.StatedIdentity...)
+	sort.Strings(s.StatedIdentity)
 	for k, n := range s.ByKind {
 		s.Total += n
 		if decisions.RiskFree(k) {

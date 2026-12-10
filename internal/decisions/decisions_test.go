@@ -49,7 +49,13 @@ func TestKindMustBePermitted(t *testing.T) {
 	}
 }
 
-func TestRiskyDecisionNeedsPassedOracleAndAnotherReviewer(t *testing.T) {
+// The evidence gate (docs/design/generator.md, "Evidence covers the
+// decision and the build"), tried with every way of cheating it found
+// so far. The reports are written in jago-oracle's report format; each
+// is a test input of the gate, not evidence about any application.
+func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testing.T) {
+	const identity = "1111111111111111111111111111111111111111111111111111111111111111"
+	const other = "2222222222222222222222222222222222222222222222222222222222222222"
 	dir := t.TempDir()
 	write := func(name, body string) (string, string) {
 		p := filepath.Join(dir, name)
@@ -59,36 +65,134 @@ func TestRiskyDecisionNeedsPassedOracleAndAnotherReviewer(t *testing.T) {
 		sum := sha256.Sum256([]byte(body))
 		return name, hex.EncodeToString(sum[:])
 	}
-	pass, passSum := write("pass.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"c1","result":"pass"}]}`)
-	fail, failSum := write("fail.json", `{"result":"fail","passed":0,"failed":1,"errors":0,"cases":[{"case":"c1","result":"fail","differences":[{"channel":"http"}]}]}`)
+	covering, coveringSum := write("covering.json", `{"tool":"jago-oracle 0.1.0","suite":"x","candidate":"x-go","result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /ctx/x","result":"pass"},{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
+	recorded, recordedSum := write("recorded.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"candidate_identity":"`+identity+`","cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
+	recordedOther, recordedOtherSum := write("recorded-other.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"candidate_identity":"`+other+`","cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
+	unrelated, unrelatedSum := write("unrelated.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"some-other-application","result":"pass"}]}`)
+	otherOp, otherOpSum := write("other-op.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
+	otherApp, otherAppSum := write("other-app.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"y","operation":"POST /elsewhere/x","result":"pass"}]}`)
+	fail, failSum := write("fail.json", `{"result":"fail","passed":1,"failed":1,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"},{"case":"c1","operation":"GET /x/1","result":"fail","differences":[{"channel":"http"}]}]}`)
+	empty, emptySum := write("empty.json", `{"result":"pass","passed":0,"failed":0,"errors":0,"cases":[]}`)
+	lying, lyingSum := write("lying.json", `{"result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
+	notJSON, notJSONSum := write("not-json.json", `result: pass`)
 
+	ev := func(report, sum, reviewer, id string) *Evidence {
+		return &Evidence{OracleReport: report, ReportSHA256: sum, Reviewer: reviewer, BuildIdentity: id}
+	}
 	cases := []struct {
 		name     string
 		ev       *Evidence
+		affects  []string
 		honoured bool
 		why      string
 	}{
-		{"no evidence", nil, false, "no evidence"},
-		{"author reviews own decision", &Evidence{OracleReport: pass, ReportSHA256: passSum, Reviewer: "maker"}, false, "other than its author"},
-		{"no reviewer", &Evidence{OracleReport: pass, ReportSHA256: passSum}, false, "other than its author"},
-		{"report changed after acceptance", &Evidence{OracleReport: pass, ReportSHA256: failSum, Reviewer: "reviewer"}, false, "sha256"},
-		{"oracle found differences", &Evidence{OracleReport: fail, ReportSHA256: failSum, Reviewer: "reviewer"}, false, "differences"},
-		{"missing report", &Evidence{OracleReport: "gone.json", ReportSHA256: passSum, Reviewer: "reviewer"}, false, "not readable"},
-		{"passed and accepted by another", &Evidence{OracleReport: pass, ReportSHA256: passSum, Reviewer: "reviewer"}, true, ""},
+		{"no evidence", nil, []string{"POST /x"}, false, "no evidence"},
+		{"author reviews own decision", ev(covering, coveringSum, "maker", identity), []string{"POST /x"}, false, "other than its author"},
+		{"author reviews own decision, spelt differently", ev(covering, coveringSum, " Maker ", identity), []string{"POST /x"}, false, "other than its author"},
+		{"no reviewer", ev(covering, coveringSum, "", identity), []string{"POST /x"}, false, "other than its author"},
+		{"report changed after acceptance", ev(covering, failSum, "reviewer", identity), []string{"POST /x"}, false, "sha256"},
+		{"oracle found differences", ev(fail, failSum, "reviewer", identity), []string{"POST /x"}, false, "differences"},
+		{"missing report", ev("gone.json", coveringSum, "reviewer", identity), []string{"POST /x"}, false, "not readable"},
+		{"not a report", ev(notJSON, notJSONSum, "reviewer", identity), []string{"POST /x"}, false, "not a jago-oracle report"},
+		{"no cases", ev(empty, emptySum, "reviewer", identity), []string{"POST /x"}, false, "differences or errors"},
+		{"counts disagree with cases", ev(lying, lyingSum, "reviewer", identity), []string{"POST /x"}, false, "differences or errors"},
+		{"no identity anywhere", ev(covering, coveringSum, "reviewer", ""), []string{"POST /x"}, false, "nothing ties it to this build"},
+		{"identity of another build stated", ev(covering, coveringSum, "reviewer", other), []string{"POST /x"}, false, "not this build"},
+		{"report records another build", ev(recordedOther, recordedOtherSum, "reviewer", ""), []string{"POST /x"}, false, "not this build"},
+		{"report records another build, evidence states this one", ev(recordedOther, recordedOtherSum, "reviewer", identity), []string{"POST /x"}, false, "not this build"},
+		{"report and evidence disagree", ev(recorded, recordedSum, "reviewer", other), []string{"POST /x"}, false, "the evidence states build"},
+		{"unrelated case, no operation", ev(unrelated, unrelatedSum, "reviewer", identity), []string{"POST /x"}, false, "no passed case for POST /x"},
+		{"another operation only", ev(otherOp, otherOpSum, "reviewer", identity), []string{"POST /x"}, false, "no passed case for POST /x"},
+		{"another application's path", ev(otherApp, otherAppSum, "reviewer", identity), []string{"POST /x"}, false, "no passed case for POST /x"},
+		{"covers one affected operation of two", ev(recorded, recordedSum, "reviewer", ""), []string{"GET /x/{id}", "POST /x"}, false, "no passed case for GET /x/{id}"},
+		{"affects nothing converted", ev(covering, coveringSum, "reviewer", identity), nil, false, "affects no converted operation"},
+		{"covering report, identity stated", ev(covering, coveringSum, "reviewer", identity), []string{"GET /x/{id}", "POST /x"}, true, ""},
+		{"covering report, identity recorded", ev(recorded, recordedSum, "reviewer", ""), []string{"POST /x"}, true, ""},
 	}
 	for _, kind := range []string{KindReplacement, KindAssertion} {
 		for _, c := range cases {
 			f := &File{Decisions: []Decision{{ID: "op:POST /x", Kind: kind, Fingerprint: "aa", By: "maker", Evidence: c.ev}}}
 			r := NewResolver(f, dir)
-			d := r.Ask(question("aa", KindKeepOnJava, KindReplacement, KindAssertion))
+			r.Identity, r.ContextPaths = identity, []string{"/ctx"}
+			q := question("aa", KindKeepOnJava, KindReplacement, KindAssertion)
+			q.Affects = c.affects
+			d := r.Ask(q)
 			if (d != nil) != c.honoured {
-				t.Errorf("%s, %s: honoured=%v, want %v", kind, c.name, d != nil, c.honoured)
+				t.Errorf("%s, %s: honoured=%v, want %v (%+v)", kind, c.name, d != nil, c.honoured, r.Open)
 				continue
 			}
 			if !c.honoured && !strings.Contains(r.Open[0].Refused, c.why) {
 				t.Errorf("%s, %s: refusal %q does not mention %q", kind, c.name, r.Open[0].Refused, c.why)
 			}
+			if c.honoured && c.ev.BuildIdentity != "" && len(r.StatedIdentity) != 1 {
+				t.Errorf("%s, %s: an identity the reviewer stated is not reported as stated", kind, c.name)
+			}
+			// -provisional honours what the evidence does not cover, and
+			// says why; it never honours a voided decision.
+			r = NewResolver(f, dir)
+			r.Identity, r.Provisional = identity, true
+			if d := r.Ask(q); d == nil || (!c.honoured && r.ProvisionalHonoured[q.ID] == "") {
+				t.Errorf("%s, %s: -provisional did not honour it and say why", kind, c.name)
+			}
+			q.Fingerprint = "changed"
+			r = NewResolver(f, dir)
+			r.Identity, r.Provisional = identity, true
+			if d := r.Ask(q); d != nil {
+				t.Errorf("%s, %s: -provisional honoured a voided decision", kind, c.name)
+			}
 		}
+	}
+}
+
+// An empty fingerprint voids a decision like a wrong one.
+func TestEmptyFingerprintVoids(t *testing.T) {
+	f := &File{Decisions: []Decision{{ID: "key:a.b", Kind: KindConstrain, Fingerprint: "", By: "a"}}}
+	r := NewResolver(f, "")
+	if d := r.Ask(Question{ID: "key:a.b", Permitted: []string{KindConstrain}, Fingerprint: ""}); d != nil {
+		t.Fatal("an empty fingerprint was honoured")
+	}
+}
+
+// Evidence is not part of the build identity; everything else is.
+func TestIdentityLeavesOutEvidenceOnly(t *testing.T) {
+	base := &File{Schema: 1, Decisions: []Decision{{ID: "b", Kind: KindKeepOnJava, Fingerprint: "f", By: "a", Reason: "r"}, {ID: "a", Kind: KindAssertion, Fingerprint: "g", By: "a", Answer: map[string]any{"holds": true}}}}
+	withEvidence := &File{Schema: 1, Decisions: []Decision{base.Decisions[0], base.Decisions[1]}}
+	withEvidence.Decisions[1].Evidence = &Evidence{OracleReport: "r.json", ReportSHA256: "00", Reviewer: "z", BuildIdentity: "x"}
+	reordered := &File{Schema: 1, Decisions: []Decision{base.Decisions[1], base.Decisions[0]}}
+	changed := &File{Schema: 1, Decisions: []Decision{base.Decisions[0], base.Decisions[1]}}
+	changed.Decisions[0].Reason = "another reason"
+	if string(base.Identity()) != string(withEvidence.Identity()) || string(base.Identity()) != string(reordered.Identity()) {
+		t.Error("evidence or order changed the identity")
+	}
+	if string(base.Identity()) == string(changed.Identity()) {
+		t.Error("a changed reason did not change the identity")
+	}
+}
+
+// A misspelt field is an error, not an absent one.
+func TestUnknownFieldsAreRejected(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "d.yaml")
+	os.WriteFile(p, []byte("schema: 1\ndecisions:\n  - {id: a, kind: assertion, evidnce: {reviewer: x}}\n"), 0o644)
+	if _, err := Load(p); err == nil {
+		t.Error("an unknown field was accepted")
+	}
+}
+
+func TestCoversMatchesTemplatesAndContextPaths(t *testing.T) {
+	rep := &Report{Cases: []ReportCase{{Operation: "GET /petclinic/api/owners/7?x=1", Result: "pass"}, {Operation: "POST /petclinic/api/owners", Result: "fail"}}}
+	for op, want := range map[string]bool{
+		"GET /api/owners/{ownerId}": true,
+		"GET /api/owners":           false,
+		"POST /api/owners":          false, // the case failed
+		"DELETE /api/owners/{id}":   false,
+		"GET /api/owners/{a}/pets":  false,
+	} {
+		if got := rep.Covers(op, []string{"/petclinic"}); got != want {
+			t.Errorf("%s: covered %v, want %v", op, got, want)
+		}
+	}
+	if rep.Covers("GET /api/owners/{ownerId}", nil) {
+		t.Error("a case under a context path covered an operation without one")
 	}
 }
 

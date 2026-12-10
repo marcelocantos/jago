@@ -12,6 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/marcelocantos/jago/internal/appjar"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -49,6 +51,11 @@ type Manifest struct {
 	// Facts is the directory holding one witness report per reference
 	// configuration (<name>.json), written by `jago witness`.
 	Facts string `yaml:"facts"`
+	// Modules are the project's own modules among the jar's dependency
+	// jars (BOOT-INF/lib), as file-name patterns ("shop-core-*.jar"):
+	// their classes are the application's code in every stage
+	// (internal/gen/DECISIONS.md G24). Each pattern must match a jar.
+	Modules []string `yaml:"modules"`
 
 	dir string
 }
@@ -114,4 +121,31 @@ func (m *Manifest) Path(p string) string {
 		return p
 	}
 	return filepath.Join(m.dir, p)
+}
+
+// adoptModules marks the classes of the jars the manifest names as the
+// project's own modules as application code (appjar.App.AdoptModules,
+// as the census does from a checkout: docs/judgement-calls.md J24). A
+// pattern that matches no jar is an error: a typo must not silently
+// leave a module's code to be treated as a library.
+func adoptModules(app *appjar.App, m *Manifest) error {
+	if len(m.Modules) == 0 {
+		return nil
+	}
+	matched := map[string]bool{}
+	app.AdoptModules(func(jar string, _ []string) bool {
+		for _, p := range m.Modules {
+			if ok, _ := filepath.Match(p, jar); ok {
+				matched[p] = true
+				return true
+			}
+		}
+		return false
+	})
+	for _, p := range m.Modules {
+		if !matched[p] {
+			return fmt.Errorf("manifest: module pattern %q matches no dependency jar of %s", p, m.Jar)
+		}
+	}
+	return nil
 }

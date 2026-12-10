@@ -66,10 +66,15 @@ type Result struct {
 	Dir, Digest, Binary string
 	// Output is the set of files (also when not written).
 	Output *gen.Output
-	// Wiring is the guarded wiring of the converted operations, and
-	// Conditions the build-time answers of each reference
-	// configuration's custom conditions.
+	// Wiring is the guarded wiring of the converted operations.
 	Wiring *gen.WiringPlan
+	// Asserted are the condition assertions the build honoured, and
+	// Constrained every key the binary checks at startup with its
+	// allowed values.
+	Asserted    map[string]bool
+	Constrained map[string][]string
+	// Identity is the build identity.
+	Identity string
 }
 
 // QuestionsError stops a build at open decision points; no Go is
@@ -98,10 +103,11 @@ type referenceEnv struct {
 // *QuestionsError when decision points are open.
 func Build(m *Manifest, opt *Options) (*Result, error) {
 	version := opt.Version
-	st, err := newState(m)
+	st, err := newState(m, version)
 	if err != nil {
 		return nil, err
 	}
+	st.provisional = opt.Provisional
 	out := opt.Output
 	if out == "" {
 		out = m.Path(m.Output)
@@ -121,6 +127,7 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
+	st.contextPaths = contextPaths(refs)
 	universe := st.Analysis.Ix.Candidates()
 	inactive, registered, err := inactiveSources(st, universe, refs)
 	if err != nil {
@@ -153,6 +160,14 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 }
 
 var errReplan = errors.New("replan")
+
+// opWork is one converted operation's closure, wiring and advice.
+type opWork struct {
+	res     *closure.Result
+	wiring  *gen.WiringPlan
+	roots   *closure.Result
+	advised []gen.AdvisedMethod
+}
 
 type convertArgs struct {
 	refs       []*referenceEnv
@@ -189,13 +204,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		bootLine = parts[0] + "." + parts[1]
 	}
 
-	type opWork struct {
-		res     *closure.Result
-		wiring  *gen.WiringPlan
-		roots   *closure.Result
-		advised []gen.AdvisedMethod
-	}
-	replacements := st.beanReplacements(a.universe, a.opt.Provisional)
+	replacements := st.beanReplacements(a.universe)
 	ops := map[string]*opWork{}
 	opNames := []string{}
 	for _, res := range converted {
@@ -236,7 +245,9 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		// configuration: a bean it needs that Go does not implement
 		// keeps it on Java.
 		for _, r := range a.refs {
-			if err := w.wiring.CheckConfig(r.env, wildcard(w.wiring.Universe, witnessAnswer(r.facts, assertedFrom(st)))); err != nil {
+			// Under a reference configuration Spring's own outcome for
+			// each condition is known; no assertion is consulted here.
+			if err := w.wiring.CheckConfig(r.env, wildcard(w.wiring.Universe, witnessAnswer(r.facts, nil))); err != nil {
 				a.later[name] = &LaterBlocker{Stage: "region", What: fmt.Sprintf("under reference configuration %q: %v", r.rc.Name, err), Count: 1}
 				return nil, errReplan
 			}
@@ -285,85 +296,29 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			needTypes = append(needTypes, gen.TypeSecurityFilterChain)
 		}
 	}
-	wplan := gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: allClasses, Methods: allMethods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive, Replacements: replacements})
+	// With no operation converted the binary only proxies: no bean of
+	// the application's is built, so there is nothing for an inactive
+	// bean to make wrong, and no wiring.
+	inactive := a.inactive
+	if len(opNames) == 0 {
+		inactive = nil
+	}
+	wplan := gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: allClasses, Methods: allMethods, NeedTypes: needTypes, NeedNames: needNames, Inactive: inactive, Replacements: replacements})
 
 	// Stage 2's questions: condition classes with no implementation
-	// that guard the wiring. Each is an assertion, pre-filled with what
-	// the witness observed under every reference configuration.
-	asserted := map[string]bool{}
-	assertedKeys := map[string][]string{}
-	for _, o := range wplan.Opaque {
-		observed := map[string]any{}
-		for _, r := range a.refs {
-			observed[r.rc.Name] = witnessOutcome(r.facts, o.Class, o.Sources)
-		}
-		q := decisions.Question{
-			ID:          "condition:" + strings.ReplaceAll(o.Class, "/", "."),
-			Site:        fmt.Sprintf("condition class %s, guarding %s", strings.ReplaceAll(o.Class, "/", "."), strings.ReplaceAll(strings.Join(o.Sources, ", "), "/", ".")),
-			Observed:    map[string]any{"witness": observed, "why": o.Why, "answer": "holds: true or false, for every configuration in the region"},
-			Permitted:   []string{decisions.KindAssertion, decisions.KindKeepOnJava},
-			Fingerprint: classFingerprint(st, o.Class),
-		}
-		d := st.Resolver.Ask(q)
-		if d == nil && a.opt.Provisional {
-			if d0 := st.Resolver.Peek(q.ID); d0 != nil && d0.Kind == decisions.KindAssertion && d0.Fingerprint == q.Fingerprint {
-				// -provisional honours it without evidence.
-				st.Resolver.Open = st.Resolver.Open[:len(st.Resolver.Open)-1]
-				st.Resolver.Honoured = append(st.Resolver.Honoured, d0)
-				d = d0
-			}
-		}
-		if d == nil {
-			continue
-		}
-		v, ok := d.Answer["holds"].(bool)
-		if !ok {
-			st.Resolver.Refuse(q.ID, "an assertion about a condition must answer holds: true or false")
-			continue
-		}
-		asserted[o.Class] = v
-		// The keys the condition reads, with the values for which the
-		// assertion holds: the binary refuses any other value
-		// (DECISIONS.md G15).
-		if keys, ok := d.Answer["keys"].(map[string]any); ok {
-			for k, vs := range keys {
-				switch x := vs.(type) {
-				case []any:
-					for _, y := range x {
-						assertedKeys[k] = append(assertedKeys[k], fmt.Sprint(y))
-					}
-				default:
-					assertedKeys[k] = append(assertedKeys[k], fmt.Sprint(x))
-				}
-			}
-		}
+	// that guard the wiring, then the constrain decisions, which are
+	// tied to the code that reads their keys.
+	asserted, assertedKeys, sendBack := st.conditionQuestions(a, ops, opNames, wplan)
+	if sendBack {
+		return nil, errReplan
 	}
-	// Keys the decisions file constrains, and a single point.
-	constrained := map[string][]string{}
-	single := ""
-	for _, d := range st.decisionsFile.Decisions {
-		if d.Kind != decisions.KindConstrain {
-			continue
-		}
-		if key, ok := strings.CutPrefix(d.ID, "key:"); ok {
-			var allowed []string
-			if vs, ok := d.Answer["allowed"].([]any); ok {
-				for _, v := range vs {
-					allowed = append(allowed, fmt.Sprint(v))
-				}
-			}
-			d := d
-			st.Resolver.Honoured = append(st.Resolver.Honoured, &d)
-			constrained[key] = allowed
-		}
-		if d.ID == "region:single-point" {
-			single, _ = d.Answer["config"].(string)
-			d := d
-			st.Resolver.Honoured = append(st.Resolver.Honoured, &d)
-		}
-	}
+	constrained, single := st.constrainQuestions(wplan, assertedKeys)
 	for k, vs := range assertedKeys {
-		if _, ok := constrained[k]; !ok {
+		if prev, ok := constrained[k]; ok {
+			// Both a constrain decision and an assertion limit the key:
+			// the binary allows what both allow.
+			constrained[k] = intersect(prev, vs)
+		} else {
 			constrained[k] = vs
 		}
 	}
@@ -422,7 +377,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 
 	if a.opt.WiringOnly {
-		return &Result{State: st, Region: region, Wiring: wplan}, nil
+		return &Result{State: st, Region: region, Wiring: wplan, Asserted: asserted, Constrained: constrained, Identity: st.identity}, nil
 	}
 
 	// Stage 4: translate exactly the closure of the converted
@@ -500,7 +455,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 
 	// Stage 5: generate.
-	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: a.inactive, converted: converted, work: a.work})
+	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: inactive, converted: converted, work: a.work})
 	if err != nil {
 		var replanErr *opReplan
 		if errors.As(err, &replanErr) {
@@ -521,7 +476,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	if err := output.AddRuntime(m.GoModule, runtimePacks(emit)); err != nil {
 		return nil, err
 	}
-	result := &Result{State: st, Region: region, Output: output, Digest: output.Digest(), Dir: a.out}
+	result := &Result{State: st, Region: region, Output: output, Digest: output.Digest(), Dir: a.out, Wiring: wplan, Asserted: asserted, Constrained: constrained, Identity: st.identity}
 	if err := output.Write(a.out); err != nil {
 		return nil, err
 	}
@@ -529,15 +484,33 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// Stage 6: check.
 	if !a.opt.NoCheck {
 		bin := filepath.Join(a.out, "bin", m.Name)
-		cmd := exec.Command("go", "build", "-o", bin, ".")
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, ".")
 		cmd.Dir = a.out
-		cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {
 			return result, fmt.Errorf("stage 6: the output does not compile; each error is a defect in a generator or a pack model entry (never fix the output):\n%s", data)
 		}
 		result.Binary = bin
 	}
 	return result, nil
+}
+
+// reproducibleEnv is the environment stage 6 compiles in: the binary is
+// a function of the output's sources and the Go toolchain alone
+// (docs/design/generator.md, "The whole output is reproducible"). No
+// cgo, no VCS stamping, paths trimmed, the local toolchain, and the
+// variables that select code generation fixed; the caches and the
+// module proxy stay the user's, as they change no output byte.
+func reproducibleEnv() []string {
+	keep := map[string]bool{"PATH": true, "HOME": true, "GOCACHE": true, "GOMODCACHE": true, "GOPATH": true, "GOPROXY": true, "GONOSUMDB": true, "GONOPROXY": true, "GOPRIVATE": true, "GOSUMDB": true, "TMPDIR": true, "GOROOT": true}
+	var env []string
+	for _, kv := range os.Environ() {
+		k, _, _ := strings.Cut(kv, "=")
+		if keep[k] {
+			env = append(env, kv)
+		}
+	}
+	return append(env, "GOWORK=off", "GOFLAGS=-mod=mod", "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOEXPERIMENT=", "GOAMD64=v1", "GOARM64=v8.0", "GODEBUG=")
 }
 
 type opReplan struct {
@@ -552,9 +525,17 @@ func (e *opReplan) Error() string { return e.op + ": " + e.blocker.What }
 // beanReplacements asks a question for every replacement decision about
 // a framework bean (id bean:<candidate source>, answer go, go_type and
 // fallible: the Go that builds it instead of a pack) and returns those
-// honoured: with accepted evidence, or with -provisional.
-func (st *State) beanReplacements(u *spring.Universe, provisional bool) map[string]*packs.ModelBean {
+// honoured. A replacement is risky: it needs a passed oracle report of
+// this build with a case for every converted operation (a framework
+// bean may serve any of them), or -provisional.
+func (st *State) beanReplacements(u *spring.Universe) map[string]*packs.ModelBean {
 	out := map[string]*packs.ModelBean{}
+	var converted []string
+	for _, op := range st.Plan.Operations {
+		if op.Lane == "go" {
+			converted = append(converted, op.Name)
+		}
+	}
 	for _, d := range st.decisionsFile.Decisions {
 		src, ok := strings.CutPrefix(d.ID, "bean:")
 		if !ok {
@@ -572,42 +553,19 @@ func (st *State) beanReplacements(u *spring.Universe, provisional bool) map[stri
 			fmt.Fprintf(h, "%s %s %v %+v\n", cand.Source, cand.Type, cand.Types, cand.Guards)
 			fp = hex.EncodeToString(h.Sum(nil))
 		}
-		q := decisions.Question{ID: d.ID, Site: "framework bean " + strings.ReplaceAll(src, "/", "."), Observed: "a replacement decision supplies its Go implementation", Permitted: []string{decisions.KindReplacement}, Fingerprint: fp}
+		q := decisions.Question{ID: d.ID, Site: "framework bean " + strings.ReplaceAll(src, "/", "."), Observed: "a replacement decision supplies its Go implementation", Permitted: []string{decisions.KindReplacement}, Fingerprint: fp, Affects: converted}
 		got := st.Resolver.Ask(q)
-		if got == nil && provisional && d.Kind == decisions.KindReplacement && d.Fingerprint == fp {
-			st.Resolver.Open = st.Resolver.Open[:len(st.Resolver.Open)-1]
-			dd := d
-			st.Resolver.Honoured = append(st.Resolver.Honoured, &dd)
-			got = &dd
-		}
 		if got == nil {
 			continue
 		}
 		goExpr, _ := got.Answer["go"].(string)
 		goType, _ := got.Answer["go_type"].(string)
 		fallible, _ := got.Answer["fallible"].(bool)
-		if goExpr == "" || goType == "" {
-			st.Resolver.Refuse(d.ID, "a bean replacement must answer go and go_type")
+		if goExpr == "" || goType == "" || cand == nil {
+			st.Resolver.Refuse(q, "a bean replacement must answer go and go_type, for a bean the universe has")
 			continue
 		}
 		out[src] = &packs.ModelBean{Type: cand.Type, GoType: goType, Go: goExpr, Fallible: fallible}
-	}
-	return out
-}
-
-// assertedFrom reads the condition assertions in the decisions file
-// whose fingerprint still matches, honoured or not: the per-operation
-// region check uses them as answers. The build honours them only after
-// the evidence check in convert.
-func assertedFrom(st *State) map[string]bool {
-	out := map[string]bool{}
-	for _, d := range st.decisionsFile.Decisions {
-		if d.Kind != decisions.KindAssertion || !strings.HasPrefix(d.ID, "condition:") {
-			continue
-		}
-		if v, ok := d.Answer["holds"].(bool); ok {
-			out[strings.ReplaceAll(strings.TrimPrefix(d.ID, "condition:"), ".", "/")] = v
-		}
 	}
 	return out
 }
@@ -1036,12 +994,3 @@ func loadJSONDump(raw json.RawMessage, work string) (*jsonwitness.Dump, error) {
 
 var _ = bytes.Equal
 var _ = security.UseVersion
-
-// WitnessConditions answers every custom condition the universe names
-// from a witness boot (Spring's condition report, else whether the
-// source's bean was registered), honouring the decisions file's
-// condition assertions: what jago wiringcheck evaluates the wiring
-// with when it has no binary.
-func WitnessConditions(u *spring.Universe, f *witness.Facts, st *State) map[string]wiring.CustomCondition {
-	return wildcard(u, witnessAnswer(f, assertedFrom(st)))
-}

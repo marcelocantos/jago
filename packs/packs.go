@@ -7,7 +7,9 @@
 package packs
 
 import (
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"sort"
@@ -16,7 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed catalog.yaml jdk-packages.txt models
+//go:embed catalog.yaml jdk-packages.txt models participants.yaml
 var files embed.FS
 
 // Framework is one replaced framework family.
@@ -246,4 +248,24 @@ func JDKPackages() (map[string]bool, error) {
 		}
 	}
 	return out, nil
+}
+
+// Digest identifies every embedded pack file: catalogue, model entries
+// and participants. A build's identity includes it.
+func Digest() string {
+	var paths []string
+	fs.WalkDir(files, ".", func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			paths = append(paths, p)
+		}
+		return nil
+	})
+	sort.Strings(paths)
+	h := sha256.New()
+	for _, p := range paths {
+		data, _ := files.ReadFile(p)
+		s := sha256.Sum256(data)
+		fmt.Fprintf(h, "%s %s\n", p, hex.EncodeToString(s[:]))
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }

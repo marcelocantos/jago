@@ -1,0 +1,1757 @@
+[
+  {
+    "name": "drop_01",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "u@h\nu@h\nu@h\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_01/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_01__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_01/Main.java:12: internal: generated Go does not type-check (cases_drop_01__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_01/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_01/Main.direct(Ljava/net/URI;)Ljava/lang/Object;",
+        "text": "cases/drop_01/Main.java:13: unmodelled-member: method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_01/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_01/Main.ref(Ljava/net/URI;)Lcases/drop_01/Main$F;",
+        "text": "cases/drop_01/Main.java:14: unmodelled-member: method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_01/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_01/Main.lambda(Ljava/net/URI;)Lcases/drop_01/Main$F;",
+        "text": "cases/drop_01/Main.java:15: unmodelled-member: method java.net.URI.getRawAuthority()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_01/app\ncases/drop_01/app/cases_drop_01__Main.go:179:39: field and method with the same name f\n\tcases/drop_01/app/cases_drop_01__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_01/Main.direct(Ljava/net/URI;)Ljava/lang/Object;,cases/drop_01/Main.lambda(Ljava/net/URI;)Lcases/drop_01/Main$F;,cases/drop_01/Main.ref(Ljava/net/URI;)Lcases/drop_01/Main$F;"
+  },
+  {
+    "name": "drop_02",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "f\nf\nf\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_02/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_02__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_02/Main.java:12: internal: generated Go does not type-check (cases_drop_02__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_02/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_02/Main.direct(Ljava/net/URI;)Ljava/lang/Object;",
+        "text": "cases/drop_02/Main.java:13: unmodelled-member: method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_02/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_02/Main.ref(Ljava/net/URI;)Lcases/drop_02/Main$F;",
+        "text": "cases/drop_02/Main.java:14: unmodelled-member: method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_02/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_02/Main.lambda(Ljava/net/URI;)Lcases/drop_02/Main$F;",
+        "text": "cases/drop_02/Main.java:15: unmodelled-member: method java.net.URI.getRawFragment()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_02/app\ncases/drop_02/app/cases_drop_02__Main.go:179:39: field and method with the same name f\n\tcases/drop_02/app/cases_drop_02__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_02/Main.direct(Ljava/net/URI;)Ljava/lang/Object;,cases/drop_02/Main.lambda(Ljava/net/URI;)Lcases/drop_02/Main$F;,cases/drop_02/Main.ref(Ljava/net/URI;)Lcases/drop_02/Main$F;"
+  },
+  {
+    "name": "drop_03",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "//u@h/p\n//u@h/p\n//u@h/p\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_03/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_03__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_03/Main.java:12: internal: generated Go does not type-check (cases_drop_03__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_03/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_03/Main.direct(Ljava/net/URI;)Ljava/lang/Object;",
+        "text": "cases/drop_03/Main.java:13: unmodelled-member: method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_03/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_03/Main.ref(Ljava/net/URI;)Lcases/drop_03/Main$F;",
+        "text": "cases/drop_03/Main.java:14: unmodelled-member: method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_03/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_03/Main.lambda(Ljava/net/URI;)Lcases/drop_03/Main$F;",
+        "text": "cases/drop_03/Main.java:15: unmodelled-member: method java.net.URI.getRawSchemeSpecificPart()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_03/app\ncases/drop_03/app/cases_drop_03__Main.go:179:39: field and method with the same name f\n\tcases/drop_03/app/cases_drop_03__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_03/Main.direct(Ljava/net/URI;)Ljava/lang/Object;,cases/drop_03/Main.lambda(Ljava/net/URI;)Lcases/drop_03/Main$F;,cases/drop_03/Main.ref(Ljava/net/URI;)Lcases/drop_03/Main$F;"
+  },
+  {
+    "name": "drop_04",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "u\nu\nu\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_04/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_04__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_04/Main.java:12: internal: generated Go does not type-check (cases_drop_04__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_04/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_04/Main.direct(Ljava/net/URI;)Ljava/lang/Object;",
+        "text": "cases/drop_04/Main.java:13: unmodelled-member: method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_04/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_04/Main.ref(Ljava/net/URI;)Lcases/drop_04/Main$F;",
+        "text": "cases/drop_04/Main.java:14: unmodelled-member: method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_04/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_04/Main.lambda(Ljava/net/URI;)Lcases/drop_04/Main$F;",
+        "text": "cases/drop_04/Main.java:15: unmodelled-member: method java.net.URI.getRawUserInfo()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_04/app\ncases/drop_04/app/cases_drop_04__Main.go:179:39: field and method with the same name f\n\tcases/drop_04/app/cases_drop_04__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_04/Main.direct(Ljava/net/URI;)Ljava/lang/Object;,cases/drop_04/Main.lambda(Ljava/net/URI;)Lcases/drop_04/Main$F;,cases/drop_04/Main.ref(Ljava/net/URI;)Lcases/drop_04/Main$F;"
+  },
+  {
+    "name": "drop_05",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "http://u@h/p#f\nhttp://u@h/p#f\nhttp://u@h/p#f\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_05/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_05__Main.go:161), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_05/Main.java:12: internal: generated Go does not type-check (cases_drop_05__Main.go:161), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_05/app\ncases/drop_05/app/cases_drop_05__Main.go:187:39: field and method with the same name f\n\tcases/drop_05/app/cases_drop_05__Main.go:178:2: other declaration of f\n",
+    "determinism": "same"
+  },
+  {
+    "name": "drop_06",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "UTF-8\nUTF-8\nUTF-8\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_06/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_06__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_06/Main.java:12: internal: generated Go does not type-check (cases_drop_06__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_06/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_06/Main.direct(Ljava/nio/charset/Charset;)Ljava/lang/Object;",
+        "text": "cases/drop_06/Main.java:13: unmodelled-member: method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_06/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_06/Main.ref(Ljava/nio/charset/Charset;)Lcases/drop_06/Main$F;",
+        "text": "cases/drop_06/Main.java:14: unmodelled-member: method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_06/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_06/Main.lambda(Ljava/nio/charset/Charset;)Lcases/drop_06/Main$F;",
+        "text": "cases/drop_06/Main.java:15: unmodelled-member: method java.nio.charset.Charset.name()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_06/app\ncases/drop_06/app/cases_drop_06__Main.go:179:39: field and method with the same name f\n\tcases/drop_06/app/cases_drop_06__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_06/Main.direct(Ljava/nio/charset/Charset;)Ljava/lang/Object;,cases/drop_06/Main.lambda(Ljava/nio/charset/Charset;)Lcases/drop_06/Main$F;,cases/drop_06/Main.ref(Ljava/nio/charset/Charset;)Lcases/drop_06/Main$F;"
+  },
+  {
+    "name": "drop_07",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "UTF-8\nUTF-8\nUTF-8\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_07/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_07__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_07/Main.java:12: internal: generated Go does not type-check (cases_drop_07__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_07/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_07/Main.direct(Ljava/nio/charset/Charset;)Ljava/lang/Object;",
+        "text": "cases/drop_07/Main.java:13: unmodelled-member: method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_07/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_07/Main.ref(Ljava/nio/charset/Charset;)Lcases/drop_07/Main$F;",
+        "text": "cases/drop_07/Main.java:14: unmodelled-member: method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_07/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_07/Main.lambda(Ljava/nio/charset/Charset;)Lcases/drop_07/Main$F;",
+        "text": "cases/drop_07/Main.java:15: unmodelled-member: method java.nio.charset.Charset.displayName()Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_07/app\ncases/drop_07/app/cases_drop_07__Main.go:179:39: field and method with the same name f\n\tcases/drop_07/app/cases_drop_07__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_07/Main.direct(Ljava/nio/charset/Charset;)Ljava/lang/Object;,cases/drop_07/Main.lambda(Ljava/nio/charset/Charset;)Lcases/drop_07/Main$F;,cases/drop_07/Main.ref(Ljava/nio/charset/Charset;)Lcases/drop_07/Main$F;"
+  },
+  {
+    "name": "drop_08",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "UTF-8\nUTF-8\nUTF-8\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_08/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_08__Main.go:161), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_08/Main.java:12: internal: generated Go does not type-check (cases_drop_08__Main.go:161), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_08/app\ncases/drop_08/app/cases_drop_08__Main.go:187:39: field and method with the same name f\n\tcases/drop_08/app/cases_drop_08__Main.go:178:2: other declaration of f\n",
+    "determinism": "same"
+  },
+  {
+    "name": "drop_09",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13.0\n13.0\n13.0\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_09/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_09__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_09/Main.java:12: internal: generated Go does not type-check (cases_drop_09__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_09/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry",
+        "method": "cases/drop_09/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_09/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry"
+      },
+      {
+        "file": "cases/drop_09/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry",
+        "method": "cases/drop_09/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_09/Main$F;",
+        "text": "cases/drop_09/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry"
+      },
+      {
+        "file": "cases/drop_09/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry",
+        "method": "cases/drop_09/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_09/Main$F;",
+        "text": "cases/drop_09/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.doubleValue()D has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_09/app\ncases/drop_09/app/cases_drop_09__Main.go:179:39: field and method with the same name f\n\tcases/drop_09/app/cases_drop_09__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_09/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_09/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_09/Main$F;,cases/drop_09/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_09/Main$F;"
+  },
+  {
+    "name": "drop_10",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n13\n13\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_10/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_10__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_10/Main.java:12: internal: generated Go does not type-check (cases_drop_10__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_10/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry",
+        "method": "cases/drop_10/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_10/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry"
+      },
+      {
+        "file": "cases/drop_10/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry",
+        "method": "cases/drop_10/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_10/Main$F;",
+        "text": "cases/drop_10/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry"
+      },
+      {
+        "file": "cases/drop_10/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry",
+        "method": "cases/drop_10/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_10/Main$F;",
+        "text": "cases/drop_10/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.longValue()J has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_10/app\ncases/drop_10/app/cases_drop_10__Main.go:179:39: field and method with the same name f\n\tcases/drop_10/app/cases_drop_10__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_10/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_10/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_10/Main$F;,cases/drop_10/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_10/Main$F;"
+  },
+  {
+    "name": "drop_11",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n13\n13\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_11/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_11__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_11/Main.java:12: internal: generated Go does not type-check (cases_drop_11__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_11/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry",
+        "method": "cases/drop_11/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_11/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_11/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry",
+        "method": "cases/drop_11/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_11/Main$F;",
+        "text": "cases/drop_11/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_11/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry",
+        "method": "cases/drop_11/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_11/Main$F;",
+        "text": "cases/drop_11/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAcquire()I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_11/app\ncases/drop_11/app/cases_drop_11__Main.go:179:39: field and method with the same name f\n\tcases/drop_11/app/cases_drop_11__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_11/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_11/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_11/Main$F;,cases/drop_11/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_11/Main$F;"
+  },
+  {
+    "name": "drop_12",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n12\n11\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_12/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_12__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_12/Main.java:12: internal: generated Go does not type-check (cases_drop_12__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_12/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry",
+        "method": "cases/drop_12/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_12/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_12/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry",
+        "method": "cases/drop_12/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_12/Main$F;",
+        "text": "cases/drop_12/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_12/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry",
+        "method": "cases/drop_12/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_12/Main$F;",
+        "text": "cases/drop_12/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getAndDecrement()I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_12/app\ncases/drop_12/app/cases_drop_12__Main.go:179:39: field and method with the same name f\n\tcases/drop_12/app/cases_drop_12__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_12/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_12/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_12/Main$F;,cases/drop_12/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_12/Main$F;"
+  },
+  {
+    "name": "drop_13",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n13\n13\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_13/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_13__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_13/Main.java:12: internal: generated Go does not type-check (cases_drop_13__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_13/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry",
+        "method": "cases/drop_13/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_13/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_13/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry",
+        "method": "cases/drop_13/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_13/Main$F;",
+        "text": "cases/drop_13/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_13/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry",
+        "method": "cases/drop_13/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_13/Main$F;",
+        "text": "cases/drop_13/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.getPlain()I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_13/app\ncases/drop_13/app/cases_drop_13__Main.go:179:39: field and method with the same name f\n\tcases/drop_13/app/cases_drop_13__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_13/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_13/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_13/Main$F;,cases/drop_13/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_13/Main$F;"
+  },
+  {
+    "name": "drop_14",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_14/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_14__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_14/Main.java:12: internal: generated Go does not type-check (cases_drop_14__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_14/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry",
+        "method": "cases/drop_14/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V",
+        "text": "cases/drop_14/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_14/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry",
+        "method": "cases/drop_14/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_14/Main$F;",
+        "text": "cases/drop_14/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_14/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry",
+        "method": "cases/drop_14/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_14/Main$F;",
+        "text": "cases/drop_14/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.lazySet(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_14/app\ncases/drop_14/app/cases_drop_14__Main.go:170:39: field and method with the same name f\n\tcases/drop_14/app/cases_drop_14__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_14/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V,cases/drop_14/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_14/Main$F;,cases/drop_14/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_14/Main$F;"
+  },
+  {
+    "name": "drop_15",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_15/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_15__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_15/Main.java:12: internal: generated Go does not type-check (cases_drop_15__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_15/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry",
+        "method": "cases/drop_15/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V",
+        "text": "cases/drop_15/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_15/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry",
+        "method": "cases/drop_15/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_15/Main$F;",
+        "text": "cases/drop_15/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_15/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry",
+        "method": "cases/drop_15/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_15/Main$F;",
+        "text": "cases/drop_15/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.set(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_15/app\ncases/drop_15/app/cases_drop_15__Main.go:170:39: field and method with the same name f\n\tcases/drop_15/app/cases_drop_15__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_15/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V,cases/drop_15/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_15/Main$F;,cases/drop_15/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_15/Main$F;"
+  },
+  {
+    "name": "drop_16",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_16/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_16__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_16/Main.java:12: internal: generated Go does not type-check (cases_drop_16__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_16/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry",
+        "method": "cases/drop_16/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V",
+        "text": "cases/drop_16/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_16/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry",
+        "method": "cases/drop_16/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_16/Main$F;",
+        "text": "cases/drop_16/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_16/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry",
+        "method": "cases/drop_16/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_16/Main$F;",
+        "text": "cases/drop_16/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setPlain(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_16/app\ncases/drop_16/app/cases_drop_16__Main.go:170:39: field and method with the same name f\n\tcases/drop_16/app/cases_drop_16__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_16/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V,cases/drop_16/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_16/Main$F;,cases/drop_16/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_16/Main$F;"
+  },
+  {
+    "name": "drop_17",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_17/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_17__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_17/Main.java:12: internal: generated Go does not type-check (cases_drop_17__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_17/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry",
+        "method": "cases/drop_17/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V",
+        "text": "cases/drop_17/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_17/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry",
+        "method": "cases/drop_17/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_17/Main$F;",
+        "text": "cases/drop_17/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_17/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry",
+        "method": "cases/drop_17/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_17/Main$F;",
+        "text": "cases/drop_17/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.setRelease(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_17/app\ncases/drop_17/app/cases_drop_17__Main.go:170:39: field and method with the same name f\n\tcases/drop_17/app/cases_drop_17__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_17/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)V,cases/drop_17/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_17/Main$F;,cases/drop_17/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_17/Main$F;"
+  },
+  {
+    "name": "drop_18",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n13\n13\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_18/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_18__Main.go:161), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_18/Main.java:12: internal: generated Go does not type-check (cases_drop_18__Main.go:161), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_18/app\ncases/drop_18/app/cases_drop_18__Main.go:187:39: field and method with the same name f\n\tcases/drop_18/app/cases_drop_18__Main.go:178:2: other declaration of f\n",
+    "determinism": "same"
+  },
+  {
+    "name": "drop_19",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "false\nfalse\nfalse\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_19/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_19__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_19/Main.java:12: internal: generated Go does not type-check (cases_drop_19__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_19/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry",
+        "method": "cases/drop_19/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;",
+        "text": "cases/drop_19/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry"
+      },
+      {
+        "file": "cases/drop_19/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry",
+        "method": "cases/drop_19/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_19/Main$F;",
+        "text": "cases/drop_19/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry"
+      },
+      {
+        "file": "cases/drop_19/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry",
+        "method": "cases/drop_19/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_19/Main$F;",
+        "text": "cases/drop_19/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicInteger.weakCompareAndSetPlain(II)Z has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_19/app\ncases/drop_19/app/cases_drop_19__Main.go:179:39: field and method with the same name f\n\tcases/drop_19/app/cases_drop_19__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_19/Main.direct(Ljava/util/concurrent/atomic/AtomicInteger;)Ljava/lang/Object;,cases/drop_19/Main.lambda(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_19/Main$F;,cases/drop_19/Main.ref(Ljava/util/concurrent/atomic/AtomicInteger;)Lcases/drop_19/Main$F;"
+  },
+  {
+    "name": "drop_20",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "-1\n-2\n-3\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_20/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_20__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_20/Main.java:12: internal: generated Go does not type-check (cases_drop_20__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_20/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry",
+        "method": "cases/drop_20/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;",
+        "text": "cases/drop_20/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_20/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry",
+        "method": "cases/drop_20/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_20/Main$F;",
+        "text": "cases/drop_20/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_20/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry",
+        "method": "cases/drop_20/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_20/Main$F;",
+        "text": "cases/drop_20/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.decrementAndGet(I)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_20/app\ncases/drop_20/app/cases_drop_20__Main.go:179:39: field and method with the same name f\n\tcases/drop_20/app/cases_drop_20__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_20/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;,cases/drop_20/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_20/Main$F;,cases/drop_20/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_20/Main$F;"
+  },
+  {
+    "name": "drop_21",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "0\n0\n0\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_21/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_21__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_21/Main.java:12: internal: generated Go does not type-check (cases_drop_21__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_21/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry",
+        "method": "cases/drop_21/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;",
+        "text": "cases/drop_21/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_21/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry",
+        "method": "cases/drop_21/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_21/Main$F;",
+        "text": "cases/drop_21/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_21/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry",
+        "method": "cases/drop_21/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_21/Main$F;",
+        "text": "cases/drop_21/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.get(I)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_21/app\ncases/drop_21/app/cases_drop_21__Main.go:179:39: field and method with the same name f\n\tcases/drop_21/app/cases_drop_21__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_21/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;,cases/drop_21/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_21/Main$F;,cases/drop_21/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_21/Main$F;"
+  },
+  {
+    "name": "drop_22",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "0\n-1\n-2\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_22/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_22__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_22/Main.java:12: internal: generated Go does not type-check (cases_drop_22__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_22/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry",
+        "method": "cases/drop_22/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;",
+        "text": "cases/drop_22/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_22/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry",
+        "method": "cases/drop_22/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_22/Main$F;",
+        "text": "cases/drop_22/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_22/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry",
+        "method": "cases/drop_22/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_22/Main$F;",
+        "text": "cases/drop_22/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndDecrement(I)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_22/app\ncases/drop_22/app/cases_drop_22__Main.go:179:39: field and method with the same name f\n\tcases/drop_22/app/cases_drop_22__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_22/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;,cases/drop_22/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_22/Main$F;,cases/drop_22/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_22/Main$F;"
+  },
+  {
+    "name": "drop_23",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "0\n1\n2\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_23/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_23__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_23/Main.java:12: internal: generated Go does not type-check (cases_drop_23__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_23/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry",
+        "method": "cases/drop_23/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;",
+        "text": "cases/drop_23/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_23/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry",
+        "method": "cases/drop_23/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_23/Main$F;",
+        "text": "cases/drop_23/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_23/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry",
+        "method": "cases/drop_23/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_23/Main$F;",
+        "text": "cases/drop_23/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndIncrement(I)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_23/app\ncases/drop_23/app/cases_drop_23__Main.go:179:39: field and method with the same name f\n\tcases/drop_23/app/cases_drop_23__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_23/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;,cases/drop_23/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_23/Main$F;,cases/drop_23/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_23/Main$F;"
+  },
+  {
+    "name": "drop_24",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "0\n1\n1\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_24/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_24__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_24/Main.java:12: internal: generated Go does not type-check (cases_drop_24__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_24/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry",
+        "method": "cases/drop_24/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;",
+        "text": "cases/drop_24/Main.java:13: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_24/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry",
+        "method": "cases/drop_24/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_24/Main$F;",
+        "text": "cases/drop_24/Main.java:14: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_24/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry",
+        "method": "cases/drop_24/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_24/Main$F;",
+        "text": "cases/drop_24/Main.java:15: unmodelled-member: method java.util.concurrent.atomic.AtomicIntegerArray.getAndSet(II)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_24/app\ncases/drop_24/app/cases_drop_24__Main.go:179:39: field and method with the same name f\n\tcases/drop_24/app/cases_drop_24__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_24/Main.direct(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Ljava/lang/Object;,cases/drop_24/Main.lambda(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_24/Main$F;,cases/drop_24/Main.ref(Ljava/util/concurrent/atomic/AtomicIntegerArray;)Lcases/drop_24/Main$F;"
+  },
+  {
+    "name": "drop_25",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "[0, 0]\n[0, 0]\n[0, 0]\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_25/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_25__Main.go:161), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_25/Main.java:12: internal: generated Go does not type-check (cases_drop_25__Main.go:161), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_25/app\ncases/drop_25/app/cases_drop_25__Main.go:187:39: field and method with the same name f\n\tcases/drop_25/app/cases_drop_25__Main.go:178:2: other declaration of f\n",
+    "determinism": "same"
+  },
+  {
+    "name": "drop_26",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "IllegalStateException\nIllegalStateException\nIllegalStateException\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_26/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_26__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_26/Main.java:12: internal: generated Go does not type-check (cases_drop_26__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_26/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(I)I has no pack model entry",
+        "method": "cases/drop_26/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;",
+        "text": "cases/drop_26/Main.java:13: unmodelled-member: method java.util.regex.Matcher.end(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_26/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(I)I has no pack model entry",
+        "method": "cases/drop_26/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_26/Main$F;",
+        "text": "cases/drop_26/Main.java:14: unmodelled-member: method java.util.regex.Matcher.end(I)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_26/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(I)I has no pack model entry",
+        "method": "cases/drop_26/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_26/Main$F;",
+        "text": "cases/drop_26/Main.java:15: unmodelled-member: method java.util.regex.Matcher.end(I)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_26/app\ncases/drop_26/app/cases_drop_26__Main.go:179:39: field and method with the same name f\n\tcases/drop_26/app/cases_drop_26__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_26/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;,cases/drop_26/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_26/Main$F;,cases/drop_26/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_26/Main$F;"
+  },
+  {
+    "name": "drop_27",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "IllegalStateException\nIllegalStateException\nIllegalStateException\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_27/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_27__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_27/Main.java:12: internal: generated Go does not type-check (cases_drop_27__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_27/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry",
+        "method": "cases/drop_27/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;",
+        "text": "cases/drop_27/Main.java:13: unmodelled-member: method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_27/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry",
+        "method": "cases/drop_27/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_27/Main$F;",
+        "text": "cases/drop_27/Main.java:14: unmodelled-member: method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_27/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry",
+        "method": "cases/drop_27/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_27/Main$F;",
+        "text": "cases/drop_27/Main.java:15: unmodelled-member: method java.util.regex.Matcher.end(Ljava/lang/String;)I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_27/app\ncases/drop_27/app/cases_drop_27__Main.go:179:39: field and method with the same name f\n\tcases/drop_27/app/cases_drop_27__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_27/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;,cases/drop_27/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_27/Main$F;,cases/drop_27/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_27/Main$F;"
+  },
+  {
+    "name": "drop_28",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "xx\nxx\nxx\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_28/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_28__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_28/Main.java:12: internal: generated Go does not type-check (cases_drop_28__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_28/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_28/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;",
+        "text": "cases/drop_28/Main.java:13: unmodelled-member: method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_28/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_28/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_28/Main$F;",
+        "text": "cases/drop_28/Main.java:14: unmodelled-member: method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_28/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_28/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_28/Main$F;",
+        "text": "cases/drop_28/Main.java:15: unmodelled-member: method java.util.regex.Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_28/app\ncases/drop_28/app/cases_drop_28__Main.go:179:39: field and method with the same name f\n\tcases/drop_28/app/cases_drop_28__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_28/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;,cases/drop_28/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_28/Main$F;,cases/drop_28/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_28/Main$F;"
+  },
+  {
+    "name": "drop_29",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "xa\nxa\nxa\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_29/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_29__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_29/Main.java:12: internal: generated Go does not type-check (cases_drop_29__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_29/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_29/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;",
+        "text": "cases/drop_29/Main.java:13: unmodelled-member: method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_29/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_29/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_29/Main$F;",
+        "text": "cases/drop_29/Main.java:14: unmodelled-member: method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_29/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry",
+        "method": "cases/drop_29/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_29/Main$F;",
+        "text": "cases/drop_29/Main.java:15: unmodelled-member: method java.util.regex.Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_29/app\ncases/drop_29/app/cases_drop_29__Main.go:179:39: field and method with the same name f\n\tcases/drop_29/app/cases_drop_29__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_29/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;,cases/drop_29/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_29/Main$F;,cases/drop_29/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_29/Main$F;"
+  },
+  {
+    "name": "drop_30",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "java.util.regex.Matcher[pattern=(?<x>a) region=0,1 lastmatch=]\njava.util.regex.Matcher[pattern=(?<x>a) region=0,1 lastmatch=]\njava.util.regex.Matcher[pattern=(?<x>a) region=0,1 lastmatch=]\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_30/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_30__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_30/Main.java:12: internal: generated Go does not type-check (cases_drop_30__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_30/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry",
+        "method": "cases/drop_30/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;",
+        "text": "cases/drop_30/Main.java:13: unmodelled-member: method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_30/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry",
+        "method": "cases/drop_30/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_30/Main$F;",
+        "text": "cases/drop_30/Main.java:14: unmodelled-member: method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_30/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry",
+        "method": "cases/drop_30/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_30/Main$F;",
+        "text": "cases/drop_30/Main.java:15: unmodelled-member: method java.util.regex.Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_30/app\ncases/drop_30/app/cases_drop_30__Main.go:179:39: field and method with the same name f\n\tcases/drop_30/app/cases_drop_30__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_30/Main.direct(Ljava/util/regex/Matcher;)Ljava/lang/Object;,cases/drop_30/Main.lambda(Ljava/util/regex/Matcher;)Lcases/drop_30/Main$F;,cases/drop_30/Main.ref(Ljava/util/regex/Matcher;)Lcases/drop_30/Main$F;"
+  },
+  {
+    "name": "drop_31",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "java.util.regex.Pattern$$Lambda/0x0000007001041318@4554617c\njava.util.regex.Pattern$$Lambda/0x0000007001041318@677327b6\njava.util.regex.Pattern$$Lambda/0x0000007001041318@7f31245a\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_31/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_31__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_31/Main.java:12: internal: generated Go does not type-check (cases_drop_31__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_31/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_31/Main.direct(Ljava/util/regex/Pattern;)Ljava/lang/Object;",
+        "text": "cases/drop_31/Main.java:13: unmodelled-member: method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_31/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_31/Main.ref(Ljava/util/regex/Pattern;)Lcases/drop_31/Main$F;",
+        "text": "cases/drop_31/Main.java:14: unmodelled-member: method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_31/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_31/Main.lambda(Ljava/util/regex/Pattern;)Lcases/drop_31/Main$F;",
+        "text": "cases/drop_31/Main.java:15: unmodelled-member: method java.util.regex.Pattern.asMatchPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_31/app\ncases/drop_31/app/cases_drop_31__Main.go:179:39: field and method with the same name f\n\tcases/drop_31/app/cases_drop_31__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_31/Main.direct(Ljava/util/regex/Pattern;)Ljava/lang/Object;,cases/drop_31/Main.lambda(Ljava/util/regex/Pattern;)Lcases/drop_31/Main$F;,cases/drop_31/Main.ref(Ljava/util/regex/Pattern;)Lcases/drop_31/Main$F;"
+  },
+  {
+    "name": "drop_32",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "java.util.regex.Pattern$$Lambda/0x0000007001041318@4554617c\njava.util.regex.Pattern$$Lambda/0x0000007001041318@677327b6\njava.util.regex.Pattern$$Lambda/0x0000007001041318@7f31245a\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_32/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_32__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_32/Main.java:12: internal: generated Go does not type-check (cases_drop_32__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_32/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_32/Main.direct(Ljava/util/regex/Pattern;)Ljava/lang/Object;",
+        "text": "cases/drop_32/Main.java:13: unmodelled-member: method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_32/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_32/Main.ref(Ljava/util/regex/Pattern;)Lcases/drop_32/Main$F;",
+        "text": "cases/drop_32/Main.java:14: unmodelled-member: method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_32/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry",
+        "method": "cases/drop_32/Main.lambda(Ljava/util/regex/Pattern;)Lcases/drop_32/Main$F;",
+        "text": "cases/drop_32/Main.java:15: unmodelled-member: method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_32/app\ncases/drop_32/app/cases_drop_32__Main.go:179:39: field and method with the same name f\n\tcases/drop_32/app/cases_drop_32__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_32/Main.direct(Ljava/util/regex/Pattern;)Ljava/lang/Object;,cases/drop_32/Main.lambda(Ljava/util/regex/Pattern;)Lcases/drop_32/Main$F;,cases/drop_32/Main.ref(Ljava/util/regex/Pattern;)Lcases/drop_32/Main$F;"
+  },
+  {
+    "name": "drop_33",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "a\na\na\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_33/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_33__Main.go:161), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_33/Main.java:12: internal: generated Go does not type-check (cases_drop_33__Main.go:161), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_33/app\ncases/drop_33/app/cases_drop_33__Main.go:187:39: field and method with the same name f\n\tcases/drop_33/app/cases_drop_33__Main.go:178:2: other declaration of f\n",
+    "determinism": "same"
+  },
+  {
+    "name": "drop_34",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_34/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_34__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_34/Main.java:12: internal: generated Go does not type-check (cases_drop_34__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_34/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry",
+        "method": "cases/drop_34/Main.direct(Ljava/util/concurrent/Semaphore;)V",
+        "text": "cases/drop_34/Main.java:13: unmodelled-member: method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_34/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry",
+        "method": "cases/drop_34/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_34/Main$F;",
+        "text": "cases/drop_34/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_34/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry",
+        "method": "cases/drop_34/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_34/Main$F;",
+        "text": "cases/drop_34/Main.java:15: unmodelled-member: method java.util.concurrent.Semaphore.acquire(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_34/app\ncases/drop_34/app/cases_drop_34__Main.go:170:39: field and method with the same name f\n\tcases/drop_34/app/cases_drop_34__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_34/Main.direct(Ljava/util/concurrent/Semaphore;)V,cases/drop_34/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_34/Main$F;,cases/drop_34/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_34/Main$F;"
+  },
+  {
+    "name": "drop_35",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_35/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_35__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_35/Main.java:12: internal: generated Go does not type-check (cases_drop_35__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_35/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry",
+        "method": "cases/drop_35/Main.direct(Ljava/util/concurrent/Semaphore;)V",
+        "text": "cases/drop_35/Main.java:13: unmodelled-member: method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_35/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry",
+        "method": "cases/drop_35/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_35/Main$F;",
+        "text": "cases/drop_35/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_35/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry",
+        "method": "cases/drop_35/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_35/Main$F;",
+        "text": "cases/drop_35/Main.java:15: unmodelled-member: method java.util.concurrent.Semaphore.acquireUninterruptibly()V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_35/app\ncases/drop_35/app/cases_drop_35__Main.go:170:39: field and method with the same name f\n\tcases/drop_35/app/cases_drop_35__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_35/Main.direct(Ljava/util/concurrent/Semaphore;)V,cases/drop_35/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_35/Main$F;,cases/drop_35/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_35/Main$F;"
+  },
+  {
+    "name": "drop_36",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "20\n0\n0\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_36/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_36__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_36/Main.java:12: internal: generated Go does not type-check (cases_drop_36__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_36/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry",
+        "method": "cases/drop_36/Main.direct(Ljava/util/concurrent/Semaphore;)Ljava/lang/Object;",
+        "text": "cases/drop_36/Main.java:13: unmodelled-member: method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_36/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry",
+        "method": "cases/drop_36/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_36/Main$F;",
+        "text": "cases/drop_36/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry"
+      },
+      {
+        "file": "cases/drop_36/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry",
+        "method": "cases/drop_36/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_36/Main$F;",
+        "text": "cases/drop_36/Main.java:15: unmodelled-member: method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_36/app\ncases/drop_36/app/cases_drop_36__Main.go:179:39: field and method with the same name f\n\tcases/drop_36/app/cases_drop_36__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_36/Main.direct(Ljava/util/concurrent/Semaphore;)Ljava/lang/Object;,cases/drop_36/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_36/Main$F;,cases/drop_36/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_36/Main$F;"
+  },
+  {
+    "name": "drop_37",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "ok\nok\nok\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_37/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_37__Main.go:159), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_37/Main.java:12: internal: generated Go does not type-check (cases_drop_37__Main.go:159), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_37/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.release(I)V has no pack model entry",
+        "method": "cases/drop_37/Main.direct(Ljava/util/concurrent/Semaphore;)V",
+        "text": "cases/drop_37/Main.java:13: unmodelled-member: method java.util.concurrent.Semaphore.release(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_37/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.release(I)V has no pack model entry",
+        "method": "cases/drop_37/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_37/Main$F;",
+        "text": "cases/drop_37/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.release(I)V has no pack model entry"
+      },
+      {
+        "file": "cases/drop_37/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.release(I)V has no pack model entry",
+        "method": "cases/drop_37/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_37/Main$F;",
+        "text": "cases/drop_37/Main.java:15: unmodelled-member: method java.util.concurrent.Semaphore.release(I)V has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_37/app\ncases/drop_37/app/cases_drop_37__Main.go:170:39: field and method with the same name f\n\tcases/drop_37/app/cases_drop_37__Main.go:161:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_37/Main.direct(Ljava/util/concurrent/Semaphore;)V,cases/drop_37/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_37/Main$F;,cases/drop_37/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_37/Main$F;"
+  },
+  {
+    "name": "drop_38",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "true\ntrue\ntrue\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_38/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_38__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_38/Main.java:12: internal: generated Go does not type-check (cases_drop_38__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_38/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry",
+        "method": "cases/drop_38/Main.direct(Ljava/util/concurrent/Semaphore;)Ljava/lang/Object;",
+        "text": "cases/drop_38/Main.java:13: unmodelled-member: method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry"
+      },
+      {
+        "file": "cases/drop_38/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry",
+        "method": "cases/drop_38/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_38/Main$F;",
+        "text": "cases/drop_38/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry"
+      },
+      {
+        "file": "cases/drop_38/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry",
+        "method": "cases/drop_38/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_38/Main$F;",
+        "text": "cases/drop_38/Main.java:15: unmodelled-member: method java.util.concurrent.Semaphore.tryAcquire(I)Z has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_38/app\ncases/drop_38/app/cases_drop_38__Main.go:179:39: field and method with the same name f\n\tcases/drop_38/app/cases_drop_38__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_38/Main.direct(Ljava/util/concurrent/Semaphore;)Ljava/lang/Object;,cases/drop_38/Main.lambda(Ljava/util/concurrent/Semaphore;)Lcases/drop_38/Main$F;,cases/drop_38/Main.ref(Ljava/util/concurrent/Semaphore;)Lcases/drop_38/Main$F;"
+  },
+  {
+    "name": "drop_39",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "0\n0\n0\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_39/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_39__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_39/Main.java:12: internal: generated Go does not type-check (cases_drop_39__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_39/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry",
+        "method": "cases/drop_39/Main.direct(Ljava/util/concurrent/TimeUnit;)Ljava/lang/Object;",
+        "text": "cases/drop_39/Main.java:13: unmodelled-member: method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry"
+      },
+      {
+        "file": "cases/drop_39/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry",
+        "method": "cases/drop_39/Main.ref(Ljava/util/concurrent/TimeUnit;)Lcases/drop_39/Main$F;",
+        "text": "cases/drop_39/Main.java:14: unmodelled-member: method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry"
+      },
+      {
+        "file": "cases/drop_39/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry",
+        "method": "cases/drop_39/Main.lambda(Ljava/util/concurrent/TimeUnit;)Lcases/drop_39/Main$F;",
+        "text": "cases/drop_39/Main.java:15: unmodelled-member: method java.util.concurrent.TimeUnit.toDays(J)J has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_39/app\ncases/drop_39/app/cases_drop_39__Main.go:179:39: field and method with the same name f\n\tcases/drop_39/app/cases_drop_39__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_39/Main.direct(Ljava/util/concurrent/TimeUnit;)Ljava/lang/Object;,cases/drop_39/Main.lambda(Ljava/util/concurrent/TimeUnit;)Lcases/drop_39/Main$F;,cases/drop_39/Main.ref(Ljava/util/concurrent/TimeUnit;)Lcases/drop_39/Main$F;"
+  },
+  {
+    "name": "drop_40",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "Seconds\nSeconds\nSeconds\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/drop_40/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_drop_40__Main.go:156), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/drop_40/Main.java:12: internal: generated Go does not type-check (cases_drop_40__Main.go:156), and it could not be isolated to a method: \tother declaration of f"
+      },
+      {
+        "file": "cases/drop_40/Main.java",
+        "line": 13,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry",
+        "method": "cases/drop_40/Main.direct(Ljava/util/concurrent/TimeUnit;)Ljava/lang/Object;",
+        "text": "cases/drop_40/Main.java:13: unmodelled-member: method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_40/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry",
+        "method": "cases/drop_40/Main.ref(Ljava/util/concurrent/TimeUnit;)Lcases/drop_40/Main$F;",
+        "text": "cases/drop_40/Main.java:14: unmodelled-member: method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry"
+      },
+      {
+        "file": "cases/drop_40/Main.java",
+        "line": 15,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry",
+        "method": "cases/drop_40/Main.lambda(Ljava/util/concurrent/TimeUnit;)Lcases/drop_40/Main$F;",
+        "text": "cases/drop_40/Main.java:15: unmodelled-member: method java.util.concurrent.TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit; has no pack model entry"
+      }
+    ],
+    "build_error": "# jagoreview/cases/drop_40/app\ncases/drop_40/app/cases_drop_40__Main.go:179:39: field and method with the same name f\n\tcases/drop_40/app/cases_drop_40__Main.go:170:2: other declaration of f\n",
+    "determinism": "same",
+    "not_emitted": "cases/drop_40/Main.direct(Ljava/util/concurrent/TimeUnit;)Ljava/lang/Object;,cases/drop_40/Main.lambda(Ljava/util/concurrent/TimeUnit;)Lcases/drop_40/Main$F;,cases/drop_40/Main.ref(Ljava/util/concurrent/TimeUnit;)Lcases/drop_40/Main$F;"
+  }
+]

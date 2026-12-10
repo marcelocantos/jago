@@ -1,0 +1,41 @@
+case	member	direct	method reference	lambda	program
+drop_01	java/net/URI.getRawAuthority()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_02	java/net/URI.getRawFragment()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_03	java/net/URI.getRawSchemeSpecificPart()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_04	java/net/URI.getRawUserInfo()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_05	java/net/URI.toString()	emitted	emitted	emitted	BUILD_FAILURE
+drop_06	java/nio/charset/Charset.name()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_07	java/nio/charset/Charset.displayName()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_08	java/nio/charset/Charset.toString()	emitted	emitted	emitted	BUILD_FAILURE
+drop_09	java/util/concurrent/atomic/AtomicInteger.doubleValue()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_10	java/util/concurrent/atomic/AtomicInteger.longValue()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_11	java/util/concurrent/atomic/AtomicInteger.getAcquire()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_12	java/util/concurrent/atomic/AtomicInteger.getAndDecrement()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_13	java/util/concurrent/atomic/AtomicInteger.getPlain()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_14	java/util/concurrent/atomic/AtomicInteger.lazySet(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_15	java/util/concurrent/atomic/AtomicInteger.set(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_16	java/util/concurrent/atomic/AtomicInteger.setPlain(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_17	java/util/concurrent/atomic/AtomicInteger.setRelease(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_18	java/util/concurrent/atomic/AtomicInteger.toString()	emitted	emitted	emitted	BUILD_FAILURE
+drop_19	java/util/concurrent/atomic/AtomicInteger.weakCompareAndSetPlain(II)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_20	java/util/concurrent/atomic/AtomicIntegerArray.decrementAndGet(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_21	java/util/concurrent/atomic/AtomicIntegerArray.get(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_22	java/util/concurrent/atomic/AtomicIntegerArray.getAndDecrement(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_23	java/util/concurrent/atomic/AtomicIntegerArray.getAndIncrement(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_24	java/util/concurrent/atomic/AtomicIntegerArray.getAndSet(II)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_25	java/util/concurrent/atomic/AtomicIntegerArray.toString()	emitted	emitted	emitted	BUILD_FAILURE
+drop_26	java/util/regex/Matcher.end(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_27	java/util/regex/Matcher.end(Ljava/lang/String;)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_28	java/util/regex/Matcher.replaceAll(Ljava/lang/String;)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_29	java/util/regex/Matcher.replaceFirst(Ljava/lang/String;)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_30	java/util/regex/Matcher.reset(Ljava/lang/String;)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_31	java/util/regex/Pattern.asMatchPredicate()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_32	java/util/regex/Pattern.asPredicate()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_33	java/util/regex/Pattern.toString()	emitted	emitted	emitted	BUILD_FAILURE
+drop_34	java/util/concurrent/Semaphore.acquire(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_35	java/util/concurrent/Semaphore.acquireUninterruptibly()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_36	java/util/concurrent/Semaphore.drainPermits()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_37	java/util/concurrent/Semaphore.release(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_38	java/util/concurrent/Semaphore.tryAcquire(I)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_39	java/util/concurrent/TimeUnit.toDays(J)	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE
+drop_40	java/util/concurrent/TimeUnit.toChronoUnit()	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	BUILD_FAILURE

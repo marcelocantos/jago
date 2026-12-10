@@ -1,12 +1,12 @@
 {
   "service": "metersphere",
   "pin": "ff4bcf55a5f10ee69cd1a900ed9e016907ce559c",
-  "clone": "FAIL",
-  "build": "blocked",
-  "jar": "blocked",
-  "dependencies": "blocked",
-  "boot": "blocked",
-  "ready": "blocked",
-  "error": "error: RPC failed; curl 56 Recv failure: Connection reset by peer",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 302",
+  "error": "",
   "remapped": {}
 }

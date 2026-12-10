@@ -6,7 +6,7 @@
 | kkfileview | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | litemall | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | mall-admin | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
-| metersphere | FAIL | blocked | blocked | blocked | blocked | blocked | error: RPC failed; curl 56 Recv failure: Connection reset by peer |
+| metersphere | PASS | PASS | PASS | PASS | PASS | PASS 302 | — |
 | piggymetrics | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |
 | reitti-oldest | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | reitti | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |

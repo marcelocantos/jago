@@ -3,338 +3,6 @@
 
 package java
 
-// ArrayDeque's storage, kept from the list runtime before the lists
-// were rewritten on the JDK's structure (D55). The generator for the
-// queues (family 4) holds it to the JVM.
-
-var arrayDequeClass = jdkClass("java.util.ArrayDeque", KindClass)
-
-// dequeBase is the storage and behaviour shared by the list classes.
-type dequeBase struct {
-	elems     []any
-	modCount  int32
-	fixedSize bool // Arrays.asList: set is allowed, resizing is not
-	immutable bool
-	noNulls   bool // List.of: null arguments to queries throw
-	class     *Class
-	self      Collection
-}
-
-func (l *dequeBase) Class_() *Class { return l.class }
-func (l *dequeBase) Size() int32    { return int32(len(l.elems)) }
-func (l *dequeBase) IsEmpty() bool  { return len(l.elems) == 0 }
-
-func (l *dequeBase) mutable() {
-	if l.immutable {
-		panic(unsupported())
-	}
-}
-
-func (l *dequeBase) resizable() {
-	if l.immutable || l.fixedSize {
-		panic(unsupported())
-	}
-}
-
-func (l *dequeBase) query(o any) {
-	if l.noNulls && o == nil {
-		panic(NewNullPointerException(NullString))
-	}
-}
-
-func (l *dequeBase) index(i int32) {
-	if i < 0 || int(i) >= len(l.elems) {
-		n := IntToString(int32(len(l.elems)))
-		switch l.class {
-		case immutableListClass:
-			panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + " Size: " + n))
-		case linkedListClass:
-			panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + ", Size: " + n))
-		}
-		panic(NewIndexOutOfBoundsException("Index " + IntToString(i) + " out of bounds for length " + n))
-	}
-}
-
-func (l *dequeBase) Get(i int32) any {
-	l.index(i)
-	return l.elems[i]
-}
-
-func (l *dequeBase) Set(i int32, e any) any {
-	l.mutable()
-	l.index(i)
-	old := l.elems[i]
-	l.elems[i] = e
-	return old
-}
-
-func (l *dequeBase) Add(e any) bool {
-	l.resizable()
-	l.modCount++
-	l.elems = append(l.elems, e)
-	return true
-}
-
-func (l *dequeBase) AddAt(i int32, e any) {
-	l.resizable()
-	if i < 0 || int(i) > len(l.elems) {
-		panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + ", Size: " + IntToString(int32(len(l.elems)))))
-	}
-	l.modCount++
-	l.elems = append(l.elems, nil)
-	copy(l.elems[i+1:], l.elems[i:])
-	l.elems[i] = e
-}
-
-func (l *dequeBase) AddAll(c Collection) bool {
-	l.resizable()
-	if c == nil {
-		panic(NewNullPointerException("Cannot invoke \"java.util.Collection.toArray()\" because \"c\" is null"))
-	}
-	add := c.ToArray()
-	l.modCount++
-	l.elems = append(l.elems, add...)
-	return len(add) > 0
-}
-
-func (l *dequeBase) AddAllAt(i int32, c Collection) bool {
-	l.resizable()
-	if i < 0 || int(i) > len(l.elems) {
-		panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + ", Size: " + IntToString(int32(len(l.elems)))))
-	}
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	add := c.ToArray()
-	l.modCount++
-	out := make([]any, 0, len(l.elems)+len(add))
-	out = append(out, l.elems[:i]...)
-	out = append(out, add...)
-	out = append(out, l.elems[i:]...)
-	l.elems = out
-	return len(add) > 0
-}
-
-func (l *dequeBase) RemoveAt(i int32) any {
-	l.resizable()
-	l.index(i)
-	old := l.elems[i]
-	l.modCount++
-	copy(l.elems[i:], l.elems[i+1:])
-	l.elems[len(l.elems)-1] = nil
-	l.elems = l.elems[:len(l.elems)-1]
-	return old
-}
-
-func (l *dequeBase) IndexOf(o any) int32 {
-	l.query(o)
-	for i, e := range l.elems {
-		if ObjectsEquals(o, e) {
-			return int32(i)
-		}
-	}
-	return -1
-}
-
-func (l *dequeBase) LastIndexOf(o any) int32 {
-	l.query(o)
-	for i := len(l.elems) - 1; i >= 0; i-- {
-		if ObjectsEquals(o, l.elems[i]) {
-			return int32(i)
-		}
-	}
-	return -1
-}
-
-func (l *dequeBase) Contains(o any) bool { return l.IndexOf(o) >= 0 }
-
-func (l *dequeBase) Remove(o any) bool {
-	l.resizable()
-	i := l.IndexOf(o)
-	if i < 0 {
-		return false
-	}
-	l.RemoveAt(i)
-	return true
-}
-
-func (l *dequeBase) Clear() {
-	l.resizable()
-	l.modCount++
-	l.elems = nil
-}
-
-func (l *dequeBase) ContainsAll(c Collection) bool { return containsAll(l.self, c) }
-
-func (l *dequeBase) filter(keep func(any) bool) bool {
-	l.resizable()
-	out := l.elems[:0:0]
-	for _, e := range l.elems {
-		if keep(e) {
-			out = append(out, e)
-		}
-	}
-	if len(out) == len(l.elems) {
-		return false
-	}
-	l.modCount++
-	l.elems = out
-	return true
-}
-
-func (l *dequeBase) RemoveAll(c Collection) bool {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	return l.filter(func(e any) bool { return !c.Contains(e) })
-}
-
-func (l *dequeBase) RetainAll(c Collection) bool {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	return l.filter(func(e any) bool { return c.Contains(e) })
-}
-
-func (l *dequeBase) RemoveIf(p Predicate) bool {
-	needFn(p == nil)
-	if l.immutable {
-		panic(unsupported())
-	}
-	return l.filter(func(e any) bool { return !p(e) })
-}
-
-func (l *dequeBase) ToArray() []any { return append([]any{}, l.elems...) }
-
-func (l *dequeBase) Stream() *Stream { return streamOfIterable(l.self) }
-
-func (l *dequeBase) ForEach(f Consumer) {
-	needFn(f == nil)
-	mc := l.modCount
-	for i := 0; i < len(l.elems) && l.modCount == mc; i++ {
-		f(l.elems[i])
-	}
-	if l.modCount != mc {
-		panic(newConcurrentModification())
-	}
-}
-
-func (l *dequeBase) ToString() string  { return collectionToString(l.self) }
-
-func (l *dequeBase) Sort(c Comparator) {
-	l.mutable()
-	mc := l.modCount
-	sortStable(l.elems, c)
-	if l.modCount != mc {
-		panic(newConcurrentModification())
-	}
-	l.modCount++
-}
-
-func (l *dequeBase) ReplaceAll(op UnaryOperator) {
-	needFn(op == nil)
-	l.mutable()
-	for i := range l.elems {
-		l.elems[i] = op(l.elems[i])
-	}
-}
-
-func (l *dequeBase) GetFirst() any {
-	if len(l.elems) == 0 {
-		panic(New0((*NoSuchElementException).Init0))
-	}
-	return l.elems[0]
-}
-
-func (l *dequeBase) GetLast() any {
-	if len(l.elems) == 0 {
-		panic(New0((*NoSuchElementException).Init0))
-	}
-	return l.elems[len(l.elems)-1]
-}
-
-func (l *dequeBase) RemoveFirst() any {
-	l.resizable()
-	if len(l.elems) == 0 {
-		panic(New0((*NoSuchElementException).Init0))
-	}
-	return l.RemoveAt(0)
-}
-
-func (l *dequeBase) RemoveLast() any {
-	l.resizable()
-	if len(l.elems) == 0 {
-		panic(New0((*NoSuchElementException).Init0))
-	}
-	return l.RemoveAt(int32(len(l.elems) - 1))
-}
-
-func (l *dequeBase) AddFirst(e any) { l.AddAt(0, e) }
-func (l *dequeBase) AddLast(e any)  { l.Add(e) }
-
-// Reversed is List.reversed(): a view that reads and writes through.
-
-// dequeIterList is what the list iterators need of a list: a dequeBase, or a
-// view.
-type dequeIterList interface {
-	Size() int32
-	Get(i int32) any
-	Set(i int32, e any) any
-	AddAt(i int32, e any)
-	RemoveAt(i int32) any
-	dequeModCnt() int32
-	// noResize is set for an immutable or fixed-size list: Iterator.remove
-	// is unsupported.
-	noResize() bool
-}
-
-func (l *dequeBase) dequeModCnt() int32  { return l.modCount }
-func (l *dequeBase) noResize() bool { return l.immutable || l.fixedSize }
-
-// dequeIter is ArrayList.Itr: fail-fast on next and remove.
-type dequeIter struct {
-	l        dequeIterList
-	cursor   int
-	last     int
-	expected int32
-}
-
-func (l *dequeBase) Iterator() Iterator {
-	return &dequeIter{l: l, last: -1, expected: l.modCount}
-}
-
-func (it *dequeIter) HasNext() bool { return it.cursor != int(it.l.Size()) }
-
-func (it *dequeIter) check() {
-	if it.l.dequeModCnt() != it.expected {
-		panic(newConcurrentModification())
-	}
-}
-
-func (it *dequeIter) Next() any {
-	it.check()
-	if it.cursor >= int(it.l.Size()) {
-		panic(New0((*NoSuchElementException).Init0))
-	}
-	it.last = it.cursor
-	it.cursor++
-	return it.l.Get(int32(it.last))
-}
-
-func (it *dequeIter) Remove() {
-	if it.l.noResize() {
-		panic(unsupported())
-	}
-	if it.last < 0 {
-		panic(New0((*IllegalStateException).Init0))
-	}
-	it.check()
-	it.l.RemoveAt(int32(it.last))
-	it.cursor = it.last
-	it.last = -1
-	it.expected = it.l.dequeModCnt()
-}
-
 // Deque is java.util.Deque; Queue is the same Go type.
 type Deque interface {
 	Collection
@@ -363,90 +31,590 @@ type Deque interface {
 // Queue is java.util.Queue.
 type Queue = Deque
 
-func (l *dequeBase) Push(e any)            { l.AddAt(0, e) }
-func (l *dequeBase) Pop() any              { return l.RemoveFirst() }
-func (l *dequeBase) Offer(e any) bool      { return l.Add(e) }
-func (l *dequeBase) OfferFirst(e any) bool { l.AddAt(0, e); return true }
-func (l *dequeBase) OfferLast(e any) bool  { return l.Add(e) }
-func (l *dequeBase) Element() any          { return l.GetFirst() }
-func (l *dequeBase) RemoveHead() any       { return l.RemoveFirst() }
-func (l *dequeBase) Peek() any             { return l.PeekFirst() }
-func (l *dequeBase) Poll() any             { return l.PollFirst() }
+var (
+	arrayDequeClass     = jdkClass("java.util.ArrayDeque", KindClass)
+	arrayDequeItrClass  = jdkClass("java.util.ArrayDeque$DeqIterator", KindClass)
+	arrayDequeDescClass = jdkClass("java.util.ArrayDeque$DescendingIterator", KindClass)
+)
 
-func (l *dequeBase) PeekFirst() any {
-	if len(l.elems) == 0 {
-		return nil
-	}
-	return l.elems[0]
+// ArrayDeque is java.util.ArrayDeque (JDK 21): a circular array with the
+// JDK's growth and deletion, so that an iterator meets a concurrent
+// modification exactly where the JVM's does (a null slot, D66).
+type ArrayDeque struct {
+	es         []any
+	head, tail int
 }
 
-func (l *dequeBase) PeekLast() any {
-	if len(l.elems) == 0 {
-		return nil
-	}
-	return l.elems[len(l.elems)-1]
-}
-
-func (l *dequeBase) PollFirst() any {
-	if len(l.elems) == 0 {
-		return nil
-	}
-	return l.RemoveAt(0)
-}
-
-func (l *dequeBase) PollLast() any {
-	if len(l.elems) == 0 {
-		return nil
-	}
-	return l.RemoveAt(int32(len(l.elems) - 1))
-}
-
-func (l *dequeBase) DescendingIterator() Iterator {
-	out := make([]any, len(l.elems))
-	for i, e := range l.elems {
-		out[len(out)-1-i] = e
-	}
-	return &sliceIterator{elems: out, remove: func(_ int, e any) {
-		for i := len(l.elems) - 1; i >= 0; i-- {
-			if l.elems[i] == e {
-				l.RemoveAt(int32(i))
-				return
-			}
-		}
-	}}
-}
-
-// ArrayDeque is java.util.ArrayDeque: null elements are rejected.
-type ArrayDeque struct{ dequeBase }
+const arrayDequeMaxSize = 1<<31 - 1 - 8
 
 // NewArrayDeque is `new ArrayDeque<>()`.
-func NewArrayDeque() *ArrayDeque {
-	d := &ArrayDeque{}
-	d.class, d.self = arrayDequeClass, d
-	return d
+func NewArrayDeque() *ArrayDeque { return &ArrayDeque{es: make([]any, 16+1)} }
+
+// NewArrayDequeCap is `new ArrayDeque<>(int)`.
+func NewArrayDequeCap(n int32) *ArrayDeque {
+	switch {
+	case n < 1:
+		n = 1
+	case n == 1<<31-1:
+	default:
+		n++
+	}
+	return &ArrayDeque{es: make([]any, n)}
 }
 
 // NewArrayDequeOf is `new ArrayDeque<>(Collection)`.
 func NewArrayDequeOf(c Collection) *ArrayDeque {
-	d := NewArrayDeque()
-	for _, e := range c.ToArray() {
-		d.Add(e)
+	if c == nil {
+		panic(nullCollection("size", "c"))
 	}
+	d := NewArrayDequeCap(c.Size())
+	d.copyElements(c)
 	return d
 }
 
-func (d *ArrayDeque) Add(e any) bool        { return d.dequeBase.Add(nonNullArg(e)) }
-func (d *ArrayDeque) AddLast(e any)         { d.dequeBase.Add(nonNullArg(e)) }
-func (d *ArrayDeque) AddFirst(e any)        { d.dequeBase.AddAt(0, nonNullArg(e)) }
-func (d *ArrayDeque) Push(e any)            { d.dequeBase.AddAt(0, nonNullArg(e)) }
-func (d *ArrayDeque) Offer(e any) bool      { return d.dequeBase.Add(nonNullArg(e)) }
-func (d *ArrayDeque) OfferLast(e any) bool  { return d.dequeBase.Add(nonNullArg(e)) }
-func (d *ArrayDeque) OfferFirst(e any) bool { d.dequeBase.AddAt(0, nonNullArg(e)); return true }
-func (d *ArrayDeque) Equals(o any) bool     { return o == any(d) }
-func (d *ArrayDeque) HashCode() int32       { return identityHash(d) }
-func (d *ArrayDeque) ToString() string      { return collectionToString(d) }
-func (d *ArrayDeque) Stream() *Stream       { return streamOfIterable(d) }
-func (d *ArrayDeque) ContainsAll(c Collection) bool {
-	return containsAll(d, c)
+// As_ArrayDeque is the instanceof ArrayDeque test.
+func (d *ArrayDeque) As_ArrayDeque() *ArrayDeque { return d }
+func (d *ArrayDeque) Class_() *Class             { return arrayDequeClass }
+
+func dqInc(i, modulus int) int {
+	if i++; i >= modulus {
+		i = 0
+	}
+	return i
 }
 
+func dqDec(i, modulus int) int {
+	if i--; i < 0 {
+		i = modulus - 1
+	}
+	return i
+}
+
+func dqSub(i, j, modulus int) int {
+	if i -= j; i < 0 {
+		i += modulus
+	}
+	return i
+}
+
+func (d *ArrayDeque) grow(needed int) {
+	old := len(d.es)
+	jump := old >> 1
+	if old < 64 {
+		jump = old + 2
+	}
+	newCap := old + jump
+	if jump < needed || newCap-arrayDequeMaxSize > 0 {
+		newCap = d.newCapacity(needed, jump)
+	}
+	es := make([]any, newCap)
+	copy(es, d.es)
+	d.es = es
+	if d.tail < d.head || d.tail == d.head && es[d.head] != nil {
+		newSpace := newCap - old
+		copy(es[d.head+newSpace:], es[d.head:old])
+		to := d.head + newSpace
+		for i := d.head; i < to; i++ {
+			es[i] = nil
+		}
+		d.head = to
+	}
+}
+
+func (d *ArrayDeque) newCapacity(needed, jump int) int {
+	old := len(d.es)
+	minCap := old + needed
+	if minCap-arrayDequeMaxSize > 0 {
+		if minCap < 0 {
+			panic(NewIllegalStateException("Sorry, deque too big"))
+		}
+		return 1<<31 - 1
+	}
+	if needed > jump {
+		return minCap
+	}
+	if old+jump-arrayDequeMaxSize < 0 {
+		return old + jump
+	}
+	return arrayDequeMaxSize
+}
+
+func (d *ArrayDeque) AddFirst(e any) {
+	requireNonNull(e == nil)
+	d.head = dqDec(d.head, len(d.es))
+	d.es[d.head] = e
+	if d.head == d.tail {
+		d.grow(1)
+	}
+}
+
+func (d *ArrayDeque) AddLast(e any) {
+	requireNonNull(e == nil)
+	d.es[d.tail] = e
+	if d.tail = dqInc(d.tail, len(d.es)); d.head == d.tail {
+		d.grow(1)
+	}
+}
+
+func (d *ArrayDeque) AddAll(c Collection) bool {
+	if c == nil {
+		panic(nullCollection("size", "c"))
+	}
+	s := d.size()
+	if needed := s + int(c.Size()) + 1 - len(d.es); needed > 0 {
+		d.grow(needed)
+	}
+	d.copyElements(c)
+	return d.size() > s
+}
+
+func (d *ArrayDeque) copyElements(c Collection) { c.ForEach(func(e any) { d.AddLast(e) }) }
+
+func (d *ArrayDeque) OfferFirst(e any) bool { d.AddFirst(e); return true }
+func (d *ArrayDeque) OfferLast(e any) bool  { d.AddLast(e); return true }
+
+func (d *ArrayDeque) RemoveFirst() any {
+	e := d.PollFirst()
+	if e == nil {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return e
+}
+
+func (d *ArrayDeque) RemoveLast() any {
+	e := d.PollLast()
+	if e == nil {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return e
+}
+
+func (d *ArrayDeque) PollFirst() any {
+	h := d.head
+	e := d.es[h]
+	if e != nil {
+		d.es[h] = nil
+		d.head = dqInc(h, len(d.es))
+	}
+	return e
+}
+
+func (d *ArrayDeque) PollLast() any {
+	t := dqDec(d.tail, len(d.es))
+	e := d.es[t]
+	if e != nil {
+		d.tail = t
+		d.es[t] = nil
+	}
+	return e
+}
+
+func (d *ArrayDeque) GetFirst() any {
+	e := d.es[d.head]
+	if e == nil {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return e
+}
+
+func (d *ArrayDeque) GetLast() any {
+	e := d.es[dqDec(d.tail, len(d.es))]
+	if e == nil {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return e
+}
+
+func (d *ArrayDeque) PeekFirst() any { return d.es[d.head] }
+func (d *ArrayDeque) PeekLast() any  { return d.es[dqDec(d.tail, len(d.es))] }
+
+// legs calls f over the occupied slots from head to tail, in the two
+// runs a wrapped array has, as the JDK's loops do; f returns false to
+// stop.
+func (d *ArrayDeque) eachSlot(f func(i int) bool) (stopped bool) {
+	es := d.es
+	end := d.tail
+	to := len(es)
+	if d.head <= end {
+		to = end
+	}
+	for i := d.head; ; i, to = 0, end {
+		for ; i < to; i++ {
+			if !f(i) {
+				return true
+			}
+		}
+		if to == end {
+			return false
+		}
+	}
+}
+
+func (d *ArrayDeque) RemoveFirstOccurrence(o any) bool {
+	if o == nil {
+		return false
+	}
+	found := -1
+	d.eachSlot(func(i int) bool {
+		if Equals(o, d.es[i]) {
+			found = i
+			return false
+		}
+		return true
+	})
+	if found < 0 {
+		return false
+	}
+	d.delete(found)
+	return true
+}
+
+func (d *ArrayDeque) RemoveLastOccurrence(o any) bool {
+	if o == nil {
+		return false
+	}
+	es := d.es
+	end := d.head
+	to := 0
+	if d.tail >= end {
+		to = end
+	}
+	for i := d.tail; ; i, to = len(es), end {
+		for i--; i > to-1; i-- {
+			if Equals(o, es[i]) {
+				d.delete(i)
+				return true
+			}
+		}
+		if to == end {
+			return false
+		}
+	}
+}
+
+func (d *ArrayDeque) Add(e any) bool        { d.AddLast(e); return true }
+func (d *ArrayDeque) Offer(e any) bool      { return d.OfferLast(e) }
+func (d *ArrayDeque) RemoveHead() any       { return d.RemoveFirst() }
+func (d *ArrayDeque) Poll() any             { return d.PollFirst() }
+func (d *ArrayDeque) Element() any          { return d.GetFirst() }
+func (d *ArrayDeque) Peek() any             { return d.PeekFirst() }
+func (d *ArrayDeque) Push(e any)            { d.AddFirst(e) }
+func (d *ArrayDeque) Pop() any              { return d.RemoveFirst() }
+func (d *ArrayDeque) Remove(o any) bool     { return d.RemoveFirstOccurrence(o) }
+func (d *ArrayDeque) size() int             { return dqSub(d.tail, d.head, len(d.es)) }
+func (d *ArrayDeque) Size() int32           { return int32(d.size()) }
+func (d *ArrayDeque) IsEmpty() bool         { return d.head == d.tail }
+func (d *ArrayDeque) Equals(o any) bool     { return o == any(d) }
+func (d *ArrayDeque) HashCode() int32       { return IdentityHashCode(d) }
+func (d *ArrayDeque) ToString() string      { return collectionToString(d) }
+func (d *ArrayDeque) Stream() *Stream       { return streamOfIterable(d) }
+func (d *ArrayDeque) ContainsAll(c Collection) bool { return abstractContainsAll(d, c) }
+
+// delete is ArrayDeque.delete: the shorter side moves; true when the
+// elements after i moved left.
+func (d *ArrayDeque) delete(i int) bool {
+	es := d.es
+	capacity := len(es)
+	h, t := d.head, d.tail
+	front := dqSub(i, h, capacity)
+	back := dqSub(t, i, capacity) - 1
+	// System.arraycopy, whose checks decide what a delete through a
+	// stale iterator throws.
+	ac := func(sp, dp, n int) { ArrayCopy(es, int32(sp), es, int32(dp), int32(n)) }
+	if front < back {
+		if h <= i {
+			ac(h, h+1, front)
+		} else {
+			ac(0, 1, i)
+			es[0] = es[capacity-1]
+			ac(h, h+1, front-(i+1))
+		}
+		es[h] = nil
+		d.head = dqInc(h, capacity)
+		return false
+	}
+	d.tail = dqDec(t, capacity)
+	if i <= d.tail {
+		ac(i+1, i, back)
+	} else {
+		ac(i+1, i, capacity-(i+1))
+		es[capacity-1] = es[0]
+		ac(1, 0, t-1)
+	}
+	es[d.tail] = nil
+	return true
+}
+
+func (d *ArrayDeque) Contains(o any) bool {
+	if o == nil {
+		return false
+	}
+	found := false
+	d.eachSlot(func(i int) bool {
+		if Equals(o, d.es[i]) {
+			found = true
+			return false
+		}
+		return true
+	})
+	return found
+}
+
+func (d *ArrayDeque) Clear() {
+	circularClear(d.es, d.head, d.tail)
+	d.head, d.tail = 0, 0
+}
+
+func circularClear(es []any, i, end int) {
+	to := len(es)
+	if i <= end {
+		to = end
+	}
+	for ; ; i, to = 0, end {
+		for ; i < to; i++ {
+			es[i] = nil
+		}
+		if to == end {
+			return
+		}
+	}
+}
+
+func (d *ArrayDeque) ToArray() []any {
+	out := make([]any, 0, d.size())
+	d.eachSlot(func(i int) bool { out = append(out, d.es[i]); return true })
+	return out
+}
+
+func (d *ArrayDeque) ForEach(f Consumer) {
+	requireNonNull(f == nil)
+	es := d.es
+	end := d.tail
+	to := len(es)
+	if d.head <= end {
+		to = end
+	}
+	for i := d.head; ; i, to = 0, end {
+		for ; i < to; i++ {
+			f(es[i])
+		}
+		if to == end {
+			if end != d.tail {
+				panic(newConcurrentModification())
+			}
+			return
+		}
+	}
+}
+
+func (d *ArrayDeque) RemoveIf(p Predicate) bool {
+	requireNonNull(p == nil)
+	return d.bulkRemove(p)
+}
+
+func (d *ArrayDeque) RemoveAll(c Collection) bool {
+	requireNonNull(c == nil)
+	return d.bulkRemove(func(e any) bool { return c.Contains(e) })
+}
+
+func (d *ArrayDeque) RetainAll(c Collection) bool {
+	requireNonNull(c == nil)
+	return d.bulkRemove(func(e any) bool { return !c.Contains(e) })
+}
+
+func (d *ArrayDeque) bulkRemove(filter Predicate) bool {
+	es := d.es
+	end := d.tail
+	to := len(es)
+	if d.head <= end {
+		to = end
+	}
+	for i := d.head; ; i, to = 0, end {
+		for ; i < to; i++ {
+			if filter(es[i]) {
+				return d.bulkRemoveModified(filter, i)
+			}
+		}
+		if to == end {
+			if end != d.tail {
+				panic(newConcurrentModification())
+			}
+			return false
+		}
+	}
+}
+
+func (d *ArrayDeque) bulkRemoveModified(filter Predicate, beg int) bool {
+	es := d.es
+	capacity := len(es)
+	end := d.tail
+	dead := make([]bool, dqSub(end, beg, capacity))
+	dead[0] = true
+	{
+		to := len(es)
+		i := beg + 1
+		if i <= end {
+			to = end
+		}
+		for k := beg; ; i, to, k = 0, end, k-capacity {
+			for ; i < to; i++ {
+				if filter(es[i]) {
+					dead[i-k] = true
+				}
+			}
+			if to == end {
+				break
+			}
+		}
+	}
+	w := beg
+	{
+		i := beg + 1
+		to := len(es)
+		if i <= end {
+			to = end
+		}
+		k := beg
+		for {
+			for ; i < to; i++ {
+				if !dead[i-k] {
+					es[w] = es[i]
+					w++
+				}
+			}
+			if to == end {
+				break
+			}
+			for i, to, k = 0, end, k-capacity; i < to && w < capacity; i++ {
+				if !dead[i-k] {
+					es[w] = es[i]
+					w++
+				}
+			}
+			if i >= to {
+				if w == capacity {
+					w = 0
+				}
+				break
+			}
+			w = 0
+		}
+	}
+	if end != d.tail {
+		panic(newConcurrentModification())
+	}
+	d.tail = w
+	circularClear(es, w, end)
+	return true
+}
+
+func (d *ArrayDeque) Iterator() Iterator {
+	return &deqItr{d: d, cursor: d.head, remaining: d.size(), lastRet: -1}
+}
+
+func (d *ArrayDeque) DescendingIterator() Iterator {
+	return &deqItr{d: d, cursor: dqDec(d.tail, len(d.es)), remaining: d.size(), lastRet: -1, desc: true}
+}
+
+// deqItr is ArrayDeque.DeqIterator and DescendingIterator.
+type deqItr struct {
+	d                  *ArrayDeque
+	cursor, remaining  int
+	lastRet            int
+	desc               bool
+}
+
+func (it *deqItr) Class_() *Class {
+	if it.desc {
+		return arrayDequeDescClass
+	}
+	return arrayDequeItrClass
+}
+func (it *deqItr) HasNext() bool { return it.remaining > 0 }
+
+func (it *deqItr) Next() any {
+	if it.remaining <= 0 {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	es := it.d.es
+	e := es[it.cursor]
+	if e == nil {
+		panic(newConcurrentModification())
+	}
+	it.lastRet = it.cursor
+	if it.desc {
+		it.cursor = dqDec(it.cursor, len(es))
+	} else {
+		it.cursor = dqInc(it.cursor, len(es))
+	}
+	it.remaining--
+	return e
+}
+
+func (it *deqItr) Remove() {
+	if it.lastRet < 0 {
+		panic(New0((*IllegalStateException).Init0))
+	}
+	left := it.d.delete(it.lastRet)
+	if it.desc {
+		if !left {
+			it.cursor = dqInc(it.cursor, len(it.d.es))
+		}
+	} else if left {
+		it.cursor = dqDec(it.cursor, len(it.d.es))
+	}
+	it.lastRet = -1
+}
+
+func (it *deqItr) ForEachRemaining(f Consumer) {
+	requireNonNull(f == nil)
+	r := it.remaining
+	if r <= 0 {
+		return
+	}
+	it.remaining = 0
+	d := it.d
+	es := d.es
+	if !it.desc {
+		if es[it.cursor] == nil || dqSub(d.tail, it.cursor, len(es)) != r {
+			panic(newConcurrentModification())
+		}
+		end := d.tail
+		to := len(es)
+		if it.cursor <= end {
+			to = end
+		}
+		for i := it.cursor; ; i, to = 0, end {
+			for ; i < to; i++ {
+				f(es[i])
+			}
+			if to == end {
+				if end != d.tail {
+					panic(newConcurrentModification())
+				}
+				it.lastRet = dqDec(end, len(es))
+				return
+			}
+		}
+	}
+	if es[it.cursor] == nil || dqSub(it.cursor, d.head, len(es))+1 != r {
+		panic(newConcurrentModification())
+	}
+	end := d.head
+	to := 0
+	if it.cursor >= end {
+		to = end
+	}
+	for i := it.cursor; ; i, to = len(es)-1, end {
+		for ; i > to-1; i-- {
+			f(es[i])
+		}
+		if to == end {
+			if end != d.head {
+				panic(newConcurrentModification())
+			}
+			it.lastRet = end
+			return
+		}
+	}
+}

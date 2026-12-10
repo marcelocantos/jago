@@ -199,7 +199,7 @@ types:
     is: "*java.ArrayDeque"
     supers: [java/util/Deque]
     members:
-      "<init>(I)V": {go: "java.NewArrayDeque()"}
+      "<init>(I)V": {go: "java.NewArrayDequeCap($0)"}
       "<init>()V": {go: "java.NewArrayDeque()"}
       "<init>(Ljava/util/Collection;)V": {go: "java.NewArrayDequeOf($0)"}
 

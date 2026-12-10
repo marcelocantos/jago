@@ -14,13 +14,25 @@ import (
 // Members of the collections, String and Character that the wider
 // corpus found missing.
 
-// DequeRemoveFirstOccurrence is Deque.removeFirstOccurrence.
-func DequeRemoveFirstOccurrence(d Deque, o any) bool { return d.Remove(o) }
+// DequeRemoveFirstOccurrence is Deque.removeFirstOccurrence: the
+// deque's own.
+func DequeRemoveFirstOccurrence(d Deque, o any) bool {
+	if x, ok := d.(interface{ RemoveFirstOccurrence(any) bool }); ok {
+		return x.RemoveFirstOccurrence(o)
+	}
+	requireNonNull(d == nil)
+	return d.Remove(o)
+}
 
-// DequeRemoveLastOccurrence is Deque.removeLastOccurrence.
+// DequeRemoveLastOccurrence is Deque.removeLastOccurrence: the deque's
+// own.
 func DequeRemoveLastOccurrence(d Deque, o any) bool {
+	if x, ok := d.(interface{ RemoveLastOccurrence(any) bool }); ok {
+		return x.RemoveLastOccurrence(o)
+	}
+	requireNonNull(d == nil)
 	for it := d.DescendingIterator(); it.HasNext(); {
-		if Equals(o, it.Next()) {
+		if eq(o, it.Next()) {
 			IteratorRemove(it)
 			return true
 		}

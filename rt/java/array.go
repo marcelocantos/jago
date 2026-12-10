@@ -49,30 +49,36 @@ func ArrayClone[T any](a []T) []T {
 	return out
 }
 
-// ArrayCopy is System.arraycopy between arrays of one element type.
+// ArrayCopy is System.arraycopy between arrays of one element type,
+// with HotSpot's checks in its order and its messages.
 func ArrayCopy[T any](src []T, srcPos int32, dst []T, dstPos, length int32) {
 	if src == nil || dst == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	if srcPos < 0 || dstPos < 0 || length < 0 || int(srcPos)+int(length) > len(src) || int(dstPos)+int(length) > len(dst) {
-		var msg string
-		switch {
-		case length < 0:
-			msg = "arraycopy: length " + IntToString(length) + " is negative"
-		case srcPos < 0 || int(srcPos)+int(length) > len(src):
-			msg = "arraycopy: last source index " + IntToString(srcPos+length) + " out of bounds for length " + IntToString(int32(len(src)))
-			if srcPos < 0 {
-				msg = "arraycopy: source index " + IntToString(srcPos) + " out of bounds for length " + IntToString(int32(len(src)))
-			}
-		default:
-			msg = "arraycopy: last destination index " + IntToString(dstPos+length) + " out of bounds for length " + IntToString(int32(len(dst)))
-			if dstPos < 0 {
-				msg = "arraycopy: destination index " + IntToString(dstPos) + " out of bounds for length " + IntToString(int32(len(dst)))
-			}
-		}
+	arrayCopyCheck(any(src), int32(len(src)), srcPos, any(dst), int32(len(dst)), dstPos, length)
+	copy(dst[dstPos:dstPos+length], src[srcPos:srcPos+length])
+}
+
+// arrayCopyCheck is ObjArrayKlass/TypeArrayKlass::copy_array's checks: a
+// negative source index, then destination index, then length; then the
+// last source index, then the last destination index.
+func arrayCopyCheck(src any, sl, srcPos int32, dst any, dl, dstPos, length int32) {
+	var msg string
+	switch {
+	case srcPos < 0:
+		msg = "arraycopy: source index " + IntToString(srcPos) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
+	case dstPos < 0:
+		msg = "arraycopy: destination index " + IntToString(dstPos) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
+	case length < 0:
+		msg = "arraycopy: length " + IntToString(length) + " is negative"
+	case int64(srcPos)+int64(length) > int64(sl):
+		msg = "arraycopy: last source index " + LongToString(int64(srcPos)+int64(length)) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
+	case int64(dstPos)+int64(length) > int64(dl):
+		msg = "arraycopy: last destination index " + LongToString(int64(dstPos)+int64(length)) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
+	}
+	if msg != "" {
 		panic(New1((*ArrayIndexOutOfBoundsException).InitM, msg))
 	}
-	copy(dst[dstPos:dstPos+length], src[srcPos:srcPos+length])
 }
 
 // ArraysCopyOf is Arrays.copyOf.
@@ -282,25 +288,10 @@ func ArrayCopyAny(src any, srcPos int32, dst any, dstPos, length int32) {
 	}
 	sv, dv := reflect.ValueOf(src), reflect.ValueOf(dst)
 	if sv.Kind() != reflect.Slice || dv.Kind() != reflect.Slice || sv.Type() != dv.Type() {
-		panic(New1((*ArrayStoreException).InitM, "arraycopy: type mismatch: can not copy "+GetClass(src).GetTypeName()+" into "+GetClass(dst).GetTypeName()))
+		panic(New1((*ArrayStoreException).InitM, "arraycopy: type mismatch: can not copy "+arrayNoun(src)+"[] into "+arrayNoun(dst)+"[]"))
 	}
 	sl, dl := int32(sv.Len()), int32(dv.Len())
-	var msg string
-	switch {
-	case length < 0:
-		msg = "arraycopy: length " + IntToString(length) + " is negative"
-	case srcPos < 0:
-		msg = "arraycopy: source index " + IntToString(srcPos) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
-	case dstPos < 0:
-		msg = "arraycopy: destination index " + IntToString(dstPos) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
-	case int64(srcPos)+int64(length) > int64(sl):
-		msg = "arraycopy: last source index " + LongToString(int64(srcPos)+int64(length)) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
-	case int64(dstPos)+int64(length) > int64(dl):
-		msg = "arraycopy: last destination index " + LongToString(int64(dstPos)+int64(length)) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
-	}
-	if msg != "" {
-		panic(New1((*ArrayIndexOutOfBoundsException).InitM, msg))
-	}
+	arrayCopyCheck(src, sl, srcPos, dst, dl, dstPos, length)
 	reflect.Copy(dv.Slice(int(dstPos), int(dstPos+length)), sv.Slice(int(srcPos), int(srcPos+length)))
 }
 

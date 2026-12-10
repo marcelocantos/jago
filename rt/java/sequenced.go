@@ -447,11 +447,31 @@ func (r *reverseDeque) Remove(o any) bool {
 	}
 	return false
 }
-func (r *reverseDeque) AddAll(c Collection) bool      { return addAll(r, c) }
-func (r *reverseDeque) RemoveAll(c Collection) bool   { return r.base.RemoveAll(c) }
-func (r *reverseDeque) RetainAll(c Collection) bool   { return r.base.RetainAll(c) }
+// AddAll adds each element at the base's front, in the argument's order.
+func (r *reverseDeque) AddAll(c Collection) bool {
+	if c == nil {
+		panic(nullCollection("iterator", "c"))
+	}
+	modified := false
+	for it := c.Iterator(); it.HasNext(); {
+		r.base.AddFirst(it.Next())
+		modified = true
+	}
+	return modified
+}
+
+// RemoveAll and RetainAll are AbstractCollection's, through the view's
+// own (descending) iterator.
+func (r *reverseDeque) RemoveAll(c Collection) bool { return abstractRemoveAll(r, c) }
+func (r *reverseDeque) RetainAll(c Collection) bool { return abstractRetainAll(r, c) }
+func (r *reverseDeque) RemoveFirstOccurrence(o any) bool {
+	return DequeRemoveLastOccurrence(r.base, o)
+}
+func (r *reverseDeque) RemoveLastOccurrence(o any) bool {
+	return DequeRemoveFirstOccurrence(r.base, o)
+}
 func (r *reverseDeque) ContainsAll(c Collection) bool { return r.base.ContainsAll(c) }
-func (r *reverseDeque) RemoveIf(p Predicate) bool     { return r.base.RemoveIf(p) }
+func (r *reverseDeque) RemoveIf(p Predicate) bool     { return collectionRemoveIf(r, p) }
 func (r *reverseDeque) Clear()                        { r.base.Clear() }
 func (r *reverseDeque) ToArray() []any                { return toArray(r) }
 func (r *reverseDeque) Stream() *Stream               { return streamOfIterable(r) }
@@ -463,7 +483,7 @@ func (r *reverseDeque) Push(e any)                    { r.base.AddLast(e) }
 func (r *reverseDeque) Pop() any                      { return r.base.RemoveLast() }
 func (r *reverseDeque) Peek() any                     { return r.base.PeekLast() }
 func (r *reverseDeque) Poll() any                     { return r.base.PollLast() }
-func (r *reverseDeque) Offer(e any) bool              { return r.base.OfferLast(e) }
+func (r *reverseDeque) Offer(e any) bool              { return r.base.OfferFirst(e) }
 func (r *reverseDeque) Element() any                  { return r.base.GetLast() }
 func (r *reverseDeque) RemoveHead() any               { return r.base.RemoveLast() }
 func (r *reverseDeque) AddFirst(e any)                { r.base.AddLast(e) }

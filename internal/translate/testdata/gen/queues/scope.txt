@@ -1,0 +1,4 @@
+# The model types the queues generator answers for.
+java/util/Deque
+java/util/Queue
+java/util/ArrayDeque

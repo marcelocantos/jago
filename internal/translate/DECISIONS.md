@@ -1615,3 +1615,36 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `CopyOnWriteArraySet` with snapshot iterators across mutations,
   `LinkedBlockingQueue` with every non-waiting `BlockingQueue` method)
   agrees with JDK 21; the JVM side regenerates to the same bytes.
+
+## D66. Queues (family 4); the JDK's sources as the behavioural reference
+
+- **Question.** `ArrayDeque` ran on the old list storage. What it shows
+  under modification during iteration depends on its circular array (an
+  iterator notices a modification only when it meets a null slot) and on
+  `delete` moving whichever side is shorter.
+- **Choice.** `ArrayDeque` follows the JDK's class: the array of 16 + 1
+  (or n + 1), growth by `oldCapacity + 2` below 64 and by half above,
+  `delete`, `bulkRemove` with its two-finger compaction, `DeqIterator`
+  and `DescendingIterator` with `postDelete` and `forEachRemaining`'s
+  checks. `ReverseOrderDequeView`'s `offer` is the base's `offerFirst`;
+  its `remove`, `removeAll`, `retainAll` and `removeIf` go through its own
+  (descending) iterator; `Deque.removeFirstOccurrence` and
+  `removeLastOccurrence` are each deque's own (`removeLastOccurrence(null)`
+  is false).
+- **`System.arraycopy`.** HotSpot checks a negative source index, then
+  destination index, then length, then the last source and last
+  destination index, and names the array `object array[n]` or `int[n]`
+  (measured); the runtime said `for length n` and checked the length
+  first. Fixed in `ArrayCopy` and `ArrayCopyAny`, and used by the deque so
+  that a delete through a stale iterator throws what the JVM throws.
+- **The JDK's sources.** From this family on, where the generator showed a
+  difference whose cause was not evident, the behaviour was read in the
+  JDK's own source (`lib/src.zip` of the JDK the traces are recorded
+  on), and the Go written by hand to reproduce it, as `rt/java` always
+  was. That is reading the specification's reference implementation, not
+  translating it; J29's question (translating `java.util` from that
+  source) remains the owner's.
+- **Evidence.** The generator `queues` (8 seeds × 5,000 operations:
+  `ArrayDeque`, `LinkedList` as a deque and a queue, reversed views, every
+  `Queue` and `Deque` method, live ascending and descending iterators)
+  agrees with JDK 21.

@@ -1,0 +1,6 @@
+paris ok
+utc UTC
+z Z
+off UTC+02:00
+fixed +02:00
+bad java.time.zone.ZoneRulesException:Unknown time-zone ID: Not/AZone

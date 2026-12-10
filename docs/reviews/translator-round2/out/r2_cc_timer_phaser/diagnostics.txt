@@ -1,0 +1,6 @@
+cases/r2_cc_timer_phaser/Main.java:9: unmodelled-member: constructor java.util.concurrent.Phaser(I)V has no pack model entry
+cases/r2_cc_timer_phaser/Main.java:9: unmodelled-type: type java.util.concurrent.Phaser has no pack model entry with a Go type
+cases/r2_cc_timer_phaser/Main.java:10: unmodelled-member: method java.util.concurrent.Phaser.getPhase()I has no pack model entry
+cases/r2_cc_timer_phaser/Main.java:11: unmodelled-member: method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry
+cases/r2_cc_timer_phaser/Main.java:11: unmodelled-type: type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type
+cases/r2_cc_timer_phaser/Main.java:12: unmodelled-type: type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type

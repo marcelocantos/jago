@@ -1,0 +1,2 @@
+cases/r2_fmt_formattable/Main.java:9: unmodelled-type: type java.util.Formatter has no pack model entry with a Go type
+cases/r2_fmt_formattable/Main.java:10: unmodelled-member: method java.util.Formatter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter; has no pack model entry

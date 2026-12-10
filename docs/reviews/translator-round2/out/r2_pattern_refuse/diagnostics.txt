@@ -1,0 +1,2 @@
+cases/r2_pattern_refuse/Main.java:10: unsupported-construct: expression: local variable x is not in scope here
+cases/r2_pattern_refuse/Main.java:10: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in a switch

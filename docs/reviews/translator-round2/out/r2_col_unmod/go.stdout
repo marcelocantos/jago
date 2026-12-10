@@ -1,0 +1,5 @@
+[a, b]
+java.lang.UnsupportedOperationException
+followed [a, b, c]
+java.lang.UnsupportedOperationException
+map {a=1, b=2}

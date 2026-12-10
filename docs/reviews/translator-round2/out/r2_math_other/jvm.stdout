@@ -1,0 +1,21 @@
+pow10 M=3f34b96be9c2da2c S=3f34b96be9c2da2c
+powE M=40285d6fd931e0ba S=40285d6fd931e0ba
+powf M=40151738f7d13298 S=40151738f7d13298
+powi M=4005bec34aabbfd3 S=4005bec34aabbfd3
+log10 M=bff0000000000000 S=bff0000000000000
+exp M=4005bf0a8b14576a S=4005bf0a8b14576a
+tan M=3ff8eb245cbee3a6 S=3ff8eb245cbee3a6
+cbrt M=c000000000000000 S=c000000000000000
+log M=bfe62e42fefa39ef S=bfe62e42fefa39ef
+asin M=3fe0c152382d7366 S=3fe0c152382d7366
+acos M=3ff0c152382d7366 S=3ff0c152382d7366
+atan2 M=c00921fb54442d18 S=c00921fb54442d18
+sinh M=3ff2cd9fc44eb982 S=3ff2cd9fc44eb982
+hypot M=4014000000000000 S=4014000000000000
+expm1 M=3ddb7cdfd9dda4e3 S=3ddb7cdfd9dda4e3
+log1p M=3ddb7cdfd9d1d693 S=3ddb7cdfd9d1d693
+abs -2147483648
+floorDiv -3 -3
+addExact 5
+addExact java.lang.ArithmeticException
+toInt java.lang.ArithmeticException

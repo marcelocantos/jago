@@ -1,0 +1,3 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8
+Exception in thread "main" java.lang.ArrayStoreException: java.lang.Integer
+	at cases.r2_arr_covariance_refuse.Main.main(Main.java:14)

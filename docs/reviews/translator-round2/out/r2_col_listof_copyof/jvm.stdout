@@ -1,0 +1,8 @@
+[a, b]
+java.lang.UnsupportedOperationException:
+java.lang.UnsupportedOperationException:
+java.lang.NullPointerException:
+java.lang.NullPointerException:
+java.lang.NullPointerException:Cannot invoke "java.util.Collection.isEmpty()" because "coll" is null
+[x, y] [z, y]
+java.lang.UnsupportedOperationException:

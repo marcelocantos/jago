@@ -1,0 +1,1 @@
+cases/r2_erasure_intersection/Main.java:6: unmodelled-member: method java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence; has no pack model entry

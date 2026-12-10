@@ -1,0 +1,3 @@
+direct ok
+bridge java.lang.ClassCastException
+override java.lang.ClassCastException

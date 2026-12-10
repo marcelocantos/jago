@@ -1,0 +1,5 @@
+keys {a=1, c=3}
+values {c=3}
+setValue 3 9 {c=9}
+after-put c=4
+removed 4

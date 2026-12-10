@@ -366,12 +366,20 @@ func recordJVM(javac, javaBin, casesDir string, names []string, work string, int
 		return fmt.Errorf("javac: %w\n%s", err, out)
 	}
 	for _, n := range names {
-		cmd := exec.Command(javaBin, "-cp", classes, "cases."+n+".Main")
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		cmd := exec.CommandContext(ctx, javaBin, "-cp", classes, "cases."+n+".Main")
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
 		cmd.Env = append(os.Environ(), "TZ=UTC", "JAVA_TOOL_OPTIONS=-Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8")
 		exit := 0
-		if err := cmd.Run(); err != nil {
+		err := cmd.Run()
+		cancel()
+		if ctx.Err() == context.DeadlineExceeded {
+			into[n] = caseResult{JVMExit: -1, JVMStdout: stdout.String(), JVMStderr: stderr.String() + "\nJVM_HANG\n"}
+			fmt.Fprintf(os.Stderr, "jvm hang %s\n", n)
+			continue
+		}
+		if err != nil {
 			if ee, ok := err.(*exec.ExitError); ok {
 				exit = ee.ExitCode()
 			} else {

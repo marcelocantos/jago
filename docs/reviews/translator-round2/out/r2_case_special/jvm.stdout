@@ -1,0 +1,16 @@
+in 39f 3a3 2d 39f 3a3  lo 3bf 3c3 2d 3bf 3c2  up 39f 3a3 2d 39f 3a3 
+in fb01 6c 65  lo fb01 6c 65  up 46 49 4c 45 
+in fb02 61 67  lo fb02 61 67  up 46 4c 41 47 
+in fb00  lo fb00  up 46 46 
+in fb03  lo fb03  up 46 46 49 
+in fb04  lo fb04  up 46 46 4c 
+in df  lo df  up 53 53 
+in 3a3  lo 3c3  up 3a3 
+in 3c3  lo 3c3  up 3a3 
+in 3c2  lo 3c2  up 3a3 
+in 41 3a3  lo 61 3c2  up 41 3a3 
+in 3a3 20  lo 3c3 20  up 3a3 20 
+in 61 1f600 62  lo 61 1f600 62  up 41 1f600 42 
+eq true false false
+cmp 64155 0
+reg false true

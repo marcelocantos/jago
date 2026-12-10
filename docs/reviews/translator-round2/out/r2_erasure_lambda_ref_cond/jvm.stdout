@@ -1,0 +1,4 @@
+lam java.lang.ClassCastException
+ref java.lang.ClassCastException
+cond java.lang.ClassCastException
+condf safe

@@ -1,0 +1,1 @@
+cases/r2_time_zone_runtime/Main.java:20: unsupported-construct: time-zone: ZoneId.of("Not/AZone"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT

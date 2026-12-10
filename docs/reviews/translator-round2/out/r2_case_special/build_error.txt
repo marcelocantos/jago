@@ -1,0 +1,5 @@
+# runtime
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/arena.go:88:2: could not import internal/runtime/atomic (open /Users/marcelo/Library/Caches/go-build/c3/c307d3c59d71e82c82e2fdb44beceab9083fb64afba7fc5190da503c6f7aad86-d: no such file or directory)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/metrics.go:10:2: could not import internal/godebugs (open /Users/marcelo/Library/Caches/go-build/bf/bf493fbb163c61a4694e2135f97b6ccaa7ac10e6b2915f0c7dfb351ff582ca23-d: no such file or directory)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/mgcpacer.go:12:2: could not import internal/strconv (open /Users/marcelo/Library/Caches/go-build/f4/f4385ffee5025635fbf513fb8516480119f34218e5be34d036766dd825d7f86d-d: no such file or directory)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/os_darwin.go:9:2: could not import internal/stringslite (open /Users/marcelo/Library/Caches/go-build/ce/ced80bf37518b379ce5dea039e25d7266e5ca4496ca0a03d5ac29fa9b224723a-d: no such file or directory)

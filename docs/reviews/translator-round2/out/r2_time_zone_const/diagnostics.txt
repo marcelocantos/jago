@@ -1,0 +1,1 @@
+cases/r2_time_zone_const/Main.java:8: unsupported-construct: time-zone: ZoneId.of("Europe/Paris"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT

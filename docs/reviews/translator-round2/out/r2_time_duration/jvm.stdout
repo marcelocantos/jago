@@ -1,0 +1,11 @@
+PT1H2M3.5S
+PT-1S
+ok
+P2Y3M40D 2 3 40
+P1Y1M1D
+2024-06-16T00:00:00.000000001Z 86400 PT24H0.000000001S
+java.time.DateTimeException:Instant exceeds minimum or maximum instant
+epoch 1969-12-31T23:59:59Z
+java.time.format.DateTimeParseException:Text '999999999-01-01T00:00:00Z' could not be parsed at index 0
+2
+0

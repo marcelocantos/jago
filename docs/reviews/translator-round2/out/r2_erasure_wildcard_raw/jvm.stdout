@@ -1,0 +1,3 @@
+wild a Integer
+cast java.lang.ClassCastException
+box java.lang.ClassCastException

@@ -1,0 +1,2 @@
+[c, d]
+after-set [a, b, C, d, e] | [b, C, d] | [C, d]

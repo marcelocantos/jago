@@ -1,0 +1,9 @@
+desc {4=d, 3=c, 2=b, 1=a}
+put-desc {1=a, 2=b, 3=c, 4=d, 5=e}
+rm-desc {2=b, 3=c, 4=d, 5=e}
+nav [2, 3, 4, 5]
+rm-nav {3=c, 4=d, 5=e}
+head {3=c} tail {4=d, 5=e}
+windows {0=z, 3=c, 4=d, 5=e, 6=f}
+headset [0, 3, 4]
+cleared {5=e, 6=f}

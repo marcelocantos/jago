@@ -1,0 +1,8 @@
+b a a
+7 7
+java.util.UnknownFormatConversionException:Conversion = '%'
+java.util.IllegalFormatConversionException:d != java.lang.String
+java.util.MissingFormatArgumentException:Format specifier '%2$d'
+java.util.UnknownFormatConversionException:Conversion = '.'
+ok
+ok

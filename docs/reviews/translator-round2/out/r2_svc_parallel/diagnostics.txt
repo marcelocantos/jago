@@ -1,0 +1,1 @@
+cases/r2_svc_parallel/Main.java:8: unmodelled-member: method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry

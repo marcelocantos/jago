@@ -1,0 +1,3 @@
+cases/r2_f4_shell/Main.java:9: outside-closure: class literal of cases.r2_f4_shell.Shell, which is not being converted
+cases/r2_f4_shell/Main.java:11: outside-closure: a lambda for cases.r2_f4_shell.Shell$Sam, which is not being converted
+cases/r2_f4_shell/Main.java:13: outside-closure: call to cases.r2_f4_shell.Shell.stat()I, whose class is not being converted

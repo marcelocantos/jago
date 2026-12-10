@@ -1,0 +1,4 @@
+cases/r2_erasure_generic_array/Main.java:17: unsupported-construct: array-covariance: an array of String used as an array of Object
+cases/r2_erasure_generic_array/Main.java:20: unsupported-construct: array-covariance: an array of String used as an array of Object
+cases/r2_erasure_generic_array/Main.java:26: unsupported-construct: array-covariance: an array of Object used as an array of String
+cases/r2_erasure_generic_array/Main.java:26: unsupported-construct: array-covariance: an array of String used as an array of Object

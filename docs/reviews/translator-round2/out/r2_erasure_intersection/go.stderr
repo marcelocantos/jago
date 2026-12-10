@@ -1,0 +1,27 @@
+panic: jago: not translated: cases.r2_erasure_intersection.Main.both(Ljava/lang/CharSequence;)Ljava/lang/String;: unmodelled-member: method java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence; has no pack model entry [recovered, repanicked]
+
+goroutine 1 [running]:
+jagoreview/rt/java.RunMain.func1.1()
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:751 +0xf4
+panic({0x1005dabb0?, 0x11269cb1a150?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_both(...)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:61
+jagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_main.func1(...)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:68
+jagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_main({0x11269cbae8d0?, 0x100519328?, 0x11269cbac320?})
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:70 +0x54
+jagoreview/cases/r2_erasure_intersection/app.JagoMain.func1(0x11269cbae930?)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/zz_entry.go:6 +0x28
+jagoreview/rt/java.RunMainThread.func1()
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/thread.go:301 +0x24
+jagoreview/rt/java.RunMain.func1(0x1?)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:758 +0x50
+jagoreview/rt/java.RunMain(0x11269cbf2000?)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:760 +0x1c
+jagoreview/rt/java.RunMainThread(0x100603718)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/thread.go:301 +0x13c
+jagoreview/cases/r2_erasure_intersection/app.JagoMain(...)
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/zz_entry.go:6
+main.main()
+	/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/main.go:5 +0x24

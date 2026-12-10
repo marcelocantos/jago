@@ -1,0 +1,29 @@
+cases/r2_diag_twenty/Main.java:16: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have
+cases/r2_diag_twenty/Main.java:20: unsupported-construct: array-covariance: an array of String used as an array of Object
+cases/r2_diag_twenty/Main.java:24: unsupported-construct: time-zone: ZoneId.of("Europe/Paris"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT
+cases/r2_diag_twenty/Main.java:28: unsupported-construct: expression: local variable x is not in scope here
+cases/r2_diag_twenty/Main.java:28: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in a switch
+cases/r2_diag_twenty/Main.java:33: unsupported-construct: native method
+cases/r2_diag_twenty/Main.java:35: unmodelled-member: method java.util.Random.nextInt()I has no pack model entry
+cases/r2_diag_twenty/Main.java:37: unmodelled-member: method java.lang.Class.getDeclaredMethods()[Ljava/lang/reflect/Method; has no pack model entry
+cases/r2_diag_twenty/Main.java:39: unmodelled-member: method java.nio.file.Path.of(Ljava/lang/String;[Ljava/lang/String;)Ljava/nio/file/Path; has no pack model entry
+cases/r2_diag_twenty/Main.java:39: unmodelled-type: type java.nio.file.Path has no pack model entry with a Go type
+cases/r2_diag_twenty/Main.java:41: unmodelled-member: constructor java.util.Scanner(Ljava/lang/String;)V has no pack model entry
+cases/r2_diag_twenty/Main.java:43: unmodelled-member: constructor java.util.BitSet()V has no pack model entry
+cases/r2_diag_twenty/Main.java:45: unmodelled-member: constructor java.text.DecimalFormat(Ljava/lang/String;)V has no pack model entry
+cases/r2_diag_twenty/Main.java:47: unmodelled-member: constructor java.util.PriorityQueue()V has no pack model entry
+cases/r2_diag_twenty/Main.java:49: unmodelled-member: method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry
+cases/r2_diag_twenty/Main.java:51: unmodelled-member: constructor java.security.SecureRandom()V has no pack model entry
+cases/r2_diag_twenty/Main.java:53: unmodelled-member: constructor java.util.concurrent.Phaser(I)V has no pack model entry
+cases/r2_diag_twenty/Main.java:55: unmodelled-member: method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry
+cases/r2_diag_twenty/Main.java:57: unmodelled-member: method java.util.Collections.synchronizedList(Ljava/util/List;)Ljava/util/List; has no pack model entry
+cases/r2_diag_twenty/Main.java:59: unmodelled-member: method java.util.Collections.checkedList(Ljava/util/List;Ljava/lang/Class;)Ljava/util/List; has no pack model entry
+cases/r2_diag_twenty/Main.java:61: unmodelled-member: constructor java.io.File(Ljava/lang/String;)V has no pack model entry
+cases/r2_diag_twenty/Main.java:63: unsupported-construct: lambda: a lambda or method reference whose target Ljava/lang/Readable; is not a functional interface the translator knows
+cases/r2_diag_twenty/Main.java:63: unmodelled-type: type java.lang.Readable has no pack model entry with a Go type
+cases/r2_diag_twenty/Main.java:67: unmodelled-member: constructor java.nio.file.NoSuchFileException(Ljava/lang/String;)V has no pack model entry
+cases/r2_diag_twenty/Main.java:67: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type
+cases/r2_diag_twenty/Main.java:68: unsupported-construct: cast: a cast to Ljava/nio/file/NoSuchFileException;
+cases/r2_diag_twenty/Main.java:68: unsupported-construct: catch: a catch of Ljava/nio/file/NoSuchFileException;
+cases/r2_diag_twenty/Main.java:68: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type
+cases/r2_diag_twenty/Main.java:69: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type

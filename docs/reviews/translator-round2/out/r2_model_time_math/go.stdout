@@ -1,0 +1,18 @@
+feb 28 29
+plus 2024-02-29
+until P1Y1M1D
+time 00:10
+millis 120000
+inst 2024-01-01T00:01:30Z
+off 2024-06-15T08:00Z
+per P1Y2M
+weeks 3
+ldt 2024-01-02T00:15
+scale 1.24
+strip 2.3
+gcd 6
+bd 3
+floor FLOOR
+mc 6
+mul -20
+neg 1.20

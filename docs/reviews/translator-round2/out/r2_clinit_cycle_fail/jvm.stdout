@@ -1,0 +1,7 @@
+B
+A
+cycle 2 1
+first java.lang.ExceptionInInitializerError>java.lang.IllegalStateException
+second java.lang.NoClassDefFoundError>java.lang.ExceptionInInitializerError
+iface1 java.lang.ExceptionInInitializerError>java.lang.ArithmeticException
+iface2 java.lang.NoClassDefFoundError>java.lang.ExceptionInInitializerError

@@ -1,0 +1,14 @@
+strip hi
+repeat ababab
+blank true false
+sub bc
+nlz 31 32
+bits 32 3
+floor -3 -3
+exact 42
+finite true false false
+digit 15 -1
+sb Xb
+cls false String; false
+starts true true
+index 3 zb

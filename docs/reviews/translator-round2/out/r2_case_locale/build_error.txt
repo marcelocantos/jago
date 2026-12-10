@@ -1,0 +1,5 @@
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/mprof.go:13:2: package internal/profilerecord is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/profilerecord)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/arena.go:88:2: package internal/runtime/atomic is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/runtime/atomic)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/heapdump.go:17:2: package internal/runtime/gc is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/runtime/gc)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/trace.go:186:2: package internal/trace/tracev2 is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/trace/tracev2)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/cipher/cbc.go:19:2: package crypto/subtle is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/subtle)

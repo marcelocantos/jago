@@ -1,0 +1,15 @@
+ai 1 6 false 6
+tu 2000 180
+locked true true
+unlocked false
+cf ok
+latch 1
+pia 1
+range 10
+sum 5 seen 4
+first a
+count 3
+join <a-b>
+drop [3, 2]
+take [1, 2]
+red 6

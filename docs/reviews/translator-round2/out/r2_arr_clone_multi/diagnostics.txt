@@ -1,0 +1,1 @@
+cases/r2_arr_clone_multi/Main.java:10: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have

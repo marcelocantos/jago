@@ -1,0 +1,2 @@
+cases/r2_arr_covariance_refuse/Main.java:11: unsupported-construct: array-covariance: an array of String used as an array of Object
+cases/r2_arr_covariance_refuse/Main.java:13: unsupported-construct: array-covariance: an array of String used as an array of Object

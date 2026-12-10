@@ -1,0 +1,6 @@
+right [1, 1, 2, 3, 5]
+left [2, 3, 4, 4, 5]
+str [x, y] same0=true
+type java.lang.ArrayStoreException
+null-src java.lang.NullPointerException
+bounds java.lang.ArrayIndexOutOfBoundsException

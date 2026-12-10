@@ -1,0 +1,13 @@
+cases/r2_case_locale/Main.java:8: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry
+cases/r2_case_locale/Main.java:8: unmodelled-type: type java.util.Locale has no pack model entry with a Go type
+cases/r2_case_locale/Main.java:9: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry
+cases/r2_case_locale/Main.java:9: unmodelled-type: type java.util.Locale has no pack model entry with a Go type
+cases/r2_case_locale/Main.java:10: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry
+cases/r2_case_locale/Main.java:10: unmodelled-type: type java.util.Locale has no pack model entry with a Go type
+cases/r2_case_locale/Main.java:11: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:11: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:12: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:12: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:13: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:13: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry
+cases/r2_case_locale/Main.java:14: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry

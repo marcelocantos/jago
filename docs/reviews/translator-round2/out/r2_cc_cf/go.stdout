@@ -1,0 +1,5 @@
+sum 5
+handle IllegalStateException/IllegalStateException:x
+ex -1
+all true
+apply 10

@@ -1,0 +1,1536 @@
+{
+  "counts": [
+    {
+      "name": "BUILD_FAILURE",
+      "count": 6
+    },
+    {
+      "name": "MATCH",
+      "count": 37
+    },
+    {
+      "name": "MISMATCH",
+      "count": 14
+    },
+    {
+      "name": "REFUSED",
+      "count": 12
+    }
+  ],
+  "cases": [
+    {
+      "name": "r2_arr_arraycopy",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "right [1, 1, 2, 3, 5]\nleft [2, 3, 4, 4, 5]\nstr [x, y] same0=true\ntype java.lang.ArrayStoreException\nnull-src java.lang.NullPointerException\nbounds java.lang.ArrayIndexOutOfBoundsException\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_arr_arraycopy/Main.java",
+          "line": 22,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on two String values compares references, which Go strings do not have",
+          "method": "cases/r2_arr_arraycopy/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_arr_arraycopy/Main.java:22: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have"
+        }
+      ],
+      "build_error": "/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/internal/boring/notboring.go:12:2: package crypto/internal/boring/sig is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/internal/boring/sig)\n",
+      "determinism": "same",
+      "not_emitted": "cases/r2_arr_arraycopy/Main.main([Ljava/lang/String;)V"
+    },
+    {
+      "name": "r2_arr_clone_multi",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "false true\na z\nfalse true\n9 3 [[9, 2], [3]] [[9, 2], [7]]\n0\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_arr_clone_multi/Main.java",
+          "line": 10,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on two String values compares references, which Go strings do not have",
+          "method": "cases/r2_arr_clone_multi/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_arr_clone_multi/Main.java:10: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have"
+        }
+      ],
+      "build_error": "/opt/homebrew/Cellar/go/1.27.4/libexec/src/errors/wrap.go:8:2: package internal/reflectlite is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/reflectlite)\n",
+      "determinism": "same",
+      "not_emitted": "cases/r2_arr_clone_multi/Main.main([Ljava/lang/String;)V"
+    },
+    {
+      "name": "r2_arr_covariance_refuse",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 1,
+      "go_exit": 0,
+      "jvm_stdout": "changed keep\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\nException in thread \"main\" java.lang.ArrayStoreException: java.lang.Integer\n\tat cases.r2_arr_covariance_refuse.Main.main(Main.java:14)\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_arr_covariance_refuse/Main.java",
+          "line": 11,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_arr_covariance_refuse/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_arr_covariance_refuse/Main.java:11: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        },
+        {
+          "file": "cases/r2_arr_covariance_refuse/Main.java",
+          "line": 13,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_arr_covariance_refuse/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_arr_covariance_refuse/Main.java:13: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        }
+      ],
+      "build_error": "/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/internal/randutil/randutil.go:11:2: package math/rand/v2 is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/rand/v2)\n",
+      "determinism": "same",
+      "not_emitted": "cases/r2_arr_covariance_refuse/Main.main([Ljava/lang/String;)V"
+    },
+    {
+      "name": "r2_arr_fill_sort_search",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "[0, 7, 7, 7, 0]\n[a, b, c] 1 -4\n[-1.0, -0.0, 0.0, 3.0, NaN]\ntrue false\n[[1, 2], x, null]\ntrue\n[a, b]\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "build_error": "# crypto/internal/fips140/drbg\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/internal/fips140/drbg/entropy_fips140.go:16:16: could not import crypto/internal/entropy/v1.0.0 (open /Users/marcelo/Library/Caches/go-build/68/6852bb9d9bb2a1031257578f414f1265abc0ef70261cc2f197f2bfaa76e630e3-d: no such file or directory)\n# math/big\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/arith.go:14:2: could not import math/bits (open /Users/marcelo/Library/Caches/go-build/88/8822a387aa420bd245f6d93b2de0a30dcb1a41d40355f1c71c9ea0894f40a411-d: no such file or directory)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/floatconv.go:11:2: could not import io (open /Users/marcelo/Library/Caches/go-build/7d/7d40ddc8c95feace9e66473617f4788944c79d4bd3a941b280b02aebaa070746-d: no such file or directory)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/int.go:12:2: could not import math/rand (open /Users/marcelo/Library/Caches/go-build/72/72ce8734f63b344b1f7cfbc4b362774b073b6b4c0093f10d3c3b3d2e93fcdad1-d: no such file or directory)\n",
+      "determinism": "same"
+    },
+    {
+      "name": "r2_case_locale",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "trI İ ı\nazI İ ı\nlt I i J\ntitle FILE I\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 8,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:8: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 8,
+          "kind": "unmodelled-type",
+          "message": "type java.util.Locale has no pack model entry with a Go type",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:8: unmodelled-type: type java.util.Locale has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 9,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:9: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 9,
+          "kind": "unmodelled-type",
+          "message": "type java.util.Locale has no pack model entry with a Go type",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:9: unmodelled-type: type java.util.Locale has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 10,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:10: unmodelled-member: method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 10,
+          "kind": "unmodelled-type",
+          "message": "type java.util.Locale has no pack model entry with a Go type",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:10: unmodelled-type: type java.util.Locale has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 11,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:11: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 11,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:11: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 12,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:12: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 12,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:12: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 13,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:13: unmodelled-member: method java.lang.String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 13,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:13: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_case_locale/Main.java",
+          "line": 14,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry",
+          "method": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_case_locale/Main.java:14: unmodelled-member: method java.lang.String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String; has no pack model entry"
+        }
+      ],
+      "build_error": "/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/mprof.go:13:2: package internal/profilerecord is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/profilerecord)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/arena.go:88:2: package internal/runtime/atomic is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/runtime/atomic)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/heapdump.go:17:2: package internal/runtime/gc is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/runtime/gc)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/trace.go:186:2: package internal/trace/tracev2 is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/trace/tracev2)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/cipher/cbc.go:19:2: package crypto/subtle is not in std (/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/subtle)\n",
+      "determinism": "same",
+      "not_emitted": "cases/r2_case_locale/Main.main([Ljava/lang/String;)V"
+    },
+    {
+      "name": "r2_case_special",
+      "outcome": "BUILD_FAILURE",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "in 39f 3a3 2d 39f 3a3  lo 3bf 3c3 2d 3bf 3c2  up 39f 3a3 2d 39f 3a3 \nin fb01 6c 65  lo fb01 6c 65  up 46 49 4c 45 \nin fb02 61 67  lo fb02 61 67  up 46 4c 41 47 \nin fb00  lo fb00  up 46 46 \nin fb03  lo fb03  up 46 46 49 \nin fb04  lo fb04  up 46 46 4c \nin df  lo df  up 53 53 \nin 3a3  lo 3c3  up 3a3 \nin 3c3  lo 3c3  up 3a3 \nin 3c2  lo 3c2  up 3a3 \nin 41 3a3  lo 61 3c2  up 41 3a3 \nin 3a3 20  lo 3c3 20  up 3a3 20 \nin 61 1f600 62  lo 61 1f600 62  up 41 1f600 42 \neq true false false\ncmp 64155 0\nreg false true\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "build_error": "# runtime\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/arena.go:88:2: could not import internal/runtime/atomic (open /Users/marcelo/Library/Caches/go-build/c3/c307d3c59d71e82c82e2fdb44beceab9083fb64afba7fc5190da503c6f7aad86-d: no such file or directory)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/metrics.go:10:2: could not import internal/godebugs (open /Users/marcelo/Library/Caches/go-build/bf/bf493fbb163c61a4694e2135f97b6ccaa7ac10e6b2915f0c7dfb351ff582ca23-d: no such file or directory)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/mgcpacer.go:12:2: could not import internal/strconv (open /Users/marcelo/Library/Caches/go-build/f4/f4385ffee5025635fbf513fb8516480119f34218e5be34d036766dd825d7f86d-d: no such file or directory)\n/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/os_darwin.go:9:2: could not import internal/stringslite (open /Users/marcelo/Library/Caches/go-build/ce/ced80bf37518b379ce5dea039e25d7266e5ca4496ca0a03d5ac29fa9b224723a-d: no such file or directory)\n",
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_cf",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "sum 5\nhandle IllegalStateException/IllegalStateException:x\nex -1\nall true\napply 10\n",
+      "go_stdout": "sum 5\nhandle IllegalStateException/IllegalStateException:x\nex -1\nall true\napply 10\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_chm",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "a=1 b=2 \n[a, ax, b, bx] guard=3\n",
+      "go_stdout": "a=1 b=2 \n[a, ax, b, bx] guard=2\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_exec",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "1,2\nExecutionException:IllegalStateException:no\ndown true\n",
+      "go_stdout": "1,2\nExecutionException:IllegalStateException:no\ndown true\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_interrupt",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "interrupted alive=false\n",
+      "go_stdout": "interrupted alive=false\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_latch",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "latch 0\nbarrier 1\npermits 0\npermits 1\n",
+      "go_stdout": "latch 0\nbarrier 1\npermits 0\npermits 1\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_lock",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "awoke 1 held false\n",
+      "go_stdout": "awoke 1 held false\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_sync_volatile",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "n 2000\nflag 1 payload 7\n",
+      "go_stdout": "n 2000\nflag 1 payload 7\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_threadlocal",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "child null main main\nremoved null\nseed seed\n",
+      "go_stdout": "child null main main\nremoved null\nseed seed\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_cc_timer_phaser",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "0\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 9,
+          "kind": "unmodelled-member",
+          "message": "constructor java.util.concurrent.Phaser(I)V has no pack model entry",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:9: unmodelled-member: constructor java.util.concurrent.Phaser(I)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 9,
+          "kind": "unmodelled-type",
+          "message": "type java.util.concurrent.Phaser has no pack model entry with a Go type",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:9: unmodelled-type: type java.util.concurrent.Phaser has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 10,
+          "kind": "unmodelled-member",
+          "message": "method java.util.concurrent.Phaser.getPhase()I has no pack model entry",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:10: unmodelled-member: method java.util.concurrent.Phaser.getPhase()I has no pack model entry"
+        },
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 11,
+          "kind": "unmodelled-member",
+          "message": "method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:11: unmodelled-member: method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 11,
+          "kind": "unmodelled-type",
+          "message": "type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:11: unmodelled-type: type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_cc_timer_phaser/Main.java",
+          "line": 12,
+          "kind": "unmodelled-type",
+          "message": "type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type",
+          "method": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_cc_timer_phaser/Main.java:12: unmodelled-type: type java.util.concurrent.ScheduledExecutorService has no pack model entry with a Go type"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_cc_timer_phaser/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_clinit_cycle_fail",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "B\nA\ncycle 2 1\nfirst java.lang.ExceptionInInitializerError\u003ejava.lang.IllegalStateException\nsecond java.lang.NoClassDefFoundError\u003ejava.lang.ExceptionInInitializerError\niface1 java.lang.ExceptionInInitializerError\u003ejava.lang.ArithmeticException\niface2 java.lang.NoClassDefFoundError\u003ejava.lang.ExceptionInInitializerError\n",
+      "go_stdout": "B\nA\ncycle 2 1\nfirst java.lang.ExceptionInInitializerError\u003ejava.lang.IllegalStateException\nsecond java.lang.NoClassDefFoundError\u003ejava.lang.ExceptionInInitializerError\niface1 java.lang.ExceptionInInitializerError\u003ejava.lang.ArithmeticException\niface2 java.lang.NoClassDefFoundError\u003ejava.lang.ExceptionInInitializerError\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_clinit_order",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "const 4s log=\nnot 1 log=NOT \niface 1 log=NOT IB \nclass 1 ia log=NOT IB IA C \n",
+      "go_stdout": "const 4s log=\nnot 1 log=NOT \niface 1 log=NOT IB \nclass 1 ia log=NOT IB C \n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_aslist_mut",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "C C\nA\n[C!, A!, b!] [C!, A!, b!]\n[A!, C!, b!]\njava.lang.ArrayStoreException\np\n",
+      "go_stdout": "C C\nA\n[C!, A!, b!] [C!, A!, b!]\n[A!, C!, b!]\nok\n1\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_failfast",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "root java.util.ConcurrentModificationException\nview java.util.ConcurrentModificationException\nfresh b\nremoved [c, d, e]\n",
+      "go_stdout": "root java.util.ConcurrentModificationException\nview ok\nfresh b\nremoved [c, d, e]\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_listof_copyof",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "[a, b]\njava.lang.UnsupportedOperationException:\njava.lang.UnsupportedOperationException:\njava.lang.NullPointerException:\njava.lang.NullPointerException:\njava.lang.NullPointerException:Cannot invoke \"java.util.Collection.isEmpty()\" because \"coll\" is null\n[x, y] [z, y]\njava.lang.UnsupportedOperationException:\n",
+      "go_stdout": "[a, b]\njava.lang.UnsupportedOperationException:\njava.lang.UnsupportedOperationException:\njava.lang.NullPointerException:\njava.lang.NullPointerException:\njava.lang.NullPointerException:\n[x, y] [z, y]\njava.lang.UnsupportedOperationException:\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_map_views",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "keys {a=1, c=3}\nvalues {c=3}\nsetValue 3 9 {c=9}\nafter-put c=4\nremoved 4\n",
+      "go_stdout": "keys {a=1, c=3}\nvalues {c=3}\nsetValue 3 9 {c=9}\nafter-put c=4\nremoved 4\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_nav_windows",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "desc {4=d, 3=c, 2=b, 1=a}\nput-desc {1=a, 2=b, 3=c, 4=d, 5=e}\nrm-desc {2=b, 3=c, 4=d, 5=e}\nnav [2, 3, 4, 5]\nrm-nav {3=c, 4=d, 5=e}\nhead {3=c} tail {4=d, 5=e}\nwindows {0=z, 3=c, 4=d, 5=e, 6=f}\nheadset [0, 3, 4]\ncleared {5=e, 6=f}\n",
+      "go_stdout": "desc {4=d, 3=c, 2=b, 1=a}\nput-desc {1=a, 2=b, 3=c, 4=d, 5=e}\nrm-desc {2=b, 3=c, 4=d, 5=e}\nnav [2, 3, 4, 5]\nrm-nav {3=c, 4=d, 5=e}\nhead {3=c} tail {4=d, 5=e}\nwindows {0=z, 3=c, 4=d, 5=e, 6=f}\nheadset [0, 3, 4]\ncleared {5=e, 6=f}\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_sublist_nest",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 1,
+      "jvm_stdout": "[c, d]\nafter-set [a, b, C, d, e] | [b, C, d] | [C, d]\nafter-add [a, b, C, d, X, e] | [b, C, d, X] | [C, d, X]\nremove java.util.ConcurrentModificationException root=[a, C, d, X, e]\n",
+      "go_stdout": "[c, d]\nafter-set [a, b, C, d, e] | [b, C, d] | [C, d]\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "Exception in thread \"main\" java.util.ConcurrentModificationException\n",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_col_unmod",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "[a, b]\njava.lang.UnsupportedOperationException\nfollowed [a, b, c]\njava.lang.UnsupportedOperationException\nmap {a=1, b=2}\n",
+      "go_stdout": "[a, b]\njava.lang.UnsupportedOperationException\nfollowed [a, b, c]\njava.lang.UnsupportedOperationException\nmap {a=1, b=2}\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_diag_twenty",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "host\n",
+      "go_stdout": "host\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 16,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on two String values compares references, which Go strings do not have",
+          "method": "cases/r2_diag_twenty/Main.dEq(Ljava/lang/String;Ljava/lang/String;)Z",
+          "text": "cases/r2_diag_twenty/Main.java:16: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 20,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_diag_twenty/Main.dCov()V",
+          "text": "cases/r2_diag_twenty/Main.java:20: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 24,
+          "kind": "unsupported-construct",
+          "message": "time-zone: ZoneId.of(\"Europe/Paris\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT",
+          "method": "cases/r2_diag_twenty/Main.dZone()V",
+          "text": "cases/r2_diag_twenty/Main.java:24: unsupported-construct: time-zone: ZoneId.of(\"Europe/Paris\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 28,
+          "kind": "unsupported-construct",
+          "message": "expression: local variable x is not in scope here",
+          "method": "cases/r2_diag_twenty/Main.dPat(Ljava/lang/Object;)Ljava/lang/String;",
+          "text": "cases/r2_diag_twenty/Main.java:28: unsupported-construct: expression: local variable x is not in scope here"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 28,
+          "kind": "unsupported-construct",
+          "message": "pattern: DECONSTRUCTION_PATTERN in a switch",
+          "method": "cases/r2_diag_twenty/Main.dPat(Ljava/lang/Object;)Ljava/lang/String;",
+          "text": "cases/r2_diag_twenty/Main.java:28: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in a switch"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 33,
+          "kind": "unsupported-construct",
+          "message": "native method",
+          "method": "cases/r2_diag_twenty/Main.nat(I)I",
+          "text": "cases/r2_diag_twenty/Main.java:33: unsupported-construct: native method"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 35,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Random.nextInt()I has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dRandom()V",
+          "text": "cases/r2_diag_twenty/Main.java:35: unmodelled-member: method java.util.Random.nextInt()I has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 37,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.Class.getDeclaredMethods()[Ljava/lang/reflect/Method; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dReflect()V",
+          "text": "cases/r2_diag_twenty/Main.java:37: unmodelled-member: method java.lang.Class.getDeclaredMethods()[Ljava/lang/reflect/Method; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 39,
+          "kind": "unmodelled-member",
+          "message": "method java.nio.file.Path.of(Ljava/lang/String;[Ljava/lang/String;)Ljava/nio/file/Path; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dNio()V",
+          "text": "cases/r2_diag_twenty/Main.java:39: unmodelled-member: method java.nio.file.Path.of(Ljava/lang/String;[Ljava/lang/String;)Ljava/nio/file/Path; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 39,
+          "kind": "unmodelled-type",
+          "message": "type java.nio.file.Path has no pack model entry with a Go type",
+          "method": "cases/r2_diag_twenty/Main.dNio()V",
+          "text": "cases/r2_diag_twenty/Main.java:39: unmodelled-type: type java.nio.file.Path has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 41,
+          "kind": "unmodelled-member",
+          "message": "constructor java.util.Scanner(Ljava/lang/String;)V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dScan()V",
+          "text": "cases/r2_diag_twenty/Main.java:41: unmodelled-member: constructor java.util.Scanner(Ljava/lang/String;)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 43,
+          "kind": "unmodelled-member",
+          "message": "constructor java.util.BitSet()V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dBit()V",
+          "text": "cases/r2_diag_twenty/Main.java:43: unmodelled-member: constructor java.util.BitSet()V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 45,
+          "kind": "unmodelled-member",
+          "message": "constructor java.text.DecimalFormat(Ljava/lang/String;)V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dDec()V",
+          "text": "cases/r2_diag_twenty/Main.java:45: unmodelled-member: constructor java.text.DecimalFormat(Ljava/lang/String;)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 47,
+          "kind": "unmodelled-member",
+          "message": "constructor java.util.PriorityQueue()V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dPri()V",
+          "text": "cases/r2_diag_twenty/Main.java:47: unmodelled-member: constructor java.util.PriorityQueue()V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 49,
+          "kind": "unmodelled-member",
+          "message": "method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dPar()V",
+          "text": "cases/r2_diag_twenty/Main.java:49: unmodelled-member: method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 51,
+          "kind": "unmodelled-member",
+          "message": "constructor java.security.SecureRandom()V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dSec()V",
+          "text": "cases/r2_diag_twenty/Main.java:51: unmodelled-member: constructor java.security.SecureRandom()V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 53,
+          "kind": "unmodelled-member",
+          "message": "constructor java.util.concurrent.Phaser(I)V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dPhaser()V",
+          "text": "cases/r2_diag_twenty/Main.java:53: unmodelled-member: constructor java.util.concurrent.Phaser(I)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 55,
+          "kind": "unmodelled-member",
+          "message": "method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dSched()V",
+          "text": "cases/r2_diag_twenty/Main.java:55: unmodelled-member: method java.util.concurrent.Executors.newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 57,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Collections.synchronizedList(Ljava/util/List;)Ljava/util/List; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dSync()V",
+          "text": "cases/r2_diag_twenty/Main.java:57: unmodelled-member: method java.util.Collections.synchronizedList(Ljava/util/List;)Ljava/util/List; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 59,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Collections.checkedList(Ljava/util/List;Ljava/lang/Class;)Ljava/util/List; has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dChecked()V",
+          "text": "cases/r2_diag_twenty/Main.java:59: unmodelled-member: method java.util.Collections.checkedList(Ljava/util/List;Ljava/lang/Class;)Ljava/util/List; has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 61,
+          "kind": "unmodelled-member",
+          "message": "constructor java.io.File(Ljava/lang/String;)V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dFile()V",
+          "text": "cases/r2_diag_twenty/Main.java:61: unmodelled-member: constructor java.io.File(Ljava/lang/String;)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 63,
+          "kind": "unsupported-construct",
+          "message": "lambda: a lambda or method reference whose target Ljava/lang/Readable; is not a functional interface the translator knows",
+          "method": "cases/r2_diag_twenty/Main.dLam()Ljava/lang/Readable;",
+          "text": "cases/r2_diag_twenty/Main.java:63: unsupported-construct: lambda: a lambda or method reference whose target Ljava/lang/Readable; is not a functional interface the translator knows"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 63,
+          "kind": "unmodelled-type",
+          "message": "type java.lang.Readable has no pack model entry with a Go type",
+          "method": "cases/r2_diag_twenty/Main.dLam()Ljava/lang/Readable;",
+          "text": "cases/r2_diag_twenty/Main.java:63: unmodelled-type: type java.lang.Readable has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 67,
+          "kind": "unmodelled-member",
+          "message": "constructor java.nio.file.NoSuchFileException(Ljava/lang/String;)V has no pack model entry",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:67: unmodelled-member: constructor java.nio.file.NoSuchFileException(Ljava/lang/String;)V has no pack model entry"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 67,
+          "kind": "unmodelled-type",
+          "message": "type java.nio.file.NoSuchFileException has no pack model entry with a Go type",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:67: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 68,
+          "kind": "unsupported-construct",
+          "message": "cast: a cast to Ljava/nio/file/NoSuchFileException;",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:68: unsupported-construct: cast: a cast to Ljava/nio/file/NoSuchFileException;"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 68,
+          "kind": "unsupported-construct",
+          "message": "catch: a catch of Ljava/nio/file/NoSuchFileException;",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:68: unsupported-construct: catch: a catch of Ljava/nio/file/NoSuchFileException;"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 68,
+          "kind": "unmodelled-type",
+          "message": "type java.nio.file.NoSuchFileException has no pack model entry with a Go type",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:68: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_diag_twenty/Main.java",
+          "line": 69,
+          "kind": "unmodelled-type",
+          "message": "type java.nio.file.NoSuchFileException has no pack model entry with a Go type",
+          "method": "cases/r2_diag_twenty/Main.dCatch()V",
+          "text": "cases/r2_diag_twenty/Main.java:69: unmodelled-type: type java.nio.file.NoSuchFileException has no pack model entry with a Go type"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_diag_twenty/Main.dBit()V,cases/r2_diag_twenty/Main.dCatch()V,cases/r2_diag_twenty/Main.dChecked()V,cases/r2_diag_twenty/Main.dCov()V,cases/r2_diag_twenty/Main.dDec()V,cases/r2_diag_twenty/Main.dEq(Ljava/lang/String;Ljava/lang/String;)Z,cases/r2_diag_twenty/Main.dFile()V,cases/r2_diag_twenty/Main.dLam()Ljava/lang/Readable;,cases/r2_diag_twenty/Main.dNio()V,cases/r2_diag_twenty/Main.dPar()V,cases/r2_diag_twenty/Main.dPat(Ljava/lang/Object;)Ljava/lang/String;,cases/r2_diag_twenty/Main.dPhaser()V,cases/r2_diag_twenty/Main.dPri()V,cases/r2_diag_twenty/Main.dRandom()V,cases/r2_diag_twenty/Main.dReflect()V,cases/r2_diag_twenty/Main.dScan()V,cases/r2_diag_twenty/Main.dSched()V,cases/r2_diag_twenty/Main.dSec()V,cases/r2_diag_twenty/Main.dSync()V,cases/r2_diag_twenty/Main.dZone()V,cases/r2_diag_twenty/Main.nat(I)I",
+      "note": "main matched; other methods diagnosed"
+    },
+    {
+      "name": "r2_eq_app_positions",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "false true true true\ntrue false true\nfalse true\ntrue true true\ntrue false\n",
+      "go_stdout": "false true true true\ntrue false true\nfalse true\ntrue true true\ntrue false\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_eq_boxes_enums_records",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "true false true false\ntrue false\ntrue false\ntrue false\ntrue true true\nfalse false\ntrue true true\nfalse true true\ntrue true\n",
+      "go_stdout": "true false true false\ntrue false\ntrue false\ntrue false\ntrue true true\nfalse false\ntrue true true\nfalse true true\ntrue true\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_eq_constants_null",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "true true true\ntrue true true\ntrue true\n",
+      "go_stdout": "true true true\ntrue true true\ntrue true\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_eq_generic_bound",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "true false\ntrue false false\ntrue true\n",
+      "go_stdout": "true false\ntrue false false\ntrue true\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_eq_lookthrough",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "false true\n",
+      "go_stdout": "false true\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_eq_lookthrough/Main.java",
+          "line": 27,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_lookthrough/Main.fromString()Z",
+          "text": "cases/r2_eq_lookthrough/Main.java:27: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_eq_lookthrough/Main.fromString()Z",
+      "note": "main matched; other methods diagnosed"
+    },
+    {
+      "name": "r2_eq_string_sites",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "sites-host\n",
+      "go_stdout": "sites-host\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 10,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.fieldCmp()Z",
+          "text": "cases/r2_eq_string_sites/Main.java:10: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 12,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.arrayElem([Ljava/lang/Object;II)Z",
+          "text": "cases/r2_eq_string_sites/Main.java:12: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 15,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.methodResult()Z",
+          "text": "cases/r2_eq_string_sites/Main.java:15: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 17,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.tvar(Ljava/lang/Object;Ljava/lang/Object;)Z",
+          "text": "cases/r2_eq_string_sites/Main.java:17: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 19,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.wild(Ljava/util/List;Ljava/util/List;)Z",
+          "text": "cases/r2_eq_string_sites/Main.java:19: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 21,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.ternary(ZLjava/lang/Object;Ljava/lang/Object;)Z",
+          "text": "cases/r2_eq_string_sites/Main.java:21: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 24,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.inIf(Ljava/lang/Object;)Z",
+          "text": "cases/r2_eq_string_sites/Main.java:24: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 30,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.index(Ljava/lang/Object;[I)I",
+          "text": "cases/r2_eq_string_sites/Main.java:30: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have"
+        },
+        {
+          "file": "cases/r2_eq_string_sites/Main.java",
+          "line": 33,
+          "kind": "unsupported-construct",
+          "message": "string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have",
+          "method": "cases/r2_eq_string_sites/Main.constObj()Z",
+          "text": "cases/r2_eq_string_sites/Main.java:33: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_eq_string_sites/Main.arrayElem([Ljava/lang/Object;II)Z,cases/r2_eq_string_sites/Main.constObj()Z,cases/r2_eq_string_sites/Main.fieldCmp()Z,cases/r2_eq_string_sites/Main.inIf(Ljava/lang/Object;)Z,cases/r2_eq_string_sites/Main.index(Ljava/lang/Object;[I)I,cases/r2_eq_string_sites/Main.methodResult()Z,cases/r2_eq_string_sites/Main.ternary(ZLjava/lang/Object;Ljava/lang/Object;)Z,cases/r2_eq_string_sites/Main.tvar(Ljava/lang/Object;Ljava/lang/Object;)Z,cases/r2_eq_string_sites/Main.wild(Ljava/util/List;Ljava/util/List;)Z",
+      "note": "main matched; other methods diagnosed"
+    },
+    {
+      "name": "r2_erasure_bridge",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "direct ok\nbridge java.lang.ClassCastException\noverride java.lang.ClassCastException\n",
+      "go_stdout": "direct ok\nbridge java.lang.ClassCastException\noverride java.lang.ClassCastException\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_erasure_generic_array",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "zb\nstore java.lang.ArrayStoreException kept=z\nr\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_erasure_generic_array/Main.java",
+          "line": 17,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_erasure_generic_array/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_erasure_generic_array/Main.java:17: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        },
+        {
+          "file": "cases/r2_erasure_generic_array/Main.java",
+          "line": 20,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_erasure_generic_array/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_erasure_generic_array/Main.java:20: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        },
+        {
+          "file": "cases/r2_erasure_generic_array/Main.java",
+          "line": 26,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of Object used as an array of String",
+          "method": "cases/r2_erasure_generic_array/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_erasure_generic_array/Main.java:26: unsupported-construct: array-covariance: an array of Object used as an array of String"
+        },
+        {
+          "file": "cases/r2_erasure_generic_array/Main.java",
+          "line": 26,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_erasure_generic_array/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_erasure_generic_array/Main.java:26: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_erasure_generic_array/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_erasure_intersection",
+      "outcome": "MISMATCH",
+      "jvm_exit": 1,
+      "go_exit": 2,
+      "jvm_stdout": "2:a:0\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\nException in thread \"main\" java.lang.StringIndexOutOfBoundsException: Range [0, 1) out of bounds for length 0\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:55)\n\tat java.base/jdk.internal.util.Preconditions$1.apply(Preconditions.java:52)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Preconditions.java:213)\n\tat java.base/jdk.internal.util.Preconditions$4.apply(Preconditions.java:210)\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:98)\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckFromToIndex(Preconditions.java:112)\n\tat java.base/jdk.internal.util.Preconditions.checkFromToIndex(Preconditions.java:349)\n\tat java.base/java.lang.String.checkBoundsBeginEnd(String.java:4855)\n\tat java.base/java.lang.String.substring(String.java:2823)\n\tat java.base/java.lang.String.subSequence(String.java:2861)\n\tat cases.r2_erasure_intersection.Main.both(Main.java:6)\n\tat cases.r2_erasure_intersection.Main.main(Main.java:11)\n",
+      "go_stderr": "panic: jago: not translated: cases.r2_erasure_intersection.Main.both(Ljava/lang/CharSequence;)Ljava/lang/String;: unmodelled-member: method java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence; has no pack model entry [recovered, repanicked]\n\ngoroutine 1 [running]:\njagoreview/rt/java.RunMain.func1.1()\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:751 +0xf4\npanic({0x1005dabb0?, 0x11269cb1a150?})\n\t/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120\njagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_both(...)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:61\njagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_main.func1(...)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:68\njagoreview/cases/r2_erasure_intersection/app.cases_r2_erasure_intersection_Main_main({0x11269cbae8d0?, 0x100519328?, 0x11269cbac320?})\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/cases_r2_erasure_intersection__Main.go:70 +0x54\njagoreview/cases/r2_erasure_intersection/app.JagoMain.func1(0x11269cbae930?)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/zz_entry.go:6 +0x28\njagoreview/rt/java.RunMainThread.func1()\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/thread.go:301 +0x24\njagoreview/rt/java.RunMain.func1(0x1?)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:758 +0x50\njagoreview/rt/java.RunMain(0x11269cbf2000?)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/throwable.go:760 +0x1c\njagoreview/rt/java.RunMainThread(0x100603718)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/rt/java/thread.go:301 +0x13c\njagoreview/cases/r2_erasure_intersection/app.JagoMain(...)\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/app/zz_entry.go:6\nmain.main()\n\t/Volumes/Storage/worktrees/jago-review-translate-r2-work/mod/cases/r2_erasure_intersection/main.go:5 +0x24\n",
+      "diagnostics": [
+        {
+          "file": "cases/r2_erasure_intersection/Main.java",
+          "line": 6,
+          "kind": "unmodelled-member",
+          "message": "method java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence; has no pack model entry",
+          "method": "cases/r2_erasure_intersection/Main.both(Ljava/lang/CharSequence;)Ljava/lang/String;",
+          "text": "cases/r2_erasure_intersection/Main.java:6: unmodelled-member: method java.lang.CharSequence.subSequence(II)Ljava/lang/CharSequence; has no pack model entry"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_erasure_intersection/Main.both(Ljava/lang/CharSequence;)Ljava/lang/String;"
+    },
+    {
+      "name": "r2_erasure_lambda_ref_cond",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "lam java.lang.ClassCastException\nref java.lang.ClassCastException\ncond java.lang.ClassCastException\ncondf safe\n",
+      "go_stdout": "lam java.lang.ClassCastException\nref java.lang.ClassCastException\ncond java.lang.ClassCastException\ncondf safe\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_erasure_polluted",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "assign java.lang.ClassCastException\nid java.lang.ClassCastException\nobj 123\nok ok\nnum java.lang.ClassCastException\nunbox java.lang.ClassCastException\n",
+      "go_stdout": "assign java.lang.ClassCastException\nid java.lang.ClassCastException\nobj 123\nok ok\nnum java.lang.ClassCastException\nunbox java.lang.ClassCastException\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_erasure_varargs_heap",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "same true\nstore java.lang.ArrayStoreException kept=a\nwrote c\n",
+      "go_stdout": "cast java.lang.UnsupportedOperationException:array covariance: a java.lang.String[] cannot be seen as an Object[] by this runtime\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_erasure_wildcard_raw",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "wild a Integer\ncast java.lang.ClassCastException\nbox java.lang.ClassCastException\n",
+      "go_stdout": "wild a Integer\ncast java.lang.ClassCastException\nbox java.lang.ClassCastException\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_f12_native",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "host\n",
+      "go_stdout": "host\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_f12_native/Main.java",
+          "line": 8,
+          "kind": "unsupported-construct",
+          "message": "native method",
+          "method": "cases/r2_f12_native/Main.nat(I)I",
+          "text": "cases/r2_f12_native/Main.java:8: unsupported-construct: native method"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_f12_native/Main.nat(I)I",
+      "note": "main matched; other methods diagnosed"
+    },
+    {
+      "name": "r2_f1_class_super",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "C\u003eB\u003eA!\nC\u003eB\u003eA?\n",
+      "go_stdout": "C\u003eB\u003eA!\nC\u003eB\u003eA?\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_f1_iface_chain",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "C\u003eB\u003eA\nC\u003eB\u003eA\n",
+      "go_stdout": "C\u003eB\u003eA\nC\u003eB\u003eA\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_f1_iface_diamond_args",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "36\n6\n-6\n",
+      "go_stdout": "36\n6\n-6\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_f4_shell",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "host\n",
+      "go_stdout": "host\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_f4_shell/Main.java",
+          "line": 9,
+          "kind": "outside-closure",
+          "message": "class literal of cases.r2_f4_shell.Shell, which is not being converted",
+          "method": "cases/r2_f4_shell/Main.lit()Ljava/lang/Class;",
+          "text": "cases/r2_f4_shell/Main.java:9: outside-closure: class literal of cases.r2_f4_shell.Shell, which is not being converted"
+        },
+        {
+          "file": "cases/r2_f4_shell/Main.java",
+          "line": 11,
+          "kind": "outside-closure",
+          "message": "a lambda for cases.r2_f4_shell.Shell$Sam, which is not being converted",
+          "method": "cases/r2_f4_shell/Main.lam()Lcases/r2_f4_shell/Shell$Sam;",
+          "text": "cases/r2_f4_shell/Main.java:11: outside-closure: a lambda for cases.r2_f4_shell.Shell$Sam, which is not being converted"
+        },
+        {
+          "file": "cases/r2_f4_shell/Main.java",
+          "line": 13,
+          "kind": "outside-closure",
+          "message": "call to cases.r2_f4_shell.Shell.stat()I, whose class is not being converted",
+          "method": "cases/r2_f4_shell/Main.call()I",
+          "text": "cases/r2_f4_shell/Main.java:13: outside-closure: call to cases.r2_f4_shell.Shell.stat()I, whose class is not being converted"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_f4_shell/Main.call()I,cases/r2_f4_shell/Main.lam()Lcases/r2_f4_shell/Shell$Sam;,cases/r2_f4_shell/Main.lit()Ljava/lang/Class;",
+      "note": "main matched; other methods diagnosed"
+    },
+    {
+      "name": "r2_fmt_flags",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 1,
+      "jvm_stdout": "[   42][42   ][00042]\n[abc][   1.500][-2.00]\n1,234,567 -1,234,567\nffffffff FFFFFFFF fffffffe ffffffffffffffff\ntrue false true false TRUE\nA B\na\nb%c\u003c\n-ff\n😀\n",
+      "go_stdout": "[   42][42   ][00042]\n[abc][   1.500][-2.00]\n1,234,567 -1,234,567\nffffffff FFFFFFFF fffffffe ffffffffffffffff\ntrue false true false TRUE\nA B\na\nb%c\u003c\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "Exception in thread \"main\" java.util.IllegalFormatConversionException: x != java.math.BigInteger\n",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_fmt_formattable",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "FMT\nFMT\n",
+      "go_stdout": "TS\nTS\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_fmt_formattable/Main.java",
+          "line": 9,
+          "kind": "unmodelled-type",
+          "message": "type java.util.Formatter has no pack model entry with a Go type",
+          "method": "cases/r2_fmt_formattable/Main$F.formatTo(Ljava/util/Formatter;III)V",
+          "text": "cases/r2_fmt_formattable/Main.java:9: unmodelled-type: type java.util.Formatter has no pack model entry with a Go type"
+        },
+        {
+          "file": "cases/r2_fmt_formattable/Main.java",
+          "line": 10,
+          "kind": "unmodelled-member",
+          "message": "method java.util.Formatter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter; has no pack model entry",
+          "method": "cases/r2_fmt_formattable/Main$F.formatTo(Ljava/util/Formatter;III)V",
+          "text": "cases/r2_fmt_formattable/Main.java:10: unmodelled-member: method java.util.Formatter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter; has no pack model entry"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_fmt_formattable/Main$F.formatTo(Ljava/util/Formatter;III)V"
+    },
+    {
+      "name": "r2_fmt_index_bad",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "b a a\n7 7\njava.util.UnknownFormatConversionException:Conversion = '%'\njava.util.IllegalFormatConversionException:d != java.lang.String\njava.util.MissingFormatArgumentException:Format specifier '%2$d'\njava.util.UnknownFormatConversionException:Conversion = '.'\njava.util.IllegalFormatCodePointException:Code point = 0xffffffff\njava.util.IllegalFormatCodePointException:Code point = 0x7fffffff\n",
+      "go_stdout": "b a a\n7 7\njava.util.UnknownFormatConversionException:Conversion = '%'\njava.util.IllegalFormatConversionException:d != java.lang.String\njava.util.MissingFormatArgumentException:Format specifier '%2$d'\njava.util.UnknownFormatConversionException:Conversion = '.'\nok\nok\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_fmt_specials",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "NAN NAN NAN\nNaN Infinity -Infinity\nINFINITY -INFINITY\n0.100000\n0.1\n0.1\n0.1\n0.1\nabc\nbc\nok\n0X1.0P1\n",
+      "go_stdout": "NAN NAN NAN\nNaN Infinity -Infinity\nINFINITY -INFINITY\n0.100000\n0.1\n0.1\n0.1\n0.1\nabc\nbc\nok\n0X1.0P1\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_math_other",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "pow10 M=3f34b96be9c2da2c S=3f34b96be9c2da2c\npowE M=40285d6fd931e0ba S=40285d6fd931e0ba\npowf M=40151738f7d13298 S=40151738f7d13298\npowi M=4005bec34aabbfd3 S=4005bec34aabbfd3\nlog10 M=bff0000000000000 S=bff0000000000000\nexp M=4005bf0a8b14576a S=4005bf0a8b14576a\ntan M=3ff8eb245cbee3a6 S=3ff8eb245cbee3a6\ncbrt M=c000000000000000 S=c000000000000000\nlog M=bfe62e42fefa39ef S=bfe62e42fefa39ef\nasin M=3fe0c152382d7366 S=3fe0c152382d7366\nacos M=3ff0c152382d7366 S=3ff0c152382d7366\natan2 M=c00921fb54442d18 S=c00921fb54442d18\nsinh M=3ff2cd9fc44eb982 S=3ff2cd9fc44eb982\nhypot M=4014000000000000 S=4014000000000000\nexpm1 M=3ddb7cdfd9dda4e3 S=3ddb7cdfd9dda4e3\nlog1p M=3ddb7cdfd9d1d693 S=3ddb7cdfd9d1d693\nabs -2147483648\nfloorDiv -3 -3\naddExact 5\naddExact java.lang.ArithmeticException\ntoInt java.lang.ArithmeticException\n",
+      "go_stdout": "pow10 M=3f34b96be9c2da2c S=3f34b96be9c2da2c\npowE M=40285d6fd931e0ba S=40285d6fd931e0ba\npowf M=40151738f7d13298 S=40151738f7d13298\npowi M=4005bec34aabbfd3 S=4005bec34aabbfd3\nlog10 M=bff0000000000000 S=bff0000000000000\nexp M=4005bf0a8b14576a S=4005bf0a8b14576a\ntan M=3ff8eb245cbee3a6 S=3ff8eb245cbee3a6\ncbrt M=c000000000000000 S=c000000000000000\nlog M=bfe62e42fefa39ef S=bfe62e42fefa39ef\nasin M=3fe0c152382d7366 S=3fe0c152382d7366\nacos M=3ff0c152382d7366 S=3ff0c152382d7366\natan2 M=c00921fb54442d18 S=c00921fb54442d18\nsinh M=3ff2cd9fc44eb982 S=3ff2cd9fc44eb982\nhypot M=4014000000000000 S=4014000000000000\nexpm1 M=3ddb7cdfd9dda4e3 S=3ddb7cdfd9dda4e3\nlog1p M=3ddb7cdfd9d1d693 S=3ddb7cdfd9d1d693\nabs -2147483648\nfloorDiv -3 -3\naddExact 5\naddExact java.lang.ArithmeticException\ntoInt java.lang.ArithmeticException\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_math_sin_cos",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "sin 0 M=0 S=0\ncos 0 M=3ff0000000000000 S=3ff0000000000000\nsin 8000000000000000 M=8000000000000000 S=8000000000000000\ncos 8000000000000000 M=3ff0000000000000 S=3ff0000000000000\nsin 3fe0000000000000 M=3fdeaee8744b05f0 S=3fdeaee8744b05f0\ncos 3fe0000000000000 M=3fec1528065b7d50 S=3fec1528065b7d50\nsin 3ff0000000000000 M=3feaed548f090cee S=3feaed548f090cee\ncos 3ff0000000000000 M=3fe14a280fb5068c S=3fe14a280fb5068c\nsin bff0000000000000 M=bfeaed548f090cee S=bfeaed548f090cee\ncos bff0000000000000 M=3fe14a280fb5068c S=3fe14a280fb5068c\nsin 400921fb54442d18 M=3ca1a62633145c07 S=3ca1a62633145c07\ncos 400921fb54442d18 M=bff0000000000000 S=bff0000000000000\nsin 3ddb7cdfd9d7bdbb M=3ddb7cdfd9d7bdbb S=3ddb7cdfd9d7bdbb\ncos 3ddb7cdfd9d7bdbb M=3ff0000000000000 S=3ff0000000000000\nsin 4202a05f20000000 M=bfdf334c7896a4e3 S=bfdf334c7896a4e3\ncos 4202a05f20000000 M=3febf098901c931a S=3febf098901c931a\nsin 4004000000000000 M=3fe326af0dcfcab0 S=3fe326af0dcfcab0\ncos 4004000000000000 M=bfe9a2f7ef858b7d S=bfe9a2f7ef858b7d\nsin c00a000000000000 M=3fbbb2ad2464a48c S=3fbbb2ad2464a48c\ncos c00a000000000000 M=bfefcfe909d7f7f8 S=bfefcfe909d7f7f8\nsin 1 M=1 S=1\ncos 1 M=3ff0000000000000 S=3ff0000000000000\nsin 7fefffffffffffff M=3f7452fc98b34e97 S=3f7452fc98b34e97\ncos 7fefffffffffffff M=bfefffe62ecfab76 S=bfefffe62ecfab75\nsin 7ff8000000000000 M=7ff0000000000001 S=7ff8000000000000\ncos 7ff8000000000000 M=7ff0000000000001 S=7ff8000000000000\nsin 7ff0000000000000 M=7ff0000000000001 S=7ff8000000000000\ncos 7ff0000000000000 M=7ff0000000000001 S=7ff8000000000000\nsin fff0000000000000 M=7ff0000000000001 S=7ff8000000000000\ncos fff0000000000000 M=7ff0000000000001 S=7ff8000000000000\n",
+      "go_stdout": "sin 0 M=0 S=0\ncos 0 M=3ff0000000000000 S=3ff0000000000000\nsin 8000000000000000 M=8000000000000000 S=8000000000000000\ncos 8000000000000000 M=3ff0000000000000 S=3ff0000000000000\nsin 3fe0000000000000 M=3fdeaee8744b05f0 S=3fdeaee8744b05f0\ncos 3fe0000000000000 M=3fec1528065b7d50 S=3fec1528065b7d50\nsin 3ff0000000000000 M=3feaed548f090cee S=3feaed548f090cee\ncos 3ff0000000000000 M=3fe14a280fb5068c S=3fe14a280fb5068c\nsin bff0000000000000 M=bfeaed548f090cee S=bfeaed548f090cee\ncos bff0000000000000 M=3fe14a280fb5068c S=3fe14a280fb5068c\nsin 400921fb54442d18 M=3ca1a62633145c07 S=3ca1a62633145c07\ncos 400921fb54442d18 M=bff0000000000000 S=bff0000000000000\nsin 3ddb7cdfd9d7bdbb M=3ddb7cdfd9d7bdbb S=3ddb7cdfd9d7bdbb\ncos 3ddb7cdfd9d7bdbb M=3ff0000000000000 S=3ff0000000000000\nsin 4202a05f20000000 M=bfdf334c7896a4e3 S=bfdf334c7896a4e3\ncos 4202a05f20000000 M=3febf098901c931a S=3febf098901c931a\nsin 4004000000000000 M=3fe326af0dcfcab0 S=3fe326af0dcfcab0\ncos 4004000000000000 M=bfe9a2f7ef858b7d S=bfe9a2f7ef858b7d\nsin c00a000000000000 M=3fbbb2ad2464a48c S=3fbbb2ad2464a48c\ncos c00a000000000000 M=bfefcfe909d7f7f8 S=bfefcfe909d7f7f8\nsin 1 M=1 S=1\ncos 1 M=3ff0000000000000 S=3ff0000000000000\nsin 7fefffffffffffff M=3f7452fc98b34e97 S=3f7452fc98b34e97\ncos 7fefffffffffffff M=bfefffe62ecfab75 S=bfefffe62ecfab75\nsin 7ff8000000000001 M=7ff8000000000001 S=7ff8000000000001\ncos 7ff8000000000001 M=7ff8000000000001 S=7ff8000000000001\nsin 7ff0000000000000 M=7ff8000000000000 S=7ff8000000000000\ncos 7ff0000000000000 M=7ff8000000000000 S=7ff8000000000000\nsin fff0000000000000 M=7ff8000000000000 S=7ff8000000000000\ncos fff0000000000000 M=7ff8000000000000 S=7ff8000000000000\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_model_conc_stream",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "ai 1 6 false 6\ntu 2000 180\nlocked true true\nunlocked false\ncf ok\nlatch 1\npia 1\nrange 10\nsum 5 seen 4\nfirst a\ncount 3\njoin \u003ca-b\u003e\ndrop [3, 2]\ntake [1, 2]\nred 6\n",
+      "go_stdout": "ai 1 6 false 6\ntu 2000 180\nlocked true true\nunlocked false\ncf ok\nlatch 1\npia 1\nrange 10\nsum 5 seen 4\nfirst a\ncount 3\njoin \u003ca-b\u003e\ndrop [3, 2]\ntake [1, 2]\nred 6\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_model_lang",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "strip hi\nrepeat ababab\nblank true false\nsub bc\nnlz 31 32\nbits 32 3\nfloor -3 -3\nexact 42\nfinite true false false\ndigit 15 -1\nsb Xb\ncls true String[] false\nstarts true true\nindex 3 zb\n",
+      "go_stdout": "strip hi\nrepeat ababab\nblank true false\nsub bc\nnlz 31 32\nbits 32 3\nfloor -3 -3\nexact 42\nfinite true false false\ndigit 15 -1\nsb Xb\ncls false String; false\nstarts true true\nindex 3 zb\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_model_time_math",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "feb 28 29\nplus 2024-02-29\nuntil P1Y1M1D\ntime 00:10\nmillis 120000\ninst 2024-01-01T00:01:30Z\noff 2024-06-15T08:00Z\nper P1Y2M\nweeks 3\nldt 2024-01-02T00:15\nscale 1.24\nstrip 2.3\ngcd 6\nbd 3\nfloor FLOOR\nmc 6\nmul -20\nneg 1.20\n",
+      "go_stdout": "feb 28 29\nplus 2024-02-29\nuntil P1Y1M1D\ntime 00:10\nmillis 120000\ninst 2024-01-01T00:01:30Z\noff 2024-06-15T08:00Z\nper P1Y2M\nweeks 3\nldt 2024-01-02T00:15\nscale 1.24\nstrip 2.3\ngcd 6\nbd 3\nfloor FLOOR\nmc 6\nmul -20\nneg 1.20\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_model_util",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "rev [b, a, b] freq 2\ncopies [q, q, q]\nempty 0\ncopy [1, 2, 3, 0, 0] [2, 3]\nfirst 2 ceil 5=e\nopt ab\ndef missing\ncia a\nrm [b, b]\njoin [a,b]\nsplit [a, b, c]\nelse d\nmin 1 max 3\n",
+      "go_stdout": "rev [b, a, b] freq 2\ncopies [q, q, q]\nempty 0\ncopy [1, 2, 3, 0, 0] [2, 3]\nfirst 2 ceil 5=e\nopt ab\ndef missing\ncia a\nrm [b, b]\njoin [a,b]\nsplit [a, b, c]\nelse d\nmin 1 max 3\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_pattern_refuse",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "d4\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_pattern_refuse/Main.java",
+          "line": 10,
+          "kind": "unsupported-construct",
+          "message": "expression: local variable x is not in scope here",
+          "method": "cases/r2_pattern_refuse/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_pattern_refuse/Main.java:10: unsupported-construct: expression: local variable x is not in scope here"
+        },
+        {
+          "file": "cases/r2_pattern_refuse/Main.java",
+          "line": 10,
+          "kind": "unsupported-construct",
+          "message": "pattern: DECONSTRUCTION_PATTERN in a switch",
+          "method": "cases/r2_pattern_refuse/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_pattern_refuse/Main.java:10: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in a switch"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_pattern_refuse/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_svc_builder",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "eurt3 ollX\n0,1,2,3, 50\nnull\n",
+      "go_stdout": "eurt3 ollX\n0,1,2,3, 50\nnull\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_exceptions",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "outer IllegalArgumentException inner\n1 sup\nfrom-lambda why\n",
+      "go_stdout": "outer IllegalArgumentException inner\n1 sup\nfrom-lambda why\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_layered",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "missing\nADA\nnone\ntrue\n",
+      "go_stdout": "missing\nADA\nnone\ntrue\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_money",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "3.333\n10.15\n8.33\n1.23\n0.00\njava.lang.ArithmeticException\n",
+      "go_stdout": "3.333\n10.15\n8.33\n1.23\n0.00\njava.lang.ArithmeticException\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_parallel",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "[1, 2, 3]\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_svc_parallel/Main.java",
+          "line": 8,
+          "kind": "unmodelled-member",
+          "message": "method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry",
+          "method": "cases/r2_svc_parallel/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_svc_parallel/Main.java:8: unmodelled-member: method java.util.stream.Stream.parallel()Ljava/util/stream/BaseStream; has no pack model entry"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_svc_parallel/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_svc_sealed",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "c3\nr2x4\nis AB\nhello\n  world\nend\n",
+      "go_stdout": "c3\nr2x4\nis AB\nhello\n  world\nend\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_streams",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "groups [a, b] 2 2\npart 1 3\nflat [1, 0, 2, 1, 1, 2, 1, 3]\nstable [0, 2, 3, 1]\nwin [2, 3]\nsum 6\n",
+      "go_stdout": "groups [a, b] 2 2\npart 1 3\nflat [1, 0, 2, 1, 1, 2, 1, 3]\nstable [0, 2, 3, 1]\nwin [2, 3]\nsum 6\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_svc_uuid_text",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "[106, 97, 103, 111, 45, -61, -87]\njago-é\n[-23]\n90c98cb6-1201-397a-8217-27d62944987a\n123e4567-e89b-12d3-a456-426614174000\njava.lang.IllegalArgumentException:Invalid UUID string: not-a-uuid\ntrue true false false\n255 -8 3\njava.lang.NumberFormatException:For input string: \"12\" under radix 2\n123039\n30817\n3009 Row[city=a, n=2]\n994\n",
+      "go_stdout": "[106, 97, 103, 111, 45, -61, -87]\njago-é\n[-23]\n90c98cb6-1201-397a-8217-27d62944987a\n123e4567-e89b-12d3-a456-426614174000\njava.lang.IllegalArgumentException:Invalid UUID string: not-a-uuid\ntrue true false false\n255 -8 3\njava.lang.NumberFormatException:For input string: \"12\" under radix 2\n123039\n30817\n3009 Row[city=a, n=2]\n994\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_time_duration",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "PT1H2M3.5S\nPT-1S\nok\nP2Y3M40D 2 3 40\nP1Y1M1D\n2024-06-16T00:00:00.000000001Z 86400 PT24H0.000000001S\njava.time.DateTimeException:Instant exceeds minimum or maximum instant\nepoch 1969-12-31T23:59:59Z\njava.time.format.DateTimeParseException:Text '999999999-01-01T00:00:00Z' could not be parsed at index 0\n2\n0\n",
+      "go_stdout": "PT1H2M3.5S\nPT-1S\nok\nP2Y3M40D 2 3 40\nP1Y1M1D\n2024-06-16T00:00:00.000000001Z 86400 PT24H0.000000001S\njava.time.DateTimeException:Instant exceeds minimum or maximum instant\nepoch 1969-12-31T23:59:59Z\njava.time.format.DateTimeParseException:Text '999999999-01-01T00:00:00Z' could not be parsed at index 0\n2\n0\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_time_iso",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "date 2024-06-15+02:00\nbasic 20240615+0200\nlocal ok\nparse 2024-06-15\nparseZ 2024-06-15\nodt 2024-06-15T10:30+02:00 +02:00\n",
+      "go_stdout": "date 2024-06-15+02:00\nbasic 20240615+0200\nlocal ok\nparse 2024-06-15\nparseZ 2024-06-15\nodt 2024-06-15T10:30+02:00 +02:00\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_time_pattern_opt",
+      "outcome": "MISMATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "opt ok\nzone ok\nweek ok\n",
+      "go_stdout": "opt java.lang.UnsupportedOperationException:DateTimeFormatter optional sections are not supported by this runtime\nzone java.lang.UnsupportedOperationException:DateTimeFormatter pattern letter 'z' is not supported by this runtime\nweek java.lang.UnsupportedOperationException:DateTimeFormatter pattern letter 'Y' is not supported by this runtime\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_time_smart",
+      "outcome": "MATCH",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "feb 2023-02-28\napr 2024-04-30\nleap 2024-02-29\nok 2024-06-15\niso java.time.format.DateTimeParseException:Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year\nbad java.time.format.DateTimeParseException:Text '2024-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13\n",
+      "go_stdout": "feb 2023-02-28\napr 2024-04-30\nleap 2024-02-29\nok 2024-06-15\niso java.time.format.DateTimeParseException:Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year\nbad java.time.format.DateTimeParseException:Text '2024-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13\n",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": null,
+      "determinism": "same"
+    },
+    {
+      "name": "r2_time_zone_const",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "Europe/Paris\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_time_zone_const/Main.java",
+          "line": 8,
+          "kind": "unsupported-construct",
+          "message": "time-zone: ZoneId.of(\"Europe/Paris\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT",
+          "method": "cases/r2_time_zone_const/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_time_zone_const/Main.java:8: unsupported-construct: time-zone: ZoneId.of(\"Europe/Paris\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_time_zone_const/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_time_zone_runtime",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "paris ok\nutc UTC\nz Z\noff UTC+02:00\nfixed +02:00\nbad java.time.zone.ZoneRulesException:Unknown time-zone ID: Not/AZone\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_time_zone_runtime/Main.java",
+          "line": 20,
+          "kind": "unsupported-construct",
+          "message": "time-zone: ZoneId.of(\"Not/AZone\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT",
+          "method": "cases/r2_time_zone_runtime/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_time_zone_runtime/Main.java:20: unsupported-construct: time-zone: ZoneId.of(\"Not/AZone\"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_time_zone_runtime/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    },
+    {
+      "name": "r2_varargs_app_refuse",
+      "outcome": "REFUSED",
+      "jvm_exit": 0,
+      "go_exit": 0,
+      "jvm_stdout": "changed\n",
+      "go_stdout": "",
+      "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+      "go_stderr": "",
+      "diagnostics": [
+        {
+          "file": "cases/r2_varargs_app_refuse/Main.java",
+          "line": 11,
+          "kind": "unsupported-construct",
+          "message": "array-covariance: an array of String used as an array of Object",
+          "method": "cases/r2_varargs_app_refuse/Main.main([Ljava/lang/String;)V",
+          "text": "cases/r2_varargs_app_refuse/Main.java:11: unsupported-construct: array-covariance: an array of String used as an array of Object"
+        }
+      ],
+      "determinism": "same",
+      "not_emitted": "cases/r2_varargs_app_refuse/Main.main([Ljava/lang/String;)V",
+      "note": "main not emitted"
+    }
+  ]
+}

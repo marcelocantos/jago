@@ -1,0 +1,6 @@
+# crypto/internal/fips140/drbg
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/crypto/internal/fips140/drbg/entropy_fips140.go:16:16: could not import crypto/internal/entropy/v1.0.0 (open /Users/marcelo/Library/Caches/go-build/68/6852bb9d9bb2a1031257578f414f1265abc0ef70261cc2f197f2bfaa76e630e3-d: no such file or directory)
+# math/big
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/arith.go:14:2: could not import math/bits (open /Users/marcelo/Library/Caches/go-build/88/8822a387aa420bd245f6d93b2de0a30dcb1a41d40355f1c71c9ea0894f40a411-d: no such file or directory)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/floatconv.go:11:2: could not import io (open /Users/marcelo/Library/Caches/go-build/7d/7d40ddc8c95feace9e66473617f4788944c79d4bd3a941b280b02aebaa070746-d: no such file or directory)
+/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/big/int.go:12:2: could not import math/rand (open /Users/marcelo/Library/Caches/go-build/72/72ce8734f63b344b1f7cfbc4b362774b073b6b4c0093f10d3c3b3d2e93fcdad1-d: no such file or directory)

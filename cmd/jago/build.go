@@ -16,7 +16,7 @@ import (
 )
 
 func init() {
-	commands["plan"] = command{"say which operations convert and which questions are open", runPlan}
+	commands["plan"] = command{"say which operations convert and which questions are open (jago build's plan, without translating)", runPlan}
 	commands["decide"] = command{"record risk-free decisions for open questions", runDecide}
 }
 
@@ -52,10 +52,15 @@ func runPlan(args []string) error {
 	if err != nil {
 		return err
 	}
-	st, err := build.MakePlan(m, version)
-	if err != nil {
+	// The plan is the build's own, up to the questions: stages 1 to 3
+	// (the region changes which code each operation reaches, so a plan
+	// of stage 1 alone would show other fingerprints).
+	res, err := build.Build(m, &build.Options{Version: version, WiringOnly: true})
+	var qe *build.QuestionsError
+	if err != nil && !errors.As(err, &qe) {
 		return err
 	}
+	st := res.State
 	data, _ := json.MarshalIndent(st.Plan, "", "  ")
 	data = append(data, '\n')
 	if *out == "" {

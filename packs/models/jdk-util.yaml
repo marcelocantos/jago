@@ -740,11 +740,13 @@ types:
       "flags()I": {go: Flags}
       "split(Ljava/lang/CharSequence;)[Ljava/lang/String;": {go: Split}
       "split(Ljava/lang/CharSequence;I)[Ljava/lang/String;": {go: SplitLimit}
+      "toString()Ljava/lang/String;": {go: ToString}
   java/util/regex/MatchResult:
     go: "*java.Matcher"
     members:
       "group()Ljava/lang/String;": {go: Group}
       "start()I": {go: Start}
+      "end()I": {go: End}
   java/util/regex/Matcher:
     go: "*java.Matcher"
     supers: [java/util/regex/MatchResult]
@@ -762,6 +764,11 @@ types:
       "end()I": {go: End}
       "start(I)I": {go: StartN}
       "start(Ljava/lang/String;)I": {go: StartName}
+      "end(I)I": {go: EndN}
+      "end(Ljava/lang/String;)I": {go: EndName}
+      "replaceAll(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceAll}
+      "replaceFirst(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceFirst}
+      "reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: ResetInput}
       "replaceAll(Ljava/util/function/Function;)Ljava/lang/String;": {go: ReplaceAllWith}
       "appendReplacement(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/util/regex/Matcher;": {go: AppendReplacement}
       "appendTail(Ljava/lang/StringBuilder;)Ljava/lang/StringBuilder;": {go: AppendTail}

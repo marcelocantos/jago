@@ -1,0 +1,9 @@
+# The model types the regex generator answers for.
+java/util/regex/Pattern
+java/util/regex/Matcher
+java/util/regex/MatchResult
+java/util/regex/PatternSyntaxException
+java/lang/String.matches
+java/lang/String.replaceAll
+java/lang/String.replaceFirst
+java/lang/String.split

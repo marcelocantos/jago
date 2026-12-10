@@ -1,0 +1,5 @@
+10: unsupported-construct: regex: the pattern "\\N{LATIN SMALL LETTER A}": jago: java.util.regex \N{name} (Unicode character names) is not modelled
+14: unsupported-construct: regex: the pattern "\\X+": jago: java.util.regex \X (grapheme cluster) is not modelled
+18: unsupported-construct: regex: the pattern "\\b{g}": jago: java.util.regex \b{g} (grapheme cluster boundary) is not modelled
+22: unsupported-construct: regex: the pattern "å": jago: java.util.regex CANON_EQ (canonical equivalence) is not modelled
+26: unsupported-construct: regex: the pattern "(?c)a": jago: java.util.regex CANON_EQ (canonical equivalence) is not modelled

@@ -34,6 +34,46 @@ var constArgRules = map[string]func(f *fn, c *call){
 	},
 }
 
+// regexRule refuses a call whose constant pattern (argument re) uses
+// what the runtime's java.util.regex does not reproduce (D80); flags is
+// the index of a flags argument, or -1. A pattern built at run time is
+// refused when it is compiled.
+func regexRule(re, flags int) func(f *fn, c *call) {
+	return func(f *fn, c *call) {
+		if re >= len(c.args) || c.args[re].node == nil {
+			return
+		}
+		v, ok := f.constOf(c.args[re].node)
+		if !ok || v.k != 's' {
+			return
+		}
+		fl := int32(0)
+		if flags >= 0 && flags < len(c.args) && c.args[flags].node != nil {
+			if fv, ok := f.constOf(c.args[flags].node); ok && fv.k == 'I' {
+				fl = int32(fv.i)
+			}
+		}
+		if why := rtjava.RegexUnsupported(v.s, fl); why != "" {
+			f.unsupported(c.n, "regex", "the pattern "+strconv.Quote(v.s)+": "+why)
+		}
+	}
+}
+
+func init() {
+	for k, r := range map[string]func(f *fn, c *call){
+		"java/util/regex/Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;":          regexRule(0, -1),
+		"java/util/regex/Pattern.compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;":         regexRule(0, 1),
+		"java/util/regex/Pattern.matches(Ljava/lang/String;Ljava/lang/CharSequence;)Z":          regexRule(0, -1),
+		"java/lang/String.matches(Ljava/lang/String;)Z":                                         regexRule(0, -1),
+		"java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;":   regexRule(0, -1),
+		"java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": regexRule(0, -1),
+		"java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;":                         regexRule(0, -1),
+		"java/lang/String.split(Ljava/lang/String;I)[Ljava/lang/String;":                        regexRule(0, -1),
+	} {
+		constArgRules[k] = r
+	}
+}
+
 func refuseUnlessFalse(i int, construct string) func(f *fn, c *call) {
 	return func(f *fn, c *call) {
 		if i >= len(c.args) || c.args[i].node == nil {

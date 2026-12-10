@@ -6,24 +6,37 @@ package java
 import (
 	"strings"
 	"sync"
-	"unicode"
 )
 
-// Pattern is java.util.regex.Pattern. See regex_parse.go for the
-// syntax; this file is the backtracking matcher and the Matcher API.
+// java.util.regex.Pattern and Matcher, ported from JDK 21 (D80): the
+// node graph is regex_nodes.go, the parser regex_compile.go, the
+// character predicates regex_chars.go. This file is the public API.
+
+// Pattern is java.util.regex.Pattern.
 type Pattern struct {
-	source string
-	flags  int32
-	root   *reNode
-	groups int
-	names  map[string]int
+	pattern string
+	flags0  int32
+	c       *rxCompiled
 }
 
 var (
 	patternClass = jdkClass("java.util.regex.Pattern", KindClass)
 	matcherClass = jdkClass("java.util.regex.Matcher", KindClass)
-	patternCache sync.Map
+	// compiledCache shares the compiled graphs of equal (pattern, flags):
+	// they are not modified after compilation and all match state is the
+	// Matcher's. Each compile still returns a new Pattern, as the JDK's.
+	compiledCache sync.Map
 )
+
+type rxKey struct {
+	re    string
+	flags int32
+}
+
+type rxCached struct {
+	c      *rxCompiled
+	flags0 int32
+}
 
 func (p *Pattern) Class_() *Class { return patternClass }
 
@@ -32,67 +45,32 @@ func PatternCompile(regex string) *Pattern { return PatternCompileFlags(regex, 0
 
 // PatternCompileFlags is Pattern.compile(regex, flags).
 func PatternCompileFlags(regex string, flags int32) *Pattern {
+	if flags&^patternAllFlags != 0 {
+		rxCompile(regex, flags) // throws the JDK's IllegalArgumentException
+	}
 	if regex == NullString {
-		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"this.pattern\" is null"))
+		panic(NewNullPointerException("Cannot invoke \"String.isEmpty()\" because \"this.pattern\" is null"))
 	}
-	type key struct {
-		re    string
-		flags int32
+	k := rxKey{regex, flags}
+	if v, ok := compiledCache.Load(k); ok {
+		cc := v.(*rxCached)
+		return &Pattern{pattern: regex, flags0: cc.flags0, c: cc.c}
 	}
-	k := key{regex, flags}
-	if p, ok := patternCache.Load(k); ok {
-		return p.(*Pattern)
-	}
-	if flags&PatternCanonEq != 0 {
-		panic(NewUnsupportedOperationException("jago: java.util.regex.Pattern.CANON_EQ is not supported"))
-	}
-	p := &Pattern{source: regex, flags: flags}
-	if flags&PatternLiteral != 0 {
-		seq := &reNode{kind: reSeq}
-		for _, r := range codePoints(regex) {
-			seq.subs = append(seq.subs, &reNode{kind: reChar, r: r, flags: flags})
-		}
-		p.root = seq
-		p.names = map[string]int{}
-	} else {
-		ps := &reParser{src: codePoints(regex), text: regex, flags: flags, names: map[string]int{}}
-		p.root = ps.parseAlt()
-		if ps.more() {
-			if ps.peek() == ')' {
-				ps.fail("Unmatched closing ')'", ps.pos-1)
-			}
-			ps.fail("Unexpected internal error", ps.pos)
-		}
-		p.groups, p.names = ps.groups, ps.names
-	}
-	patternCache.Store(k, p)
-	return p
+	c, f0 := rxCompile(regex, flags)
+	compiledCache.Store(k, &rxCached{c, f0})
+	return &Pattern{pattern: regex, flags0: f0, c: c}
 }
 
 // codePoints decodes a String to code points, pairing surrogates.
 func codePoints(s string) []rune {
-	if isASCII(s) {
-		out := make([]rune, len(s))
-		for i := 0; i < len(s); i++ {
-			out[i] = rune(s[i])
-		}
-		return out
-	}
-	var out []rune
-	for i := 0; i < len(s); {
-		r, n := decodeUnit(s[i:])
-		out = append(out, r)
-		i += n
+	u := units(s)
+	out := make([]rune, 0, len(u))
+	for i := 0; i < len(u); {
+		c := cpAt(u, i)
+		out = append(out, rune(c))
+		i += charCount(c)
 	}
 	return out
-}
-
-func stringOfCodePoints(rs []rune) string {
-	var b strings.Builder
-	for _, r := range rs {
-		writeRune(&b, r)
-	}
-	return canonical(b.String())
 }
 
 // PatternQuote is Pattern.quote.
@@ -109,17 +87,23 @@ func PatternMatches(regex string, input any) bool {
 	return PatternCompile(regex).Matcher(input).Matches()
 }
 
-func (p *Pattern) PatternString() string { return p.source }
-func (p *Pattern) ToString() string      { return p.source }
-func (p *Pattern) Flags() int32          { return p.flags }
+func (p *Pattern) PatternString() string { return p.pattern }
+func (p *Pattern) ToString() string      { return p.pattern }
+func (p *Pattern) Flags() int32          { return p.flags0 }
 
 // Matcher is Pattern.matcher(CharSequence).
 func (p *Pattern) Matcher(input any) *Matcher {
 	if input == nil {
 		panic(NewNullPointerException("Cannot invoke \"java.lang.CharSequence.length()\" because \"this.text\" is null"))
 	}
+	c := p.c
 	m := &Matcher{p: p}
-	m.setInput(CharSequenceToString(input))
+	n := max(c.capturingGroupCount, 10)
+	m.groups = make([]int, n*2)
+	m.locals = make([]int, c.localCount)
+	m.localsPos = make([]*intHashSet, c.localTCNCount)
+	m.setText(input)
+	m.Reset()
 	return m
 }
 
@@ -128,43 +112,42 @@ func (p *Pattern) Split(input any) []string { return p.SplitLimit(input, 0) }
 
 // SplitLimit is Pattern.split(CharSequence, int).
 func (p *Pattern) SplitLimit(input any, limit int32) []string {
-	s := CharSequenceToString(nonNullArg(input))
-	return p.split(s, limit)
+	return p.split(input, limit)
 }
 
-// split is Pattern.split: a zero-width match at the start yields no
-// leading empty string, and with limit 0 trailing empty strings are
-// dropped.
-func (p *Pattern) split(s string, limit int32) []string {
-	m := p.Matcher(s)
-	var parts []string
+func (p *Pattern) split(input any, limit int32) []string {
+	matchCount := int32(0)
 	index := 0
-	limited := limit > 0
+	matchLimited := limit > 0
+	var matchList []string
+	m := p.Matcher(input)
 	for m.Find() {
-		if limited && int32(len(parts)) >= limit-1 {
-			break
+		if !matchLimited || matchCount < limit-1 {
+			if index == 0 && index == m.first && m.first == m.last {
+				continue
+			}
+			matchList = append(matchList, fromUnits(m.text[index:m.first]))
+			index = m.last
+			matchCount++
+		} else if matchCount == limit-1 {
+			matchList = append(matchList, fromUnits(m.text[index:]))
+			index = m.last
+			matchCount++
 		}
-		if index == 0 && m.first == 0 && m.last == 0 {
-			continue
-		}
-		parts = append(parts, stringOfCodePoints(m.in[index:m.first]))
-		index = m.last
 	}
-	if index == 0 && len(parts) == 0 {
-		return []string{s}
+	if index == 0 {
+		return []string{m.textString()}
 	}
-	if !limited || int32(len(parts)) < limit {
-		parts = append(parts, stringOfCodePoints(m.in[index:]))
+	if !matchLimited || matchCount < limit {
+		matchList = append(matchList, fromUnits(m.text[index:]))
 	}
+	resultSize := len(matchList)
 	if limit == 0 {
-		for len(parts) > 0 && parts[len(parts)-1] == "" {
-			parts = parts[:len(parts)-1]
+		for resultSize > 0 && matchList[resultSize-1] == "" {
+			resultSize--
 		}
 	}
-	if parts == nil {
-		parts = []string{}
-	}
-	return parts
+	return append([]string{}, matchList[:resultSize]...)
 }
 
 // AsPredicate is Pattern.asPredicate: find.
@@ -177,707 +160,466 @@ func (p *Pattern) AsMatchPredicate() Predicate {
 	return func(x any) bool { return p.Matcher(x).Matches() }
 }
 
-// Matcher is java.util.regex.Matcher.
+const (
+	rxNoAnchor  = 0
+	rxEndAnchor = 1
+)
+
+// Matcher is java.util.regex.Matcher. The CharSequence is read when the
+// matcher is made or reset with it (D80: a StringBuilder changed later is
+// not seen).
 type Matcher struct {
-	p     *Pattern
-	text  string
-	in    []rune  // the input as code points
-	off   []int32 // UTF-16 offset of each code point, plus the end
-	caps  []int   // 2 per group (start, end), -1 when unset
-	first int     // start of the last match, -1 when none
-	last  int
-	// from and to bound the region; anchorEnd requires the match to
-	// end at `to` (matches()).
-	from, to  int
-	appendPos int
-	lastEnd   int // end of the previous match, for \G
-	hitEnd    bool
+	p                  *Pattern
+	text               []uint16
+	str                string // text.toString()
+	groups             []int
+	from, to           int
+	lookbehindTo       int
+	acceptMode         int
+	first, last        int
+	oldLast            int
+	lastAppendPosition int
+	locals             []int
+	localsPos          []*intHashSet
+	hitEnd, requireEnd bool
+	transparentBounds  bool
+	anchoringBounds    bool
+	modCount           int
 }
 
 func (m *Matcher) Class_() *Class { return matcherClass }
 
-func (m *Matcher) setInput(s string) {
-	m.text = s
-	m.in = codePoints(s)
-	m.off = make([]int32, len(m.in)+1)
-	u := int32(0)
-	for i, r := range m.in {
-		m.off[i] = u
-		if r >= 0x10000 {
-			u += 2
-		} else {
-			u++
-		}
-	}
-	m.off[len(m.in)] = u
-	m.caps = make([]int, 2*(m.p.groups+1))
-	m.Reset()
+func (m *Matcher) setText(input any) {
+	m.str = CharSequenceToString(input)
+	m.text = units(m.str)
+	m.anchoringBounds = true
 }
+
+func (m *Matcher) textString() string { return m.str }
 
 // Reset is Matcher.reset().
 func (m *Matcher) Reset() *Matcher {
-	m.first, m.last, m.appendPos, m.lastEnd = -1, 0, 0, 0
-	m.from, m.to = 0, len(m.in)
-	for i := range m.caps {
-		m.caps[i] = -1
+	m.first = -1
+	m.last = 0
+	m.oldLast = -1
+	for i := range m.groups {
+		m.groups[i] = -1
 	}
+	for i := range m.locals {
+		m.locals[i] = -1
+	}
+	for _, s := range m.localsPos {
+		if s != nil {
+			s.clear()
+		}
+	}
+	m.lastAppendPosition = 0
+	m.from = 0
+	m.to = len(m.text)
+	m.modCount++
 	return m
 }
 
 // ResetInput is Matcher.reset(CharSequence).
 func (m *Matcher) ResetInput(input any) *Matcher {
-	m.setInput(CharSequenceToString(nonNullArg(input)))
-	return m
-}
-
-// cpIndex converts a UTF-16 index to a code point index.
-func (m *Matcher) cpIndex(u int32) int {
-	lo, hi := 0, len(m.in)
-	for lo < hi {
-		mid := (lo + hi) / 2
-		if m.off[mid] < u {
-			lo = mid + 1
-		} else {
-			hi = mid
-		}
+	if input == nil {
+		panic(NewNullPointerException("Cannot invoke \"java.lang.CharSequence.length()\" because \"this.text\" is null"))
 	}
-	return lo
+	m.setText(input)
+	return m.Reset()
 }
 
 // Region is Matcher.region(start, end).
 func (m *Matcher) Region(start, end int32) *Matcher {
-	if start < 0 || start > m.off[len(m.in)] {
+	n := int32(len(m.text))
+	if start < 0 || start > n {
 		panic(NewIndexOutOfBoundsException("start"))
 	}
-	if end < 0 || end > m.off[len(m.in)] {
+	if end < 0 || end > n {
 		panic(NewIndexOutOfBoundsException("end"))
 	}
 	if start > end {
 		panic(NewIndexOutOfBoundsException("start > end"))
 	}
 	m.Reset()
-	m.from, m.to = m.cpIndex(start), m.cpIndex(end)
-	m.last = m.from
+	m.from = int(start)
+	m.to = int(end)
 	return m
 }
 
-type matchRun struct {
-	m         *Matcher
-	anchorEnd bool
-}
+func (m *Matcher) RegionStart() int32 { return int32(m.from) }
+func (m *Matcher) RegionEnd() int32   { return int32(m.to) }
 
-func isLineTerm(r rune, unix bool) bool {
-	if unix {
-		return r == '\n'
-	}
-	switch r {
-	case '\n', '\r', 0x85, 0x2028, 0x2029:
-		return true
-	}
-	return false
-}
-
-func foldEq(a, b rune, flags int32) bool {
-	if a == b {
-		return true
-	}
-	if flags&PatternCaseInsensitive == 0 {
-		return false
-	}
-	if flags&PatternUnicodeCase != 0 {
-		return unicode.ToLower(unicode.ToUpper(a)) == unicode.ToLower(unicode.ToUpper(b))
-	}
-	if a < 128 && b < 128 {
-		if a >= 'A' && a <= 'Z' {
-			a += 32
-		}
-		if b >= 'A' && b <= 'Z' {
-			b += 32
-		}
-		return a == b
-	}
-	return false
-}
-
-func (r *matchRun) setHas(n *reNode, c rune) bool {
-	if n.set.has(c) {
-		return true
-	}
-	if n.flags&PatternCaseInsensitive != 0 {
-		if n.flags&PatternUnicodeCase != 0 {
-			for f := unicode.SimpleFold(c); f != c; f = unicode.SimpleFold(f) {
-				if n.set.has(f) {
-					return true
-				}
-			}
-			return false
-		}
-		if c >= 'a' && c <= 'z' {
-			return n.set.has(c - 32)
-		}
-		if c >= 'A' && c <= 'Z' {
-			return n.set.has(c + 32)
-		}
-	}
-	return false
-}
-
-// match tries node n at position i and, on success, calls k with the
-// position after it; k returning false asks for the next alternative.
-func (r *matchRun) match(n *reNode, i int, k func(int) bool) bool {
-	m := r.m
-	in := m.in
-	switch n.kind {
-	case reEmpty:
-		return k(i)
-	case reChar:
-		if i >= m.to {
-			m.hitEnd = true
-			return false
-		}
-		if !foldEq(in[i], n.r, n.flags) {
-			return false
-		}
-		return k(i + 1)
-	case reAny:
-		if i >= m.to {
-			m.hitEnd = true
-			return false
-		}
-		if n.flags&PatternDotall == 0 && isLineTerm(in[i], n.flags&PatternUnixLines != 0) {
-			return false
-		}
-		return k(i + 1)
-	case reClass:
-		if i >= m.to {
-			m.hitEnd = true
-			return false
-		}
-		if !r.setHas(n, in[i]) {
-			return false
-		}
-		return k(i + 1)
-	case reSeq:
-		return r.seq(n.subs, i, k)
-	case reAlt:
-		for _, alt := range n.subs {
-			if r.match(alt, i, k) {
-				return true
-			}
-		}
-		return false
-	case reGroup:
-		oldS, oldE := m.caps[2*n.group], m.caps[2*n.group+1]
-		if r.match(n.subs[0], i, func(j int) bool {
-			ps, pe := m.caps[2*n.group], m.caps[2*n.group+1]
-			m.caps[2*n.group], m.caps[2*n.group+1] = i, j
-			if k(j) {
-				return true
-			}
-			m.caps[2*n.group], m.caps[2*n.group+1] = ps, pe
-			return false
-		}) {
-			return true
-		}
-		m.caps[2*n.group], m.caps[2*n.group+1] = oldS, oldE
-		return false
-	case reAtomic:
-		end := -1
-		saved := append([]int(nil), m.caps...)
-		if !r.match(n.subs[0], i, func(j int) bool { end = j; return true }) {
-			return false
-		}
-		if k(end) {
-			return true
-		}
-		copy(m.caps, saved)
-		return false
-	case reLook:
-		saved := append([]int(nil), m.caps...)
-		var ok bool
-		if n.ahead {
-			// Lookahead sees past the region's end only as far as the
-			// input goes (transparent bounds are not modelled).
-			ok = r.match(n.subs[0], i, func(int) bool { return true })
-		} else {
-			lo, hi := reWidth(n.subs[0])
-			for s := i - lo; s >= m.from && (hi < 0 || i-s <= hi); s-- {
-				if r.match(n.subs[0], s, func(e int) bool { return e == i }) {
-					ok = true
-					break
-				}
-			}
-		}
-		if ok == n.neg {
-			copy(m.caps, saved)
-			return false
-		}
-		if n.neg {
-			copy(m.caps, saved)
-		}
-		if k(i) {
-			return true
-		}
-		copy(m.caps, saved)
-		return false
-	case reBackref:
-		if 2*n.group+1 >= len(m.caps) {
-			return false
-		}
-		s, e := m.caps[2*n.group], m.caps[2*n.group+1]
-		if s < 0 {
-			return false
-		}
-		l := e - s
-		if i+l > m.to {
-			m.hitEnd = true
-			return false
-		}
-		for x := 0; x < l; x++ {
-			if !foldEq(in[s+x], in[i+x], n.flags) {
-				return false
-			}
-		}
-		return k(i + l)
-	case reRepeat:
-		return r.repeat(n, i, 0, k)
-	case reBegin:
-		if i == m.from {
-			return k(i)
-		}
-		if n.flags&PatternMultiline != 0 && i < m.to {
-			unix := n.flags&PatternUnixLines != 0
-			prev := in[i-1]
-			if isLineTerm(prev, unix) && !(prev == '\r' && in[i] == '\n' && !unix) {
-				return k(i)
-			}
-		}
-		return false
-	case reEnd, reEndInZ:
-		unix := n.flags&PatternUnixLines != 0
-		if i == m.to {
-			m.hitEnd = true
-			return k(i)
-		}
-		multi := n.kind == reEnd && n.flags&PatternMultiline != 0
-		if isLineTerm(in[i], unix) {
-			// Before a final line terminator; under MULTILINE before
-			// any. Not between \r and \n.
-			if i > m.from && in[i-1] == '\r' && in[i] == '\n' && !unix {
-				return false
-			}
-			if multi {
-				return k(i)
-			}
-			rest := m.to - i
-			if rest == 1 || (rest == 2 && in[i] == '\r' && in[i+1] == '\n' && !unix) {
-				return k(i)
-			}
-		}
-		return false
-	case reBeginIn:
-		if i == m.from {
-			return k(i)
-		}
-		return false
-	case reEndIn:
-		if i == m.to {
-			m.hitEnd = true
-			return k(i)
-		}
-		return false
-	case reWordB, reNotWordB:
-		uni := n.flags&PatternUnicodeClass != 0
-		// Pattern.Bound: a non-spacing mark counts as a word character
-		// when a letter or digit precedes it through marks.
-		before := i > m.from && (isWordChar(in[i-1], uni) || charType(int32(in[i-1])) == charNonSpacingMark && m.hasBaseCharacter(i-1, in[i-1] > 0xFFFF))
-		after := i < m.to && (isWordChar(in[i], uni) || charType(int32(in[i])) == charNonSpacingMark && m.hasBaseCharacter(i, false))
-		if (before != after) == (n.kind == reWordB) {
-			return k(i)
-		}
-		return false
-	case reLastEnd:
-		if i == m.lastEnd {
-			return k(i)
-		}
-		return false
-	case reLinebreak:
-		if i >= m.to {
-			m.hitEnd = true
-			return false
-		}
-		if in[i] == '\r' && i+1 < m.to && in[i+1] == '\n' {
-			if k(i + 2) {
-				return true
-			}
-			return false
-		}
-		switch in[i] {
-		case '\n', 0x0B, '\f', '\r', 0x85, 0x2028, 0x2029:
-			return k(i + 1)
-		}
-		return false
-	}
-	return false
-}
-
-func (r *matchRun) seq(subs []*reNode, i int, k func(int) bool) bool {
-	if len(subs) == 0 {
-		return k(i)
-	}
-	return r.match(subs[0], i, func(j int) bool { return r.seq(subs[1:], j, k) })
-}
-
-// repeat matches n.subs[0] between n.min and n.max times.
-func (r *matchRun) repeat(n *reNode, i, count int, k func(int) bool) bool {
-	body := n.subs[0]
-	switch n.mode {
-	case 'p':
-		// Possessive: take as many as possible, then never give back.
-		saved := append([]int(nil), r.m.caps...)
-		pos := i
-		c := 0
-		for n.max < 0 || c < n.max {
-			next := -1
-			if !r.match(body, pos, func(j int) bool { next = j; return true }) {
-				break
-			}
-			c++
-			if next == pos {
-				break
-			}
-			pos = next
-		}
-		if c < n.min {
-			copy(r.m.caps, saved)
-			return false
-		}
-		if k(pos) {
-			return true
-		}
-		copy(r.m.caps, saved)
-		return false
-	case 'l':
-		if count >= n.min && k(i) {
-			return true
-		}
-		if n.max >= 0 && count >= n.max {
-			return false
-		}
-		return r.match(body, i, func(j int) bool {
-			if j == i && count >= n.min {
-				return false // an empty iteration makes no progress
-			}
-			return r.repeat(n, j, count+1, k)
-		})
-	}
-	// Greedy.
-	if n.max < 0 || count < n.max {
-		if r.match(body, i, func(j int) bool {
-			if j == i && count >= n.min {
-				return false
-			}
-			return r.repeat(n, j, count+1, k)
-		}) {
-			return true
-		}
-	}
-	if count >= n.min {
-		return k(i)
-	}
-	return false
-}
-
-// run attempts a match starting exactly at position i.
-func (m *Matcher) run(i int, anchorEnd bool) bool {
-	for x := range m.caps {
-		m.caps[x] = -1
-	}
-	r := &matchRun{m: m, anchorEnd: anchorEnd}
-	end := -1
-	ok := r.match(m.p.root, i, func(j int) bool {
-		if anchorEnd && j != m.to {
-			return false
-		}
-		end = j
-		return true
-	})
-	if !ok {
-		return false
-	}
-	m.caps[0], m.caps[1] = i, end
-	m.first, m.last = i, end
-	return true
-}
-
-// Matches is Matcher.matches: the whole region.
-func (m *Matcher) Matches() bool {
+func (m *Matcher) search(from int) bool {
 	m.hitEnd = false
-	if m.run(m.from, true) {
-		m.lastEnd = m.last
-		return true
+	m.requireEnd = false
+	if from < 0 {
+		from = 0
 	}
-	m.first = -1
-	return false
+	m.first = from
+	if m.oldLast < 0 {
+		m.oldLast = from
+	}
+	for i := range m.groups {
+		m.groups[i] = -1
+	}
+	for _, s := range m.localsPos {
+		if s != nil {
+			s.clear()
+		}
+	}
+	m.acceptMode = rxNoAnchor
+	result := m.p.c.root.match(m, from, m.text)
+	if !result {
+		m.first = -1
+	}
+	m.oldLast = m.last
+	m.modCount++
+	return result
 }
 
-// LookingAt is Matcher.lookingAt: a prefix of the region.
-func (m *Matcher) LookingAt() bool {
+func (m *Matcher) matchAt(from, anchor int) bool {
 	m.hitEnd = false
-	if m.run(m.from, false) {
-		m.lastEnd = m.last
-		return true
+	m.requireEnd = false
+	if from < 0 {
+		from = 0
 	}
-	m.first = -1
-	return false
+	m.first = from
+	if m.oldLast < 0 {
+		m.oldLast = from
+	}
+	for i := range m.groups {
+		m.groups[i] = -1
+	}
+	for _, s := range m.localsPos {
+		if s != nil {
+			s.clear()
+		}
+	}
+	m.acceptMode = anchor
+	result := m.p.c.matchRoot.match(m, from, m.text)
+	if !result {
+		m.first = -1
+	}
+	m.oldLast = m.last
+	m.modCount++
+	return result
 }
+
+func (m *Matcher) Matches() bool   { return m.matchAt(m.from, rxEndAnchor) }
+func (m *Matcher) LookingAt() bool { return m.matchAt(m.from, rxNoAnchor) }
 
 // Find is Matcher.find().
 func (m *Matcher) Find() bool {
-	start := m.last
-	if m.first >= 0 && m.last == m.first {
-		start++ // the previous match was empty
+	nextSearchIndex := m.last
+	if nextSearchIndex == m.first {
+		nextSearchIndex++
 	}
-	if m.first < 0 && m.last < m.from {
-		start = m.from
+	if nextSearchIndex < m.from {
+		nextSearchIndex = m.from
 	}
-	m.hitEnd = false
-	for i := start; i <= m.to; i++ {
-		if m.run(i, false) {
-			m.lastEnd = m.last
-			return true
+	if nextSearchIndex > m.to {
+		for i := range m.groups {
+			m.groups[i] = -1
 		}
+		return false
 	}
-	m.first = -1
-	m.last = m.to + 1
-	return false
+	return m.search(nextSearchIndex)
 }
 
-// FindFrom is Matcher.find(int): resets, then searches from an index.
+// FindFrom is Matcher.find(int).
 func (m *Matcher) FindFrom(start int32) bool {
-	if start < 0 || start > m.off[len(m.in)] {
+	if start < 0 || int(start) > len(m.text) {
 		panic(NewIndexOutOfBoundsException("Illegal start index"))
 	}
 	m.Reset()
-	m.last = m.cpIndex(start)
-	m.first = -1
-	for i := m.last; i <= m.to; i++ {
-		if m.run(i, false) {
-			m.lastEnd = m.last
-			return true
-		}
-	}
-	return false
+	return m.search(int(start))
 }
 
-// HitEnd is Matcher.hitEnd.
-func (m *Matcher) HitEnd() bool { return m.hitEnd }
+func (m *Matcher) HitEnd() bool     { return m.hitEnd }
+func (m *Matcher) RequireEnd() bool { return m.requireEnd }
 
-func (m *Matcher) need() {
+func (m *Matcher) checkMatch() {
 	if m.first < 0 {
 		panic(NewIllegalStateException("No match found"))
 	}
 }
 
-func (m *Matcher) groupIndex(i int32) int {
-	if i < 0 || int(i) > m.p.groups {
-		panic(NewIndexOutOfBoundsException("No group " + IntToString(i)))
+func (m *Matcher) checkGroup(group int32) {
+	if group < 0 || group > m.GroupCount() {
+		panic(NewIndexOutOfBoundsException("No group " + IntToString(group)))
 	}
-	return int(i)
 }
 
-func (m *Matcher) nameIndex(name string) int {
+// need is checkMatch, kept for callers.
+func (m *Matcher) need() { m.checkMatch() }
+
+func (m *Matcher) getMatchedGroupIndex(name string) int {
 	if name == NullString {
 		panic(NewNullPointerException("Group name"))
 	}
-	i, ok := m.p.names[name]
+	m.checkMatch()
+	g, ok := m.p.c.namedGroups[name]
 	if !ok {
 		panic(NewIllegalArgumentException("No group with name <" + name + ">"))
 	}
-	return i
+	return g
 }
+
+func (m *Matcher) GroupCount() int32 { return int32(m.p.c.capturingGroupCount - 1) }
 
 func (m *Matcher) groupText(g int) string {
-	s, e := m.caps[2*g], m.caps[2*g+1]
-	if s < 0 {
+	if m.groups[g*2] == -1 || m.groups[g*2+1] == -1 {
 		return NullString
 	}
-	return stringOfCodePoints(m.in[s:e])
+	return fromUnits(m.text[m.groups[g*2]:m.groups[g*2+1]])
 }
 
-func (m *Matcher) Group() string { m.need(); return m.groupText(0) }
+func (m *Matcher) Group() string { return m.GroupN(0) }
 
-func (m *Matcher) GroupN(i int32) string {
-	m.need()
-	return m.groupText(m.groupIndex(i))
+func (m *Matcher) GroupN(group int32) string {
+	m.checkMatch()
+	m.checkGroup(group)
+	return m.groupText(int(group))
 }
 
 func (m *Matcher) GroupName(name string) string {
-	g := m.nameIndex(name)
-	m.need()
-	return m.groupText(g)
+	return m.groupText(m.getMatchedGroupIndex(name))
 }
 
-func (m *Matcher) GroupCount() int32 { return int32(m.p.groups) }
+func (m *Matcher) Start() int32 { m.checkMatch(); return int32(m.first) }
+func (m *Matcher) End() int32   { m.checkMatch(); return int32(m.last) }
 
-func (m *Matcher) pos(g, which int) int32 {
-	v := m.caps[2*g+which]
-	if v < 0 {
-		return -1
-	}
-	return m.off[v]
+func (m *Matcher) StartN(group int32) int32 {
+	m.checkMatch()
+	m.checkGroup(group)
+	return int32(m.groups[group*2])
 }
 
-func (m *Matcher) Start() int32         { m.need(); return m.pos(0, 0) }
-func (m *Matcher) End() int32           { m.need(); return m.pos(0, 1) }
-func (m *Matcher) StartN(i int32) int32 { m.need(); return m.pos(m.groupIndex(i), 0) }
-func (m *Matcher) EndN(i int32) int32   { m.need(); return m.pos(m.groupIndex(i), 1) }
-func (m *Matcher) StartName(n string) int32 {
-	g := m.nameIndex(n)
-	m.need()
-	return m.pos(g, 0)
-}
-func (m *Matcher) EndName(n string) int32 {
-	g := m.nameIndex(n)
-	m.need()
-	return m.pos(g, 1)
+func (m *Matcher) EndN(group int32) int32 {
+	m.checkMatch()
+	m.checkGroup(group)
+	return int32(m.groups[group*2+1])
 }
 
-// expand applies Java's replacement syntax: $n, ${name}, \x.
-func (m *Matcher) expand(b *strings.Builder, repl string) {
-	for i := 0; i < len(repl); i++ {
-		c := repl[i]
-		switch {
-		case c == '\\':
-			i++
-			if i >= len(repl) {
+func (m *Matcher) StartName(name string) int32 {
+	return int32(m.groups[m.getMatchedGroupIndex(name)*2])
+}
+
+func (m *Matcher) EndName(name string) int32 {
+	return int32(m.groups[m.getMatchedGroupIndex(name)*2+1])
+}
+
+// appendExpandedReplacement is Matcher.appendExpandedReplacement.
+func (m *Matcher) appendExpandedReplacement(app *[]uint16, replacement string) {
+	r := units(replacement)
+	cursor := 0
+	for cursor < len(r) {
+		nextChar := r[cursor]
+		if nextChar == '\\' {
+			cursor++
+			if cursor == len(r) {
 				panic(NewIllegalArgumentException("character to be escaped is missing"))
 			}
-			b.WriteByte(repl[i])
-		case c == '$':
-			i++
-			if i >= len(repl) {
+			*app = append(*app, r[cursor])
+			cursor++
+		} else if nextChar == '$' {
+			cursor++
+			if cursor == len(r) {
 				panic(NewIllegalArgumentException("Illegal group reference: group index is missing"))
 			}
-			if repl[i] == '{' {
-				end := strings.IndexByte(repl[i:], '}')
-				if end < 0 {
+			nextChar = r[cursor]
+			refNum := -1
+			if nextChar == '{' {
+				cursor++
+				begin := cursor
+				for cursor < len(r) {
+					nextChar = r[cursor]
+					if asciiIsLower(int(nextChar)) || asciiIsUpper(int(nextChar)) || asciiIsDigit(int(nextChar)) {
+						cursor++
+					} else {
+						break
+					}
+				}
+				if begin == cursor {
+					panic(NewIllegalArgumentException("named capturing group has 0 length name"))
+				}
+				if nextChar != '}' {
 					panic(NewIllegalArgumentException("named capturing group is missing trailing '}'"))
 				}
-				name := repl[i+1 : i+end]
-				g, ok := m.p.names[name]
+				gname := fromUnits(r[begin:cursor])
+				if asciiIsDigit(int(r[begin])) {
+					panic(NewIllegalArgumentException("capturing group name {" + gname + "} starts with digit character"))
+				}
+				number, ok := m.p.c.namedGroups[gname]
 				if !ok {
-					panic(NewIllegalArgumentException("No group with name {" + name + "}"))
+					panic(NewIllegalArgumentException("No group with name {" + gname + "}"))
 				}
-				if t := m.groupText(g); t != NullString {
-					b.WriteString(t)
+				refNum = number
+				cursor++
+			} else {
+				refNum = int(nextChar) - '0'
+				if refNum < 0 || refNum > 9 {
+					panic(NewIllegalArgumentException("Illegal group reference"))
 				}
-				i += end
-				continue
-			}
-			if repl[i] < '0' || repl[i] > '9' {
-				panic(NewIllegalArgumentException("Illegal group reference"))
-			}
-			n := int(repl[i] - '0')
-			if n > m.p.groups {
-				panic(NewIndexOutOfBoundsException("No group " + IntToString(int32(n))))
-			}
-			for i+1 < len(repl) && repl[i+1] >= '0' && repl[i+1] <= '9' {
-				next := n*10 + int(repl[i+1]-'0')
-				if next > m.p.groups {
-					break
+				cursor++
+				for done := false; !done; {
+					if cursor >= len(r) {
+						break
+					}
+					nextDigit := int(r[cursor]) - '0'
+					if nextDigit < 0 || nextDigit > 9 {
+						break
+					}
+					newRefNum := refNum*10 + nextDigit
+					if int(m.GroupCount()) < newRefNum {
+						done = true
+					} else {
+						refNum = newRefNum
+						cursor++
+					}
 				}
-				n = next
-				i++
 			}
-			if t := m.groupText(n); t != NullString {
-				b.WriteString(t)
+			if s, e := m.StartN(int32(refNum)), m.EndN(int32(refNum)); s != -1 && e != -1 {
+				*app = append(*app, m.text[s:e]...)
 			}
-		default:
-			b.WriteByte(c)
+		} else {
+			*app = append(*app, nextChar)
+			cursor++
 		}
 	}
 }
 
-func (m *Matcher) replace(repl func(*strings.Builder), all bool) string {
+// AppendReplacement is Matcher.appendReplacement(StringBuilder, String).
+func (m *Matcher) AppendReplacement(sb *StringBuilder, replacement string) *Matcher {
+	m.checkMatch()
+	if sb == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	curLen := len(sb.u)
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				if t := Caught(r); t != nil && isIllegalArgument(t) {
+					sb.u = sb.u[:curLen]
+				}
+				panic(r)
+			}
+		}()
+		sb.u = append(sb.u, m.text[m.lastAppendPosition:m.first]...)
+		argString(replacement)
+		m.appendExpandedReplacement(&sb.u, replacement)
+	}()
+	m.lastAppendPosition = m.last
+	m.modCount++
+	return m
+}
+
+func isIllegalArgument(t Throwable) bool {
+	_, ok := t.(interface {
+		As_IllegalArgumentException() *IllegalArgumentException
+	})
+	return ok
+}
+
+// AppendTail is Matcher.appendTail(StringBuilder).
+func (m *Matcher) AppendTail(sb *StringBuilder) *StringBuilder {
+	if sb == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	sb.u = append(sb.u, m.text[m.lastAppendPosition:]...)
+	return sb
+}
+
+// ReplaceAll is Matcher.replaceAll(String).
+func (m *Matcher) ReplaceAll(replacement string) string {
 	m.Reset()
-	var b strings.Builder
-	last := 0
-	for m.Find() {
-		b.WriteString(stringOfCodePoints(m.in[last:m.first]))
-		repl(&b)
-		last = m.last
-		if !all {
-			break
+	if m.Find() {
+		sb := NewStringBuilder()
+		for {
+			m.AppendReplacement(sb, replacement)
+			if !m.Find() {
+				break
+			}
 		}
+		m.AppendTail(sb)
+		return sb.ToString()
 	}
-	b.WriteString(stringOfCodePoints(m.in[last:]))
-	return canonical(b.String())
-}
-
-func (m *Matcher) ReplaceAll(repl string) string {
-	if repl == NullString {
-		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"replacement\" is null"))
-	}
-	return m.replace(func(b *strings.Builder) { m.expand(b, repl) }, true)
-}
-
-func (m *Matcher) ReplaceFirst(repl string) string {
-	if repl == NullString {
-		panic(NewNullPointerException("replacement"))
-	}
-	return m.replace(func(b *strings.Builder) { m.expand(b, repl) }, false)
+	return m.textString()
 }
 
 // ReplaceAllWith is Matcher.replaceAll(Function<MatchResult,String>).
 func (m *Matcher) ReplaceAllWith(f Function) string {
 	needFn(f == nil)
-	return m.replace(func(b *strings.Builder) { m.expand(b, AStr(f(m))) }, true)
+	m.Reset()
+	if m.Find() {
+		sb := NewStringBuilder()
+		for {
+			ec := m.modCount
+			replacement := AStr(f(m))
+			if ec != m.modCount {
+				panic(newConcurrentModification())
+			}
+			m.AppendReplacement(sb, replacement)
+			if !m.Find() {
+				break
+			}
+		}
+		m.AppendTail(sb)
+		return sb.ToString()
+	}
+	return m.textString()
 }
 
-// AppendReplacement is Matcher.appendReplacement(StringBuilder,
-// String).
-func (m *Matcher) AppendReplacement(sb *StringBuilder, repl string) *Matcher {
-	m.need()
-	var b strings.Builder
-	b.WriteString(stringOfCodePoints(m.in[m.appendPos:m.first]))
-	m.expand(&b, argString(repl))
-	sb.appendText(b.String())
-	m.appendPos = m.last
-	return m
+// ReplaceFirst is Matcher.replaceFirst(String).
+func (m *Matcher) ReplaceFirst(replacement string) string {
+	if replacement == NullString {
+		panic(NewNullPointerException("replacement"))
+	}
+	m.Reset()
+	if !m.Find() {
+		return m.textString()
+	}
+	sb := NewStringBuilder()
+	m.AppendReplacement(sb, replacement)
+	m.AppendTail(sb)
+	return sb.ToString()
 }
 
-// AppendTail is Matcher.appendTail(StringBuilder).
-func (m *Matcher) AppendTail(sb *StringBuilder) *StringBuilder {
-	sb.appendText(stringOfCodePoints(m.in[m.appendPos:]))
-	return sb
+// ToString is Matcher.toString().
+func (m *Matcher) ToString() string {
+	s := "java.util.regex.Matcher[pattern=" + m.p.pattern + " region=" + IntToString(int32(m.from)) + "," + IntToString(int32(m.to)) + " lastmatch="
+	if m.first >= 0 {
+		if g := m.Group(); g != NullString {
+			s += g
+		}
+	}
+	return canonical(s + "]")
 }
 
 // MatcherQuoteReplacement is Matcher.quoteReplacement.
 func MatcherQuoteReplacement(s string) string {
 	argString(s)
+	if !strings.ContainsAny(s, `\$`) {
+		return s
+	}
 	return strings.NewReplacer(`\`, `\\`, `$`, `\$`).Replace(s)
 }
 
-// hasBaseCharacter is Pattern.hasBaseCharacter, which walks back one
-// UTF-16 unit at a time: reaching the low surrogate of a supplementary
-// character (atLow) ends the walk, as codePointAt there gives the lone
-// surrogate.
-func (m *Matcher) hasBaseCharacter(x int, atLow bool) bool {
-	in := m.in
-	for x >= m.from {
-		if atLow {
-			return false
+// RegexUnsupported reports why the runtime refuses to compile a pattern
+// (D80: \N{name}, \X, \b{g}, CANON_EQ), or "" when it compiles it or
+// throws the JDK's own PatternSyntaxException. The translator calls it on
+// a constant pattern to refuse the call where it is written.
+func RegexUnsupported(regex string, flags int32) (why string) {
+	defer func() {
+		if r := recover(); r != nil {
+			if t, ok := r.(*UnsupportedOperationException); ok {
+				why = t.GetMessage()
+				return
+			}
+			why = ""
 		}
-		r := int32(in[x])
-		if CharacterIsLetterOrDigitCP(r) {
-			return true
-		}
-		if charType(r) != charNonSpacingMark {
-			return false
-		}
-		x--
-		atLow = x >= 0 && in[x] > 0xFFFF
-	}
-	return false
+	}()
+	rxCompile(regex, flags)
+	return ""
 }

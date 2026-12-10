@@ -108,6 +108,18 @@ func (b *Broker) Ends(ctx context.Context) (Offsets, error) {
 	return out, firstErr
 }
 
+// Total sums every partition's offset: a cheap fingerprint of "has
+// anything been written".
+func (o Offsets) Total() int64 {
+	var t int64
+	for _, parts := range o {
+		for _, v := range parts {
+			t += v
+		}
+	}
+	return t
+}
+
 // Record is one record read back.
 type Record struct {
 	Topic     string
@@ -116,16 +128,20 @@ type Record struct {
 	Key       []byte
 	Value     []byte
 	Headers   []kgo.RecordHeader
+	Timestamp time.Time
 }
 
 // ReadSince reads every record written after start (partitions missing
-// from start are read from the beginning), up to the ends as they are
-// now, in topic, partition and offset order. Only committed records are
-// read.
-func (b *Broker) ReadSince(ctx context.Context, start Offsets) ([]Record, error) {
-	ends, err := b.Ends(ctx)
-	if err != nil {
-		return nil, err
+// from start are read from the beginning) up to ends (nil: the ends as
+// they are now), in topic, partition and offset order. Every partition
+// must be read to its end within limit; a shortfall is an error, never
+// a shorter list.
+func (b *Broker) ReadSince(ctx context.Context, start, ends Offsets, limit time.Duration) ([]Record, error) {
+	if ends == nil {
+		var err error
+		if ends, err = b.Ends(ctx); err != nil {
+			return nil, err
+		}
 	}
 	consume := map[string]map[int32]kgo.Offset{}
 	want := 0
@@ -169,11 +185,20 @@ func (b *Broker) ReadSince(ctx context.Context, start Offsets) ([]Record, error)
 		}
 		return true
 	}
-	deadline := time.Now().Add(30 * time.Second)
-	empty := 0
+	deadline := time.Now().Add(limit)
 	for !complete() {
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("reading messages: not all partitions reached their end within 30s")
+			var short []string
+			for topic, parts := range next {
+				for p, n := range parts {
+					if n < ends[topic][p] {
+						short = append(short, fmt.Sprintf("%s/%d at %d of %d", topic, p, n, ends[topic][p]))
+					}
+				}
+			}
+			sort.Strings(short)
+			return nil, fmt.Errorf("reading messages: partitions did not reach their end within %s (timeouts.messagesMax): %s"+
+				" (a transactional producer's commit markers also cause this; it is not supported)", limit, strings.Join(short, ", "))
 		}
 		pctx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 		fs := cl.PollFetches(pctx)
@@ -181,7 +206,6 @@ func (b *Broker) ReadSince(ctx context.Context, start Offsets) ([]Record, error)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		n := 0
 		for _, fe := range fs.Errors() {
 			if fe.Err == context.DeadlineExceeded || fe.Err == context.Canceled {
 				continue
@@ -189,25 +213,13 @@ func (b *Broker) ReadSince(ctx context.Context, start Offsets) ([]Record, error)
 			return nil, fmt.Errorf("reading %s/%d: %w", fe.Topic, fe.Partition, fe.Err)
 		}
 		fs.EachRecord(func(r *kgo.Record) {
-			n++
 			from := start[r.Topic][r.Partition]
 			out = append(out, Record{Topic: r.Topic, Partition: r.Partition, Index: r.Offset - from,
-				Key: r.Key, Value: r.Value, Headers: r.Headers})
+				Key: r.Key, Value: r.Value, Headers: r.Headers, Timestamp: r.Timestamp})
 			if r.Offset+1 > next[r.Topic][r.Partition] {
 				next[r.Topic][r.Partition] = r.Offset + 1
 			}
 		})
-		if n == 0 {
-			empty++
-			// Read-committed fetches skip transaction markers and aborted
-			// records, so a partition can end short of its high
-			// watermark with nothing more to read.
-			if empty >= 4 {
-				break
-			}
-		} else {
-			empty = 0
-		}
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		a, b := out[i], out[j]

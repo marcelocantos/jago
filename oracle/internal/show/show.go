@@ -202,6 +202,9 @@ func Report(w io.Writer, r *model.Report) {
 		if c.Error != "" {
 			fmt.Fprintf(w, "      %s\n", firstLines(c.Error, 6))
 		}
+		for _, l := range c.Lenient {
+			fmt.Fprintf(w, "      not checked: %s\n", l)
+		}
 		for _, d := range c.Differences {
 			more := ""
 			if d.More > 0 {

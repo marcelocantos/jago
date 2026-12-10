@@ -57,7 +57,10 @@ type RunArgs struct {
 	Ports []string
 	// FixedPorts maps container port to a chosen host port.
 	FixedPorts map[string]int
-	Cmd        []string
+	// ShmSize sets /dev/shm (Docker's default, 64 MB, is small for
+	// PostgreSQL's dynamic shared memory).
+	ShmSize string
+	Cmd     []string
 }
 
 // Run starts a detached container.
@@ -72,6 +75,9 @@ func Run(ctx context.Context, a *RunArgs) (*Container, error) {
 	}
 	for _, p := range a.Ports {
 		args = append(args, "-p", "127.0.0.1::"+p)
+	}
+	if a.ShmSize != "" {
+		args = append(args, "--shm-size", a.ShmSize)
 	}
 	for p, host := range a.FixedPorts {
 		args = append(args, "-p", fmt.Sprintf("127.0.0.1:%d:%s", host, p))
@@ -113,10 +119,21 @@ func (c *Container) Stop() error {
 	return err
 }
 
-// Logs returns the container's output.
+// Logs returns the last lines of the container's output.
 func (c *Container) Logs(ctx context.Context) string {
-	out, _ := docker(ctx, "logs", "--tail", "50", c.ID)
-	return out
+	return c.LogsTail(ctx, 50)
+}
+
+// LogsTail returns the last n lines (n <= 0: all) of the container's
+// output, stdout and stderr together.
+func (c *Container) LogsTail(ctx context.Context, n int) string {
+	args := []string{"logs"}
+	if n > 0 {
+		args = append(args, "--tail", fmt.Sprint(n))
+	}
+	cmd := exec.CommandContext(ctx, "docker", append(args, c.ID)...)
+	out, _ := cmd.CombinedOutput()
+	return strings.TrimSpace(string(out))
 }
 
 // RemoveRun removes every container of a run.

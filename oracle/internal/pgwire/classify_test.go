@@ -24,6 +24,11 @@ func TestClassify(t *testing.T) {
 		{"SAVEPOINT s1", "SAVEPOINT", KindTx},
 		{"SET extra_float_digits = 3", "SET", KindHousekeeping},
 		{"SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE", "SET", KindHousekeeping},
+		{"SET search_path TO tenant_a", "SET", KindSession},
+		{"SET TIME ZONE 'UTC'", "SET", KindSession},
+		{"set local statement_timeout = 5000", "SET", KindSession},
+		{"SET application_name = 'x'", "SET", KindHousekeeping},
+		{"NOTIFY ch, 'x'", "NOTIFY", KindWrite},
 		{"", "", KindHousekeeping},
 		{"-- ping", "", KindHousekeeping},
 		{"SELECT 1", "SELECT 1", KindHousekeeping},
@@ -55,6 +60,35 @@ func TestIsCommit(t *testing.T) {
 		"ROLLBACK": false, "COMMIT PREPARED 'x'": false} {
 		if got := isCommit(s); got != want {
 			t.Errorf("isCommit(%q) = %v", s, got)
+		}
+	}
+}
+
+func TestSplitStatements(t *testing.T) {
+	cases := map[string][]string{
+		"INSERT INTO t VALUES (1); INSERT INTO t VALUES (2)": {"INSERT INTO t VALUES (1)", "INSERT INTO t VALUES (2)"},
+		"SELECT 'a;b'; SELECT 2;":                            {"SELECT 'a;b'", "SELECT 2"},
+		"SELECT 'it''s;'":                                    {"SELECT 'it''s;'"},
+		`SELECT E'\';'; SELECT 3`:                            {`SELECT E'\';'`, "SELECT 3"},
+		`SELECT "a;b" FROM t`:                                {`SELECT "a;b" FROM t`},
+		"DO $$ BEGIN PERFORM 1; END $$; SELECT 4":            {"DO $$ BEGIN PERFORM 1; END $$", "SELECT 4"},
+		"DO $x$ ; $x$":                                       {"DO $x$ ; $x$"},
+		"SELECT 1 -- ; trailing\n; SELECT 5":                 {"SELECT 1 -- ; trailing", "SELECT 5"},
+		"/* a; /* nested; */ b; */ SELECT 6":                 {"/* a; /* nested; */ b; */ SELECT 6"},
+		"SELECT $1; SELECT 7":                                {"SELECT $1", "SELECT 7"},
+		" ; -- only a comment\n":                             nil,
+		"":                                                   nil,
+	}
+	for in, want := range cases {
+		got := SplitStatements(in)
+		if len(got) != len(want) {
+			t.Errorf("%q: %q, want %q", in, got, want)
+			continue
+		}
+		for i := range got {
+			if got[i] != want[i] {
+				t.Errorf("%q: %q, want %q", in, got, want)
+			}
 		}
 	}
 }

@@ -23,6 +23,7 @@ import (
 	"github.com/marcelocantos/jago/oracle/internal/deps"
 	"github.com/marcelocantos/jago/oracle/internal/kafkarec"
 	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/pgcat"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/stub"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
@@ -80,6 +81,16 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 		return nil, err
 	}
 	defer func() {
+		// Keep the dependencies' own logs with the recording: a crash
+		// must be explainable after the containers are gone.
+		if e.pg != nil && e.pg.c != nil {
+			os.MkdirAll(filepath.Join(args.Out, "logs"), 0o755)
+			os.WriteFile(filepath.Join(args.Out, "logs", "postgres.log"), []byte(e.pg.c.LogsTail(context.Background(), 0)+"\n"), 0o644)
+		}
+		if e.kc != nil {
+			os.MkdirAll(filepath.Join(args.Out, "logs"), 0o755)
+			os.WriteFile(filepath.Join(args.Out, "logs", "broker.log"), []byte(e.kc.LogsTail(context.Background(), 0)+"\n"), 0o644)
+		}
 		if err := deps.RemoveRun(e.runID); err != nil {
 			e.logf("removing containers of run %s: %v", e.runID, err)
 		}
@@ -188,10 +199,11 @@ func (e *env) startKafka(ctx context.Context) error {
 		return err
 	}
 	e.kafka = b
-	wctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	limit := time.Duration(e.args.Suite.Timeouts.BrokerStart)
+	wctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	if err := b.Ping(wctx); err != nil {
-		return fmt.Errorf("%w\n%s", err, c.Logs(context.Background()))
+		return fmt.Errorf("the broker did not answer within %s (timeouts.brokerStart): %w\n%s", limit, err, c.Logs(context.Background()))
 	}
 	for _, t := range k.Topics {
 		if err := b.CreateTopic(ctx, t.Name, t.Partitions); err != nil {
@@ -215,6 +227,9 @@ type caseRun struct {
 	mu      sync.Mutex
 	peers   []model.PeerObservation
 	induced []model.Induced
+	// firstSeq is the first statement of the first step; earlier ones ran
+	// while the service started.
+	firstSeq int
 }
 
 func (e *env) runCase(ctx context.Context, c *suite.Case) *model.Case {
@@ -239,10 +254,12 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		"SUITE_DIR": s.Dir,
 		"CASE":      c.Name,
 	}
-	port, err := deps.FreePort()
+	res, err := deps.ReservePort()
 	if err != nil {
 		return err
 	}
+	defer res.Release()
+	port := res.Port
 	vars["HTTP_PORT"] = strconv.Itoa(port)
 	vars["HTTP_ADDR"] = fmt.Sprintf("127.0.0.1:%d", port)
 	vars["HTTP_BASE"] = fmt.Sprintf("http://127.0.0.1:%d", port)
@@ -252,16 +269,22 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		if err := e.pg.createCaseDB(ctx, dbName, c.Setup); err != nil {
 			return fmt.Errorf("database: %w", err)
 		}
-		conn, err := e.pg.connect(ctx, dbName)
+		conn, err := e.pg.waitAccepting(ctx, dbName)
 		if err != nil {
 			return fmt.Errorf("database: %w", err)
 		}
-		r.direct = &direct{conn: conn, desc: map[string][]uint32{}}
+		catConn, err := e.pg.waitAccepting(ctx, dbName)
+		if err != nil {
+			conn.Close(ctx)
+			return fmt.Errorf("database: %w", err)
+		}
+		r.direct = &direct{conn: conn, desc: map[string][]uint32{}, catConn: catConn, cat: pgcat.New(catConn)}
 		defer r.direct.close()
 		r.proxy, err = pgwire.Listen("127.0.0.1:0", e.pg.addr)
 		if err != nil {
 			return err
 		}
+		r.proxy.HoldLimit = time.Duration(s.Timeouts.HoldLimit)
 		defer r.proxy.Close()
 		pp := r.proxy.Addr().Port
 		pg := s.Postgres
@@ -309,22 +332,31 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		return err
 	}
 	stopped := false
+	killed := false
 	stopProc := func() {
 		if !stopped {
 			stopped = true
-			p.stop(time.Duration(e.args.Stand.Stop.Timeout))
+			killed = p.stop(time.Duration(e.args.Stand.Stop.Timeout))
 		}
 	}
 	defer stopProc()
 	if err := p.waitReady(ctx, e.args.Stand, vars["HTTP_BASE"]); err != nil {
 		return err
 	}
+	// The port was reserved against other oracle runs, not against every
+	// process on the machine: check the answer comes from ours.
+	if owned, known, owners := deps.ListenerOwned(port, p.cmd.Process.Pid); known && !owned {
+		return fmt.Errorf("port %d answers, but its listener (pid %v) is not the implementation's process", port, owners)
+	} else if !known {
+		r.rec.Notes = append(r.rec.Notes, "the listener of the HTTP port could not be checked (no lsof)")
+	}
 	r.drv = newDriver(vars["HTTP_BASE"], s.Defaults, time.Duration(s.RequestTimeout))
 	defer r.drv.close()
 
+	firstSeq := r.seq()
 	var stepErr error
 	for i, st := range c.Steps {
-		info := model.StepInfo{Index: i, SeqStart: r.seq()}
+		info := model.StepInfo{Index: i, SeqStart: r.seq(), Start: stamp(time.Now())}
 		r.step.Store(int64(i))
 		switch {
 		case st.Request != nil:
@@ -349,16 +381,27 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			break
 		}
 	}
-	r.settle(ctx, time.Duration(s.Settle))
+	settleErr := r.settle(ctx)
 	end := r.seq()
+	endTime := stamp(time.Now())
 	for i := range r.rec.Steps {
 		if i+1 < len(r.rec.Steps) {
 			r.rec.Steps[i].SeqEnd = r.rec.Steps[i+1].SeqStart
+			r.rec.Steps[i].End = r.rec.Steps[i+1].Start
 		} else {
 			r.rec.Steps[i].SeqEnd = end
+			r.rec.Steps[i].End = endTime
 		}
 	}
+	r.firstSeq = firstSeq
 	stopProc()
+	if settleErr != nil {
+		return settleErr
+	}
+	if killed {
+		return fmt.Errorf("the implementation did not stop within %s of SIGTERM and was killed, so work it had not finished (an unsent message, an unflushed write) may be missing; log: %s",
+			time.Duration(e.args.Stand.Stop.Timeout), logPath)
+	}
 	if r.proxy != nil {
 		r.proxy.Close()
 		if err := r.collectSQL(ctx); err != nil {
@@ -371,12 +414,17 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	r.mu.Unlock()
 	sort.SliceStable(r.rec.Peer, func(i, j int) bool { return r.rec.Peer[i].Step < r.rec.Peer[j].Step })
 	if e.kafka != nil {
-		recs, err := e.kafka.ReadSince(ctx, kStart)
+		ends, err := r.brokerQuiet(ctx)
+		if err != nil {
+			return err
+		}
+		recs, err := e.kafka.ReadSince(ctx, kStart, ends, time.Duration(s.Timeouts.MessagesMax))
 		if err != nil {
 			return fmt.Errorf("kafka: %w", err)
 		}
 		for _, k := range recs {
-			msg := model.Message{Topic: k.Topic, Partition: k.Partition, Index: k.Index, Value: bodyOf(k.Value, "")}
+			msg := model.Message{Topic: k.Topic, Partition: k.Partition, Index: k.Index, Value: bodyOf(k.Value, ""),
+				Timestamp: stamp(k.Timestamp)}
 			if k.Key != nil {
 				ks := string(k.Key)
 				msg.Key = &ks
@@ -390,7 +438,7 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	if r.direct != nil {
 		st, err := r.direct.dumpState(ctx)
 		if err != nil {
-			return fmt.Errorf("state: %w", err)
+			return e.pg.failure("state", err)
 		}
 		r.rec.State = st
 	}
@@ -416,28 +464,100 @@ func (r *caseRun) seq() int {
 	return r.proxy.Seq()
 }
 
-// settle waits until no statement is in flight and neither SQL nor stub
-// activity has happened for the settle period, at most ten periods.
-func (r *caseRun) settle(ctx context.Context, quiet time.Duration) {
-	limit := time.Now().Add(10 * quiet)
-	if limit.Before(time.Now().Add(3 * time.Second)) {
-		limit = time.Now().Add(3 * time.Second)
+// stamp writes a time for a recording.
+func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
+
+// settle waits until the service has been quiet for timeouts.settleQuiet:
+// no statement in flight, no new statement, no stub call and no new
+// broker record. Still active at timeouts.settleMax is an error naming
+// what was still moving.
+func (r *caseRun) settle(ctx context.Context) error {
+	t := r.e.args.Suite.Timeouts
+	quiet, limit := time.Duration(t.SettleQuiet), time.Now().Add(time.Duration(t.SettleMax))
+	type snapshot struct {
+		seq, pending int
+		call         time.Time
+		broker       int64
 	}
-	lastSeq, lastCall := -1, time.Time{}
-	stableSince := time.Now()
-	for time.Now().Before(limit) && ctx.Err() == nil {
-		seq, pending := 0, 0
+	read := func() (snapshot, error) {
+		var s snapshot
 		if r.proxy != nil {
-			seq, pending = r.proxy.LastActivity()
+			s.seq, s.pending = r.proxy.LastActivity()
 		}
-		call := r.calls.Last()
-		if seq != lastSeq || !call.Equal(lastCall) || pending > 0 {
-			lastSeq, lastCall = seq, call
+		s.call = r.calls.Last()
+		if r.e.kafka != nil {
+			ends, err := r.e.kafka.Ends(ctx)
+			if err != nil {
+				return s, fmt.Errorf("broker offsets while settling: %w", err)
+			}
+			s.broker = ends.Total()
+		}
+		return s, nil
+	}
+	last, err := read()
+	if err != nil {
+		return err
+	}
+	stableSince := time.Now()
+	for ctx.Err() == nil {
+		time.Sleep(50 * time.Millisecond)
+		cur, err := read()
+		if err != nil {
+			return err
+		}
+		if cur != last || cur.pending > 0 {
+			var moving []string
+			switch {
+			case cur.pending > 0:
+				moving = append(moving, fmt.Sprintf("%d statements in flight", cur.pending))
+			case cur.seq != last.seq:
+				moving = append(moving, "new SQL statements")
+			}
+			if !cur.call.Equal(last.call) {
+				moving = append(moving, "stub calls")
+			}
+			if cur.broker != last.broker {
+				moving = append(moving, "new broker records")
+			}
+			last = cur
 			stableSince = time.Now()
-		} else if time.Since(stableSince) >= quiet {
-			return
+			if time.Now().After(limit) {
+				return fmt.Errorf("the service was still active after %s (timeouts.settleMax): %s", time.Duration(t.SettleMax), strings.Join(moving, ", "))
+			}
+			continue
 		}
-		time.Sleep(25 * time.Millisecond)
+		if time.Since(stableSince) >= quiet {
+			return nil
+		}
+	}
+	return ctx.Err()
+}
+
+// brokerQuiet waits, after the service has stopped, until the broker's end
+// offsets have not moved for timeouts.messagesQuiet, and returns them.
+func (r *caseRun) brokerQuiet(ctx context.Context) (kafkarec.Offsets, error) {
+	t := r.e.args.Suite.Timeouts
+	quiet, limit := time.Duration(t.MessagesQuiet), time.Now().Add(time.Duration(t.MessagesMax))
+	last, err := r.e.kafka.Ends(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("kafka offsets: %w", err)
+	}
+	since := time.Now()
+	for {
+		if time.Since(since) >= quiet {
+			return last, nil
+		}
+		if time.Now().After(limit) {
+			return nil, fmt.Errorf("broker records were still arriving %s after the service stopped (timeouts.messagesMax)", time.Duration(t.MessagesMax))
+		}
+		time.Sleep(100 * time.Millisecond)
+		cur, err := r.e.kafka.Ends(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("kafka offsets: %w", err)
+		}
+		if cur.Total() != last.Total() {
+			last, since = cur, time.Now()
+		}
 	}
 }
 
@@ -461,7 +581,7 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		t := pgwire.NewTrigger(pgwire.Trigger{
 			Moment: pgwire.Moment(pd.At), Action: pgwire.ActionCall, Table: pd.Table,
 			Call: func(cctx context.Context, outcome string) {
-				qctx, cancel := context.WithTimeout(cctx, 5*time.Second)
+				qctx, cancel := context.WithTimeout(cctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
 				defer cancel()
 				cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
 				obs.Fired = true
@@ -500,12 +620,20 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 			if err := r.stubs[f.StubDown].SetDown(true); err != nil {
 				return err
 			}
-			defer r.stubs[f.StubDown].SetDown(false)
+			downUntil := time.Now().Add(time.Duration(f.DownFor))
+			defer func() {
+				time.Sleep(time.Until(downUntil))
+				r.stubs[f.StubDown].SetDown(false)
+			}()
 		case f.BrokerDown:
 			induced.Kind = "broker-down"
 			induced.Fired = true
 			r.e.kfwd.SetDown(true)
-			defer r.e.kfwd.SetDown(false)
+			downUntil := time.Now().Add(time.Duration(f.DownFor))
+			defer func() {
+				time.Sleep(time.Until(downUntil))
+				r.e.kfwd.SetDown(false)
+			}()
 		}
 	}
 	ex, err := r.drv.do(ctx, req, step, group)
@@ -563,7 +691,7 @@ func (r *caseRun) observe(ctx context.Context, step int, pd *suite.Peer, at stri
 	if r.direct == nil {
 		obs.Error = "no database"
 	} else {
-		qctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
 		cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
 		cancel()
 		obs.Columns = cols
@@ -649,7 +777,7 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 				select {
 				case <-t.Fired():
 					fired = true
-				case <-time.After(10 * time.Second):
+				case <-time.After(time.Duration(r.e.args.Suite.Timeouts.HoldWait)):
 				case <-ctx.Done():
 				}
 				r.mu.Lock()
@@ -710,21 +838,22 @@ func (r *caseRun) collectSQL(ctx context.Context) error {
 	for _, s := range snap.Sessions {
 		m := map[string]string{"conn": strconv.Itoa(s.Conn)}
 		for k, v := range s.Params {
-			if k == "user" || k == "database" || k == "application_name" {
-				m[k] = v
-			}
+			m[k] = v
 		}
 		r.rec.Sessions = append(r.rec.Sessions, m)
 	}
 	describe := func(sql string, declared []uint32) []uint32 { return r.direct.describe(ctx, sql, declared) }
 	for _, st := range snap.Statements {
+		params, err := pgwire.CanonicalParams(&st, describe, r.direct.cat)
+		if err != nil {
+			r.rec.Anomalies = append(r.rec.Anomalies, err.Error())
+		}
 		ms := model.Statement{
 			Seq: st.Seq, Step: stepOf(st.Seq), Conn: st.Conn, Tx: st.Tx,
 			Kind: string(pgwire.Classify(st.SQL, first(st.Tags))), SQL: pgwire.Normalize(st.SQL),
 			Tags: st.Tags, Rows: st.Rows, Error: st.ErrCode, ErrorMessage: st.ErrMessage,
 			Skipped: st.Skipped, Incomplete: st.Incomplete, Simple: st.Simple, Name: st.Name,
-			Interference: st.Interference,
-			Params:       pgwire.CanonicalParams(&st, describe),
+			Interference: st.Interference, Params: params, Fetches: st.Fetches, Partial: st.Partial,
 		}
 		if ms.Kind == string(pgwire.KindHousekeeping) {
 			r.rec.Housekeeping = append(r.rec.Housekeeping, ms)

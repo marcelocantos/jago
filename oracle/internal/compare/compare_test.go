@@ -7,21 +7,28 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/project"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
 )
 
-var opts = project.Options{ContractHeaders: suite.DefaultContractHeaders, OutboundHeaders: suite.DefaultOutboundHeaders}
+var opts = project.Options{ContractHeaders: suite.DefaultContractHeaders, OutboundHeaders: suite.DefaultOutboundHeaders,
+	CompareStartup: true, ClockToleranceMs: 2000}
 
 // fixture builds a recording of a create-then-read case whose generated
-// id and timestamp are id and ts.
+// id and timestamp are id and ts; its steps ran around ts.
 func fixture(id, ts string) *model.Case {
 	ptr := func(s string) *string { return &s }
+	at, _ := time.Parse(time.RFC3339Nano, ts)
+	stamp := func(d time.Duration) string { return at.Add(d).UTC().Format(time.RFC3339Nano) }
 	return &model.Case{
 		Case: "create", Operation: "POST /things", SQLMode: suite.SQLWrites,
-		Steps: []model.StepInfo{{Index: 0, Kind: "request", Name: "create"}, {Index: 1, Kind: "request", Name: "read"}},
+		Steps: []model.StepInfo{
+			{Index: 0, Kind: "request", Name: "create", Start: stamp(-50 * time.Millisecond), End: stamp(100 * time.Millisecond)},
+			{Index: 1, Kind: "request", Name: "read", Start: stamp(100 * time.Millisecond), End: stamp(400 * time.Millisecond)},
+		},
 		HTTP: []model.Exchange{
 			{Step: 0, Name: "create", Method: "POST", Path: "/things", RequestBody: model.Body{Kind: "empty"}, Status: 201,
 				Headers: map[string]string{"Location": "/things/" + id, "Content-Type": "application/json", "Date": ts},
@@ -59,11 +66,9 @@ const (
 
 func noise(t *testing.T) *model.CaseNoise {
 	t.Helper()
-	n := DeriveNoise(fixture(id1, ts1), []*model.Case{fixture(id2, ts2), fixture(id3, ts3)}, opts)
-	for _, e := range n.Entries {
-		if e.Kind == model.NoiseUnstable {
-			t.Fatalf("unexpected unstable entry %+v", e)
-		}
+	n, errs := DeriveNoise(fixture(id1, ts1), []*model.Case{fixture(id2, ts2), fixture(id3, ts3)}, opts)
+	if len(errs) > 0 {
+		t.Fatalf("unexpected structural differences: %v", errs)
 	}
 	return n
 }
@@ -218,8 +223,8 @@ func twoParallel(firstAmount, secondAmount string) *model.Case {
 
 func TestParallelStepsCompareAsMultisets(t *testing.T) {
 	ref := twoParallel("30", "40")
-	n := DeriveNoise(ref, []*model.Case{twoParallel("40", "30")}, opts)
-	if len(n.Entries) != 0 {
+	n, errs := DeriveNoise(ref, []*model.Case{twoParallel("40", "30")}, opts)
+	if len(errs) != 0 || len(n.Entries) != 0 {
 		t.Fatalf("order within a parallel step should not be noise: %+v", n.Entries)
 	}
 	if rep := CompareCase(ref, twoParallel("40", "30"), n, opts); rep.Result != model.ResultPass {
@@ -230,21 +235,156 @@ func TestParallelStepsCompareAsMultisets(t *testing.T) {
 	}
 }
 
-func TestUnstableSubtreeIsReportedAndSkipped(t *testing.T) {
+// TestStructuralDifferenceIsNotNoise: a message present in one run and
+// absent in another, or a status that differs, means the reference is
+// not reproducible; noise derivation fails and names case and channel.
+func TestStructuralDifferenceIsNotNoise(t *testing.T) {
 	ref := fixture(id1, ts1)
 	ctl := fixture(id2, ts2)
-	ctl.Messages = append(ctl.Messages, ctl.Messages[0])
-	n := DeriveNoise(ref, []*model.Case{ctl}, opts)
-	unstable := 0
-	for _, e := range n.Entries {
-		if e.Kind == model.NoiseUnstable {
-			unstable++
-			if e.Channel != model.ChanMessage {
-				t.Errorf("unstable on %s", e.Channel)
-			}
+	ctl.Messages = nil
+	if _, errs := DeriveNoise(ref, []*model.Case{ctl}, opts); len(errs) == 0 || !strings.HasPrefix(errs[0], "message/0") {
+		t.Fatalf("a missing message must fail noise derivation on the message channel, got %v", errs)
+	}
+	ctl = fixture(id2, ts2)
+	ctl.HTTP[0].Status = 503
+	if _, errs := DeriveNoise(ref, []*model.Case{ctl}, opts); len(errs) == 0 || !strings.Contains(errs[0], "status") {
+		t.Fatalf("a differing status must fail noise derivation, got %v", errs)
+	}
+	ctl = fixture(id2, ts2)
+	ctl.Tx[0].Outcome = "rollback"
+	if _, errs := DeriveNoise(ref, []*model.Case{ctl}, opts); len(errs) == 0 {
+		t.Fatal("a differing transaction outcome must fail noise derivation")
+	}
+}
+
+// TestLegacyUnstableNoiseIsAnError: an old noise file that switched a
+// channel off cannot make a dropped message pass.
+func TestLegacyUnstableNoiseIsAnError(t *testing.T) {
+	n := noise(t)
+	n.Entries = append(n.Entries, model.NoiseEntry{Channel: model.ChanMessage, Path: "", Token: -1, Kind: model.NoiseUnstable})
+	c := fixture(id4, ts4)
+	c.Messages = nil
+	if rep := CompareCase(fixture(id1, ts1), c, n, opts); rep.Result != model.ResultError {
+		t.Fatalf("want error, got %s", rep.Result)
+	}
+}
+
+// TestConstantClockFails: one constant instant on every generated
+// timestamp (the review's clock attack) is outside the candidate's own
+// step window.
+func TestConstantClockFails(t *testing.T) {
+	c := fixture(id4, ts4)
+	b, _ := json.Marshal(c)
+	b = []byte(strings.ReplaceAll(string(b), ts4, "2020-01-01T00:00:00Z"))
+	var cand model.Case
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.UseNumber()
+	if err := dec.Decode(&cand); err != nil {
+		t.Fatal(err)
+	}
+	cand.Steps = c.Steps // the candidate's own clock still ran
+	rep := CompareCase(fixture(id1, ts1), &cand, noise(t), opts)
+	if rep.Result != model.ResultFail || !strings.Contains(rep.Differences[0].Note, "instant") {
+		t.Fatalf("want a clock difference, got %s %+v", rep.Result, rep.Differences)
+	}
+}
+
+// TestInstantsMustKeepTheirOrder: two generated instants the reference
+// always wrote in order may not collapse onto one value.
+func TestInstantsMustKeepTheirOrder(t *testing.T) {
+	two := func(id, ts string, later time.Duration) *model.Case {
+		c := fixture(id, ts)
+		at, _ := time.Parse(time.RFC3339Nano, ts)
+		c.HTTP[1].Body.Value = map[string]any{"id": id, "readAt": at.Add(later).UTC().Format(time.RFC3339Nano)}
+		return c
+	}
+	n, errs := DeriveNoise(two(id1, ts1, 150*time.Millisecond), []*model.Case{two(id2, ts2, 160*time.Millisecond), two(id3, ts3, 170*time.Millisecond)}, opts)
+	if len(errs) > 0 || len(n.Order) == 0 {
+		t.Fatalf("want orderings, got %v %v", n.Order, errs)
+	}
+	if rep := CompareCase(two(id1, ts1, 150*time.Millisecond), two(id4, ts4, 155*time.Millisecond), n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("a faithful candidate fails: %+v", rep.Differences)
+	}
+	if rep := CompareCase(two(id1, ts1, 150*time.Millisecond), two(id4, ts4, -10*time.Millisecond), n, opts); rep.Result != model.ResultFail {
+		t.Fatal("instants out of their reference order must fail")
+	}
+}
+
+func TestUUIDVersionAndReuseAcrossCases(t *testing.T) {
+	n := noise(t)
+	bad := fixture("44444444-4444-1444-8444-444444444444", ts4) // version 1 where the reference used 4
+	if rep := CompareCase(fixture(id1, ts1), bad, n, opts); rep.Result != model.ResultFail {
+		t.Fatal("a UUID of another version must fail")
+	}
+	// The same candidate id in two cases where the reference generated
+	// two different ones.
+	refA, refB := fixture(id1, ts1), fixture(id2, ts2)
+	refA.Case, refB.Case = "a", "b"
+	candA, candB := fixture(id4, ts4), fixture(id4, ts4)
+	candA.Case, candB.Case = "a", "b"
+	rep := Compare(&CompareArgs{Ref: map[string]*model.Case{"a": refA, "b": refB}, RefOrder: []string{"a", "b"},
+		Cand:  map[string]*model.Case{"a": candA, "b": candB},
+		Noise: &model.Noise{Cases: map[string]*model.CaseNoise{"a": n, "b": n}}, Options: opts})
+	if rep.Result != model.ResultFail || rep.Cases[1].Result != model.ResultFail {
+		t.Fatalf("one UUID reused across cases must fail: %+v", rep.Cases)
+	}
+}
+
+// TestScaleIsCompared: 30.00 and 30 differ unless the suite opts out.
+func TestScaleIsCompared(t *testing.T) {
+	n := noise(t)
+	c := fixture(id4, ts4)
+	c.HTTP[0].Body.Value.(map[string]any)["amount"] = json.Number("30")
+	if rep := CompareCase(fixture(id1, ts1), c, n, opts); rep.Result != model.ResultFail {
+		t.Fatal("30 for 30.00 in a JSON body must fail")
+	}
+	c = fixture(id4, ts4)
+	c.SQL[1].Params[1] = "num:30.0"
+	ref := fixture(id1, ts1)
+	ref.SQL[1].Params[1] = "num:30.00"
+	if rep := CompareCase(ref, c, n, opts); rep.Result != model.ResultFail {
+		t.Fatal("a numeric bind with another scale must fail")
+	}
+	loose := opts
+	loose.NumbersByValue = true
+	rep := CompareCase(ref, c, n, loose)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("numbers: value must accept another scale: %+v", rep.Differences)
+	}
+	found := false
+	for _, l := range rep.Lenient {
+		if strings.Contains(l, "numbers: value") {
+			found = true
 		}
 	}
-	if unstable == 0 {
-		t.Fatal("a varying message count must be marked unstable")
+	if !found {
+		t.Errorf("the report must say numbers were compared by value: %v", rep.Lenient)
+	}
+}
+
+// TestReadPredicateIsCompared: in the default (exact) mode a read whose
+// text lost a predicate fails; in writes mode the report says reads were
+// not compared.
+func TestReadPredicateIsCompared(t *testing.T) {
+	ref, cand := fixture(id1, ts1), fixture(id4, ts4)
+	ref.SQLMode, cand.SQLMode = suite.SQLExact, suite.SQLExact
+	cand.SQL[3].SQL = "SELECT * FROM things"
+	n, errs := DeriveNoise(ref, []*model.Case{func() *model.Case { c := fixture(id2, ts2); c.SQLMode = suite.SQLExact; return c }()}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if rep := CompareCase(ref, cand, n, opts); rep.Result != model.ResultFail || rep.Differences[0].Channel != model.ChanSQL {
+		t.Fatalf("a read without its predicate must fail on sql: %+v", rep)
+	}
+}
+
+// TestStartupSQLIsCompared: a write before the first step is compared.
+func TestStartupSQLIsCompared(t *testing.T) {
+	n := noise(t)
+	c := fixture(id4, ts4)
+	c.SQL = append(c.SQL, model.Statement{Seq: 99, Step: -1, Tx: 9, Kind: "write", SQL: "UPDATE things SET hidden = 1", Tags: []string{"UPDATE 3"}})
+	c.Tx = append(c.Tx, model.Tx{ID: 9, Step: -1, Implicit: true, Outcome: "commit", Statements: []int{99}})
+	if rep := CompareCase(fixture(id1, ts1), c, n, opts); rep.Result != model.ResultFail {
+		t.Fatal("a write at start-up must be compared")
 	}
 }

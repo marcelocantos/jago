@@ -1,0 +1,26 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Positive control: the same build, publishing each event 600ms after its
+# commit on another thread. The oracle must wait for it (settle on broker
+# activity) and record it, so a replay against the normal reference
+# passes.
+name: ledger-jvm-late-event
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${STAND_DIR}/build/libs/ledger.jar
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+  - --ledger.event-delay=600ms
+ready:
+  http: /
+  timeout: 120s
+stop:
+  timeout: 20s

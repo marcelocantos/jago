@@ -244,7 +244,6 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 	n := &model.Noise{Tool: runner.Tool, Suite: s.Name, Stand: st.Name, Runs: 1 + *controls, Controls: ctrlDirs,
 		Cases: map[string]*model.CaseNoise{}, Errors: map[string]string{}}
 	opts := project.OptionsFor(s)
-	unstable := 0
 	for _, name := range refMan.Cases {
 		ref := refCases[name]
 		if ref.Error != "" {
@@ -263,12 +262,15 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 		if n.Errors[name] != "" {
 			continue
 		}
-		cn := compare.DeriveNoise(ref, cs, opts)
-		for _, e := range cn.Entries {
-			if e.Kind == model.NoiseUnstable {
-				unstable++
-				fmt.Fprintf(stderr, "jago-oracle: warning: %s: %s%s varies in structure between identical runs and is not compared\n", name, e.Channel, e.Path)
+		cn, errs := compare.DeriveNoise(ref, cs, opts)
+		if len(errs) > 0 {
+			// Not noise: the reference is not reproducible here. The case
+			// is an error on every replay until the suite is fixed.
+			for _, e := range errs {
+				fmt.Fprintf(stderr, "jago-oracle: %s: not reproducible: %s\n", name, e)
 			}
+			n.Errors[name] = "the reference is not reproducible between identical runs: " + strings.Join(errs, "; ")
+			continue
 		}
 		n.Cases[name] = cn
 	}
@@ -279,9 +281,10 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 		return err
 	}
 	if len(n.Errors) > 0 {
-		return fmt.Errorf("noise written to %s, but %d cases could not be judged", *out, len(n.Errors))
+		return fmt.Errorf("noise written to %s, but %d cases are not reproducible and cannot be judged: %s",
+			*out, len(n.Errors), strings.Join(model.SortedKeys(n.Errors), ", "))
 	}
-	fmt.Fprintf(stderr, "jago-oracle: noise from %d runs written to %s (%d unstable subtrees)\n", n.Runs, *out, unstable)
+	fmt.Fprintf(stderr, "jago-oracle: noise from %d runs written to %s\n", n.Runs, *out)
 	return nil
 }
 

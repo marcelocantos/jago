@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
@@ -38,15 +39,15 @@ func newBinder() *binder {
 	return &binder{val: map[int]string{}, at: map[int]string{}, refVal: map[int]string{}, group: map[string]int{}, hasGroup: map[int]bool{}}
 }
 
-func (b *binder) bind(g int, ref, cand, where string) string {
+func (b *binder) bind(g int, ref, cand, where, class string) string {
 	if b.hasGroup[g] {
 		if b.val[g] != cand {
 			return fmt.Sprintf("must equal the value generated at %s (%s): the reference uses one value at both", b.at[g], b.val[g])
 		}
 		return ""
 	}
-	if g2, ok := b.group[cand]; ok && g2 != g && b.refVal[g2] != ref {
-		return fmt.Sprintf("the same value appears at %s, where the reference had a different generated value", b.at[g2])
+	if g2, ok := b.group[cand]; ok && g2 != g && b.refVal[g2] != ref && distinct(class, ref, b.refVal[g2]) {
+		return fmt.Sprintf("the same value appears at %s, where the reference generated a different one: distinct generated values collapsed into one", b.at[g2])
 	}
 	b.hasGroup[g] = true
 	b.val[g] = cand
@@ -56,71 +57,103 @@ func (b *binder) bind(g int, ref, cand, where string) string {
 	return ""
 }
 
+type indexedEntry struct {
+	idx int
+	e   model.NoiseEntry
+}
+
 type noiseIndex struct {
-	byPath   map[string][]model.NoiseEntry // channel + path
-	unstable map[string][]string           // channel → paths
+	byPath   map[string][]indexedEntry // channel + path
+	entries  []model.NoiseEntry
+	unstable []string
 }
 
 func indexNoise(n *model.CaseNoise) *noiseIndex {
-	idx := &noiseIndex{byPath: map[string][]model.NoiseEntry{}, unstable: map[string][]string{}}
+	idx := &noiseIndex{byPath: map[string][]indexedEntry{}}
 	if n == nil {
 		return idx
 	}
-	for _, e := range n.Entries {
+	idx.entries = n.Entries
+	for i, e := range n.Entries {
 		if e.Kind == model.NoiseUnstable {
-			idx.unstable[e.Channel] = append(idx.unstable[e.Channel], e.Path)
+			idx.unstable = append(idx.unstable, e.Channel+e.Path)
 			continue
 		}
 		k := e.Channel + "\x00" + e.Path
-		idx.byPath[k] = append(idx.byPath[k], e)
+		idx.byPath[k] = append(idx.byPath[k], indexedEntry{i, e})
 	}
 	return idx
 }
 
-func (n *noiseIndex) isUnstable(ch, path string) bool {
-	for _, u := range n.unstable[ch] {
-		if project.Under(path, u) {
-			return true
-		}
-	}
-	return false
+// Generated is a candidate value at a position the reference generated
+// (a UUID), for the check across cases.
+type Generated struct {
+	Channel string
+	Path    string
+	Ref     string
+	Cand    string
+	Class   string
+}
+
+// caseCheck carries one case's comparison state.
+type caseCheck struct {
+	order []model.OrderRel
+	o     project.Options
+	b     *binder
+	idx   *noiseIndex
+	cand  *model.Case
+	seen  map[int]string // entry index → candidate value (normalised)
+	where map[int]string
+	gen   []Generated
 }
 
 // CompareCase compares one case of a candidate with the reference.
 func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Options) model.CaseReport {
+	rep, _ := compareCase(ref, cand, noise, o)
+	return rep
+}
+
+func compareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Options) (model.CaseReport, []Generated) {
 	rep := model.CaseReport{Case: ref.Case, Operation: ref.Operation}
+	idx := indexNoise(noise)
 	switch {
 	case ref.Error != "":
 		rep.Result = model.ResultError
 		rep.Error = "the reference recording of this case is an error: " + ref.Error
-		return rep
+		return rep, nil
 	case cand == nil:
 		rep.Result = model.ResultError
 		rep.Error = "the candidate has no recording of this case"
-		return rep
+		return rep, nil
 	case cand.Error != "":
 		rep.Result = model.ResultError
 		rep.Error = "the candidate run could not be judged: " + cand.Error
-		return rep
+		return rep, nil
 	case len(ref.Anomalies) > 0:
 		rep.Result = model.ResultError
 		rep.Error = "the reference SQL record has anomalies: " + strings.Join(ref.Anomalies, "; ")
-		return rep
+		return rep, nil
 	case len(cand.Anomalies) > 0:
 		rep.Result = model.ResultError
 		rep.Error = "the candidate SQL record has anomalies: " + strings.Join(cand.Anomalies, "; ")
-		return rep
+		return rep, nil
+	case len(idx.unstable) > 0:
+		// An old noise file switched these subtrees off. That is how a
+		// missing message once passed; it is not accepted any more.
+		rep.Result = model.ResultError
+		rep.Error = "the noise file marks " + strings.Join(idx.unstable, ", ") +
+			" unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
+		return rep, nil
 	}
-	idx := indexNoise(noise)
+	cc := &caseCheck{o: o, b: newBinder(), idx: idx, cand: cand, seen: map[int]string{}, where: map[int]string{}}
+	if noise != nil {
+		cc.order = noise.Order
+	}
 	rv, cv := project.Project(ref, o), project.Project(cand, o)
-	b := newBinder()
 	for _, ch := range model.Channels {
 		var diffs []diff
 		project.Walk(nil, any(rv[ch]), any(cv[ch]), func(path []string, a, c any, p project.Presence, shape bool) {
 			ps := project.PathString(path)
-			if idx.isUnstable(ch, ps) {
-				return
-			}
 			if p != project.Both || shape {
 				note := "shape differs"
 				switch p {
@@ -132,10 +165,11 @@ func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 				diffs = append(diffs, diff{path: path, expected: a, actual: c, note: note})
 				return
 			}
-			if note, ok := leafMatches(b, idx.byPath[ch+"\x00"+ps], a, c, ch+ps); !ok {
+			if note, ok := cc.leaf(idx.byPath[ch+"\x00"+ps], a, c, ch+ps); !ok {
 				diffs = append(diffs, diff{path: path, expected: a, actual: c, note: note})
 			}
 		})
+		diffs = append(diffs, cc.plausibility(ch)...)
 		if len(diffs) == 0 {
 			continue
 		}
@@ -162,12 +196,167 @@ func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 		}
 		rep.Differences = append(rep.Differences, out)
 	}
-	rep.Info = headerInfo(ref, cand, o)
+	rep.Info = append(headerInfo(ref, cand, o), sessionInfo(ref, cand)...)
+	rep.Lenient = lenient(ref, idx, o)
 	rep.Result = model.ResultPass
 	if len(rep.Differences) > 0 {
 		rep.Result = model.ResultFail
 	}
-	return rep
+	return rep, cc.gen
+}
+
+// leaf compares one leaf under the noise entries for its path.
+func (cc *caseCheck) leaf(entries []indexedEntry, a, c any, where string) (string, bool) {
+	if len(entries) == 0 {
+		if project.Equal(a, c, cc.o.NumbersByValue) {
+			return "", true
+		}
+		return "", false
+	}
+	as, aok := project.LeafString(a)
+	cs, cok := project.LeafString(c)
+	for _, ie := range entries {
+		e := ie.e
+		if e.Token >= 0 {
+			continue
+		}
+		if !aok || !cok {
+			if fmt.Sprintf("%T", a) != fmt.Sprintf("%T", c) {
+				return "a varying value changed its type", false
+			}
+			return "", true
+		}
+		at, ct := project.Tokenize(as), project.Tokenize(cs)
+		if len(at) == 1 && (len(ct) != 1 || at[0].Class != ct[0].Class) {
+			return fmt.Sprintf("a generated %s became %q", at[0].Class, cs), false
+		}
+		return cc.noisy(ie, project.NormalizeLeaf(as), project.NormalizeLeaf(cs), where)
+	}
+	if !aok || !cok {
+		return "", project.Equal(a, c, cc.o.NumbersByValue)
+	}
+	at, ct := project.Tokenize(as), project.Tokenize(cs)
+	if len(at) != len(ct) {
+		return "", false
+	}
+	byToken := map[int]indexedEntry{}
+	for _, ie := range entries {
+		byToken[ie.e.Token] = ie
+	}
+	for i := range at {
+		ie, noisy := byToken[i]
+		if !noisy {
+			if at[i].Text != ct[i].Text {
+				return "", false
+			}
+			continue
+		}
+		if at[i].Class != ct[i].Class {
+			return fmt.Sprintf("a generated %s became a %s", at[i].Class, ct[i].Class), false
+		}
+		if msg, ok := cc.noisy(ie, project.NormalizeToken(at[i]), project.NormalizeToken(ct[i]), fmt.Sprintf("%s#%d", where, i)); !ok {
+			return msg, false
+		}
+	}
+	return "", true
+}
+
+// noisy checks one varying value: correlation, and what can be checked
+// at once about its plausibility (a UUID's version). Windows and
+// orderings are checked per channel afterwards.
+func (cc *caseCheck) noisy(ie indexedEntry, ref, cand, where string) (string, bool) {
+	e := ie.e
+	cc.seen[ie.idx] = cand
+	cc.where[ie.idx] = where
+	if e.Class == project.ClassUUID {
+		if e.Version != "" && (len(cand) != 36 || cand[14:15] != e.Version) {
+			return fmt.Sprintf("a generated UUID of version %s became %q", e.Version, cand), false
+		}
+		cc.gen = append(cc.gen, Generated{Channel: e.Channel, Path: where, Ref: ref, Cand: cand, Class: e.Class})
+	}
+	group := e.Group
+	if e.Kind != model.NoiseCorrelate {
+		// A masked value has no partner, but two different generated
+		// values must still not collapse into one.
+		group = -1 - ie.idx
+		if e.Class != project.ClassUUID && e.Class != project.ClassTime {
+			return "", true
+		}
+	}
+	if msg := cc.b.bind(group, ref, cand, where, e.Class); msg != "" {
+		return msg, false
+	}
+	return "", true
+}
+
+// plausibility checks a channel's generated instants against the
+// candidate's own clock, and the orderings every reference run agreed on.
+func (cc *caseCheck) plausibility(ch string) []diff {
+	var out []diff
+	tol := cc.o.ClockToleranceMs
+	pathOf := func(i int) []string {
+		return strings.Split(strings.TrimPrefix(cc.idx.entries[i].Path, "/"), "/")
+	}
+	for i, e := range cc.idx.entries {
+		if e.Channel != ch || e.Class != project.ClassTime || e.Lo == nil || e.Hi == nil {
+			continue
+		}
+		v, ok := cc.seen[i]
+		if !ok {
+			continue
+		}
+		t, ok := InstantOf(v)
+		start, end, ok2 := window(cc.cand, e.Anchor)
+		if !ok || !ok2 {
+			continue
+		}
+		lo := start.Add(time.Duration(*e.Lo-tol) * time.Millisecond)
+		hi := end.Add(time.Duration(*e.Hi+tol) * time.Millisecond)
+		if t.Before(lo) || t.After(hi) {
+			out = append(out, diff{path: pathOf(i), expected: fmt.Sprintf("an instant in [%s, %s]", lo.Format(time.RFC3339Nano), hi.Format(time.RFC3339Nano)),
+				actual: v, note: "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)"})
+		}
+	}
+	for _, r := range cc.order {
+		ea, eb := cc.idx.entries[r.A], cc.idx.entries[r.B]
+		if ea.Channel != ch {
+			continue
+		}
+		va, oka := cc.seen[r.A]
+		vb, okb := cc.seen[r.B]
+		if !oka || !okb {
+			continue
+		}
+		x, ok1 := orderable(ea.Class, va)
+		y, ok2 := orderable(eb.Class, vb)
+		if !ok1 || !ok2 {
+			continue
+		}
+		cmp := x.Cmp(y)
+		if (r.Rel == "<" && cmp < 0) || (r.Rel == "=" && cmp == 0) {
+			continue
+		}
+		out = append(out, diff{path: pathOf(r.A), expected: fmt.Sprintf("a value %s the value at %s%s", r.Rel, eb.Channel, eb.Path),
+			actual: fmt.Sprintf("%s vs %s", va, vb),
+			note:   "every reference run ordered these generated values this way (a constant clock or a reused counter breaks it)"})
+	}
+	return out
+}
+
+// distinct says whether two reference values were meaningfully
+// different: any two UUIDs; instants at least a second apart (two
+// clock readings a microsecond apart may coincide in another runtime).
+func distinct(class, a, b string) bool {
+	if class != project.ClassTime {
+		return a != b
+	}
+	x, ok1 := InstantOf(a)
+	y, ok2 := InstantOf(b)
+	if !ok1 || !ok2 {
+		return a != b
+	}
+	d := x.Sub(y)
+	return d >= time.Second || d <= -time.Second
 }
 
 // fieldRank orders the fields of an item by how much a difference there
@@ -201,63 +390,6 @@ func headline(diffs []diff) diff {
 		}
 	}
 	return best
-}
-
-// leafMatches compares one leaf under the noise entries for its path.
-func leafMatches(b *binder, entries []model.NoiseEntry, a, c any, where string) (string, bool) {
-	if len(entries) == 0 {
-		if project.LeafEqual(a, c) {
-			return "", true
-		}
-		return "", false
-	}
-	as, aok := project.LeafString(a)
-	cs, cok := project.LeafString(c)
-	for _, e := range entries {
-		if e.Token >= 0 {
-			continue
-		}
-		if e.Kind == model.NoiseMask {
-			return "", true
-		}
-		if !aok || !cok {
-			return "a correlated value is not a scalar", false
-		}
-		if msg := b.bind(e.Group, project.NormalizeLeaf(as), project.NormalizeLeaf(cs), where); msg != "" {
-			return msg, false
-		}
-		return "", true
-	}
-	// Token-level noise.
-	if !aok || !cok {
-		return "", project.LeafEqual(a, c)
-	}
-	at, ct := project.Tokenize(as), project.Tokenize(cs)
-	if len(at) != len(ct) {
-		return "", false
-	}
-	byToken := map[int]model.NoiseEntry{}
-	for _, e := range entries {
-		byToken[e.Token] = e
-	}
-	for i := range at {
-		e, noisy := byToken[i]
-		if !noisy {
-			if at[i].Text != ct[i].Text {
-				return "", false
-			}
-			continue
-		}
-		if at[i].Class != ct[i].Class {
-			return fmt.Sprintf("a generated %s became a %s", at[i].Class, ct[i].Class), false
-		}
-		if e.Kind == model.NoiseCorrelate {
-			if msg := b.bind(e.Group, project.NormalizeToken(at[i]), project.NormalizeToken(ct[i]), fmt.Sprintf("%s#%d", where, i)); msg != "" {
-				return msg, false
-			}
-		}
-	}
-	return "", true
 }
 
 func stepOfItem(ref, cand []any, i int) string {
@@ -336,6 +468,83 @@ func headerInfo(ref, cand *model.Case, o project.Options) []model.Difference {
 	return out
 }
 
+// sessionInfo reports differences in the session settings the drivers
+// sent at connection start (time zone, date style, search path). They
+// are not compared: drivers differ in what they send by default. They
+// are shown, because a setting can change results.
+func sessionInfo(ref, cand *model.Case) []model.Difference {
+	keys := []string{"TimeZone", "DateStyle", "search_path", "options", "IntervalStyle", "client_encoding"}
+	settings := func(c *model.Case) map[string]string {
+		out := map[string]string{}
+		for _, s := range c.Sessions {
+			for _, k := range keys {
+				if v, ok := s[k]; ok {
+					out[k] = v
+				}
+			}
+		}
+		return out
+	}
+	a, b := settings(ref), settings(cand)
+	var out []model.Difference
+	for _, k := range keys {
+		if a[k] != b[k] {
+			out = append(out, model.Difference{Channel: model.ChanSQL, Path: "/session/" + k, Expected: a[k], Actual: b[k],
+				Note: "connection start-up setting (information only; the SQL a setting changes is compared)"})
+		}
+	}
+	return out
+}
+
+// lenient lists what this case's comparison did not check, or checked
+// loosely, so a pass is read for what it is.
+func lenient(ref *model.Case, idx *noiseIndex, o project.Options) []string {
+	var out []string
+	if ref.SQLMode == "writes" {
+		out = append(out, "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)")
+	}
+	if o.NumbersByValue {
+		out = append(out, "numbers compared by value, scale ignored (numbers: value)")
+	}
+	if !o.CompareStartup {
+		out = append(out, "SQL run before the first step not compared (compareStartup: false)")
+	}
+	counts := map[string]int{}
+	unbounded := 0
+	for _, e := range idx.entries {
+		counts[e.Class]++
+		switch e.Class {
+		case project.ClassUUID:
+		case project.ClassTime:
+			if e.Lo == nil {
+				unbounded++
+			}
+		case project.ClassNum, "value":
+			if e.Kind != model.NoiseCorrelate {
+				unbounded++
+			}
+		default:
+			if e.Kind != model.NoiseCorrelate {
+				unbounded++
+			}
+		}
+	}
+	if n := len(idx.entries); n > 0 {
+		var parts []string
+		for _, k := range model.SortedKeys(counts) {
+			parts = append(parts, fmt.Sprintf("%d %s", counts[k], k))
+		}
+		out = append(out, fmt.Sprintf("%d varying positions compared by plausibility, not value (%s)", n, strings.Join(parts, ", ")))
+	}
+	if unbounded > 0 {
+		out = append(out, fmt.Sprintf("%d of them checked only for their kind of value (no window, version or partner to check against)", unbounded))
+	}
+	if len(ref.Housekeeping) > 0 {
+		out = append(out, fmt.Sprintf("%d driver housekeeping statements not compared", len(ref.Housekeeping)))
+	}
+	return out
+}
+
 // CompareArgs are the inputs of a whole comparison.
 type CompareArgs struct {
 	Suite     string
@@ -351,6 +560,7 @@ type CompareArgs struct {
 // Compare compares every reference case.
 func Compare(a *CompareArgs) *model.Report {
 	rep := &model.Report{Tool: "jago-oracle", Suite: a.Suite, Reference: a.Reference, Candidate: a.Candidate}
+	seen := map[string]crossSeen{}
 	for _, name := range a.RefOrder {
 		var n *model.CaseNoise
 		if a.Noise != nil {
@@ -364,7 +574,12 @@ func Compare(a *CompareArgs) *model.Report {
 			cr = model.CaseReport{Case: name, Operation: a.Ref[name].Operation, Result: model.ResultError,
 				Error: "the noise file has no entry for this case"}
 		} else {
-			cr = CompareCase(a.Ref[name], a.Cand[name], n, a.Options)
+			var gen []Generated
+			cr, gen = compareCase(a.Ref[name], a.Cand[name], n, a.Options)
+			if d := crossCase(seen, name, gen); d != nil && cr.Result == model.ResultPass {
+				cr.Differences = append(cr.Differences, *d)
+				cr.Result = model.ResultFail
+			}
 		}
 		switch cr.Result {
 		case model.ResultPass:
@@ -385,4 +600,29 @@ func Compare(a *CompareArgs) *model.Report {
 		rep.Result = model.ResultPass
 	}
 	return rep
+}
+
+type crossSeen struct {
+	caseName string
+	ref      string
+	where    string
+}
+
+// crossCase checks that generated UUIDs differ between cases as the
+// reference's did: a candidate that returns one constant id in every
+// case passes each case alone.
+func crossCase(seen map[string]crossSeen, name string, gen []Generated) *model.Difference {
+	var found *model.Difference
+	for _, g := range gen {
+		prev, ok := seen[g.Cand]
+		if ok && prev.caseName != name && prev.ref != g.Ref && found == nil {
+			found = &model.Difference{Channel: g.Channel, Path: strings.TrimPrefix(g.Path, g.Channel),
+				Expected: "a UUID not generated in another case", Actual: g.Cand,
+				Note: fmt.Sprintf("case %s generated the same UUID at %s; the reference generated distinct ones", prev.caseName, prev.where)}
+		}
+		if !ok {
+			seen[g.Cand] = crossSeen{caseName: name, ref: g.Ref, where: g.Path}
+		}
+	}
+	return found
 }

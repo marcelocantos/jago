@@ -90,20 +90,40 @@ func Walk(path []string, ref, other any, fn Visit) {
 	}
 }
 
-// LeafEqual compares two scalars. Numbers compare by value, so 100.00
-// equals 100.
-func LeafEqual(a, b any) bool {
-	an, aok := a.(json.Number)
-	bn, bok := b.(json.Number)
-	if aok && bok {
-		ra, ok1 := new(big.Rat).SetString(an.String())
-		rb, ok2 := new(big.Rat).SetString(bn.String())
-		if ok1 && ok2 {
-			return ra.Cmp(rb) == 0
+// LeafEqual compares two scalars exactly: a JSON number by its text, so
+// 30.00 differs from 30.
+func LeafEqual(a, b any) bool { return Equal(a, b, false) }
+
+// Equal compares two scalars. With byValue, JSON numbers and canonical
+// numerics ("num:…", "money:…") compare by value, so 30.00 equals 30:
+// the suite's numbers: value opt-out.
+func Equal(a, b any, byValue bool) bool {
+	if byValue {
+		an, aok := a.(json.Number)
+		bn, bok := b.(json.Number)
+		if aok && bok {
+			return ratEqual(an.String(), bn.String())
 		}
-		return an == bn
+		as, aok := a.(string)
+		bs, bok := b.(string)
+		if aok && bok && as != bs {
+			for _, prefix := range []string{"num:", "money:"} {
+				if strings.HasPrefix(as, prefix) && strings.HasPrefix(bs, prefix) {
+					return ratEqual(as[len(prefix):], bs[len(prefix):])
+				}
+			}
+		}
 	}
 	return fmt.Sprintf("%T:%v", a, a) == fmt.Sprintf("%T:%v", b, b)
+}
+
+func ratEqual(x, y string) bool {
+	ra, ok1 := new(big.Rat).SetString(x)
+	rb, ok2 := new(big.Rat).SetString(y)
+	if ok1 && ok2 {
+		return ra.Cmp(rb) == 0
+	}
+	return x == y
 }
 
 // PathString writes path segments as a JSON pointer.
@@ -133,4 +153,20 @@ func LeafString(v any) (string, bool) {
 		return t.String(), true
 	}
 	return "", false
+}
+
+// ItemStep reads an item's step index from its "step" field ("3:name");
+// -1 for the startup pseudo-step or an item without a step.
+func ItemStep(item any) int {
+	m, ok := item.(map[string]any)
+	if !ok {
+		return -1
+	}
+	s, _ := m["step"].(string)
+	head, _, _ := strings.Cut(s, ":")
+	n, err := strconv.Atoi(head)
+	if err != nil {
+		return -1
+	}
+	return n
 }

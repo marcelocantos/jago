@@ -35,11 +35,59 @@ var DefaultContractHeaders = []string{
 // also compared.
 var DefaultOutboundHeaders = []string{"Content-Type", "Authorization"}
 
+// Number comparison modes.
+const (
+	// NumbersExact compares a JSON number by its text and a numeric
+	// value by value and scale: 30.00 differs from 30.
+	NumbersExact = "exact"
+	// NumbersValue compares by value only (the opt-out).
+	NumbersValue = "value"
+)
+
+// Timeouts bound every wait the oracle makes. Each expiry is an error
+// that names what was being waited for; none is a silent pass.
+type Timeouts struct {
+	// SettleQuiet is how long the service must show no activity (no SQL,
+	// no statement in flight, no stub call, no new broker record) before
+	// it is stopped. Default 1s.
+	SettleQuiet Duration `yaml:"settleQuiet"`
+	// SettleMax bounds settling. Default 60s.
+	SettleMax Duration `yaml:"settleMax"`
+	// MessagesQuiet is how long the broker's end offsets must stay put,
+	// after the service has stopped, before records are read. Default 1s.
+	MessagesQuiet Duration `yaml:"messagesQuiet"`
+	// MessagesMax bounds that wait. Default 60s.
+	MessagesMax Duration `yaml:"messagesMax"`
+	// HoldWait bounds awaitHeld. Default 60s.
+	HoldWait Duration `yaml:"holdWait"`
+	// HoldLimit bounds how long a held commit waits for its release.
+	// Default 120s.
+	HoldLimit Duration `yaml:"holdLimit"`
+	// PeerQuery bounds a peer observation's query. Default 10s.
+	PeerQuery Duration `yaml:"peerQuery"`
+	// DatabaseStart and BrokerStart bound the dependencies' start (and
+	// the database's recovery after a crash). Default 120s each.
+	DatabaseStart Duration `yaml:"databaseStart"`
+	BrokerStart   Duration `yaml:"brokerStart"`
+	// ClockTolerance widens the window a generated instant must fall in.
+	// Default 2s.
+	ClockTolerance Duration `yaml:"clockTolerance"`
+}
+
 // Suite is one service's cases and the dependencies they need.
 type Suite struct {
 	Name string `yaml:"name"`
-	// SQLMode is "writes" (default) or "exact".
+	// SQLMode is "exact" (default: every statement, reads included, by
+	// text and bind values) or "writes" (the opt-out: reads compared as a
+	// count per step; the report says so).
 	SQLMode string `yaml:"sqlMode"`
+	// Numbers is "exact" (default) or "value" (the opt-out; the report
+	// says so).
+	Numbers string `yaml:"numbers"`
+	// CompareStartup compares SQL the service runs before the first step
+	// (default true).
+	CompareStartup *bool    `yaml:"compareStartup"`
+	Timeouts       Timeouts `yaml:"timeouts"`
 	// ContractHeaders replaces DefaultContractHeaders.
 	ContractHeaders []string `yaml:"contractHeaders"`
 	// ExtraContractHeaders are added to the contract set.
@@ -50,8 +98,7 @@ type Suite struct {
 	Kafka           *Kafka           `yaml:"kafka"`
 	Stubs           map[string]*Stub `yaml:"stubs"`
 	Defaults        Defaults         `yaml:"defaults"`
-	// Settle is how long the oracle waits for quiet (no SQL, no outbound
-	// call) after the last step before stopping the service. Default 300ms.
+	// Settle is the old name of timeouts.settleQuiet.
 	Settle Duration `yaml:"settle"`
 	// RequestTimeout bounds each HTTP request. Default 30s.
 	RequestTimeout Duration `yaml:"requestTimeout"`
@@ -218,6 +265,9 @@ type Fail struct {
 	StubDown string `yaml:"stubDown"`
 	// BrokerDown makes the broker refuse connections for this request.
 	BrokerDown bool `yaml:"brokerDown"`
+	// DownFor keeps a stub or the broker down at least this long from the
+	// start of the request, past its answer if need be.
+	DownFor Duration `yaml:"downFor"`
 }
 
 // Group is several requests under a schedule.
@@ -350,13 +400,42 @@ var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
 
 func (s *Suite) check() error {
 	if s.SQLMode == "" {
-		s.SQLMode = SQLWrites
+		s.SQLMode = SQLExact
 	}
 	if s.SQLMode != SQLWrites && s.SQLMode != SQLExact {
 		return fmt.Errorf("sqlMode %q", s.SQLMode)
 	}
-	if s.Settle == 0 {
-		s.Settle = Duration(300 * time.Millisecond)
+	if s.Numbers == "" {
+		s.Numbers = NumbersExact
+	}
+	if s.Numbers != NumbersExact && s.Numbers != NumbersValue {
+		return fmt.Errorf("numbers %q: use exact or value", s.Numbers)
+	}
+	if s.CompareStartup == nil {
+		t := true
+		s.CompareStartup = &t
+	}
+	t := &s.Timeouts
+	if t.SettleQuiet == 0 {
+		t.SettleQuiet = s.Settle
+	}
+	def := func(d *Duration, v time.Duration) {
+		if *d == 0 {
+			*d = Duration(v)
+		}
+	}
+	def(&t.SettleQuiet, time.Second)
+	def(&t.SettleMax, 60*time.Second)
+	def(&t.MessagesQuiet, time.Second)
+	def(&t.MessagesMax, 60*time.Second)
+	def(&t.HoldWait, 60*time.Second)
+	def(&t.HoldLimit, 120*time.Second)
+	def(&t.PeerQuery, 10*time.Second)
+	def(&t.DatabaseStart, 120*time.Second)
+	def(&t.BrokerStart, 120*time.Second)
+	def(&t.ClockTolerance, 2*time.Second)
+	if t.SettleMax < t.SettleQuiet || t.MessagesMax < t.MessagesQuiet {
+		return fmt.Errorf("timeouts: a maximum is shorter than its quiet period")
 	}
 	if s.RequestTimeout == 0 {
 		s.RequestTimeout = Duration(30 * time.Second)

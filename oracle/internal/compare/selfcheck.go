@@ -6,6 +6,7 @@ package compare
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -75,8 +76,154 @@ func SelfCheck(ref map[string]*model.Case, order []string, noise *model.Noise, o
 				out = append(out, m)
 			}
 		}
+		out = append(out, semantic(name, c, n, o)...)
 	}
 	return out
+}
+
+// semantic applies the mutations a lenient comparator once let through:
+// every generated instant replaced by one constant, a predicate removed
+// from a read, a number's scale changed, and a dropped message judged
+// under a noise file that switched the message channel off. Each must be
+// reported (a failure, or for the last an error); none may pass.
+func semantic(name string, c *model.Case, n *model.CaseNoise, o project.Options) []Mutation {
+	var out []Mutation
+	try := func(what string, mutant *model.Case, noise *model.CaseNoise, ok bool) {
+		m := Mutation{Case: name, Channel: "semantic", What: what}
+		if !ok {
+			m.NA = true
+			m.What = what + ": not applicable to this case"
+			out = append(out, m)
+			return
+		}
+		rep := CompareCase(c, mutant, noise, o)
+		m.Noticed = rep.Result != model.ResultPass
+		if len(rep.Differences) > 0 {
+			m.On = rep.Differences[0].Channel
+		} else if rep.Result == model.ResultError {
+			m.On = "error"
+		}
+		out = append(out, m)
+	}
+	mutant, ok := constantClock(c, n)
+	try("every generated instant replaced by 2020-01-01T00:00:00Z", mutant, n, ok)
+	mutant, ok = dropPredicate(c)
+	try("a predicate removed from a read", mutant, n, ok)
+	mutant, ok = changeScale(c)
+	try("a number's scale changed (30.00 → 30)", mutant, n, ok)
+	if len(c.Messages) > 0 {
+		legacy := &model.CaseNoise{Entries: append(append([]model.NoiseEntry(nil), n.Entries...),
+			model.NoiseEntry{Channel: model.ChanMessage, Path: "", Token: -1, Kind: model.NoiseUnstable})}
+		cp := deepCopy(c)
+		cp.Messages = cp.Messages[:len(cp.Messages)-1]
+		try("the last message dropped, judged with a noise file that marks the message channel unstable", cp, legacy, true)
+	} else {
+		try("the last message dropped under an unstable-noise file", nil, nil, false)
+	}
+	return out
+}
+
+var instantRE = regexp.MustCompile(`\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)`)
+
+// constantClock replaces every instant the noise says was generated with
+// one constant, wherever it appears in the recording.
+func constantClock(c *model.Case, n *model.CaseNoise) (*model.Case, bool) {
+	generated := map[string]bool{}
+	for _, e := range n.Entries {
+		if e.Class == project.ClassTime {
+			generated[e.Sample] = true
+		}
+	}
+	if len(generated) == 0 {
+		return nil, false
+	}
+	b, _ := json.Marshal(c)
+	out := instantRE.ReplaceAllStringFunc(string(b), func(m string) string {
+		if generated[project.NormalizeLeaf(m)] {
+			return "2020-01-01T00:00:00Z"
+		}
+		return m
+	})
+	if out == string(b) {
+		return nil, false
+	}
+	var cp model.Case
+	dec := json.NewDecoder(strings.NewReader(out))
+	dec.UseNumber()
+	if err := dec.Decode(&cp); err != nil {
+		return nil, false
+	}
+	return &cp, true
+}
+
+var andRE = regexp.MustCompile(`(?i)\s+AND\s+[A-Za-z_."]+\s*=\s*\$\d+`)
+
+// dropPredicate removes one "AND column = $n" from the first plain read
+// that has one, keeping its bind values: the read a tenant check lives in.
+func dropPredicate(c *model.Case) (*model.Case, bool) {
+	cp := deepCopy(c)
+	for i := range cp.SQL {
+		st := &cp.SQL[i]
+		if st.Kind != "read" && st.Kind != "lock" {
+			continue
+		}
+		if loc := andRE.FindStringIndex(st.SQL); loc != nil {
+			st.SQL = st.SQL[:loc[0]] + st.SQL[loc[1]:]
+			return cp, true
+		}
+		if m := regexp.MustCompile(`(?i)WHERE\s+[A-Za-z_."]+\s*=\s*\$\d+\s+AND\s+`).FindStringIndex(st.SQL); m != nil {
+			st.SQL = st.SQL[:m[0]] + "WHERE " + st.SQL[m[1]:]
+			return cp, true
+		}
+	}
+	return nil, false
+}
+
+var scaledRE = regexp.MustCompile(`^-?\d+\.\d*0$`)
+
+// changeScale drops the trailing zeros of the first JSON number or
+// numeric bind value that has them.
+func changeScale(c *model.Case) (*model.Case, bool) {
+	cp := deepCopy(c)
+	for i := range cp.HTTP {
+		if changeNumber(&cp.HTTP[i].Body.Value) {
+			return cp, true
+		}
+	}
+	for i := range cp.SQL {
+		for k, p := range cp.SQL[i].Params {
+			if v, ok := strings.CutPrefix(p, "num:"); ok && scaledRE.MatchString(v) {
+				cp.SQL[i].Params[k] = "num:" + strings.TrimSuffix(strings.TrimRight(v, "0"), ".")
+				return cp, true
+			}
+		}
+	}
+	return nil, false
+}
+
+func changeNumber(v *any) bool {
+	switch t := (*v).(type) {
+	case json.Number:
+		if scaledRE.MatchString(t.String()) {
+			*v = json.Number(strings.TrimSuffix(strings.TrimRight(t.String(), "0"), "."))
+			return true
+		}
+	case map[string]any:
+		for _, k := range model.SortedKeys(t) {
+			x := t[k]
+			if changeNumber(&x) {
+				t[k] = x
+				return true
+			}
+		}
+	case []any:
+		for i := range t {
+			if changeNumber(&t[i]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // mutate returns a deep copy of c changed on one channel. The change is
@@ -96,7 +243,7 @@ func mutate(c *model.Case, ch, kind string, items []any, idx *noiseIndex) (*mode
 			return
 		}
 		ps := project.PathString(path)
-		if idx.isUnstable(ch, ps) || len(idx.byPath[ch+"\x00"+ps]) > 0 {
+		if len(idx.byPath[ch+"\x00"+ps]) > 0 {
 			return
 		}
 		if _, ok := project.LeafString(a); !ok {

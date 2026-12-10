@@ -63,6 +63,19 @@ if [[ ${ORACLE_EXTRA_NEGATIVES:-0} == 1 ]]; then
 	END
 fi
 
+# Positive control: events published 600ms after commit, on another
+# thread. The oracle must wait for them; the replay must pass.
+if [[ ${ORACLE_EXTRA_NEGATIVES:-0} == 1 ]]; then
+	echo "oracle-selftest: replaying the late-event control (must show no difference)"
+	"$bin" replay --suite "$suite" --stand "$fx/stand-late-event.yaml" --ref "$dir/ref" \
+		--noise "$dir/noise.json" --report "$dir/late-event.json" < /dev/null > "$dir/late-event.txt" || {
+		cat "$dir/late-event.txt"
+		echo "oracle-selftest: FAIL: the late-event control was not judged identical"
+		exit 1
+	}
+	tail -n 1 "$dir/late-event.txt"
+fi
+
 # Only the directory this run created with mktemp.
 case $dir in
 "$parent"/jago-oracle-selftest.*) rm -r -- "$dir" ;;

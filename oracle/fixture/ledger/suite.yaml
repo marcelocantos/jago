@@ -4,12 +4,15 @@
 # The oracle's suite for the ledger fixture. Each case states what it
 # exercises; together they cover every channel the oracle compares.
 name: ledger
-sqlMode: writes
+# sqlMode and numbers are left at their defaults (exact): every statement,
+# reads included, by text and bind values; numbers by text and scale.
 # Spring Security's protective headers are part of the service's contract.
 extraContractHeaders: [X-Content-Type-Options, X-Frame-Options, X-XSS-Protection]
 outboundHeaders: [Content-Type, Authorization, Accept]
-settle: 300ms
 requestTimeout: 30s
+timeouts:
+  settleQuiet: 1s
+  messagesQuiet: 1s
 
 postgres:
   image: postgres:16
@@ -311,15 +314,16 @@ cases:
   - name: broker-down
     operation: POST /transfers
     note: >
-      The broker is unreachable while a transfer commits. The transfer
-      stands; the event is lost (the producer gives up after max.block.ms).
+      The broker is unreachable while a transfer commits and for ten
+      seconds after. The transfer stands; the event is lost (the producer
+      gives up after delivery.timeout.ms, five seconds).
     steps:
       - request:
           name: transfer
           method: POST
           path: /transfers
           json: {from: a1, to: a2, amount: 30}
-          fail: {brokerDown: true}
+          fail: {brokerDown: true, downFor: 10s}
           expect: {status: 201}
       - request: {name: after, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 5}, expect: {status: 201}}
 

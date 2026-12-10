@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/marcelocantos/jago/oracle/internal/deps"
+	"github.com/marcelocantos/jago/oracle/internal/pgcat"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 )
 
@@ -116,6 +117,12 @@ func record(t *testing.T, p *pgwire.Proxy, addr, db string) []view {
 		t.Fatal(err)
 	}
 	defer direct.Close(ctx)
+	catConn, err := pgconn.Connect(ctx, dsn(addr, db))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer catConn.Close(ctx)
+	cat := pgcat.New(catConn)
 	describe := func(sql string, declared []uint32) []uint32 {
 		sd, err := direct.Prepare(ctx, "", sql, declared)
 		if err != nil {
@@ -136,7 +143,11 @@ func record(t *testing.T, p *pgwire.Proxy, addr, db string) []view {
 			if k == pgwire.KindTx || k == pgwire.KindHousekeeping {
 				continue
 			}
-			params, _ := json.Marshal(pgwire.CanonicalParams(&st, describe))
+			canon, err := pgwire.CanonicalParams(&st, describe, cat)
+			if err != nil {
+				t.Errorf("statement %d: %v", st.Seq, err)
+			}
+			params, _ := json.Marshal(canon)
 			res := strings.Join(st.Tags, ";")
 			if st.ErrCode != "" {
 				res = "error " + st.ErrCode

@@ -45,6 +45,11 @@ type StepInfo struct {
 	Parallel bool   `json:"parallel,omitempty"`
 	SeqStart int    `json:"seqStart"` // first SQL Seq of the step
 	SeqEnd   int    `json:"seqEnd"`   // first SQL Seq after the step
+	// Start is when the step began; End when the next step began (for
+	// the last step, when the service was quiet). RFC 3339, UTC. They
+	// bound the instants a step can plausibly generate.
+	Start string `json:"start,omitempty"`
+	End   string `json:"end,omitempty"`
 }
 
 // Body is an HTTP or message payload.
@@ -92,6 +97,10 @@ type Statement struct {
 	Simple       bool     `json:"simple,omitempty"`
 	Name         string   `json:"name,omitempty"`
 	Interference string   `json:"interference,omitempty"`
+	// Fetches is how many Executes read the statement's portal (a JDBC
+	// fetch size). Information only: the chunks are one statement.
+	Fetches int  `json:"fetches,omitempty"`
+	Partial bool `json:"partial,omitempty"`
 }
 
 // Tx is one transaction.
@@ -114,10 +123,12 @@ type Header struct {
 
 // Message is one record the service produced.
 type Message struct {
-	Topic     string   `json:"topic"`
-	Partition int32    `json:"partition"`
-	Index     int64    `json:"index"` // offset relative to the case's start
-	Key       *string  `json:"key"`
+	Topic     string  `json:"topic"`
+	Partition int32   `json:"partition"`
+	Index     int64   `json:"index"` // offset relative to the case's start
+	Key       *string `json:"key"`
+	// Timestamp is the record's timestamp (RFC 3339, UTC, milliseconds).
+	Timestamp string   `json:"timestamp,omitempty"`
 	Value     Body     `json:"value"`
 	Headers   []Header `json:"headers,omitempty"`
 }
@@ -185,7 +196,9 @@ type Case struct {
 	Housekeeping []Statement         `json:"housekeeping,omitempty"`
 	Anomalies    []string            `json:"anomalies,omitempty"`
 	Sessions     []map[string]string `json:"sessions,omitempty"`
-	Log          string              `json:"log,omitempty"`
+	// Notes record what the run noticed but did not judge.
+	Notes []string `json:"notes,omitempty"`
+	Log   string   `json:"log,omitempty"`
 }
 
 // StepName gives a readable name for a step index.
@@ -273,6 +286,27 @@ type NoiseEntry struct {
 	Group int    `json:"group,omitempty"`
 	// Sample is the reference value, for people reading the file.
 	Sample string `json:"sample,omitempty"`
+	// Class is the token class of the varying value: uuid, time, num,
+	// word, or "value" for a whole leaf.
+	Class string `json:"class,omitempty"`
+	// For a time: the step the value is anchored to (-1: the whole case)
+	// and the range of offsets seen across runs, in milliseconds: Lo is
+	// the least (value − anchor start), Hi the greatest (value − anchor
+	// end). A candidate's value must lie in [start+Lo, end+Hi] ± the
+	// suite's clock tolerance, measured on its own run.
+	Anchor int    `json:"anchor,omitempty"`
+	Lo     *int64 `json:"lo,omitempty"`
+	Hi     *int64 `json:"hi,omitempty"`
+	// Version is a UUID's version digit when every run agreed on it.
+	Version string `json:"version,omitempty"`
+}
+
+// OrderRel is an ordering every run agreed on between two noisy values
+// of one class (times, or numbers such as sequence ids), by entry index.
+type OrderRel struct {
+	A   int    `json:"a"`
+	B   int    `json:"b"`
+	Rel string `json:"rel"` // "<" or "="
 }
 
 // Noise kinds.
@@ -285,6 +319,7 @@ const (
 // CaseNoise is the noise of one case.
 type CaseNoise struct {
 	Entries []NoiseEntry `json:"entries"`
+	Order   []OrderRel   `json:"order,omitempty"`
 }
 
 // Noise is the file `jago-oracle noise` writes.
@@ -331,6 +366,9 @@ type CaseReport struct {
 	Differences []Difference `json:"differences,omitempty"`
 	// Info lists differences on recorded but uncompared fields.
 	Info []Difference `json:"info,omitempty"`
+	// Lenient lists what was not compared, or compared loosely, in this
+	// case: a reader must know what a pass did not check.
+	Lenient []string `json:"lenient,omitempty"`
 }
 
 // Report is the file `jago-oracle replay` writes.

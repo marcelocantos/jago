@@ -13,21 +13,59 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
 )
 
-// Options are the parts of the suite that shape the views.
+// Options are the parts of the suite that shape the views and the
+// comparison.
 type Options struct {
 	ContractHeaders []string // canonical names
 	OutboundHeaders []string // canonical names; X-* are always included
+	// NumbersByValue compares numbers by value only (the suite's
+	// numbers: value opt-out); otherwise by exact text and scale.
+	NumbersByValue bool
+	// CompareStartup includes SQL run before the first step.
+	CompareStartup bool
+	// ClockTolerance widens generated-instant windows, in milliseconds.
+	ClockToleranceMs int64
 }
 
 // OptionsFor derives the options from a suite.
 func OptionsFor(s *suite.Suite) Options {
-	return Options{ContractHeaders: s.ContractHeaderSet(), OutboundHeaders: s.OutboundHeaderSet()}
+	return Options{
+		ContractHeaders:  s.ContractHeaderSet(),
+		OutboundHeaders:  s.OutboundHeaderSet(),
+		NumbersByValue:   s.Numbers == suite.NumbersValue,
+		CompareStartup:   s.CompareStartup == nil || *s.CompareStartup,
+		ClockToleranceMs: time.Duration(s.Timeouts.ClockTolerance).Milliseconds(),
+	}
+}
+
+// StartupStep labels SQL run before the first step.
+const StartupStep = "startup"
+
+func stepLabel(c *model.Case, i int) string {
+	if i < 0 {
+		return StartupStep
+	}
+	return c.StepName(i)
+}
+
+// stepRange lists the steps a view covers: the startup pseudo-step (-1)
+// when compared, then every step.
+func stepRange(c *model.Case, o Options) []int {
+	var out []int
+	if o.CompareStartup {
+		out = append(out, -1)
+	}
+	for i := range c.Steps {
+		out = append(out, i)
+	}
+	return out
 }
 
 // Views maps channel name to its list of items.
@@ -37,8 +75,8 @@ type Views map[string][]any
 func Project(c *model.Case, o Options) Views {
 	return Views{
 		model.ChanHTTP:     httpView(c, o),
-		model.ChanSQL:      sqlView(c),
-		model.ChanTx:       txView(c),
+		model.ChanSQL:      sqlView(c, o),
+		model.ChanTx:       txView(c, o),
 		model.ChanMessage:  messageView(c),
 		model.ChanOutbound: outboundView(c, o),
 		model.ChanState:    stateView(c),
@@ -81,7 +119,7 @@ func httpView(c *model.Case, o Options) []any {
 // compared reports whether a statement is compared in writes mode.
 func compared(st model.Statement) bool {
 	switch pgwire.Kind(st.Kind) {
-	case pgwire.KindWrite, pgwire.KindLock, pgwire.KindDDL:
+	case pgwire.KindWrite, pgwire.KindLock, pgwire.KindDDL, pgwire.KindSession:
 		return true
 	case pgwire.KindTx:
 		return false
@@ -107,7 +145,7 @@ func stmtItem(c *model.Case, st model.Statement, tx string) map[string]any {
 		params[i] = p
 	}
 	m := map[string]any{
-		"step":   c.StepName(st.Step),
+		"step":   stepLabel(c, st.Step),
 		"tx":     tx,
 		"kind":   st.Kind,
 		"sql":    st.SQL,
@@ -165,14 +203,14 @@ func groupKey(g txGroup) any {
 	return parts
 }
 
-func sqlView(c *model.Case) []any {
+func sqlView(c *model.Case, o Options) []any {
 	items := []any{}
 	exact := c.SQLMode == suite.SQLExact
 	keep := compared
 	if exact {
 		keep = func(st model.Statement) bool { return pgwire.Kind(st.Kind) != pgwire.KindTx }
 	}
-	for i := range c.Steps {
+	for _, i := range stepRange(c, o) {
 		for k, g := range stepTxs(c, i, keep) {
 			label := fmt.Sprintf("tx%d", k+1)
 			if g.tx.Implicit {
@@ -189,7 +227,9 @@ func sqlView(c *model.Case) []any {
 					reads++
 				}
 			}
-			items = append(items, map[string]any{"step": c.StepName(i), "reads": json.Number(fmt.Sprint(reads))})
+			if i >= 0 || reads > 0 { // start-up reads appear only when there are some
+				items = append(items, map[string]any{"step": stepLabel(c, i), "reads": json.Number(fmt.Sprint(reads))})
+			}
 		}
 	}
 	return items
@@ -227,14 +267,14 @@ func Effect(st model.Statement) string {
 	return strings.ToUpper(strings.Fields(st.SQL + " ?")[0])
 }
 
-func txView(c *model.Case) []any {
+func txView(c *model.Case, o Options) []any {
 	items := []any{}
 	exact := c.SQLMode == suite.SQLExact
 	keep := compared
 	if exact {
 		keep = func(st model.Statement) bool { return pgwire.Kind(st.Kind) != pgwire.KindTx }
 	}
-	for i := range c.Steps {
+	for _, i := range stepRange(c, o) {
 		for _, g := range stepTxs(c, i, keep) {
 			effects := []any{}
 			for _, st := range g.stmts {
@@ -245,7 +285,7 @@ func txView(c *model.Case) []any {
 				effects = append(effects, e)
 			}
 			items = append(items, map[string]any{
-				"step":      c.StepName(i),
+				"step":      stepLabel(c, i),
 				"implicit":  g.tx.Implicit,
 				"isolation": g.tx.Isolation,
 				"readOnly":  g.tx.ReadOnly,
@@ -275,6 +315,7 @@ func messageView(c *model.Case) []any {
 			"topic":     m.Topic,
 			"partition": json.Number(fmt.Sprint(m.Partition)),
 			"key":       key,
+			"timestamp": m.Timestamp,
 			"value":     body(m.Value),
 			"headers":   hs,
 		})

@@ -15,6 +15,7 @@ import (
 
 	"github.com/marcelocantos/jago/oracle/internal/deps"
 	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/pgcat"
 	"github.com/marcelocantos/jago/oracle/internal/pgval"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
 )
@@ -24,10 +25,11 @@ const templateDB = "jago_template"
 
 // pgServer is the PostgreSQL container of a run.
 type pgServer struct {
-	c        *deps.Container
-	addr     string
-	user     string
-	password string
+	c          *deps.Container
+	addr       string
+	user       string
+	password   string
+	startLimit time.Duration
 }
 
 func connString(addr, user, password, db string) string {
@@ -49,10 +51,14 @@ func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *sui
 			"POSTGRES_PASSWORD": pg.Password,
 			"POSTGRES_DB":       "postgres",
 		},
-		Ports: []string{"5432/tcp"},
-		// Durability is not under test; speed is welcome.
+		Ports:   []string{"5432/tcp"},
+		ShmSize: "256m",
+		// Durability against power loss is not under test, so fsync is
+		// off; full_page_writes stays on so a crashed backend's recovery
+		// cannot meet a torn page.
 		Cmd: []string{"postgres", "-c", "fsync=off", "-c", "synchronous_commit=off",
-			"-c", "full_page_writes=off", "-c", "max_connections=300"},
+			"-c", "max_connections=200", "-c", "shared_buffers=64MB",
+			"-c", "log_min_messages=warning", "-c", "log_connections=off"},
 	})
 	if err != nil {
 		return nil, err
@@ -64,18 +70,10 @@ func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *sui
 	}
 	// The image runs a temporary server (socket only) to initialise,
 	// then the real one; wait for the real one to accept a login.
-	wctx, cancel := context.WithTimeout(ctx, 90*time.Second)
-	defer cancel()
-	var conn *pgconn.PgConn
-	for {
-		conn, err = srv.connect(wctx, "postgres")
-		if err == nil {
-			break
-		}
-		if wctx.Err() != nil {
-			return srv, fmt.Errorf("postgres did not start: %v\n%s", err, c.Logs(context.Background()))
-		}
-		time.Sleep(200 * time.Millisecond)
+	srv.startLimit = time.Duration(s.Timeouts.DatabaseStart)
+	conn, err := srv.waitAccepting(ctx, "postgres")
+	if err != nil {
+		return srv, err
 	}
 	defer conn.Close(ctx)
 	if err := conn.Exec(ctx, "CREATE DATABASE "+templateDB).Close(); err != nil {
@@ -98,15 +96,40 @@ func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *sui
 	return srv, nil
 }
 
+// waitAccepting connects, waiting up to the database start bound while
+// the server starts or recovers from a crash. Expiry is an error that
+// carries the server's own log.
+func (s *pgServer) waitAccepting(ctx context.Context, db string) (*pgconn.PgConn, error) {
+	wctx, cancel := context.WithTimeout(ctx, s.startLimit)
+	defer cancel()
+	for {
+		conn, err := s.connect(wctx, db)
+		if err == nil {
+			return conn, nil
+		}
+		if wctx.Err() != nil {
+			return nil, fmt.Errorf("PostgreSQL did not accept connections within %s (timeouts.databaseStart): %v\n--- PostgreSQL log ---\n%s",
+				s.startLimit, err, s.c.LogsTail(context.Background(), 40))
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+}
+
+// failure wraps a database error with the server's recent log, so a
+// crash says what crashed.
+func (s *pgServer) failure(what string, err error) error {
+	return fmt.Errorf("%s: %w\n--- PostgreSQL log ---\n%s", what, err, s.c.LogsTail(context.Background(), 40))
+}
+
 // createCaseDB copies the template and runs the case's setup SQL.
 func (s *pgServer) createCaseDB(ctx context.Context, name string, setup []string) error {
-	conn, err := s.connect(ctx, "postgres")
+	conn, err := s.waitAccepting(ctx, "postgres")
 	if err != nil {
 		return err
 	}
 	defer conn.Close(ctx)
 	if err := conn.Exec(ctx, fmt.Sprintf("CREATE DATABASE %s TEMPLATE %s", name, templateDB)).Close(); err != nil {
-		return err
+		return s.failure("creating the case database", err)
 	}
 	if len(setup) == 0 {
 		return nil
@@ -128,14 +151,19 @@ func (s *pgServer) createCaseDB(ctx context.Context, name string, setup []string
 // observations, the state dump and describing statements. Calls are
 // serialised.
 type direct struct {
-	mu   sync.Mutex
-	conn *pgconn.PgConn
-	desc map[string][]uint32
+	mu      sync.Mutex
+	conn    *pgconn.PgConn
+	desc    map[string][]uint32
+	catConn *pgconn.PgConn
+	cat     *pgcat.Catalog
 }
 
 func (d *direct) close() {
 	if d.conn != nil {
 		d.conn.Close(context.Background())
+	}
+	if d.catConn != nil {
+		d.catConn.Close(context.Background())
 	}
 }
 
@@ -158,7 +186,12 @@ func (d *direct) query(ctx context.Context, sql string, params []any) ([]string,
 		raw := rr.Values()
 		row := make([]string, len(raw))
 		for i, v := range raw {
-			row[i] = pgval.Canonical(fds[i].DataTypeOID, fds[i].Format, v, v == nil)
+			c, err := pgval.Decode(d.cat, fds[i].DataTypeOID, fds[i].Format, v, v == nil)
+			if err != nil {
+				rr.Close()
+				return nil, nil, fmt.Errorf("column %s: %w", fds[i].Name, err)
+			}
+			row[i] = c
 		}
 		rows = append(rows, row)
 	}

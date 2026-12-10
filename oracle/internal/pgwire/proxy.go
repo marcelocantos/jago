@@ -41,6 +41,12 @@ type Statement struct {
 	Tx         int  // transaction id; 0 for none (tx control outside a transaction)
 	// Interference is set when the oracle dropped or held this statement.
 	Interference string
+	// Fetches counts the Executes of a portal read in chunks (a JDBC fetch
+	// size); the chunks are one logical statement. Information only.
+	Fetches int
+	// Partial: the portal was closed before all its rows were read.
+	Partial   bool
+	suspended bool
 }
 
 // Outcome of a transaction.
@@ -149,6 +155,9 @@ type Anomaly struct {
 type Proxy struct {
 	ln       net.Listener
 	upstream string
+	// HoldLimit bounds how long a held message waits; expiry is recorded
+	// as an anomaly, which makes the case an error.
+	HoldLimit time.Duration
 
 	mu         sync.Mutex
 	seq        int
@@ -179,7 +188,7 @@ func Listen(addr, upstream string) (*Proxy, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Proxy{ln: ln, upstream: upstream, conns: map[int]*conn{}}
+	p := &Proxy{ln: ln, upstream: upstream, conns: map[int]*conn{}, HoldLimit: DefaultHoldLimit}
 	p.wg.Add(1)
 	go p.accept()
 	return p, nil
@@ -324,9 +333,20 @@ const (
 )
 
 type pendItem struct {
-	kind pendKind
-	st   *Statement // execute, query
-	ps   *prepared  // describe 'S', parse
+	kind   pendKind
+	st     *Statement   // execute
+	sts    []*Statement // query: one per statement of the string
+	cur    int          // query: the statement being answered
+	ps     *prepared    // describe 'S', parse
+	portal string       // execute
+}
+
+// current is the statement a server answer belongs to.
+func (it *pendItem) current() *Statement {
+	if it.kind == pendQuery {
+		return it.sts[min(it.cur, len(it.sts)-1)]
+	}
+	return it.st
 }
 
 type prepared struct {
@@ -350,7 +370,9 @@ type conn struct {
 
 	stmts   map[string]*prepared
 	portals map[string]*portal
-	pending []pendItem
+	// suspended holds a portal's statement while it is read in chunks.
+	suspended map[string]*Statement
+	pending   []pendItem
 
 	curTx *Tx
 	// implicit is the transaction PostgreSQL wraps around autocommit
@@ -381,7 +403,8 @@ func (p *Proxy) serve(client net.Conn) {
 		return
 	}
 	p.nextConn++
-	c := &conn{p: p, id: p.nextConn, client: client, stmts: map[string]*prepared{}, portals: map[string]*portal{}}
+	c := &conn{p: p, id: p.nextConn, client: client, stmts: map[string]*prepared{}, portals: map[string]*portal{},
+		suspended: map[string]*Statement{}}
 	p.conns[c.id] = c
 	p.mu.Unlock()
 
@@ -469,9 +492,9 @@ func (c *conn) clientPump(r *bufio.Reader) {
 		case clientHold:
 			select {
 			case <-trig.release:
-			case <-time.After(holdLimit):
+			case <-time.After(c.p.HoldLimit):
 				c.p.mu.Lock()
-				c.p.anomaly(c, "held commit released after %s without an explicit release", holdLimit)
+				c.p.anomaly(c, "a held commit was released after %s without an explicit release (timeouts.holdLimit)", c.p.HoldLimit)
 				c.p.mu.Unlock()
 			}
 		case clientCall:
@@ -493,8 +516,9 @@ func (c *conn) clientPump(r *bufio.Reader) {
 	}
 }
 
-// holdLimit bounds how long a held commit waits for its release.
-const holdLimit = 60 * time.Second
+// DefaultHoldLimit bounds how long a held commit waits for its release
+// when the proxy's HoldLimit is not set.
+const DefaultHoldLimit = 120 * time.Second
 
 // serverPump relays database → application.
 func (c *conn) serverPump(r *bufio.Reader) {
@@ -548,11 +572,23 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 	m := &buf{b: body}
 	switch typ {
 	case 'Q':
+		// A simple query may hold several statements; the server answers
+		// each in turn, and pgjdbc sends the same string as separate
+		// statements, so record them separately.
 		sql := m.cstring()
-		st := c.newStatement(sql, true)
-		c.pending = append(c.pending, pendItem{kind: pendQuery, st: st})
-		if isCommit(sql) {
-			return c.beforeCommit(st)
+		parts := SplitStatements(sql)
+		if len(parts) == 0 {
+			parts = []string{sql}
+		}
+		it := pendItem{kind: pendQuery}
+		for _, part := range parts {
+			it.sts = append(it.sts, c.newStatement(part, true))
+		}
+		c.pending = append(c.pending, it)
+		for _, st := range it.sts {
+			if isCommit(st.SQL) {
+				return c.beforeCommit(st)
+			}
 		}
 	case 'P':
 		name := m.cstring()
@@ -596,6 +632,7 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 			ps = &prepared{}
 		}
 		c.portals[portalName] = &portal{ps: ps, params: params}
+		c.endSuspended(portalName)
 		c.pending = append(c.pending, pendItem{kind: pendBind})
 	case 'D':
 		kind := m.byte1()
@@ -607,6 +644,13 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 		c.pending = append(c.pending, it)
 	case 'E':
 		name := m.cstring()
+		if st := c.suspended[name]; st != nil {
+			// The next chunk of a portal read with a fetch size: the same
+			// logical statement.
+			st.Fetches++
+			c.pending = append(c.pending, pendItem{kind: pendExecute, st: st, portal: name})
+			break
+		}
 		pt := c.portals[name]
 		if pt == nil {
 			p.anomaly(c, "execute of unknown portal %q", name)
@@ -621,7 +665,7 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 				break
 			}
 		}
-		c.pending = append(c.pending, pendItem{kind: pendExecute, st: st, ps: pt.ps})
+		c.pending = append(c.pending, pendItem{kind: pendExecute, st: st, ps: pt.ps, portal: name})
 		if isCommit(pt.ps.sql) {
 			return c.beforeCommit(st)
 		}
@@ -632,6 +676,7 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 			delete(c.stmts, name)
 		} else {
 			delete(c.portals, name)
+			c.endSuspended(name)
 		}
 		c.pending = append(c.pending, pendItem{kind: pendClose})
 	case 'S':
@@ -683,8 +728,10 @@ func (c *conn) txMatches(t *Trigger, tx *Tx) bool {
 		}
 	}
 	for _, it := range c.pending {
-		if it.st != nil && it.st.Tx == 0 && check(it.st) {
-			return true
+		for _, st := range append([]*Statement{it.st}, it.sts...) {
+			if st != nil && st.Tx == 0 && check(st) {
+				return true
+			}
 		}
 	}
 	return false
@@ -794,7 +841,7 @@ func (c *conn) onServer(typ byte, body []byte) (forward bool, after func()) {
 		c.expect(f, pendDescribe)
 	case 'D':
 		if f != nil && (f.kind == pendExecute || f.kind == pendQuery) {
-			f.st.Rows++
+			f.current().Rows++
 		}
 	case 'C', 'I':
 		tag := ""
@@ -806,9 +853,20 @@ func (c *conn) onServer(typ byte, body []byte) (forward bool, after func()) {
 			p.anomaly(c, "command completion %q without a statement", tag)
 			break
 		}
-		st := f.st
+		st := f.current()
 		if f.kind == pendExecute {
 			c.pop()
+			if st.Fetches > 0 {
+				// The last chunk's tag counts only its own rows.
+				tag = totalTag(tag, st.Rows)
+				delete(c.suspended, f.portal)
+				st.suspended = false
+			}
+		} else {
+			if f.cur >= len(f.sts) {
+				p.anomaly(c, "more answers than statements in a simple query")
+			}
+			f.cur++
 		}
 		return c.completed(st, tag, nil)
 	case 's':
@@ -818,7 +876,13 @@ func (c *conn) onServer(typ byte, body []byte) (forward bool, after func()) {
 		}
 		st := f.st
 		c.pop()
-		return c.completed(st, "SUSPENDED", nil)
+		if !st.suspended {
+			st.suspended = true
+			st.Fetches++
+			c.suspended[f.portal] = st
+			c.assign(st)
+		}
+		return true, nil
 	case 'E':
 		e := parseError(body)
 		if f == nil {
@@ -827,7 +891,19 @@ func (c *conn) onServer(typ byte, body []byte) (forward bool, after func()) {
 			break
 		}
 		if f.kind == pendQuery {
-			return c.completed(f.st, "", &e)
+			// The server abandons the rest of the string.
+			st := f.current()
+			for _, rest := range f.sts[min(f.cur+1, len(f.sts)):] {
+				rest.Skipped = true
+			}
+			f.cur = len(f.sts)
+			fwd, after := c.completed(st, "", &e)
+			for _, rest := range f.sts {
+				if rest.Skipped {
+					c.assign(rest)
+				}
+			}
+			return fwd, after
 		}
 		// Extended protocol: the server skips everything up to Sync.
 		var failed *Statement
@@ -867,6 +943,13 @@ func (c *conn) onServer(typ byte, body []byte) (forward bool, after func()) {
 			if it.kind == pendExecute {
 				it.st.Skipped = true
 				c.assign(it.st)
+			}
+			if it.kind == pendQuery {
+				for _, st := range it.sts {
+					if len(st.Tags) == 0 && st.ErrCode == "" && !st.Skipped {
+						c.p.anomaly(c, "no answer for statement %q of a simple query", st.SQL)
+					}
+				}
 			}
 			if it.kind == pendSync || it.kind == pendQuery || it.kind == pendFunction {
 				break
@@ -969,7 +1052,10 @@ func (c *conn) completed(st *Statement, tag string, e *pgError) (bool, func()) {
 				after = func() {
 					select {
 					case <-t.release:
-					case <-time.After(holdLimit):
+					case <-time.After(c.p.HoldLimit):
+						c.p.mu.Lock()
+						c.p.anomaly(c, "a held transaction end was released after %s without an explicit release (timeouts.holdLimit)", c.p.HoldLimit)
+						c.p.mu.Unlock()
 					}
 				}
 			}
@@ -1048,6 +1134,29 @@ func (c *conn) isolation() string {
 	return defaultIsolation
 }
 
+// endSuspended finishes a portal that was read in chunks and is now
+// closed or rebound before its last row.
+func (c *conn) endSuspended(portal string) {
+	st := c.suspended[portal]
+	if st == nil {
+		return
+	}
+	delete(c.suspended, portal)
+	st.suspended = false
+	st.Partial = true
+	st.Tags = append(st.Tags, fmt.Sprintf("SELECT %d", st.Rows))
+}
+
+// totalTag rewrites a SELECT or FETCH tag to count every row the portal
+// returned across its chunks.
+func totalTag(tag string, rows int) string {
+	f := strings.Fields(tag)
+	if len(f) == 2 && (f[0] == "SELECT" || f[0] == "FETCH") {
+		return fmt.Sprintf("%s %d", f[0], rows)
+	}
+	return tag
+}
+
 // endImplicit closes the implicit transaction at a Sync boundary.
 func (c *conn) endImplicit() {
 	if c.implicit == nil {
@@ -1082,8 +1191,17 @@ func (c *conn) reconcile(status byte) {
 
 // finish closes the books on a connection that has ended.
 func (c *conn) finish() {
+	var unanswered []*Statement
 	for _, it := range c.pending {
-		if it.st != nil && it.st.Tx == 0 && len(it.st.Tags) == 0 && it.st.ErrCode == "" {
+		if it.kind == pendQuery {
+			unanswered = append(unanswered, it.sts...)
+		} else if it.st != nil {
+			unanswered = append(unanswered, it.st)
+		}
+	}
+	for _, st := range unanswered {
+		it := struct{ st *Statement }{st}
+		if it.st.Tx == 0 && len(it.st.Tags) == 0 && it.st.ErrCode == "" {
 			it.st.Incomplete = true
 			for _, tx := range []*Tx{c.curTx, c.implicit} {
 				if tx != nil {

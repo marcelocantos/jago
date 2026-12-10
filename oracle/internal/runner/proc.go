@@ -115,20 +115,21 @@ func (p *proc) waitReady(ctx context.Context, st *suite.Stand, base string) erro
 }
 
 // stop sends SIGTERM to the process group, then SIGKILL after the
-// stand's timeout.
-func (p *proc) stop(timeout time.Duration) {
+// stand's timeout. It reports whether SIGKILL was needed.
+func (p *proc) stop(timeout time.Duration) (killed bool) {
 	if p.exited() {
-		return
+		return false
 	}
 	pid := p.cmd.Process.Pid
 	syscall.Kill(-pid, syscall.SIGTERM)
 	select {
 	case <-p.done:
-		return
+		return false
 	case <-time.After(timeout):
 	}
 	syscall.Kill(-pid, syscall.SIGKILL)
 	<-p.done
+	return true
 }
 
 func tail(path string) string {

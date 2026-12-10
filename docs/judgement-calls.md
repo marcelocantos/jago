@@ -873,3 +873,70 @@ pre-registration exists to prevent. It is the right next step if the
 two readings diverge.
 
 **Reversal cost.** None: one more number in the report.
+
+## J26. One model in two roles: Opus makes the oracle and parts of the converter
+
+**Deviation from J1.** J1 gave the oracle to Claude Opus 5.5 and the
+converter to Claude Fable 5.2, so that the judge and the judged came
+from different models. When the owner asked that delegated work go to
+models other than Fable where feasible (and while Fable's allowance
+was exhausted), I gave two converter pieces to Opus delegates: the
+build pipeline and generators (`internal/build`, `internal/gen`,
+`jago build`) and the rework of the security pack. I did not record
+at the time that this puts one model on both sides.
+
+**What still holds.** The sessions are separate and share no context;
+every commit under `oracle/` is by an oracle-maker session and none
+by a converter session (the T2 reviews check this); the oracle maker
+is told not to read converter code, and the converter makers do not
+edit `oracle/`. Target T2's fourth criterion is about who edits the
+oracle, and it is met in that sense.
+
+**What does not.** A model's blind spots are correlated across its
+sessions. A mistake Opus would make in generating wiring, Opus may
+also fail to think of when deciding what the oracle compares. The
+checks that do not share that correlation are the ones that count:
+the seeded defects of T6 (prepared by Gemini 4 Neon), the oracle
+reviews (Grok 4.7) and the pack and generator reviews by models that
+did not make them.
+
+**Alternatives.** Sonnet for the generator: the routing table's
+"architecture and design" row points at the parent's model, and the
+generator is design-heavy; Opus was the strongest model available
+that was not Fable. Grok or Gemini as converter makers: they are the
+reviewers and the clerk, and using them as makers would have left no
+second vendor to review.
+
+**Reversal cost.** The pieces would have to be re-reviewed, not
+rebuilt: the remedy is a review of the generator by a model that is
+neither Opus nor Fable, which is planned in any case.
+
+## J27. The oracle after its second review: what must change, what may remain
+
+**Question.** The second review of the oracle
+([reviews/T2-review-round2.md](reviews/T2-review-round2.md)) found
+criteria 1, 3 and 4 met and criterion 2 partly met: the case
+`broker-down` is not stable when several oracle runs share the
+machine, so a replay of the same build differed from its own
+reference. It also measured two ways a wrong implementation passes
+that do not fail the criterion's letter: every generated instant one
+second late or truncated to a whole second, and a constant UUID in a
+suite where only one case generates an identifier. Is the target
+achieved with those as named limits?
+
+**Choice.** No. The unstable case fails the criterion and goes back
+to the oracle maker, with the instruction to fix the class (induced
+failures that race the service's own timeouts), not the case. The
+other two are also sent back: precision is part of a generated
+value's form; the window for an instant is the step's measured
+interval, not a fixed tolerance; a generated identifier must be shown
+to vary. And the report must list, per case, every leniency the
+comparator applied, generated from what it did. Whatever remains
+after that is a named limit that travels with any claim that the
+oracle accepted a port.
+
+**Why.** The oracle is the only judge of converted code. A clock that
+is a second off or loses its fraction is exactly the kind of defect a
+Go port of a Java service produces.
+
+**Reversal cost.** None.

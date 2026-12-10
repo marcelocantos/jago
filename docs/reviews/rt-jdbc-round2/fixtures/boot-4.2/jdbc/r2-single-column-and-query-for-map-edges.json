@@ -1,0 +1,381 @@
+{
+  "scenario": "jdbc/r2-single-column-and-query-for-map-edges",
+  "steps": [
+    {
+      "name": "sc-int-to-long",
+      "value": {
+        "type": "java.lang.Long",
+        "value": "42"
+      }
+    },
+    {
+      "name": "sc-int-to-byte-ok",
+      "value": {
+        "type": "java.lang.Byte",
+        "value": "127"
+      }
+    },
+    {
+      "name": "sc-int-to-byte-overflow",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 128]; Bad value for type byte : 128",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type byte : 128",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "sc-int-to-bigdec",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "42"
+      }
+    },
+    {
+      "name": "sc-int-to-bigint",
+      "value": {
+        "type": "java.math.BigInteger",
+        "value": "42"
+      }
+    },
+    {
+      "name": "sc-text-to-uuid",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.String to java.util.UUID"
+      }
+    },
+    {
+      "name": "sc-text-to-enum",
+      "value": {
+        "type": "jago.recorder.R2Scenarios$Status",
+        "value": "CLOSED"
+      }
+    },
+    {
+      "name": "sc-date-to-instant",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.sql.Date] to type [java.time.Instant] for value [2024-03-01]",
+        "cause": {
+          "class": "java.lang.UnsupportedOperationException",
+          "message": null
+        }
+      }
+    },
+    {
+      "name": "sc-time-to-instant",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.sql.Time] to type [java.time.Instant] for value [10:00:00]",
+        "cause": {
+          "class": "java.lang.UnsupportedOperationException",
+          "message": null
+        }
+      }
+    },
+    {
+      "name": "sc-ts-to-instant",
+      "value": {
+        "type": "java.time.Instant",
+        "value": "2024-03-01T15:00:00Z"
+      }
+    },
+    {
+      "name": "sc-bytea-to-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "\\x6162"
+      }
+    },
+    {
+      "name": "qfo-0-rows",
+      "exception": {
+        "class": "org.springframework.dao.EmptyResultDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 0"
+      }
+    },
+    {
+      "name": "qfo-1-null",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "qfo-2-rows",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 2"
+      }
+    },
+    {
+      "name": "qfo-2-cols",
+      "exception": {
+        "class": "org.springframework.jdbc.IncorrectResultSetColumnCountException",
+        "message": "Incorrect column count: expected 1, actual 2"
+      }
+    },
+    {
+      "name": "qfm-keys",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "AcctId"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "acct_owner"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfm-lookups",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$ListN",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfm-dup-same",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "dup"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "qfm-dup-case",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "a"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rsmd-label-vs-name",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$ListN",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "acct_id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "acct_id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OwnerName"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OwnerName"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT 42",
+        "raw": "execute \u003cunnamed\u003e: SELECT 42"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 127",
+        "raw": "execute \u003cunnamed\u003e: SELECT 127"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 128",
+        "raw": "execute \u003cunnamed\u003e: SELECT 128"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 42",
+        "raw": "execute \u003cunnamed\u003e: SELECT 42"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 42",
+        "raw": "execute \u003cunnamed\u003e: SELECT 42"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'CLOSED'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'CLOSED'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '2024-03-01'::date",
+        "raw": "execute \u003cunnamed\u003e: SELECT '2024-03-01'::date"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '10:00:00'::time",
+        "raw": "execute \u003cunnamed\u003e: SELECT '10:00:00'::time"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '2024-03-01 10:00:00'::timestamp",
+        "raw": "execute \u003cunnamed\u003e: SELECT '2024-03-01 10:00:00'::timestamp"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '\\x6162'::bytea",
+        "raw": "execute \u003cunnamed\u003e: SELECT '\\x6162'::bytea"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 999",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 999"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id IN (1, 2)",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id IN (1, 2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id AS \"AcctId\", owner AS acct_owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id AS \"AcctId\", owner AS acct_owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1 AS dup, 2 AS dup",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1 AS dup, 2 AS dup"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1 AS a, 2 AS \"A\"",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1 AS a, 2 AS \"A\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id AS acct_id, owner AS \"OwnerName\" FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id AS acct_id, owner AS \"OwnerName\" FROM account WHERE id = 1"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

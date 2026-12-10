@@ -1,0 +1,485 @@
+{
+  "scenario": "jdbc/r2-jdbc-client-edges",
+  "steps": [
+    {
+      "name": "jc-param-out-of-order",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1:two"
+      }
+    },
+    {
+      "name": "jc-param-sparse",
+      "value": {
+        "type": "java.lang.String",
+        "value": "N1:N2:three"
+      }
+    },
+    {
+      "name": "jc-param-index-type",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer:NULL"
+      }
+    },
+    {
+      "name": "jc-params-list",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "30"
+      }
+    },
+    {
+      "name": "jc-param-name-type",
+      "value": {
+        "type": "java.lang.String",
+        "value": "date"
+      }
+    },
+    {
+      "name": "jc-param-source-bean",
+      "value": {
+        "type": "java.lang.String",
+        "value": "9:rec"
+      }
+    },
+    {
+      "name": "jc-listOfRows",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "1"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "owner"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "alice"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "2"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "owner"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "bob"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-singleRow-ok",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "owner"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "alice"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "jc-singleRow-0",
+      "exception": {
+        "class": "org.springframework.dao.EmptyResultDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 0"
+      }
+    },
+    {
+      "name": "jc-singleRow-2",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 2"
+      }
+    },
+    {
+      "name": "jc-singleColumn",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "bob"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "carol"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-singleValue-null",
+      "exception": {
+        "class": "org.springframework.dao.TypeMismatchDataAccessException",
+        "message": "Result value is null but no null value expected"
+      }
+    },
+    {
+      "name": "jc-optionalValue-null",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "jc-optionalValue-0",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "jc-optionalValue-2",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 2"
+      }
+    },
+    {
+      "name": "jc-mapped-set",
+      "value": {
+        "type": "set",
+        "class": "java.util.LinkedHashSet",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-mapped-stream",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$ListN",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "bob"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "carol"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-mapped-record",
+      "value": {
+        "type": "jago.recorder.R2Scenarios$SimpleRecord",
+        "value": "SimpleRecord[itemId=5, itemName=x, status=CLOSED]"
+      }
+    },
+    {
+      "name": "jc-update-pos-keys",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$List12",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-update-named-keys",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$List12",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "jc-blank-sql",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [   ]; No results were returned by the query.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "No results were returned by the query.",
+          "sql_state": "02000"
+        }
+      }
+    },
+    {
+      "name": "jc-mix-pos-named",
+      "exception": {
+        "class": "java.lang.IllegalStateException",
+        "message": "Configure either named or indexed parameters, not both"
+      }
+    },
+    {
+      "name": "jc-mix-named-source",
+      "exception": {
+        "class": "java.lang.IllegalStateException",
+        "message": "Configure either individual named parameters or a SqlParameterSource, not both"
+      }
+    },
+    {
+      "name": "jc-pos-iterable",
+      "exception": {
+        "class": "java.lang.IllegalArgumentException",
+        "message": "Invalid positional parameter value of type Iterable (List12): Parameter expansion is only supported with named parameters."
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [
+      "{\"id\":1,\"what\":\"jcp\"}",
+      "{\"id\":2,\"what\":\"jcn\"}"
+    ],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int || ':' || $2::text",
+        "parameters": "$1 = '1', $2 = 'two'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int || ':' || $2::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT coalesce($1::text, 'N1') || ':' || coalesce($2::text, 'N2') || ':' || $3::text",
+        "parameters": "$1 = NULL, $2 = NULL, $3 = 'three'",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce($1::text, 'N1') || ':' || coalesce($2::text, 'N2') || ':' || $3::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof($1)::text || ':' || coalesce($2::text, 'NULL')",
+        "parameters": "$1 = NULL, $2 = NULL",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof($1)::text || ':' || coalesce($2::text, 'NULL')"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int + $2::int",
+        "parameters": "$1 = '10', $2 = '20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int + $2::int"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof($1)::text",
+        "parameters": "$1 = NULL",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof($1)::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 || ':' || $2",
+        "parameters": "$1 = '9', $2 = 'rec'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 || ':' || $2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id \u003c= 2 ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id \u003c= 2 ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 99",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 99"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003c= 2",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003c= 2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 99",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 99"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003c= 2",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003c= 2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT active FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT active FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account ORDER BY id"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT 5 AS item_id, 'x' AS item_name, 'CLOSED' AS status",
+        "raw": "execute \u003cunnamed\u003e: SELECT 5 AS item_id, 'x' AS item_name, 'CLOSED' AS status"
+      },
+      {
+        "conn": 2,
+        "sql": "INSERT INTO audit (what) VALUES ($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'jcp'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 2,
+        "sql": "INSERT INTO audit (what) VALUES ($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'jcn'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ($1)\nRETURNING \"id\""
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

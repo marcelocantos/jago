@@ -1,0 +1,918 @@
+{
+  "scenario": "jdbc/r2-exception-translation-exhaustive",
+  "steps": [
+    {
+      "name": "23505-dup",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=23505,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "23503-fk",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [INSERT INTO entry (account_id, amount) VALUES (999, 1)]; ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=23503,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "23502-notnull",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (99, NULL, 1)]; ERROR: null value in column \"owner\" of relation \"account\" violates not-null constraint\n  Detail: Failing row contains (99, null, 1.00, t, null)."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: null value in column \"owner\" of relation \"account\" violates not-null constraint\n  Detail: Failing row contains (99, null, 1.00, t, null)."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=23502,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "23514-check",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (99, 'neg', -5)]; ERROR: new row for relation \"account\" violates check constraint \"balance_nonneg\"\n  Detail: Failing row contains (99, neg, -5.00, t, null)."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: new row for relation \"account\" violates check constraint \"balance_nonneg\"\n  Detail: Failing row contains (99, neg, -5.00, t, null)."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=23514,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "22001-trunc",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [INSERT INTO entry (account_id, amount, memo) VALUES (1, 1, '123456789012345678901')]; ERROR: value too long for type character varying(20)"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: value too long for type character varying(20)"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=22001,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "22003-range",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [UPDATE typed SET c_int2 = 40000 WHERE id = 1]; ERROR: smallint out of range"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: smallint out of range"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=22003,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "22012-div0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [SELECT 1 / 0]; ERROR: division by zero"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: division by zero"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=22012,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "22P02-syntax",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [SELECT 'abc'::int]; ERROR: invalid input syntax for type integer: \"abc\"\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: invalid input syntax for type integer: \"abc\"\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=22P02,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "42601-grammar",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT FROM WHERE]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: syntax error at or near \"WHERE\"\n  Position: 13"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=42601,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=SELECT FROM WHERE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "42P01-table",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT * FROM no_such_table_r2]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: relation \"no_such_table_r2\" does not exist\n  Position: 15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=42P01,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=SELECT * FROM no_such_table_r2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "42703-column",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT no_such_col FROM account]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: column \"no_such_col\" does not exist\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=42703,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=SELECT no_such_col FROM account"
+          }
+        ]
+      }
+    },
+    {
+      "name": "42883-func",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT no_such_func_r2(1)]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: function no_such_func_r2(integer) does not exist\n  Hint: No function matches the given name and argument types. You might need to add explicit type casts.\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=42883,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=SELECT no_such_func_r2(1)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "42501-priv",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [DO $$ BEGIN RAISE EXCEPTION 'permission denied' USING ERRCODE = '42501'; END $$]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: permission denied\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=42501,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=DO $$ BEGIN RAISE EXCEPTION 'permission denied' USING ERRCODE = '42501'; END $$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "40001-ser",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.CannotAcquireLockException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'could not serialize' USING ERRCODE = '40001'; END $$]; ERROR: could not serialize\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: could not serialize\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=40001,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "40P01-deadlock",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.PessimisticLockingFailureException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'deadlock detected' USING ERRCODE = '40P01'; END $$]; ERROR: deadlock detected\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: deadlock detected\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=40P01,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "57014-cancel",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.QueryTimeoutException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'canceling statement' USING ERRCODE = '57014'; END $$]; ERROR: canceling statement\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: canceling statement\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=57014,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "P0001-custom",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'my custom error' USING ERRCODE = 'P0001'; END $$]; SQL state [P0001]; error code [0]; ERROR: my custom error\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: my custom error\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=P0001,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=DO $$ BEGIN RAISE EXCEPTION 'my custom error' USING ERRCODE = 'P0001'; END $$"
+          }
+        ]
+      }
+    },
+    {
+      "name": "25006-readonly",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; uncategorized SQLException for SQL [INSERT INTO audit (what) VALUES ('ro')]; SQL state [25006]; error code [0]; ERROR: cannot execute INSERT in a read-only transaction"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: cannot execute INSERT in a read-only transaction"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=25006,code=0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sql=INSERT INTO audit (what) VALUES ('ro')"
+          }
+        ]
+      }
+    },
+    {
+      "name": "53300-res",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataAccessResourceFailureException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'too many connections' USING ERRCODE = '53300'; END $$]; ERROR: too many connections\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: too many connections\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=53300,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "54000-limit",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataAccessResourceFailureException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'program limit exceeded' USING ERRCODE = '54000'; END $$]; ERROR: program limit exceeded\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: program limit exceeded\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "state=54000,code=0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "55P03-nowait",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [SELECT id FROM account WHERE id = 1 FOR UPDATE NOWAIT]; SQL state [55P03]; error code [0]; ERROR: could not obtain lock on row in relation \"account\"",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: could not obtain lock on row in relation \"account\"",
+          "sql_state": "55P03"
+        }
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount) VALUES (999, 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount) VALUES (999, 1)"
+      },
+      {
+        "conn": 1,
+        "error": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"",
+        "sql_state": "23503",
+        "raw": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (99, NULL, 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (99, NULL, 1)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"owner\" of relation \"account\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"owner\" of relation \"account\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (99, 'neg', -5)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (99, 'neg', -5)"
+      },
+      {
+        "conn": 1,
+        "error": "new row for relation \"account\" violates check constraint \"balance_nonneg\"",
+        "sql_state": "23514",
+        "raw": "new row for relation \"account\" violates check constraint \"balance_nonneg\""
+      },
+      {
+        "conn": 1,
+        "error": "value too long for type character varying(20)",
+        "sql_state": "22001",
+        "raw": "value too long for type character varying(20)"
+      },
+      {
+        "conn": 1,
+        "error": "smallint out of range",
+        "sql_state": "22003",
+        "raw": "smallint out of range"
+      },
+      {
+        "conn": 1,
+        "error": "division by zero",
+        "sql_state": "22012",
+        "raw": "division by zero"
+      },
+      {
+        "conn": 1,
+        "error": "invalid input syntax for type integer: \"abc\"",
+        "sql_state": "22P02",
+        "raw": "invalid input syntax for type integer: \"abc\""
+      },
+      {
+        "conn": 1,
+        "error": "syntax error at or near \"WHERE\"",
+        "sql_state": "42601",
+        "raw": "syntax error at or near \"WHERE\""
+      },
+      {
+        "conn": 1,
+        "error": "relation \"no_such_table_r2\" does not exist",
+        "sql_state": "42P01",
+        "raw": "relation \"no_such_table_r2\" does not exist"
+      },
+      {
+        "conn": 1,
+        "error": "column \"no_such_col\" does not exist",
+        "sql_state": "42703",
+        "raw": "column \"no_such_col\" does not exist"
+      },
+      {
+        "conn": 1,
+        "error": "function no_such_func_r2(integer) does not exist",
+        "sql_state": "42883",
+        "raw": "function no_such_func_r2(integer) does not exist"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'permission denied' USING ERRCODE = '42501'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'permission denied' USING ERRCODE = '42501'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "permission denied",
+        "sql_state": "42501",
+        "raw": "permission denied"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'could not serialize' USING ERRCODE = '40001'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'could not serialize' USING ERRCODE = '40001'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "could not serialize",
+        "sql_state": "40001",
+        "raw": "could not serialize"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'deadlock detected' USING ERRCODE = '40P01'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'deadlock detected' USING ERRCODE = '40P01'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "deadlock detected",
+        "sql_state": "40P01",
+        "raw": "deadlock detected"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'canceling statement' USING ERRCODE = '57014'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'canceling statement' USING ERRCODE = '57014'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "canceling statement",
+        "sql_state": "57014",
+        "raw": "canceling statement"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'my custom error' USING ERRCODE = 'P0001'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'my custom error' USING ERRCODE = 'P0001'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "my custom error",
+        "sql_state": "P0001",
+        "raw": "my custom error"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN READ ONLY",
+        "simple": true,
+        "raw": "statement: BEGIN READ ONLY"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ('ro')",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ('ro')"
+      },
+      {
+        "conn": 1,
+        "error": "cannot execute INSERT in a read-only transaction",
+        "sql_state": "25006",
+        "raw": "cannot execute INSERT in a read-only transaction"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'too many connections' USING ERRCODE = '53300'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'too many connections' USING ERRCODE = '53300'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "too many connections",
+        "sql_state": "53300",
+        "raw": "too many connections"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'program limit exceeded' USING ERRCODE = '54000'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'program limit exceeded' USING ERRCODE = '54000'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "program limit exceeded",
+        "sql_state": "54000",
+        "raw": "program limit exceeded"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT id FROM account WHERE id = 1 FOR UPDATE",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 1 FOR UPDATE"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 1 FOR UPDATE NOWAIT",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 1 FOR UPDATE NOWAIT"
+      },
+      {
+        "conn": 1,
+        "error": "could not obtain lock on row in relation \"account\"",
+        "sql_state": "55P03",
+        "raw": "could not obtain lock on row in relation \"account\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 2,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

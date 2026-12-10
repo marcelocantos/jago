@@ -1,0 +1,340 @@
+{
+  "scenario": "jdbc/r2-named-params-parsing-and-expansion",
+  "steps": [
+    {
+      "name": "quotes-and-comments",
+      "value": {
+        "type": "java.lang.String",
+        "value": ":a' :a 'hi10"
+      }
+    },
+    {
+      "name": "double-quoted-ident",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "10"
+      }
+    },
+    {
+      "name": "dollar-quote",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "No value supplied for the SQL parameter 'a$$': No value registered for key 'a$$'"
+      }
+    },
+    {
+      "name": "dollar-tag-quote",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "No value supplied for the SQL parameter 'a$tag$': No value registered for key 'a$tag$'"
+      }
+    },
+    {
+      "name": "casts-and-braced",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "20.00"
+      }
+    },
+    {
+      "name": "escaped-colon",
+      "value": {
+        "type": "java.lang.String",
+        "value": "\\:ahi"
+      }
+    },
+    {
+      "name": "escaped-colon-unquoted",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "11"
+      }
+    },
+    {
+      "name": "jsonb-ops-with-named",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [SELECT ('{\"k\":1}'::jsonb ?? 'k')::text || '|' || ('{\"k\":1}'::jsonb ?| ARRAY['k'])::text || '|' || ('{\"k\":1}'::jsonb ?\u0026 ARRAY['k'])::text || '|' || ?]; No value specified for parameter 2.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "No value specified for parameter 2.",
+          "sql_state": "22023"
+        }
+      }
+    },
+    {
+      "name": "ampersand-param",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "15"
+      }
+    },
+    {
+      "name": "invalid-braced-colon",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Parameter name contains invalid character ':' at position 7 in statement: SELECT :{a:b}"
+      }
+    },
+    {
+      "name": "unterminated-braced",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Non-terminated named parameter declaration at position 7 in statement: SELECT :{a"
+      }
+    },
+    {
+      "name": "in-list",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "in-set",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "in-empty",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT id FROM account WHERE id IN ()]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: syntax error at or near \")\"\n  Position: 37",
+          "sql_state": "42601"
+        }
+      }
+    },
+    {
+      "name": "in-tuples-array",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "in-nested-lists",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT id FROM account WHERE (id, owner) IN (?, ?) ORDER BY id]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of java.util.ImmutableCollections$List12. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "typed-nulls-source",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|date|character varying|bytea|numeric|NULL"
+      }
+    },
+    {
+      "name": "spv-in-map",
+      "value": {
+        "type": "java.lang.String",
+        "value": "numeric|NULL"
+      }
+    },
+    {
+      "name": "bean-nested-full",
+      "value": {
+        "type": "java.lang.String",
+        "value": "7|ok|2024-05-01|9.50|sub|3"
+      }
+    },
+    {
+      "name": "bean-null-props",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|character varying|date|numeric"
+      }
+    },
+    {
+      "name": "bean-null-intermediate",
+      "exception": {
+        "class": "org.springframework.beans.NullValueInNestedPathException",
+        "message": "Invalid property 'inner' of bean class [jago.recorder.R2Scenarios$NestedOuter]: Value of nested property 'inner' is null"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT ':a' || ''' :a ''' || /* :a */ $1 -- :a\n || $2::text",
+        "parameters": "$1 = 'hi', $2 = '10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT ':a' || ''' :a ''' || /* :a */ $1 -- :a\n || $2::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 AS \":b\"",
+        "parameters": "$1 = '10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 AS \":b\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT ($1)::int + $2::numeric(10,2)",
+        "parameters": "$1 = '10', $2 = '10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT ($1)::int + $2::numeric(10,2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '\\:a' || $1",
+        "parameters": "$1 = 'hi'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '\\:a' || $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 + 1 /* end */",
+        "parameters": "$1 = '10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 + 1 /* end */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 + 5",
+        "parameters": "$1 = '10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 + 5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id IN ($1, $2) ORDER BY id",
+        "parameters": "$1 = '1', $2 = '3'",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id IN ($1, $2) ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id IN ($1, $2) ORDER BY id",
+        "parameters": "$1 = '2', $2 = '3'",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id IN ($1, $2) ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "error": "syntax error at or near \")\"",
+        "sql_state": "42601",
+        "raw": "syntax error at or near \")\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE (id, owner) IN (($1, $2), ($3, $4)) ORDER BY id",
+        "parameters": "$1 = '1', $2 = 'alice', $3 = '3', $4 = 'carol'",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE (id, owner) IN (($1, $2), ($3, $4)) ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof($1)::text || '|' || pg_typeof($2)::text || '|' || pg_typeof($3)::text || '|' || pg_typeof($4)::text || '|' || pg_typeof($5)::text || '|' || coalesce($6::text, 'NULL')",
+        "parameters": "$1 = NULL, $2 = NULL, $3 = NULL, $4 = NULL, $5 = NULL, $6 = NULL",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof($1)::text || '|' || pg_typeof($2)::text || '|' || pg_typeof($3)::text || '|' || pg_typeof($4)::text || '|' || pg_typeof($5)::text || '|' || coalesce($6::text, 'NULL')"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof($1)::text || '|' || coalesce($2::text, 'NULL')",
+        "parameters": "$1 = NULL, $2 = NULL",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof($1)::text || '|' || coalesce($2::text, 'NULL')"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 || '|' || $2 || '|' || $3::text || '|' || $4::text || '|' || $5 || '|' || $6",
+        "parameters": "$1 = '7', $2 = 'ok', $3 = '2024-05-01', $4 = '9.50', $5 = 'sub', $6 = '3'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 || '|' || $2 || '|' || $3::text || '|' || $4::text || '|' || $5 || '|' || $6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof($1)::text || '|' || pg_typeof($2)::text || '|' || pg_typeof($3)::text || '|' || pg_typeof($4)::text",
+        "parameters": "$1 = NULL, $2 = NULL, $3 = NULL, $4 = NULL",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof($1)::text || '|' || pg_typeof($2)::text || '|' || pg_typeof($3)::text || '|' || pg_typeof($4)::text"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,3268 @@
+{
+  "scenario": "jdbc/r2-binary-threshold-temporal",
+  "steps": [
+    {
+      "name": "ts-pre 2024-03-10 02:30:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-03-10 02:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-03-10 03:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1710055800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-03-10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:03:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:2024-03-10T02:30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 2024-03-10 02:30:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-03-10 02:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-03-10 03:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1710055800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-03-10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:03:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:2024-03-10T02:30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre 2024-11-03 01:30:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730615400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:2024-11-03T01:30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 2024-11-03 01:30:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730615400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:2024-11-03T01:30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre 1969-12-31 23:59:59.123456",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31 23:59:59.123456"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 23:59:59.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "17999123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:23:59:59"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:1969-12-31T23:59:59.123456"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 1969-12-31 23:59:59.123456",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31 23:59:59.123456"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 23:59:59.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "17999123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:23:59:59"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:1969-12-31T23:59:59.123456"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre 1883-11-18 12:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1883-11-18 12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1883-11-18 12:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-2717650800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1883-11-18"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:1883-11-18T12:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 1883-11-18 12:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1883-11-18 12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1883-11-18 12:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-2717650800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1883-11-18"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:1883-11-18T12:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre 0044-03-15 12:00:00 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 12:00:00 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 12:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517935600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:-0043-03-15T12:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 0044-03-15 12:00:00 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 12:00:00 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 12:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517935600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:-0043-03-15T12:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type timestamp/date/time: infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:+999999999-12-31T23:59:59.999999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:+999999999-12-31T23:59:59.999999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type timestamp/date/time: -infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:-999999999-01-01T00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:-999999999-01-01T00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-pre 12345-06-07 08:09:10.123456",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12345-06-07 08:09:10.123456"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:12345-06-07 08:09:10.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "327416990950123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2345-06-07"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:08:09:10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:+12345-06-07T08:09:10.123456"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ts-post 12345-06-07 08:09:10.123456",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12345-06-07 08:09:10.123456"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:12345-06-07 08:09:10.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "327416990950123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2345-06-07"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:08:09:10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDateTime:+12345-06-07T08:09:10.123456"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre 2024-03-10 06:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-03-10 01:30:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-03-10 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1710052200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-03-10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-03-10T06:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post 2024-03-10 06:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-03-10 01:30:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-03-10 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1710052200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-03-10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-03-10T06:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre 2024-11-03 05:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00-04"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730611800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-11-03T05:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post 2024-11-03 05:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00-04"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730611800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-11-03T05:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre 2024-11-03 06:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730615400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-11-03T06:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post 2024-11-03 06:30:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-11-03 01:30:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:2024-11-03 01:30:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1730615400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2024-11-03"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:30:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:2024-11-03T06:30Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre 1969-12-31 23:59:59.123456+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31 18:59:59.123456-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 18:59:59.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-877"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:59:59"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:1969-12-31T23:59:59.123456Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post 1969-12-31 23:59:59.123456+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31 18:59:59.123456-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 18:59:59.123456"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-877"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:59:59"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:1969-12-31T23:59:59.123456Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre 0044-03-15 12:00:00+00 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 07:03:58-04:56:02 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 07:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517953600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:07:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:-0043-03-15T12:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post 0044-03-15 12:00:00+00 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 07:00:00-05 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 07:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517953600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:07:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:-0043-03-15T12:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type timestamp/date/time: infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:+999999999-12-31T23:59:59.999999999-18:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:+999999999-12-31T23:59:59.999999999-18:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-pre -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type timestamp/date/time: -infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:-999999999-01-01T00:00+18:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tstz-post -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:18:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetDateTime:-999999999-01-01T00:00+18:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:+999999999-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:8994-08-16"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036825200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292278994-08-16 18:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:+999999999-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:-999999999-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post -infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:9055-12-02"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-9223372036832400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:292269055-12-02 18:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:-999999999-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 0044-03-15 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517978800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:-0043-03-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 0044-03-15 BC",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0044-03-15 BC"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:0044-03-15"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-63517978800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:0044-03-15 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:-0043-03-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 1582-10-04",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-04"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1582-10-04"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-12219361200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1582-10-04 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1582-10-04"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 1582-10-04",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-04"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1582-10-04"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-12219361200000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1582-10-04 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1582-10-04"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 1582-10-15",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1582-10-15"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-12219274800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1582-10-15 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1582-10-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 1582-10-15",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1582-10-15"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-12219274800000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1582-10-15 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1582-10-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 1969-12-31",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-68400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1969-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 1969-12-31",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1969-12-31"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1969-12-31"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-68400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1969-12-31 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1969-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 1970-01-01",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1970-01-01"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1970-01-01"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1970-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 1970-01-01",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1970-01-01"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:1970-01-01"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:1970-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-pre 12345-06-07",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12345-06-07"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2345-06-07"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "327416961600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:12345-06-07 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:+12345-06-07"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date-post 12345-06-07",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12345-06-07"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Date:2345-06-07"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "327416961600000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:12345-06-07 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalDate:+12345-06-07"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-pre 00:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-post 00:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-pre 12:34:56.789123",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12:34:56.789123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:34:56"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "63296789"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 12:34:56.789123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:12:34:56.789123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-post 12:34:56.789123",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12:34:56.789123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:12:34:56"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "63296789"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 12:34:56.789123"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:12:34:56.789123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-pre 23:59:59.999999",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "23:59:59.999999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:23:59:59"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "104399999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 23:59:59.999999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:23:59:59.999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-post 23:59:59.999999",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "23:59:59.999999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:23:59:59"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "104399999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 23:59:59.999999"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:23:59:59.999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-pre 24:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "24:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "104400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-02 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:23:59:59.999999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time-post 24:00:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "24:00:00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Timestamp:1970-01-01 00:00:00.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "LocalTime:23:59:59.999999999"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-pre 13:45:10.5+02",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "13:45:10.5+02"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:06:45:10"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "42310500"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:13:45:10.500+02:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-post 13:45:10.5+02",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "06:45:10.5-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:06:45:10"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "42310500"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:13:45:10.500+02:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-pre 00:00:00-05",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:00:00-05:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-post 00:00:00-05",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:00:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "18000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:00:00-05:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-pre 24:00:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "24:00:00+00"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:19:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "86400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:23:59:59.999999999-18:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-post 24:00:00+00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.time.DateTimeException: Invalid value for NanoOfDay (valid values 0 - 86399999999999): 86400000000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:19:00:00"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "86400000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.time.DateTimeException: Invalid value for NanoOfDay (valid values 0 - 86399999999999): 86400000000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-pre 12:00:00+05:30:15",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "12:00:00+05:30:15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:29:45"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "23385000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:12:00+05:30:15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timetz-post 12:00:00+05:30:15",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "01:29:45-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Time:01:29:45"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "23385000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "OffsetTime:12:00+05:30:15"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute S_1: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute S_1: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_0",
+        "parameters": "$1 = '2024-03-10 02:30:00'",
+        "raw": "execute S_1: SELECT $1::timestamp AS ts_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute S_2: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute S_2: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_1",
+        "parameters": "$1 = '2024-11-03 01:30:00'",
+        "raw": "execute S_2: SELECT $1::timestamp AS ts_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute S_3: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute S_3: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_2",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456'",
+        "raw": "execute S_3: SELECT $1::timestamp AS ts_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute S_4: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute S_4: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_3",
+        "parameters": "$1 = '1883-11-18 12:00:00'",
+        "raw": "execute S_4: SELECT $1::timestamp AS ts_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute S_5: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute S_5: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_4",
+        "parameters": "$1 = '0044-03-15 12:00:00 BC'",
+        "raw": "execute S_5: SELECT $1::timestamp AS ts_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_6: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_6: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_6: SELECT $1::timestamp AS ts_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_7: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_7: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_7: SELECT $1::timestamp AS ts_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute S_8: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute S_8: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamp AS ts_7",
+        "parameters": "$1 = '12345-06-07 08:09:10.123456'",
+        "raw": "execute S_8: SELECT $1::timestamp AS ts_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute S_9: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute S_9: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_0",
+        "parameters": "$1 = '2024-03-10 06:30:00+00'",
+        "raw": "execute S_9: SELECT $1::timestamptz AS tz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute S_10: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute S_10: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_1",
+        "parameters": "$1 = '2024-11-03 05:30:00+00'",
+        "raw": "execute S_10: SELECT $1::timestamptz AS tz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute S_11: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute S_11: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_2",
+        "parameters": "$1 = '2024-11-03 06:30:00+00'",
+        "raw": "execute S_11: SELECT $1::timestamptz AS tz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute S_12: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute S_12: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_3",
+        "parameters": "$1 = '1969-12-31 23:59:59.123456+00'",
+        "raw": "execute S_12: SELECT $1::timestamptz AS tz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute S_13: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute S_13: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_4",
+        "parameters": "$1 = '0044-03-15 12:00:00+00 BC'",
+        "raw": "execute S_13: SELECT $1::timestamptz AS tz_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_14: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_14: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_5",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_14: SELECT $1::timestamptz AS tz_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_15: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_15: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timestamptz AS tz_6",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_15: SELECT $1::timestamptz AS tz_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_16: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_16: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_0",
+        "parameters": "$1 = 'infinity'",
+        "raw": "execute S_16: SELECT $1::date AS d_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_17: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_17: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_1",
+        "parameters": "$1 = '-infinity'",
+        "raw": "execute S_17: SELECT $1::date AS d_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute S_18: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute S_18: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_2",
+        "parameters": "$1 = '0044-03-15 BC'",
+        "raw": "execute S_18: SELECT $1::date AS d_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute S_19: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute S_19: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_3",
+        "parameters": "$1 = '1582-10-04'",
+        "raw": "execute S_19: SELECT $1::date AS d_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute S_20: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute S_20: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_4",
+        "parameters": "$1 = '1582-10-15'",
+        "raw": "execute S_20: SELECT $1::date AS d_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute S_21: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute S_21: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_5",
+        "parameters": "$1 = '1969-12-31'",
+        "raw": "execute S_21: SELECT $1::date AS d_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute S_22: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute S_22: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_6",
+        "parameters": "$1 = '1970-01-01'",
+        "raw": "execute S_22: SELECT $1::date AS d_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute S_23: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute S_23: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::date AS d_7",
+        "parameters": "$1 = '12345-06-07'",
+        "raw": "execute S_23: SELECT $1::date AS d_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute S_24: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute S_24: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_0",
+        "parameters": "$1 = '00:00:00'",
+        "raw": "execute S_24: SELECT $1::time AS tm_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute S_25: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute S_25: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_1",
+        "parameters": "$1 = '12:34:56.789123'",
+        "raw": "execute S_25: SELECT $1::time AS tm_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute S_26: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute S_26: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_2",
+        "parameters": "$1 = '23:59:59.999999'",
+        "raw": "execute S_26: SELECT $1::time AS tm_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute S_27: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute S_27: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::time AS tm_3",
+        "parameters": "$1 = '24:00:00'",
+        "raw": "execute S_27: SELECT $1::time AS tm_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute S_28: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute S_28: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_0",
+        "parameters": "$1 = '13:45:10.5+02'",
+        "raw": "execute S_28: SELECT $1::timetz AS ttz_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute S_29: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute S_29: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_1",
+        "parameters": "$1 = '00:00:00-05'",
+        "raw": "execute S_29: SELECT $1::timetz AS ttz_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute S_30: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute S_30: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_2",
+        "parameters": "$1 = '24:00:00+00'",
+        "raw": "execute S_30: SELECT $1::timetz AS ttz_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute S_31: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute S_31: SELECT $1::timetz AS ttz_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::timetz AS ttz_3",
+        "parameters": "$1 = '12:00:00+05:30:15'",
+        "raw": "execute S_31: SELECT $1::timetz AS ttz_3"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

@@ -46,3 +46,28 @@ JAVA_HOME="$(/usr/libexec/java_home -v 21)" GOWORK=off go test -v -count=1 ./pac
 JAVA_HOME="$(/usr/libexec/java_home -v 21)" JAGO_JDBC_BOOT_LINE=4.2 GOWORK=off go test -v -count=1 ./packs/probes/springjdbc/...
 # PASS (733 modelled members of 112 classes on Spring Boot 4.2.0)
 ```
+
+## Step 3: Recording & running 22 new Round 2 adversarial scenarios (Boot 3.5.16 & Boot 4.2.0) + Configuration Audit
+
+```sh
+SCRATCH="$(scratch-root)/jago-review-jdbc-r2-record"
+# Built scratch recorder copies for Boot 3.5.16 and Boot 4.2.0 with R2TxService.java & R2Scenarios.java
+# Recorded all 22 scenarios from real Spring Boot 3.5.16 & Boot 4.2.0 against jago-review labeled postgres:16
+# into docs/reviews/rt-jdbc-round2/fixtures/boot-3.5/ and fixtures/boot-4.2/
+
+# Configuration audit (real rt/config.Load with relaxed binding & env vars):
+GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/configr2
+# PASS
+
+# Round 2 TX scenarios (5 scenarios):
+GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/txr2
+# 5/5 PASS (Boot 3.5.16)
+JAGO_JDBC_BOOT_LINE=4.2 GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/txr2
+# 5/5 PASS (Boot 4.2.0)
+
+# Round 2 JDBC scenarios (17 scenarios):
+GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/jdbcr2
+# 6/17 PASS, 11/17 FAIL (Boot 3.5.16; 10 pack mismatches + 1 transcript-only conn-ID swap)
+JAGO_JDBC_BOOT_LINE=4.2 GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/jdbcr2
+# 7/17 PASS, 10/17 FAIL (Boot 4.2.0)
+```

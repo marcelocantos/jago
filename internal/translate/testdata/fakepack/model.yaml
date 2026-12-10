@@ -23,6 +23,7 @@ types:
       "sub(II)I": {go: "(-$recv.Sub($1, $0))"}
       "each(ILfakepack/Hook;)V": {go: Each, thread: true}
       "check(Z)V": {go: Check}
+      "walk(Lfakepack/Visitor;[Ljava/lang/String;)Ljava/util/List;": {go: "fakepack.Walk($th, $0, $1)", thread: true}
   fakepack/RowFn:
     go: "fakepack.RowFn[$T0]"
     members:
@@ -47,3 +48,22 @@ types:
       "transform(Ljava/lang/String;)Ljava/lang/String;": {go: Transform}
       "suffix()Ljava/lang/String;": {go: Suffix}
       "prefix()Ljava/lang/String;": {go: "$recv.As_Template().Prefix()"}
+  # A callback interface: a Go interface whose method takes the token
+  # and has the capitalised Java name. A lambda is wrapped in the
+  # adapter the "lambda:" entry names.
+  fakepack/Visitor:
+    go: fakepack.Visitor
+    members:
+      "visit(Ljava/lang/String;I)Ljava/lang/Object;": {go: "$recv.Visit($th, $0, $1)", thread: true}
+      "lambda:visit(Ljava/lang/String;I)Ljava/lang/Object;": {go: "fakepack.VisitorFunc($0)", thread: true}
+  # An abstract base class: the application's class embeds the struct,
+  # and the methods it overrides are called back through their
+  # forwarders, with the token.
+  fakepack/Extractor:
+    go: fakepack.ExtractorValue
+    embed: fakepack.Extractor
+    supers: [fakepack/Visitor]
+    members:
+      "<init>()V": {go: Init}
+      "mapKey(Ljava/lang/String;)Ljava/lang/Object;": {go: "$recv.MapKey($th, $0)", thread: true}
+      "keep(Ljava/lang/Object;)Z": {go: "$recv.Keep($th, $0)", thread: true}

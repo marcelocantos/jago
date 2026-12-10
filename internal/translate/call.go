@@ -5,6 +5,7 @@ package translate
 
 import (
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -63,6 +64,41 @@ func (tr *translator) samOf(name string) *samInfo {
 	walk(name)
 	tr.samCache[name] = found
 	return found
+}
+
+// lookupCovariant finds, on the owner or a modelled supertype, the
+// entry of a method with the given name and parameters and another
+// result type, and returns the descriptor it is modelled under.
+func (tr *translator) lookupCovariant(owner, name, desc string) (packs.ModelMember, string, string, bool) {
+	close := strings.IndexByte(desc, ')')
+	if close < 0 || name == "<init>" {
+		return packs.ModelMember{}, "", "", false
+	}
+	prefix := name + desc[:close+1]
+	seen := map[string]bool{}
+	queue := []string{owner}
+	for len(queue) > 0 {
+		t := queue[0]
+		queue = queue[1:]
+		if seen[t] {
+			continue
+		}
+		seen[t] = true
+		if mt, ok := tr.packs.Types[t]; ok {
+			var keys []string
+			for k := range mt.Members {
+				if strings.HasPrefix(k, prefix) {
+					keys = append(keys, k)
+				}
+			}
+			if len(keys) > 0 {
+				sort.Strings(keys)
+				return mt.Members[keys[0]], t, keys[0][len(name):], true
+			}
+		}
+		queue = append(queue, tr.supersOf(t)...)
+	}
+	return packs.ModelMember{}, "", "", false
 }
 
 // lookupMember finds the model entry for a member, on the owner or a
@@ -310,7 +346,17 @@ func (f *fn) withTemps(recv string, check func(string) string, args []string, pu
 		return build(recv, args)
 	}
 	if pure {
-		return build(check(recv), args)
+		checked := check(recv)
+		body := build(checked, args)
+		if strings.Contains(body, checked) {
+			return body
+		}
+		// The template does not use the receiver; Java still fails on
+		// a null one.
+		if f.tr.repOf(result) == rVoid {
+			return "func() { _ = " + checked + "; " + body + " }()"
+		}
+		return "func() " + f.tr.goType(result) + " { _ = " + checked + "; return " + body + " }()"
 	}
 	r := f.temp("r")
 	pre := r + " := " + recv + "; "
@@ -324,7 +370,13 @@ func (f *fn) withTemps(recv string, check func(string) string, args []string, pu
 		names[i] = f.temp("a")
 		pre += names[i] + " := " + a + "; "
 	}
-	body := build(check(r), names)
+	checked := check(r)
+	body := build(checked, names)
+	if !strings.Contains(body, checked) {
+		// The template does not use the receiver: it is still
+		// null-checked, after the arguments.
+		pre += "_ = " + checked + "; "
+	}
 	if f.tr.repOf(result) == rVoid {
 		return "func() { " + pre + body + " }()"
 	}
@@ -760,7 +812,19 @@ func (f *fn) findMember(c *call) (packs.ModelMember, string, bool) {
 		return mm, found, true
 	}
 	if q != sym.Owner {
-		return f.tr.lookupMember(sym.Owner, sym.Name, desc)
+		if mm, found, ok := f.tr.lookupMember(sym.Owner, sym.Name, desc); ok {
+			return mm, found, true
+		}
+	}
+	// A library class that narrows the result of a method it inherits
+	// (a covariant override, or the implementation of a generic
+	// interface's method): the model entry is the inherited one, and
+	// the call is typed by it.
+	if mm, found, as, ok := f.tr.lookupCovariant(q, sym.Name, desc); ok {
+		narrowed := *sym
+		narrowed.Desc = as
+		c.sym = &narrowed
+		return mm, found, true
 	}
 	return packs.ModelMember{}, "", false
 }
@@ -972,6 +1036,11 @@ func (f *fn) tempCall(recv string, check func(string) string, args []string, res
 		r = check(r)
 	}
 	body := build(r, names)
+	if r != "" && !strings.Contains(body, r) {
+		// The template does not use the receiver: it is still
+		// evaluated, and null-checked after the arguments.
+		pre += "_ = " + r + "; "
+	}
 	if f.tr.repOf(result) == rVoid {
 		return "func() { " + pre + body + " }()"
 	}

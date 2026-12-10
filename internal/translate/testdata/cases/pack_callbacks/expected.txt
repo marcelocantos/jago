@@ -1,0 +1,10 @@
+[10, 30, 0] 3
+[x1, yz2]
+[p#1, qr#2]
+[<s1>]
+[3, 5]
+[abab] zzz
+[[!AB0], [!C0]] [!K0, !K2]
+[[4, 4, 4]] [2, 2] true false
+[cb:visit a, cb:visit bcd, cb:visit , cb:lambda one, cb:lambda three, cb:anon ab, cb:anon z, cb:map ab0, cb:map ab1, cb:map c0, cb:map k0, cb:map k1, cb:map k2]
+null visitor

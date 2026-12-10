@@ -677,3 +677,44 @@ types:
     members:
       "<init>(Ljava/lang/String;Ljava/io/IOException;)V": {go: InitMC}
       "<init>(Ljava/io/IOException;)V": {go: InitC}
+
+  java/io/Writer:
+    go: java.Writer
+    members:
+      "write(Ljava/lang/String;)V": {go: WriteString}
+      "flush()V": {go: Flush}
+      "close()V": {go: Close}
+
+  java/io/StringWriter:
+    go: "*java.StringWriter"
+    supers: [java/io/Writer]
+    members:
+      "<init>()V": {go: "java.NewStringWriter()"}
+      "write(I)V": {go: WriteChar}
+      "append(Ljava/lang/CharSequence;)Ljava/io/StringWriter;": {go: Append}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/io/PrintWriter:
+    go: "*java.PrintWriter"
+    supers: [java/io/Writer]
+    members:
+      "<init>(Ljava/io/Writer;)V": {go: "java.NewPrintWriter($0)"}
+      "write(I)V": {go: WriteChar}
+      "print(Ljava/lang/String;)V": {go: PrintString}
+      "print(Ljava/lang/Object;)V": {go: PrintObject}
+      "print(I)V": {go: PrintInt}
+      "print(J)V": {go: PrintLong}
+      "print(C)V": {go: PrintChar}
+      "print(Z)V": {go: PrintBoolean}
+      "print(D)V": {go: PrintDouble}
+      "println()V": {go: Println}
+      "println(Ljava/lang/String;)V": {go: PrintlnString}
+      "println(Ljava/lang/Object;)V": {go: PrintlnObject}
+      "println(I)V": {go: PrintlnInt}
+      "println(J)V": {go: PrintlnLong}
+      "println(C)V": {go: PrintlnChar}
+      "println(Z)V": {go: PrintlnBoolean}
+      "println(D)V": {go: PrintlnDouble}
+      "printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
+      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
+      "append(Ljava/lang/CharSequence;)Ljava/io/PrintWriter;": {go: Append}

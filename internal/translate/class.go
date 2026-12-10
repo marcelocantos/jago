@@ -66,14 +66,24 @@ func (tr *translator) emitClass(c *classInfo) string {
 		kind = "java.KindRecord"
 	}
 	b.WriteString("var " + c.goName + "_class *java.Class\n\n")
+	// What Class.isInstance and getSuperclass need; a reflection
+	// metadata table would be attached here too.
+	super := "nil"
+	switch {
+	case c.super != nil && tr.emit[c.super.name]:
+		super = "func() *java.Class { return " + c.super.goName + "_class }"
+	case c.super == nil && c.superName != "" && c.superName != "java/lang/Object":
+		super = "func() *java.Class { return java.JDKClass(" + lit(dotted(c.superName)) + ") }"
+	}
+	describe := ".Describe(func(x any) bool { _, ok := x.(interface{ As_" + c.goName + "() *" + c.goName + " }); return ok }, " + super + ")"
 	switch {
 	case c.isEnum:
 		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", func() []any {\n" +
-			c.goName + "_clinit()\nout := make([]any, len(" + c.goName + "_values_))\nfor i, v := range " + c.goName + "_values_ {\nout[i] = v\n}\nreturn out\n})\n}\n\n")
+			c.goName + "_clinit()\nout := make([]any, len(" + c.goName + "_values_))\nfor i, v := range " + c.goName + "_values_ {\nout[i] = v\n}\nreturn out\n})" + describe + "\n}\n\n")
 	case c.enumBody != nil:
-		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumBodyClass(" + lit(c.javaDotted()) + ", " + c.enumBody.goName + "_class)\n}\n\n")
+		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumBodyClass(" + lit(c.javaDotted()) + ", " + c.enumBody.goName + "_class)" + describe + "\n}\n\n")
 	default:
-		b.WriteString("func init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", " + kind + ")\n}\n\n")
+		b.WriteString("func init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", " + kind + ")" + describe + "\n}\n\n")
 	}
 	b.WriteString("func (this *" + c.goName + ") Class_() *java.Class { return " + c.goName + "_class }\n\n")
 	for k := c; k != nil; k = k.super {
@@ -438,7 +448,7 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 		b.WriteString(recv + m.goName + sig + " {\n" + stubBody(m, "an abstract method with no implementation in the converted classes") + "}\n\n")
 	}
 	if m.forward != "" && (!m.virtual || m.root) {
-		if m.thread() {
+		if m.thread() && !m.forwardTh {
 			// The runtime calls this without a token: the method runs
 			// with the one bound to the goroutine.
 			b.WriteString(recv + m.forward + "(" + strings.Join(decl[1:], ", ") + ")" + tr.resultGo(m) + " {\n" + ret + "this." + m.goName + "(" + strings.Join(append([]string{"java.CurrentThread()"}, names[1:]...), ", ") + ")\n}\n\n")
@@ -871,7 +881,7 @@ func (tr *translator) emitInterface(c *classInfo) string {
 		}
 	}
 	b.WriteString("}\n\n")
-	b.WriteString("var " + c.goName + "_class *java.Class\n\nfunc init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", java.KindInterface)\n}\n\n")
+	b.WriteString("var " + c.goName + "_class *java.Class\n\nfunc init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", java.KindInterface).Describe(func(x any) bool { _, ok := x.(" + c.goName + "); return ok }, nil)\n}\n\n")
 	b.WriteString(tr.emitStatics(c))
 	for _, m := range c.methods {
 		if m.static || m.isDefault {

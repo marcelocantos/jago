@@ -20,6 +20,11 @@ type Class struct {
 	jdk    bool
 	values func() []any // enum constants, for an enum class
 	enumOf *Class       // the enum, for the class of a constant with a body
+	// For an application class, what the translator knows of it: its
+	// instance test and its superclass. This is where a reflection
+	// metadata table would attach (fields, methods, annotations).
+	isInstance func(any) bool
+	super      func() *Class
 }
 
 // ClassKind says what a Class describes.
@@ -279,4 +284,82 @@ func arrayClassName(t reflect.Type) string {
 		return "L" + classOfGoType(t).name + ";"
 	}
 	return "[" + arrayClassName(t.Elem())
+}
+
+// Describe records what Class.isInstance and getSuperclass need of an
+// application class: the instance test (the instanceof of the class)
+// and the superclass, given lazily because class objects are created
+// in no particular order. Generated code calls it once per class.
+func (c *Class) Describe(isInstance func(any) bool, super func() *Class) *Class {
+	c.isInstance, c.super = isInstance, super
+	return c
+}
+
+// IsInstance is Class.isInstance. For a JDK class the test is known
+// for the types the runtime represents specially; for any other it is
+// the class of the object being exactly this one.
+func (c *Class) IsInstance(x any) bool {
+	if x == nil {
+		return false
+	}
+	if c.isInstance != nil {
+		return c.isInstance(x)
+	}
+	switch c {
+	case objectClass:
+		return true
+	case stringClass:
+		_, ok := x.(string)
+		return ok
+	case numberClass:
+		return IsNumber(x)
+	case comparableClass:
+		return IsComparable(x)
+	}
+	switch c.name {
+	case "java.lang.CharSequence":
+		return IsCharSequence(x)
+	case "java.lang.Iterable":
+		return IsIterable(x)
+	case "java.util.Collection":
+		_, ok := x.(Collection)
+		return ok
+	case "java.util.List":
+		_, ok := x.(List)
+		return ok
+	case "java.util.Map":
+		_, ok := x.(Map)
+		return ok
+	case "java.lang.Throwable":
+		_, ok := x.(Throwable)
+		return ok
+	}
+	for k := GetClass(x); k != nil; k = k.GetSuperclass() {
+		if k == c {
+			return true
+		}
+	}
+	return false
+}
+
+// GetSuperclass is Class.getSuperclass, known for application classes.
+func (c *Class) GetSuperclass() *Class {
+	if c.super != nil {
+		return c.super()
+	}
+	if c == objectClass || c.kind == KindInterface || c.kind == KindPrimitive {
+		return nil
+	}
+	if c.jdk {
+		return nil
+	}
+	return objectClass
+}
+
+// Cast is Class.cast.
+func (c *Class) Cast(x any) any {
+	if x != nil && !c.IsInstance(x) {
+		panic(New1((*ClassCastException).InitM, "Cannot cast "+GetClass(x).GetName()+" to "+c.name))
+	}
+	return x
 }

@@ -580,3 +580,11 @@ func AsPtr[I comparable, T any](x I, as func(I) *T) *T {
 	}
 	return as(x)
 }
+
+// ObjectsToStringOr is Objects.toString(Object, String).
+func ObjectsToStringOr(x any, def string) string {
+	if x == nil {
+		return def
+	}
+	return Str(x)
+}

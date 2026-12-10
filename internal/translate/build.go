@@ -12,6 +12,7 @@ import (
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/model"
+	"github.com/marcelocantos/jago/packs"
 )
 
 // classInfo is one application class as the translator sees it.
@@ -96,6 +97,10 @@ type methodInfo struct {
 	virtual bool   // split into a dispatcher and __impl
 	root    bool   // emits the dispatcher
 	forward string // exported name the runtime calls ("ToString")
+	// forwardTh is set when the modelled member this method overrides
+	// is thread: true: the runtime passes the token to the forwarder,
+	// so the method takes it.
+	forwardTh bool
 	slot    *slot
 
 	bodyTh bool // the body needs the thread token
@@ -991,8 +996,9 @@ func (tr *translator) dispatch() {
 				continue
 			}
 			for _, st := range supers {
-				if tr.memberOn(st, m.name, m.desc) {
+				if mm, ok := tr.memberOf(st, m.name, m.desc); ok {
 					m.forward = capitalize(m.name)
+					m.forwardTh = mm.Thread
 					break
 				}
 			}
@@ -1070,6 +1076,19 @@ func (tr *translator) supersOf(name string) []string {
 }
 
 // memberOn reports whether a model type lists a member itself.
+// memberOf returns the model entry a type declares for a member.
+func (tr *translator) memberOf(typ, name, desc string) (packs.ModelMember, bool) {
+	mt, ok := tr.packs.Types[typ]
+	if !ok {
+		return packs.ModelMember{}, false
+	}
+	if mm, ok := mt.Members[name+desc]; ok {
+		return mm, true
+	}
+	mm, ok := mt.Members[name]
+	return mm, ok
+}
+
 func (tr *translator) memberOn(typ, name, desc string) bool {
 	mt, ok := tr.packs.Types[typ]
 	if !ok {

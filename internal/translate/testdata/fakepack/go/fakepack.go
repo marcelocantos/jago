@@ -173,3 +173,67 @@ func (t *Template) Suffix() string { return "." }
 
 // Prefix is Template.prefix().
 func (t *Template) Prefix() string { return t.prefix }
+
+// Visitor is fakepack.Visitor: a callback interface. The method takes
+// the thread token and has the capitalised Java name, which is what a
+// translated class that implements it provides.
+type Visitor interface {
+	Visit(th *java.Thread, key string, n int32) any
+}
+
+// VisitorFunc adapts a lambda to Visitor.
+type VisitorFunc func(th *java.Thread, key string, n int32) any
+
+// Visit calls the func.
+func (f VisitorFunc) Visit(th *java.Thread, key string, n int32) any { return f(th, key, n) }
+
+// Walk is Ledger.walk(visitor, keys...).
+func Walk(th *java.Thread, v Visitor, keys []string) java.List {
+	if v == nil {
+		panic(java.NewNullPointerException(`Cannot invoke "fakepack.Visitor.visit(String, int)" because "visitor" is null`).Self())
+	}
+	out := java.NewArrayList()
+	for _, k := range keys {
+		out.Add(v.Visit(th, k, java.StringLength(k)))
+	}
+	return out
+}
+
+// Extractor is fakepack.Extractor: an abstract class an application
+// class extends. It implements Visitor and calls back into the
+// subclass.
+type Extractor struct {
+	java.Object
+}
+
+// As_Extractor is the instanceof test.
+func (e *Extractor) As_Extractor() *Extractor { return e }
+
+// Init is Extractor().
+func (e *Extractor) Init() {}
+
+// ExtractorValue is the static Go type of an Extractor expression:
+// the callbacks a subclass supplies are reached through it.
+type ExtractorValue interface {
+	java.Selfer
+	Visitor
+	As_Extractor() *Extractor
+	MapKey(th *java.Thread, key string) any
+	Keep(th *java.Thread, value any) bool
+}
+
+// Visit is Extractor.visit: final, dispatching to the subclass.
+func (e *Extractor) Visit(th *java.Thread, key string, n int32) any {
+	self := e.Self().(ExtractorValue)
+	out := java.NewArrayList()
+	for i := int32(0); i < n; i++ {
+		v := self.MapKey(th, java.Concat(key, java.IntToString(i)))
+		if self.Keep(th, v) {
+			out.Add(v)
+		}
+	}
+	return out
+}
+
+// Keep is Extractor.keep, which a subclass may override.
+func (e *Extractor) Keep(th *java.Thread, value any) bool { return true }

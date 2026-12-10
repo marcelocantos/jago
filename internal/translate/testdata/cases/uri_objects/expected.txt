@@ -1,0 +1,56 @@
+http://localhost:9966/petclinic/api/owners/12 -> scheme=http ssp=//localhost:9966/petclinic/api/owners/12 authority=localhost:9966 user=null host=localhost port=9966 path=/petclinic/api/owners/12 rawPath=/petclinic/api/owners/12 query=null rawQuery=null fragment=null abs=true opaque=false str=http://localhost:9966/petclinic/api/owners/12
+/api/owners/7 -> scheme=null ssp=/api/owners/7 authority=null user=null host=null port=-1 path=/api/owners/7 rawPath=/api/owners/7 query=null rawQuery=null fragment=null abs=false opaque=false str=/api/owners/7
+https://user:pw@example.com:8443/a/b%20c/d?x=1&y=%C3%A9#frag -> scheme=https ssp=//user:pw@example.com:8443/a/b c/d?x=1&y=é authority=user:pw@example.com:8443 user=user:pw host=example.com port=8443 path=/a/b c/d rawPath=/a/b%20c/d query=x=1&y=é rawQuery=x=1&y=%C3%A9 fragment=frag abs=true opaque=false str=https://user:pw@example.com:8443/a/b%20c/d?x=1&y=%C3%A9#frag
+mailto:someone@example.com -> scheme=mailto ssp=someone@example.com authority=null user=null host=null port=-1 path=null rawPath=null query=null rawQuery=null fragment=null abs=true opaque=true str=mailto:someone@example.com
+urn:isbn:0451450523 -> scheme=urn ssp=isbn:0451450523 authority=null user=null host=null port=-1 path=null rawPath=null query=null rawQuery=null fragment=null abs=true opaque=true str=urn:isbn:0451450523
+file:///etc/hosts -> scheme=file ssp=///etc/hosts authority=null user=null host=null port=-1 path=/etc/hosts rawPath=/etc/hosts query=null rawQuery=null fragment=null abs=true opaque=false str=file:///etc/hosts
+../up/one?q -> scheme=null ssp=../up/one?q authority=null user=null host=null port=-1 path=../up/one rawPath=../up/one query=q rawQuery=q fragment=null abs=false opaque=false str=../up/one?q
+ -> scheme=null ssp= authority=null user=null host=null port=-1 path= rawPath= query=null rawQuery=null fragment=null abs=false opaque=false str=
+#only -> scheme=null ssp= authority=null user=null host=null port=-1 path= rawPath= query=null rawQuery=null fragment=only abs=false opaque=false str=#only
+http://example.com -> scheme=http ssp=//example.com authority=example.com user=null host=example.com port=-1 path= rawPath= query=null rawQuery=null fragment=null abs=true opaque=false str=http://example.com
+http://example.com/ -> scheme=http ssp=//example.com/ authority=example.com user=null host=example.com port=-1 path=/ rawPath=/ query=null rawQuery=null fragment=null abs=true opaque=false str=http://example.com/
+http://[::1]:8080/x -> scheme=http ssp=//[::1]:8080/x authority=[::1]:8080 user=null host=[::1] port=8080 path=/x rawPath=/x query=null rawQuery=null fragment=null abs=true opaque=false str=http://[::1]:8080/x
+http://192.168.0.1/a -> scheme=http ssp=//192.168.0.1/a authority=192.168.0.1 user=null host=192.168.0.1 port=-1 path=/a rawPath=/a query=null rawQuery=null fragment=null abs=true opaque=false str=http://192.168.0.1/a
+//host/path -> scheme=null ssp=//host/path authority=host user=null host=host port=-1 path=/path rawPath=/path query=null rawQuery=null fragment=null abs=false opaque=false str=//host/path
+a/b c !! Illegal character in path at index 3: a/b c | reason=Illegal character in path index=3 input=a/b c
+http://exa mple.com/ !! Illegal character in authority at index 10: http://exa mple.com/ | reason=Illegal character in authority index=10 input=http://exa mple.com/
+http://example.com/a?b c !! Illegal character in query at index 22: http://example.com/a?b c | reason=Illegal character in query index=22 input=http://example.com/a?b c
+http://example.com/a#b c !! Illegal character in fragment at index 22: http://example.com/a#b c | reason=Illegal character in fragment index=22 input=http://example.com/a#b c
+1http://x !! Illegal character in scheme name at index 0: 1http://x | reason=Illegal character in scheme name index=0 input=1http://x
+:nope !! Expected scheme name at index 0: :nope | reason=Expected scheme name index=0 input=:nope
+http: !! Expected scheme-specific part at index 5: http: | reason=Expected scheme-specific part index=5 input=http:
+http://example.com/%zz !! Malformed escape pair at index 19: http://example.com/%zz | reason=Malformed escape pair index=19 input=http://example.com/%zz
+http://my_host/x -> scheme=http ssp=//my_host/x authority=my_host user=null host=null port=-1 path=/x rawPath=/x query=null rawQuery=null fragment=null abs=true opaque=false str=http://my_host/x
+foo:bar#baz -> scheme=foo ssp=bar authority=null user=null host=null port=-1 path=null rawPath=null query=null rawQuery=null fragment=baz abs=true opaque=true str=foo:bar#baz
+HTTP://EXAMPLE.com/Path -> scheme=HTTP ssp=//EXAMPLE.com/Path authority=EXAMPLE.com user=null host=EXAMPLE.com port=-1 path=/Path rawPath=/Path query=null rawQuery=null fragment=null abs=true opaque=false str=HTTP://EXAMPLE.com/Path
+http://example.com/ünï -> scheme=http ssp=//example.com/ünï authority=example.com user=null host=example.com port=-1 path=/ünï rawPath=/ünï query=null rawQuery=null fragment=null abs=true opaque=false str=http://example.com/ünï
+x:y:z -> scheme=x ssp=y:z authority=null user=null host=null port=-1 path=null rawPath=null query=null rawQuery=null fragment=null abs=true opaque=true str=x:y:z
+http://example.com:/p -> scheme=http ssp=//example.com:/p authority=example.com: user=null host=example.com port=-1 path=/p rawPath=/p query=null rawQuery=null fragment=null abs=true opaque=false str=http://example.com:/p
+http://example.com:port/p -> scheme=http ssp=//example.com:port/p authority=example.com:port user=null host=null port=-1 path=/p rawPath=/p query=null rawQuery=null fragment=null abs=true opaque=false str=http://example.com:port/p
+d => http://example.com/a/b/d | http://example.com/a/b/d
+../d => http://example.com/a/d | http://example.com/a/d
+/d => http://example.com/d | http://example.com/d
+?x => http://example.com/a/b/?x | http://example.com/a/b/?x
+#g => http://example.com/a/b/c?q=1#g | http://example.com/a/b/c?q=1#g
+ => http://example.com/a/b/ | http://example.com/a/b/
+//other/z => http://other/z | http://other/z
+ftp://x/y => ftp://x/y | ftp://x/y
+./e/../f => http://example.com/a/b/f | http://example.com/a/b/f
+../../../g => http://example.com/../g | http://example.com/../g
+d/ => http://example.com/a/b/d/ | http://example.com/a/b/d/
+http://a/b/d/ ../b /a/b/ http://a/b
+true true false false 61067039 79309521 1844534 32
+first null http://example.com/x http://x/%C3%A9
+Illegal character in path at index 3: bad uri / java.net.URISyntaxException
+null uri
+fallback 42 null s
+Animal: true true false false false
+Dog: true false false false false
+Object: true true true true false
+String: false false true false false
+Number: false false false true false
+Integer: false false false true false
+Comparable: true false true true false
+CharSequence: false false true false false
+Animal java.lang.Object Dog null
+Cannot cast cases.uri_objects.Main$Animal to cases.uri_objects.Main$Dog

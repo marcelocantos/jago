@@ -87,4 +87,13 @@ public final class Ledger {
             throw new LedgerException("check failed in " + name, 7);
         }
     }
+
+    /** Calls the visitor once per key, on the calling thread. */
+    public <T> java.util.List<T> walk(Visitor<T> visitor, String... keys) {
+        java.util.List<T> out = new java.util.ArrayList<>();
+        for (String k : keys) {
+            out.add(visitor.visit(k, k.length()));
+        }
+        return out;
+    }
 }

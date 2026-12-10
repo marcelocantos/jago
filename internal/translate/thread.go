@@ -38,7 +38,11 @@ func (tr *translator) scanUse(roots ...*frontend.Node) *bodyUse {
 			}
 			return
 		}
-		if mm, _, ok := tr.lookupMember(s.Owner, s.Name, s.Desc); ok && mm.Thread {
+		if mm, _, ok := tr.lookupMember(s.Owner, s.Name, s.Desc); ok {
+			if mm.Thread {
+				u.modelThread = true
+			}
+		} else if mm, _, _, ok := tr.lookupCovariant(s.Owner, s.Name, s.Desc); ok && mm.Thread {
 			u.modelThread = true
 		}
 	}
@@ -177,6 +181,15 @@ func (tr *translator) threads() {
 		if m := tr.findMethod(c, key[i+1:j], key[j:]); m != nil && m.slot != nil {
 			m.slot.advised = true
 			m.slot.thread = true
+		}
+	}
+	// A method the runtime calls with the token (it implements a pack
+	// member marked thread: true) takes it whatever its body does.
+	for _, name := range tr.order {
+		for _, m := range tr.classes[name].methods {
+			if m.forwardTh && m.slot != nil {
+				m.slot.thread = true
+			}
 		}
 	}
 	for changed := true; changed; {

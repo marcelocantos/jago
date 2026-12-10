@@ -212,7 +212,11 @@ func run() error {
 	}
 	b.WriteString("\nA method counts as translated when it has a Go body and nothing it can reach is a stub. Advised methods (transactional, secured) were not marked: the generators pass that list, and it changes only which calls go through `__proxy`.\n")
 
-	report(&b, "Closures of the operations", res.Diagnostics, pm)
+	isApp := func(name string) bool {
+		_, ok := m.Classes[strings.ReplaceAll(name, ".", "/")]
+		return ok
+	}
+	report(&b, "Closures of the operations", res.Diagnostics, pm, isApp)
 	b.WriteString("\n## Go build of the emitted closure\n\n")
 	switch {
 	case buildNote != "":
@@ -238,7 +242,7 @@ func run() error {
 		}
 	}
 	fmt.Fprintf(&b, "\n# Whole application\n\nEvery class with source (%d classes), every method: %d methods emitted, %d stubbed, %d tainted. This is wider than the pilot needs; it shows what the next operations will meet.\n", len(every), len(whole.Symbols.Methods), len(whole.NotEmitted), len(whole.Tainted))
-	report(&b, "Whole application", whole.Diagnostics, pm)
+	report(&b, "Whole application", whole.Diagnostics, pm, isApp)
 
 	if *out == "" {
 		fmt.Print(b.String())
@@ -298,6 +302,31 @@ func generalise(msg string) string {
 	return numRe.ReplaceAllString(msg, "N")
 }
 
+var (
+	sigTypeRe    = regexp.MustCompile(`L([A-Za-z_][\w/$]*);?`)
+	dottedTypeRe = regexp.MustCompile(`\b((?:[a-z_][\w]*\.)+[A-Z][\w$]*)`)
+)
+
+// frameworkType returns a type named in a diagnostic that is neither
+// the JDK's nor the application's, or "".
+func frameworkType(msg string, isApp func(string) bool) string {
+	var names []string
+	for _, m := range sigTypeRe.FindAllStringSubmatch(msg, -1) {
+		if strings.Contains(m[1], "/") {
+			names = append(names, m[1])
+		}
+	}
+	for _, m := range dottedTypeRe.FindAllStringSubmatch(msg, -1) {
+		names = append(names, m[1])
+	}
+	for _, n := range names {
+		if !mine(n) && !isApp(n) {
+			return n
+		}
+	}
+	return ""
+}
+
 // mine reports whether a Java name is the translator's to model: the
 // JDK. Everything else belongs to a framework pack.
 func mine(name string) bool {
@@ -344,8 +373,9 @@ func sortedByCount[T any](groups map[string][]T) []string {
 }
 
 // report writes the diagnostics of one translation, grouped.
-func report(b *strings.Builder, scope string, diags []translate.Diagnostic, pm *packs.Model) {
+func report(b *strings.Builder, scope string, diags []translate.Diagnostic, pm *packs.Model, isApp func(string) bool) {
 	constructs := map[string][]translate.Diagnostic{}
+	waiting := map[string][]translate.Diagnostic{}
 	jdkMembers := map[string][]translate.Diagnostic{}
 	fwMembers := map[string]map[string][]translate.Diagnostic{}
 	for _, d := range diags {
@@ -374,6 +404,15 @@ func report(b *strings.Builder, scope string, diags []translate.Diagnostic, pm *
 			if i := strings.Index(d.Message, ":"); i > 0 && i < 40 {
 				key += ": " + d.Message[:i]
 			}
+			// A construct that is refused because of a framework type
+			// the packs do not model yet (a lambda for an unmodelled
+			// functional interface, a class extending an unmodelled
+			// base class, a catch of an unmodelled exception) waits on
+			// that pack, not on the translator.
+			if fw := frameworkType(d.Message, isApp); fw != "" {
+				waiting[packOf(fw, pm)+": "+key] = append(waiting[packOf(fw, pm)+": "+key], d)
+				continue
+			}
 			constructs[key] = append(constructs[key], d)
 		}
 	}
@@ -398,6 +437,22 @@ func report(b *strings.Builder, scope string, diags []translate.Diagnostic, pm *
 				break
 			}
 			shown++
+			fmt.Fprintf(b, "  - `%s:%d` %s\n", d.File, d.Line, d.Message)
+		}
+	}
+	fmt.Fprintf(b, "\n### The packs': constructs waiting on a framework type (%d kinds)\n\nThe translator encodes these constructs; each is refused here because the framework type it involves has no model entry yet, or one that does not say how (no `embed` for a base class, no functional method or `lambda:` entry for a callback interface).\n\n", len(waiting))
+	if len(waiting) == 0 {
+		b.WriteString("None.\n")
+	}
+	for _, k := range sortedByCount(waiting) {
+		ds := waiting[k]
+		fmt.Fprintf(b, "- %d × **%s**\n", len(ds), k)
+		seen := map[string]bool{}
+		for _, d := range ds {
+			if seen[d.Message] {
+				continue
+			}
+			seen[d.Message] = true
 			fmt.Fprintf(b, "  - `%s:%d` %s\n", d.File, d.Line, d.Message)
 		}
 	}

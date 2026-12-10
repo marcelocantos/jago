@@ -12,3 +12,22 @@ Measured by an independent YAML parse, the six model files expose 2,125 distinct
 The sixty selected descriptors each have an identifiable operation, including a callback whose reduction result depends on its invocation. Only zero timeouts were found for BlockingQueue.poll(long, TimeUnit). A timed wait with a non-zero duration is unverified. Coverage attaches to entry into the enclosing translated method. A row does not certify that all paths to a member ran, that an argument reached a boundary, or that both a callback and its exception path were observed.
 
 [The frozen held-out plan](translator-round3/PRERUN.md) names 42 Java 21 programs and eight Java 25 programs. The [known-difference assessment](translator-round3/limits.md) distinguishes the limits judged inherent from deterministic observable behaviour requiring a fix or restriction.
+
+## Case-only evidence under harder inputs
+
+Measured on JDK 21. Seven of the fifteen harder programs matched and eight produced different stdout with no diagnostics. All fifteen translated to identical bytes and diagnostics on a second pass. The [case results](translator-round3/hand-results.json) retain stdout, exit status and diagnostics. Each [Java input](translator-round3/hand) is named for its member.
+
+| Program | JVM | Translated Go |
+| --- | --- | --- |
+| regex_find_i | true:2:56832 | true:3:98 |
+| regex_region | true | false |
+| regex_result_start | 0?1? | 0😀 |
+| regex_flags | 320 | 0 |
+| uri_ascii | http://x/%C3%A9?q=%C3%A5 | http://x/e%CC%81?q=a%CC%8A |
+| uri_compare | 0 | 32 |
+| uri_equal | true | false |
+| uri_hash | -362406731 | -2050888491 |
+
+The JVM accepts a region beginning inside a surrogate pair. Zero-width replacement advances to a UTF-16 position the Go matcher skips. Embedded regex flags affect the flags query. The URI programs distinguish percent-escape hex case, NFC composition before ASCII encoding, and the hash of an escaped URI with a port. A caller using a URI as a map key can observe equality as well as a different serialized value.
+
+Matches were regex_appendtail, regex_hitend, regex_quote, regex_reset, regex_result_group, regex_start_named and uri_norm.

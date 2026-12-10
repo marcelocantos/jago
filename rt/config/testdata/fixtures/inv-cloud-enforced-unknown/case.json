@@ -1,0 +1,12 @@
+{
+ "description": "An unknown spring.main.cloud-platform: no platform, and no detection.",
+ "args": [
+  "--spring.main.cloud-platform=mars"
+ ],
+ "environ": [
+  "DYNO=web.1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

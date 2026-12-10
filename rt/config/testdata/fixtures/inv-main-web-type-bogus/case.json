@@ -1,0 +1,9 @@
+{
+ "description": "A web-application-type that is not a type.",
+ "args": [
+  "--spring.main.web-application-type=desktop"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "Indexed active profiles with a gap stop the application.",
+ "args": [
+  "--spring.profiles.active[0]=a",
+  "--spring.profiles.active[2]=c"
+ ],
+ "queries": [
+  "k"
+ ]
+}

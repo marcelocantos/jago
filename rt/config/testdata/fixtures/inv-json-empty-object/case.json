@@ -1,0 +1,9 @@
+{
+ "description": "An empty JSON object adds no source.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

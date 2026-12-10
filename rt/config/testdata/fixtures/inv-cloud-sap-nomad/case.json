@@ -1,0 +1,10 @@
+{
+ "description": "HC_LANDSCAPE is SAP; it comes before Nomad.",
+ "environ": [
+  "HC_LANDSCAPE=x",
+  "NOMAD_ALLOC_ID=y"
+ ],
+ "queries": [
+  "k"
+ ]
+}

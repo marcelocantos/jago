@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.environment-prefix from the environment.",
+ "environ": [
+  "SPRING_MAIN_ENVIRONMENTPREFIX=x"
+ ],
+ "queries": [
+  "k"
+ ]
+}

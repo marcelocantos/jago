@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.cloud-platform in a document that does not apply yet.",
+ "args": [
+  "--spring.main.cloud-platform=heroku"
+ ],
+ "queries": [
+  "k"
+ ]
+}

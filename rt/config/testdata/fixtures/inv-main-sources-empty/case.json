@@ -1,0 +1,9 @@
+{
+ "description": "An empty spring.main.sources adds nothing.",
+ "args": [
+  "--spring.main.sources="
+ ],
+ "queries": [
+  "spring.main.sources"
+ ]
+}

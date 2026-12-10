@@ -1,0 +1,5 @@
+spring.main:
+  lazy-initialization: on
+  allow-bean-definition-overriding: 'yes'
+  register-shutdown-hook: 'true'
+  log-startup-info: 'false'

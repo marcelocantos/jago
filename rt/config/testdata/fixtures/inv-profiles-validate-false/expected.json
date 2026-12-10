@@ -1,0 +1,54 @@
+{
+ "active_profiles": [
+  "a$b",
+  "-x-"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "-x-": {
+   "result": true
+  },
+  "a$b": {
+   "result": true
+  }
+ },
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "a$b,-x-"
+  },
+  "spring.profiles.validate": {
+   "found": true,
+   "value": "false"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active",
+   "spring.profiles.validate"
+  ]
+ },
+ "subs": {}
+}

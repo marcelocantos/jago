@@ -1,0 +1,14 @@
+{
+ "description": "vcap is above the environment and below arguments.",
+ "args": [
+  "--vcap.application.name=arg"
+ ],
+ "environ": [
+  "VCAP_APPLICATION={\"name\":\"vcap\",\"other\":\"o\"}",
+  "VCAP_APPLICATION_OTHER=env"
+ ],
+ "queries": [
+  "vcap.application.name",
+  "vcap.application.other"
+ ]
+}

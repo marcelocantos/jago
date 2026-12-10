@@ -1,0 +1,9 @@
+{
+ "description": "A service host without its port is not Kubernetes.",
+ "environ": [
+  "FOO_SERVICE_HOST=10.0.0.1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

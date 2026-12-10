@@ -1,0 +1,34 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "vcap",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "vcap.application": {
+   "found": true,
+   "value": "not json"
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "vcap": []
+ },
+ "subs": {}
+}

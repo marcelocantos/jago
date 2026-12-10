@@ -1,0 +1,9 @@
+{
+ "description": "VCAP_APPLICATION that is not JSON: an empty vcap source, no error.",
+ "environ": [
+  "VCAP_APPLICATION=not json"
+ ],
+ "queries": [
+  "vcap.application"
+ ]
+}

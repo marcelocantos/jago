@@ -1,0 +1,10 @@
+{
+ "description": "spring.profiles.group with a value of its own.",
+ "args": [
+  "--spring.profiles.group=x",
+  "--spring.profiles.active=a"
+ ],
+ "queries": [
+  "k"
+ ]
+}

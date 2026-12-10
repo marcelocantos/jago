@@ -1,0 +1,3 @@
+spring.profiles:
+  validate: off
+  active: a~b

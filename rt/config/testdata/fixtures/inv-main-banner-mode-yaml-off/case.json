@@ -1,0 +1,6 @@
+{
+ "description": "banner-mode: off is a YAML false, which the enum converter accepts as OFF.",
+ "queries": [
+  "spring.main.banner-mode"
+ ]
+}

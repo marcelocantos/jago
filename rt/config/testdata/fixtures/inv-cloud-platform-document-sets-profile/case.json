@@ -1,0 +1,9 @@
+{
+ "description": "A document active on the platform sets the active profiles.",
+ "environ": [
+  "DYNO=1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

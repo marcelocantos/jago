@@ -1,0 +1,9 @@
+{
+ "description": "A banner-mode that is not a mode.",
+ "args": [
+  "--spring.main.banner-mode=loud"
+ ],
+ "queries": [
+  "k"
+ ]
+}

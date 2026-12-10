@@ -1,0 +1,20 @@
+{
+ "description": "VCAP_SERVICES flattened by service name, label when there is no name.",
+ "environ": [
+  "VCAP_SERVICES={\"mysql\":[{\"name\":\"db\",\"label\":\"mysql\",\"credentials\":{\"uri\":\"mysql://x\",\"port\":3306,\"ssl\":true,\"none\":null},\"tags\":[\"a\",\"b\"]}],\"redis\":[{\"label\":\"redis\",\"plan\":\"small\"}]}"
+ ],
+ "queries": [
+  "vcap.services.db.credentials.uri",
+  "vcap.services.db.credentials.port",
+  "vcap.services.db.credentials.ssl",
+  "vcap.services.db.credentials.none",
+  "vcap.services.db.tags",
+  "vcap.services.db.tags[0]",
+  "vcap.services.redis.plan",
+  "vcap.services.db.label"
+ ],
+ "subs": [
+  "vcap.services.db",
+  "vcap"
+ ]
+}

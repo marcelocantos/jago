@@ -1,0 +1,4 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: aws_ecs
+k: ecs

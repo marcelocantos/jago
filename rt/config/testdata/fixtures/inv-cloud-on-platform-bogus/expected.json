@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.activate.on-cloud-platform' to org.springframework.boot.cloud.CloudPlatform",
+ "root_error": "java.lang.IllegalArgumentException: No enum constant org.springframework.boot.cloud.CloudPlatform.mars"
+}

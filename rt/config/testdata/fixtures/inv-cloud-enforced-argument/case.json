@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.cloud-platform enforces a platform.",
+ "args": [
+  "--spring.main.cloud-platform=heroku"
+ ],
+ "queries": [
+  "k"
+ ]
+}

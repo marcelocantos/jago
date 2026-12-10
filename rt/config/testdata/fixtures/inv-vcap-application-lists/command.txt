@@ -1,0 +1,18 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'VCAP_APPLICATION={"application_name":"demo","uris":["a.example","b.example"],"limits":{"mem":1024,"disk":1.5},"nested":[[1,2],{"k":"v"},null],"empty":[],"obj":{}}' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	vcap.application.application_name
+query	vcap.application.uris
+query	vcap.application.uris[1]
+query	vcap.application.limits.mem
+query	vcap.application.limits.disk
+query	vcap.application.nested
+query	vcap.application.nested[0]
+query	vcap.application.nested[0][1]
+query	vcap.application.nested[1].k
+query	vcap.application.nested[2]
+query	vcap.application.empty
+query	vcap.application.obj
+sub	vcap.application

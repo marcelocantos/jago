@@ -1,0 +1,10 @@
+{
+ "description": "validate=false does not let a leading '!' through.",
+ "args": [
+  "--spring.profiles.validate=false",
+  "--spring.profiles.active=!a"
+ ],
+ "queries": [
+  "k"
+ ]
+}

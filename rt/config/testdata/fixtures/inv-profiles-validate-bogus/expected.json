@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.profiles.validate' to java.lang.Boolean",
+ "root_error": "java.lang.IllegalArgumentException: Invalid boolean value 'maybe'"
+}

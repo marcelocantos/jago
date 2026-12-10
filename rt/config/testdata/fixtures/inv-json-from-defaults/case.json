@@ -1,0 +1,9 @@
+{
+ "description": "spring.application.json in the default properties.",
+ "defaults": {
+  "spring.application.json": "{\"d\":\"x\"}"
+ },
+ "queries": [
+  "d"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "description": "Includes from indexed environment variables.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "environ": [
+  "SPRING_PROFILES_INCLUDE_0=i0",
+  "SPRING_PROFILES_INCLUDE_1=i1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "AWS_EXECUTION_ENV starting with AWS_ECS is ECS.",
+ "environ": [
+  "AWS_EXECUTION_ENV=AWS_ECS_FARGATE"
+ ],
+ "queries": [
+  "k"
+ ]
+}

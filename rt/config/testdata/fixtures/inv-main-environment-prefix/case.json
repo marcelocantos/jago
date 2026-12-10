@@ -1,0 +1,6 @@
+{
+ "description": "spring.main.environment-prefix cannot be set via properties.",
+ "queries": [
+  "k"
+ ]
+}

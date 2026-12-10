@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.cloud-platform=cloud_foundry without VCAP variables: an empty vcap source.",
+ "args": [
+  "--spring.main.cloud-platform=cloud_foundry"
+ ],
+ "queries": [
+  "vcap.application.name"
+ ]
+}

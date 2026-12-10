@@ -1,0 +1,23 @@
+{
+ "description": "VCAP_APPLICATION with nested lists, objects in lists, numbers and nulls.",
+ "environ": [
+  "VCAP_APPLICATION={\"application_name\":\"demo\",\"uris\":[\"a.example\",\"b.example\"],\"limits\":{\"mem\":1024,\"disk\":1.5},\"nested\":[[1,2],{\"k\":\"v\"},null],\"empty\":[],\"obj\":{}}"
+ ],
+ "queries": [
+  "vcap.application.application_name",
+  "vcap.application.uris",
+  "vcap.application.uris[1]",
+  "vcap.application.limits.mem",
+  "vcap.application.limits.disk",
+  "vcap.application.nested",
+  "vcap.application.nested[0]",
+  "vcap.application.nested[0][1]",
+  "vcap.application.nested[1].k",
+  "vcap.application.nested[2]",
+  "vcap.application.empty",
+  "vcap.application.obj"
+ ],
+ "subs": [
+  "vcap.application"
+ ]
+}

@@ -295,8 +295,12 @@ func checkSpringMain(ps *propertySources) error {
 			return errorf("Cannot bind to SpringApplication: %w", err)
 		}
 	}
-	if _, err := b.bind(mustName("spring.main.sources"), targetSet, nil); err != nil {
+	sources, err := b.bind(mustName("spring.main.sources"), targetSet, nil)
+	if err != nil {
 		return errorf("Cannot bind to SpringApplication: %w", err)
+	}
+	if sources != nil && len(sources.([]string)) > 0 {
+		return unsupported("spring.main.sources", "bean sources "+strings.Join(sources.([]string), ",")+" (classes or resources Spring loads by name)")
 	}
 	return nil
 }

@@ -1,0 +1,11 @@
+{
+ "description": "A placeholder in VCAP_APPLICATION that cannot be resolved: the variable is skipped.",
+ "environ": [
+  "VCAP_APPLICATION={\"name\":\"${nope}\"}",
+  "VCAP_SERVICES={\"s\":[{\"name\":\"x\",\"v\":\"${HOME_DIR:none}\"}]}"
+ ],
+ "queries": [
+  "vcap.application.name",
+  "vcap.services.x.v"
+ ]
+}

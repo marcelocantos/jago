@@ -1,0 +1,9 @@
+{
+ "description": "Text after the JSON object.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":1} x"
+ ],
+ "queries": [
+  "a"
+ ]
+}

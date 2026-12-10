@@ -1,0 +1,13 @@
+{
+ "description": "spring.main.cloud-platform=none turns detection off.",
+ "args": [
+  "--spring.main.cloud-platform=none"
+ ],
+ "environ": [
+  "DYNO=web.1"
+ ],
+ "queries": [
+  "k",
+  "k2"
+ ]
+}

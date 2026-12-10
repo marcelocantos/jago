@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.profiles.group' to org.springframework.util.MultiValueMap\u003cjava.lang.String, java.lang.String\u003e",
+ "root_error": "org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.util.MultiValueMap\u003cjava.lang.String, java.lang.String\u003e]"
+}

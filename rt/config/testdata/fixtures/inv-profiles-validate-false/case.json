@@ -1,0 +1,14 @@
+{
+ "description": "spring.profiles.validate=false accepts names the validator rejects.",
+ "args": [
+  "--spring.profiles.validate=false",
+  "--spring.profiles.active=a$b,-x-"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "a$b",
+  "-x-"
+ ]
+}

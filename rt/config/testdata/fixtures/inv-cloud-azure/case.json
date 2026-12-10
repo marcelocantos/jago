@@ -1,0 +1,12 @@
+{
+ "description": "The four WEBSITE_ variables are Azure App Service.",
+ "environ": [
+  "WEBSITE_SITE_NAME=a",
+  "WEBSITE_INSTANCE_ID=b",
+  "WEBSITE_RESOURCE_GROUP=c",
+  "WEBSITE_SKU=d"
+ ],
+ "queries": [
+  "k"
+ ]
+}

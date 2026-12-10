@@ -1,0 +1,10 @@
+{
+ "description": "An indexed element that is not a number beside a numeric one.",
+ "args": [
+  "--spring.profiles.active[0]=a",
+  "--spring.profiles.active[x]=c"
+ ],
+ "queries": [
+  "k"
+ ]
+}

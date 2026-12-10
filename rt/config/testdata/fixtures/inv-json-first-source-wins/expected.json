@@ -1,0 +1,51 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "arg"
+  },
+  "spring.application.json": {
+   "found": true,
+   "value": "{\"a\":\"arg\"}"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "spring.application.json",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a": {
+   "found": true,
+   "value": "arg"
+  },
+  "b": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.application.json"
+  ],
+  "spring.application.json": [
+   "a"
+  ]
+ },
+ "subs": {}
+}

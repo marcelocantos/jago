@@ -1,0 +1,13 @@
+{
+ "description": "Default profiles from the environment and from a file.",
+ "environ": [
+  "SPRING_PROFILES_DEFAULT=envdef"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "envdef",
+  "filedef"
+ ]
+}

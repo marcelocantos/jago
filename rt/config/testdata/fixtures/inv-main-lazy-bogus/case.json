@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.lazy-initialization that is not a boolean stops the application.",
+ "args": [
+  "--spring.main.lazy-initialization=maybe"
+ ],
+ "queries": [
+  "k"
+ ]
+}

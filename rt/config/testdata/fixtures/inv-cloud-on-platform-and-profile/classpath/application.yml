@@ -1,0 +1,9 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: heroku
+spring.config.activate.on-profile: dev
+k: both
+---
+spring.config.activate.on-cloud-platform: heroku
+spring.config.activate.on-profile: prod
+k2: wrong

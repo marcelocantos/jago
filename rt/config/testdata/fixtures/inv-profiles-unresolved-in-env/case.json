@@ -1,0 +1,9 @@
+{
+ "description": "An unresolvable placeholder in the environment's active profiles stops the application (the environment's own read is strict).",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=${nope}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

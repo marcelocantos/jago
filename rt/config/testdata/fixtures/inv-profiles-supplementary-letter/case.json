@@ -1,0 +1,9 @@
+{
+ "description": "A profile name with a letter outside the BMP.",
+ "args": [
+  "--spring.profiles.active=a𝐀b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

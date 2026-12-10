@@ -1,0 +1,11 @@
+{
+ "description": "Three of the four WEBSITE_ variables are not Azure.",
+ "environ": [
+  "WEBSITE_SITE_NAME=a",
+  "WEBSITE_INSTANCE_ID=b",
+  "WEBSITE_RESOURCE_GROUP=c"
+ ],
+ "queries": [
+  "k"
+ ]
+}

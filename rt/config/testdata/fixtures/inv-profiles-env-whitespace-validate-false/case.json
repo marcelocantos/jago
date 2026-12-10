@@ -1,0 +1,13 @@
+{
+ "description": "The same with validate=false: the binder keeps the space.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=a b",
+  "SPRING_PROFILES_VALIDATE=false"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "ab"
+ ]
+}

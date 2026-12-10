@@ -1,0 +1,150 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "vcap.services.db.credentials.none": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.services.db.credentials.port": {
+   "found": true,
+   "value": "3306"
+  },
+  "vcap.services.db.credentials.ssl": {
+   "found": true,
+   "value": "true"
+  },
+  "vcap.services.db.credentials.uri": {
+   "found": true,
+   "value": "mysql://x"
+  },
+  "vcap.services.db.label": {
+   "found": true,
+   "value": "mysql"
+  },
+  "vcap.services.db.name": {
+   "found": true,
+   "value": "db"
+  },
+  "vcap.services.db.tags": {
+   "found": true,
+   "value": "a,b"
+  },
+  "vcap.services.db.tags[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "vcap.services.db.tags[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "vcap.services.redis.label": {
+   "found": true,
+   "value": "redis"
+  },
+  "vcap.services.redis.plan": {
+   "found": true,
+   "value": "small"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "vcap",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "vcap.services.db.credentials.none": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.services.db.credentials.port": {
+   "found": true,
+   "value": "3306"
+  },
+  "vcap.services.db.credentials.ssl": {
+   "found": true,
+   "value": "true"
+  },
+  "vcap.services.db.credentials.uri": {
+   "found": true,
+   "value": "mysql://x"
+  },
+  "vcap.services.db.label": {
+   "found": true,
+   "value": "mysql"
+  },
+  "vcap.services.db.tags": {
+   "found": true,
+   "value": "a,b"
+  },
+  "vcap.services.db.tags[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "vcap.services.redis.plan": {
+   "found": true,
+   "value": "small"
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "vcap": [
+   "vcap.services.db.credentials.none",
+   "vcap.services.db.credentials.port",
+   "vcap.services.db.credentials.ssl",
+   "vcap.services.db.credentials.uri",
+   "vcap.services.db.label",
+   "vcap.services.db.name",
+   "vcap.services.db.tags",
+   "vcap.services.db.tags[0]",
+   "vcap.services.db.tags[1]",
+   "vcap.services.redis.label",
+   "vcap.services.redis.plan"
+  ]
+ },
+ "subs": {
+  "vcap": {
+   "bound": true,
+   "map": {
+    "services": "{\"mysql\":[{\"name\":\"db\",\"label\":\"mysql\",\"credentials\":{\"uri\":\"mysql://x\",\"port\":3306,\"ssl\":true,\"none\":null},\"tags\":[\"a\",\"b\"]}],\"redis\":[{\"label\":\"redis\",\"plan\":\"small\"}]}",
+    "services.db.credentials.none": "",
+    "services.db.credentials.port": "3306",
+    "services.db.credentials.ssl": "true",
+    "services.db.credentials.uri": "mysql://x",
+    "services.db.label": "mysql",
+    "services.db.name": "db",
+    "services.db.tags": "a,b",
+    "services.db.tags.0": "a",
+    "services.db.tags.1": "b",
+    "services.redis.label": "redis",
+    "services.redis.plan": "small"
+   }
+  },
+  "vcap.services.db": {
+   "bound": true,
+   "map": {
+    "credentials.none": "",
+    "credentials.port": "3306",
+    "credentials.ssl": "true",
+    "credentials.uri": "mysql://x",
+    "label": "mysql",
+    "name": "db",
+    "tags": "a,b",
+    "tags.0": "a",
+    "tags.1": "b"
+   }
+  }
+ }
+}

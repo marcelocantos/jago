@@ -1,0 +1,55 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.main.allow-bean-definition-overriding": {
+   "found": true,
+   "value": "yes"
+  },
+  "spring.main.lazy-initialization": {
+   "found": true,
+   "value": "true"
+  },
+  "spring.main.log-startup-info": {
+   "found": true,
+   "value": "false"
+  },
+  "spring.main.register-shutdown-hook": {
+   "found": true,
+   "value": "true"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "spring.main.lazy-initialization": {
+   "found": true,
+   "value": "true"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "spring.main.allow-bean-definition-overriding",
+   "spring.main.lazy-initialization",
+   "spring.main.log-startup-info",
+   "spring.main.register-shutdown-hook"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

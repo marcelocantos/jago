@@ -1,0 +1,10 @@
+{
+ "description": "A VCAP_SERVICES value that is not a list stops reading services.",
+ "environ": [
+  "VCAP_SERVICES={\"a\":[{\"name\":\"one\",\"x\":1}],\"b\":{\"name\":\"two\"},\"c\":[{\"name\":\"three\",\"y\":2}]}"
+ ],
+ "queries": [
+  "vcap.services.one.x",
+  "vcap.services.three.y"
+ ]
+}

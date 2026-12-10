@@ -1,0 +1,9 @@
+{
+ "description": "web-application-type none.",
+ "args": [
+  "--spring.main.web-application-type=none"
+ ],
+ "queries": [
+  "spring.main.web-application-type"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.main.cloud-platform is compared ignoring case only, not dashes.",
+ "args": [
+  "--spring.main.cloud-platform=cloud-foundry"
+ ],
+ "queries": [
+  "k"
+ ]
+}

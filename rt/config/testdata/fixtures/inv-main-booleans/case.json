@@ -1,0 +1,6 @@
+{
+ "description": "spring.main booleans in the forms Boot accepts.",
+ "queries": [
+  "spring.main.lazy-initialization"
+ ]
+}

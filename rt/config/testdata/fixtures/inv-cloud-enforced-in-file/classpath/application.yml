@@ -1,0 +1,5 @@
+spring.main.cloud-platform: kubernetes
+k: base
+---
+spring.config.activate.on-cloud-platform: kubernetes
+k: k8s

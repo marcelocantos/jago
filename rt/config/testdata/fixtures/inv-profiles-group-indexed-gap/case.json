@@ -1,0 +1,11 @@
+{
+ "description": "A profile group list with a gap.",
+ "args": [
+  "--spring.profiles.active=g",
+  "--spring.profiles.group.g[0]=a",
+  "--spring.profiles.group.g[3]=d"
+ ],
+ "queries": [
+  "k"
+ ]
+}

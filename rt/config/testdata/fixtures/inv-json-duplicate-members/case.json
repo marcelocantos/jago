@@ -1,0 +1,10 @@
+{
+ "description": "A repeated JSON member: the last value, the first position.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":1,\"b\":2,\"a\":3}"
+ ],
+ "queries": [
+  "a",
+  "b"
+ ]
+}

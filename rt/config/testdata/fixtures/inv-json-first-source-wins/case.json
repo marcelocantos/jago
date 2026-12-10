@@ -1,0 +1,13 @@
+{
+ "description": "JSON from an argument is used and the environment's is not.",
+ "args": [
+  "--spring.application.json={\"a\":\"arg\"}"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":\"env\",\"b\":\"env\"}"
+ ],
+ "queries": [
+  "a",
+  "b"
+ ]
+}

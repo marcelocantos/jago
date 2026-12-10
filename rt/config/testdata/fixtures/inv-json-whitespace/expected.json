@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.json.JsonParseException: Cannot parse JSON",
+ "root_error": "tools.jackson.databind.exc.MismatchedInputException: No content to map due to end-of-input"
+}

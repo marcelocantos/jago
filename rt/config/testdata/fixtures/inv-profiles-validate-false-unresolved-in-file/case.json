@@ -1,0 +1,9 @@
+{
+ "description": "With validate=false, an unresolvable placeholder in a file's active profiles stays as written and becomes a profile.",
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "${nope}"
+ ]
+}

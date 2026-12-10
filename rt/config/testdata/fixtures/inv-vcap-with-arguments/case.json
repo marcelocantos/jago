@@ -1,0 +1,14 @@
+{
+ "description": "With command-line arguments the vcap source comes after them.",
+ "args": [
+  "--a=1"
+ ],
+ "environ": [
+  "VCAP_APPLICATION={\"name\":\"n\"}",
+  "SPRING_APPLICATION_JSON={\"j\":1}"
+ ],
+ "queries": [
+  "vcap.application.name",
+  "j"
+ ]
+}

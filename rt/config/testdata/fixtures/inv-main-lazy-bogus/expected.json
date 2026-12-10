@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Cannot bind to SpringApplication",
+ "root_error": "java.lang.IllegalArgumentException: Invalid boolean value 'maybe'"
+}

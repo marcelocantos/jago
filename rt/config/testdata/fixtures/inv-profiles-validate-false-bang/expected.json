@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalArgumentException: Invalid profile [!a]: must not begin with ! operator",
+ "root_error": "java.lang.IllegalArgumentException: Invalid profile [!a]: must not begin with ! operator"
+}

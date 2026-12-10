@@ -1,0 +1,9 @@
+{
+ "description": "An unknown spring.main key is accepted.",
+ "args": [
+  "--spring.main.whatever=1"
+ ],
+ "queries": [
+  "spring.main.whatever"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "JSON under a relaxed spelling of spring.application.json in an argument.",
+ "args": [
+  "--spring.application.JSON={\"a\":1}"
+ ],
+ "queries": [
+  "a"
+ ]
+}

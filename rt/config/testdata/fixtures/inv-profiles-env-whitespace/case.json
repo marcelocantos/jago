@@ -1,0 +1,9 @@
+{
+ "description": "Active profiles in the environment with white space inside a name.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=a b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "vcap.services.x.name": {
+   "found": true,
+   "value": "x"
+  },
+  "vcap.services.x.v": {
+   "found": true,
+   "value": "none"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "vcap",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "vcap.application.name": {
+   "found": false
+  },
+  "vcap.services.x.v": {
+   "found": true,
+   "value": "none"
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "vcap": [
+   "vcap.services.x.name",
+   "vcap.services.x.v"
+  ]
+ },
+ "subs": {}
+}

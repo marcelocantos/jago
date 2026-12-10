@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Environment prefix cannot be set via properties.",
+ "root_error": "java.lang.IllegalStateException: Environment prefix cannot be set via properties."
+}

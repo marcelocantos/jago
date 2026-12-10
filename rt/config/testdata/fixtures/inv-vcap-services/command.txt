@@ -1,0 +1,15 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'VCAP_SERVICES={"mysql":[{"name":"db","label":"mysql","credentials":{"uri":"mysql://x","port":3306,"ssl":true,"none":null},"tags":["a","b"]}],"redis":[{"label":"redis","plan":"small"}]}' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	vcap.services.db.credentials.uri
+query	vcap.services.db.credentials.port
+query	vcap.services.db.credentials.ssl
+query	vcap.services.db.credentials.none
+query	vcap.services.db.tags
+query	vcap.services.db.tags[0]
+query	vcap.services.redis.plan
+query	vcap.services.db.label
+sub	vcap.services.db
+sub	vcap

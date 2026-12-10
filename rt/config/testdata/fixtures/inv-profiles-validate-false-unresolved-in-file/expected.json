@@ -1,0 +1,49 @@
+{
+ "active_profiles": [
+  "${nope}"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "${nope}": {
+   "result": true
+  }
+ },
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'nope' in value \"${nope}\""
+  },
+  "spring.profiles.validate": {
+   "found": true,
+   "value": "false"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "spring.profiles.active",
+   "spring.profiles.validate"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

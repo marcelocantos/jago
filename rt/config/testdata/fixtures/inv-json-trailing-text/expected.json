@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.json.JsonParseException: Cannot parse JSON",
+ "root_error": "tools.jackson.core.exc.StreamReadException: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')"
+}

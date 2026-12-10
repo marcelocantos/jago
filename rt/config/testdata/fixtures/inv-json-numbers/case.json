@@ -1,0 +1,17 @@
+{
+ "description": "JSON numbers as Jackson reads them.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"i\":7,\"l\":12345678901,\"b\":123456789012345678901234567890,\"d\":1.50,\"e\":1e3,\"z\":-0.0,\"big\":1e400,\"t\":true,\"n\":null}"
+ ],
+ "queries": [
+  "i",
+  "l",
+  "b",
+  "d",
+  "e",
+  "z",
+  "big",
+  "t",
+  "n"
+ ]
+}

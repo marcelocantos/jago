@@ -1,0 +1,9 @@
+{
+ "description": "DYNO is Heroku.",
+ "environ": [
+  "DYNO=web.1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

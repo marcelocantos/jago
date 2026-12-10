@@ -1,0 +1,10 @@
+{
+ "description": "validate=false does not let an empty profile through: the environment rejects it.",
+ "args": [
+  "--spring.profiles.validate=false",
+  "--spring.profiles.active=a,,b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

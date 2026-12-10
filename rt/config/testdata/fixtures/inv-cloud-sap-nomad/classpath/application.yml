@@ -1,0 +1,7 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: sap
+k: sap
+---
+spring.config.activate.on-cloud-platform: nomad
+k: nomad

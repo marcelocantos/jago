@@ -1,0 +1,46 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "envdef"
+ ],
+ "profile_exprs": {
+  "envdef": {
+   "result": true
+  },
+  "filedef": {
+   "result": false
+  }
+ },
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.default": {
+   "found": true,
+   "value": "envdef"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "spring.profiles.default"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

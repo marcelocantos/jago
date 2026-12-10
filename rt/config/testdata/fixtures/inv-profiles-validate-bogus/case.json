@@ -1,0 +1,9 @@
+{
+ "description": "A validate value that is not a boolean.",
+ "args": [
+  "--spring.profiles.validate=maybe"
+ ],
+ "queries": [
+  "k"
+ ]
+}

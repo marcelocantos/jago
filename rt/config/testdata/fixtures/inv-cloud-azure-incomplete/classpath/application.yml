@@ -1,0 +1,4 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: azure_app_service
+k: azure

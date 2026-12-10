@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'nope' in value \"${nope}\"",
+ "root_error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'nope' in value \"${nope}\""
+}

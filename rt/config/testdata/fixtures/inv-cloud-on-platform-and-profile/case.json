@@ -1,0 +1,13 @@
+{
+ "description": "on-cloud-platform and on-profile together.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "environ": [
+  "DYNO=1"
+ ],
+ "queries": [
+  "k",
+  "k2"
+ ]
+}

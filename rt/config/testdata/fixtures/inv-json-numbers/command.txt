@@ -1,0 +1,14 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'SPRING_APPLICATION_JSON={"i":7,"l":12345678901,"b":123456789012345678901234567890,"d":1.50,"e":1e3,"z":-0.0,"big":1e400,"t":true,"n":null}' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	i
+query	l
+query	b
+query	d
+query	e
+query	z
+query	big
+query	t
+query	n

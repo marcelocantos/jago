@@ -1,0 +1,6 @@
+{
+ "description": "spring.main.cloud-platform in a config file enforces the platform for documents.",
+ "queries": [
+  "k"
+ ]
+}

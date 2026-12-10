@@ -1,0 +1,162 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "vcap.application.application_name": {
+   "found": true,
+   "value": "demo"
+  },
+  "vcap.application.empty": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.application.limits.disk": {
+   "found": true,
+   "value": "1.5"
+  },
+  "vcap.application.limits.mem": {
+   "found": true,
+   "value": "1024"
+  },
+  "vcap.application.nested": {
+   "found": true,
+   "value": "[1, 2],{k=v},null"
+  },
+  "vcap.application.nested[0]": {
+   "found": true,
+   "value": "1,2"
+  },
+  "vcap.application.nested[0][0]": {
+   "found": true,
+   "value": "1"
+  },
+  "vcap.application.nested[0][1]": {
+   "found": true,
+   "value": "2"
+  },
+  "vcap.application.nested[1].k": {
+   "found": true,
+   "value": "v"
+  },
+  "vcap.application.nested[2]": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.application.uris": {
+   "found": true,
+   "value": "a.example,b.example"
+  },
+  "vcap.application.uris[0]": {
+   "found": true,
+   "value": "a.example"
+  },
+  "vcap.application.uris[1]": {
+   "found": true,
+   "value": "b.example"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "vcap",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "vcap.application.application_name": {
+   "found": true,
+   "value": "demo"
+  },
+  "vcap.application.empty": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.application.limits.disk": {
+   "found": true,
+   "value": "1.5"
+  },
+  "vcap.application.limits.mem": {
+   "found": true,
+   "value": "1024"
+  },
+  "vcap.application.nested": {
+   "found": true,
+   "value": "[1, 2],{k=v},null"
+  },
+  "vcap.application.nested[0]": {
+   "found": true,
+   "value": "1,2"
+  },
+  "vcap.application.nested[0][1]": {
+   "found": true,
+   "value": "2"
+  },
+  "vcap.application.nested[1].k": {
+   "found": true,
+   "value": "v"
+  },
+  "vcap.application.nested[2]": {
+   "found": true,
+   "value": ""
+  },
+  "vcap.application.obj": {
+   "found": false
+  },
+  "vcap.application.uris": {
+   "found": true,
+   "value": "a.example,b.example"
+  },
+  "vcap.application.uris[1]": {
+   "found": true,
+   "value": "b.example"
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "vcap": [
+   "vcap.application.application_name",
+   "vcap.application.empty",
+   "vcap.application.limits.disk",
+   "vcap.application.limits.mem",
+   "vcap.application.nested",
+   "vcap.application.nested[0]",
+   "vcap.application.nested[0][0]",
+   "vcap.application.nested[0][1]",
+   "vcap.application.nested[1].k",
+   "vcap.application.nested[2]",
+   "vcap.application.uris",
+   "vcap.application.uris[0]",
+   "vcap.application.uris[1]"
+  ]
+ },
+ "subs": {
+  "vcap.application": {
+   "bound": true,
+   "map": {
+    "application_name": "demo",
+    "empty": "",
+    "limits.disk": "1.5",
+    "limits.mem": "1024",
+    "nested": "[1, 2],{k=v},null",
+    "nested.0": "1,2",
+    "nested.0.0": "1",
+    "nested.0.1": "2",
+    "nested.1.k": "v",
+    "nested.2": "",
+    "uris": "a.example,b.example",
+    "uris.0": "a.example",
+    "uris.1": "b.example"
+   }
+  }
+ }
+}

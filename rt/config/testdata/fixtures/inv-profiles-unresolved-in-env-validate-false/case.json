@@ -1,0 +1,10 @@
+{
+ "description": "Strict even with validate=false.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=${nope}",
+  "SPRING_PROFILES_VALIDATE=false"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "KUBERNETES_SERVICE_HOST and _PORT make Kubernetes the platform.",
+ "environ": [
+  "KUBERNETES_SERVICE_HOST=10.0.0.1",
+  "KUBERNETES_SERVICE_PORT=443"
+ ],
+ "queries": [
+  "k"
+ ]
+}

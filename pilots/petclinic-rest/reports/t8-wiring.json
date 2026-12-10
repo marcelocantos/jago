@@ -16,7 +16,6 @@
       "dataSource",
       "exceptionControllerAdvice",
       "filterChain",
-      "inMemoryUserDetailsManager",
       "jdbcOwnerRepositoryImpl",
       "jdbcPetRepositoryImpl",
       "jdbcPetTypeRepositoryImpl",
@@ -35,8 +34,8 @@
       "transactionManager",
       "visitMapperImpl"
     ],
-    "go_registered": 29,
-    "equal": 28,
+    "go_registered": 28,
+    "equal": 27,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -44,6 +43,15 @@
           "name": "customOpenAPI",
           "type": "io.swagger.v3.oas.models.OpenAPI",
           "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -262,7 +270,6 @@
       "dataSource",
       "exceptionControllerAdvice",
       "filterChain",
-      "inMemoryUserDetailsManager",
       "jdbcOwnerRepositoryImpl",
       "jdbcPetRepositoryImpl",
       "jdbcPetTypeRepositoryImpl",
@@ -281,8 +288,8 @@
       "transactionManager",
       "visitMapperImpl"
     ],
-    "go_registered": 29,
-    "equal": 28,
+    "go_registered": 28,
+    "equal": 27,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -290,6 +297,15 @@
           "name": "customOpenAPI",
           "type": "io.swagger.v3.oas.models.OpenAPI",
           "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -490,7 +506,6 @@
       "dataSource",
       "exceptionControllerAdvice",
       "filterChain",
-      "inMemoryUserDetailsManager",
       "jdbcOwnerRepositoryImpl",
       "jdbcPetRepositoryImpl",
       "jdbcPetTypeRepositoryImpl",
@@ -509,8 +524,8 @@
       "transactionManager",
       "visitMapperImpl"
     ],
-    "go_registered": 29,
-    "equal": 28,
+    "go_registered": 28,
+    "equal": 27,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -518,6 +533,15 @@
           "name": "customOpenAPI",
           "type": "io.swagger.v3.oas.models.OpenAPI",
           "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },

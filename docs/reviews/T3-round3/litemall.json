@@ -1,0 +1,12 @@
+{
+  "service": "litemall",
+  "pin": "a1ef964a718b7277925b19ea26afe78ea3a1d325",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

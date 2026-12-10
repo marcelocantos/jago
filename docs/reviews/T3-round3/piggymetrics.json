@@ -1,0 +1,12 @@
+{
+  "service": "piggymetrics",
+  "pin": "6bb2cf9ddbca980b664d3edbb6ff775d75369278",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 401",
+  "error": "",
+  "remapped": {}
+}

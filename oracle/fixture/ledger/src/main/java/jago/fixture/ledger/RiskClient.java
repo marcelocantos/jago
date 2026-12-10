@@ -23,10 +23,12 @@ public class RiskClient {
     public RiskClient(RestClient.Builder builder, LedgerProperties props) {
         HttpClient http = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
-            .connectTimeout(Duration.ofSeconds(2))
+            .connectTimeout(Duration.ofSeconds(10))
             .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofSeconds(5));
+        // Generous: a timeout that expires only on a loaded machine would make
+        // the service's answer depend on the load (oracle/DECISIONS.md D21).
+        factory.setReadTimeout(Duration.ofSeconds(30));
         this.client = builder.baseUrl(props.riskUrl()).requestFactory(factory).build();
     }
 

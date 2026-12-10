@@ -14,9 +14,12 @@ echo "oracle-selftest-concurrent: logs in $logs"
 
 # ORACLE_LOAD=1: a deliberate load beside the two self-tests, so the gate
 # shows the oracle does not depend on a quiet machine. ORACLE_LOAD_CPU
-# processes spin (8 by default); ORACLE_LOAD_IO loops each write 512 MiB,
-# sync it, read it back and delete it, over and over (2 by default). All
-# are stopped when the self-tests end.
+# processes spin (8 by default); ORACLE_LOAD_IO loops each write 512 MiB
+# of zeros, sync it, read it back and delete it, over and over (2 by
+# default). Zeros, not random data: a loop rewriting files with random
+# bytes looks like ransomware to endpoint security, which then refused
+# this script's file access (10 December 2026). All are stopped when the
+# self-tests end.
 loaders=()
 stop_load() {
 	for p in ${loaders[@]+"${loaders[@]}"}; do
@@ -35,7 +38,7 @@ if [[ ${ORACLE_LOAD:-0} == 1 ]]; then
 	done
 	for ((i = 0; i < io; i++)); do
 		(while :; do
-			dd if=/dev/urandom of="$logs/load-$i.bin" bs=1m count=512 2> /dev/null
+			dd if=/dev/zero of="$logs/load-$i.bin" bs=1m count=512 2> /dev/null
 			sync
 			dd if="$logs/load-$i.bin" of=/dev/null bs=1m 2> /dev/null
 			rm -f "$logs/load-$i.bin"

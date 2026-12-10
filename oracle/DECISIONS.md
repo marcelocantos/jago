@@ -456,22 +456,23 @@ before its answer, so a producer's record is created before the outage's
 end minus `downAfter`; with `downAfter` longer than the service's own
 delivery timeout it expires before the broker returns, however long the
 request took. `brokerDown` without `downAfter` is refused when the suite
-loads, with the reason. The ledger's `broker-down` uses `downAfter: 10s`
-against a 5s delivery timeout (a send that waits on metadata gives up
-after `max.block.ms`, 10s, also before the answer). The alternative the
+loads, with the reason. The ledger's `broker-down` uses `downAfter: 45s`
+against a 30s delivery timeout (a send that waits on metadata gives up
+after `max.block.ms`, 30s, also before the answer). The alternative the
 review offered, failing the send on the request thread, would change the
 fixture's behaviour (the event would no longer be after commit and
 fire-and-forget) to suit the oracle; the outage timing is the oracle's
 own mistake, so it is fixed there.
 
-**Measured.** At a load average of 160 to 200 (other agents' builds), the
-reference's first request in `broker-down` took 22s; the fixture's log
-shows `Expiring 1 record(s) … 5184 ms has passed since batch creation`,
-and the broker came back ten seconds after the answer. The case recorded
-one message, key `a2`, in the reference and in every control and replay
-run listed in the final report of this round (see the run log in the
-oracle maker's final message). Negative control
-`stand-negative-retry.yaml` keeps the record for 60s, so it outlives the
+**Measured.** With the first timings (`downAfter: 10s` against a 5s
+delivery timeout), at a load average of 160 to 200 (other agents'
+builds), the reference's first request in `broker-down` took 22s; the
+fixture's log shows `Expiring 1 record(s) … 5184 ms has passed since
+batch creation`, and the broker came back ten seconds after the answer.
+The case recorded one message, key `a2`, in all eight runs made with
+those timings. The final timings and their runs are in the oracle
+maker's final message of this round. Negative control
+`stand-negative-retry.yaml` keeps the record for 180s, so it outlives the
 outage: reported on `broker-down`'s message channel.
 
 **Other induced failures and timing-dependent steps, examined for the
@@ -498,6 +499,15 @@ timeout):
   400ms of margin on a loaded machine; it now publishes after 300ms. The
   limit itself stays (README, Known limits): the oracle cannot know that
   a service has work scheduled.
+- The fixture's own timeouts were races of the same kind on a loaded
+  machine: a produce request timed out after 2s and the record expired
+  after 5s, the risk call timed out after 5s, a pool connection after
+  30s; any of them would change what a run records (an event missing, a
+  502 for a 201) only when the machine was slow. They are now 10s and
+  30s (producer request and delivery, `max.block.ms` 30s), 30s (risk
+  read; connect 10s) and 120s (pool). No case relies on any of them
+  expiring except `broker-down`, which outlasts the delivery timeout by
+  15s after the answer.
 - Bounds that expire under load make a run an error, never a pass, but a
   gate that errors under load is no gate. The fixture's stands now allow
   600s to start and 60s to stop, and the suite 120s per request,
@@ -505,7 +515,7 @@ timeout):
   with the load average between 160 and 300: a JVM took up to 173s to
   start, a GET five seconds, and a case of the self-test up to 230s.
 
-**Cost.** `broker-down` takes ten seconds longer, plus the request.
+**Cost.** `broker-down` takes 45 seconds longer, plus the request.
 Suites that used `brokerDown` with `downFor` alone must add `downAfter`
 (none outside `oracle/` did).
 

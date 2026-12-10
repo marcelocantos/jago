@@ -321,11 +321,11 @@ cases:
   - name: broker-down
     operation: POST /transfers
     note: >
-      The broker is unreachable from before the transfer is sent until ten
+      The broker is unreachable from before the transfer is sent until 45
       seconds after its answer arrives. The service hands the event to its
       producer before it answers, and the producer gives up after
-      delivery.timeout.ms (five seconds) or, for a send that waits on
-      metadata, max.block.ms (ten seconds, before the answer). Either way
+      delivery.timeout.ms (30 seconds) or, for a send that waits on
+      metadata, max.block.ms (30 seconds, before the answer). Either way
       the event is lost however long the request took: the outage is timed
       from the answer, not from the request's start (D21). The transfer
       stands.
@@ -335,7 +335,7 @@ cases:
           method: POST
           path: /transfers
           json: {from: a1, to: a2, amount: 30}
-          fail: {brokerDown: true, downAfter: 10s}
+          fail: {brokerDown: true, downAfter: 45s}
           expect: {status: 201}
       - request: {name: after, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 5}, expect: {status: 201}}
 

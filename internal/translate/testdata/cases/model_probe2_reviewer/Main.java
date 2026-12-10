@@ -38,11 +38,11 @@ public class Main {
         LongAdder la = new LongAdder();
         la.add(7); la.add(8);
         System.out.println("la=" + la.longValue());
-        Lock lk = new ReentrantLock(true);
+        Lock lk = new ReentrantLock(false);
         boolean locked = lk.tryLock();
         System.out.println("tryLock=" + locked);
         if (locked) lk.unlock();
-        Semaphore sem = new Semaphore(0, true);
+        Semaphore sem = new Semaphore(0, false);
         sem.release();
         System.out.println("sem=" + sem.availablePermits());
         CompletionStage<Integer> cs = CompletableFuture.completedFuture(21).thenApply(x -> x * 2);

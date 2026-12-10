@@ -1,439 +1,117 @@
 # Twenty feature and bug-fix commits of the pilot, oldest first.
-# The pinned revision is not one of the twenty: it changes no main Java.
-pilot: spring-petclinic-rest
-pinned: 476026ae8bc519b197bc70d55f936b3c6449972d
+# The pinned revision is a merge and is not one of the twenty.
+pilot: reitti
+pinned: c34a69913b2e7567ae0e74980b986c40a59503a1
 walk: >
-  git log --no-merges from the pin. A commit is kept when it changes
-  at least one Java file under src/main/java and is a feature or a bug
-  fix. Merges, formatting, renames, refactors, dependency bumps, and
-  commits with no main Java were skipped. The skips are listed below.
+  git log from the pin, first parent, skipping merges. A commit is kept
+  when it changes at least one Java file under src/main/java and the diff
+  is a feature or a bug fix. Subjects that say bugfix are bug-fix even
+  when an earlier word-boundary match missed them. One subject says
+  chore and is kept as feature because the diff removes an API.
+  Skipped on the walk from the pin until twenty were kept: 67 merges,
+  3 tests-only, 3 build or config (including the Boot parent bump
+  below), 20 with no main Java (mostly translations), 0 formatting.
 oldest_recipe: same
+recipe_changes:
+  - sha: 99a836c78f
+    date: 2026-11-15
+    subject: "chore: Bump Spring Boot to 4.1.2"
+    note: >
+      Skipped. It changes no main Java. The parent goes from 4.1.1 to
+      4.1.2. java.version stays 25, finalName stays reitti-app, and the
+      datasource and Redis property names stay the same. The build
+      command and the boot command do not change. The oldest of the
+      twenty is still on 4.1.1. The next kept commit after this bump
+      is 0491bf32.
 oldest_boot: >
-  passed, same command line, on a newly created petclinic database in
-  the labelled PostgreSQL 18.3 container. Profiles postgres and jdbc.
-  GET /petclinic/actuator/health returned 200 as admin/admin and 401
-  with no credentials. The jar is spring-petclinic-rest-3.4.3.jar
-  (Boot 3.4.4). --spring.docker.compose.enabled=false is not a property
-  of this revision; the process started with it on the command line.
+  passed. The oldest commit was built with the downloaded Temurin 25
+  JDK and Maven 3.9.11 on the host, because a Docker build of a git
+  worktree fails the git-commit-id plugin (the worktree .git is a file).
+  That is a checkout detail. The pin itself builds in
+  eclipse-temurin:25-jdk. The oldest jar is still target/reitti-app.jar.
+  It booted with the same arguments against a new PostGIS database
+  (imresamu/postgis:17-3.5-alpine, postgis and btree_gist created) and
+  the same Redis. GET /actuator/health returned 200 with status UP.
+  The log said Started ReittiApplication. Boot parent on this commit
+  is 4.1.1.
 commits:
-  - sha: 85366a56e49fe75609cda7d5bd84f284beaf8fac
-    date: 2025-04-15
-    subject: "Adding missing PUT method in OwnerRestController class With Integration Tests (#221)"
-    kind: feature
-  - sha: 186ef0f6480d921eec65c66e89d4bf82488ccd42
-    date: 2025-05-07
-    subject: "Fix: added BCryptPasswordEncoder, updateed data.sql with bcrypt-hashed passwords"
-    kind: bug-fix
-  - sha: db1a0ee95cb4e9a5645fc885ff725939b7b53bbc
-    date: 2025-07-09
-    subject: "Added phone number pattern validation for Owner.java"
-    kind: feature
-  - sha: d6c1fb1ff62a2cf047630f8014beb638251fcd48
-    date: 2025-07-09
-    subject: "Fix: Removed validation dependency and reverted toString changes"
-    kind: bug-fix
-  - sha: 8409c0a7361a56b5526ae2fd2f60f723c6e3d30a
-    date: 2025-08-16
-    subject: "Visit post (#234)"
-    kind: feature
-  - sha: 3fab1d360092d8f68af70fe00e8d38946c6bb258
-    date: 2025-09-22
-    subject: "Make the H2 console accessible when security configuration is disabled"
-    kind: bug-fix
-  - sha: ff80e67da0a00ab12ff2ec1378c01beb0c771066
-    date: 2025-09-26
-    subject: "Fix H2 SQL error in JDBC mode"
-    kind: bug-fix
-  - sha: 13789d0597ff1bc0e5271a1f01482f02bfdf3cab
-    date: 2026-03-01
-    subject: "Add custom validation for pet birth date and unit tests"
-    kind: feature
-  - sha: f957c77b774cb0dd7acf00834fbcb25dce5f8e9f
-    date: 2026-03-05
-    subject: "Fix #287 hide technical persistence details in pet creation errors"
-    kind: bug-fix
-  - sha: d18b7c4b376fddf66e348573139754389313c853
-    date: 2026-03-14
-    subject: "fix(advice): sanitize error details and add validation tests for owner pets"
-    kind: bug-fix
-  - sha: 0dc4e6466cc3dff5696c356593e4d1024a8a394e
-    date: 2026-03-16
-    subject: "fix(advice): include binding errors in validation error handling"
-    kind: bug-fix
-  - sha: 4c5c1cc356d4093136e5eea3bfb31f387d7740a1
-    date: 2026-03-16
-    subject: "fix(advice): enhance validation error handling to include schema validation errors"
-    kind: bug-fix
-  - sha: 9d3c02bf9bb52b22c058b3e6d811c55771897c67
-    date: 2026-03-25
-    subject: "fix(advice): Map validation errors to ValidationMessageDTO instead of generic maps."
-    kind: bug-fix
-  - sha: 0b02b04a54594fa51f7db478ad4bc37bc68a8524
-    date: 2026-05-22
-    subject: "feat(owner): add pagination support for listing owners via REST API"
-    kind: feature
-  - sha: a3884f741dd751b32d649a96974fc78339b8d027
-    date: 2026-05-31
-    subject: "feat(pet): add pagination support for listing pets via REST API"
-    kind: feature
-  - sha: e1987d2b4715b30f8b97050b3a399fdcadf92cb3
-    date: 2026-10-30
-    subject: "Align Pet constraints and remaining NOT NULL columns across schemas (#374)"
-    kind: bug-fix
-  - sha: 5180cc9bd0163393c4e628bedc1bc4c27cfaab1b
-    date: 2026-11-03
-    subject: "Make Visit date required across OpenAPI, entity and SQL schemas (#383)"
-    kind: bug-fix
-  - sha: a4cb2c86272265c2916023074a771463f7114104
-    date: 2026-11-10
-    subject: "Align owner telephone validation to exactly 10 digits (#393)"
-    kind: bug-fix
-  - sha: 220f4ba8e92cec9ad1faa03324723a3e9da63d95
-    date: 2026-11-22
-    subject: "Reject blank values in model and API validation (#390)"
-    kind: bug-fix
-  - sha: 3131f6db961632751944fb65e126853d6467933a
-    date: 2026-12-03
-    subject: "Include the servlet context path in created resource locations (#414)"
-    kind: feature
-skips:
-  - sha: 476026ae8bc519b197bc70d55f936b3c6449972d
-    date: 2026-12-03
-    reason: no main Java
-    subject: "Stop the Postman runner when the collection has no scenarios (#413)"
-  - sha: 40234b2ed088b52fd46f0793b041fe487606dbec
-    date: 2026-12-02
-    reason: no main Java
-    subject: "Start database services with Spring Docker Compose (#404)"
-  - sha: cf1fa05ee997110a9b23107dad1f681e5994e33f
-    date: 2026-12-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin (#408)"
-  - sha: c12568a27c4192e9f55ea8411ed6881620ea3e8a
-    date: 2026-12-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent (#410)"
-  - sha: a6d5c02907ab6effa55affde36bf8c814ec72937
-    date: 2026-12-01
-    reason: no main Java
-    subject: "chore(deps): bump org.apache.maven:apache-maven from 3.10.0 to 3.10.2 (#409)"
-  - sha: 962ad1da52e1c0477744e0b338f8c4d08ffc1ed5
-    date: 2026-12-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui (#407)"
-  - sha: 71e745c68a56c76c3ad3a4b0acae0fced500200a
-    date: 2026-12-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.codehaus.mojo:license-maven-plugin (#406)"
-  - sha: 3c1dadd3bcc6a1f2280382244d3681e6a23802a1
-    date: 2026-11-25
-    reason: no main Java
-    subject: "fix: validate pet names consistently in REST API (#399)"
-  - sha: 0515ec8b57e7708d99d7a1315638d81d3f2c9ead
+  - sha: bf099665231abd1806100309ef46cf501b476fb0
     date: 2026-11-14
-    reason: no main Java
-    subject: "Add name validation patterns for Specialty, PetType and Role, with tests (#396)"
-  - sha: e72b1503c2ee5cae9d708570a91c771a5d1274d7
-    date: 2026-11-01
-    reason: no main Java
-    subject: "Auto-merge Dependabot minor and patch pull requests"
-  - sha: 0394604f08186d6e5fa20011053e373e4f45a1ac
-    date: 2026-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui"
-  - sha: bea9537e08bd1f35d9d5f20640f033c5b3809a2a
-    date: 2026-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.jacoco:jacoco-maven-plugin from 0.8.15 to 0.8.16"
-  - sha: 038cbefcf80ccf3a58905e99b846be5a56d75296
-    date: 2026-11-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: 7a33717b246c8bed392f5ceca3fdb71f02f55e82
-    date: 2026-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 5076dc25a990bb9293f9e3807d093a0e6d5ec0fe
-    date: 2026-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable"
-  - sha: 6376e2ece2e7854d5aaca58ab5c6ea3981f0227d
-    date: 2026-10-29
-    reason: no main Java
-    subject: "Revert \"Add pattern validation rules for name fields (#356)\" (#382)"
-  - sha: 93d7ed56c73184a24d827cba809b2e0a973471cd
-    date: 2026-10-29
-    reason: no main Java
-    subject: "Add pattern validation rules for name fields (#356)"
-  - sha: afc8fc1d3b8ec8de69414482b3bd70a1da78cb95
-    date: 2026-10-04
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.hjug.refactorfirst.plugin:refactor-first-maven-plugin (#361)"
-  - sha: 84a325574e9038934f47c5ae96e14466e1b95ac8
-    date: 2026-10-04
-    reason: no main Java
-    subject: "chore(deps): bump org.apache.maven:apache-maven from 3.9.16 to 3.10.0 (#360)"
-  - sha: 0c036850b6f7cf56b3e2d31824108f4bc131fad0
-    date: 2026-10-04
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui (#359)"
-  - sha: 9fb47d8edc1e9d9e76a2b6fd5ab30c78f54597f0
-    date: 2026-09-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 0979be3e91797f7af225e98ee8cd6b1d094b2779
-    date: 2026-09-01
-    reason: no main Java
-    subject: "chore(deps): bump org.apache.maven:apache-maven from 3.9.9 to 3.9.16"
-  - sha: 1e8847d3c22ec60a0c6d165d48beab46be0cc0cd
-    date: 2026-09-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: 2e1621ead6b049fa4702de19319b6bdc4ad881ec
-    date: 2026-09-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui"
-  - sha: 1bf631fa36e89a499eba644ac423c45bd3fd38db
-    date: 2026-08-13
-    reason: no main Java
-    subject: "Fix H2 console support with Spring Boot 4"
-  - sha: b0162a4616d34a5eee4551d6cd0d912aed9e94bb
-    date: 2026-08-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.hjug.refactorfirst.plugin:refactor-first-maven-plugin"
-  - sha: 68a62a7b5e8099dc3f8c681b6b6c6b05b97495cf
-    date: 2026-08-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump com.google.cloud.tools:jib-maven-plugin"
-  - sha: 1bafe0a8c1db75a24f8ec6ff6a57dbab712e7f4f
-    date: 2026-08-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable"
-  - sha: 401cc3a6d2f049046a820619213063b634c09bec
-    date: 2026-08-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: 5b705f16f43c0760ac44013a3d434a536bb269c7
-    date: 2026-07-01
-    reason: no main Java
-    subject: "chore(deps): bump org.jacoco:jacoco-maven-plugin from 0.8.14 to 0.8.15"
-  - sha: 005068288e93a365ecbb54c963dff6591697c471
-    date: 2026-07-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: 2a3f1759468cf7ec2f35079291da6719576be093
-    date: 2026-07-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 28a1c2cec5c0de5ed17d4e7cd5989f447c13920a
-    date: 2026-06-12
-    reason: refactor or formatting
-    subject: "refactor(rest): organize controllers by version and split v2 APIs"
-  - sha: 3110e637a7ac5c53311679377b58f0e578efe5d6
-    date: 2026-06-02
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.apache.maven.plugins:maven-site-plugin"
-  - sha: f2670f9603d7885d2545c7079bf92c34e8d0236f
-    date: 2026-05-23
-    reason: refactor or formatting
-    subject: "refactor(owner): delegate OwnerPageDto conversion to OwnerMapper"
-  - sha: c480fee78015523373e7696bf0d828bf7a265306
-    date: 2026-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui (#325)"
-  - sha: eecdd34f77e8908c223a1cd6ccc8cd6ac0efe377
-    date: 2026-05-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin (#324)"
-  - sha: 01cc4795c251be11d1d5bb6fa1f543c7b013f31d
-    date: 2026-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent (#323)"
-  - sha: c5f6180390c15f71ea97abb1994be8eb73b68ba6
-    date: 2026-04-26
-    reason: no main Java
-    subject: "Update Maven Wrapper to latest version"
-  - sha: 155f89a08828386493c27b5584cd2a93d0dcfc39
-    date: 2026-04-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin (#314)"
-  - sha: 90974c3df8005bc6ca117e2a2e17e2474b2c4ef1
-    date: 2026-04-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable (#313)"
-  - sha: 044bc7f7d343d6cb159b63dd831512a5715830fc
-    date: 2026-04-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.apache.rat:apache-rat-plugin from 0.17 to 0.18 (#312)"
-  - sha: 5ee3fa8dc41f23f79a5a13e94574e8f7e436616e
-    date: 2026-03-15
-    reason: no main Java
-    subject: "test(owner): fix typos in variable names in createOwner error handling test"
-  - sha: 396571e20ca147e380e2e4a30f329e747ebcaef1
-    date: 2026-03-15
-    reason: no main Java
-    subject: "test(advice): add generic-error response tests for owner/pet endpoints"
-  - sha: d66f39e04fff68d00ac9e88884d257d28b77663d
-    date: 2026-03-25
-    reason: no main Java
-    subject: "fix: prevent duplicate admin user insertion on restart"
-  - sha: 407f7cab4af624c4325ed126150a9ef3447fe3cd
-    date: 2026-03-11
-    reason: no main Java
-    subject: "Refactor testCreatePetShouldNotExposeTechnicalDetails"
-  - sha: 34eff332b11c98d55095a541159c1929a22247d0
-    date: 2026-03-08
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui (#297)"
-  - sha: e304cb6c607a4018ad54e03130071498855f792e
-    date: 2026-03-08
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.hjug.refactorfirst.plugin:refactor-first-maven-plugin (#298)"
-  - sha: 0329768ffe22961c53af08d81e1fa29d850aa511
-    date: 2026-03-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable (#296)"
-  - sha: a1e2595ccaeb637e24d88d91adc18f68a6da5580
-    date: 2026-03-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin (#299)"
-  - sha: 0d5964213e8303e98adb01255f162fb4782ccec2
-    date: 2026-03-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent (#300)"
-  - sha: 68921fdca0200e625c1766999941ecbdb23be279
-    date: 2026-02-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.codehaus.mojo:license-maven-plugin (#290)"
-  - sha: ada68dc18a43e41c4ee8fb770474dc9f878eee27
-    date: 2026-02-01
-    reason: no main Java
-    subject: "chore(deps-dev): bump org.openapitools:openapi-generator-maven-plugin (#291)"
-  - sha: a66fd6367a67a0c3d6ceca05d9b0430f35a23d7f
-    date: 2026-02-01
-    reason: dependency or build
-    subject: "Migrate project from Spring Boot 3.5.7 to Spring Boot 4.0 #282"
-  - sha: 5030c754f15df05d07335bed2e5b61a5f6f40d1f
-    date: 2026-01-01
-    reason: no main Java
-    subject: "chore(deps): bump com.google.cloud.tools:jib-maven-plugin (#275)"
-  - sha: 562807ebf59c230f394e2c5701136bddd3f91672
-    date: 2026-01-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:openapi-generator-maven-plugin (#272)"
-  - sha: e0c3456a7772e25c9c594b21697e36817e8bc847
-    date: 2025-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.apache.rat:apache-rat-plugin from 0.16.1 to 0.17 (#270)"
-  - sha: 9cdbf8f712fbe3a8e22940e84c09f67a79d97727
-    date: 2025-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable (#267)"
-  - sha: 5e78914bb18349d84766d14702127d93e1fc1cd1
-    date: 2025-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.jacoco:jacoco-maven-plugin from 0.8.13 to 0.8.14 (#266)"
-  - sha: 7882f8aea25186a52c27f531f2a2c76d85c973a7
-    date: 2025-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:openapi-generator-maven-plugin (#268)"
-  - sha: 494f99276d6cfc0aef4b02f78545379af68f4b23
-    date: 2025-11-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent (#269)"
-  - sha: 99b582bb249a1b78a724377c36515741cdf84b4e
-    date: 2025-10-02
-    reason: no main Java
-    subject: "chore(ci): update Docker actions to specific versions in workflow"
-  - sha: b997b5ddea76ddab005ceeb5a27c3bc948c0a873
-    date: 2025-10-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui"
-  - sha: 2e934fa48213b64a33f4ce28b83f4fea181bf49d
-    date: 2025-10-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: b19f4f078ced615eccba1356149e4fc947014a5c
-    date: 2025-10-01
-    reason: no main Java
-    subject: "chore(deps): bump org.codehaus.mojo:license-maven-plugin"
-  - sha: 6fc685072a6386c42977f29d890aa498783d2a71
-    date: 2025-10-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:jackson-databind-nullable"
-  - sha: 4df25e026c260d808aab8ea30bb5a646c1492844
-    date: 2025-10-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 4800ba79b865ba5d31ec07054c86d225ad737262
-    date: 2025-09-22
-    reason: no main Java
-    subject: "Fix database initialization when switching back to HSQLDB"
-  - sha: 64b36a2c307ca27df680346381f598806040c6d4
-    date: 2025-08-12
-    reason: refactor or formatting
-    subject: "Remove unused imports"
-  - sha: abd2bd4db89a007022b718b5c5a4dd4c0999670d
-    date: 2025-08-11
-    reason: refactor or formatting
-    subject: "Remove autowired usage and depend solely on constructor-based dependency injection"
-  - sha: 6236d30656c3e8d3836be3a9c4ab9df9decb72db
-    date: 2025-08-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 2345dca0674d354fc765663b50b963bd3b8cb653
-    date: 2025-07-02
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: 46d828376e0de1ac6953d3464968c93f45846a48
-    date: 2025-07-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 65a44c816878e9debb7032ae9af74aa20aa8a26f
-    date: 2025-07-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui"
-  - sha: c9e23b48399b0efe7413ba4acc0b15cce40bd341
-    date: 2025-07-01
-    reason: no main Java
-    subject: "chore(deps): bump com.google.cloud.tools:jib-maven-plugin"
-  - sha: e28c2708feb8ab47a22adecb6079e6cc083bdfaa
-    date: 2025-07-01
-    reason: no main Java
-    subject: "chore(deps): bump org.codehaus.mojo:license-maven-plugin"
-  - sha: 3a890079df87610027d4d3e5c6447e72350071d4
-    date: 2025-06-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springdoc:springdoc-openapi-starter-webmvc-ui"
-  - sha: 123ef4f276c97739c8f55e2478a7c8ec948da163
-    date: 2025-05-14
-    reason: no main Java
-    subject: "Resolved mismatch stubbings in VetRestControllerTests.java"
-  - sha: bd91d6f6503dd0239e3dd47df27e301e9ea56621
-    date: 2025-05-14
-    reason: no main Java
-    subject: "Resolved mismatch stubbings in PetRestControllerTests.java"
-  - sha: 6e825b14fd76dd1fcd29041ff9dbce15c64ce373
-    date: 2025-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.jacoco:jacoco-maven-plugin from 0.8.12 to 0.8.13"
-  - sha: 8b9baade9e837388d088d7445bf19aecb9b7cc40
-    date: 2025-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.openapitools:openapi-generator-maven-plugin"
-  - sha: f742421abc362f15ecf3154822b3847a426e6418
-    date: 2025-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.hjug.refactorfirst.plugin:refactor-first-maven-plugin"
-  - sha: 276254a47a3d9e08a5e1e6c57a8e38f859433a5e
-    date: 2025-05-01
-    reason: no main Java
-    subject: "chore(deps): bump org.springframework.boot:spring-boot-starter-parent"
-  - sha: 6a13bf27b2fc55b4ad2f842662e5bb6a7bff3945
-    date: 2025-04-21
-    reason: no main Java
-    subject: "Adding CI Workflow to Run Postman Tests with Newman (#223)"
-  - sha: 0c7a084ef2618b6a22b6b19815f32347b19c960e
-    date: 2025-04-21
-    reason: no main Java
-    subject: "Adding a second postman scenario, improving & fixing shell script, updating gitignore & postman readme (#222)"
+    subject: "Follow Immich search pagination when loading photos for a date range"
+    kind: feature
+  - sha: e0486e9a007e27a4d898f0cb408bc45fd0811657
+    date: 2026-11-14
+    subject: "feature(#1391) Add latest-location-only sharing option"
+    kind: feature
+  - sha: 7a3a5849e92cbd1e83d515de8a9f5ef9aace6b6f
+    date: 2026-11-15
+    subject: "feature(#1391) Drop pg_trgm dependency and clean up coverage region search"
+    kind: feature
+  - sha: 0491bf32bc55319a1c576183e0c8de7202f4b4d0
+    date: 2026-11-16
+    subject: "feature(#1401) Drop synthetic point storage from raw_location_points"
+    kind: feature
+  - sha: 9b36c80b8c2bc229944b187ebacde76512e21a70
+    date: 2026-11-16
+    subject: "feature(#1401) Drop synthetic point storage from raw_location_points"
+    kind: feature
+  - sha: 80e5b4e8574fde0519494c24b52fdba247870659
+    date: 2026-11-17
+    subject: "bugfix(#1405) Enforce device-token-user auth on GeoJSON export endpoints"
+    kind: bug-fix
+  - sha: 2961db12f177754691bc2de5c42bfdcf0dcc3a81
+    date: 2026-11-17
+    subject: "feature(#1407) Add timestampMs to latest location endpoint"
+    kind: feature
+  - sha: 53d88b11fcf7746b4b64a171d88d1e19acff8859
+    date: 2026-11-17
+    subject: "chore(#1409) Drop old segmented API responses and related code"
+    kind: feature
+  - sha: 10bd1005c75ad59629a41075897b2614232e9d01
+    date: 2026-11-20
+    subject: "feature(#1420) Rewrite anomaly and density processing to stream points in batches"
+    kind: feature
+  - sha: c3bb32de743efc09ef7fefa0ce56865d0415bf38
+    date: 2026-11-21
+    subject: "bugfix(#1419) Hide finished child jobs from the parent"
+    kind: bug-fix
+  - sha: 08c2a4cb6333475b501b102dac238b2775718450
+    date: 2026-11-23
+    subject: "feature(#1422) Add map extensions framework"
+    kind: feature
+  - sha: 266a786dd0b238d47efda8f761db59b7bff4a1f7
+    date: 2026-11-24
+    subject: "bugfix(#1427) Fix unable to delete GPS point in edit mode"
+    kind: bug-fix
+  - sha: 7a859ff1836ff983ff87fc0fefb8fb0cb07a7d57
+    date: 2026-11-24
+    subject: "bugfix(#1425) Improve mobile timeline and settings UI"
+    kind: bug-fix
+  - sha: 84da8702b1f08479bd39196f6e403b089d8d52dc
+    date: 2026-11-25
+    subject: "feature(#1422) Accept extension base URLs and per-feature styles"
+    kind: feature
+  - sha: 74029847e05f01fb3d2b4bea06f87fb4be6c61eb
+    date: 2026-11-29
+    subject: "bugfix(#1440) Enforce magic-link access limits"
+    kind: bug-fix
+  - sha: 2794b5bb6c0ba417ac8d09f134ab9ce80ec27ecd
+    date: 2026-12-02
+    subject: "bugfix(#1452) Fix Nominatim place labels and language"
+    kind: bug-fix
+  - sha: 7d614d17cd6866823aa6eb37df3b396e2de17162
+    date: 2026-12-02
+    subject: "bugfix(#1452) Fix Nominatim place labels and language"
+    kind: bug-fix
+  - sha: 998028bf6e7656b8cf9720b967c9d40fdce06b7b
+    date: 2026-12-08
+    subject: "bugfix(#1458) Reprocess historical visits and trips in chunks"
+    kind: bug-fix
+  - sha: e5b01b6f0bc3b72010a2204b74e7b9e665326e95
+    date: 2026-12-08
+    subject: "feature(#1457) Use locality names for unnamed geocoding results"
+    kind: feature
+  - sha: 3754083e6ce2b576a5244be747fa10e99a490ca2
+    date: 2026-12-08
+    subject: "removed the recalc for user method"
+    kind: feature

@@ -1,0 +1,71 @@
+# Recipe for the held-out service piggymetrics. Not a T1 write.
+# The boot connected to RabbitMQ. There is no application producer or consumer.
+name: piggymetrics
+recipe:
+  subdir: .
+  build_image: maven:3.9.9-eclipse-temurin-8
+  build: |
+    test -n "$JAGO_CACHE"
+    docker run --rm --label jago-clerk=1 \
+      -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+      maven:3.9.9-eclipse-temurin-8 \
+      mvn -B -DskipTests -pl notification-service -am package -Dmaven.repo.local=/root/.m2
+  jar: notification-service/target/notification-service.jar
+  source_roots:
+    - notification-service/src/main/java
+  dependencies:
+    - name: mongo
+      image: mongo:7
+      port: "27018:27017"
+    - name: rabbitmq
+      image: rabbitmq:3-management
+      port: "5673:5672"
+  boot:
+    command: |
+      docker run --rm --label jago-clerk=1 -p 18090:8000 \
+        -e CONFIG_SERVICE_PASSWORD=dummy \
+        -e NOTIFICATION_SERVICE_PASSWORD=dummy \
+        -e SPRING_CLOUD_CONFIG_ENABLED=false \
+        -e SPRING_CLOUD_CONFIG_FAIL_FAST=false \
+        -v "$PWD/notification-service/target/notification-service.jar":/app/app.jar \
+        eclipse-temurin:8-jre \
+        java \
+        -Dspring.cloud.config.enabled=false \
+        -Dspring.cloud.config.fail-fast=false \
+        -Deureka.client.enabled=false \
+        -Deureka.client.register-with-eureka=false \
+        -Deureka.client.fetch-registry=false \
+        -jar /app/app.jar \
+        --spring.rabbitmq.host=host.docker.internal \
+        --spring.rabbitmq.port=5673 \
+        --spring.rabbitmq.username=guest \
+        --spring.rabbitmq.password=guest \
+        --spring.data.mongodb.host=host.docker.internal \
+        --spring.data.mongodb.port=27018 \
+        --spring.data.mongodb.database=piggymetrics \
+        --security.oauth2.resource.user-info-uri=http://127.0.0.1:9/uaa/users/current \
+        --security.oauth2.client.client-id=notification-service \
+        --security.oauth2.client.client-secret=dummy \
+        --security.oauth2.client.access-token-uri=http://127.0.0.1:9/uaa/oauth/token \
+        --security.oauth2.client.grant-type=client_credentials \
+        --security.oauth2.client.scope=server \
+        --server.port=8000 \
+        --server.servlet.context-path=/notifications \
+        --backup.cron='0 0 12 * * *' \
+        --remind.cron='0 0 0 * * *' \
+        --spring.mail.host=127.0.0.1 \
+        --spring.mail.port=2525 \
+        --spring.mail.username=dev-user \
+        --spring.mail.password=dev-password
+  ready:
+    url: http://127.0.0.1:18090/notifications/actuator/health
+    status: 401
+  reference_configs:
+    - name: notification-service
+      files:
+        - config/src/main/resources/shared/notification-service.yml
+      note: Shipped config-server document. This boot did not start the config server. The cron, mail, and OAuth client values were passed on the command line. Mongo has no username.
+    - name: shared
+      files:
+        - config/src/main/resources/shared/application.yml
+      note: Shipped shared document. Eureka and the config client were turned off for this boot. Rabbit was pointed at the container above, and the process connected. notification-service has no application producer or consumer, so messaging is false.

@@ -1,0 +1,77 @@
+# Recipe for the held-out JDBC-write service. This file is the T1 write.
+# The first boot prints generated admin credentials. Those credentials are not recorded here.
+name: alf.io
+recipe:
+  subdir: .
+  build_image: ""
+  build: |
+    test -n "$JAGO_CACHE"
+    test -n "$JAVA25_HOME"
+    # Host java is Temurin 21. $JAVA25_HOME is a Temurin 25 JDK (verified 25.0.5.1).
+    # The Gradle cache is $JAGO_CACHE/gradle. bootJar builds the frontend.
+    JAVA_HOME="$JAVA25_HOME" ./gradlew --no-daemon bootJar \
+      -Dorg.gradle.java.home="$JAVA25_HOME" -g "$JAGO_CACHE/gradle"
+  jar: build/libs/alfio-2.0-M6-SNAPSHOT-boot.jar
+  source_roots:
+    - src/main/java
+  dependencies:
+    - name: postgres
+      image: postgres:17-alpine
+      port: "25434:5432"
+      env:
+        POSTGRES_USER: alfio
+        POSTGRES_PASSWORD: alfio
+        POSTGRES_DB: alfio
+  boot:
+    command: |
+      "$JAVA25_HOME/bin/java" -jar build/libs/alfio-2.0-M6-SNAPSHOT-boot.jar \
+        --server.port=18093 \
+        --datasource.url=jdbc:postgresql://127.0.0.1:25434/alfio \
+        --datasource.username=alfio \
+        --datasource.password=alfio
+  ready:
+    url: http://127.0.0.1:18093/healthz
+    status: 200
+  reference_configs:
+    - name: datasource
+      note: >
+        The datasource properties are datasource.url, datasource.username,
+        and datasource.password. They are not spring.datasource.*. Flyway
+        runs on startup. The verified process logged Started
+        SpringBootLauncher. GET /healthz returned 200 and the text
+        Up and running. Built with the downloaded Temurin 25 JDK and the
+        repo's Gradle wrapper. The verified Gradle run took about 22 minutes.
+t1:
+  method: POST
+  path: /api/v1/admin/subscription/create
+  transaction: class-level @Transactional on the controller
+  sql: >
+    insert into subscription_descriptor (id, title, description,
+    max_available, on_sale_from, on_sale_to, price_cts, vat, vat_status,
+    currency, is_public, organization_id_fk, max_entries, validity_type,
+    validity_time_unit, validity_units, validity_from, validity_to,
+    usage_type, terms_conditions_url, privacy_policy_url, file_blob_id_fk,
+    allowed_payment_proxies, private_key, time_zone,
+    supports_tickets_generation, status) values (...)
+  handler: alfio.controller.api.v1.admin.SubscriptionApiV1Controller.create
+  jdbc: >
+    SubscriptionRepository is a ch.digitalfondue.npjt @QueryRepository.
+    The interface imports NamedParameterJdbcTemplate.
+    createSubscriptionDescriptor is the @Query that contains the insert
+    above. SubscriptionApiV1Controller is @RestController and
+    @RequestMapping("/api/v1/admin/subscription") and @Transactional.
+    @PostMapping("/create") calls
+    subscriptionManager.createSubscriptionDescriptor, which calls that
+    repository method. The request body is JSON.
+  access_rule: >
+    AbstractFormBasedWebSecurity.authorizeRequests matches
+    /api/v1/admin/** with denyAll. The comment on that matcher says those
+    requests must be authenticated with API keys.
+    APITokenAuthWebSecurity matches token authentication only, and its
+    matcher for /api/v1/admin/** is hasRole(API_CLIENT). An unauthenticated
+    POST to this path returned 403, body status 403, error Forbidden.
+  evidence: >
+    Built and booted on PostgreSQL 17 at rev
+    d1d0c802218fd16434bab02ce644a0c2d9c88a5f. GitHub history for
+    src/main/java at that rev is 2292 commits. Boot parent 4.1.2. Java
+    toolchain 25.

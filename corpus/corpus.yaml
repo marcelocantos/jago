@@ -1,9 +1,6 @@
-# Frozen. The commit that adds this completed list is the freeze.
-# Three requirements are not met. They are stated in DECISIONS.md:
-# one JDBC-write family instead of three, so there is no T1 service;
-# explicit JDBC in two services instead of three;
-# messaging in two services instead of three.
-# The fourth Boot 3 service is not the next repository by stars.
+# Frozen again. This commit replaces the first freeze.
+# The pilot is reitti. The first freeze's pilot was spring-petclinic-rest.
+# What changed, and which requirements are still open, is in DECISIONS.md.
 services:
   - name: spring-petclinic-rest
     family: petclinic
@@ -19,7 +16,6 @@ services:
     build_tool: maven
     jdk: 17
     held_out: false
-    pilot: true
     recipe:
       subdir: .
       build_image: ""
@@ -217,78 +213,10 @@ services:
       jdbc: false
       jpa_writes: false
       security: true
-      messaging: true
+      messaging: false
     build_tool: maven
     jdk: 8
-    held_out: false
-    recipe:
-      subdir: .
-      build_image: maven:3.9.9-eclipse-temurin-8
-      build: |
-        test -n "$JAGO_CACHE"
-        docker run --rm --label jago-clerk=1 \
-          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
-          maven:3.9.9-eclipse-temurin-8 \
-          mvn -B -DskipTests -pl notification-service -am package -Dmaven.repo.local=/root/.m2
-      jar: notification-service/target/notification-service.jar
-      source_roots:
-        - notification-service/src/main/java
-      dependencies:
-        - name: mongo
-          image: mongo:7
-          port: "27018:27017"
-        - name: rabbitmq
-          image: rabbitmq:3-management
-          port: "5673:5672"
-      boot:
-        command: |
-          docker run --rm --label jago-clerk=1 -p 18090:8000 \
-            -e CONFIG_SERVICE_PASSWORD=dummy \
-            -e NOTIFICATION_SERVICE_PASSWORD=dummy \
-            -e SPRING_CLOUD_CONFIG_ENABLED=false \
-            -e SPRING_CLOUD_CONFIG_FAIL_FAST=false \
-            -v "$PWD/notification-service/target/notification-service.jar":/app/app.jar \
-            eclipse-temurin:8-jre \
-            java \
-            -Dspring.cloud.config.enabled=false \
-            -Dspring.cloud.config.fail-fast=false \
-            -Deureka.client.enabled=false \
-            -Deureka.client.register-with-eureka=false \
-            -Deureka.client.fetch-registry=false \
-            -jar /app/app.jar \
-            --spring.rabbitmq.host=host.docker.internal \
-            --spring.rabbitmq.port=5673 \
-            --spring.rabbitmq.username=guest \
-            --spring.rabbitmq.password=guest \
-            --spring.data.mongodb.host=host.docker.internal \
-            --spring.data.mongodb.port=27018 \
-            --spring.data.mongodb.database=piggymetrics \
-            --security.oauth2.resource.user-info-uri=http://127.0.0.1:9/uaa/users/current \
-            --security.oauth2.client.client-id=notification-service \
-            --security.oauth2.client.client-secret=dummy \
-            --security.oauth2.client.access-token-uri=http://127.0.0.1:9/uaa/oauth/token \
-            --security.oauth2.client.grant-type=client_credentials \
-            --security.oauth2.client.scope=server \
-            --server.port=8000 \
-            --server.servlet.context-path=/notifications \
-            --backup.cron='0 0 12 * * *' \
-            --remind.cron='0 0 0 * * *' \
-            --spring.mail.host=127.0.0.1 \
-            --spring.mail.port=2525 \
-            --spring.mail.username=dev-user \
-            --spring.mail.password=dev-password
-      ready:
-        url: http://127.0.0.1:18090/notifications/actuator/health
-        status: 401
-      reference_configs:
-        - name: notification-service
-          files:
-            - config/src/main/resources/shared/notification-service.yml
-          note: Shipped config-server document. This boot did not start the config server. The cron, mail, and OAuth client values were passed on the command line. Mongo has no username.
-        - name: shared
-          files:
-            - config/src/main/resources/shared/application.yml
-          note: Shipped shared document. Eureka and the config client were turned off for this boot. Rabbit was pointed at the container above, and the process connected.
+    held_out: true
   - name: spring-petclinic
     family: petclinic
     repo: https://github.com/spring-projects/spring-petclinic
@@ -343,7 +271,54 @@ services:
       messaging: false
     build_tool: maven
     jdk: 8
-    held_out: true
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: maven:3.9.9-eclipse-temurin-8
+      build: |
+        test -n "$JAGO_CACHE"
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.9-eclipse-temurin-8 \
+          mvn -B -DskipTests -pl yudao-server -am package -Dmaven.repo.local=/root/.m2
+      jar: yudao-server/target/yudao-server.jar
+      source_roots:
+        - yudao-server/src/main/java
+      dependencies:
+        - name: mysql
+          image: mysql:8.4
+          port: "13306:3306"
+          env:
+            MYSQL_ROOT_PASSWORD: clerk
+          init: sql/mysql/ruoyi-vue-pro.sql
+          database: ruoyi-vue-pro-jdk8
+          note: Create the database before importing. The dump has no CREATE DATABASE.
+        - name: redis
+          image: redis:7-alpine
+          port: "16379:6379"
+      boot:
+        command: |
+          docker run --rm --label jago-clerk=1 -p 18084:48080 \
+            -v "$PWD/yudao-server/target/yudao-server.jar":/app/app.jar \
+            eclipse-temurin:8-jre \
+            java -jar /app/app.jar --spring.profiles.active=local \
+            --spring.datasource.dynamic.datasource.master.url="jdbc:mysql://host.docker.internal:13306/ruoyi-vue-pro-jdk8?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true" \
+            --spring.datasource.dynamic.datasource.master.username=root \
+            --spring.datasource.dynamic.datasource.master.password=clerk \
+            --spring.datasource.dynamic.datasource.slave.url="jdbc:mysql://host.docker.internal:13306/ruoyi-vue-pro-jdk8?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true" \
+            --spring.datasource.dynamic.datasource.slave.username=root \
+            --spring.datasource.dynamic.datasource.slave.password=clerk \
+            --spring.redis.host=host.docker.internal \
+            --spring.redis.port=16379
+      ready:
+        url: http://127.0.0.1:18084/admin-api/system/captcha/get
+        status: 200
+      reference_configs:
+        - name: local
+          note: The profile this boot used.
+        - name: schema
+          files:
+            - sql/mysql/ruoyi-vue-pro.sql
   - name: xxl-job
     family: xxl-job
     repo: https://github.com/xuxueli/xxl-job
@@ -357,99 +332,7 @@ services:
       messaging: false
     build_tool: maven
     jdk: 17
-    held_out: false
-    recipe:
-      subdir: .
-      build_image: maven:3.9.9-eclipse-temurin-21
-      build: |
-        test -n "$JAGO_CACHE"
-        docker run --rm --label jago-clerk=1 \
-          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
-          maven:3.9.9-eclipse-temurin-21 \
-          mvn -B -DskipTests -pl xxl-job-admin -am package -Dmaven.repo.local=/root/.m2
-      jar: xxl-job-admin/target/xxl-job-admin-3.5.1-SNAPSHOT.jar
-      source_roots:
-        - xxl-job-admin/src/main/java
-      dependencies:
-        - name: mysql
-          image: mysql:8.4
-          port: "13306:3306"
-          env:
-            MYSQL_ROOT_PASSWORD: clerk
-          init: doc/db/tables_xxl_job.sql
-          database: xxl_job
-      boot:
-        command: |
-          mkdir -p "$JAGO_CACHE/xxl-logs"
-          java -DLOG_HOME="$JAGO_CACHE/xxl-logs" -jar xxl-job-admin/target/xxl-job-admin-3.5.1-SNAPSHOT.jar --server.port=18080 \
-            --spring.datasource.url="jdbc:mysql://127.0.0.1:13306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false" \
-            --spring.datasource.username=root \
-            --spring.datasource.password=clerk
-      ready:
-        url: http://127.0.0.1:18080/
-        status: 302
-      reference_configs:
-        - name: default
-          files:
-            - xxl-job-admin/src/main/resources/application.properties
-          note: This boot overrode the datasource and set LOG_HOME. Without LOG_HOME the process exits.
-        - name: mysql-schema
-          files:
-            - doc/db/tables_xxl_job.sql
-  - name: newbee-mall
-    family: newbee-mall
-    repo: https://github.com/newbee-ltd/newbee-mall
-    rev: a069069b07027613bf0e7f571736be86f431faee
-    boot_major: 2
-    features:
-      mvc: true
-      jdbc: false
-      jpa_writes: false
-      security: false
-      messaging: false
-    build_tool: maven
-    jdk: 8
-    held_out: false
-    recipe:
-      subdir: .
-      build_image: maven:3.9.9-eclipse-temurin-17
-      build: |
-        test -n "$JAGO_CACHE"
-        docker run --rm --label jago-clerk=1 \
-          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
-          maven:3.9.9-eclipse-temurin-17 \
-          mvn -B -DskipTests package -Dmaven.repo.local=/root/.m2
-      jar: target/newbee-mall-1.0.0-SNAPSHOT.jar
-      source_roots:
-        - src/main/java
-      dependencies:
-        - name: mysql
-          image: mysql:8.4
-          port: "13306:3306"
-          env:
-            MYSQL_ROOT_PASSWORD: clerk
-          init: src/main/resources/newbee_mall_schema.sql
-          database: newbee_mall_db
-      boot:
-        command: |
-          docker run --rm --label jago-clerk=1 -p 18085:28089 \
-            -v "$PWD/target/newbee-mall-1.0.0-SNAPSHOT.jar":/app/app.jar \
-            eclipse-temurin:17-jre \
-            java -jar /app/app.jar \
-            --spring.datasource.url="jdbc:mysql://host.docker.internal:13306/newbee_mall_db?useUnicode=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8&autoReconnect=true&useSSL=false&allowMultiQueries=true&allowPublicKeyRetrieval=true" \
-            --spring.datasource.username=root \
-            --spring.datasource.password=clerk
-      ready:
-        url: http://127.0.0.1:18085/admin/login
-        status: 200
-      reference_configs:
-        - name: default
-          files:
-            - src/main/resources/application.properties
-          note: The project declares Java 8. The verified build and boot used Temurin 17.
-        - name: schema
-          files:
-            - src/main/resources/newbee_mall_schema.sql
+    held_out: true
   - name: nacos
     family: nacos
     repo: https://github.com/alibaba/nacos
@@ -463,7 +346,63 @@ services:
       messaging: false
     build_tool: maven
     jdk: 17
-    held_out: true
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: ""
+      build: |
+        test -n "$JAGO_CACHE"
+        chmod +x mvnw
+        ./mvnw -B -Prelease-nacos -Dmaven.test.skip=true -DskipTests install -Dmaven.repo.local="$JAGO_CACHE/m2"
+        rm -rf "$JAGO_CACHE/nacos-dist"
+        mkdir -p "$JAGO_CACHE/nacos-dist"
+        tar -C "$JAGO_CACHE/nacos-dist" -xzf distribution/target/nacos-server-3.3.1.tar.gz
+      jar: distribution/target/nacos-server-3.3.1.tar.gz
+      source_roots:
+        - console/src/main/java
+        - config/src/main/java
+        - core/src/main/java
+      dependencies:
+        - name: mysql
+          image: mysql:8.4
+          port: "13306:3306"
+          env:
+            MYSQL_ROOT_PASSWORD: clerk
+          init: conf/mysql-schema.sql
+          database: nacos
+          note: The schema file is inside the unpacked distribution, at conf/mysql-schema.sql. Create the database before importing.
+      boot:
+        command: |
+          # $DIST is the unpacked nacos/ directory from the tarball above.
+          # On JDK 21, move the Derby engine jars out of plugins/ or the
+          # process dies with a sealed-package error. Leave
+          # nacos-datasource-plugin-derby-3.3.1.jar in plugins/.
+          mkdir -p "$DIST/plugins-disabled"
+          find "$DIST/plugins" -maxdepth 1 -type f \( -name 'derby-*.jar' -o -name 'derbyshared-*.jar' -o -name 'derbytools-*.jar' \) -exec mv {} "$DIST/plugins-disabled/" \;
+          # Fill the empty startup properties. The token value below is the
+          # example already present in the project's application.properties.
+          # Then start in standalone mode on the host JDK 21. The JDBC URL
+          # uses 127.0.0.1 because the process is on the host.
+          #   nacos.plugin.auth.nacos.token.secret.key=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg=
+          #   nacos.core.auth.server.identity.key=serverIdentity
+          #   nacos.core.auth.server.identity.value=security
+          #   nacos.server.main.port=18848
+          #   spring.sql.init.platform=mysql
+          #   nacos.plugin.datasource.db.num=1
+          #   nacos.plugin.datasource.db.url.0=jdbc:mysql://127.0.0.1:13306/nacos?characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+          #   nacos.plugin.datasource.db.user=root
+          #   nacos.plugin.datasource.db.password=clerk
+          ( cd "$DIST" && bash bin/startup.sh -m standalone )
+      ready:
+        url: http://127.0.0.1:18848/nacos/
+        status: 200
+      reference_configs:
+        - name: mysql
+          note: The configuration this boot used. PostgreSQL was not started.
+        - name: example-properties
+          files:
+            - conf/application.properties
+          note: Path inside the unpacked distribution. The token secret filled in at boot is the example already in that file.
   - name: jeecg
     family: jeecg
     repo: https://github.com/jeecgboot/JeecgBoot
@@ -614,8 +553,8 @@ services:
       mvc: true
       jdbc: false
       jpa_writes: false
-      security: false
-      messaging: false
+      security: true
+      messaging: true
     build_tool: maven
     jdk: 21
     held_out: false
@@ -663,11 +602,11 @@ services:
         - name: shipped
           files:
             - src/main/resources/application.yml
-          note: An empty AI_API_KEY fails bean creation. The verified boot set a non-empty dummy and left AMQP, Elasticsearch, and ShardingSphere off.
+          note: An empty AI_API_KEY fails bean creation. The verified boot set a non-empty dummy and left AMQP, Elasticsearch, and ShardingSphere off. Messaging is true because the application has a Rabbit listener and a producer. This refreeze did not boot it again with a broker. Security is true because the application configures a SecurityFilterChain.
         - name: amqp-on
           files:
             - src/main/resources/application.yml
-          note: Two later boots with AMQP enabled reached HTTP 401 and did not open a broker connection. Messaging stays false.
+          note: Two earlier boots with AMQP enabled reached HTTP 401 and did not open a broker connection. The messaging boolean follows the application code, not that boot.
   - name: eladmin
     family: eladmin
     repo: https://github.com/elunez/eladmin
@@ -731,6 +670,294 @@ services:
           files:
             - eladmin-system/src/main/resources/config/application-prod.yml
           note: The verified boot did not select a profile. It overrode the Druid URL and pointed Redis at the container with REDIS_HOST and REDIS_PORT. The project declares Java 8. The build and the run used Temurin 17.
+  - name: reitti
+    family: reitti
+    repo: https://github.com/dedicatedcode/reitti
+    rev: c34a69913b2e7567ae0e74980b986c40a59503a1
+    boot_major: 4
+    features:
+      mvc: true
+      jdbc: true
+      jpa_writes: false
+      security: true
+      messaging: false
+    build_tool: maven
+    jdk: 25
+    held_out: false
+    pilot: true
+    recipe:
+      subdir: .
+      build_image: eclipse-temurin:25-jdk
+      build: |
+        test -n "$JAGO_CACHE"
+        # The image has a JDK and no Maven. Unpack Maven 3.9.11 at $JAGO_CACHE/maven.
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -v "$JAGO_CACHE/maven":/opt/maven -w /src \
+          eclipse-temurin:25-jdk \
+          /opt/maven/bin/mvn -B -DskipTests package -Dmaven.repo.local=/root/.m2
+      jar: target/reitti-app.jar
+      source_roots:
+        - src/main/java
+      dependencies:
+        - name: postgis
+          image: imresamu/postgis:17-3.5-alpine
+          port: "25432:5432"
+          env:
+            POSTGRES_USER: reitti
+            POSTGRES_PASSWORD: reitti
+            POSTGRES_DB: reittidb
+          note: >
+            postgis/postgis has no linux/arm64 manifest. This image does.
+            After it is up, CREATE EXTENSION IF NOT EXISTS postgis and
+            CREATE EXTENSION IF NOT EXISTS btree_gist. The official image
+            creates postgis; btree_gist was created by hand.
+        - name: redis
+          image: redis:7-alpine
+          port: "25479:6379"
+      boot:
+        command: |
+          # Host java is Temurin 21. This tree's class version needs 25.
+          # $JAVA25 is a Temurin 25 JDK (the verified boot used 25.0.5.1).
+          "$JAVA25" -jar target/reitti-app.jar \
+            --server.port=18091 \
+            --spring.datasource.url=jdbc:postgresql://127.0.0.1:25432/reittidb \
+            --spring.datasource.username=reitti \
+            --spring.datasource.password=reitti \
+            --spring.data.redis.host=127.0.0.1 \
+            --spring.data.redis.port=25479
+      ready:
+        url: http://127.0.0.1:18091/actuator/health
+        status: 200
+      reference_configs:
+        - name: default
+          files:
+            - src/main/resources/application.properties
+          note: >
+            Datasource jdbc:postgresql://localhost:5432/reittidb, user
+            reitti. Redis localhost:6379. The verified boot overrode both
+            onto the containers above. Quartz uses the JDBC job store.
+            Built in eclipse-temurin:25-jdk. The pin checkout has a real
+            .git directory, which the git-commit-id plugin requires.
+        - name: docker
+          files:
+            - src/main/resources/application-docker.properties
+  - name: metersphere
+    family: metersphere
+    repo: https://github.com/metersphere/metersphere
+    rev: ff4bcf55a5f10ee69cd1a900ed9e016907ce559c
+    boot_major: 3
+    features:
+      mvc: true
+      jdbc: false
+      jpa_writes: false
+      security: false
+      messaging: true
+    build_tool: maven
+    jdk: 21
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: ""
+      build: |
+        test -n "$JAGO_CACHE"
+        # An antrun step requires frontend/dist to exist. The verified
+        # build created that directory with a placeholder file. The jar
+        # is the API without the UI assets.
+        mkdir -p frontend/dist
+        test -f frontend/dist/README-clerk.txt || echo placeholder > frontend/dist/README-clerk.txt
+        mvn -B -DskipTests -pl backend/app -am package -Dmaven.repo.local="$JAGO_CACHE/m2"
+      jar: backend/app/target/app-3.x.jar
+      source_roots:
+        - backend/app/src/main/java
+        - backend/services/system-setting/src/main/java
+        - backend/services/api-test/src/main/java
+      dependencies:
+        - name: mysql
+          image: mysql:8.4
+          port: "25435:3306"
+          env:
+            MYSQL_ROOT_PASSWORD: clerk
+            MYSQL_DATABASE: metersphere
+          note: >
+            Start the server with --character-set-server=utf8mb4
+            --collation-server=utf8mb4_general_ci. Without that, Flyway
+            V3.1.0_2_1__data.sql fails on a mix of utf8mb4_general_ci and
+            utf8mb4_0900_ai_ci.
+        - name: redis
+          image: redis:7-alpine
+          port: "25437:6379"
+        - name: kafka
+          image: apache/kafka:3.8.1
+          port: "25436:9092"
+          note: The verified process started with this broker. A quorum health check was not part of the ready check.
+        - name: s3
+          image: adobe/s3mock:latest
+          port: "25438:9090"
+          env:
+            initialBuckets: metersphere
+          note: >
+            minio/minio could not be pulled (access denied, and the
+            standalone binary URL returned HTTP 410). The S3 mock stood
+            in. MinioConfig logged lifecycle errors and startup continued.
+      boot:
+        command: |
+          # Shipped logback writes /opt/metersphere/logs. Point logging.config
+          # at a console-only file. jmeter.home must contain bin/jmeter.properties.
+          # Hikari runs SET NAMES so Flyway literals match the column collation.
+          java -jar backend/app/target/app-3.x.jar \
+            --logging.config="$JAGO_CACHE/metersphere-logback.xml" \
+            --server.port=18094 \
+            --management.server.port=18095 \
+            --management.endpoints.enabled-by-default=true \
+            --management.endpoint.health.enabled=true \
+            --management.endpoints.web.exposure.include=health \
+            --jmeter.home="$JAGO_CACHE/jmeter-home" \
+            --spring.datasource.url="jdbc:mysql://127.0.0.1:25435/metersphere?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false" \
+            --spring.datasource.username=root \
+            --spring.datasource.password=clerk \
+            --spring.datasource.hikari.connection-init-sql="SET NAMES utf8mb4 COLLATE utf8mb4_general_ci" \
+            --kafka.bootstrap-servers=127.0.0.1:25436 \
+            --spring.redis.redisson.file="file:$JAGO_CACHE/metersphere-redisson.yml" \
+            --minio.endpoint=http://127.0.0.1:25438 \
+            --minio.access-key=metersphere \
+            --minio.secret-key=metersphere
+      ready:
+        url: http://127.0.0.1:18094/actuator/health
+        status: 302
+        note: Authentication-Status is invalid. The management port did not answer. The log said Started Application.
+      reference_configs:
+        - name: commons
+          files:
+            - backend/app/src/main/resources/commons.properties
+          note: >
+            Flyway locations classpath:migration. Kafka missing-topics-fatal
+            is false. Auth in this service is Apache Shiro, so security is
+            false. KafkaTemplate and KafkaListener in the packaged services
+            are why messaging is true. Built and run on the host Temurin 21
+            JDK with Maven 3.9.11. The verified MySQL is 8.4.
+  - name: shenyu
+    family: shenyu
+    repo: https://github.com/apache/shenyu
+    rev: 77961e9c51d956b7aae523403887de200f3fca59
+    boot_major: 3
+    features:
+      mvc: true
+      jdbc: false
+      jpa_writes: false
+      security: false
+      messaging: false
+    build_tool: maven
+    jdk: 17
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: ""
+      build: |
+        test -n "$JAGO_CACHE"
+        # javadoc fails on a bad @param. The plugin declares no repackage
+        # execution, and package does not install reactor SNAPSHOTs, so a
+        # later -rf or a lone spring-boot:repackage cannot see them.
+        mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true \
+          -pl shenyu-admin -am install -Dmaven.repo.local="$JAGO_CACHE/m2"
+        mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true \
+          -pl shenyu-admin package spring-boot:repackage -Dmaven.repo.local="$JAGO_CACHE/m2"
+      jar: shenyu-admin/target/shenyu-admin.jar
+      source_roots:
+        - shenyu-admin/src/main/java
+      dependencies: []
+      boot:
+        command: |
+          java -jar shenyu-admin/target/shenyu-admin.jar \
+            --server.port=18097 \
+            --shenyu.jwt.secretKey=clerk-refreeze-key-0123456789abcdef
+      ready:
+        url: http://127.0.0.1:18097/actuator/health
+        status: 200
+      reference_configs:
+        - name: h2
+          files:
+            - shenyu-admin/src/main/resources/application.yml
+            - shenyu-admin/src/main/resources/application-h2.yml
+          note: >
+            The default profile is h2, in memory. The booted process is
+            shenyu-admin (Spring MVC). The gateway is WebFlux and was not
+            booted. Auth is Apache Shiro, so security is false. There is
+            no Kafka or Rabbit listener in shenyu-admin. The project
+            declares Java 17. The verified build and boot used Temurin 21.
+            jwt.secretKey is commented out in application.yml; without the
+            command-line value the process refuses to start.
+  - name: wvp-gb28181-pro
+    family: wvp-gb28181-pro
+    repo: https://github.com/648540858/wvp-GB28181-pro
+    rev: f5c95211b6f6747656cb07aac7cafc9527513d6a
+    boot_major: 3
+    features:
+      mvc: true
+      jdbc: false
+      jpa_writes: false
+      security: true
+      messaging: false
+    build_tool: maven
+    jdk: 21
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: ""
+      build: |
+        test -n "$JAGO_CACHE"
+        mvn -B -DskipTests package -Dmaven.repo.local="$JAGO_CACHE/m2"
+      jar: target/wvp-pro-3.0.0-TIMESTAMP.jar
+      source_roots:
+        - src/main/java
+      dependencies:
+        - name: redis
+          image: redis:7-alpine
+          port: "25437:6379"
+          note: No password. The verified boot used database 2.
+      boot:
+        command: |
+          # finalName appends maven.build.timestamp (MMddHHmm), so the jar
+          # name changes every build. copy-resources runs after repackage,
+          # so application-standalone.yml is not inside the jar. Point Spring
+          # at the checkout. DataSourceDefaults then uses the embedded H2
+          # file when spring.datasource.url is unset.
+          java -jar target/wvp-pro-3.0.0-*.jar \
+            --spring.config.additional-location=file:src/main/resources/ \
+            --server.port=18096 \
+            --ftp.enable=false \
+            --jt1078.enable=false \
+            --spring.data.redis.host=127.0.0.1 \
+            --spring.data.redis.port=25437 \
+            --spring.data.redis.database=2
+      ready:
+        url: http://127.0.0.1:18096/api/user/login
+        status: 400
+        note: POST with an empty JSON body. The body is the application's own error JSON. GET / is 404 from that same handler when the UI assets are not in the jar.
+      reference_configs:
+        - name: standalone
+          files:
+            - src/main/resources/application.yml
+            - src/main/resources/application-standalone.yml
+          note: >
+            Profile standalone. Boot parent 3.4.4. spring-boot-starter-jdbc
+            is on the classpath and there is no JdbcTemplate write, so jdbc
+            is false. SecurityFilterChain is why security is true. Built and
+            run on the host Temurin 21 JDK with Maven 3.9.11. Dependencies
+            resolved from maven.aliyun.com.
+  - name: alf.io
+    family: alf.io
+    repo: https://github.com/alfio-event/alf.io
+    rev: d1d0c802218fd16434bab02ce644a0c2d9c88a5f
+    boot_major: 4
+    features:
+      mvc: true
+      jdbc: true
+      jpa_writes: false
+      security: true
+      messaging: false
+    build_tool: gradle
+    jdk: 25
+    held_out: true
 excluded:
   - name: zipkin
     repo: https://github.com/openzipkin/zipkin
@@ -742,13 +969,13 @@ excluded:
     reason: Three builds failed. core-backend cannot resolve io.dataease:dataease-license-sdk:3.4.0 from Maven Central or the fit2cloud public repository, and this tree does not build that artifact.
   - name: thingsboard
     repo: https://github.com/thingsboard/thingsboard
-    rev: ""
-    reason: Not cloned and not booted. The root POM depends on org.thingsboard.ai:common:2.1.13-SNAPSHOT. That artifact is not on Maven Central, and the POM's private repository returns HTTP 401. No Spring MVC handler was named and PostgreSQL was not started.
+    rev: 6783334703d1e282773e685a7288ed3c51c59c99
+    reason: Not cloned and not booted. The root POM depends on org.thingsboard.ai:common:2.1.13-SNAPSHOT. That artifact is not on Maven Central, and the POM's private repository returns HTTP 401. No Spring MVC handler was named and PostgreSQL was not started. The rev is the default-branch tip recorded on 2026-12-10. The POM was not re-cloned.
   - name: fineract
     repo: https://github.com/apache/fineract
     rev: 98fa00773b22bec7c7373e7de1b0eec542d888bf
     reason: Eligibility rule 1. The HTTP API is JAX-RS (Jersey). The transactional JDBC write and the access-denied request are JAX-RS resources. The only production Spring MVC controller is a login page, and it does not write. The revision was built on a downloaded Temurin 25 JDK and it did boot against PostgreSQL. The exclusion is the HTTP stack.
   - name: gravitee-api-management
     repo: https://github.com/gravitee-io/gravitee-api-management
-    rev: ""
-    reason: Not a Spring Boot service. The parent is gravitee-parent and the standalone process is Jetty. Not cloned.
+    rev: 24465398766462650959643e2d30bacb559840ba
+    reason: Not a Spring Boot service. The parent is gravitee-parent and the standalone process is Jetty. Not cloned. The rev is the default-branch tip recorded on 2026-12-10. The POM was not re-cloned.

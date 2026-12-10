@@ -1,101 +1,181 @@
 # Decisions
 
-The selection rule left these choices open, or a requirement could not be met. The rule was not weakened in silence.
+The selection rule left these choices open, or a requirement could not be met. The rule was not weakened in silence. This file replaces the decisions of the first freeze. The corpus is frozen again by the commit that adds this text.
 
-## The pilot is spring-petclinic-rest, not Fineract
+## What the feature booleans mean
 
-Question: which JDBC-write family is the pilot?
+Applied to every service in this corpus.
 
-Choice: family `petclinic`, service `spring-petclinic-rest` (`spring-petclinic/spring-petclinic-rest` at `476026ae8bc519b197bc70d55f936b3c6449972d`). It is not held out. The classic `spring-projects/spring-petclinic` stays in the corpus as well, because the rule requires it, and it is not the JDBC-write service.
+`security` is true when the booted service's application code configures Spring Security: a `SecurityFilterChain`, a Boot 2 `WebSecurityConfigurerAdapter`, or method security (`@EnableMethodSecurity`, `@EnableGlobalMethodSecurity`, or `@PreAuthorize` with security enabled). Apache Shiro and Sureness are not Spring Security.
 
-Alternatives: keep `fineract` (the choice in `13141e0`); take `nacos`; take `thingsboard`.
+`messaging` is true when the booted service's application code produces or consumes messages: `KafkaTemplate`, `@KafkaListener`, `AmqpTemplate`, `RabbitTemplate`, `@RabbitListener`, `JmsTemplate`, `@JmsListener`, or `StreamBridge`. A dependency, a sample module that is not in the booted service, or spring-cloud-bus alone is not enough.
 
-Why this replaces `13141e0`: a JDBC-write candidate has to be a single deployable MVC service, and the transactional JDBC write and the denied request have to be Spring MVC handler methods (`@RestController` / `@RequestMapping`). Fineract's API resources are JAX-RS (`@Path`). `DatatablesApiResource` is `@Path("/v1/datatables")`, and the insert that the previous T10 operation named is a JAX-RS method. The only production Spring MVC controller is `LoginController`, a `@GetMapping("/login")` that returns the view name `login`. That is not a JDBC write. Fineract does not meet the definition. It is excluded under eligibility rule 1. It was built on a downloaded Temurin 25 JDK and it did boot against PostgreSQL; the exclusion is the HTTP stack, not a failed boot.
+`jdbc` is true when the booted service uses explicit SQL through `JdbcTemplate`, `NamedParameterJdbcTemplate`, `JdbcClient`, or Spring Data JDBC. A JDBC starter on the classpath with no such use is false.
 
-`spring-petclinic-rest` is the next family that meets every part, and the only one that does.
+## How this corpus differs from the first freeze
 
-- Handler: `OwnerRestControllerV1.addOwner`, `POST /petclinic/api/owners`, declared `@RestController` and `@RequestMapping("/api")`. The mapping comes from the OpenAPI interface it implements.
-- Transaction: `ClinicServiceImpl.saveOwner` is `org.springframework.transaction.annotation.Transactional` and calls `ownerRepository.save`.
-- JDBC: with profile `jdbc`, that repository is `JdbcOwnerRepositoryImpl`. `save` inserts through `SimpleJdbcInsert` or updates through `NamedParameterJdbcTemplate`. `JdbcOwnerRepositoryImpl.delete` is annotated `jakarta.transaction.Transactional`, which is the JTA annotation. The Spring transaction boundary is the service method, and that is the one this decision relies on.
-- Access rule: `BasicAuthenticationConfig` is active only when `petclinic.security.enable=true`. Its `SecurityFilterChain` requires `anyRequest().authenticated()` with HTTP Basic. `addOwner` is also `@PreAuthorize("hasRole(@roles.OWNER_ADMIN)")`. The shipped default leaves security off. This boot set it on.
-- PostgreSQL: `application-postgres.properties` selects PostgreSQL by configuration (`POSTGRES_URL`, default `jdbc:postgresql://localhost/petclinic`). This boot set `POSTGRES_URL` to the labelled PostgreSQL 18.3 container and set `spring.docker.compose.enabled=false`, because that profile otherwise starts the project's own Compose file. The process logged profiles `postgres` and `jdbc`, connected, and `GET /petclinic/actuator/health` returned 200 as `admin`/`admin` and 401 with no credentials. The body status was UP.
-- History: `git rev-list --count HEAD -- 'src/main/**/*.java'` at the pin is 279, which is at least 40.
+The first freeze listed 14 services. Its pilot was `spring-petclinic-rest`. It held out `ruoyi`, `nacos`, and `kkfileview`. It had one JDBC-write family.
 
-Families checked and rejected as JDBC-write candidates:
+This refreeze:
 
-- `fineract` (`12b96fdb`). JAX-RS, as above.
-- `shenyu`, `cas`, `jeesite`, `mall`, `ruoyi`, `xxl-job`. No transactional Spring JDBC write in the booted service. `cas` (`0ab2b186`) hashes below Fineract; its default Tomcat starter does not include the JDBC modules. `jeesite` (`0bf93eee`) is MyBatis.
-- `gravitee` (`3ac47aae`). Not a Spring Boot service. The parent is `gravitee-parent` and the standalone process is Jetty.
-- `nacos` (`569bf0af`). It has Spring MVC controllers and explicit `JdbcTemplate` writes inside `TransactionTemplate`, and it configures Spring Security, so the feature booleans `jdbc` and `security` stay true. It is not a JDBC-write candidate: every `SecurityFilterChain` permits `/**`, and the boot that succeeded was MySQL, not PostgreSQL.
-- `thingsboard` (`b5ad60de`). Not cloned and not booted. The root POM depends on `org.thingsboard.ai:common:2.1.13-SNAPSHOT`, which is not on Maven Central, and the private repository returns HTTP 401. A handler was not named and PostgreSQL was not started, so it is not a candidate.
+- Adds `reitti`, `metersphere`, `shenyu`, `wvp-gb28181-pro`, and `alf.io`.
+- Removes `newbee-mall`.
+- Changes the pilot from `spring-petclinic-rest` to `reitti`. The makers had already been shown `spring-petclinic-rest`. That does not keep it as the pilot. The rule picks the pilot, and the rule now picks `reitti`.
+- Holds out `piggymetrics`, `xxl-job`, `kkfileview`, and `alf.io`. `ruoyi` and `nacos` are no longer held out. `kkfileview` stays held out.
+- Sets `piggymetrics` `messaging` to false. The earlier boot did connect to RabbitMQ. `notification-service` has no application producer or consumer.
+- Sets `novel` `security` to true and `messaging` to true. The application configures a `SecurityFilterChain` and has a Rabbit listener and a producer. The verified boot left AMQP off. This refreeze did not boot it again with a broker.
+- Leaves `ruoyi` `messaging` false. Listeners exist in framework starters. The booted server does not include those modules.
+- Leaves `jeecg` `messaging` false. The Rabbit listeners are in a cloud-test sample, not in the booted application.
+- Leaves `metersphere` and `shenyu` `security` false. Both use Apache Shiro.
+- Pins the exclusion revisions for `thingsboard` and `gravitee-api-management`. The trees were not re-cloned.
 
-No other family both names such a handler and was booted on PostgreSQL. The corpus therefore has one JDBC-write family, not the three the rule requires. There is no second family to hold out, and there is no T1 service. PetClinic's family is never held out, which does not change that result: it is the pilot, and it would have been skipped in the every-third count anyway.
+No file outside `corpus/` and `docs/reviews/` names the families added here.
 
-## Replay walk for spring-petclinic-rest
+## The pilot changed
 
-Question: the pin `476026ae` does not change main Java. Several later commits change only the OpenAPI document, tests, or dependencies.
+Question: which JDBC-write family is the pilot, once more than one family meets the definition?
 
-Choice: `git log --no-merges` from the pin. Skip a commit with no Java file under `src/main/java`, and skip formatting, renames, refactors, and dependency or build commits. Take twenty. The oldest is `85366a56` (2025-04-15, Boot 3.4.4, artifact 3.4.3).
+Choice: family `reitti`, service `reitti` (`dedicatedcode/reitti` at `c34a69913b2e7567ae0e74980b986c40a59503a1`). It is not held out. `spring-petclinic-rest` stays in the corpus. It is no longer the pilot. `spring-projects/spring-petclinic` stays because the rule requires it, and it is not the JDBC-write service.
 
-Why: the rule says to skip merges, formatting, renames, dependency changes, documentation, and tests-only commits, and to keep features and bug fixes that change main Java. The pin is one of the skips. The oldest built with the host Temurin 21 JDK and `./mvnw`, and it booted with the same command line against a newly created `petclinic` database. Health returned 200 as `admin`/`admin` and 401 without credentials. Profiles were `postgres` and `jdbc`. PostgreSQL reported version 18.3. `--spring.docker.compose.enabled=false` is not a property this revision defines; the process started with it on the command line anyway. One earlier boot of this same jar returned 401 for `admin`/`admin` because `DROP DATABASE` had been run inside a transaction and the previous pin's bcrypt user was still in the table. That was a clerk error, not a recipe change. The clean-database boot is the one that counts.
+The JDBC-write families that were built and booted, ordered by the SHA-256 of the lower-case family name:
+
+| Family | SHA-256 prefix | Built and booted on PostgreSQL | Role |
+| --- | --- | --- | --- |
+| reitti | `58389cffccfc6506` | yes, this refreeze, PostGIS | pilot, not held out |
+| petclinic | `c256e6792411d5e8` | yes, the first freeze, not repeated | skipped for the holdout |
+| alf.io | `f28ddc6cf3a34175` | yes, this refreeze, PostgreSQL 17 | held out, the T1 service |
+
+`reitti` is first, so it is the pilot. `petclinic` would be second. The rule says to skip PetClinic when it would be the second, and to take the next. `alf.io` is that next family. It is held out. Its handler, its SQL, its access rule, and the T1 operation are in `sealed/alfio.yaml`. This file does not repeat them.
+
+Public facts for `alf.io`: 1635 stars on 2026-12-10, Boot 4.1.2, Gradle, JDK 25, pin `d1d0c802218fd16434bab02ce644a0c2d9c88a5f`, 2292 commits touching `src/main/java` (GitHub history at that pin). It meets every clause of the definition.
+
+`reitti` meets every clause. 2740 stars on 2026-12-10. Boot parent 4.1.2. Maven. JDK 25. One module, jar `target/reitti-app.jar`. `git rev-list --count HEAD -- src/main/java` at the pin is 324.
+
+- Handler and SQL: `UserSettingsController.createUser` (`POST /settings/users`) calls `UserJdbcService.createUser`. That class is `@Transactional`. The statement is `INSERT INTO users (username, password, display_name, role, user_type, profile_url, external_id, version) VALUES (?, ?, ?, ?, ?, ?, ?, 1) RETURNING id`, through `JdbcTemplate`.
+- Access rule: `SecurityConfig` has a `SecurityFilterChain`. `/settings/**` requires `hasAnyRole(ADMIN, USER)`. The handler also refuses the call unless the signed-in user's role is `ADMIN`.
+- REST/JSON: the service has `/api` controllers. The write used for T10 is an HTML form POST. The definition's REST/JSON clause and the transactional write do not have to be the same handler. The denial operation is `GET /api/v1/visits`.
+- PostgreSQL: the verified boot used PostGIS (PostgreSQL 17 plus extensions) and Redis. `GET /actuator/health` returned 200 with status UP. The official `postgis/postgis` image has no linux/arm64 manifest. The recipe uses `imresamu/postgis:17-3.5-alpine`. `postgis` and `btree_gist` were created.
+- The three T10 operations were executed against that process. They are in `pilot-operations.md`. The write is the explicit insert above. The rollback is `POST /settings/users/{id}/delete`: `UserService.deleteUser` is `@Transactional`, deletes child rows, and then `DELETE FROM users` fails a foreign key that the method does not clear. The user row and a child row were still present. The denial is `GET /api/v1/visits` with no credentials, which returned 401 after setup.
+
+`spring-petclinic-rest` still meets the definition. The first freeze built it and booted it on PostgreSQL at `476026ae8bc519b197bc70d55f936b3c6449972d`. This refreeze did not repeat that boot. The handler, the transaction, and the access rule recorded in the first freeze still name that service. 647 stars on 2026-12-10. History at the pin was 279 commits touching main sources.
+
+Two further repositories were in the pool and were not built. Three higher-star families had already qualified, which is as far as the descending-star rule goes. Their source was not re-checked point by point in this refreeze, and they were not booted.
+
+- `onboarding-service` (`TulevaEE/onboarding-service`), 33 stars, pin `5f9d05ab1175f92b112b3b7a2b2bb71ff1ef5f25`, hash `a5e08842cbd4666b`. That hash sits between `reitti` and `petclinic`. If this family had been included it would have been the second JDBC-write family and the T1 holdout. It was not included.
+- `blog-api` (`categolj/blog-api`), 19 stars, pin `23ae16bab3f5a50fac932cb51efad5d9d9c41959`, hash `f03e22a1c5fc31cb`. It would not have changed the pilot or the T1 slot. It was not included. The corpus is at 18 services.
+
+Families checked and rejected as JDBC-write candidates, without a boot in this refreeze:
+
+- `fineract` (`12b96fdb`). JAX-RS. Excluded. The first freeze built it and booted it on PostgreSQL.
+- `eugenp/tutorials` (37303 stars). A tutorial collection, not one service.
+- `apache/dolphinscheduler` (14588). `JdbcTemplate` only in tests.
+- `cas` (`0ab2b186`, 11412 stars). `JdbcTemplate` only in optional support modules. The first freeze found the default deployable has no JDBC. Not rebuilt.
+- `Activiti/Activiti` (10559). `JdbcTemplate` only in tests.
+- `flowable/flowable-engine` (9704). `JdbcTemplate` only in tests.
+- `dromara/hertzbeat` (7494). Boot 4.0.3. Sureness, not Spring Security. No `JdbcTemplate`. The Boot 4 stratum was already full.
+- `metersphere`, `shenyu`, `wvp-gb28181-pro`. Built and booted for the Boot 3 stratum. None has a Spring JDBC write. `metersphere` and `shenyu` use Shiro. `wvp-gb28181-pro` has a `SecurityFilterChain` and a JDBC starter, and no `JdbcTemplate` write.
+- `dependencytrack/dependency-track` (4600). No `JdbcTemplate`.
+- `camunda/camunda-bpm-platform` (4256). No `JdbcTemplate` in the code search. The first freeze found it in tests. Not built.
+- `erupts/erupt` (4078). A framework POM, not one deployable service.
+- `shopizer-ecommerce/shopizer` (3963). No `JdbcTemplate`.
+- `vector4wang/spring-boot-quick` (2795). A collection of samples.
+- `bit4woo/domain_hunter_pro` (2156). A Burp Suite plugin, not a Spring MVC service.
+- `shzlw/poli` (1972, pin `5b90d6adc6f839866cb77854ad33f3cd9e1e26e8`). Boot 2.2.6, SQLite, no Spring Security. Not a JDBC-write candidate. Boot 2 was already full. Not booted.
+- `kadai-io/kadai` (26). A library, not a service.
+- `nacos` (`569bf0af`). Spring MVC, `JdbcTemplate` inside `TransactionTemplate`, and Spring Security. Not a JDBC-write candidate: every `SecurityFilterChain` permits `/**`, and the boot that succeeded was MySQL.
+- `mall`, `ruoyi`, `xxl-job`, `jeecg`, `litemall`, `kkfileview`, `novel`, `eladmin`, `piggymetrics`, `spring-petclinic`. No transactional Spring JDBC write in the booted service. `eladmin`, `spring-petclinic`, and `spring-petclinic-rest` are the three JPA-write services. `spring-petclinic-rest` is both.
+- `gravitee-api-management` (`3ac47aae`). Not Spring Boot. Excluded.
+- `thingsboard` (`b5ad60de`). Not cloned and not booted. Private snapshot. Excluded.
+
+The searches that produced this pool are listed in `considered.md`.
+
+## Replay walk for reitti
+
+Question: the pin is a merge. The history crosses a Boot parent bump from 4.1.1 to 4.1.2.
+
+Choice: walk first-parent from the pin, skip merges, and keep a commit when the diff changes Java under `src/main/java` and is a feature or a bug fix. Subjects that say bugfix are bug-fix. One subject says chore and is kept as feature because the diff removes an API. Twenty commits. The list is `pilot-replay.yaml`.
+
+The oldest is `bf099665231abd1806100309ef46cf501b476fb0` (2026-11-14). It built with the downloaded Temurin 25 JDK and Maven 3.9.11 on the host, and it booted against a new PostGIS database. `GET /actuator/health` returned 200 with status UP. The jar path is still `target/reitti-app.jar`. `java.version` is still 25. The parent on that commit is 4.1.1. The bump to 4.1.2 is `99a836c78f` (2026-11-15), which changes no main Java and is recorded as a recipe note, not as a recipe change. A Docker build of a git worktree failed the git-commit-id plugin because a worktree's `.git` is a file. That is a checkout detail. The host build is the one that counts.
+
+The first freeze's replay of `spring-petclinic-rest` is withdrawn. It kept a non-behavioural commit and called a Boot 3.5 to 4.0 crossing the same recipe.
 
 ## Held-out families
 
-Question: which families are held out, once Fineract is excluded and `petclinic` is the pilot?
+Question: which families are held out, once the pilot is `reitti` and `newbee-mall` is gone?
 
-Choice: in hash order of the lower-case family name, skip `petclinic` (the rule says to, and it is also the pilot), and hold out every third of the rest. That is `ruoyi` (3rd), `nacos` (6th), and `kkfileview` (9th).
+Choice: skip `petclinic` when counting. Order the other families by the same hash. Hold out every third: the 3rd, the 6th, and the 12th. The 9th is `reitti`. It is the pilot, so it occupies that slot and is not held out, and the next family is not promoted into it. Separately, hold out `alf.io` because it is the second JDBC-write family. That hold is not an every-third slot.
 
-The order is `mall`, `piggymetrics`, `ruoyi`, `xxl-job`, `newbee-mall`, `nacos`, `jeecg`, `litemall`, `kkfileview`, `novel`, `eladmin`.
+| # | Family | SHA-256 prefix | Held out |
+| --- | --- | --- | --- |
+| 1 | shenyu | `026c87e02f918672` | no |
+| 2 | mall | `029d33cff2131472` | no |
+| 3 | piggymetrics | `2a9d88b72c293dbe` | yes |
+| 4 | metersphere | `2c8cb50df2dfc312` | no |
+| 5 | ruoyi | `30d4d3592e4d0130` | no |
+| 6 | xxl-job | `31fed86e18bc021e` | yes |
+| 7 | wvp-gb28181-pro | `498babf676bdf686` | no |
+| 8 | nacos | `569bf0af7a7562f3` | no |
+| 9 | reitti | `58389cffccfc6506` | no, the pilot |
+| 10 | jeecg | `bf129c093fe7db24` | no |
+| 11 | litemall | `d4779aa845c09e59` | no |
+| 12 | kkfileview | `df4354a11ce5587b` | yes |
+| 13 | novel | `f2110e6cf92b93ae` | no |
+| 14 | alf.io | `f28ddc6cf3a34175` | yes, the T1 service |
+| 15 | eladmin | `f35bc3d31374d991` | no |
 
-Alternatives: hold `petclinic` out because a naive every-third count would land on it; invent a T1 service from a family that is not a JDBC-write candidate.
+`petclinic` (`c256e6792411d5e8`) is not in that count. `mall` contributes two services. `petclinic` contributes two. Every other family contributes one. That is 18 services.
 
-Why: the rule holds out whole families, never holds PetClinic out, and holds out the second JDBC-write family for T1. There is no second JDBC-write family. The absolute "never held out" rule and the "skip PetClinic when counting" rule agree here. A family that is not a JDBC-write candidate is not labelled as the T1 service.
-
-`mall` contributes two services from one repository, which is the family cap of two. `petclinic` contributes the classic sample and the REST service.
-
-## Requirements the corpus does not meet
-
-Question: the rule requires at least three JDBC-write families, explicit JDBC in at least three services, and messaging in at least three services.
-
-Choice: freeze with the misses stated, and do not add a further family to paper over them.
-
-Alternatives: keep Fineract in the list with `mvc: false`; mark `novel` as messaging because it contains a `@RabbitListener`; start MeterSphere, ShenYu, or wvp-GB28181-pro.
-
-Why: Fineract is ineligible, so it cannot fill a feature count. `novel`'s listener is conditional on Elasticsearch and AMQP both being enabled. The boot that succeeded left both off, and two later boots with AMQP enabled did not open a broker connection. `mall-portal` and `piggymetrics` are the two services whose boots actually used RabbitMQ. Explicit JDBC is `spring-petclinic-rest` and `nacos`. The other booted services use JPA, MyBatis, or Mongo. Adding a family now would reshuffle the held-out split after the services above had already been built, and the three higher-star Boot 3 repositories were not attempted (see below). The misses stay on the record.
-
-What is met: 14 services (inside 14 to 18); Boot 2 has five (`piggymetrics`, `ruoyi`, `newbee-mall`, `litemall`, `eladmin`); Boot 3 has four (`mall-admin`, `mall-portal`, `kkfileview`, `novel`); Boot 4 has five (`spring-petclinic-rest`, `spring-petclinic`, `xxl-job`, `nacos`, `jeecg`). JPA writes are in three (`spring-petclinic-rest`, `spring-petclinic`, `eladmin`). Spring Security is in seven.
+The first freeze held out `ruoyi` (then 3rd) and `nacos` (then 6th). Both are published now. Their recipes moved out of `sealed/`. `piggymetrics` and `xxl-job` moved in. `kkfileview` stayed.
 
 ## Boot 3 star order
 
-Question: the fourth Boot 3 service was supposed to be the next repository by stars.
+Question: the first freeze skipped three Boot 3 repositories that had more stars than `novel`.
 
-Choice: `201206030/novel` is the fourth Boot 3 service. MeterSphere, `apache/shenyu`, and `648540858/wvp-GB28181-pro` had more stars at selection (about 13682, 8963, and 7471, against novel's 5881) and were not built.
+Choice: build and boot them, in star order. All three booted.
 
-Why: the Boot 3 minimum of four was already met by the time those three were identified as higher, and starting another large repository would have moved the held-out boundary. The miss is recorded. They were not rejected for eligibility.
+- `metersphere/metersphere`, 13682 stars, branch `v3.x`, pin `ff4bcf55a5f10ee69cd1a900ed9e016907ce559c`. Boot 3.5.16. MySQL 8.4. The ready check is `GET /actuator/health` status 302. Kafka is real application code, so `messaging` is true. Auth is Shiro, so `security` is false.
+- `apache/shenyu`, 8963 stars, pin `77961e9c51d956b7aae523403887de200f3fca59`. Boot 3.5.16. The booted process is `shenyu-admin` (Spring MVC) on the H2 profile. `GET /actuator/health` returned 200. The gateway is WebFlux and was not booted. Auth is Shiro. No Kafka or Rabbit listener in `shenyu-admin`. The admin plugin does not repackage on its own: the recipe installs the reactor, then runs `package spring-boot:repackage`. The process needs `--shenyu.jwt.secretKey`.
+- `648540858/wvp-GB28181-pro`, 7472 stars, pin `f5c95211b6f6747656cb07aac7cafc9527513d6a`. Boot 3.4.4. Redis and an H2 file database. The jar name includes a timestamp. `application-standalone.yml` is not inside the jar. The ready check is `POST /api/user/login` with an empty body, status 400. `security` is true. `jdbc` is false.
 
-## Other choices
+`novel` (5881 stars) stays. It is below those three. It is the third messaging service. See the next section.
 
-Question: a repository's default branch is Boot 1, or the service is Kotlin, or the Maven cache sits inside the git tree, or a Boot 2.0 process is handed an empty `--key=`.
+## newbee-mall is removed
 
-Choice, in each case:
+Question: adding the five services above makes 19, and the cap is 18.
+
+Choice: remove `newbee-mall` (Boot 2, 11654 stars, pin `a069069b07027613bf0e7f571736be86f431faee`). Keep `novel`.
+
+Why: Boot 2 still has four services, which is the floor, and those four are the higher-star Boot 2 services (`ruoyi` 40891, `eladmin` 21881, `litemall` 20422, `piggymetrics` 13958). `newbee-mall` was fifth and carries no feature the others lack. `novel` is the third service whose application code produces or consumes messages. Without it, messaging would be `mall-portal` and `metersphere` only.
+
+## Requirements the corpus does not meet
+
+Question: which clauses of the rule are still unmet?
+
+Choice: none of the numeric floors.
+
+- 18 services, inside 14 to 18.
+- Boot 2 has four (`piggymetrics`, `ruoyi`, `litemall`, `eladmin`). Boot 3 has seven (`mall-admin`, `mall-portal`, `kkfileview`, `novel`, `metersphere`, `shenyu`, `wvp-gb28181-pro`). Boot 4 has seven (`spring-petclinic-rest`, `spring-petclinic`, `xxl-job`, `nacos`, `jeecg`, `reitti`, `alf.io`).
+- Explicit JDBC is in four (`spring-petclinic-rest`, `nacos`, `reitti`, `alf.io`).
+- JPA writes are in three (`spring-petclinic-rest`, `spring-petclinic`, `eladmin`).
+- Spring Security is in more than three.
+- Messaging is in three (`mall-portal`, `novel`, `metersphere`).
+- Three JDBC-write families, with a held-out T1 family.
+- `spring-projects/spring-petclinic` is included.
+- At most two services per family.
+
+Two facts a reader should not have to infer:
+
+- `novel` is kept below the Boot 3 repositories that filled that stratum, because it is the third messaging service. Its verified boot left AMQP off, and this refreeze did not boot it with a broker. The boolean is the code definition above.
+- `onboarding-service` and `blog-api` were not built or booted. The descending-star rule stopped once three higher-star JDBC-write families had qualified.
+
+## Other choices that still stand
 
 - Boot 1 does not fill the Boot 2, 3, or 4 strata and is not listed.
-- No Kotlin or mixed candidate was eligible and then dropped. None is under `excluded` for that reason.
-- The private Maven cache is a sibling of the git tree. `spring-petclinic` checkstyle scans the tree and fails if `.m2` is inside it.
-- On Boot 2.0, an empty `--spring.data.mongodb.username=` is an illegal argument. JVM `-D` flags go before `-jar`. `piggymetrics` failed twice on those two mistakes, then booted. Spring Cloud Finchley reads `bootstrap.yml` before application arguments, so the config client was also disabled with `SPRING_CLOUD_CONFIG_ENABLED=false` and `-Dspring.cloud.config.enabled=false`.
+- No Kotlin or mixed candidate was eligible and then dropped.
+- The private Maven or Gradle cache is outside the git tree.
 - Docker Desktop on this Mac does not implement `--network host`. Containers reach the host as `host.docker.internal`.
-- Boot 2.7 was built and run on Temurin 17. Boot 2.1 and Boot 2.0 were built and run on Temurin 8. A project with no `mvnw`, or a JDK the host 21 cannot satisfy, records `build_image`.
-- A candidate that failed for more than about twenty minutes was excluded. A long compile that was still making progress was allowed to finish. Jeecg's build ran past twenty minutes and then booted.
-- `macrozheng/mall`'s Docker Maven plugin targets a hardcoded daemon. The recipe passes `-Ddocker.skip=true`.
-- `xxl-job` exits unless `-DLOG_HOME` is a writable directory. The flag is before `-jar`.
-- `eladmin`'s runnable jar is `eladmin-system/target/eladmin-system-2.9.jar`. The verified boot used Temurin 17 even though the project declares Java 8, and the Druid URL uses the p6spy scheme the project ships.
-- `litemall`'s runnable jar is the `-exec` classifier. Schema SQL is imported before table SQL and data SQL.
-- `yudao-server.jar` has no version in the filename. The booted server does not contain the modules that would make JDBC or RabbitMQ true, so those features stay false.
-- Jeecg's ready check is under the context path `/jeecg-boot`. Quartz auto-startup was turned off. There is no `JdbcTemplate` in that tree, so `jdbc` stays false.
-- `novel` needs a non-empty `spring.ai.openai.api-key` or the process fails during bean creation. The verified boot used a dummy value. Messaging stays false, as above.
-- `kkFileView`'s recipe is sealed. The process was booted on the host JDK. A Linux container did not stay up. Headless LibreOffice processes started by that boot were stopped afterwards.
-- `qiurunze123/miaosha` was not cloned. The README is a notes index, not one Spring Boot service.
-- `dataease` is excluded. `io.dataease:dataease-license-sdk:3.4.0` is not public. Three builds failed.
-- Zipkin built and booted and is excluded because its HTTP server is Armeria.
-- `camunda` was not listed. `JdbcTemplate` there is in tests.
-- The early commit `13141e0` named Fineract as the pilot before the corpus was frozen, so the makers were not blocked on the whole list. `c8be71f` replaces that pilot. This freeze commit is the one that completes the list.
+- A candidate that fought for more than about 30 minutes of failing builds was not kept. A long compile that was still making progress was allowed to finish. The `alf.io` Gradle build took about 22 minutes and then booted. The `shenyu-admin` build failed twice (javadoc, then a resume that could not see reactor snapshots) and the third invocation booted.
+- `kkFileView`'s recipe stays sealed. Headless LibreOffice processes started by the first-freeze boot were stopped afterwards.
+- `qiurunze123/miaosha` was not cloned. The README is a notes index.
+- Zipkin, dataease, thingsboard, fineract, and gravitee-api-management stay excluded. The reasons are in `corpus.yaml`.
+- This file does not mark target T3 achieved.

@@ -1,71 +1,19 @@
 # Pilot operations
 
-spring-petclinic-rest, pinned at `476026ae8bc519b197bc70d55f936b3c6449972d`. The corpus is not frozen. The clerk chose the three operations below. They were not executed. The server was stopped after the ready check.
+`dedicatedcode/reitti`, pinned at `c34a69913b2e7567ae0e74980b986c40a59503a1`. The clerk chose the three operations below and ran them against that process. The boot used the host Temurin 25 JDK, PostGIS on port 25432, and Redis on port 25479. `GET /actuator/health` returned 200 with status UP.
 
-Context path `/petclinic/`. The REST paths below include that prefix. The OpenAPI document's server URL is `http://localhost:9966/petclinic/api`.
+The service is form-login with CSRF. `SecurityConfig` permits `/setup/**` and `/actuator/health`, and requires `hasAnyRole(ADMIN, USER)` on `/settings/**` and on any request that no earlier matcher takes. Unauthenticated `/api/*` returns 401 after setup. Before setup, `SetupFilter` redirects those requests to `/setup`.
 
-The boot that this list belongs to used profiles `postgres` and `jdbc`, with `petclinic.security.enable=true`. Profile `jdbc` selects `JdbcOwnerRepositoryImpl` and the other `repository.jdbc` classes. `ClinicServiceImpl.saveOwner` and `saveVisit` are `org.springframework.transaction.annotation.Transactional` and call those repositories.
-
-## Access rule on every request
-
-`BasicAuthenticationConfig` applies when `petclinic.security.enable=true`. Its `SecurityFilterChain` disables CSRF and requires `anyRequest().authenticated()` with HTTP Basic. The seeded user is `admin` / `admin`, with roles `ROLE_OWNER_ADMIN`, `ROLE_VET_ADMIN`, and `ROLE_ADMIN` (`src/main/resources/db/postgres/data.sql`; the password hash is bcrypt at this pin). Each handler below also has a method rule. Both have to pass.
-
-`GET /petclinic/actuator/health` is not in the table. Unauthenticated it returned 401. As `admin` it returned 200 with status UP.
-
-## How to read the table
-
-`writes` is yes for POST, PUT, and DELETE. Those handlers call a `@Transactional` method on `ClinicServiceImpl` or `UserServiceImpl` that saves or deletes through the repository.
-
-`transactional` is yes when that service method is annotated `org.springframework.transaction.annotation.Transactional`, including `readOnly = true`. `JdbcOwnerRepositoryImpl.delete` and `OwnerRestControllerV1.deleteOwner` also carry `jakarta.transaction.Transactional`. That is the JTA annotation. The Spring boundary named here is the service method.
-
-`GET /oops` is in the OpenAPI document (`operationId` `failingRequest`) and has no Java handler under `src/main`.
+`POST /setup` is `permitAll`. It is not the access-rule write. It sets the admin password. The run below used username `admin` and a password chosen for the run. Login is a form POST to `/login`. The login response rotates the CSRF cookie. A later POST sends that value as the form field `_csrf` and the header `X-XSRF-TOKEN`. `GET /settings/job-status` returns a page that contains a fresh token.
 
 ## Operations for T10
 
-1. JDBC write. `POST /petclinic/api/owners` as `admin`, JSON body `{"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}`. Handler `OwnerRestControllerV1.addOwner` (`@PreAuthorize("hasRole(@roles.OWNER_ADMIN)")`). `ClinicServiceImpl.saveOwner` is `@Transactional` and, on profile `jdbc`, `JdbcOwnerRepositoryImpl.save` inserts with `SimpleJdbcInsert` into `owners`. Expect 201.
+1. JDBC write, explicit SQL, behind an access rule. After setup and a form login as `admin`, `POST /settings/users` with the form fields `username`, `displayName`, `password`, `role=USER`, `preferred_language=EN`, `unit_system=METRIC`, `time_display_mode=DEFAULT`, `time_mode=TWENTY_FOUR_HOUR`, `day_start_time=00:00`, `color` as a hex colour, and `userType=NORMAL`. Handler `UserSettingsController.createUser`. It refuses the call unless the signed-in user's role is `ADMIN`, and `/settings/**` also requires `ADMIN` or `USER`. `UserService.createNewUser` (the password overload) calls `UserJdbcService.createUser`. That class is `@Transactional`. The insert is `INSERT INTO users (username, password, display_name, role, user_type, profile_url, external_id, version) VALUES (?, ?, ?, ?, ?, ?, ?, 1) RETURNING id`. The run returned 200 and the fragment "User created successfully". The `users` table then held the admin row and the new user.
 
-2. Rollback. `POST /petclinic/api/owners/1/pets/999999/visits` as `admin`, JSON body `{"date":"2013-01-01","description":"rabies shot"}`. Handler `OwnerRestControllerV1.addVisitToOwner`. It does not check that the pet exists. `ClinicServiceImpl.saveVisit` is `@Transactional`. `JdbcVisitRepositoryImpl.save` inserts into `visits` with `pet_id` 999999. That column references `pets(id)`. The insert fails and Spring rolls the transaction back.
+2. Rollback, a write that succeeds and then a later statement in the same transaction fails. `UserService.deleteUser` is `@Transactional`. It issues explicit `DELETE`s, including `userSettingsJdbcService.deleteFor`, before `UserJdbcService.deleteUser` runs `DELETE FROM users WHERE id = ?`. `location_metadata.user_id` references `users` with no `ON DELETE CASCADE`, and `deleteUser` does not delete that table. After inserting one `location_metadata` row for the user created above, `POST /settings/users/{id}/delete` with the session and the CSRF token returned 200 and the alert `Error deleting user: ... violates foreign key constraint "location_metadata_user_id_fkey"`. The user row, the `user_settings` row for that user, and the blocking `location_metadata` row were all still present. A missing rollback would have removed `user_settings`.
 
-3. Denied. `GET /petclinic/api/owners` with no `Authorization` header. `SecurityFilterChain` `anyRequest().authenticated()` rejects it. Expect 401.
+3. Denied. `GET /api/v1/visits` with no cookie and no authorization header, after setup. `SecurityConfig` matches that path with `hasAnyRole` for the map-history roles. The response was 401.
 
-## Endpoints
+## What this service does not use for these three
 
-| Method | Path | Writes | Transactional | Access rule |
-| --- | --- | --- | --- | --- |
-| GET | /petclinic/api/oops | no | no handler | no handler in src/main |
-| POST | /petclinic/api/owners | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/owners | no | yes, read-only | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/v2/owners | no | yes, read-only | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/owners/{ownerId} | no | yes, read-only | authenticated; OWNER_ADMIN |
-| PUT | /petclinic/api/owners/{ownerId} | yes | yes | authenticated; OWNER_ADMIN |
-| DELETE | /petclinic/api/owners/{ownerId} | yes | yes | authenticated; OWNER_ADMIN |
-| POST | /petclinic/api/owners/{ownerId}/pets | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/owners/{ownerId}/pets/{petId} | no | yes, read-only | authenticated; OWNER_ADMIN |
-| PUT | /petclinic/api/owners/{ownerId}/pets/{petId} | yes | yes | authenticated; OWNER_ADMIN |
-| POST | /petclinic/api/owners/{ownerId}/pets/{petId}/visits | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/pettypes | no | yes, read-only | authenticated; OWNER_ADMIN or VET_ADMIN |
-| POST | /petclinic/api/pettypes | yes | yes | authenticated; VET_ADMIN |
-| GET | /petclinic/api/pettypes/{petTypeId} | no | yes, read-only | authenticated; OWNER_ADMIN or VET_ADMIN |
-| PUT | /petclinic/api/pettypes/{petTypeId} | yes | yes | authenticated; VET_ADMIN |
-| DELETE | /petclinic/api/pettypes/{petTypeId} | yes | yes | authenticated; VET_ADMIN |
-| GET | /petclinic/api/pets | no | yes, read-only | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/v2/pets | no | yes, read-only | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/pets/{petId} | no | yes, read-only | authenticated; OWNER_ADMIN |
-| PUT | /petclinic/api/pets/{petId} | yes | yes | authenticated; OWNER_ADMIN |
-| DELETE | /petclinic/api/pets/{petId} | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/visits | no | yes, read-only | authenticated; OWNER_ADMIN |
-| POST | /petclinic/api/visits | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/visits/{visitId} | no | yes, read-only | authenticated; OWNER_ADMIN |
-| PUT | /petclinic/api/visits/{visitId} | yes | yes | authenticated; OWNER_ADMIN |
-| DELETE | /petclinic/api/visits/{visitId} | yes | yes | authenticated; OWNER_ADMIN |
-| GET | /petclinic/api/specialties | no | yes, read-only | authenticated; VET_ADMIN |
-| POST | /petclinic/api/specialties | yes | yes | authenticated; VET_ADMIN |
-| GET | /petclinic/api/specialties/{specialtyId} | no | yes, read-only | authenticated; VET_ADMIN |
-| PUT | /petclinic/api/specialties/{specialtyId} | yes | yes | authenticated; VET_ADMIN |
-| DELETE | /petclinic/api/specialties/{specialtyId} | yes | yes | authenticated; VET_ADMIN |
-| GET | /petclinic/api/vets | no | yes, read-only | authenticated; VET_ADMIN |
-| POST | /petclinic/api/vets | yes | yes | authenticated; VET_ADMIN |
-| GET | /petclinic/api/vets/{vetId} | no | yes, read-only | authenticated; VET_ADMIN |
-| PUT | /petclinic/api/vets/{vetId} | yes | yes | authenticated; VET_ADMIN |
-| DELETE | /petclinic/api/vets/{vetId} | yes | yes | authenticated; VET_ADMIN |
-| POST | /petclinic/api/users | yes | yes | authenticated; ADMIN |
+`POST /settings` with no further path is 405. The user collection is `POST /settings/users`. A trip row is not a usable blocker: deleting processed visits cascades to trips.

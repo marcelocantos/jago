@@ -603,9 +603,16 @@ success (F-wiringcheck-intersection, F-security-off-not-refused).
   wiring candidate's declared type, has a pack bean); the Go side is
   every bean the wiring registered. Names on either side are compared
   over the union.
-- **Identity by name, type and factory**: the same name with a type
-  Spring's is not assignable to, or another factory (CGLIB suffixes
-  stripped), is a difference.
+- **Identity by name, concrete type and factory**: `--jago.beans`
+  builds the application's beans as startup does and prints each one's
+  concrete class; the check requires it to be exactly the class Spring
+  recorded (a nested class's `$` and `.` spellings are one class), not
+  merely assignable to the declared type (second review, finding 2,
+  `TestWiringCheckComparesConcreteProducts`). A pack's bean and a
+  presence-only bean report no concrete class; they are compared by
+  declared type and listed in the report as such
+  (`compared_by_declared_type`). Another factory (CGLIB suffixes
+  stripped) is a difference.
 - **A configuration outside the region is refused**, reported as
   refused with the binary's message, and not compared.
 - **The report lists every difference by bean and configuration**,

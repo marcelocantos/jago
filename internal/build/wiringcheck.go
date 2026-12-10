@@ -30,6 +30,10 @@ type BeanRow struct {
 	Name    string `json:"name"`
 	Type    string `json:"type"`
 	Factory string `json:"factory,omitempty"`
+	// Concrete is the class of the bean Go built (an application
+	// bean's); empty when Go reports none (a pack's or a presence-only
+	// bean).
+	Concrete string `json:"concrete,omitempty"`
 }
 
 // BeanDiff is one difference.
@@ -54,6 +58,9 @@ type WiringCase struct {
 	// scope (application beans and framework beans a pack models); Go
 	// the number the Go wiring registered.
 	Spring      int        `json:"spring_in_scope"`
+	// DeclaredOnly are beans compared by declared type, Go reporting
+	// no concrete class for them (a pack's bean).
+	DeclaredOnly []string `json:"compared_by_declared_type,omitempty"`
 	Go          int        `json:"go_registered"`
 	Equal       int        `json:"equal"`
 	Differences []BeanDiff `json:"differences"`
@@ -215,8 +222,20 @@ func CompareBeans(c *WiringCase, ix *spring.Index, model *packs.Model, plan *gen
 		default:
 			sr, gr := s, g
 			var whys []string
-			if !typeMatches(ix, s.Type, g.Type) {
-				whys = append(whys, fmt.Sprintf("type: Spring %s is not a %s", s.Type, g.Type))
+			switch {
+			case strings.HasPrefix(g.Concrete, "(not built"):
+				whys = append(whys, "Go "+g.Concrete)
+			case g.Concrete != "":
+				// The concrete product, not assignability to the declared
+				// type (second review, finding 2).
+				if javaBinaryName(s.Type) != javaBinaryName(g.Concrete) {
+					whys = append(whys, fmt.Sprintf("type: Spring made a %s, Go a %s", s.Type, g.Concrete))
+				}
+			default:
+				c.DeclaredOnly = append(c.DeclaredOnly, name)
+				if !typeMatches(ix, s.Type, g.Type) {
+					whys = append(whys, fmt.Sprintf("type: Spring %s is not a %s", s.Type, g.Type))
+				}
 			}
 			if s.Factory != g.Factory {
 				whys = append(whys, fmt.Sprintf("factory: Spring %q, Go %q", s.Factory, g.Factory))
@@ -241,4 +260,10 @@ func typeMatches(ix *spring.Index, springType, goType string) bool {
 		return true
 	}
 	return ix.IsA(strings.ReplaceAll(springType, ".", "/"), strings.ReplaceAll(goType, ".", "/"))
+}
+
+// javaBinaryName normalises a class name for comparison: a nested
+// class's '$' and '.' spellings are the same class.
+func javaBinaryName(n string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(n, "/", "."), "$", ".")
 }

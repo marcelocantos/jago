@@ -130,6 +130,9 @@ func runWiringCheck(args []string) error {
 					if len(parts) > 2 {
 						r.Factory = parts[2]
 					}
+					if len(parts) > 3 {
+						r.Concrete = parts[3]
+					}
 					goRows = append(goRows, r)
 				}
 			}

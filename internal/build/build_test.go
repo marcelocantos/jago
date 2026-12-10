@@ -732,10 +732,10 @@ func beansOf(t *testing.T, bin string, args ...string) ([]BeanRow, string) {
 	var rows []BeanRow
 	for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
 		p := strings.Split(line, "\t")
-		if len(p) != 3 {
-			t.Fatalf("--jago.beans line %q is not name, type and factory", line)
+		if len(p) != 4 {
+			t.Fatalf("--jago.beans line %q is not name, type, factory and concrete class", line)
 		}
-		rows = append(rows, BeanRow{Name: p[0], Type: p[1], Factory: p[2]})
+		rows = append(rows, BeanRow{Name: p[0], Type: p[1], Factory: p[2], Concrete: p[3]})
 	}
 	return rows, ""
 }

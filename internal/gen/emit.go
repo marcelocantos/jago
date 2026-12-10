@@ -552,17 +552,6 @@ func jagoRun(args []string) (status int) {
 	if err := jagoCheckRegion(env, traces); err != nil {
 		return jagoRefuse("%%v", err)
 	}
-	if printBeans {
-		// One line per registered bean, sorted by name: name, declared
-		// type and the factory that makes it, tab-separated (what jago
-		// wiringcheck compares with Spring's own registry).
-		cands := ctx.RegisteredCandidates()
-		sort.Slice(cands, func(i, j int) bool { return cands[i].Name < cands[j].Name })
-		for _, c := range cands {
-			fmt.Printf("%%s\t%%s\t%%s\n", c.Name, strings.ReplaceAll(c.Type, "/", "."), c.Factory())
-		}
-		return 0
-	}
 	if err := jagolog.Configure(&jagolog.Config{Levels: jagoLogLevels(env), Application: jagoGet(env, "spring.application.name")}); err != nil {
 		return jagoRefuse("%%v", err)
 	}
@@ -577,6 +566,32 @@ func jagoRun(args []string) (status int) {
 	}
 	b.WriteString(`	k := wiring.NewContainer(ctx, jagoFactories(env))
 	jagoContainer = k
+	if printBeans {
+		// One line per registered bean, sorted by name: name, declared
+		// type, the factory that makes it, and the concrete class of the
+		// bean Go built, tab-separated (what jago wiringcheck compares
+		// with Spring's registry). The application's beans are built as
+		// at startup; a pack's bean and a presence-only bean report no
+		// concrete class.
+		cands := ctx.RegisteredCandidates()
+		sort.Slice(cands, func(i, j int) bool { return cands[i].Name < cands[j].Name })
+		for _, c := range cands {
+			concrete := ""
+			if jagoEager[c.Source] {
+				obj, err := k.Build(c, "bean "+c.Name)
+				switch {
+				case err != nil:
+					concrete = "(not built: " + strings.ReplaceAll(err.Error(), "\t", " ") + ")"
+				case obj != nil:
+					if cl, ok := obj.(interface{ Class_() *java.Class }); ok {
+						concrete = cl.Class_().GetName()
+					}
+				}
+			}
+			fmt.Printf("%s\t%s\t%s\t%s\n", c.Name, strings.ReplaceAll(c.Type, "/", "."), c.Factory(), concrete)
+		}
+		return 0
+	}
 	// Application singletons are created eagerly, as Spring creates
 	// them, in registration order.
 	for _, t := range traces {

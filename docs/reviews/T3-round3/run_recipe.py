@@ -51,6 +51,7 @@ def run(name, reference=None):
         token = task.name
         log = task / "output"
         process = None
+        dependencies = {}
         error = ""
         observed = ""
         ports = {}
@@ -108,6 +109,7 @@ def run(name, reference=None):
                 args += [dep["image"], *shlex.split(dep.get("command",""))]
                 with log.open("wb") as output:
                     cid = docker(*args,stdout=sp.PIPE,stderr=output,text=True).stdout.strip()
+                dependencies[dep["name"]] = cid
                 def responsive():
                     if docker("inspect","-f","{{.State.Running}}",cid,capture_output=True,text=True).stdout.strip() != "true":
                         return False
@@ -165,6 +167,12 @@ def run(name, reference=None):
                 if obs != str(ready["unauthenticated_status"]):
                     raise RuntimeError("unexpected unauthenticated HTTP "+obs)
                 stages["ready"] += "/"+obs
+            stage = "dependencies"
+            for dep_name, container in dependencies.items():
+                status = sp.run(["docker", "inspect", "-f", "{{.State.Running}}", container],
+                                env=env, capture_output=True, text=True)
+                if status.returncode or status.stdout.strip() != "true":
+                    raise RuntimeError(f"{dep_name} exited before the HTTP check completed")
         except Exception as exc:
             if stage == "boot" and str(exc) == "ready check timed out":
                 if stages["boot"] == "blocked" and process and process.poll() is None:
@@ -174,7 +182,7 @@ def run(name, reference=None):
             lines = log.read_text(errors="replace").splitlines() if log.exists() else []
             errors = [l for l in lines if not re.search(r"\b(?:INFO|WARN)\b|^Download(?:ing|ed)", l) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
             error = (errors[0] if errors else (lines[-1] if lines and stage in ("build","clone") else str(exc)))[:500].replace(str(task),"<scratch>")
-            if stage in ("jar", "ready") or isinstance(exc, sp.TimeoutExpired):
+            if stage in ("jar", "ready") or isinstance(exc, (RuntimeError, sp.TimeoutExpired)):
                 error = str(exc) if not isinstance(exc, sp.TimeoutExpired) else f"{stage} timed out after {exc.timeout}s"
             if service["held_out"]:
                 # Keep the operation, runtime logs, credentials, and paths sealed.

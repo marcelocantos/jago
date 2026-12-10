@@ -1,0 +1,55 @@
+===== replay 1 =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.2s ok
+jago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-1.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-1.json.recording)
+PASS  transfer-ok [POST /transfers]
+result: PASS (1 passed, 0 failed, 0 errors)
+exit 0
+===== replay 2 =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.0s ok
+jago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-2.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-2.json.recording)
+PASS  transfer-ok [POST /transfers]
+result: PASS (1 passed, 0 failed, 0 errors)
+exit 0
+===== replay 3 =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.0s ok
+jago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-3.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-3.json.recording)
+PASS  transfer-ok [POST /transfers]
+result: PASS (1 passed, 0 failed, 0 errors)
+exit 0
+===== replay 4 =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.4s ok
+jago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-4.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-4.json.recording)
+PASS  transfer-ok [POST /transfers]
+result: PASS (1 passed, 0 failed, 0 errors)
+exit 0
+===== replay 5 =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.1s ok
+jago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-5.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/replay-ok-5.json.recording)
+PASS  transfer-ok [POST /transfers]
+result: PASS (1 passed, 0 failed, 0 errors)
+exit 0

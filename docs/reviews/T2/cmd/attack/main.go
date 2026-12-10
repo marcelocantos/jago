@@ -135,10 +135,10 @@ func envFor(root string) []string {
 }
 
 type runResult struct {
-	Args     []string
-	Exit     int
-	Stderr   string
-	Report   any
+	Args   []string
+	Exit   int
+	Stderr string
+	Report any
 }
 
 func oracle(root string, args ...string) runResult {

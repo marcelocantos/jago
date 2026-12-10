@@ -24,6 +24,29 @@ type Stream struct {
 	lazySize func() int64
 	linked   bool
 	close    []Runnable
+	// prime runs the pipeline's last sorting stage to completion: the
+	// JDK's sorted() is a barrier that takes every upstream element as
+	// soon as the terminal operation starts, even when nothing
+	// downstream asks for one (limit(0)).
+	prime func()
+	// natural is the JDK's SORTED flag: the stream is in natural order,
+	// so a further sorted() is no stage at all.
+	natural bool
+}
+
+// terminal is the start of a terminal operation.
+func (s *Stream) terminal() {
+	s.use()
+	if p := s.prime; p != nil {
+		s.prime = nil
+		p()
+	}
+}
+
+// keepNatural is a stage that keeps the SORTED flag.
+func (s *Stream) keepNatural(d *Stream) *Stream {
+	d.natural = s.natural
+	return d
 }
 
 // sizeLazy marks a size the terminal operation binds (lazySize).
@@ -54,7 +77,7 @@ func (s *Stream) use() {
 
 func (s *Stream) derive(next func() (any, bool), size int64) *Stream {
 	s.use()
-	d := &Stream{next: next, size: size, close: s.close}
+	d := &Stream{next: next, size: size, close: s.close, prime: s.prime}
 	if size == sizeLazy {
 		// A stage that keeps the size: the parent's, bound later.
 		d.lazySize = s.knownSize
@@ -196,7 +219,7 @@ func StreamGenerate(s Supplier) *Stream {
 
 func (s *Stream) Filter(p Predicate) *Stream {
 	needFn(p == nil)
-	return s.derive(func() (any, bool) {
+	return s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -206,7 +229,7 @@ func (s *Stream) Filter(p Predicate) *Stream {
 				return v, true
 			}
 		}
-	}, -1)
+	}, -1))
 }
 
 func (s *Stream) Map(f Function) *Stream {
@@ -292,7 +315,7 @@ func (s *Stream) FlatMap(f Function) *Stream {
 
 func (s *Stream) Distinct() *Stream {
 	seen := newHashSet(newHashMap())
-	return s.derive(func() (any, bool) {
+	return s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -302,45 +325,58 @@ func (s *Stream) Distinct() *Stream {
 				return v, true
 			}
 		}
-	}, -1)
+	}, -1))
 }
 
 func (s *Stream) sorted(c Comparator) *Stream {
+	natural := Same(c, naturalOrderCmp)
+	if natural && s.natural {
+		// Already in natural order: SortedOps adds no stage.
+		return s.keepNatural(s.derive(s.next, s.size))
+	}
 	var buf []any
 	i := -1
-	return s.derive(func() (any, bool) {
-		if i < 0 {
-			for {
-				v, ok := s.next()
-				if !ok {
-					break
-				}
-				buf = append(buf, v)
-			}
-			sortStable(buf, c)
-			i = 0
+	fill := func() {
+		if i >= 0 {
+			return
 		}
+		for {
+			v, ok := s.next()
+			if !ok {
+				break
+			}
+			buf = append(buf, v)
+		}
+		sortStable(buf, c)
+		i = 0
+	}
+	d := s.derive(func() (any, bool) {
+		fill()
 		if i >= len(buf) {
 			return nil, false
 		}
 		i++
 		return buf[i-1], true
 	}, s.size)
+	d.prime = fill
+	d.natural = natural
+	return d
 }
 
-func (s *Stream) Sorted() *Stream { return s.sorted(nil) }
+// Sorted is sorted(): the JDK sorts with Comparator.naturalOrder().
+func (s *Stream) Sorted() *Stream { return s.sorted(naturalOrderCmp) }
 
 func (s *Stream) SortedWith(c Comparator) *Stream { return s.sorted(c) }
 
 func (s *Stream) Peek(c Consumer) *Stream {
 	needFn(c == nil)
-	return s.derive(func() (any, bool) {
+	return s.keepNatural(s.derive(func() (any, bool) {
 		v, ok := s.next()
 		if ok {
 			c(v)
 		}
 		return v, ok
-	}, s.size)
+	}, s.size))
 }
 
 func (s *Stream) Limit(n int64) *Stream {
@@ -362,7 +398,7 @@ func (s *Stream) Limit(n int64) *Stream {
 	if d.size == sizeLazy {
 		d.lazySize = func() int64 { return min(s.knownSize(), n) }
 	}
-	return d
+	return s.keepNatural(d)
 }
 
 func (s *Stream) Skip(n int64) *Stream {
@@ -388,13 +424,13 @@ func (s *Stream) Skip(n int64) *Stream {
 	if d.size == sizeLazy {
 		d.lazySize = func() int64 { return max(0, s.knownSize()-n) }
 	}
-	return d
+	return s.keepNatural(d)
 }
 
 func (s *Stream) TakeWhile(p Predicate) *Stream {
 	needFn(p == nil)
 	done := false
-	return s.derive(func() (any, bool) {
+	return s.keepNatural(s.derive(func() (any, bool) {
 		if done {
 			return nil, false
 		}
@@ -404,13 +440,13 @@ func (s *Stream) TakeWhile(p Predicate) *Stream {
 			return nil, false
 		}
 		return v, true
-	}, -1)
+	}, -1))
 }
 
 func (s *Stream) DropWhile(p Predicate) *Stream {
 	needFn(p == nil)
 	dropping := true
-	return s.derive(func() (any, bool) {
+	return s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -422,12 +458,12 @@ func (s *Stream) DropWhile(p Predicate) *Stream {
 			dropping = false
 			return v, true
 		}
-	}, -1)
+	}, -1))
 }
 
 func (s *Stream) ForEach(c Consumer) {
 	needFn(c == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -441,7 +477,7 @@ func (s *Stream) ForEach(c Consumer) {
 func (s *Stream) ForEachOrdered(c Consumer) { s.ForEach(c) }
 
 func (s *Stream) drain() []any {
-	s.use()
+	s.terminal()
 	var out []any
 	for {
 		v, ok := s.next()
@@ -467,7 +503,7 @@ func (s *Stream) Collect(c *Collector) any {
 	if c == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	s.use()
+	s.terminal()
 	acc := c.supplier()
 	for {
 		v, ok := s.next()
@@ -484,7 +520,7 @@ func (s *Stream) Collect(c *Collector) any {
 
 func (s *Stream) Reduce(identity any, op BinaryOperator) any {
 	needFn(op == nil)
-	s.use()
+	s.terminal()
 	acc := identity
 	for {
 		v, ok := s.next()
@@ -497,7 +533,7 @@ func (s *Stream) Reduce(identity any, op BinaryOperator) any {
 
 func (s *Stream) ReduceOptional(op BinaryOperator) *Optional {
 	needFn(op == nil)
-	s.use()
+	s.terminal()
 	acc, ok := s.next()
 	if !ok {
 		return OptionalEmpty()
@@ -518,6 +554,10 @@ func (s *Stream) Count() int64 {
 	if s.knownSize() >= 0 {
 		return s.size
 	}
+	if p := s.prime; p != nil {
+		s.prime = nil
+		p()
+	}
 	n := int64(0)
 	for {
 		if _, ok := s.next(); !ok {
@@ -529,7 +569,7 @@ func (s *Stream) Count() int64 {
 
 func (s *Stream) AnyMatch(p Predicate) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -543,7 +583,7 @@ func (s *Stream) AnyMatch(p Predicate) bool {
 
 func (s *Stream) AllMatch(p Predicate) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -557,7 +597,7 @@ func (s *Stream) AllMatch(p Predicate) bool {
 
 func (s *Stream) NoneMatch(p Predicate) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -570,7 +610,7 @@ func (s *Stream) NoneMatch(p Predicate) bool {
 }
 
 func (s *Stream) FindFirst() *Optional {
-	s.use()
+	s.terminal()
 	v, ok := s.next()
 	if !ok {
 		return OptionalEmpty()
@@ -604,12 +644,20 @@ func (s *Stream) Iterator() Iterator {
 	s.use()
 	var peeked any
 	has := false
+	prime := func() {
+		if p := s.prime; p != nil {
+			s.prime = nil
+			p()
+		}
+	}
 	return &funcIterator{hasNext: func() bool {
+		prime()
 		if !has {
 			peeked, has = s.next()
 		}
 		return has
 	}, next: func() any {
+		prime()
 		if !has {
 			peeked, has = s.next()
 		}

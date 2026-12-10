@@ -515,6 +515,13 @@ func StreamToArrayGen[S ~[]E, E any](s *Stream, gen IntFunction) S {
 			}
 			out[i] = storeElem[E](v, false)
 		}
+		// The JDK evaluates the whole pipeline into the array: a skip
+		// past the end still pulls (and peeks) what it discards.
+		for {
+			if _, ok := s.next(); !ok {
+				break
+			}
+		}
 		return out
 	}
 	var elems []any

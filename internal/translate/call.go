@@ -1816,6 +1816,9 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 // makes the call.
 func (f *fn) memberRef(n *frontend.Node) (string, *jtype) {
 	tr := f.tr
+	savedHidden := f.hiddenFrame
+	f.hiddenFrame = true
+	defer func() { f.hiddenFrame = savedHidden }()
 	t := f.nodeType(n)
 	sig := f.funcSigOf(t, n)
 	s := n.Sym

@@ -1955,3 +1955,38 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `copyOfRange`'s order of checks and its empty copy, array limits,
   `UUID.fromString`, Base64 instance identity). All 144 members of those
   types are covered.
+
+## D74. Streams and collectors (family 11): sorted is a barrier; method references run in hidden frames
+
+- **Question.** The runtime's streams pull elements lazily; the JDK's push
+  them from the source when the terminal operation starts. Where does
+  that show, and what else differs?
+- **Choice.** `sorted()` and `sorted(c)` are barriers as the JDK's
+  `SortedOps` sinks are: when a terminal operation starts (or, for
+  `iterator()`, at its first `hasNext`/`next`), the last sorting stage
+  takes every upstream element even if nothing downstream asks
+  (`peek().sorted().limit(0)` peeks everything), except for `count()` of a
+  sized pipeline, which runs nothing. The SORTED flag is kept by filter,
+  peek, limit, skip, distinct, takeWhile and dropWhile and set by
+  `sorted()`; a `sorted()` of a stream already in natural order is no
+  stage (`sorted().peek().sorted().findAny()` peeks one element).
+  `sorted()` sorts with `Comparator.naturalOrder()` (its null message
+  names `c1`). `toArray(generator)` of a sized pipeline runs it to the end
+  (a skip past the end still pulls what it drops). In the translator, the
+  adapter of a method reference is emitted as a hidden frame: unboxing
+  null there throws a `NullPointerException` with no message, as the
+  JVM's hidden classes do (`reducing(0, Integer::sum)` over a null).
+- **Approximated, named.** A primitive stream made from an object stream
+  (`mapToInt` and the others) runs the upstream barrier at its first
+  element rather than at its terminal's start; a `limit(0)` after the
+  conversion would differ. Not generated.
+- **Not generated.** `Stream.gather` and `Gatherers` are Java 24 API.
+- **Evidence.** The generator `streams` (8 seeds × 4,000 operations:
+  random pipelines with peek observing order, every terminal and
+  collector, primitive streams, reuse, nulls, duplicate keys) agrees with
+  JDK 21 and JDK 25 (identical traces), and so do 40 exploratory seeds
+  (101 to 140). Before the fix (base tree ed23e96a) all 8 seeds diverge,
+  on the method-reference unboxing message and the sorted null message;
+  the current tree before this decision diverged on five kinds (those
+  two, the barrier, the natural-order elision, `toArray`'s skip). 129 of
+  130 members covered (`gather` is not).

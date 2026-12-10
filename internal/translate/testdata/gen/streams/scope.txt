@@ -1,0 +1,6 @@
+# The model types the streams generator answers for.
+java/util/stream/Stream
+java/util/stream/IntStream
+java/util/stream/LongStream
+java/util/stream/DoubleStream
+java/util/stream/Collectors

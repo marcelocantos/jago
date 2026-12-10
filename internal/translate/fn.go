@@ -14,6 +14,11 @@ import (
 
 // fn is the state of translating one method body or initialiser.
 type fn struct {
+	// hiddenFrame is set while a method reference's adapter is
+	// emitted: the JVM runs it in a hidden class, whose frames get no
+	// helpful NullPointerException message (an unboxing there throws
+	// with a null message).
+	hiddenFrame bool
 	tr     *translator
 	cls    *classInfo
 	m      *methodInfo // nil for an initialiser translated on its own

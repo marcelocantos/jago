@@ -17,7 +17,7 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
 java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	gen	format
@@ -155,7 +155,7 @@ java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,u
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/Class.getName()Ljava/lang/String;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Class.getSimpleName()Ljava/lang/String;	gen	format
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
@@ -193,7 +193,7 @@ java/lang/Double.longValue()J	gen	numbers
 java/lang/Double.max(DD)D	gen	numbers
 java/lang/Double.min(DD)D	gen	numbers
 java/lang/Double.parseDouble(Ljava/lang/String;)D	gen	numbers
-java/lang/Double.sum(DD)D	gen	numbers
+java/lang/Double.sum(DD)D	gen	numbers,streams
 java/lang/Double.toHexString(D)Ljava/lang/String;	gen	numbers
 java/lang/Double.toString()Ljava/lang/String;	gen	numbers
 java/lang/Double.toString(D)Ljava/lang/String;	gen	numbers
@@ -261,11 +261,11 @@ java/lang/Integer.highestOneBit(I)I	gen	numbers
 java/lang/Integer.intValue()I	gen	numbers
 java/lang/Integer.longValue()J	gen	numbers
 java/lang/Integer.lowestOneBit(I)I	gen	numbers
-java/lang/Integer.max(II)I	gen	numbers
+java/lang/Integer.max(II)I	gen	numbers,streams
 java/lang/Integer.min(II)I	gen	numbers
 java/lang/Integer.numberOfLeadingZeros(I)I	gen	numbers
 java/lang/Integer.numberOfTrailingZeros(I)I	gen	numbers
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Integer.parseInt(Ljava/lang/String;I)I	gen	numbers
 java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	gen	numbers
 java/lang/Integer.remainderUnsigned(II)I	gen	numbers
@@ -275,7 +275,7 @@ java/lang/Integer.rotateLeft(II)I	gen	numbers
 java/lang/Integer.rotateRight(II)I	gen	numbers
 java/lang/Integer.shortValue()S	gen	numbers
 java/lang/Integer.signum(I)I	gen	misc,numbers,strings,time
-java/lang/Integer.sum(II)I	gen	numbers
+java/lang/Integer.sum(II)I	gen	numbers,streams
 java/lang/Integer.toBinaryString(I)Ljava/lang/String;	gen	numbers
 java/lang/Integer.toHexString(I)Ljava/lang/String;	gen	numbers
 java/lang/Integer.toOctalString(I)Ljava/lang/String;	gen	numbers
@@ -284,13 +284,13 @@ java/lang/Integer.toString(I)Ljava/lang/String;	gen	numbers
 java/lang/Integer.toString(II)Ljava/lang/String;	gen	numbers
 java/lang/Integer.toUnsignedLong(I)J	gen	numbers
 java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	gen	numbers
-java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,format,lists,maps,numbers
+java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	format,maps,numbers
 java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	gen	numbers
 java/lang/InterruptedException.<init>()V	REMOVE	
 java/lang/InterruptedException.<init>(Ljava/lang/String;)V	REMOVE	
-java/lang/Iterable.forEach(Ljava/util/function/Consumer;)V	gen	lists
-java/lang/Iterable.iterator()Ljava/util/Iterator;	gen	lists
-java/lang/Iterable.lambda:iterator()Ljava/util/Iterator;	gen	lists
+java/lang/Iterable.forEach(Ljava/util/function/Consumer;)V	REMOVE	
+java/lang/Iterable.iterator()Ljava/util/Iterator;	case-noargs	iterators_custom
+java/lang/Iterable.lambda:iterator()Ljava/util/Iterator;	case-noargs	iterable_impl,iterators_custom
 java/lang/LinkageError.<init>()V	REMOVE	
 java/lang/LinkageError.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/LinkageError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -314,7 +314,7 @@ java/lang/Long.max(JJ)J	gen	numbers
 java/lang/Long.min(JJ)J	gen	numbers
 java/lang/Long.numberOfLeadingZeros(J)I	gen	numbers
 java/lang/Long.numberOfTrailingZeros(J)I	gen	numbers
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Long.parseLong(Ljava/lang/String;I)J	gen	numbers
 java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	gen	numbers
 java/lang/Long.remainderUnsigned(JJ)J	gen	numbers
@@ -323,7 +323,7 @@ java/lang/Long.reverseBytes(J)J	gen	numbers
 java/lang/Long.rotateLeft(JI)J	gen	numbers
 java/lang/Long.rotateRight(JI)J	gen	numbers
 java/lang/Long.signum(J)I	gen	numbers
-java/lang/Long.sum(JJ)J	gen	numbers
+java/lang/Long.sum(JJ)J	gen	numbers,streams
 java/lang/Long.toBinaryString(J)Ljava/lang/String;	gen	numbers
 java/lang/Long.toHexString(J)Ljava/lang/String;	gen	numbers
 java/lang/Long.toOctalString(J)Ljava/lang/String;	gen	numbers
@@ -336,8 +336,8 @@ java/lang/Long.valueOf(Ljava/lang/String;)Ljava/lang/Long;	gen	numbers
 java/lang/Math.IEEEremainder(DD)D	gen	numbers
 java/lang/Math.abs(D)D	gen	numbers
 java/lang/Math.abs(F)F	gen	numbers
-java/lang/Math.abs(I)I	gen	numbers
-java/lang/Math.abs(J)J	gen	bignum,numbers
+java/lang/Math.abs(I)I	gen	numbers,streams
+java/lang/Math.abs(J)J	gen	numbers
 java/lang/Math.absExact(I)I	gen	numbers
 java/lang/Math.absExact(J)J	gen	numbers
 java/lang/Math.acos(D)D	gen	numbers
@@ -377,7 +377,7 @@ java/lang/Math.log10(D)D	gen	numbers
 java/lang/Math.log1p(D)D	gen	numbers
 java/lang/Math.max(DD)D	gen	numbers
 java/lang/Math.max(FF)F	gen	numbers
-java/lang/Math.max(II)I	gen	numbers
+java/lang/Math.max(II)I	gen	numbers,streams
 java/lang/Math.max(JJ)J	gen	numbers
 java/lang/Math.min(DD)D	gen	numbers
 java/lang/Math.min(FF)F	gen	numbers
@@ -393,7 +393,7 @@ java/lang/Math.nextDown(D)D	gen	numbers
 java/lang/Math.nextDown(F)F	gen	numbers
 java/lang/Math.nextUp(D)D	gen	numbers
 java/lang/Math.nextUp(F)F	gen	numbers
-java/lang/Math.pow(DD)D	gen	bignum,format,numbers,strings
+java/lang/Math.pow(DD)D	gen	format,numbers,strings
 java/lang/Math.rint(D)D	gen	numbers
 java/lang/Math.round(D)J	gen	numbers
 java/lang/Math.round(F)I	gen	numbers
@@ -428,11 +428,11 @@ java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/Object.getClass()Ljava/lang/Class;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Object.hashCode()I	gen	misc
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
-java/lang/Object.toString()Ljava/lang/String;	gen	lists,time
+java/lang/Object.toString()Ljava/lang/String;	gen	time
 java/lang/Object.wait()V	case-noargs	concurrency_pipeline,synchronized_blocks
 java/lang/Object.wait(J)V	case	synchronized_blocks
 java/lang/Runnable.run()V	case-noargs	arrays_basic,captures,class_init_failure,+15
@@ -501,19 +501,19 @@ java/lang/String.<init>([C)V	gen	misc,strings
 java/lang/String.<init>([CII)V	gen	strings
 java/lang/String.CASE_INSENSITIVE_ORDER	gen	maps,strings
 java/lang/String.charAt(I)C	gen	format,strings,time
-java/lang/String.chars()Ljava/util/stream/IntStream;	gen	strings
+java/lang/String.chars()Ljava/util/stream/IntStream;	gen	streams,strings
 java/lang/String.codePointAt(I)I	gen	strings
 java/lang/String.codePointCount(II)I	gen	strings
 java/lang/String.codePoints()Ljava/util/stream/IntStream;	gen	strings
-java/lang/String.compareTo(Ljava/lang/String;)I	gen	lists,maps,strings
-java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I	gen	lists,strings
+java/lang/String.compareTo(Ljava/lang/String;)I	gen	maps,strings
+java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I	gen	strings
 java/lang/String.concat(Ljava/lang/String;)Ljava/lang/String;	gen	strings
 java/lang/String.contains(Ljava/lang/CharSequence;)Z	gen	format,strings
 java/lang/String.contentEquals(Ljava/lang/CharSequence;)Z	gen	strings
 java/lang/String.copyValueOf([C)Ljava/lang/String;	gen	strings
 java/lang/String.copyValueOf([CII)Ljava/lang/String;	gen	strings
 java/lang/String.endsWith(Ljava/lang/String;)Z	gen	format,strings
-java/lang/String.equals(Ljava/lang/Object;)Z	gen	format,lists,queues,strings
+java/lang/String.equals(Ljava/lang/Object;)Z	gen	format,queues,strings
 java/lang/String.equalsIgnoreCase(Ljava/lang/String;)Z	gen	strings
 java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	gen	format,strings
 java/lang/String.formatted([Ljava/lang/Object;)Ljava/lang/String;	gen	format
@@ -527,14 +527,14 @@ java/lang/String.indexOf(Ljava/lang/String;)I	gen	strings
 java/lang/String.indexOf(Ljava/lang/String;I)I	gen	strings
 java/lang/String.intern()Ljava/lang/String;	gen	strings
 java/lang/String.isBlank()Z	gen	strings
-java/lang/String.isEmpty()Z	gen	strings,time
+java/lang/String.isEmpty()Z	gen	streams,strings,time
 java/lang/String.join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;	gen	strings
 java/lang/String.join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;	gen	strings,time
 java/lang/String.lastIndexOf(I)I	gen	strings
 java/lang/String.lastIndexOf(II)I	gen	strings
 java/lang/String.lastIndexOf(Ljava/lang/String;)I	gen	strings
 java/lang/String.lastIndexOf(Ljava/lang/String;I)I	gen	strings
-java/lang/String.length()I	gen	bignum,concurrent,format,maps,misc,strings,time
+java/lang/String.length()I	gen	format,maps,misc,streams,strings,time
 java/lang/String.lines()Ljava/util/stream/Stream;	gen	strings
 java/lang/String.matches(Ljava/lang/String;)Z	gen	strings
 java/lang/String.offsetByCodePoints(II)I	gen	strings
@@ -547,7 +547,7 @@ java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Stri
 java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	gen	strings
 java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;	gen	strings,time
 java/lang/String.split(Ljava/lang/String;I)[Ljava/lang/String;	gen	strings
-java/lang/String.startsWith(Ljava/lang/String;)Z	gen	concurrent,maps,strings
+java/lang/String.startsWith(Ljava/lang/String;)Z	gen	maps,strings
 java/lang/String.startsWith(Ljava/lang/String;I)Z	gen	strings
 java/lang/String.strip()Ljava/lang/String;	gen	strings
 java/lang/String.stripIndent()Ljava/lang/String;	gen	strings
@@ -570,7 +570,7 @@ java/lang/String.valueOf(D)Ljava/lang/String;	gen	numbers,strings
 java/lang/String.valueOf(F)Ljava/lang/String;	gen	strings
 java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps,strings
 java/lang/String.valueOf(J)Ljava/lang/String;	gen	strings
-java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps,queues,strings
+java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	maps,queues,strings
 java/lang/String.valueOf(Z)Ljava/lang/String;	gen	strings
 java/lang/String.valueOf([C)Ljava/lang/String;	gen	strings
 java/lang/String.valueOf([CII)Ljava/lang/String;	gen	strings
@@ -614,19 +614,19 @@ java/lang/StringBuffer.setLength(I)V	gen	strings
 java/lang/StringBuffer.substring(I)Ljava/lang/String;	gen	strings
 java/lang/StringBuffer.substring(II)Ljava/lang/String;	gen	strings
 java/lang/StringBuffer.toString()Ljava/lang/String;	gen	strings
-java/lang/StringBuilder.<init>()V	gen	bignum,concurrent,format,lists,maps,misc,queues,strings,time
+java/lang/StringBuilder.<init>()V	gen	format,maps,misc,queues,streams,strings,time
 java/lang/StringBuilder.<init>(I)V	gen	strings
 java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	gen	strings
-java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues,strings
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues,streams,strings
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	gen	strings
-java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format,strings
+java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	format,streams,strings
 java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format,strings
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	gen	strings
-java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,misc,queues,strings
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	maps,misc,queues,strings
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	gen	strings
@@ -646,14 +646,14 @@ java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	gen
 java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.isEmpty()Z	gen	strings
 java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	gen	strings
-java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/StringBuilder.length()I	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.setCharAt(IC)V	gen	strings
-java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/StringBuilder.setLength(I)V	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	gen	strings
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	gen	strings
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/System.out	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -704,7 +704,7 @@ java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finall
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	gen	time
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,misc,numbers,queues,strings,time
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	format,maps,misc,numbers,queues,streams,strings,time
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
@@ -715,124 +715,124 @@ java/lang/UnsupportedOperationException.<init>()V	REMOVE
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V	case	exceptions_finally,exceptions_more,finally_flow,+1
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/Throwable;)V	REMOVE	
-java/math/BigDecimal.<init>(D)V	gen	bignum
-java/math/BigDecimal.<init>(I)V	gen	bignum
-java/math/BigDecimal.<init>(J)V	gen	bignum
-java/math/BigDecimal.<init>(Ljava/lang/String;)V	gen	bignum,format
-java/math/BigDecimal.<init>(Ljava/math/BigInteger;)V	gen	bignum
-java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	gen	bignum,format
-java/math/BigDecimal.ONE	gen	bignum
-java/math/BigDecimal.TEN	gen	bignum
-java/math/BigDecimal.TWO	gen	bignum
-java/math/BigDecimal.ZERO	gen	bignum
-java/math/BigDecimal.abs()Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.add(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.compareTo(Ljava/math/BigDecimal;)I	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.doubleValue()D	gen	bignum
-java/math/BigDecimal.equals(Ljava/lang/Object;)Z	gen	bignum
-java/math/BigDecimal.floatValue()F	gen	bignum
-java/math/BigDecimal.hashCode()I	gen	bignum
-java/math/BigDecimal.intValue()I	gen	bignum
-java/math/BigDecimal.intValueExact()I	gen	bignum
-java/math/BigDecimal.longValue()J	gen	bignum
-java/math/BigDecimal.longValueExact()J	gen	bignum
-java/math/BigDecimal.max(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.movePointLeft(I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.movePointRight(I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.multiply(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.negate()Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.plus()Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.pow(I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.precision()I	gen	bignum
-java/math/BigDecimal.remainder(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.round(Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.scale()I	gen	bignum
-java/math/BigDecimal.scaleByPowerOfTen(I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.setScale(I)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.setScale(II)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.signum()I	gen	bignum
-java/math/BigDecimal.stripTrailingZeros()Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.toBigInteger()Ljava/math/BigInteger;	gen	bignum
-java/math/BigDecimal.toEngineeringString()Ljava/lang/String;	gen	bignum
-java/math/BigDecimal.toPlainString()Ljava/lang/String;	gen	bignum
-java/math/BigDecimal.toString()Ljava/lang/String;	gen	bignum
-java/math/BigDecimal.ulp()Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.unscaledValue()Ljava/math/BigInteger;	gen	bignum
-java/math/BigDecimal.valueOf(D)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.valueOf(J)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigDecimal.valueOf(JI)Ljava/math/BigDecimal;	gen	bignum
-java/math/BigInteger.<init>(Ljava/lang/String;)V	gen	bignum,format
-java/math/BigInteger.<init>(Ljava/lang/String;I)V	gen	bignum
-java/math/BigInteger.ONE	gen	bignum
-java/math/BigInteger.TEN	gen	bignum
-java/math/BigInteger.TWO	gen	bignum
-java/math/BigInteger.ZERO	gen	bignum
-java/math/BigInteger.abs()Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.add(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.bitLength()I	gen	bignum
-java/math/BigInteger.compareTo(Ljava/math/BigInteger;)I	gen	bignum
-java/math/BigInteger.divide(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.doubleValue()D	gen	bignum
-java/math/BigInteger.equals(Ljava/lang/Object;)Z	gen	bignum
-java/math/BigInteger.gcd(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.hashCode()I	gen	bignum
-java/math/BigInteger.intValue()I	gen	bignum
-java/math/BigInteger.intValueExact()I	gen	bignum
-java/math/BigInteger.isProbablePrime(I)Z	gen	bignum
-java/math/BigInteger.longValue()J	gen	bignum
-java/math/BigInteger.longValueExact()J	gen	bignum
-java/math/BigInteger.max(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.min(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.mod(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.modPow(Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.negate()Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.pow(I)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.remainder(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.shiftLeft(I)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.shiftRight(I)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.signum()I	gen	bignum
-java/math/BigInteger.sqrt()Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
-java/math/BigInteger.toString()Ljava/lang/String;	gen	bignum
-java/math/BigInteger.toString(I)Ljava/lang/String;	gen	bignum
-java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	gen	bignum,format
-java/math/MathContext.<init>(I)V	gen	bignum
-java/math/MathContext.<init>(ILjava/math/RoundingMode;)V	gen	bignum
-java/math/MathContext.DECIMAL128	gen	bignum
-java/math/MathContext.DECIMAL32	gen	bignum
-java/math/MathContext.DECIMAL64	gen	bignum
-java/math/MathContext.UNLIMITED	gen	bignum
-java/math/MathContext.equals(Ljava/lang/Object;)Z	gen	bignum
-java/math/MathContext.getPrecision()I	gen	bignum
-java/math/MathContext.getRoundingMode()Ljava/math/RoundingMode;	gen	bignum
+java/math/BigDecimal.<init>(D)V	REMOVE	
+java/math/BigDecimal.<init>(I)V	REMOVE	
+java/math/BigDecimal.<init>(J)V	REMOVE	
+java/math/BigDecimal.<init>(Ljava/lang/String;)V	gen	format
+java/math/BigDecimal.<init>(Ljava/math/BigInteger;)V	REMOVE	
+java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	gen	format
+java/math/BigDecimal.ONE	case-noargs	bigdecimal,bigdecimal_more,equality
+java/math/BigDecimal.TEN	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.TWO	REMOVE	
+java/math/BigDecimal.ZERO	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.abs()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.add(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.compareTo(Ljava/math/BigDecimal;)I	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/RoundingMode;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.doubleValue()D	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.equals(Ljava/lang/Object;)Z	REMOVE	
+java/math/BigDecimal.floatValue()F	case-noargs	bigdecimal_more
+java/math/BigDecimal.hashCode()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.intValue()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.intValueExact()I	case-noargs	bigdecimal_more
+java/math/BigDecimal.longValue()J	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.longValueExact()J	case-noargs	bigdecimal_more
+java/math/BigDecimal.max(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.movePointLeft(I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.movePointRight(I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.multiply(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.negate()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.plus()Ljava/math/BigDecimal;	case-noargs	bigdecimal_more
+java/math/BigDecimal.pow(I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.precision()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.remainder(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.round(Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.scale()I	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
+java/math/BigDecimal.scaleByPowerOfTen(I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.setScale(I)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.setScale(II)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.signum()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.stripTrailingZeros()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.toBigInteger()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.toEngineeringString()Ljava/lang/String;	case-noargs	bigdecimal_more
+java/math/BigDecimal.toPlainString()Ljava/lang/String;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.toString()Ljava/lang/String;	REMOVE	
+java/math/BigDecimal.ulp()Ljava/math/BigDecimal;	case-noargs	bigdecimal_more
+java/math/BigDecimal.unscaledValue()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigDecimal.valueOf(D)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.valueOf(J)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigDecimal.valueOf(JI)Ljava/math/BigDecimal;	REMOVE	
+java/math/BigInteger.<init>(Ljava/lang/String;)V	gen	format
+java/math/BigInteger.<init>(Ljava/lang/String;I)V	REMOVE	
+java/math/BigInteger.ONE	case-noargs	bigdecimal_more
+java/math/BigInteger.TEN	case-noargs	bigdecimal
+java/math/BigInteger.TWO	case-noargs	bigdecimal_more
+java/math/BigInteger.ZERO	case-noargs	bigdecimal_more
+java/math/BigInteger.abs()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.add(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.bitLength()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.compareTo(Ljava/math/BigInteger;)I	REMOVE	
+java/math/BigInteger.divide(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.doubleValue()D	case-noargs	bigdecimal_more
+java/math/BigInteger.equals(Ljava/lang/Object;)Z	REMOVE	
+java/math/BigInteger.gcd(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.hashCode()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.intValue()I	case-noargs	bigdecimal_more
+java/math/BigInteger.intValueExact()I	case-noargs	bigdecimal_more
+java/math/BigInteger.isProbablePrime(I)Z	REMOVE	
+java/math/BigInteger.longValue()J	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.longValueExact()J	REMOVE	
+java/math/BigInteger.max(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.min(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.mod(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.modPow(Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.negate()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.pow(I)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.remainder(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.shiftLeft(I)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.shiftRight(I)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.signum()I	case-noargs	bigdecimal,bigdecimal_more
+java/math/BigInteger.sqrt()Ljava/math/BigInteger;	case-noargs	bigdecimal_more
+java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
+java/math/BigInteger.toString()Ljava/lang/String;	REMOVE	
+java/math/BigInteger.toString(I)Ljava/lang/String;	REMOVE	
+java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	gen	format
+java/math/MathContext.<init>(I)V	REMOVE	
+java/math/MathContext.<init>(ILjava/math/RoundingMode;)V	REMOVE	
+java/math/MathContext.DECIMAL128	case-noargs	model_probe_reviewer
+java/math/MathContext.DECIMAL32	case-noargs	bigdecimal,bigdecimal_more
+java/math/MathContext.DECIMAL64	case-noargs	bigdecimal
+java/math/MathContext.UNLIMITED	REMOVE	
+java/math/MathContext.equals(Ljava/lang/Object;)Z	REMOVE	
+java/math/MathContext.getPrecision()I	REMOVE	
+java/math/MathContext.getRoundingMode()Ljava/math/RoundingMode;	REMOVE	
 java/math/MathContext.hashCode()I	REMOVE	
-java/math/MathContext.toString()Ljava/lang/String;	gen	bignum
-java/math/RoundingMode.CEILING	gen	bignum
-java/math/RoundingMode.DOWN	gen	bignum
-java/math/RoundingMode.FLOOR	gen	bignum
-java/math/RoundingMode.HALF_DOWN	gen	bignum
-java/math/RoundingMode.HALF_EVEN	gen	bignum
-java/math/RoundingMode.HALF_UP	gen	bignum
-java/math/RoundingMode.UNNECESSARY	gen	bignum
-java/math/RoundingMode.UP	gen	bignum
-java/math/RoundingMode.valueOf(I)Ljava/math/RoundingMode;	gen	bignum
-java/math/RoundingMode.valueOf(Ljava/lang/String;)Ljava/math/RoundingMode;	gen	bignum
-java/math/RoundingMode.values()[Ljava/math/RoundingMode;	gen	bignum
+java/math/MathContext.toString()Ljava/lang/String;	REMOVE	
+java/math/RoundingMode.CEILING	case-noargs	bigdecimal_more
+java/math/RoundingMode.DOWN	case-noargs	bigdecimal,bigdecimal_more
+java/math/RoundingMode.FLOOR	REMOVE	
+java/math/RoundingMode.HALF_DOWN	case-noargs	bigdecimal
+java/math/RoundingMode.HALF_EVEN	case-noargs	bigdecimal,bigdecimal_more
+java/math/RoundingMode.HALF_UP	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
+java/math/RoundingMode.UNNECESSARY	case-noargs	bigdecimal
+java/math/RoundingMode.UP	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
+java/math/RoundingMode.valueOf(I)Ljava/math/RoundingMode;	REMOVE	
+java/math/RoundingMode.valueOf(Ljava/lang/String;)Ljava/math/RoundingMode;	REMOVE	
+java/math/RoundingMode.values()[Ljava/math/RoundingMode;	case-noargs	bigdecimal,bigdecimal_more
 java/net/URI.<init>(Ljava/lang/String;)V	case	uri_objects
 java/net/URI.compareTo(Ljava/net/URI;)I	case	uri_objects
 java/net/URI.create(Ljava/lang/String;)Ljava/net/URI;	case	uri_objects
@@ -1369,14 +1369,14 @@ java/time/zone/ZoneRules.getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;	ge
 java/time/zone/ZoneRules.isFixedOffset()Z	gen	time
 java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;)V	gen	time
 java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	gen	time
-java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	gen	concurrent,maps
+java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	gen	maps
 java/util/ArrayDeque.<init>()V	gen	queues
 java/util/ArrayDeque.<init>(I)V	gen	queues
 java/util/ArrayDeque.<init>(Ljava/util/Collection;)V	gen	queues
-java/util/ArrayList.<init>()V	gen	concurrent,format,lists,maps,misc,queues
-java/util/ArrayList.<init>(I)V	gen	lists
-java/util/ArrayList.<init>(Ljava/util/Collection;)V	gen	concurrent,lists,maps
-java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;	gen	concurrent,lists,misc,queues
+java/util/ArrayList.<init>()V	gen	format,maps,misc,queues,streams
+java/util/ArrayList.<init>(I)V	REMOVE	
+java/util/ArrayList.<init>(Ljava/util/Collection;)V	gen	maps
+java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;	gen	misc,queues
 java/util/Arrays.binarySearch([CC)I	gen	misc
 java/util/Arrays.binarySearch([DD)I	gen	misc
 java/util/Arrays.binarySearch([II)I	gen	misc
@@ -1420,11 +1420,11 @@ java/util/Arrays.stream([I)Ljava/util/stream/IntStream;	gen	misc
 java/util/Arrays.stream([Ljava/lang/Object;)Ljava/util/stream/Stream;	gen	misc
 java/util/Arrays.toString([B)Ljava/lang/String;	gen	misc,strings
 java/util/Arrays.toString([C)Ljava/lang/String;	gen	misc
-java/util/Arrays.toString([D)Ljava/lang/String;	gen	misc
+java/util/Arrays.toString([D)Ljava/lang/String;	gen	misc,streams
 java/util/Arrays.toString([F)Ljava/lang/String;	gen	misc
-java/util/Arrays.toString([I)Ljava/lang/String;	gen	misc,strings
-java/util/Arrays.toString([J)Ljava/lang/String;	gen	misc
-java/util/Arrays.toString([Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps,misc,queues
+java/util/Arrays.toString([I)Ljava/lang/String;	gen	misc,streams,strings
+java/util/Arrays.toString([J)Ljava/lang/String;	gen	misc,streams
+java/util/Arrays.toString([Ljava/lang/Object;)Ljava/lang/String;	gen	maps,misc,queues,streams
 java/util/Arrays.toString([S)Ljava/lang/String;	gen	misc
 java/util/Arrays.toString([Z)Ljava/lang/String;	gen	misc
 java/util/Base64$Decoder.decode(Ljava/lang/String;)[B	gen	misc
@@ -1436,64 +1436,64 @@ java/util/Base64.getDecoder()Ljava/util/Base64$Decoder;	gen	misc
 java/util/Base64.getEncoder()Ljava/util/Base64$Encoder;	gen	misc
 java/util/Base64.getUrlDecoder()Ljava/util/Base64$Decoder;	gen	misc
 java/util/Base64.getUrlEncoder()Ljava/util/Base64$Encoder;	gen	misc
-java/util/Collection.add(Ljava/lang/Object;)Z	gen	concurrent,format,lists,maps,misc,queues
-java/util/Collection.addAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.clear()V	gen	concurrent,lists,maps,queues
-java/util/Collection.contains(Ljava/lang/Object;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.containsAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.equals(Ljava/lang/Object;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.forEach(Ljava/util/function/Consumer;)V	gen	concurrent,lists,maps,queues
-java/util/Collection.hashCode()I	gen	concurrent,lists,maps,queues
-java/util/Collection.isEmpty()Z	gen	concurrent,lists,maps,queues
-java/util/Collection.iterator()Ljava/util/Iterator;	gen	concurrent,lists,maps,queues
-java/util/Collection.remove(Ljava/lang/Object;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.removeAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.retainAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
-java/util/Collection.size()I	gen	concurrent,lists,maps,queues
-java/util/Collection.stream()Ljava/util/stream/Stream;	gen	lists,maps,queues
-java/util/Collection.toArray()[Ljava/lang/Object;	gen	concurrent,format,lists,maps,queues
-java/util/Collection.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	gen	lists
-java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	lists,maps
-java/util/Collection.toString()Ljava/lang/String;	gen	lists,maps,misc,queues,strings
-java/util/Collections.addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z	gen	lists
-java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;)I	gen	lists
-java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;Ljava/util/Comparator;)I	gen	lists
-java/util/Collections.disjoint(Ljava/util/Collection;Ljava/util/Collection;)Z	gen	lists,maps
-java/util/Collections.emptyList()Ljava/util/List;	gen	lists
+java/util/Collection.add(Ljava/lang/Object;)Z	gen	format,maps,misc,queues,streams
+java/util/Collection.addAll(Ljava/util/Collection;)Z	gen	maps,queues
+java/util/Collection.clear()V	gen	maps,queues
+java/util/Collection.contains(Ljava/lang/Object;)Z	gen	maps,queues
+java/util/Collection.containsAll(Ljava/util/Collection;)Z	gen	maps,queues
+java/util/Collection.equals(Ljava/lang/Object;)Z	gen	maps,queues
+java/util/Collection.forEach(Ljava/util/function/Consumer;)V	gen	maps,queues
+java/util/Collection.hashCode()I	gen	maps,queues
+java/util/Collection.isEmpty()Z	gen	maps,queues
+java/util/Collection.iterator()Ljava/util/Iterator;	gen	maps,queues
+java/util/Collection.remove(Ljava/lang/Object;)Z	gen	maps,queues
+java/util/Collection.removeAll(Ljava/util/Collection;)Z	gen	maps,queues
+java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z	gen	maps,queues
+java/util/Collection.retainAll(Ljava/util/Collection;)Z	gen	maps,queues
+java/util/Collection.size()I	gen	maps,queues,streams
+java/util/Collection.stream()Ljava/util/stream/Stream;	gen	maps,queues,streams
+java/util/Collection.toArray()[Ljava/lang/Object;	gen	format,maps,queues
+java/util/Collection.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	REMOVE	
+java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	maps
+java/util/Collection.toString()Ljava/lang/String;	gen	maps,misc,queues,streams,strings
+java/util/Collections.addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z	REMOVE	
+java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;)I	REMOVE	
+java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;Ljava/util/Comparator;)I	REMOVE	
+java/util/Collections.disjoint(Ljava/util/Collection;Ljava/util/Collection;)Z	gen	maps
+java/util/Collections.emptyList()Ljava/util/List;	case-noargs	collections_list,list_ops
 java/util/Collections.emptyMap()Ljava/util/Map;	gen	maps
 java/util/Collections.emptySet()Ljava/util/Set;	gen	maps
-java/util/Collections.fill(Ljava/util/List;Ljava/lang/Object;)V	gen	lists
-java/util/Collections.frequency(Ljava/util/Collection;Ljava/lang/Object;)I	gen	lists
-java/util/Collections.max(Ljava/util/Collection;)Ljava/lang/Object;	gen	lists
-java/util/Collections.max(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;	gen	lists
-java/util/Collections.min(Ljava/util/Collection;)Ljava/lang/Object;	gen	lists
-java/util/Collections.min(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;	gen	lists
-java/util/Collections.nCopies(ILjava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/Collections.reverse(Ljava/util/List;)V	gen	lists
-java/util/Collections.reverseOrder()Ljava/util/Comparator;	gen	lists,maps
-java/util/Collections.reverseOrder(Ljava/util/Comparator;)Ljava/util/Comparator;	gen	lists
-java/util/Collections.rotate(Ljava/util/List;I)V	gen	lists
+java/util/Collections.fill(Ljava/util/List;Ljava/lang/Object;)V	REMOVE	
+java/util/Collections.frequency(Ljava/util/Collection;Ljava/lang/Object;)I	REMOVE	
+java/util/Collections.max(Ljava/util/Collection;)Ljava/lang/Object;	REMOVE	
+java/util/Collections.max(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;	REMOVE	
+java/util/Collections.min(Ljava/util/Collection;)Ljava/lang/Object;	REMOVE	
+java/util/Collections.min(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;	REMOVE	
+java/util/Collections.nCopies(ILjava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/Collections.reverse(Ljava/util/List;)V	REMOVE	
+java/util/Collections.reverseOrder()Ljava/util/Comparator;	gen	maps
+java/util/Collections.reverseOrder(Ljava/util/Comparator;)Ljava/util/Comparator;	REMOVE	
+java/util/Collections.rotate(Ljava/util/List;I)V	REMOVE	
 java/util/Collections.singleton(Ljava/lang/Object;)Ljava/util/Set;	gen	maps
-java/util/Collections.singletonList(Ljava/lang/Object;)Ljava/util/List;	gen	lists
+java/util/Collections.singletonList(Ljava/lang/Object;)Ljava/util/List;	REMOVE	
 java/util/Collections.singletonMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
-java/util/Collections.sort(Ljava/util/List;)V	gen	lists,maps
-java/util/Collections.sort(Ljava/util/List;Ljava/util/Comparator;)V	gen	lists
-java/util/Collections.swap(Ljava/util/List;II)V	gen	lists
-java/util/Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;	gen	lists
-java/util/Collections.unmodifiableList(Ljava/util/List;)Ljava/util/List;	gen	lists
+java/util/Collections.sort(Ljava/util/List;)V	gen	maps
+java/util/Collections.sort(Ljava/util/List;Ljava/util/Comparator;)V	REMOVE	
+java/util/Collections.swap(Ljava/util/List;II)V	REMOVE	
+java/util/Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;	REMOVE	
+java/util/Collections.unmodifiableList(Ljava/util/List;)Ljava/util/List;	REMOVE	
 java/util/Collections.unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;	gen	maps
 java/util/Collections.unmodifiableSet(Ljava/util/Set;)Ljava/util/Set;	gen	maps
 java/util/Comparator.compare(Ljava/lang/Object;Ljava/lang/Object;)I	gen	strings
-java/util/Comparator.comparing(Ljava/util/function/Function;)Ljava/util/Comparator;	case	arrays_sorting,comparable_sort,generics_more,+6
+java/util/Comparator.comparing(Ljava/util/function/Function;)Ljava/util/Comparator;	gen	streams
 java/util/Comparator.comparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;	case	comparable_sort,pilot_shapes
 java/util/Comparator.comparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;	REMOVE	
 java/util/Comparator.comparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;	case	comparable_sort,optional_streams,streams_more,+1
 java/util/Comparator.comparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;	REMOVE	
-java/util/Comparator.naturalOrder()Ljava/util/Comparator;	gen	misc
+java/util/Comparator.naturalOrder()Ljava/util/Comparator;	gen	misc,streams
 java/util/Comparator.nullsFirst(Ljava/util/Comparator;)Ljava/util/Comparator;	gen	misc
 java/util/Comparator.nullsLast(Ljava/util/Comparator;)Ljava/util/Comparator;	gen	misc
-java/util/Comparator.reverseOrder()Ljava/util/Comparator;	gen	misc
+java/util/Comparator.reverseOrder()Ljava/util/Comparator;	gen	misc,streams
 java/util/Comparator.reversed()Ljava/util/Comparator;	case-noargs	collections_list,comparable_sort,generics_more,+3
 java/util/Comparator.thenComparing(Ljava/util/Comparator;)Ljava/util/Comparator;	case	arrays_sorting,comparable_sort,maps_ordered,+2
 java/util/Comparator.thenComparing(Ljava/util/function/Function;)Ljava/util/Comparator;	case	pilot_shapes
@@ -1550,13 +1550,13 @@ java/util/Formattable.formatTo(Ljava/util/Formatter;III)V	gen	format
 java/util/Formatter.<init>()V	gen	format
 java/util/Formatter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter;	gen	format
 java/util/Formatter.toString()Ljava/lang/String;	gen	format
-java/util/HashMap.<init>()V	gen	concurrent,maps
+java/util/HashMap.<init>()V	gen	maps
 java/util/HashMap.<init>(I)V	gen	maps
 java/util/HashMap.<init>(IF)V	gen	maps
-java/util/HashMap.<init>(Ljava/util/Map;)V	gen	concurrent,maps
+java/util/HashMap.<init>(Ljava/util/Map;)V	gen	maps
 java/util/HashSet.<init>()V	gen	maps
 java/util/HashSet.<init>(I)V	gen	maps
-java/util/HashSet.<init>(Ljava/util/Collection;)V	gen	concurrent,maps
+java/util/HashSet.<init>(Ljava/util/Collection;)V	gen	maps
 java/util/IntSummaryStatistics.<init>()V	REMOVE	
 java/util/IntSummaryStatistics.accept(I)V	REMOVE	
 java/util/IntSummaryStatistics.getAverage()D	case-noargs	streams_more
@@ -1565,10 +1565,10 @@ java/util/IntSummaryStatistics.getMax()I	case-noargs	streams_more
 java/util/IntSummaryStatistics.getMin()I	case-noargs	streams_more
 java/util/IntSummaryStatistics.getSum()J	case-noargs	streams_more
 java/util/IntSummaryStatistics.toString()Ljava/lang/String;	REMOVE	
-java/util/Iterator.forEachRemaining(Ljava/util/function/Consumer;)V	gen	lists,maps,queues
-java/util/Iterator.hasNext()Z	gen	concurrent,lists,maps,queues
-java/util/Iterator.next()Ljava/lang/Object;	gen	concurrent,lists,maps,queues
-java/util/Iterator.remove()V	gen	concurrent,lists,maps,queues
+java/util/Iterator.forEachRemaining(Ljava/util/function/Consumer;)V	gen	maps,queues
+java/util/Iterator.hasNext()Z	gen	maps,queues,streams
+java/util/Iterator.next()Ljava/lang/Object;	gen	maps,queues,streams
+java/util/Iterator.remove()V	gen	maps,queues
 java/util/LinkedHashMap.<init>()V	gen	maps
 java/util/LinkedHashMap.<init>(I)V	gen	maps
 java/util/LinkedHashMap.<init>(IFZ)V	gen	maps
@@ -1576,49 +1576,49 @@ java/util/LinkedHashMap.<init>(Ljava/util/Map;)V	gen	maps
 java/util/LinkedHashSet.<init>()V	gen	maps
 java/util/LinkedHashSet.<init>(I)V	gen	maps
 java/util/LinkedHashSet.<init>(Ljava/util/Collection;)V	gen	maps
-java/util/LinkedList.<init>()V	gen	lists,queues
-java/util/LinkedList.<init>(Ljava/util/Collection;)V	gen	lists
-java/util/LinkedList.reversed()Ljava/util/LinkedList;	gen	lists
-java/util/List.add(ILjava/lang/Object;)V	gen	lists
-java/util/List.addAll(ILjava/util/Collection;)Z	gen	lists
-java/util/List.addFirst(Ljava/lang/Object;)V	gen	lists
-java/util/List.addLast(Ljava/lang/Object;)V	gen	lists
-java/util/List.copyOf(Ljava/util/Collection;)Ljava/util/List;	gen	lists
-java/util/List.get(I)Ljava/lang/Object;	gen	concurrent,lists,maps,queues
-java/util/List.getFirst()Ljava/lang/Object;	gen	lists
-java/util/List.getLast()Ljava/lang/Object;	gen	lists
-java/util/List.indexOf(Ljava/lang/Object;)I	gen	lists
-java/util/List.lastIndexOf(Ljava/lang/Object;)I	gen	lists
-java/util/List.listIterator()Ljava/util/ListIterator;	gen	lists
-java/util/List.of()Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists,misc
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists,strings
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of([Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.remove(I)Ljava/lang/Object;	gen	concurrent,lists,maps,queues
-java/util/List.removeFirst()Ljava/lang/Object;	gen	lists
-java/util/List.removeLast()Ljava/lang/Object;	gen	lists
-java/util/List.replaceAll(Ljava/util/function/UnaryOperator;)V	gen	lists
-java/util/List.reversed()Ljava/util/List;	gen	lists
-java/util/List.set(ILjava/lang/Object;)Ljava/lang/Object;	gen	lists
-java/util/List.sort(Ljava/util/Comparator;)V	gen	lists,maps
-java/util/List.subList(II)Ljava/util/List;	gen	lists,maps
-java/util/ListIterator.add(Ljava/lang/Object;)V	gen	lists
-java/util/ListIterator.hasNext()Z	gen	lists
-java/util/ListIterator.hasPrevious()Z	gen	lists
-java/util/ListIterator.next()Ljava/lang/Object;	gen	lists
-java/util/ListIterator.nextIndex()I	gen	lists
-java/util/ListIterator.previous()Ljava/lang/Object;	gen	lists
-java/util/ListIterator.previousIndex()I	gen	lists
-java/util/ListIterator.remove()V	gen	lists
-java/util/ListIterator.set(Ljava/lang/Object;)V	gen	lists
+java/util/LinkedList.<init>()V	gen	queues
+java/util/LinkedList.<init>(Ljava/util/Collection;)V	REMOVE	
+java/util/LinkedList.reversed()Ljava/util/LinkedList;	case-noargs	sequenced_collections
+java/util/List.add(ILjava/lang/Object;)V	REMOVE	
+java/util/List.addAll(ILjava/util/Collection;)Z	REMOVE	
+java/util/List.addFirst(Ljava/lang/Object;)V	REMOVE	
+java/util/List.addLast(Ljava/lang/Object;)V	REMOVE	
+java/util/List.copyOf(Ljava/util/Collection;)Ljava/util/List;	REMOVE	
+java/util/List.get(I)Ljava/lang/Object;	gen	maps,queues
+java/util/List.getFirst()Ljava/lang/Object;	case-noargs	collections_list,deques,sequenced_collections
+java/util/List.getLast()Ljava/lang/Object;	case-noargs	sequenced_collections
+java/util/List.indexOf(Ljava/lang/Object;)I	REMOVE	
+java/util/List.lastIndexOf(Ljava/lang/Object;)I	REMOVE	
+java/util/List.listIterator()Ljava/util/ListIterator;	case-noargs	collections_list,iterators_views_reviewer,list_ops,+1
+java/util/List.of()Ljava/util/List;	case-noargs	algorithms,equality,gof_patterns,+10
+java/util/List.of(Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	misc
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	strings
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.of([Ljava/lang/Object;)Ljava/util/List;	REMOVE	
+java/util/List.remove(I)Ljava/lang/Object;	gen	maps,queues
+java/util/List.removeFirst()Ljava/lang/Object;	case-noargs	sequenced_collections
+java/util/List.removeLast()Ljava/lang/Object;	case-noargs	sequenced_collections
+java/util/List.replaceAll(Ljava/util/function/UnaryOperator;)V	REMOVE	
+java/util/List.reversed()Ljava/util/List;	case-noargs	sequenced_collections,views_writethrough
+java/util/List.set(ILjava/lang/Object;)Ljava/lang/Object;	REMOVE	
+java/util/List.sort(Ljava/util/Comparator;)V	gen	maps
+java/util/List.subList(II)Ljava/util/List;	gen	maps
+java/util/ListIterator.add(Ljava/lang/Object;)V	REMOVE	
+java/util/ListIterator.hasNext()Z	case-noargs	collections_list,list_ops,views_writethrough
+java/util/ListIterator.hasPrevious()Z	case-noargs	iterators_views_reviewer,list_ops
+java/util/ListIterator.next()Ljava/lang/Object;	case-noargs	collections_list,iterators_views_reviewer,list_ops,+1
+java/util/ListIterator.nextIndex()I	case-noargs	iterators_views_reviewer,list_ops
+java/util/ListIterator.previous()Ljava/lang/Object;	case-noargs	iterators_views_reviewer,list_ops
+java/util/ListIterator.previousIndex()I	case-noargs	iterators_views_reviewer
+java/util/ListIterator.remove()V	case-noargs	iterators_views_reviewer,list_ops
+java/util/ListIterator.set(Ljava/lang/Object;)V	REMOVE	
 java/util/Locale.CANADA	REMOVE	
 java/util/Locale.CANADA_FRENCH	REMOVE	
 java/util/Locale.CHINA	case-noargs	jdk_additions
@@ -1654,28 +1654,28 @@ java/util/Map$Entry.comparingByKey(Ljava/util/Comparator;)Ljava/util/Comparator;
 java/util/Map$Entry.comparingByValue()Ljava/util/Comparator;	gen	maps
 java/util/Map$Entry.comparingByValue(Ljava/util/Comparator;)Ljava/util/Comparator;	gen	maps
 java/util/Map$Entry.equals(Ljava/lang/Object;)Z	gen	maps
-java/util/Map$Entry.getKey()Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map$Entry.getValue()Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map$Entry.hashCode()I	gen	concurrent,maps
-java/util/Map$Entry.setValue(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map$Entry.getKey()Ljava/lang/Object;	gen	maps
+java/util/Map$Entry.getValue()Ljava/lang/Object;	gen	maps
+java/util/Map$Entry.hashCode()I	gen	maps
+java/util/Map$Entry.setValue(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
 java/util/Map$Entry.toString()Ljava/lang/String;	gen	maps
-java/util/Map.clear()V	gen	concurrent,maps
-java/util/Map.compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.computeIfPresent(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.containsKey(Ljava/lang/Object;)Z	gen	concurrent,maps
-java/util/Map.containsValue(Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.clear()V	gen	maps
+java/util/Map.compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
+java/util/Map.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;	gen	maps
+java/util/Map.computeIfPresent(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
+java/util/Map.containsKey(Ljava/lang/Object;)Z	gen	maps
+java/util/Map.containsValue(Ljava/lang/Object;)Z	gen	maps
 java/util/Map.copyOf(Ljava/util/Map;)Ljava/util/Map;	gen	maps
 java/util/Map.entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;	gen	maps
-java/util/Map.entrySet()Ljava/util/Set;	gen	concurrent,maps
-java/util/Map.equals(Ljava/lang/Object;)Z	gen	concurrent,maps
-java/util/Map.forEach(Ljava/util/function/BiConsumer;)V	gen	concurrent,maps
-java/util/Map.get(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.hashCode()I	gen	concurrent,maps
-java/util/Map.isEmpty()Z	gen	concurrent,maps
+java/util/Map.entrySet()Ljava/util/Set;	gen	maps
+java/util/Map.equals(Ljava/lang/Object;)Z	gen	maps
+java/util/Map.forEach(Ljava/util/function/BiConsumer;)V	gen	maps
+java/util/Map.get(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.hashCode()I	gen	maps
+java/util/Map.isEmpty()Z	gen	maps
 java/util/Map.keySet()Ljava/util/Set;	gen	maps
-java/util/Map.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
 java/util/Map.of()Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
@@ -1688,17 +1688,17 @@ java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lan
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;	gen	maps
-java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.putAll(Ljava/util/Map;)V	gen	concurrent,maps
-java/util/Map.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.remove(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.remove(Ljava/lang/Object;Ljava/lang/Object;)Z	gen	concurrent,maps
-java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
-java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z	gen	concurrent,maps
-java/util/Map.replaceAll(Ljava/util/function/BiFunction;)V	gen	concurrent,maps
-java/util/Map.size()I	gen	concurrent,maps
-java/util/Map.toString()Ljava/lang/String;	gen	concurrent,maps
-java/util/Map.values()Ljava/util/Collection;	gen	concurrent,maps
+java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.putAll(Ljava/util/Map;)V	gen	maps
+java/util/Map.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.remove(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.remove(Ljava/lang/Object;Ljava/lang/Object;)Z	gen	maps
+java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z	gen	maps
+java/util/Map.replaceAll(Ljava/util/function/BiFunction;)V	gen	maps
+java/util/Map.size()I	gen	maps
+java/util/Map.toString()Ljava/lang/String;	gen	maps
+java/util/Map.values()Ljava/util/Collection;	gen	maps
 java/util/NavigableMap.ceilingEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;	gen	maps
 java/util/NavigableMap.ceilingKey(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
 java/util/NavigableMap.descendingKeySet()Ljava/util/NavigableSet;	gen	maps
@@ -1806,18 +1806,18 @@ java/util/Properties.getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang
 java/util/Properties.load(Ljava/io/InputStream;)V	case	jdk_additions
 java/util/Properties.setProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;	case	jdk_additions
 java/util/Properties.size()I	case-noargs	jdk_additions
-java/util/Queue.element()Ljava/lang/Object;	gen	concurrent,queues
-java/util/Queue.offer(Ljava/lang/Object;)Z	gen	concurrent,queues
-java/util/Queue.peek()Ljava/lang/Object;	gen	concurrent,queues
-java/util/Queue.poll()Ljava/lang/Object;	gen	concurrent,queues
-java/util/Queue.remove()Ljava/lang/Object;	gen	concurrent,queues
-java/util/SequencedCollection.addFirst(Ljava/lang/Object;)V	gen	lists,maps
-java/util/SequencedCollection.addLast(Ljava/lang/Object;)V	gen	lists,maps
-java/util/SequencedCollection.getFirst()Ljava/lang/Object;	gen	lists,maps
-java/util/SequencedCollection.getLast()Ljava/lang/Object;	gen	lists,maps
-java/util/SequencedCollection.removeFirst()Ljava/lang/Object;	gen	lists,maps
-java/util/SequencedCollection.removeLast()Ljava/lang/Object;	gen	lists,maps
-java/util/SequencedCollection.reversed()Ljava/util/SequencedCollection;	gen	lists,maps
+java/util/Queue.element()Ljava/lang/Object;	gen	queues
+java/util/Queue.offer(Ljava/lang/Object;)Z	gen	queues
+java/util/Queue.peek()Ljava/lang/Object;	gen	queues
+java/util/Queue.poll()Ljava/lang/Object;	gen	queues
+java/util/Queue.remove()Ljava/lang/Object;	gen	queues
+java/util/SequencedCollection.addFirst(Ljava/lang/Object;)V	gen	maps
+java/util/SequencedCollection.addLast(Ljava/lang/Object;)V	gen	maps
+java/util/SequencedCollection.getFirst()Ljava/lang/Object;	gen	maps
+java/util/SequencedCollection.getLast()Ljava/lang/Object;	gen	maps
+java/util/SequencedCollection.removeFirst()Ljava/lang/Object;	gen	maps
+java/util/SequencedCollection.removeLast()Ljava/lang/Object;	gen	maps
+java/util/SequencedCollection.reversed()Ljava/util/SequencedCollection;	gen	maps
 java/util/SequencedMap.firstEntry()Ljava/util/Map$Entry;	gen	maps
 java/util/SequencedMap.lastEntry()Ljava/util/Map$Entry;	gen	maps
 java/util/SequencedMap.pollFirstEntry()Ljava/util/Map$Entry;	gen	maps
@@ -1867,7 +1867,7 @@ java/util/StringJoiner.add(Ljava/lang/CharSequence;)Ljava/util/StringJoiner;	gen
 java/util/StringJoiner.length()I	gen	misc
 java/util/StringJoiner.setEmptyValue(Ljava/lang/CharSequence;)Ljava/util/StringJoiner;	gen	misc
 java/util/StringJoiner.toString()Ljava/lang/String;	gen	misc
-java/util/TreeMap.<init>()V	gen	maps
+java/util/TreeMap.<init>()V	gen	maps,streams
 java/util/TreeMap.<init>(Ljava/util/Comparator;)V	gen	maps
 java/util/TreeMap.<init>(Ljava/util/Map;)V	gen	maps
 java/util/TreeMap.<init>(Ljava/util/SortedMap;)V	gen	maps
@@ -1875,8 +1875,8 @@ java/util/TreeMap.comparator()Ljava/util/Comparator;	gen	maps
 java/util/TreeMap.descendingKeySet()Ljava/util/NavigableSet;	gen	maps
 java/util/TreeMap.navigableKeySet()Ljava/util/NavigableSet;	gen	maps
 java/util/TreeMap.subMap(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableMap;	gen	maps
-java/util/TreeSet.<init>()V	gen	maps
-java/util/TreeSet.<init>(Ljava/util/Collection;)V	gen	maps
+java/util/TreeSet.<init>()V	gen	maps,streams
+java/util/TreeSet.<init>(Ljava/util/Collection;)V	gen	maps,streams
 java/util/TreeSet.<init>(Ljava/util/Comparator;)V	gen	maps
 java/util/UUID.<init>(JJ)V	gen	misc
 java/util/UUID.compareTo(Ljava/util/UUID;)I	gen	misc
@@ -1890,12 +1890,12 @@ java/util/UUID.randomUUID()Ljava/util/UUID;	gen	misc
 java/util/UUID.toString()Ljava/lang/String;	gen	misc
 java/util/UUID.variant()I	gen	misc
 java/util/UUID.version()I	gen	misc
-java/util/concurrent/BlockingQueue.drainTo(Ljava/util/Collection;)I	gen	concurrent
-java/util/concurrent/BlockingQueue.offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z	gen	concurrent
-java/util/concurrent/BlockingQueue.poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;	gen	concurrent
-java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	gen	concurrent
-java/util/concurrent/BlockingQueue.remainingCapacity()I	gen	concurrent
-java/util/concurrent/BlockingQueue.take()Ljava/lang/Object;	gen	concurrent
+java/util/concurrent/BlockingQueue.drainTo(Ljava/util/Collection;)I	REMOVE	
+java/util/concurrent/BlockingQueue.offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z	REMOVE	
+java/util/concurrent/BlockingQueue.poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;	REMOVE	
+java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	REMOVE	
+java/util/concurrent/BlockingQueue.remainingCapacity()I	case-noargs	jdk_additions
+java/util/concurrent/BlockingQueue.take()Ljava/lang/Object;	case-noargs	jdk_additions
 java/util/concurrent/Callable.call()Ljava/lang/Object;	case-noargs	erasure_casts
 java/util/concurrent/CancellationException.<init>()V	REMOVE	
 java/util/concurrent/CancellationException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -1954,16 +1954,16 @@ java/util/concurrent/CompletionStage.thenRun(Ljava/lang/Runnable;)Ljava/util/con
 java/util/concurrent/CompletionStage.thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;	REMOVE	
 java/util/concurrent/CompletionStage.toCompletableFuture()Ljava/util/concurrent/CompletableFuture;	case-noargs	model_probe2_reviewer,model_probe_reviewer
 java/util/concurrent/CompletionStage.whenComplete(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;	REMOVE	
-java/util/concurrent/ConcurrentHashMap.<init>()V	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.<init>(I)V	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.<init>(IF)V	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.<init>(Ljava/util/Map;)V	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.contains(Ljava/lang/Object;)Z	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.keySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.mappingCount()J	gen	concurrent
-java/util/concurrent/ConcurrentHashMap.newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	gen	concurrent
-java/util/concurrent/CopyOnWriteArraySet.<init>()V	gen	concurrent
-java/util/concurrent/CopyOnWriteArraySet.<init>(Ljava/util/Collection;)V	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.<init>()V	case-noargs	concurrency_pipeline,concurrent_hashmap
+java/util/concurrent/ConcurrentHashMap.<init>(I)V	REMOVE	
+java/util/concurrent/ConcurrentHashMap.<init>(IF)V	REMOVE	
+java/util/concurrent/ConcurrentHashMap.<init>(Ljava/util/Map;)V	REMOVE	
+java/util/concurrent/ConcurrentHashMap.contains(Ljava/lang/Object;)Z	REMOVE	
+java/util/concurrent/ConcurrentHashMap.keySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	case-noargs	concurrent_hashmap
+java/util/concurrent/ConcurrentHashMap.mappingCount()J	case-noargs	concurrent_hashmap
+java/util/concurrent/ConcurrentHashMap.newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	case-noargs	concurrent_hashmap
+java/util/concurrent/CopyOnWriteArraySet.<init>()V	case-noargs	jdk_additions
+java/util/concurrent/CopyOnWriteArraySet.<init>(Ljava/util/Collection;)V	REMOVE	
 java/util/concurrent/CountDownLatch.<init>(I)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+2
 java/util/concurrent/CountDownLatch.await()V	case-noargs	atomics_locks,concurrency_pipeline,concurrent_hashmap,+1
 java/util/concurrent/CountDownLatch.await(JLjava/util/concurrent/TimeUnit;)Z	case	atomics_locks,jdk_additions
@@ -2005,9 +2005,9 @@ java/util/concurrent/Future.isDone()Z	case-noargs	executors_futures,jdk_addition
 java/util/concurrent/FutureTask.<init>(Ljava/lang/Runnable;Ljava/lang/Object;)V	REMOVE	
 java/util/concurrent/FutureTask.<init>(Ljava/util/concurrent/Callable;)V	REMOVE	
 java/util/concurrent/FutureTask.run()V	REMOVE	
-java/util/concurrent/LinkedBlockingQueue.<init>()V	gen	concurrent
-java/util/concurrent/LinkedBlockingQueue.<init>(I)V	gen	concurrent
-java/util/concurrent/LinkedBlockingQueue.<init>(Ljava/util/Collection;)V	gen	concurrent
+java/util/concurrent/LinkedBlockingQueue.<init>()V	case-noargs	jdk_additions
+java/util/concurrent/LinkedBlockingQueue.<init>(I)V	REMOVE	
+java/util/concurrent/LinkedBlockingQueue.<init>(Ljava/util/Collection;)V	REMOVE	
 java/util/concurrent/RejectedExecutionException.<init>()V	REMOVE	
 java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;)V	REMOVE	
 java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -2033,7 +2033,7 @@ java/util/concurrent/ThreadFactory.newThread(Ljava/lang/Runnable;)Ljava/lang/Thr
 java/util/concurrent/TimeUnit.DAYS	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.HOURS	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.MICROSECONDS	REMOVE	
-java/util/concurrent/TimeUnit.MILLISECONDS	gen	concurrent
+java/util/concurrent/TimeUnit.MILLISECONDS	case-noargs	atomics_locks,completable_future,executors_futures,+1
 java/util/concurrent/TimeUnit.MINUTES	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.NANOSECONDS	case-noargs	atomics_locks,model_probe2_reviewer,model_probe_reviewer
 java/util/concurrent/TimeUnit.SECONDS	case-noargs	atomics_locks,concurrency_pipeline,executors_futures,+1
@@ -2231,7 +2231,7 @@ java/util/function/Predicate.negate()Ljava/util/function/Predicate;	case-noargs	
 java/util/function/Predicate.not(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose
 java/util/function/Predicate.or(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose,lambdas
 java/util/function/Predicate.test(Ljava/lang/Object;)Z	case	functional_compose,iterators_custom,lambdas,+1
-java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum,misc,numbers,strings,time
+java/util/function/Supplier.get()Ljava/lang/Object;	gen	misc,numbers,streams,strings,time
 java/util/function/ToDoubleFunction.applyAsDouble(Ljava/lang/Object;)D	REMOVE	
 java/util/function/ToIntBiFunction.applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I	REMOVE	
 java/util/function/ToIntFunction.applyAsInt(Ljava/lang/Object;)I	case	functional_compose,lambdas
@@ -2283,138 +2283,138 @@ java/util/regex/Pattern.toString()Ljava/lang/String;	REMOVE
 java/util/regex/PatternSyntaxException.getDescription()Ljava/lang/String;	case-noargs	regex_basic
 java/util/regex/PatternSyntaxException.getIndex()I	case-noargs	regex_basic
 java/util/regex/PatternSyntaxException.getPattern()Ljava/lang/String;	REMOVE	
-java/util/stream/Collectors.averagingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;	case	optional_streams
-java/util/stream/Collectors.averagingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.averagingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.collectingAndThen(Ljava/util/stream/Collector;Ljava/util/function/Function;)Ljava/util/stream/Collector;	case	streams_more
-java/util/stream/Collectors.counting()Ljava/util/stream/Collector;	case-noargs	nested_generics,optional_streams,streams_more
-java/util/stream/Collectors.filtering(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.flatMapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;Ljava/util/function/Supplier;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	case	model_probe_reviewer,nested_generics,optional_streams,+1
-java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.joining()Ljava/util/stream/Collector;	case-noargs	streams_more,string_api
-java/util/stream/Collectors.joining(Ljava/lang/CharSequence;)Ljava/util/stream/Collector;	case	erasure_casts,optional_streams,pilot_shapes,+2
-java/util/stream/Collectors.joining(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.mapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	case	nested_generics,optional_streams,streams_more
-java/util/stream/Collectors.maxBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;	case	nested_generics
-java/util/stream/Collectors.minBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.partitioningBy(Ljava/util/function/Predicate;)Ljava/util/stream/Collector;	case	optional_streams
-java/util/stream/Collectors.partitioningBy(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	case	nested_generics,streams_more
-java/util/stream/Collectors.reducing(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.reducing(Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.summarizingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	case	streams_more
-java/util/stream/Collectors.summingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;	case	optional_streams
-java/util/stream/Collectors.summingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.summingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/Collectors.toCollection(Ljava/util/function/Supplier;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.toList()Ljava/util/stream/Collector;	case-noargs	model_probe_reviewer,nested_generics,optional_api,+4
-java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;	case	optional_streams,streams_more
-java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	case	optional_streams
-java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;Ljava/util/function/Supplier;)Ljava/util/stream/Collector;	case	streams_more
-java/util/stream/Collectors.toSet()Ljava/util/stream/Collector;	case-noargs	optional_streams,streams_more
-java/util/stream/Collectors.toUnmodifiableList()Ljava/util/stream/Collector;	case-noargs	streams_more
-java/util/stream/Collectors.toUnmodifiableSet()Ljava/util/stream/Collector;	REMOVE	
-java/util/stream/DoubleStream.average()Ljava/util/OptionalDouble;	REMOVE	
-java/util/stream/DoubleStream.boxed()Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/DoubleStream.count()J	REMOVE	
-java/util/stream/DoubleStream.filter(Ljava/util/function/DoublePredicate;)Ljava/util/stream/DoubleStream;	REMOVE	
-java/util/stream/DoubleStream.map(Ljava/util/function/DoubleUnaryOperator;)Ljava/util/stream/DoubleStream;	REMOVE	
-java/util/stream/DoubleStream.mapToObj(Ljava/util/function/DoubleFunction;)Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/DoubleStream.max()Ljava/util/OptionalDouble;	case-noargs	parser
-java/util/stream/DoubleStream.min()Ljava/util/OptionalDouble;	case-noargs	parser
-java/util/stream/DoubleStream.of([D)Ljava/util/stream/DoubleStream;	case	model_probe_reviewer
-java/util/stream/DoubleStream.reduce(DLjava/util/function/DoubleBinaryOperator;)D	REMOVE	
-java/util/stream/DoubleStream.sum()D	case-noargs	model_probe_reviewer,optional_streams,parser,+1
-java/util/stream/DoubleStream.toArray()[D	REMOVE	
+java/util/stream/Collectors.averagingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.averagingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.averagingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.collectingAndThen(Ljava/util/stream/Collector;Ljava/util/function/Function;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.counting()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.filtering(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.flatMapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;Ljava/util/function/Supplier;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.joining()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.joining(Ljava/lang/CharSequence;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.joining(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.mapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.maxBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.minBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.partitioningBy(Ljava/util/function/Predicate;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.partitioningBy(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.reducing(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.reducing(Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.summarizingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.summingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.summingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.summingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toCollection(Ljava/util/function/Supplier;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toList()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;Ljava/util/function/Supplier;)Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toSet()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toUnmodifiableList()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/Collectors.toUnmodifiableSet()Ljava/util/stream/Collector;	gen	streams
+java/util/stream/DoubleStream.average()Ljava/util/OptionalDouble;	gen	streams
+java/util/stream/DoubleStream.boxed()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/DoubleStream.count()J	gen	streams
+java/util/stream/DoubleStream.filter(Ljava/util/function/DoublePredicate;)Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/DoubleStream.map(Ljava/util/function/DoubleUnaryOperator;)Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/DoubleStream.mapToObj(Ljava/util/function/DoubleFunction;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/DoubleStream.max()Ljava/util/OptionalDouble;	gen	streams
+java/util/stream/DoubleStream.min()Ljava/util/OptionalDouble;	gen	streams
+java/util/stream/DoubleStream.of([D)Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/DoubleStream.reduce(DLjava/util/function/DoubleBinaryOperator;)D	gen	streams
+java/util/stream/DoubleStream.sum()D	gen	streams
+java/util/stream/DoubleStream.toArray()[D	gen	streams
 java/util/stream/Gatherer.andThen(Ljava/util/stream/Gatherer;)Ljava/util/stream/Gatherer;	REMOVE	
 java/util/stream/Gatherers.fold(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)Ljava/util/stream/Gatherer;	REMOVE	
 java/util/stream/Gatherers.scan(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)Ljava/util/stream/Gatherer;	REMOVE	
 java/util/stream/Gatherers.windowFixed(I)Ljava/util/stream/Gatherer;	REMOVE	
 java/util/stream/Gatherers.windowSliding(I)Ljava/util/stream/Gatherer;	REMOVE	
-java/util/stream/IntStream.allMatch(Ljava/util/function/IntPredicate;)Z	case	string_api
-java/util/stream/IntStream.anyMatch(Ljava/util/function/IntPredicate;)Z	case	streams_more
-java/util/stream/IntStream.asDoubleStream()Ljava/util/stream/DoubleStream;	REMOVE	
-java/util/stream/IntStream.asLongStream()Ljava/util/stream/LongStream;	case-noargs	streams_more
-java/util/stream/IntStream.average()Ljava/util/OptionalDouble;	case-noargs	optional_streams,streams_more
-java/util/stream/IntStream.boxed()Ljava/util/stream/Stream;	case-noargs	optional_streams,streams_more,toarray_fidelity
-java/util/stream/IntStream.count()J	gen	strings
-java/util/stream/IntStream.distinct()Ljava/util/stream/IntStream;	case-noargs	streams_more
-java/util/stream/IntStream.empty()Ljava/util/stream/IntStream;	case-noargs	optional_api,optional_streams
-java/util/stream/IntStream.filter(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;	case	arrays_sorting,streams_more,string_api,+1
-java/util/stream/IntStream.findFirst()Ljava/util/OptionalInt;	REMOVE	
-java/util/stream/IntStream.forEach(Ljava/util/function/IntConsumer;)V	REMOVE	
-java/util/stream/IntStream.iterate(ILjava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;	case	streams_more
-java/util/stream/IntStream.limit(J)Ljava/util/stream/IntStream;	case	streams_more
-java/util/stream/IntStream.map(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;	case	char_counting,optional_streams,streams_more
-java/util/stream/IntStream.mapToDouble(Ljava/util/function/IntToDoubleFunction;)Ljava/util/stream/DoubleStream;	case	streams_more
-java/util/stream/IntStream.mapToLong(Ljava/util/function/IntToLongFunction;)Ljava/util/stream/LongStream;	case	streams_more
-java/util/stream/IntStream.mapToObj(Ljava/util/function/IntFunction;)Ljava/util/stream/Stream;	case	optional_streams,streams_more,string_api
-java/util/stream/IntStream.max()Ljava/util/OptionalInt;	case-noargs	nested_generics,optional_api,optional_streams,+1
-java/util/stream/IntStream.min()Ljava/util/OptionalInt;	case-noargs	streams_more
-java/util/stream/IntStream.noneMatch(Ljava/util/function/IntPredicate;)Z	REMOVE	
-java/util/stream/IntStream.of(I)Ljava/util/stream/IntStream;	REMOVE	
-java/util/stream/IntStream.of([I)Ljava/util/stream/IntStream;	case	model_probe_reviewer,optional_api,optional_streams,+1
-java/util/stream/IntStream.range(II)Ljava/util/stream/IntStream;	case	optional_streams,streams_more,toarray_fidelity
-java/util/stream/IntStream.rangeClosed(II)Ljava/util/stream/IntStream;	case	optional_streams,streams_more
-java/util/stream/IntStream.reduce(ILjava/util/function/IntBinaryOperator;)I	case	streams_more
-java/util/stream/IntStream.skip(J)Ljava/util/stream/IntStream;	case	streams_more
-java/util/stream/IntStream.sorted()Ljava/util/stream/IntStream;	case-noargs	optional_streams,streams_more
-java/util/stream/IntStream.sum()I	gen	misc
-java/util/stream/IntStream.summaryStatistics()Ljava/util/IntSummaryStatistics;	case-noargs	streams_more
-java/util/stream/IntStream.toArray()[I	gen	strings
-java/util/stream/LongStream.average()Ljava/util/OptionalDouble;	REMOVE	
-java/util/stream/LongStream.boxed()Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/LongStream.count()J	REMOVE	
-java/util/stream/LongStream.filter(Ljava/util/function/LongPredicate;)Ljava/util/stream/LongStream;	REMOVE	
-java/util/stream/LongStream.map(Ljava/util/function/LongUnaryOperator;)Ljava/util/stream/LongStream;	REMOVE	
-java/util/stream/LongStream.mapToObj(Ljava/util/function/LongFunction;)Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/LongStream.max()Ljava/util/OptionalLong;	case-noargs	streams_more
-java/util/stream/LongStream.min()Ljava/util/OptionalLong;	REMOVE	
-java/util/stream/LongStream.of([J)Ljava/util/stream/LongStream;	REMOVE	
-java/util/stream/LongStream.range(JJ)Ljava/util/stream/LongStream;	REMOVE	
-java/util/stream/LongStream.rangeClosed(JJ)Ljava/util/stream/LongStream;	REMOVE	
-java/util/stream/LongStream.reduce(JLjava/util/function/LongBinaryOperator;)J	REMOVE	
-java/util/stream/LongStream.sum()J	case-noargs	streams_more
-java/util/stream/LongStream.toArray()[J	REMOVE	
-java/util/stream/Stream.allMatch(Ljava/util/function/Predicate;)Z	case	optional_streams,streams_more
-java/util/stream/Stream.anyMatch(Ljava/util/function/Predicate;)Z	case	optional_streams,streams_more
-java/util/stream/Stream.collect(Ljava/util/stream/Collector;)Ljava/lang/Object;	case	erasure_casts,model_probe_reviewer,nested_generics,+6
-java/util/stream/Stream.concat(Ljava/util/stream/Stream;Ljava/util/stream/Stream;)Ljava/util/stream/Stream;	case	optional_streams,streams_more
-java/util/stream/Stream.count()J	gen	lists,maps,misc,queues
-java/util/stream/Stream.distinct()Ljava/util/stream/Stream;	case-noargs	model_probe_reviewer,optional_streams,streams_more
-java/util/stream/Stream.dropWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	case	streams_more
-java/util/stream/Stream.empty()Ljava/util/stream/Stream;	case-noargs	streams_more,toarray_fidelity
-java/util/stream/Stream.filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	case	arrays_sorting,erasure_casts,optional_api,+4
-java/util/stream/Stream.findAny()Ljava/util/Optional;	case-noargs	optional_streams,streams_more
-java/util/stream/Stream.findFirst()Ljava/util/Optional;	case-noargs	optional_api,optional_streams,pilot_shapes,+2
-java/util/stream/Stream.flatMap(Ljava/util/function/Function;)Ljava/util/stream/Stream;	case	nested_generics,optional_api,optional_streams,+1
-java/util/stream/Stream.forEach(Ljava/util/function/Consumer;)V	case	erasure_bridges,erasure_casts,erasure_reviewer_d1
-java/util/stream/Stream.forEachOrdered(Ljava/util/function/Consumer;)V	REMOVE	
+java/util/stream/IntStream.allMatch(Ljava/util/function/IntPredicate;)Z	gen	streams
+java/util/stream/IntStream.anyMatch(Ljava/util/function/IntPredicate;)Z	gen	streams
+java/util/stream/IntStream.asDoubleStream()Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/IntStream.asLongStream()Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/IntStream.average()Ljava/util/OptionalDouble;	gen	streams
+java/util/stream/IntStream.boxed()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/IntStream.count()J	gen	streams,strings
+java/util/stream/IntStream.distinct()Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.empty()Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.filter(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.findFirst()Ljava/util/OptionalInt;	gen	streams
+java/util/stream/IntStream.forEach(Ljava/util/function/IntConsumer;)V	gen	streams
+java/util/stream/IntStream.iterate(ILjava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.limit(J)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.map(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.mapToDouble(Ljava/util/function/IntToDoubleFunction;)Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/IntStream.mapToLong(Ljava/util/function/IntToLongFunction;)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/IntStream.mapToObj(Ljava/util/function/IntFunction;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/IntStream.max()Ljava/util/OptionalInt;	gen	streams
+java/util/stream/IntStream.min()Ljava/util/OptionalInt;	gen	streams
+java/util/stream/IntStream.noneMatch(Ljava/util/function/IntPredicate;)Z	gen	streams
+java/util/stream/IntStream.of(I)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.of([I)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.range(II)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.rangeClosed(II)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.reduce(ILjava/util/function/IntBinaryOperator;)I	gen	streams
+java/util/stream/IntStream.skip(J)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.sorted()Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/IntStream.sum()I	gen	misc,streams
+java/util/stream/IntStream.summaryStatistics()Ljava/util/IntSummaryStatistics;	gen	streams
+java/util/stream/IntStream.toArray()[I	gen	streams,strings
+java/util/stream/LongStream.average()Ljava/util/OptionalDouble;	gen	streams
+java/util/stream/LongStream.boxed()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/LongStream.count()J	gen	streams
+java/util/stream/LongStream.filter(Ljava/util/function/LongPredicate;)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/LongStream.map(Ljava/util/function/LongUnaryOperator;)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/LongStream.mapToObj(Ljava/util/function/LongFunction;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/LongStream.max()Ljava/util/OptionalLong;	gen	streams
+java/util/stream/LongStream.min()Ljava/util/OptionalLong;	gen	streams
+java/util/stream/LongStream.of([J)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/LongStream.range(JJ)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/LongStream.rangeClosed(JJ)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/LongStream.reduce(JLjava/util/function/LongBinaryOperator;)J	gen	streams
+java/util/stream/LongStream.sum()J	gen	streams
+java/util/stream/LongStream.toArray()[J	gen	streams
+java/util/stream/Stream.allMatch(Ljava/util/function/Predicate;)Z	gen	streams
+java/util/stream/Stream.anyMatch(Ljava/util/function/Predicate;)Z	gen	streams
+java/util/stream/Stream.collect(Ljava/util/stream/Collector;)Ljava/lang/Object;	gen	streams
+java/util/stream/Stream.concat(Ljava/util/stream/Stream;Ljava/util/stream/Stream;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.count()J	gen	maps,misc,queues,streams
+java/util/stream/Stream.distinct()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.dropWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.empty()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.findAny()Ljava/util/Optional;	gen	streams
+java/util/stream/Stream.findFirst()Ljava/util/Optional;	gen	streams
+java/util/stream/Stream.flatMap(Ljava/util/function/Function;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.forEach(Ljava/util/function/Consumer;)V	gen	streams
+java/util/stream/Stream.forEachOrdered(Ljava/util/function/Consumer;)V	gen	streams
 java/util/stream/Stream.gather(Ljava/util/stream/Gatherer;)Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/Stream.generate(Ljava/util/function/Supplier;)Ljava/util/stream/Stream;	case	streams_more
-java/util/stream/Stream.iterate(Ljava/lang/Object;Ljava/util/function/Predicate;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;	case	streams_more
-java/util/stream/Stream.iterate(Ljava/lang/Object;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;	case	optional_streams,streams_more
-java/util/stream/Stream.iterator()Ljava/util/Iterator;	REMOVE	
-java/util/stream/Stream.limit(J)Ljava/util/stream/Stream;	case	optional_streams,streams_more,text_processing
-java/util/stream/Stream.map(Ljava/util/function/Function;)Ljava/util/stream/Stream;	case	erasure_casts,erasure_reviewer_d1,optional_api,+5
-java/util/stream/Stream.mapToDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/DoubleStream;	case	optional_streams,parser,streams_more
-java/util/stream/Stream.mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;	case	diagnosed,nested_generics,optional_streams,+2
-java/util/stream/Stream.mapToLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/LongStream;	case	streams_more
-java/util/stream/Stream.max(Ljava/util/Comparator;)Ljava/util/Optional;	case	bigdecimal_more,optional_streams,streams_more
-java/util/stream/Stream.min(Ljava/util/Comparator;)Ljava/util/Optional;	case	optional_streams,streams_more
-java/util/stream/Stream.noneMatch(Ljava/util/function/Predicate;)Z	case	optional_streams,streams_more
-java/util/stream/Stream.of(Ljava/lang/Object;)Ljava/util/stream/Stream;	case	model_probe_reviewer,optional_streams,streams_more,+1
-java/util/stream/Stream.of([Ljava/lang/Object;)Ljava/util/stream/Stream;	case	model_probe_reviewer,optional_streams,streams_more,+1
-java/util/stream/Stream.ofNullable(Ljava/lang/Object;)Ljava/util/stream/Stream;	REMOVE	
-java/util/stream/Stream.peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;	case	optional_streams,streams_more,toarray_fidelity
-java/util/stream/Stream.reduce(Ljava/lang/Object;Ljava/util/function/BiFunction;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;	case	streams_more
-java/util/stream/Stream.reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;	case	bigdecimal_more,optional_streams,streams_more
-java/util/stream/Stream.reduce(Ljava/util/function/BinaryOperator;)Ljava/util/Optional;	case	optional_streams,streams_more
-java/util/stream/Stream.skip(J)Ljava/util/stream/Stream;	case	optional_streams,streams_more
-java/util/stream/Stream.sorted()Ljava/util/stream/Stream;	case-noargs	erasure_casts,optional_streams,sets_maps,+2
-java/util/stream/Stream.sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;	case	optional_streams,streams_more,text_processing
-java/util/stream/Stream.takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	case	streams_more
-java/util/stream/Stream.toArray()[Ljava/lang/Object;	case-noargs	streams_more
-java/util/stream/Stream.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	case	model_probe_reviewer,optional_streams,streams_more,+1
-java/util/stream/Stream.toList()Ljava/util/List;	gen	strings,time
+java/util/stream/Stream.generate(Ljava/util/function/Supplier;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.iterate(Ljava/lang/Object;Ljava/util/function/Predicate;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.iterate(Ljava/lang/Object;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.iterator()Ljava/util/Iterator;	gen	streams
+java/util/stream/Stream.limit(J)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.map(Ljava/util/function/Function;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.mapToDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/DoubleStream;	gen	streams
+java/util/stream/Stream.mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;	gen	streams
+java/util/stream/Stream.mapToLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/LongStream;	gen	streams
+java/util/stream/Stream.max(Ljava/util/Comparator;)Ljava/util/Optional;	gen	streams
+java/util/stream/Stream.min(Ljava/util/Comparator;)Ljava/util/Optional;	gen	streams
+java/util/stream/Stream.noneMatch(Ljava/util/function/Predicate;)Z	gen	streams
+java/util/stream/Stream.of(Ljava/lang/Object;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.of([Ljava/lang/Object;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.ofNullable(Ljava/lang/Object;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.reduce(Ljava/lang/Object;Ljava/util/function/BiFunction;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;	gen	streams
+java/util/stream/Stream.reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;	gen	streams
+java/util/stream/Stream.reduce(Ljava/util/function/BinaryOperator;)Ljava/util/Optional;	gen	streams
+java/util/stream/Stream.skip(J)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.sorted()Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	gen	streams
+java/util/stream/Stream.toArray()[Ljava/lang/Object;	gen	streams
+java/util/stream/Stream.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	gen	streams
+java/util/stream/Stream.toList()Ljava/util/List;	gen	streams,strings,time

@@ -289,7 +289,11 @@ func (f *fn) conv(code string, from, to *jtype, cast bool, n *frontend.Node) str
 		pf := boxes[from.name]
 		switch rt {
 		case rPrim:
-			return primConv("java.Unbox("+code+", "+strconv.Quote(unboxMessage(pf, f.nullCause(n)))+")", pf, to.k)
+			msg := strconv.Quote(unboxMessage(pf, f.nullCause(n)))
+			if f.hiddenFrame {
+				msg = "java.NullString"
+			}
+			return primConv("java.Unbox("+code+", "+msg+")", pf, to.k)
 		case rBox:
 			if gf == gt {
 				return code

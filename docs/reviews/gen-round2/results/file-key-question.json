@@ -1,0 +1,79 @@
+{
+  "input_decisions": [
+    {
+      "answer": {
+        "allowed": [
+          "on"
+        ]
+      },
+      "by": "Round Two",
+      "fingerprint": "uninitialised",
+      "id": "key:review.extension",
+      "kind": "constrain",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "8a728a63aaaa051771d827f573cd60459ec95765cba0342c5f75b7b0725b5662",
+    "decisions": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": [
+        "key:review.extension"
+      ]
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "062277ede0af0ae82fcaf16aed37490c4b3e7398d27524572ecc1bc412649f44",
+        "lane": "go",
+        "method": "ping()Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "fingerprint": "a49732ddeac84546faa5683b598eb4f42088818595b8d7f45b9aea53e60543d6",
+        "id": "key:review.extension",
+        "observed": {
+          "answer": "allowed: the values the binary accepts; any other value is refused at startup",
+          "read_by": [
+            "@Value \"${review.extension:off}\" injected into label (review/ReviewApplication#label)"
+          ]
+        },
+        "permitted": [
+          "constrain"
+        ],
+        "site": "configuration key review.extension",
+        "voided_decision": {
+          "answer": {
+            "allowed": [
+              "on"
+            ]
+          },
+          "by": "Round Two",
+          "fingerprint": "uninitialised",
+          "id": "key:review.extension",
+          "kind": "constrain",
+          "reason": "Independent review fixture"
+        }
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 8a728a63aaaa051771d827f573cd60459ec95765cba0342c5f75b7b0725b5662\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): key:review.extension\n",
+  "stdout": "(see plan)"
+}

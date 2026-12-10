@@ -1,0 +1,6 @@
+{
+  "equal": true,
+  "files": 225,
+  "same_plan": true,
+  "stdout": "review: 4 operations\n  java GET /extra                                         kept on Java by decision\n  java GET /load                                          kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName\n  java GET /notice                                        kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource\n  go   GET /ping                                          every unit in its closure is supported\ndecisions honoured: 6 (assertion 2, constrain 1, keep-on-java 3, lower-lane 0, replacement 0)\nbuild identity: e2f5f8415ec69c4adeb5ddb0d37e9c2a5929f17697b01ec6a4e6f30b82a34491\nPROVISIONAL: 2 risky decisions honoured without passing evidence\noutput: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/provisional/out (digest 70069430a5eb420c018a0f06911292fca826cf8c12b487bfaee8bb3ca9e4b61f)\nbinary: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/provisional/out/bin/review\n"
+}

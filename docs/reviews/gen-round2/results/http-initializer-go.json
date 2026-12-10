@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/initializer-build/out/bin/review",
+    "--server.address=127.0.0.1",
+    "--server.port=53648"
+  ],
+  "environment": {},
+  "exit_before_request": null,
+  "files": {},
+  "http": {
+    "/ping": {
+      "body": "Hello, there!",
+      "mvc": null,
+      "registrar": null,
+      "status": 200
+    }
+  },
+  "messages": []
+}

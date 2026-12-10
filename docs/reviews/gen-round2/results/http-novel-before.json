@@ -1,0 +1,75 @@
+{
+  "command": [
+    "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java",
+    "-jar",
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/novel-before/build/libs/reviewapp-1.0.jar",
+    "--server.address=127.0.0.1",
+    "--server.port=62721"
+  ],
+  "environment": {},
+  "exit_before_request": null,
+  "files": {},
+  "http": {
+    "/bound": {
+      "body": "java.lang.Number",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/default": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/dependency": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/enum": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/lambda": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/meta": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/notice": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/static": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/super": {
+      "body": "before",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    },
+    "/unused": {
+      "body": "same",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    }
+  },
+  "messages": []
+}

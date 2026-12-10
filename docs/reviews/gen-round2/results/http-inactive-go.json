@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/provisional/out/bin/review",
+    "--server.address=127.0.0.1",
+    "--server.port=64038",
+    "--spring.profiles.active=hidden"
+  ],
+  "environment": {},
+  "exit_before_request": 1,
+  "files": {},
+  "http": {},
+  "messages": [
+    "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence",
+    "jago: refusing to start: bean hiddenToken (review.config.HiddenConfig#hiddenToken) would be registered; no reference configuration registers it, so its code is not part of this binary; it is selected by spring.profiles.active (@Profile [hidden]; allowed: (any other value), (unset))"
+  ]
+}

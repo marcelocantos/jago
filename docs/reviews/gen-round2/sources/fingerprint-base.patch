@@ -1,0 +1,164 @@
+--- a/build.gradle
++++ b/build.gradle
+@@ -46,3 +46,5 @@
+         out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
+     }
+ }
++
++dependencies { implementation files('external/labels.jar') }
+--- /dev/null
++++ b/external/Library.java
+@@ -0,0 +1 @@
++package external; public class Library { public static String label() { return "before"; } }
+--- /dev/null
++++ b/src/main/java/review/web/BoundController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class BoundController  {
++    
++    @GetMapping("/bound")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return GenericLabel.class.getTypeParameters()[0].getBounds()[0].getTypeName();
++    }
++}
++class GenericLabel<T extends Number> {}
+--- /dev/null
++++ b/src/main/java/review/web/DefaultController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class DefaultController implements DefaultLabel {
++    
++    @GetMapping("/default")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return label();
++    }
++}
++interface DefaultLabel { default String label(){ return "before"; } }
+--- /dev/null
++++ b/src/main/java/review/web/DependencyController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class DependencyController  {
++    
++    @GetMapping("/dependency")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return external.Library.label();
++    }
++}
++
+--- /dev/null
++++ b/src/main/java/review/web/EnumController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class EnumController  {
++    
++    @GetMapping("/enum")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return LabelEnum.ITEM.text;
++    }
++}
++enum LabelEnum { ITEM("before"); final String text; LabelEnum(String t){text=t;} }
+--- /dev/null
++++ b/src/main/java/review/web/LambdaController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class LambdaController  {
++    
++    @GetMapping("/lambda")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        java.util.function.Supplier<String> f = () -> "before"; return f.get();
++    }
++}
++
+--- /dev/null
++++ b/src/main/java/review/web/MetaController.java
+@@ -0,0 +1,15 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class MetaController  {
++    
++    @GetMapping("/meta")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return Level.class.getAnnotation(Note.class).value();
++    }
++}
++@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
++@interface Note { String value(); }
++@Note("before") @interface Level {}
+--- /dev/null
++++ b/src/main/java/review/web/StaticController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class StaticController  {
++    
++    @GetMapping("/static")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return StaticLabel.text;
++    }
++}
++class StaticLabel { static String text; static { text = "before"; } }
+--- /dev/null
++++ b/src/main/java/review/web/SuperController.java
+@@ -0,0 +1,15 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class SuperController extends BaseLabel {
++    
++    @GetMapping("/super")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return BaseLabel.class.getAnnotation(SuperNote.class).value();
++    }
++}
++@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
++@interface SuperNote { String value(); }
++@SuperNote("before") class BaseLabel {}
+--- /dev/null
++++ b/src/main/java/review/web/UnusedController.java
+@@ -0,0 +1,13 @@
++package review.web;
++
++import org.springframework.web.bind.annotation.*;
++@RestController
++public class UnusedController  {
++    
++    @GetMapping("/unused")
++    public String get(@RequestParam(defaultValue="String") String name) throws Exception {
++        Class.forName("java.lang." + name);
++        return "same";
++    }
++}
++
+--- /dev/null
++++ b/src/main/resources/messages.properties
+@@ -0,0 +1 @@
++review.notice=before

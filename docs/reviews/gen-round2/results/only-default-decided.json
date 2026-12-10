@@ -1,0 +1,334 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "6a3b7558b2028fd541ce5da19153d7c1f329396f1cbeca70934b5a73c400aeda",
+      "id": "op:GET /bound",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "9d578e69fb5b592cd934d1dd994001c3c7ad96363d6aed84baa5cc8ff155408a",
+      "id": "op:GET /default",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "2a0e30e73eeae4bbf9b31526b53c350f1d0219e951891b8611bdcd8ad148c873",
+      "id": "op:GET /dependency",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "ccd92bdd0d536fa87f486d3fe894ebabcc7fbe2885b300d5b1f89edc471a0689",
+      "id": "op:GET /enum",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "323b012d7afa88aadfa4d0aa96c669e79d052a851d8eafc36179d9433182b14b",
+      "id": "op:GET /extra",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "bbf0a0e830802387d78939586541e37f1eb0bdc7b2ec992bca602a61c4c4d93d",
+      "id": "op:GET /lambda",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "30103b46bb9a9656e2b09010933731dd7d4aa4290cac159b53b0027a50bf7aae",
+      "id": "op:GET /load",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "ab40d09e7e73a1d4c8812a552d118d2789d8bfd9a90f161794e688ef9a4d07a8",
+      "id": "op:GET /meta",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "bfd7570a3010b40c5ae7abc26175c6693013e367cbed22d7006ef932a43a9239",
+      "id": "op:GET /static",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "fe13811a91cf566b6057638461d6639fdc01e890823e80848620226fada9acb1",
+      "id": "op:GET /super",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "22a57e8932dcffb3e4184d4b985df96dbba092b17c8cf7f3562ed32c54ce9897",
+      "id": "op:GET /unused",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "4eed2f44b1b2ef340ca1472315c6ca6d27638c7d85cd9a5b4658a5970e7d1b52",
+    "decisions": {
+      "honoured": 11,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 11,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 11,
+      "stale": [],
+      "voided": [
+        "op:GET /default"
+      ]
+    },
+    "operations": [
+      {
+        "blockers": 3,
+        "class": "review/web/BoundController",
+        "fingerprint": "6a3b7558b2028fd541ce5da19153d7c1f329396f1cbeca70934b5a73c400aeda",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /bound",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/DefaultController",
+        "fingerprint": "b0da2858ffabf52a22ce9ece985d5608418f5ce4a07037999edd7091f764c146",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /default",
+        "reason": "open question: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/DependencyController",
+        "fingerprint": "2a0e30e73eeae4bbf9b31526b53c350f1d0219e951891b8611bdcd8ad148c873",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /dependency",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/EnumController",
+        "fingerprint": "ccd92bdd0d536fa87f486d3fe894ebabcc7fbe2885b300d5b1f89edc471a0689",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /enum",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/ExtraController",
+        "fingerprint": "323b012d7afa88aadfa4d0aa96c669e79d052a851d8eafc36179d9433182b14b",
+        "lane": "java",
+        "method": "extra()Ljava/lang/String;",
+        "name": "GET /extra",
+        "reason": "kept on Java by decision"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LambdaController",
+        "fingerprint": "bbf0a0e830802387d78939586541e37f1eb0bdc7b2ec992bca602a61c4c4d93d",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /lambda",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LoadController",
+        "fingerprint": "30103b46bb9a9656e2b09010933731dd7d4aa4290cac159b53b0027a50bf7aae",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/MetaController",
+        "fingerprint": "ab40d09e7e73a1d4c8812a552d118d2789d8bfd9a90f161794e688ef9a4d07a8",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /meta",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 2,
+        "class": "review/web/NoticeController",
+        "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "bce0338348811e1aa34839d6d51a3c8129a31ded6f1b3ec8bb6d3597f2103d3d",
+        "lane": "go",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/StaticController",
+        "fingerprint": "bfd7570a3010b40c5ae7abc26175c6693013e367cbed22d7006ef932a43a9239",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /static",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/SuperController",
+        "fingerprint": "fe13811a91cf566b6057638461d6639fdc01e890823e80848620226fada9acb1",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /super",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/UnusedController",
+        "fingerprint": "22a57e8932dcffb3e4184d4b985df96dbba092b17c8cf7f3562ed32c54ce9897",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "get(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /unused",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+        "id": "condition:review.config.ShoutCondition",
+        "observed": {
+          "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+          "reads": {
+            "derived": true,
+            "keys": [
+              "review.quiet"
+            ]
+          },
+          "why": "@Conditional(review.config.ShoutCondition)",
+          "witness": {
+            "default": {
+              "review.config.ReviewConfig.exclaim": {
+                "bean_registered": true,
+                "in_condition_report": false
+              }
+            }
+          }
+        },
+        "permitted": [
+          "assertion",
+          "keep-on-java"
+        ],
+        "site": "condition class review.config.ShoutCondition, guarding review.config.ReviewConfig#exclaim"
+      },
+      {
+        "fingerprint": "b0da2858ffabf52a22ce9ece985d5608418f5ce4a07037999edd7091f764c146",
+        "id": "op:GET /default",
+        "observed": {
+          "blocker_count": 1,
+          "blockers": [
+            "jvm-primitive java/lang/Class.forName at review.web.DefaultController.get(Ljava/lang/String;)Ljava/lang/String; line 9"
+          ],
+          "closes": false,
+          "closure_method": 3,
+          "first_blocker": {
+            "kind": "jvm-primitive",
+            "name": "java/lang/Class.forName",
+            "where": {
+              "class": "review/web/DefaultController",
+              "line": 9,
+              "member": "get(Ljava/lang/String;)Ljava/lang/String;",
+              "pc": 6
+            }
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /default (review/web/DefaultController.get(Ljava/lang/String;)Ljava/lang/String;)",
+        "voided_decision": {
+          "by": "Round Two",
+          "fingerprint": "9d578e69fb5b592cd934d1dd994001c3c7ad96363d6aed84baa5cc8ff155408a",
+          "id": "op:GET /default",
+          "kind": "keep-on-java",
+          "reason": "Independent review fixture"
+        }
+      },
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+        "id": "participant:review.config.StampRegistrar",
+        "observed": {
+          "active_in": [
+            "default"
+          ],
+          "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+          "can": "registers bean definitions in code: any bean, a servlet filter included, under any name",
+          "why": "not modelled in packs/participants.yaml",
+          "witness_beans_without_a_static_candidate": [
+            "extra",
+            "org.springframework.aop.config.internalAutoProxyCreator",
+            "org.springframework.aop.framework.autoproxy.defaultProxyConfig",
+            "stampFilter"
+          ]
+        },
+        "permitted": [
+          "keep-on-java",
+          "assertion"
+        ],
+        "site": "registrar review.config.StampRegistrar, imported by review.config.ImportConfig"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 4eed2f44b1b2ef340ca1472315c6ca6d27638c7d85cd9a5b4658a5970e7d1b52\njago: 3 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /default, participant:review.config.StampRegistrar\n",
+  "stdout": "(see plan)"
+}

@@ -1,0 +1,53 @@
+{
+  "case": "status",
+  "operation": "GET /status",
+  "sqlMode": "exact",
+  "stand": "go",
+  "steps": [
+    {
+      "index": 0,
+      "kind": "request",
+      "name": "status",
+      "seqStart": 0,
+      "seqEnd": 0,
+      "start": "2026-12-10T17:50:28.984119Z",
+      "end": "2026-12-10T17:50:30.000201Z"
+    }
+  ],
+  "http": [
+    {
+      "step": 0,
+      "name": "status",
+      "method": "GET",
+      "path": "/status",
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Length": "5",
+        "Content-Type": "text/plain;charset=UTF-8",
+        "Date": "Thu, 10 Dec 2026 17:50:28 GMT"
+      },
+      "body": {
+        "kind": "text",
+        "value": "ready"
+      },
+      "sent": "2026-12-10T17:50:28.984132Z",
+      "received": "2026-12-10T17:50:28.984597Z"
+    }
+  ],
+  "sql": [],
+  "tx": [],
+  "messages": [],
+  "outbound": [],
+  "state": {},
+  "peer": [],
+  "log": "logs/status.log",
+  "started": "2026-12-10T17:50:28.804492Z",
+  "clock": {
+    "service": "host: listener pid [83358] is in the implementation's process group",
+    "dbOffsetNs": 0,
+    "dbUncertaintyNs": 0
+  }
+}

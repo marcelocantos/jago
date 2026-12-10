@@ -1,0 +1,55 @@
+{
+  "case": "greeting",
+  "operation": "GET /greeting",
+  "sqlMode": "exact",
+  "stand": "java",
+  "steps": [
+    {
+      "index": 0,
+      "kind": "request",
+      "name": "greeting",
+      "seqStart": 0,
+      "seqEnd": 0,
+      "start": "2026-12-10T17:50:01.95703Z",
+      "end": "2026-12-10T17:50:03.001662Z"
+    }
+  ],
+  "http": [
+    {
+      "step": 0,
+      "name": "greeting",
+      "method": "GET",
+      "path": "/greeting?name=Independent",
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "Date": "Thu, 10 Dec 2026 17:50:01 GMT"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "length": 19,
+          "text": "Hello, Independent!"
+        }
+      },
+      "sent": "2026-12-10T17:50:01.957047Z",
+      "received": "2026-12-10T17:50:01.984199Z"
+    }
+  ],
+  "sql": [],
+  "tx": [],
+  "messages": [],
+  "outbound": [],
+  "state": {},
+  "peer": [],
+  "log": "logs/greeting.log",
+  "started": "2026-12-10T17:50:00.620605Z",
+  "clock": {
+    "service": "host: listener pid [73897] is in the implementation's process group",
+    "dbOffsetNs": 0,
+    "dbUncertaintyNs": 0
+  }
+}

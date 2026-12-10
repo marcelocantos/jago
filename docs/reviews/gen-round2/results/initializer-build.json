@@ -1,0 +1,37 @@
+{
+  "input_decisions": [],
+  "output_exists": true,
+  "plan": {
+    "application": "review",
+    "build_identity": "53620bc7101e5769926529e7c9151a0899e367e7710e83201478b527885d601f",
+    "decisions": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "a2e40fab6ed2089fb14f593370930742ac988f574ff40b1126445dd3d643d012",
+        "lane": "go",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 0,
+  "stderr": "jago: build identity 53620bc7101e5769926529e7c9151a0899e367e7710e83201478b527885d601f\n",
+  "stdout": "review: 1 operations\n  go   GET /ping                                          every unit in its closure is supported\ndecisions honoured: 0 (assertion 0, constrain 0, keep-on-java 0, lower-lane 0, replacement 0)\nbuild identity: 53620bc7101e5769926529e7c9151a0899e367e7710e83201478b527885d601f\noutput: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/initializer-build/out (digest 24417b75cfb8453ae806e75c5971cb8fb8e2e8ec3d1f49604dd30e60e2ff55ac)\nbinary: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/initializer-build/out/bin/review\n"
+}

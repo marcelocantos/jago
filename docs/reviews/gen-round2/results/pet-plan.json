@@ -1,0 +1,370 @@
+{
+  "application": "petclinic",
+  "transpiler_version": "0.1.0-dev",
+  "build_identity": "de0299e530a993964841daa24f8b0d420cec8570eef3d5bfd11067b5c70ed461",
+  "operations": [
+    {
+      "name": "* /",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1",
+      "method": "redirectToSwagger(Ljakarta/servlet/http/HttpServletResponse;)V",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/servlet/http/HttpServletResponse",
+      "fingerprint": "0a4d6fcc7b3fcc4ba379f842782949018407b279f3d1be2f5f9978471dc998d4",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/servlet/http/HttpServletResponse"
+    },
+    {
+      "name": "DELETE /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "deleteOwner(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "c5cba7d3c97dc4d751ba3e3fd3c2afad684c6d65bddbfeb303c8e5dd4f189455",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "deletePet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "1116d89167eb70b4ef733ceac64e86583fc17bd68577cb08a837ae450d88cb00",
+      "blockers": 0
+    },
+    {
+      "name": "DELETE /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "deletePetType(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "9804a591150d22ccb3c7f312a35ec826e3e722d7f4e3dea73d4342c30d068de8",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "deleteSpecialty(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "663e14bf4e29488153bb0013655cdfcca7cd316fefbe9334e11eab5590cf7cfc",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "deleteVet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "54e96ebd8706e3b9ebfa7989d93168b8a53542a32e67ba0c629ff090c0ccb03c",
+      "blockers": 2,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "deleteVisit(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "7962d0a2ad18e67ddfdbbd380984ce569c4d5c6be163604e1db9240efe7e2ba4",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "GET /api/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "listOwners(Ljava/lang/String;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "e0ed1af18b982b69da8f4965e7c1a0558b5d405c0e1a89fb0f67bb4e1cbf3c8b",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "getOwner(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "350089ca0f70f04b8da693a582a347b52d153b2747dc75e3529f106cc70242c0",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/owners/{ownerId}/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "getOwnersPet(Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b83fda6d2d78cf6edcdbb463bbd2fd351dbea7123e638f2cbc059f04647dad01",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "listPets()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "c3fdef3daf6376869b6a71fa0392dd6cc2adefaff2f963e9a1ad68ff328a0879",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "getPet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "42c4b50dc3a0122d38795530a64c25a01fcdc82a3697783402309cba002871fc",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pettypes",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "listPetTypes()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "a9db9ec2a21c5ea986f3376404e8568ac3b740261835416ca645fc46f67f48c7",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "getPetType(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "ede8d2d3f0b1683b86013890bf4feaf9f28583c2493bcbffc312b5f1f3d1a07b",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/specialties",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "listSpecialties()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "28b9a0718d779d58b04cc8371b30352948dfb474e9e243deca9ba6b2cfc53558",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "getSpecialty(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "0a941863968c51ee32669d0a3c9d922a97bffa115845d1a789f2a3f9c880e296",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/v2/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2",
+      "method": "listOwnersPage(Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort",
+      "fingerprint": "0107c18b10b8e8bd271f1355b6fb34b19000986d6f05d6c0dd6c8e41ba1b37d4",
+      "blockers": 5,
+      "first_blocker": "framework-type org/springframework/data/domain/Sort"
+    },
+    {
+      "name": "GET /api/v2/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2",
+      "method": "listPetsPage(Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort",
+      "fingerprint": "fb609e7dbddd66fa2ae9a9ac84473f6ef0b475a58dea4dce50a7023b03cda681",
+      "blockers": 5,
+      "first_blocker": "framework-type org/springframework/data/domain/Sort"
+    },
+    {
+      "name": "GET /api/vets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "listVets()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "c112e0158fe0512bf83287ea757095306dd1574c798b43312b3d216ed63761df",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "GET /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "getVet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "9ecbd3d030c6cdef7d4d8a98f94bbdabd0b92511eeb15834a67b3e955eef69a5",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "GET /api/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "listVisits()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "784d6b2e332d477a1688952fedb963d9a36abb3dedc96ea04a3f2c6c0fa40259",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "getVisit(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "5e50f30376b0c055f025e535494f152feb87de1ed24c711610a59b33c4cbb8d1",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addOwner(Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d2d06e2a8d2ed9a5d9e6e932487132a3f6ccf77846efae9c7e8c5109ae028313",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners/{ownerId}/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addPetToOwner(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "9afb5cb81e87fcfd30857a9fcd83b3a1746ce90538533227dd7305077c8918b7",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners/{ownerId}/pets/{petId}/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addVisitToOwner(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d500bdb21b3a2040155b65f8ffac3f1f738f090b9e9a0dab3c189983a3fe878c",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/pettypes",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "addPetType(Lorg/springframework/samples/petclinic/rest/dto/PetTypeFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d6d7d64f09e0bd496260ec0367a87f202952be28c60a8a222fc48bf54ec618ce",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/specialties",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "addSpecialty(Lorg/springframework/samples/petclinic/rest/dto/SpecialtyDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b5563392cad95cb063d78feef8125ab44c46c780ee27079f22a7356d63f69cbe",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/users",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/UserRestControllerV1",
+      "method": "addUser(Lorg/springframework/samples/petclinic/rest/dto/UserDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d9061a264eddff93183932f868fde554f2324522588b67698baba16b2076ca9b",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/vets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "addVet(Lorg/springframework/samples/petclinic/rest/dto/VetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "833b1cf5d6c197e2e3e849ce5bf929b0852a49e7390dc8213013300fb4bde5a5",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "POST /api/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "addVisit(Lorg/springframework/samples/petclinic/rest/dto/VisitDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "5d555efb65bc7e374a860213bd6403a144f10d45981b08eb658da8ae625e3d96",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "updateOwner(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "8fe84f09e4d74cb719f0e988ba8fd4fd8d80ee3ebceae7cad7739921046be08f",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/owners/{ownerId}/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "updateOwnersPet(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "f874bc897e2697ad4cac93fe872836d1c1113b767c9fc4c16c3264907eeb2e74",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "updatePet(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b46988b35aa5bb465e1435e1d466341b62c3e2b57b414fb1f0f6187c0512bfd5",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "updatePetType(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetTypeDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "92d94d432aa256953c70d7744a013f48e1d29938a453d94a1b4c3d0f4b08a859",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "updateSpecialty(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/SpecialtyDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "fc0ad6ae56618a3ece57cca137eb0c61e6ae87fe77bbfd4d9117bedfc0408b30",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "updateVet(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "9ae6ddf3d34e40fb61cadeaabc25fdb7718a63409a32a2e08a4e518279997f4a",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "PUT /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "updateVisit(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "63984144821a6dd27b05be65ce1411b6371103c8affff0ae492095a01bc64c09",
+      "blockers": 0
+    }
+  ],
+  "decisions": {
+    "honoured_by_kind": {
+      "assertion": 0,
+      "constrain": 1,
+      "keep-on-java": 37,
+      "lower-lane": 0,
+      "replacement": 0
+    },
+    "honoured": 38,
+    "risk_free": 38,
+    "voided": [],
+    "stale": [
+      "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+      "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+      "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition"
+    ]
+  },
+  "questions": []
+}

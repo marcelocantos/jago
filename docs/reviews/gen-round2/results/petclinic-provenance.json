@@ -1,0 +1,20 @@
+{
+  "active_profiles": [
+    "postgres",
+    "jdbc"
+  ],
+  "committed": 502,
+  "committed_jar_sha256": "9b833ca58dba1f837d93133ffcfd3d35d4ba482d2b39e8caf3e52b8814186324",
+  "conditions": 415,
+  "jar": "/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar",
+  "jar_sha256": "9b833ca58dba1f837d93133ffcfd3d35d4ba482d2b39e8caf3e52b8814186324",
+  "new_jar_sha256": "9b833ca58dba1f837d93133ffcfd3d35d4ba482d2b39e8caf3e52b8814186324",
+  "only_committed": [],
+  "only_fresh": [],
+  "recorded_conditions": 415,
+  "reference_profiles": [
+    "postgres",
+    "jdbc"
+  ],
+  "witness": 502
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "affects": [
+      "GET /api/owners",
+      "POST /api/owners",
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "fingerprint": "75aac6fa608df7e663c86d9be297da9ba98ff1d330661d632d54e85204cd5e2e",
+    "id": "bean:org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration#transactionManager",
+    "observed": "a replacement decision supplies its Go implementation",
+    "permitted": [
+      "replacement"
+    ],
+    "refused": "oracle report /Volumes/Storage/worktrees/jago-review-gen2/pilots/petclinic-rest/reports/reference-proxy-only.json records no candidate identity and the evidence states none (build_identity): nothing ties it to this build (0e18829f198a1663357ef256f9286ce6b84e54a2d2c16c4f6edd86c5254a5f78)",
+    "site": "framework bean org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager"
+  }
+]

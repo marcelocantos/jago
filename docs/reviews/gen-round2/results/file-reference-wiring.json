@@ -1,0 +1,13 @@
+[
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/file-reference-facts/default.json",
+    "args": null,
+    "go_side": "binary --jago.beans",
+    "go_refused": "jago: refusing to start: configuration key review.extension is \"(unset)\", outside the supported region; allowed: on",
+    "spring_in_scope": 0,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": null,
+    "verdict": "refused"
+  }
+]

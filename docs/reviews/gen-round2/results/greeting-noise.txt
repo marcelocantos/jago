@@ -1,0 +1,5 @@
+jago-oracle: control run 1 of 2 → /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/noise.json.controls/control-1
+jago-oracle: greeting                           4.4s ok
+jago-oracle: control run 2 of 2 → /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/noise.json.controls/control-2
+jago-oracle: greeting                           4.9s ok
+jago-oracle: noise from 3 runs written to /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/noise.json

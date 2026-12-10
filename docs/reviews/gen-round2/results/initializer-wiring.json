@@ -1,0 +1,38 @@
+[
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/initializer-facts/default.json",
+    "args": null,
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 5,
+    "go_registered": 2,
+    "equal": 2,
+    "differences": [
+      {
+        "name": "hiddenConfig",
+        "spring": {
+          "name": "hiddenConfig",
+          "type": "review.config.HiddenConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "hiddenToken",
+        "spring": {
+          "name": "hiddenToken",
+          "type": "review.config.HiddenToken",
+          "factory": "review.config.HiddenConfig#hiddenToken"
+        },
+        "why": "registered by Spring, not by Go: the candidate is in the Go wiring and its guards did not register it"
+      },
+      {
+        "name": "reviewApplication",
+        "spring": {
+          "name": "reviewApplication",
+          "type": "review.ReviewApplication"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      }
+    ],
+    "verdict": "differs"
+  }
+]

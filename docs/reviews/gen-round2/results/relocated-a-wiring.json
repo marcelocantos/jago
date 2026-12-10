@@ -1,0 +1,61 @@
+[
+  {
+    "args": null,
+    "differences": [
+      {
+        "name": "extraController",
+        "spring": {
+          "name": "extraController",
+          "type": "review.web.ExtraController"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "hiddenConfig",
+        "spring": {
+          "name": "hiddenConfig",
+          "type": "review.config.HiddenConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "importConfig",
+        "spring": {
+          "name": "importConfig",
+          "type": "review.config.ImportConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "loadController",
+        "spring": {
+          "name": "loadController",
+          "type": "review.web.LoadController"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "noticeController",
+        "spring": {
+          "name": "noticeController",
+          "type": "review.web.NoticeController"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "reviewApplication",
+        "spring": {
+          "name": "reviewApplication",
+          "type": "review.ReviewApplication"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      }
+    ],
+    "equal": 8,
+    "facts": "facts/default.json",
+    "go_registered": 8,
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 12,
+    "verdict": "differs"
+  }
+]

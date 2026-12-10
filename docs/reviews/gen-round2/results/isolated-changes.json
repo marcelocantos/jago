@@ -1,0 +1,102 @@
+{
+  "Bound": {
+    "after": "java.lang.CharSequence",
+    "before": "java.lang.Number",
+    "changed_files": [
+      "src/main/java/review/web/BoundController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /bound"
+    ]
+  },
+  "Default": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/DefaultController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /default"
+    ]
+  },
+  "Dependency": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "external/Library.java",
+      "external/labels.jar"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /dependency"
+    ]
+  },
+  "Enum": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/EnumController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /enum"
+    ]
+  },
+  "Lambda": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/LambdaController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /lambda"
+    ]
+  },
+  "Meta": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/MetaController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /meta"
+    ]
+  },
+  "Static": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/StaticController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /static"
+    ]
+  },
+  "Super": {
+    "after": "after",
+    "before": "before",
+    "changed_files": [
+      "src/main/java/review/web/SuperController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /super"
+    ]
+  },
+  "Unused": {
+    "after": "same",
+    "before": "same",
+    "changed_files": [
+      "src/main/java/review/web/UnusedController.java"
+    ],
+    "status": 200,
+    "voided": [
+      "op:GET /unused"
+    ]
+  }
+}

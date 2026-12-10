@@ -1,0 +1,1150 @@
+[
+  {
+    "facts": "pilots/petclinic-rest/facts/variants/reference.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--petclinic.security.enable=true"
+    ],
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 43,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": [
+      {
+        "name": "basicAuthenticationConfig",
+        "spring": {
+          "name": "basicAuthenticationConfig",
+          "type": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "clinicServiceImpl",
+        "spring": {
+          "name": "clinicServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.ClinicServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "customOpenAPI",
+        "spring": {
+          "name": "customOpenAPI",
+          "type": "io.swagger.v3.oas.models.OpenAPI",
+          "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "dataSource",
+        "spring": {
+          "name": "dataSource",
+          "type": "com.zaxxer.hikari.HikariDataSource",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Hikari#dataSource"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "exceptionControllerAdvice",
+        "spring": {
+          "name": "exceptionControllerAdvice",
+          "type": "org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "filterChain",
+        "spring": {
+          "name": "filterChain",
+          "type": "org.springframework.security.web.DefaultSecurityFilterChain",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#filterChain"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcClient",
+        "spring": {
+          "name": "jdbcClient",
+          "type": "org.springframework.jdbc.core.simple.DefaultJdbcClient",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration#jdbcClient"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcOwnerRepositoryImpl",
+        "spring": {
+          "name": "jdbcOwnerRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcOwnerRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetTypeRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetTypeRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetTypeRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcSpecialtyRepositoryImpl",
+        "spring": {
+          "name": "jdbcSpecialtyRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcSpecialtyRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcTemplate",
+        "spring": {
+          "name": "jdbcTemplate",
+          "type": "org.springframework.jdbc.core.JdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateConfiguration#jdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcUserRepositoryImpl",
+        "spring": {
+          "name": "jdbcUserRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVetRepositoryImpl",
+        "spring": {
+          "name": "jdbcVetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVisitRepositoryImpl",
+        "spring": {
+          "name": "jdbcVisitRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "namedParameterJdbcTemplate",
+        "spring": {
+          "name": "namedParameterJdbcTemplate",
+          "type": "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.NamedParameterJdbcTemplateConfiguration#namedParameterJdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+          "type": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+          "type": "org.springframework.security.config.annotation.web.builders.HttpSecurity",
+          "factory": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration#httpSecurity"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerMapperImpl",
+        "spring": {
+          "name": "ownerMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.OwnerMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV1",
+        "spring": {
+          "name": "ownerRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV2",
+        "spring": {
+          "name": "ownerRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "passwordEncoder",
+        "spring": {
+          "name": "passwordEncoder",
+          "type": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#passwordEncoder"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petClinicApplication",
+        "spring": {
+          "name": "petClinicApplication",
+          "type": "org.springframework.samples.petclinic.PetClinicApplication"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petMapperImpl",
+        "spring": {
+          "name": "petMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV1",
+        "spring": {
+          "name": "petRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV2",
+        "spring": {
+          "name": "petRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeMapperImpl",
+        "spring": {
+          "name": "petTypeMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeRestControllerV1",
+        "spring": {
+          "name": "petTypeRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "roles",
+        "spring": {
+          "name": "roles",
+          "type": "org.springframework.samples.petclinic.security.Roles"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "rootRestControllerV1",
+        "spring": {
+          "name": "rootRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyMapperImpl",
+        "spring": {
+          "name": "specialtyMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyRestControllerV1",
+        "spring": {
+          "name": "specialtyRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "swaggerConfig",
+        "spring": {
+          "name": "swaggerConfig",
+          "type": "org.springframework.samples.petclinic.config.SwaggerConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionManager",
+        "spring": {
+          "name": "transactionManager",
+          "type": "org.springframework.orm.jpa.JpaTransactionManager",
+          "factory": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionTemplate",
+        "spring": {
+          "name": "transactionTemplate",
+          "type": "org.springframework.transaction.support.TransactionTemplate",
+          "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userMapperImpl",
+        "spring": {
+          "name": "userMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userRestControllerV1",
+        "spring": {
+          "name": "userRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userServiceImpl",
+        "spring": {
+          "name": "userServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetMapperImpl",
+        "spring": {
+          "name": "vetMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetRestControllerV1",
+        "spring": {
+          "name": "vetRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitMapperImpl",
+        "spring": {
+          "name": "visitMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VisitMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitRestControllerV1",
+        "spring": {
+          "name": "visitRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      }
+    ],
+    "verdict": "differs"
+  },
+  {
+    "facts": "pilots/petclinic-rest/facts/variants/open-in-view-true.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--petclinic.security.enable=true",
+      "--spring.jpa.open-in-view=true"
+    ],
+    "go_side": "binary --jago.beans",
+    "go_refused": "jago: refusing to start: configuration key spring.jpa.open-in-view is \"true\", outside the supported region; allowed: false",
+    "spring_in_scope": 0,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": null,
+    "verdict": "refused"
+  },
+  {
+    "facts": "pilots/petclinic-rest/facts/variants/virtual-threads.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--petclinic.security.enable=true",
+      "--spring.threads.virtual.enabled=true"
+    ],
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 43,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": [
+      {
+        "name": "basicAuthenticationConfig",
+        "spring": {
+          "name": "basicAuthenticationConfig",
+          "type": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "clinicServiceImpl",
+        "spring": {
+          "name": "clinicServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.ClinicServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "customOpenAPI",
+        "spring": {
+          "name": "customOpenAPI",
+          "type": "io.swagger.v3.oas.models.OpenAPI",
+          "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "dataSource",
+        "spring": {
+          "name": "dataSource",
+          "type": "com.zaxxer.hikari.HikariDataSource",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Hikari#dataSource"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "exceptionControllerAdvice",
+        "spring": {
+          "name": "exceptionControllerAdvice",
+          "type": "org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "filterChain",
+        "spring": {
+          "name": "filterChain",
+          "type": "org.springframework.security.web.DefaultSecurityFilterChain",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#filterChain"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcClient",
+        "spring": {
+          "name": "jdbcClient",
+          "type": "org.springframework.jdbc.core.simple.DefaultJdbcClient",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration#jdbcClient"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcOwnerRepositoryImpl",
+        "spring": {
+          "name": "jdbcOwnerRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcOwnerRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetTypeRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetTypeRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetTypeRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcSpecialtyRepositoryImpl",
+        "spring": {
+          "name": "jdbcSpecialtyRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcSpecialtyRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcTemplate",
+        "spring": {
+          "name": "jdbcTemplate",
+          "type": "org.springframework.jdbc.core.JdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateConfiguration#jdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcUserRepositoryImpl",
+        "spring": {
+          "name": "jdbcUserRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVetRepositoryImpl",
+        "spring": {
+          "name": "jdbcVetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVisitRepositoryImpl",
+        "spring": {
+          "name": "jdbcVisitRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "namedParameterJdbcTemplate",
+        "spring": {
+          "name": "namedParameterJdbcTemplate",
+          "type": "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.NamedParameterJdbcTemplateConfiguration#namedParameterJdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+          "type": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+          "type": "org.springframework.security.config.annotation.web.builders.HttpSecurity",
+          "factory": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration#httpSecurity"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerMapperImpl",
+        "spring": {
+          "name": "ownerMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.OwnerMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV1",
+        "spring": {
+          "name": "ownerRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV2",
+        "spring": {
+          "name": "ownerRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "passwordEncoder",
+        "spring": {
+          "name": "passwordEncoder",
+          "type": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#passwordEncoder"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petClinicApplication",
+        "spring": {
+          "name": "petClinicApplication",
+          "type": "org.springframework.samples.petclinic.PetClinicApplication"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petMapperImpl",
+        "spring": {
+          "name": "petMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV1",
+        "spring": {
+          "name": "petRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV2",
+        "spring": {
+          "name": "petRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeMapperImpl",
+        "spring": {
+          "name": "petTypeMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeRestControllerV1",
+        "spring": {
+          "name": "petTypeRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "roles",
+        "spring": {
+          "name": "roles",
+          "type": "org.springframework.samples.petclinic.security.Roles"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "rootRestControllerV1",
+        "spring": {
+          "name": "rootRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyMapperImpl",
+        "spring": {
+          "name": "specialtyMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyRestControllerV1",
+        "spring": {
+          "name": "specialtyRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "swaggerConfig",
+        "spring": {
+          "name": "swaggerConfig",
+          "type": "org.springframework.samples.petclinic.config.SwaggerConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionManager",
+        "spring": {
+          "name": "transactionManager",
+          "type": "org.springframework.orm.jpa.JpaTransactionManager",
+          "factory": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionTemplate",
+        "spring": {
+          "name": "transactionTemplate",
+          "type": "org.springframework.transaction.support.TransactionTemplate",
+          "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userMapperImpl",
+        "spring": {
+          "name": "userMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userRestControllerV1",
+        "spring": {
+          "name": "userRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userServiceImpl",
+        "spring": {
+          "name": "userServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetMapperImpl",
+        "spring": {
+          "name": "vetMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetRestControllerV1",
+        "spring": {
+          "name": "vetRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitMapperImpl",
+        "spring": {
+          "name": "visitMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VisitMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitRestControllerV1",
+        "spring": {
+          "name": "visitRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      }
+    ],
+    "verdict": "differs"
+  },
+  {
+    "facts": "pilots/petclinic-rest/facts/variants/management-port.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--petclinic.security.enable=true",
+      "--management.server.port=9090"
+    ],
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 43,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": [
+      {
+        "name": "basicAuthenticationConfig",
+        "spring": {
+          "name": "basicAuthenticationConfig",
+          "type": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "clinicServiceImpl",
+        "spring": {
+          "name": "clinicServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.ClinicServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "customOpenAPI",
+        "spring": {
+          "name": "customOpenAPI",
+          "type": "io.swagger.v3.oas.models.OpenAPI",
+          "factory": "org.springframework.samples.petclinic.config.SwaggerConfig#customOpenAPI"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "dataSource",
+        "spring": {
+          "name": "dataSource",
+          "type": "com.zaxxer.hikari.HikariDataSource",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Hikari#dataSource"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "exceptionControllerAdvice",
+        "spring": {
+          "name": "exceptionControllerAdvice",
+          "type": "org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "filterChain",
+        "spring": {
+          "name": "filterChain",
+          "type": "org.springframework.security.web.DefaultSecurityFilterChain",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#filterChain"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "inMemoryUserDetailsManager",
+        "spring": {
+          "name": "inMemoryUserDetailsManager",
+          "type": "org.springframework.security.provisioning.InMemoryUserDetailsManager",
+          "factory": "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration#inMemoryUserDetailsManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcClient",
+        "spring": {
+          "name": "jdbcClient",
+          "type": "org.springframework.jdbc.core.simple.DefaultJdbcClient",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration#jdbcClient"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcOwnerRepositoryImpl",
+        "spring": {
+          "name": "jdbcOwnerRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcOwnerRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcPetTypeRepositoryImpl",
+        "spring": {
+          "name": "jdbcPetTypeRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetTypeRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcSpecialtyRepositoryImpl",
+        "spring": {
+          "name": "jdbcSpecialtyRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcSpecialtyRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcTemplate",
+        "spring": {
+          "name": "jdbcTemplate",
+          "type": "org.springframework.jdbc.core.JdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateConfiguration#jdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcUserRepositoryImpl",
+        "spring": {
+          "name": "jdbcUserRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVetRepositoryImpl",
+        "spring": {
+          "name": "jdbcVetRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVetRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "jdbcVisitRepositoryImpl",
+        "spring": {
+          "name": "jdbcVisitRepositoryImpl",
+          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRepositoryImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "namedParameterJdbcTemplate",
+        "spring": {
+          "name": "namedParameterJdbcTemplate",
+          "type": "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+          "factory": "org.springframework.boot.jdbc.autoconfigure.NamedParameterJdbcTemplateConfiguration#namedParameterJdbcTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration",
+          "type": "org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+        "spring": {
+          "name": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration.httpSecurity",
+          "type": "org.springframework.security.config.annotation.web.builders.HttpSecurity",
+          "factory": "org.springframework.security.config.annotation.web.configuration.HttpSecurityConfiguration#httpSecurity"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerMapperImpl",
+        "spring": {
+          "name": "ownerMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.OwnerMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV1",
+        "spring": {
+          "name": "ownerRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "ownerRestControllerV2",
+        "spring": {
+          "name": "ownerRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "passwordEncoder",
+        "spring": {
+          "name": "passwordEncoder",
+          "type": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
+          "factory": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig#passwordEncoder"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petClinicApplication",
+        "spring": {
+          "name": "petClinicApplication",
+          "type": "org.springframework.samples.petclinic.PetClinicApplication"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petMapperImpl",
+        "spring": {
+          "name": "petMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV1",
+        "spring": {
+          "name": "petRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petRestControllerV2",
+        "spring": {
+          "name": "petRestControllerV2",
+          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeMapperImpl",
+        "spring": {
+          "name": "petTypeMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "petTypeRestControllerV1",
+        "spring": {
+          "name": "petTypeRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "roles",
+        "spring": {
+          "name": "roles",
+          "type": "org.springframework.samples.petclinic.security.Roles"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "rootRestControllerV1",
+        "spring": {
+          "name": "rootRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyMapperImpl",
+        "spring": {
+          "name": "specialtyMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "specialtyRestControllerV1",
+        "spring": {
+          "name": "specialtyRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "swaggerConfig",
+        "spring": {
+          "name": "swaggerConfig",
+          "type": "org.springframework.samples.petclinic.config.SwaggerConfig"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionManager",
+        "spring": {
+          "name": "transactionManager",
+          "type": "org.springframework.orm.jpa.JpaTransactionManager",
+          "factory": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "transactionTemplate",
+        "spring": {
+          "name": "transactionTemplate",
+          "type": "org.springframework.transaction.support.TransactionTemplate",
+          "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userMapperImpl",
+        "spring": {
+          "name": "userMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userRestControllerV1",
+        "spring": {
+          "name": "userRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "userServiceImpl",
+        "spring": {
+          "name": "userServiceImpl",
+          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetMapperImpl",
+        "spring": {
+          "name": "vetMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "vetRestControllerV1",
+        "spring": {
+          "name": "vetRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitMapperImpl",
+        "spring": {
+          "name": "visitMapperImpl",
+          "type": "org.springframework.samples.petclinic.mapper.VisitMapperImpl"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      },
+      {
+        "name": "visitRestControllerV1",
+        "spring": {
+          "name": "visitRestControllerV1",
+          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
+        },
+        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
+      }
+    ],
+    "verdict": "differs"
+  },
+  {
+    "facts": "pilots/petclinic-rest/facts/variants/security-off.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--petclinic.security.enable=false"
+    ],
+    "go_side": "binary --jago.beans",
+    "go_refused": "jago: refusing to start: configuration key petclinic.security.enable is \"false\", outside the supported region; allowed: true",
+    "spring_in_scope": 0,
+    "go_registered": 0,
+    "equal": 0,
+    "differences": null,
+    "verdict": "refused"
+  }
+]

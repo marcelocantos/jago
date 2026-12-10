@@ -1,0 +1,21 @@
+suite greeting
+  reference java (/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/ref)
+  candidate go (/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/report.json.recording)
+PASS  greeting [GET /greeting]
+      not compared exactly in this case:
+        - http response headers outside the contract set: recorded, listed under info when they differ, not compared
+            residual: Content-Length, Date
+        - sql connection start-up parameters (TimeZone, DateStyle, client_encoding, …): listed under info when they differ, not compared; the SQL and values they could change are compared in canonical form
+        - * clocks of the candidate run: implementation: host: listener pid [64749] is in the implementation's process group; database: offset 0s ± 0s from 0 samples
+second candidate run: none; generated values were not checked to vary between candidate runs
+precision of generated instants: no generated instant with sub-second digits in the reference: precision not tested
+never observed, in any case:
+  - in-process state (caches, sessions, pools), logs, metrics, timing and latency: seen only through what they change on a compared channel
+  - database work after the service stops, outbound calls to anything but a declared HTTP stub, non-HTTP protocols, HTTPS, other brokers
+  - connection numbers, prepared-statement names, and whether a statement used the simple or extended protocol (a statement with its values written into its text differs by text)
+  - the kind of a transport failure beyond refused, closed without an answer, or timed out
+  - interleavings other than the one each parallel group took and the ones held schedules fix
+  - work the service schedules more than timeouts.settleQuiet after its last observed activity (the service is stopped)
+result: PASS (1 passed, 0 failed, 0 errors)
+jago-oracle: greeting                           1.4s ok
+jago-oracle: candidate recorded in 2s → /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/report.json.recording

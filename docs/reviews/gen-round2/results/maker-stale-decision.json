@@ -1,0 +1,113 @@
+{
+  "input_decisions": [
+    {
+      "by": "build_test",
+      "fingerprint": "0beb5bc184b49026388d273aece04ad5918bded1fc8518daadc5b98b28b061d2",
+      "id": "op:GET /env",
+      "kind": "keep-on-java",
+      "reason": "reads Spring's Environment, which no pack models (revised decision)"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "build_test",
+      "evidence": {
+        "build_identity": "2839eaa62beb74afc85f1d6904d91076c15aaf4f2f0f788f5edac377b86d3281",
+        "oracle_report": "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/report.json",
+        "report_sha256": "ce81163bb71a117ad15ae3954f31ba275c918a4b6cc97baeddb526f2168679b8",
+        "reviewer": "GPT-6.2 Astra"
+      },
+      "fingerprint": "f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d",
+      "id": "condition:seed.config.ExclaimCondition",
+      "kind": "assertion",
+      "reason": "the witness saw the bean exclaim registered"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "347cc69a1f6f0ebff00e826ee3fbc6af0cdbe2f9e94a7ece30883ce562215416",
+    "decisions": {
+      "honoured": 1,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 1,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 1,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 1,
+        "class": "seed/web/EnvironmentController",
+        "fingerprint": "0beb5bc184b49026388d273aece04ad5918bded1fc8518daadc5b98b28b061d2",
+        "first_blocker": "framework-type org/springframework/core/env/Environment",
+        "lane": "java",
+        "method": "env()Ljava/lang/String;",
+        "name": "GET /env",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/core/env/Environment"
+      },
+      {
+        "blockers": 0,
+        "class": "seed/web/GreetingController",
+        "fingerprint": "2466ec2b13656cb57ee88851c1be8f2513cf8aadf09ab978ebe9fb140a5c79b2",
+        "lane": "go",
+        "method": "greeting(Ljava/lang/String;)Lseed/web/Greeting;",
+        "name": "GET /greeting",
+        "reason": "every unit in its closure is supported"
+      },
+      {
+        "blockers": 0,
+        "class": "seed/web/Status",
+        "fingerprint": "8bcd2cbfa2508461704d9d4f5f5467e9cf518428985634efbdd8e910e6d93fee",
+        "lane": "go",
+        "method": "status()Ljava/lang/String;",
+        "name": "GET /status",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /greeting",
+          "GET /status"
+        ],
+        "fingerprint": "f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d",
+        "id": "condition:seed.config.ExclaimCondition",
+        "observed": {
+          "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+          "reads": {
+            "derived": true,
+            "keys": [
+              "seed.quiet"
+            ]
+          },
+          "why": "@Conditional(seed.config.ExclaimCondition)",
+          "witness": {
+            "default": {
+              "seed.config.SeedConfig.exclaim": {
+                "bean_registered": true,
+                "in_condition_report": false
+              }
+            }
+          }
+        },
+        "permitted": [
+          "assertion",
+          "keep-on-java"
+        ],
+        "refused": "the evidence states that report /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-greeting/report.json judged build 2839eaa62beb74afc85f1d6904d91076c15aaf4f2f0f788f5edac377b86d3281, not this build (347cc69a1f6f0ebff00e826ee3fbc6af0cdbe2f9e94a7ece30883ce562215416)",
+        "site": "condition class seed.config.ExclaimCondition, guarding seed.config.SeedConfig#exclaim"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 347cc69a1f6f0ebff00e826ee3fbc6af0cdbe2f9e94a7ece30883ce562215416\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:seed.config.ExclaimCondition\n",
+  "stdout": "(see plan)"
+}

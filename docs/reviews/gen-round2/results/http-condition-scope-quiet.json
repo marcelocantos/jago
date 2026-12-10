@@ -1,0 +1,29 @@
+{
+  "command": [
+    "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java",
+    "-jar",
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/maker-seed/build/libs/seedapp-1.0.jar",
+    "--server.address=127.0.0.1",
+    "--server.port=64544"
+  ],
+  "environment": {
+    "SEED_QUIET": "true"
+  },
+  "exit_before_request": null,
+  "files": {},
+  "http": {
+    "/greeting?name=Independent": {
+      "body": "{\"text\":\"Hello, Independent.\",\"length\":19}",
+      "mvc": null,
+      "registrar": null,
+      "status": 200
+    },
+    "/status": {
+      "body": "ready",
+      "mvc": null,
+      "registrar": null,
+      "status": 200
+    }
+  },
+  "messages": []
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/file-reference-build/out/bin/review",
+    "--server.address=127.0.0.1",
+    "--server.port=59281"
+  ],
+  "environment": {},
+  "exit_before_request": null,
+  "files": {
+    "application.properties": "review.extension=on\n"
+  },
+  "http": {
+    "/ping": {
+      "body": "red",
+      "mvc": null,
+      "registrar": null,
+      "status": 200
+    }
+  },
+  "messages": []
+}

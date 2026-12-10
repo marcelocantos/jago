@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/provisional/out/bin/review",
+    "--server.address=127.0.0.1",
+    "--server.port=63872"
+  ],
+  "environment": {},
+  "exit_before_request": null,
+  "files": {
+    "application.properties": "review.greeting=FromFile\n"
+  },
+  "http": {
+    "/ping": {
+      "body": "FromFile, there!",
+      "mvc": null,
+      "registrar": null,
+      "status": 200
+    }
+  },
+  "messages": [
+    "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence"
+  ]
+}

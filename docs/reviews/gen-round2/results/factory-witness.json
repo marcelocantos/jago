@@ -1,0 +1,35 @@
+{
+  "label": {
+    "definition_class": "",
+    "factory_bean": "reviewApplication",
+    "factory_method": "label",
+    "lazy": false,
+    "primary": false,
+    "resource": "review.ReviewApplication",
+    "role": 0,
+    "scope": "singleton",
+    "type": "review.Red"
+  },
+  "pingController": {
+    "definition_class": "review.web.PingController",
+    "factory_bean": "",
+    "factory_method": "",
+    "lazy": false,
+    "primary": false,
+    "resource": "file [/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/factory-witness/exploded/BOOT-INF/classes/review/web/PingController.class]",
+    "role": 0,
+    "scope": "singleton",
+    "type": "review.web.PingController"
+  },
+  "reviewApplication": {
+    "definition_class": "review.ReviewApplication$$SpringCGLIB$$0",
+    "factory_bean": "",
+    "factory_method": "",
+    "lazy": false,
+    "primary": false,
+    "resource": "",
+    "role": 0,
+    "scope": "singleton",
+    "type": "review.ReviewApplication"
+  }
+}

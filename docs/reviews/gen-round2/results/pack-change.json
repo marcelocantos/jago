@@ -1,0 +1,39 @@
+{
+  "exit": 3,
+  "identity": "f9880ae879c289eca8f19c0f2ec3b6c4466280b6afa31c6e656248771c6e4617",
+  "questions": [
+    {
+      "affects": [
+        "GET /greeting",
+        "GET /status"
+      ],
+      "fingerprint": "f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d",
+      "id": "condition:seed.config.ExclaimCondition",
+      "observed": {
+        "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+        "reads": {
+          "derived": true,
+          "keys": [
+            "seed.quiet"
+          ]
+        },
+        "why": "@Conditional(seed.config.ExclaimCondition)",
+        "witness": {
+          "default": {
+            "seed.config.SeedConfig.exclaim": {
+              "bean_registered": true,
+              "in_condition_report": false
+            }
+          }
+        }
+      },
+      "permitted": [
+        "assertion",
+        "keep-on-java"
+      ],
+      "refused": "the evidence states that report /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/oracle-both-routes/report.json judged build 2839eaa62beb74afc85f1d6904d91076c15aaf4f2f0f788f5edac377b86d3281, not this build (f9880ae879c289eca8f19c0f2ec3b6c4466280b6afa31c6e656248771c6e4617)",
+      "site": "condition class seed.config.ExclaimCondition, guarding seed.config.SeedConfig#exclaim"
+    }
+  ],
+  "stderr": "jago: build identity f9880ae879c289eca8f19c0f2ec3b6c4466280b6afa31c6e656248771c6e4617\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:seed.config.ExclaimCondition\n"
+}

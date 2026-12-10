@@ -1,0 +1,2 @@
+exit 0
+refused  /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/file-reference-facts/default.json: Spring 0 in scope, Go 0, equal 0, differences 0 jago: refusing to start: configuration key review.extension is "(unset)", outside the supported region; allowed: on

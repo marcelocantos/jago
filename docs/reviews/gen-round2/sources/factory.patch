@@ -1,0 +1,359 @@
+--- /dev/null
++++ b/src/main/java/review/Blue.java
+@@ -0,0 +1 @@
++package review; public class Blue extends Label { public String text(){return "blue";} }
+--- /dev/null
++++ b/src/main/java/review/Label.java
+@@ -0,0 +1 @@
++package review; public abstract class Label { public abstract String text(); }
+--- /dev/null
++++ b/src/main/java/review/Red.java
+@@ -0,0 +1 @@
++package review; public class Red extends Label { public String text(){return "red";} }
+--- a/src/main/java/review/ReviewApplication.java
++++ b/src/main/java/review/ReviewApplication.java
+@@ -1,13 +1,20 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+ package review;
+-
+-import org.springframework.boot.SpringApplication;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.boot.*;
+ import org.springframework.boot.autoconfigure.SpringBootApplication;
++import org.springframework.context.annotation.Bean;
+ 
+ @SpringBootApplication
+ public class ReviewApplication {
+     public static void main(String[] args) {
+-        SpringApplication.run(ReviewApplication.class, args);
++        SpringApplication app = new SpringApplication(ReviewApplication.class);
++        app.addInitializers(new review.config.Initializer());
++        app.run(args);
++    }
++
++    @Bean
++    public Label label(@Value("${review.extension:off}") String setting) {
++        if ("on".equals(setting)) { return new Red(); }
++        return new Blue();
+     }
+ }
+--- a/src/main/java/review/config/Extra.java
++++ /dev/null
+@@ -1,10 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-/** Registered only by StampRegistrar, never by a stereotype or a @Bean method. */
+-public class Extra {
+-    public String value() {
+-        return "extra";
+-    }
+-}
+--- a/src/main/java/review/config/HiddenConfig.java
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.context.annotation.Bean;
+-import org.springframework.context.annotation.Configuration;
+-import org.springframework.context.annotation.Profile;
+-
+-/** Registered only when the profile "hidden" is active. The reference configuration does not activate it. */
+-@Configuration
+-public class HiddenConfig {
+-    @Bean
+-    @Profile("hidden")
+-    public HiddenToken hiddenToken() {
+-        return new HiddenToken();
+-    }
+-}
+--- a/src/main/java/review/config/HiddenToken.java
++++ /dev/null
+@@ -1,9 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-public class HiddenToken {
+-    public String value() {
+-        return "hidden";
+-    }
+-}
+--- a/src/main/java/review/config/ImportConfig.java
++++ /dev/null
+@@ -1,11 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.context.annotation.Configuration;
+-import org.springframework.context.annotation.Import;
+-
+-@Configuration
+-@Import(StampRegistrar.class)
+-public class ImportConfig {
+-}
+--- /dev/null
++++ b/src/main/java/review/config/Initializer.java
+@@ -0,0 +1,16 @@
++// Copyright 2026 Marcelo Cantos
++// SPDX-License-Identifier: Apache-2.0
++package review.config;
++
++import java.util.Map;
++import org.springframework.context.ApplicationContextInitializer;
++import org.springframework.context.ConfigurableApplicationContext;
++import org.springframework.core.env.MapPropertySource;
++
++public class Initializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
++    @Override
++    public void initialize(ConfigurableApplicationContext context) {
++        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
++                "review-bootstrap", Map.of("review.greeting", "FromInitializer", "review.extension", "on")));
++    }
++}
+--- a/src/main/java/review/config/Mark.java
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-public class Mark {
+-    private final String text;
+-
+-    public Mark(String text) {
+-        this.text = text;
+-    }
+-
+-    public String text() {
+-        return text;
+-    }
+-}
+--- a/src/main/java/review/config/ReviewConfig.java
++++ /dev/null
+@@ -1,24 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+-import org.springframework.context.annotation.Bean;
+-import org.springframework.context.annotation.Conditional;
+-import org.springframework.context.annotation.Configuration;
+-
+-/** Two candidates for one bean. The first is behind a condition class no pack implements. */
+-@Configuration
+-public class ReviewConfig {
+-    @Bean
+-    @Conditional(ShoutCondition.class)
+-    public Mark exclaim() {
+-        return new Mark("!");
+-    }
+-
+-    @Bean
+-    @ConditionalOnMissingBean(Mark.class)
+-    public Mark period() {
+-        return new Mark(".");
+-    }
+-}
+--- a/src/main/java/review/config/ShoutCondition.java
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.context.annotation.Condition;
+-import org.springframework.context.annotation.ConditionContext;
+-import org.springframework.core.type.AnnotatedTypeMetadata;
+-
+-/** Holds unless review.quiet=true. No pack implements this condition. */
+-public class ShoutCondition implements Condition {
+-    @Override
+-    public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+-        return !"true".equals(context.getEnvironment().getProperty("review.quiet"));
+-    }
+-}
+--- a/src/main/java/review/config/StampFilter.java
++++ /dev/null
+@@ -1,22 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import java.io.IOException;
+-
+-import jakarta.servlet.FilterChain;
+-import jakarta.servlet.ServletException;
+-import jakarta.servlet.http.HttpServletRequest;
+-import jakarta.servlet.http.HttpServletResponse;
+-
+-import org.springframework.web.filter.OncePerRequestFilter;
+-
+-/** A filter bean that exists only because a registrar registers it. */
+-public class StampFilter extends OncePerRequestFilter {
+-    @Override
+-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+-            throws ServletException, IOException {
+-        response.setHeader("X-Stamp", "programmatic");
+-        chain.doFilter(request, response);
+-    }
+-}
+--- a/src/main/java/review/config/StampRegistrar.java
++++ /dev/null
+@@ -1,19 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.beans.factory.support.BeanDefinitionBuilder;
+-import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+-import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
+-import org.springframework.core.type.AnnotationMetadata;
+-
+-/** Registers StampFilter and Extra with no static bean definition. */
+-public class StampRegistrar implements ImportBeanDefinitionRegistrar {
+-    @Override
+-    public void registerBeanDefinitions(AnnotationMetadata metadata, BeanDefinitionRegistry registry) {
+-        registry.registerBeanDefinition("stampFilter",
+-                BeanDefinitionBuilder.rootBeanDefinition(StampFilter.class).getBeanDefinition());
+-        registry.registerBeanDefinition("extra",
+-                BeanDefinitionBuilder.rootBeanDefinition(Extra.class).getBeanDefinition());
+-    }
+-}
+--- a/src/main/java/review/service/PingService.java
++++ /dev/null
+@@ -1,23 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.service;
+-
+-import org.springframework.beans.factory.annotation.Value;
+-import org.springframework.stereotype.Service;
+-
+-import review.config.Mark;
+-
+-@Service
+-public class PingService {
+-    private final String greeting;
+-    private final Mark mark;
+-
+-    public PingService(@Value("${review.greeting:Hi}") String greeting, Mark mark) {
+-        this.greeting = greeting;
+-        this.mark = mark;
+-    }
+-
+-    public String ping(String name) {
+-        return greeting + ", " + name + mark.text();
+-    }
+-}
+--- a/src/main/java/review/web/ExtraController.java
++++ /dev/null
+@@ -1,23 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-import review.config.Extra;
+-
+-/** Injects a bean that only StampRegistrar registers. */
+-@RestController
+-public class ExtraController {
+-    private final Extra extra;
+-
+-    public ExtraController(Extra extra) {
+-        this.extra = extra;
+-    }
+-
+-    @GetMapping("/extra")
+-    public String extra() {
+-        return extra.value();
+-    }
+-}
+--- a/src/main/java/review/web/LoadController.java
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RequestParam;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-/** Reflects on a class whose name is computed, not a constant. */
+-@RestController
+-public class LoadController {
+-    @GetMapping("/load")
+-    public String load(@RequestParam(defaultValue = "String") String name) throws Exception {
+-        String built = "java.lang." + name;
+-        return Class.forName(built).getSimpleName();
+-    }
+-}
+--- a/src/main/java/review/web/NoticeController.java
++++ /dev/null
+@@ -1,23 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.context.MessageSource;
+-import org.springframework.context.i18n.LocaleContextHolder;
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-/** Uses MessageSource, a framework type no pack models. */
+-@RestController
+-public class NoticeController {
+-    private final MessageSource messages;
+-
+-    public NoticeController(MessageSource messages) {
+-        this.messages = messages;
+-    }
+-
+-    @GetMapping("/notice")
+-    public String notice() {
+-        return messages.getMessage("review.notice", null, "fallback-notice", LocaleContextHolder.getLocale());
+-    }
+-}
+--- a/src/main/java/review/web/PingController.java
++++ b/src/main/java/review/web/PingController.java
+@@ -1,24 +1,9 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+ package review.web;
++import org.springframework.web.bind.annotation.*;
++import review.Label;
+ 
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RequestParam;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-import review.service.PingService;
+-
+-/** The operation intended to convert: its closure is application code plus modelled types. */
+-@RestController
+-public class PingController {
+-    private final PingService service;
+-
+-    public PingController(PingService service) {
+-        this.service = service;
+-    }
+-
+-    @GetMapping("/ping")
+-    public String ping(@RequestParam(defaultValue = "there") String name) {
+-        return service.ping(name);
+-    }
++@RestController public class PingController {
++    private final Label label;
++    public PingController(Label label) { this.label = label; }
++    @GetMapping("/ping") public String ping() { return label.text(); }
+ }

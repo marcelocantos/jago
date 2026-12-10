@@ -1,0 +1,12 @@
+[
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/factory-facts/default.json",
+    "args": null,
+    "go_side": "binary --jago.beans",
+    "spring_in_scope": 3,
+    "go_registered": 3,
+    "equal": 3,
+    "differences": null,
+    "verdict": "equal"
+  }
+]

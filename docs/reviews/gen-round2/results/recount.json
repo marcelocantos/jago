@@ -1,0 +1,32 @@
+{
+  "petclinic": {
+    "both": 496,
+    "jago_only": [],
+    "spring": 502,
+    "spring_only": [
+      "data-jpa.repository-aot-processor#0",
+      "jpaContext",
+      "jpaMappingContext",
+      "jpaSharedEM_entityManagerFactory",
+      "org.springframework.data.jpa.repository.support.JpaEvaluationContextExtension",
+      "org.springframework.data.jpa.util.JpaMetamodelCacheCleanup"
+    ]
+  },
+  "reitti": {
+    "both": 739,
+    "jago_only": [],
+    "spring": 749,
+    "spring_only": [
+      "data-redis.repository-aot-processor#0",
+      "keyValueMappingContext",
+      "redisConverter",
+      "redisCustomConversions",
+      "redisIndexConfiguration#0",
+      "redisKeyValueAdapter",
+      "redisKeyValueTemplate",
+      "redisKeyspaceConfiguration#0",
+      "redisMappingConfiguration#0",
+      "redisReferenceResolver"
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+--- a/src/main/java/review/ReviewApplication.java
++++ b/src/main/java/review/ReviewApplication.java
+@@ -8,6 +8,8 @@
+ @SpringBootApplication
+ public class ReviewApplication {
+     public static void main(String[] args) {
+-        SpringApplication.run(ReviewApplication.class, args);
++        SpringApplication app = new SpringApplication(ReviewApplication.class);
++        app.addInitializers(new review.config.Initializer());
++        app.run(args);
+     }
+ }
+--- a/src/main/java/review/config/HiddenConfig.java
++++ b/src/main/java/review/config/HiddenConfig.java
+@@ -10,7 +10,7 @@
+ @Configuration
+ public class HiddenConfig {
+     @Bean
+-    @Profile("hidden")
++    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="review.extension", havingValue="on")
+     public HiddenToken hiddenToken() {
+         return new HiddenToken();
+     }
+--- a/src/main/java/review/config/ImportConfig.java
++++ /dev/null
+@@ -1,11 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.context.annotation.Configuration;
+-import org.springframework.context.annotation.Import;
+-
+-@Configuration
+-@Import(StampRegistrar.class)
+-public class ImportConfig {
+-}
+--- /dev/null
++++ b/src/main/java/review/config/Initializer.java
+@@ -0,0 +1,16 @@
++// Copyright 2026 Marcelo Cantos
++// SPDX-License-Identifier: Apache-2.0
++package review.config;
++
++import java.util.Map;
++import org.springframework.context.ApplicationContextInitializer;
++import org.springframework.context.ConfigurableApplicationContext;
++import org.springframework.core.env.MapPropertySource;
++
++public class Initializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
++    @Override
++    public void initialize(ConfigurableApplicationContext context) {
++        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource(
++                "review-bootstrap", Map.of("review.greeting", "FromInitializer", "review.extension", "on")));
++    }
++}
+--- a/src/main/java/review/config/ReviewConfig.java
++++ /dev/null
+@@ -1,24 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+-import org.springframework.context.annotation.Bean;
+-import org.springframework.context.annotation.Conditional;
+-import org.springframework.context.annotation.Configuration;
+-
+-/** Two candidates for one bean. The first is behind a condition class no pack implements. */
+-@Configuration
+-public class ReviewConfig {
+-    @Bean
+-    @Conditional(ShoutCondition.class)
+-    public Mark exclaim() {
+-        return new Mark("!");
+-    }
+-
+-    @Bean
+-    @ConditionalOnMissingBean(Mark.class)
+-    public Mark period() {
+-        return new Mark(".");
+-    }
+-}
+--- a/src/main/java/review/config/ShoutCondition.java
++++ /dev/null
+@@ -1,15 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.config;
+-
+-import org.springframework.context.annotation.Condition;
+-import org.springframework.context.annotation.ConditionContext;
+-import org.springframework.core.type.AnnotatedTypeMetadata;
+-
+-/** Holds unless review.quiet=true. No pack implements this condition. */
+-public class ShoutCondition implements Condition {
+-    @Override
+-    public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+-        return !"true".equals(context.getEnvironment().getProperty("review.quiet"));
+-    }
+-}
+--- a/src/main/java/review/service/PingService.java
++++ b/src/main/java/review/service/PingService.java
+@@ -10,14 +10,14 @@
+ @Service
+ public class PingService {
+     private final String greeting;
+-    private final Mark mark;
++    
+ 
+-    public PingService(@Value("${review.greeting:Hi}") String greeting, Mark mark) {
++    public PingService(@Value("${review.greeting:Hi}") String greeting) {
+         this.greeting = greeting;
+-        this.mark = mark;
++        
+     }
+ 
+     public String ping(String name) {
+-        return greeting + ", " + name + mark.text();
++        return greeting + ", " + name + "!";
+     }
+ }
+--- a/src/main/java/review/web/ExtraController.java
++++ /dev/null
+@@ -1,23 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-import review.config.Extra;
+-
+-/** Injects a bean that only StampRegistrar registers. */
+-@RestController
+-public class ExtraController {
+-    private final Extra extra;
+-
+-    public ExtraController(Extra extra) {
+-        this.extra = extra;
+-    }
+-
+-    @GetMapping("/extra")
+-    public String extra() {
+-        return extra.value();
+-    }
+-}
+--- a/src/main/java/review/web/LoadController.java
++++ /dev/null
+@@ -1,17 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RequestParam;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-/** Reflects on a class whose name is computed, not a constant. */
+-@RestController
+-public class LoadController {
+-    @GetMapping("/load")
+-    public String load(@RequestParam(defaultValue = "String") String name) throws Exception {
+-        String built = "java.lang." + name;
+-        return Class.forName(built).getSimpleName();
+-    }
+-}
+--- a/src/main/java/review/web/NoticeController.java
++++ /dev/null
+@@ -1,23 +0,0 @@
+-// Copyright 2026 Marcelo Cantos
+-// SPDX-License-Identifier: Apache-2.0
+-package review.web;
+-
+-import org.springframework.context.MessageSource;
+-import org.springframework.context.i18n.LocaleContextHolder;
+-import org.springframework.web.bind.annotation.GetMapping;
+-import org.springframework.web.bind.annotation.RestController;
+-
+-/** Uses MessageSource, a framework type no pack models. */
+-@RestController
+-public class NoticeController {
+-    private final MessageSource messages;
+-
+-    public NoticeController(MessageSource messages) {
+-        this.messages = messages;
+-    }
+-
+-    @GetMapping("/notice")
+-    public String notice() {
+-        return messages.getMessage("review.notice", null, "fallback-notice", LocaleContextHolder.getLocale());
+-    }
+-}

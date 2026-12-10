@@ -1,0 +1,114 @@
+{
+  "input_decisions": [],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "7522d74728db1d2d7f52f251327f558dd4ed6fbc482cfbe8f10c0c8c97a3ae2f",
+    "decisions": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 1,
+        "class": "seed/web/EnvironmentController",
+        "fingerprint": "0beb5bc184b49026388d273aece04ad5918bded1fc8518daadc5b98b28b061d2",
+        "first_blocker": "framework-type org/springframework/core/env/Environment",
+        "lane": "java",
+        "method": "env()Ljava/lang/String;",
+        "name": "GET /env",
+        "reason": "open question: first blocker framework-type org/springframework/core/env/Environment"
+      },
+      {
+        "blockers": 0,
+        "class": "seed/web/GreetingController",
+        "fingerprint": "2466ec2b13656cb57ee88851c1be8f2513cf8aadf09ab978ebe9fb140a5c79b2",
+        "lane": "go",
+        "method": "greeting(Ljava/lang/String;)Lseed/web/Greeting;",
+        "name": "GET /greeting",
+        "reason": "every unit in its closure is supported"
+      },
+      {
+        "blockers": 0,
+        "class": "seed/web/Status",
+        "fingerprint": "8bcd2cbfa2508461704d9d4f5f5467e9cf518428985634efbdd8e910e6d93fee",
+        "lane": "go",
+        "method": "status()Ljava/lang/String;",
+        "name": "GET /status",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /greeting",
+          "GET /status"
+        ],
+        "fingerprint": "f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d",
+        "id": "condition:seed.config.ExclaimCondition",
+        "observed": {
+          "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+          "reads": {
+            "derived": true,
+            "keys": [
+              "seed.quiet"
+            ]
+          },
+          "why": "@Conditional(seed.config.ExclaimCondition)",
+          "witness": {
+            "default": {
+              "seed.config.SeedConfig.exclaim": {
+                "bean_registered": true,
+                "in_condition_report": false
+              }
+            }
+          }
+        },
+        "permitted": [
+          "assertion",
+          "keep-on-java"
+        ],
+        "site": "condition class seed.config.ExclaimCondition, guarding seed.config.SeedConfig#exclaim"
+      },
+      {
+        "fingerprint": "0beb5bc184b49026388d273aece04ad5918bded1fc8518daadc5b98b28b061d2",
+        "id": "op:GET /env",
+        "observed": {
+          "blocker_count": 1,
+          "blockers": [
+            "framework-type org/springframework/core/env/Environment at seed.web.EnvironmentController.environment"
+          ],
+          "closes": false,
+          "closure_method": 2,
+          "first_blocker": {
+            "framework": "spring-framework",
+            "kind": "framework-type",
+            "name": "org/springframework/core/env/Environment",
+            "where": {
+              "class": "seed/web/EnvironmentController",
+              "member": "environment"
+            }
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /env (seed/web/EnvironmentController.env()Ljava/lang/String;)"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 7522d74728db1d2d7f52f251327f558dd4ed6fbc482cfbe8f10c0c8c97a3ae2f\njago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:seed.config.ExclaimCondition, op:GET /env\n",
+  "stdout": "(see plan)"
+}

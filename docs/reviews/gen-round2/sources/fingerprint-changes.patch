@@ -1,0 +1,80 @@
+--- a/external/Library.java
++++ b/external/Library.java
+@@ -1 +1 @@
+-package external; public class Library { public static String label() { return "before"; } }
++package external; public class Library { public static String label() { return "after"; } }
+--- a/src/main/java/review/web/BoundController.java
++++ b/src/main/java/review/web/BoundController.java
+@@ -10,4 +10,4 @@
+         return GenericLabel.class.getTypeParameters()[0].getBounds()[0].getTypeName();
+     }
+ }
+-class GenericLabel<T extends Number> {}
++class GenericLabel<T extends CharSequence> {}
+--- a/src/main/java/review/web/DefaultController.java
++++ b/src/main/java/review/web/DefaultController.java
+@@ -10,4 +10,4 @@
+         return label();
+     }
+ }
+-interface DefaultLabel { default String label(){ return "before"; } }
++interface DefaultLabel { default String label(){ return "after"; } }
+--- a/src/main/java/review/web/EnumController.java
++++ b/src/main/java/review/web/EnumController.java
+@@ -10,4 +10,4 @@
+         return LabelEnum.ITEM.text;
+     }
+ }
+-enum LabelEnum { ITEM("before"); final String text; LabelEnum(String t){text=t;} }
++enum LabelEnum { ITEM("after"); final String text; LabelEnum(String t){text=t;} }
+--- a/src/main/java/review/web/LambdaController.java
++++ b/src/main/java/review/web/LambdaController.java
+@@ -7,7 +7,7 @@
+     @GetMapping("/lambda")
+     public String get(@RequestParam(defaultValue="String") String name) throws Exception {
+         Class.forName("java.lang." + name);
+-        java.util.function.Supplier<String> f = () -> "before"; return f.get();
++        java.util.function.Supplier<String> f = () -> "after"; return f.get();
+     }
+ }
+ 
+--- a/src/main/java/review/web/MetaController.java
++++ b/src/main/java/review/web/MetaController.java
+@@ -12,4 +12,4 @@
+ }
+ @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+ @interface Note { String value(); }
+-@Note("before") @interface Level {}
++@Note("after") @interface Level {}
+--- a/src/main/java/review/web/StaticController.java
++++ b/src/main/java/review/web/StaticController.java
+@@ -10,4 +10,4 @@
+         return StaticLabel.text;
+     }
+ }
+-class StaticLabel { static String text; static { text = "before"; } }
++class StaticLabel { static String text; static { text = "after"; } }
+--- a/src/main/java/review/web/SuperController.java
++++ b/src/main/java/review/web/SuperController.java
+@@ -12,4 +12,4 @@
+ }
+ @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+ @interface SuperNote { String value(); }
+-@SuperNote("before") class BaseLabel {}
++@SuperNote("after") class BaseLabel {}
+--- a/src/main/java/review/web/UnusedController.java
++++ b/src/main/java/review/web/UnusedController.java
+@@ -3,7 +3,7 @@
+ import org.springframework.web.bind.annotation.*;
+ @RestController
+ public class UnusedController  {
+-    
++    private int unused;
+     @GetMapping("/unused")
+     public String get(@RequestParam(defaultValue="String") String name) throws Exception {
+         Class.forName("java.lang." + name);
+--- a/src/main/resources/messages.properties
++++ b/src/main/resources/messages.properties
+@@ -1 +1 @@
+-review.notice=before
++review.notice=after

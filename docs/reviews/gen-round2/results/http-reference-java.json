@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java",
+    "-jar",
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/app/build/libs/reviewapp-1.0.jar",
+    "--server.address=127.0.0.1",
+    "--server.port=63223"
+  ],
+  "environment": {},
+  "exit_before_request": null,
+  "files": {},
+  "http": {
+    "/ping": {
+      "body": "Hello, there!",
+      "mvc": null,
+      "registrar": "programmatic",
+      "status": 200
+    }
+  },
+  "messages": []
+}

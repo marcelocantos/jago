@@ -1,0 +1,14 @@
+{
+  "active_profiles": [],
+  "committed": 749,
+  "committed_jar_sha256": "b8b2bbc8b2b6d504d52636035a5cd7cef99255410216414e6fe85aaba1a24c8f",
+  "conditions": 382,
+  "jar": "/Volumes/Storage/worktrees/jago-census/reitti/src/target/reitti-app.jar",
+  "jar_sha256": "b8b2bbc8b2b6d504d52636035a5cd7cef99255410216414e6fe85aaba1a24c8f",
+  "new_jar_sha256": "b8b2bbc8b2b6d504d52636035a5cd7cef99255410216414e6fe85aaba1a24c8f",
+  "only_committed": [],
+  "only_fresh": [],
+  "recorded_conditions": 382,
+  "reference_profiles": [],
+  "witness": 749
+}

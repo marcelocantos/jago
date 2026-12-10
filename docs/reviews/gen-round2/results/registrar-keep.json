@@ -1,0 +1,108 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "323b012d7afa88aadfa4d0aa96c669e79d052a851d8eafc36179d9433182b14b",
+      "id": "op:GET /extra",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "30103b46bb9a9656e2b09010933731dd7d4aa4290cac159b53b0027a50bf7aae",
+      "id": "op:GET /load",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "Round Two",
+      "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+      "id": "condition:review.config.ShoutCondition",
+      "kind": "assertion",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+      "id": "participant:review.config.StampRegistrar",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": true,
+  "plan": {
+    "application": "review",
+    "build_identity": "a1bce77ab1c22a7c7d3af3553567ac1a4e92c993514deb54349060ec9f26aa27",
+    "decisions": {
+      "honoured": 4,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 4,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 4,
+      "stale": [
+        "condition:review.config.ShoutCondition"
+      ],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/ExtraController",
+        "fingerprint": "323b012d7afa88aadfa4d0aa96c669e79d052a851d8eafc36179d9433182b14b",
+        "lane": "java",
+        "method": "extra()Ljava/lang/String;",
+        "name": "GET /extra",
+        "reason": "kept on Java by decision"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LoadController",
+        "fingerprint": "30103b46bb9a9656e2b09010933731dd7d4aa4290cac159b53b0027a50bf7aae",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 2,
+        "class": "review/web/NoticeController",
+        "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "bce0338348811e1aa34839d6d51a3c8129a31ded6f1b3ec8bb6d3597f2103d3d",
+        "first_blocker": "decision: definition-phase participant review.config.StampRegistrar is active, kept on Java by decision participant:review.config.StampRegistrar",
+        "lane": "java",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "definition-phase participant review.config.StampRegistrar is active, kept on Java by decision participant:review.config.StampRegistrar"
+      }
+    ],
+    "questions": [],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 0,
+  "stderr": "jago: build identity a1bce77ab1c22a7c7d3af3553567ac1a4e92c993514deb54349060ec9f26aa27\n",
+  "stdout": "review: 4 operations\n  java GET /extra                                         kept on Java by decision\n  java GET /load                                          kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName\n  java GET /notice                                        kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource\n  java GET /ping                                          definition-phase participant review.config.StampRegistrar is active, kept on Java by decision participant:review.config.StampRegistrar\ndecisions honoured: 4 (assertion 0, constrain 0, keep-on-java 4, lower-lane 0, replacement 0)\nbuild identity: a1bce77ab1c22a7c7d3af3553567ac1a4e92c993514deb54349060ec9f26aa27\noutput: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/registrar-keep/out (digest 04840f45425a3501773d0babe3456cbebbe414aa261f783543d47a1994177fab)\nbinary: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/registrar-keep/out/bin/review\n"
+}

@@ -1,0 +1,12 @@
+ok   greeting                       *         identical copy
+ok   greeting                       http      http item 0 body /length
+ok   greeting                       http      drop the last http item
+ok   greeting                       http      duplicate the last http item
+n/a  greeting                       semantic  every generated instant replaced by 2020-01-01T00:00:00Z: not applicable to this case
+n/a  greeting                       semantic  every generated instant one second later: not applicable to this case
+n/a  greeting                       semantic  every generated instant truncated to a whole second: not applicable to this case
+n/a  greeting                       semantic  a second candidate run that repeats every generated value: not applicable to this case
+n/a  greeting                       semantic  a predicate removed from a read: not applicable to this case
+n/a  greeting                       semantic  a number's scale changed (30.00 → 30): not applicable to this case
+n/a  greeting                       semantic  the last message dropped under an unstable-noise file: not applicable to this case
+selfcheck: 11 checks, 0 missed

@@ -1,0 +1,586 @@
+{
+ "candidates": 997,
+ "spring_beans": 502,
+ "registered_by_both": 496,
+ "registered_by_jago_only": [],
+ "registered_by_spring_denied_by_a_jago_guard": {},
+ "answered_by_the_witness_unmodelled_participant_active": {},
+ "registered_by_spring_no_candidate": [
+  "data-jpa.repository-aot-processor#0",
+  "jpaContext",
+  "jpaMappingContext",
+  "jpaSharedEM_entityManagerFactory",
+  "org.springframework.data.jpa.repository.support.JpaEvaluationContextExtension",
+  "org.springframework.data.jpa.util.JpaMetamodelCacheCleanup"
+ ],
+ "active_participants": [
+  {
+   "class": "jakarta/servlet/Filter",
+   "kind": "processor",
+   "imported_by": "org/springframework/security/config/annotation/web/configuration/WebSecurityConfiguration#springSecurityFilterChain",
+   "bean": "springSecurityFilterChain",
+   "modelled": true,
+   "why": "the security filter chain proxy in front of every request; rt/security's FilterChainProxy, built from the application's SecurityFilterChain beans and installed in rt/web's filter hook by the generated code",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/beans/factory/config/BeanFactoryPostProcessor",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$BootstrapExecutorConfiguration#bootstrapExecutorAliasPostProcessor",
+   "bean": "bootstrapExecutorAliasPostProcessor",
+   "modelled": true,
+   "why": "aliases applicationTaskExecutor as bootstrapExecutor, for background initialisation of beans; the Go binary initialises beans on one thread in registration order; no candidate is named bootstrapExecutor, so an injection by that name is refused by the generator (judgement)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/beans/factory/support/BeanDefinitionRegistryPostProcessor",
+   "kind": "processor",
+   "imported_by": "org/springframework/security/config/annotation/web/configuration/WebSecurityConfiguration#springSecurityPathPatternParserBeanDefinitionRegistryPostProcessor",
+   "bean": "springSecurityPathPatternParserBeanDefinitionRegistryPostProcessor",
+   "modelled": true,
+   "why": "gives Spring Security's request matchers MVC's PathPatternParser; rt/security: its matchers are held to fixtures recorded from Spring Boot applications with this processor active (rt/security/README.md)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/actuate/autoconfigure/web/server/ManagementContextConfigurationImportSelector",
+   "kind": "deferred-selector",
+   "imported_by": "org/springframework/boot/actuate/autoconfigure/web/server/ManagementContextAutoConfiguration$SameManagementContextConfiguration$EnableSameManagementContextConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/boot/actuate/endpoint/web/ServletEndpointRegistrar",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/actuate/web/WebMvcEndpointManagementContextConfiguration#servletEndpointRegistrar",
+   "bean": "servletEndpointRegistrar",
+   "modelled": true,
+   "why": "registers actuator endpoints implemented as servlets; actuator endpoints are not operations the generator converts; their requests are proxied to the Java service",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/autoconfigure/AutoConfigurationPackages$Registrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/samples/petclinic/PetClinicApplication",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/DispatcherServletAutoConfiguration$DispatcherServletConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/task/TaskExecutionAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/error/ErrorMvcAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/actuate/autoconfigure/endpoint/web/WebEndpointAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/info/ProjectInfoAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/actuate/autoconfigure/info/InfoContributorAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/context/ConfigurationPropertiesAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/context/LifecycleAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/ssl/SslAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/task/TaskSchedulingAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jdbc/autoconfigure/DataSourceAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/transaction/autoconfigure/TransactionManagerCustomizationAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/hibernate/autoconfigure/HibernateJpaAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/micrometer/metrics/autoconfigure/MetricsAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/micrometer/metrics/autoconfigure/export/simple/SimpleMetricsExportAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/data/autoconfigure/metrics/DataRepositoryMetricsAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/data/autoconfigure/web/DataWebAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/health/autoconfigure/actuate/endpoint/AvailabilityProbesAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/health/autoconfigure/actuate/endpoint/HealthEndpointAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/health/autoconfigure/application/DiskSpaceHealthContributorAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/health/autoconfigure/application/SslHealthContributorAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jackson/autoconfigure/JacksonAutoConfiguration$JacksonJsonCustomizerConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/http/converter/autoconfigure/HttpMessageConvertersAutoConfiguration$StringHttpMessageConverterConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jdbc/autoconfigure/JdbcTemplateAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jdbc/autoconfigure/health/DataSourceHealthContributorAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/micrometer/observation/autoconfigure/ObservationAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/micrometer/metrics/autoconfigure/jvm/JvmMetricsAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/micrometer/metrics/autoconfigure/system/SystemMetricsAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/security/autoconfigure/SecurityAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/security/autoconfigure/web/servlet/SecurityFilterAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/servlet/autoconfigure/HttpEncodingAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/servlet/autoconfigure/MultipartAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/servlet/autoconfigure/actuate/web/ServletManagementContextAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/tomcat/autoconfigure/TomcatWebServerConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/tomcat/autoconfigure/servlet/TomcatServletWebServerAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/web/server/autoconfigure/servlet/ServletWebServerConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcObservationAutoConfiguration$MeterFilterConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcObservationAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/actuate/web/WebMvcEndpointManagementContextConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/data/jpa/autoconfigure/DataJpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/data/jpa/autoconfigure/DataJpaRepositoriesAutoConfiguration",
+   "modelled": false,
+   "why": "not modelled in packs/participants.yaml",
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/boot/servlet/filter/OrderedFormContentFilter",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration#formContentFilter",
+   "bean": "formContentFilter",
+   "modelled": true,
+   "why": "parses form bodies of PUT, PATCH and DELETE requests into parameters; rt/web: recorded with this filter active (the container profile's form bodies)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/sql/init/dependency/DatabaseInitializationDependencyConfigurer",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jdbc/autoconfigure/JdbcTemplateAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/sql/init/dependency/DatabaseInitializationDependencyConfigurer",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/jdbc/autoconfigure/JdbcClientAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/sql/init/dependency/DatabaseInitializationDependencyConfigurer$DependsOnDatabaseInitializationPostProcessor",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/sql/init/dependency/DatabaseInitializationDependencyConfigurer",
+   "bean": "org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer$DependsOnDatabaseInitializationPostProcessor",
+   "modelled": true,
+   "why": "makes beans that use a database depend on the database initialisers (schema scripts, Flyway, Liquibase); the Go binary initialises no database: the initialisers run in the Java service behind it, which jago hybrid starts and waits for before the binary listens (G14)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/validation/autoconfigure/PrimaryDefaultValidatorPostProcessor",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/validation/autoconfigure/ValidationAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/web/server/autoconfigure/servlet/ServletWebServerConfiguration$BeanPostProcessorsRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/web/server/autoconfigure/servlet/ServletWebServerConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/boot/web/servlet/DelegatingFilterProxyRegistrationBean",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/security/autoconfigure/web/servlet/SecurityFilterAutoConfiguration#securityFilterChainRegistration",
+   "bean": "securityFilterChainRegistration",
+   "modelled": true,
+   "why": "registers the security filter chain proxy with the servlet container; rt/security's FilterChainProxy in rt/web's filter hook (the generated jagoSecurityProxy)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/web/servlet/FilterRegistrationBean",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcObservationAutoConfiguration#webMvcObservationFilter",
+   "bean": "webMvcObservationFilter",
+   "modelled": false,
+   "why": "not modelled in packs/participants.yaml",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/webmvc/autoconfigure/DispatcherServletRegistrationBean",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration#dispatcherServletRegistration",
+   "bean": "dispatcherServletRegistration",
+   "modelled": true,
+   "why": "registers the DispatcherServlet with the servlet container; rt/web is the dispatcher of converted operations; every other request is proxied to the Java service's own",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/boot/webmvc/autoconfigure/error/ErrorMvcAutoConfiguration$PreserveErrorControllerTargetClassPostProcessor",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/error/ErrorMvcAutoConfiguration#preserveErrorControllerTargetClassPostProcessor",
+   "bean": "preserveErrorControllerTargetClassPostProcessor",
+   "modelled": true,
+   "why": "keeps the target class of the error controller bean when it is proxied; rt/web implements Boot's error controller and error response itself; no converted bean is the error controller",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/context/annotation/AspectJAutoProxyRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/autoconfigure/aop/AopAutoConfiguration$AspectJAutoProxyingConfiguration$CglibAutoProxyConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/context/annotation/AutoProxyRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/samples/petclinic/security/BasicAuthenticationConfig",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/context/annotation/AutoProxyRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/transaction/autoconfigure/TransactionAutoConfiguration$EnableTransactionManagementConfiguration$CglibAutoProxyConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/context/support/PropertySourcesPlaceholderConfigurer",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/autoconfigure/context/PropertyPlaceholderAutoConfiguration#propertySourcesPlaceholderConfigurer",
+   "bean": "propertySourcesPlaceholderConfigurer",
+   "modelled": true,
+   "why": "resolves ${...} placeholders in bean definitions and @Value; rt/config: the generated wiring resolves every @Value placeholder through rt/config's Environment, with Boot's sources and precedence",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/data/web/config/EnableSpringDataWebSupport$QuerydslActivator",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/data/autoconfigure/web/DataWebAutoConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/data/web/config/EnableSpringDataWebSupport$SpringDataWebConfigurationImportSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/data/autoconfigure/web/DataWebAutoConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/data/web/config/EnableSpringDataWebSupport$SpringDataWebSettingsRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/boot/data/autoconfigure/web/DataWebAutoConfiguration",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/security/config/annotation/method/configuration/MethodSecurityAdvisorRegistrar",
+   "kind": "registrar",
+   "imported_by": "org/springframework/samples/petclinic/security/BasicAuthenticationConfig",
+   "modelled": true,
+   "can": "registers bean definitions in code: any bean, a servlet filter included, under any name"
+  },
+  {
+   "class": "org/springframework/security/config/annotation/method/configuration/MethodSecuritySelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/samples/petclinic/security/BasicAuthenticationConfig",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/security/config/annotation/web/configuration/OAuth2ImportSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration$EnableWebSecurityConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/security/config/annotation/web/configuration/ObservationImportSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration$EnableWebSecurityConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/security/config/annotation/web/configuration/SpringWebMvcImportSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration$EnableWebSecurityConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/security/config/crypto/RsaKeyConversionServicePostProcessor",
+   "kind": "processor",
+   "imported_by": "org/springframework/security/config/annotation/web/configuration/WebSecurityConfiguration#conversionServicePostProcessor",
+   "bean": "conversionServicePostProcessor",
+   "modelled": true,
+   "why": "adds converters from resources to RSA keys to the bean factory's conversion service; only an injection of an RSA key type observes it, and the generator has no injection of one: it is refused when the wiring is planned (judgement on inject.go)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector",
+   "kind": "selector",
+   "imported_by": "org/springframework/boot/transaction/autoconfigure/TransactionAutoConfiguration$EnableTransactionManagementConfiguration$CglibAutoProxyConfiguration",
+   "modelled": true,
+   "can": "chooses configuration classes in code: any bean they declare may be registered"
+  },
+  {
+   "class": "org/springframework/web/filter/CharacterEncodingFilter",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/servlet/autoconfigure/HttpEncodingAutoConfiguration#characterEncodingFilter",
+   "bean": "characterEncodingFilter",
+   "modelled": true,
+   "why": "sets the request and response character encoding (Boot's OrderedCharacterEncodingFilter, UTF-8 by default); rt/web: its fixtures were recorded from a Spring Boot application with this filter active (rt/web/README.md, Evidence); the encoding properties that change it are refused by name",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  },
+  {
+   "class": "org/springframework/web/filter/RequestContextFilter",
+   "kind": "processor",
+   "imported_by": "org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter#requestContextFilter",
+   "bean": "requestContextFilter",
+   "modelled": true,
+   "why": "exposes the request and its locale to RequestContextHolder and LocaleContextHolder for the request's thread; only code that reads RequestContextHolder or LocaleContextHolder observes it; no pack models either, so such code does not convert (judgement on the models, checked by the closure's blockers)",
+   "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)"
+  }
+ ]
+}

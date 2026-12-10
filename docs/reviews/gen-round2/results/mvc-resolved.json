@@ -1,0 +1,103 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "a4919269bf66c1a3fc66d92c39c9bdd2d86a2d3ab469e5fe12c02ac9e7abb483",
+      "id": "op:GET /load",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "1ec2cb9fb163fba41c52ce5dc768bdba38d5c5f76f8c5b7466bd3fa319a5c53f",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "31c5b0a9bcca81080f245242810059ea9e386116147ae985d6cf2359f358112b",
+    "decisions": {
+      "honoured": 2,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 2,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 5,
+        "class": "review/web/LoadController",
+        "fingerprint": "a4919269bf66c1a3fc66d92c39c9bdd2d86a2d3ab469e5fe12c02ac9e7abb483",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 6,
+        "class": "review/web/NoticeController",
+        "fingerprint": "1ec2cb9fb163fba41c52ce5dc768bdba38d5c5f76f8c5b7466bd3fa319a5c53f",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 4,
+        "class": "review/web/PingController",
+        "fingerprint": "9ab012317959ae274267a0f33bbd637d760d155991260b85c0f8cda2693d8e53",
+        "first_blocker": "framework-type org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+        "lane": "java",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "open question: first blocker framework-type org/springframework/web/servlet/config/annotation/WebMvcConfigurer"
+      }
+    ],
+    "questions": [
+      {
+        "fingerprint": "9ab012317959ae274267a0f33bbd637d760d155991260b85c0f8cda2693d8e53",
+        "id": "op:GET /ping",
+        "observed": {
+          "blocker_count": 4,
+          "blockers": [
+            "framework-type org/springframework/web/servlet/config/annotation/WebMvcConfigurer at review.config.MvcStamp (cross-cutting)",
+            "framework-type org/springframework/web/servlet/config/annotation/InterceptorRegistry at review.config.MvcStamp.addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V (cross-cutting)",
+            "framework-type org/springframework/web/servlet/HandlerInterceptor at review.config.MvcStamp$1 (cross-cutting)",
+            "framework-type jakarta/servlet/http/HttpServletResponse at review.config.MvcStamp$1.preHandle(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Ljava/lang/Object;)Z (cross-cutting)"
+          ],
+          "closes": false,
+          "closure_method": 8,
+          "first_blocker": {
+            "cross_cutting": true,
+            "framework": "spring-web",
+            "kind": "framework-type",
+            "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+            "where": {
+              "class": "review/config/MvcStamp"
+            }
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /ping (review/web/PingController.ping(Ljava/lang/String;)Ljava/lang/String;)"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 31c5b0a9bcca81080f245242810059ea9e386116147ae985d6cf2359f358112b\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): op:GET /ping\n",
+  "stdout": "(see plan)"
+}

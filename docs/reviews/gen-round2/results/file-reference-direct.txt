@@ -1,0 +1,3 @@
+label	review.Label	review.ReviewApplication#label
+pingController	review.web.PingController	
+reviewApplication	review.ReviewApplication	

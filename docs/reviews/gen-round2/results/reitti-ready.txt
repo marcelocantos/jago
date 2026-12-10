@@ -1,0 +1,5 @@
+2026-12-11T04:51:13.743+11:00  INFO 92521 --- [           main] c.d.reitti.ReittiApplication             : Starting ReittiApplication using Java 25.0.5.1 with PID 92521 (/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/reitti-live/work/exploded/BOOT-INF/classes started by marcelo in /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/reitti-live/work)
+2026-12-11T04:51:14.902+11:00  INFO 92521 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-11T04:51:14.902+11:00  INFO 92521 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-11T04:51:19.529+11:00  INFO 92521 --- [           main] o.s.s.quartz.SchedulerFactoryBean        : Starting Quartz Scheduler now
+2026-12-11T04:51:19.556+11:00  INFO 92521 --- [           main] c.d.reitti.ReittiApplication             : Started ReittiApplication in 6.034 seconds (process running for 6.245)

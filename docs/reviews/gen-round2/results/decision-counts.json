@@ -1,0 +1,113 @@
+{
+  "experiment": {
+    "input_count": {
+      "assertion": 3,
+      "constrain": 1,
+      "keep-on-java": 34,
+      "replacement": 1
+    },
+    "lanes": {
+      "go": 3,
+      "java": 34
+    },
+    "questions": 6,
+    "reported": {
+      "honoured": 35,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 34,
+        "lower-lane": 0,
+        "replacement": 1
+      },
+      "provisional": {
+        "bean:org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration#transactionManager": "a replacement decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
+      },
+      "risk_free": 34,
+      "stale": [],
+      "voided": [
+        "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+        "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+        "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition",
+        "key:petclinic.security.enable"
+      ]
+    }
+  },
+  "petclinic": {
+    "input_count": {
+      "assertion": 3,
+      "constrain": 1,
+      "keep-on-java": 37
+    },
+    "lanes": {
+      "java": 37
+    },
+    "questions": 0,
+    "reported": {
+      "honoured": 38,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 1,
+        "keep-on-java": 37,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 38,
+      "stale": [
+        "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+        "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+        "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition"
+      ],
+      "voided": []
+    }
+  },
+  "reitti": {
+    "input_count": {},
+    "lanes": {
+      "java": 295
+    },
+    "questions": 295,
+    "reported": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": []
+    }
+  },
+  "review": {
+    "input_count": {
+      "assertion": 2,
+      "constrain": 1,
+      "keep-on-java": 3
+    },
+    "lanes": {
+      "go": 1,
+      "java": 3
+    },
+    "questions": 0,
+    "reported": {
+      "honoured": 6,
+      "honoured_by_kind": {
+        "assertion": 2,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "provisional": {
+        "condition:review.config.ShoutCondition": "a assertion decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded",
+        "participant:review.config.StampRegistrar": "a assertion decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
+      },
+      "risk_free": 4,
+      "stale": [],
+      "voided": []
+    }
+  }
+}

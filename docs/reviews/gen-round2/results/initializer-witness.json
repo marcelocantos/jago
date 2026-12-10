@@ -1,0 +1,31 @@
+{
+  "args": [
+    "--server.port=0"
+  ],
+  "config": "default",
+  "jar_sha256": "9fdd17050ae3447a5bddbcb38c16608e5c7ddb91d4d74ba1a8db0db0a6d5a485",
+  "selected_bean": {
+    "definition_class": "",
+    "factory_bean": "hiddenConfig",
+    "factory_method": "hiddenToken",
+    "lazy": false,
+    "primary": false,
+    "resource": "class path resource [review/config/HiddenConfig.class]",
+    "role": 0,
+    "scope": "singleton",
+    "type": "review.config.HiddenToken"
+  },
+  "sources": [
+    "server.ports",
+    "review-bootstrap",
+    "configurationProperties",
+    "commandLineArgs",
+    "servletConfigInitParams",
+    "servletContextInitParams",
+    "systemProperties",
+    "systemEnvironment",
+    "random",
+    "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+    "applicationInfo"
+  ]
+}

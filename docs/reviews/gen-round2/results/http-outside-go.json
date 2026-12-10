@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/provisional/out/bin/review",
+    "--server.address=127.0.0.1",
+    "--server.port=63965",
+    "--review.greeting=nope"
+  ],
+  "environment": {},
+  "exit_before_request": 1,
+  "files": {},
+  "http": {},
+  "messages": [
+    "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence",
+    "jago: refusing to start: configuration key review.greeting is \"nope\", outside the supported region; allowed: Hello, FromEnv, FromProfile, FromArg, FromFile"
+  ]
+}

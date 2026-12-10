@@ -1,0 +1,43 @@
+jago: build identity de0299e530a993964841daa24f8b0d420cec8570eef3d5bfd11067b5c70ed461
+petclinic: 37 operations
+  java * /                                                kept on Java by decision: first blocker framework-type jakarta/servlet/http/HttpServletResponse
+  java DELETE /api/owners/{ownerId}                       kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional
+  java DELETE /api/pets/{petId}                           kept on Java by decision
+  java DELETE /api/pettypes/{petTypeId}                   kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional
+  java DELETE /api/specialties/{specialtyId}              kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional
+  java DELETE /api/vets/{vetId}                           kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional
+  java DELETE /api/visits/{visitId}                       kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional
+  java GET /api/owners                                    kept on Java by decision
+  java GET /api/owners/{ownerId}                          kept on Java by decision
+  java GET /api/owners/{ownerId}/pets/{petId}             kept on Java by decision
+  java GET /api/pets                                      kept on Java by decision
+  java GET /api/pets/{petId}                              kept on Java by decision
+  java GET /api/pettypes                                  kept on Java by decision
+  java GET /api/pettypes/{petTypeId}                      kept on Java by decision
+  java GET /api/specialties                               kept on Java by decision
+  java GET /api/specialties/{specialtyId}                 kept on Java by decision
+  java GET /api/v2/owners                                 kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort
+  java GET /api/v2/pets                                   kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort
+  java GET /api/vets                                      kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement
+  java GET /api/vets/{vetId}                              kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement
+  java GET /api/visits                                    kept on Java by decision
+  java GET /api/visits/{visitId}                          kept on Java by decision
+  java POST /api/owners                                   kept on Java by decision
+  java POST /api/owners/{ownerId}/pets                    kept on Java by decision
+  java POST /api/owners/{ownerId}/pets/{petId}/visits     kept on Java by decision
+  java POST /api/pettypes                                 kept on Java by decision
+  java POST /api/specialties                              kept on Java by decision
+  java POST /api/users                                    kept on Java by decision
+  java POST /api/vets                                     kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement
+  java POST /api/visits                                   kept on Java by decision
+  java PUT /api/owners/{ownerId}                          kept on Java by decision
+  java PUT /api/owners/{ownerId}/pets/{petId}             kept on Java by decision
+  java PUT /api/pets/{petId}                              kept on Java by decision
+  java PUT /api/pettypes/{petTypeId}                      kept on Java by decision
+  java PUT /api/specialties/{specialtyId}                 kept on Java by decision
+  java PUT /api/vets/{vetId}                              kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement
+  java PUT /api/visits/{visitId}                          kept on Java by decision
+decisions honoured: 38 (assertion 0, constrain 1, keep-on-java 37, lower-lane 0, replacement 0)
+build identity: de0299e530a993964841daa24f8b0d420cec8570eef3d5bfd11067b5c70ed461
+output: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/pet (digest e9ec0fc1eb26a40149b4fd000011a34b3d768153262742c67db34cb83bae63c3)
+binary: /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/pet/bin/petclinic

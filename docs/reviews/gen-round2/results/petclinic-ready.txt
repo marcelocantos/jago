@@ -1,0 +1,6 @@
+INFO  PetClinicApplication - Starting PetClinicApplication using Java 21.0.13.1 with PID 88567 (/Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/petclinic-live/work/exploded/BOOT-INF/classes started by marcelo in /Volumes/Storage/worktrees/jago-review-gen2-work.pDfIoH/petclinic-live/work)
+INFO  PetClinicApplication - The following 2 profiles are active: "postgres", "jdbc"
+INFO  StandardService - Starting service [Tomcat]
+INFO  StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+INFO  Http11NioProtocol - Starting ProtocolHandler ["http-nio-auto-1"]
+INFO  PetClinicApplication - Started PetClinicApplication in 2.976 seconds (process running for 3.181)

@@ -1,0 +1,603 @@
+{
+  "application": "petclinic",
+  "transpiler_version": "0.1.0-dev",
+  "build_identity": "0e18829f198a1663357ef256f9286ce6b84e54a2d2c16c4f6edd86c5254a5f78",
+  "operations": [
+    {
+      "name": "* /",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1",
+      "method": "redirectToSwagger(Ljakarta/servlet/http/HttpServletResponse;)V",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/servlet/http/HttpServletResponse",
+      "fingerprint": "0a4d6fcc7b3fcc4ba379f842782949018407b279f3d1be2f5f9978471dc998d4",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/servlet/http/HttpServletResponse"
+    },
+    {
+      "name": "DELETE /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "deleteOwner(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "c5cba7d3c97dc4d751ba3e3fd3c2afad684c6d65bddbfeb303c8e5dd4f189455",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "deletePet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "1116d89167eb70b4ef733ceac64e86583fc17bd68577cb08a837ae450d88cb00",
+      "blockers": 0
+    },
+    {
+      "name": "DELETE /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "deletePetType(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "9804a591150d22ccb3c7f312a35ec826e3e722d7f4e3dea73d4342c30d068de8",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "deleteSpecialty(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "663e14bf4e29488153bb0013655cdfcca7cd316fefbe9334e11eab5590cf7cfc",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "deleteVet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "54e96ebd8706e3b9ebfa7989d93168b8a53542a32e67ba0c629ff090c0ccb03c",
+      "blockers": 2,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "DELETE /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "deleteVisit(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/transaction/Transactional",
+      "fingerprint": "7962d0a2ad18e67ddfdbbd380984ce569c4d5c6be163604e1db9240efe7e2ba4",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/transaction/Transactional"
+    },
+    {
+      "name": "GET /api/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "listOwners(Ljava/lang/String;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "go",
+      "reason": "every unit in its closure is supported",
+      "fingerprint": "e0ed1af18b982b69da8f4965e7c1a0558b5d405c0e1a89fb0f67bb4e1cbf3c8b",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "getOwner(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "350089ca0f70f04b8da693a582a347b52d153b2747dc75e3529f106cc70242c0",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/owners/{ownerId}/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "getOwnersPet(Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b83fda6d2d78cf6edcdbb463bbd2fd351dbea7123e638f2cbc059f04647dad01",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "listPets()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "c3fdef3daf6376869b6a71fa0392dd6cc2adefaff2f963e9a1ad68ff328a0879",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "getPet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "42c4b50dc3a0122d38795530a64c25a01fcdc82a3697783402309cba002871fc",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pettypes",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "listPetTypes()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "a9db9ec2a21c5ea986f3376404e8568ac3b740261835416ca645fc46f67f48c7",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "getPetType(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "ede8d2d3f0b1683b86013890bf4feaf9f28583c2493bcbffc312b5f1f3d1a07b",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/specialties",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "listSpecialties()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "28b9a0718d779d58b04cc8371b30352948dfb474e9e243deca9ba6b2cfc53558",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "getSpecialty(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "0a941863968c51ee32669d0a3c9d922a97bffa115845d1a789f2a3f9c880e296",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/v2/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2",
+      "method": "listOwnersPage(Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort",
+      "fingerprint": "0107c18b10b8e8bd271f1355b6fb34b19000986d6f05d6c0dd6c8e41ba1b37d4",
+      "blockers": 5,
+      "first_blocker": "framework-type org/springframework/data/domain/Sort"
+    },
+    {
+      "name": "GET /api/v2/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2",
+      "method": "listPetsPage(Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type org/springframework/data/domain/Sort",
+      "fingerprint": "fb609e7dbddd66fa2ae9a9ac84473f6ef0b475a58dea4dce50a7023b03cda681",
+      "blockers": 5,
+      "first_blocker": "framework-type org/springframework/data/domain/Sort"
+    },
+    {
+      "name": "GET /api/vets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "listVets()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "c112e0158fe0512bf83287ea757095306dd1574c798b43312b3d216ed63761df",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "GET /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "getVet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "9ecbd3d030c6cdef7d4d8a98f94bbdabd0b92511eeb15834a67b3e955eef69a5",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "GET /api/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "listVisits()Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "784d6b2e332d477a1688952fedb963d9a36abb3dedc96ea04a3f2c6c0fa40259",
+      "blockers": 0
+    },
+    {
+      "name": "GET /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "getVisit(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "5e50f30376b0c055f025e535494f152feb87de1ed24c711610a59b33c4cbb8d1",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addOwner(Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "go",
+      "reason": "every unit in its closure is supported",
+      "fingerprint": "d2d06e2a8d2ed9a5d9e6e932487132a3f6ccf77846efae9c7e8c5109ae028313",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners/{ownerId}/pets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addPetToOwner(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "9afb5cb81e87fcfd30857a9fcd83b3a1746ce90538533227dd7305077c8918b7",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/owners/{ownerId}/pets/{petId}/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "addVisitToOwner(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "go",
+      "reason": "every unit in its closure is supported",
+      "fingerprint": "d500bdb21b3a2040155b65f8ffac3f1f738f090b9e9a0dab3c189983a3fe878c",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/pettypes",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "addPetType(Lorg/springframework/samples/petclinic/rest/dto/PetTypeFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d6d7d64f09e0bd496260ec0367a87f202952be28c60a8a222fc48bf54ec618ce",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/specialties",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "addSpecialty(Lorg/springframework/samples/petclinic/rest/dto/SpecialtyDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b5563392cad95cb063d78feef8125ab44c46c780ee27079f22a7356d63f69cbe",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/users",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/UserRestControllerV1",
+      "method": "addUser(Lorg/springframework/samples/petclinic/rest/dto/UserDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "d9061a264eddff93183932f868fde554f2324522588b67698baba16b2076ca9b",
+      "blockers": 0
+    },
+    {
+      "name": "POST /api/vets",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "addVet(Lorg/springframework/samples/petclinic/rest/dto/VetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "833b1cf5d6c197e2e3e849ce5bf929b0852a49e7390dc8213013300fb4bde5a5",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "POST /api/visits",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "addVisit(Lorg/springframework/samples/petclinic/rest/dto/VisitDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "5d555efb65bc7e374a860213bd6403a144f10d45981b08eb658da8ae625e3d96",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/owners/{ownerId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "updateOwner(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "8fe84f09e4d74cb719f0e988ba8fd4fd8d80ee3ebceae7cad7739921046be08f",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/owners/{ownerId}/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+      "method": "updateOwnersPet(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "f874bc897e2697ad4cac93fe872836d1c1113b767c9fc4c16c3264907eeb2e74",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/pets/{petId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+      "method": "updatePet(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "b46988b35aa5bb465e1435e1d466341b62c3e2b57b414fb1f0f6187c0512bfd5",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/pettypes/{petTypeId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+      "method": "updatePetType(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/PetTypeDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "92d94d432aa256953c70d7744a013f48e1d29938a453d94a1b4c3d0f4b08a859",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/specialties/{specialtyId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+      "method": "updateSpecialty(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/SpecialtyDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "fc0ad6ae56618a3ece57cca137eb0c61e6ae87fe77bbfd4d9117bedfc0408b30",
+      "blockers": 0
+    },
+    {
+      "name": "PUT /api/vets/{vetId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+      "method": "updateVet(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VetDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision: first blocker framework-type jakarta/xml/bind/annotation/XmlElement",
+      "fingerprint": "9ae6ddf3d34e40fb61cadeaabc25fdb7718a63409a32a2e08a4e518279997f4a",
+      "blockers": 1,
+      "first_blocker": "framework-type jakarta/xml/bind/annotation/XmlElement"
+    },
+    {
+      "name": "PUT /api/visits/{visitId}",
+      "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+      "method": "updateVisit(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;",
+      "lane": "java",
+      "reason": "kept on Java by decision",
+      "fingerprint": "63984144821a6dd27b05be65ce1411b6371103c8affff0ae492095a01bc64c09",
+      "blockers": 0
+    }
+  ],
+  "decisions": {
+    "honoured_by_kind": {
+      "assertion": 0,
+      "constrain": 0,
+      "keep-on-java": 34,
+      "lower-lane": 0,
+      "replacement": 0
+    },
+    "honoured": 34,
+    "risk_free": 34,
+    "voided": [
+      "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+      "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+      "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition",
+      "key:petclinic.security.enable"
+    ],
+    "stale": []
+  },
+  "questions": [
+    {
+      "id": "bean:org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration#transactionManager",
+      "site": "framework bean org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager",
+      "observed": "a replacement decision supplies its Go implementation",
+      "permitted": [
+        "replacement"
+      ],
+      "fingerprint": "75aac6fa608df7e663c86d9be297da9ba98ff1d330661d632d54e85204cd5e2e",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ],
+      "refused": "a replacement decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
+    },
+    {
+      "id": "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+      "site": "condition class org.springframework.boot.autoconfigure.condition.OnJndiCondition, guarding org.springframework.boot.transaction.jta.autoconfigure.JndiJtaConfiguration",
+      "observed": {
+        "answer": "keep-on-java: the operations it guards (affects) stay on Java",
+        "reads": {
+          "keys": null,
+          "derived": false,
+          "why": "org.springframework.boot.autoconfigure.condition.OnJndiCondition.isJndiAvailable consults JNDI (org.springframework.jndi.JndiLocatorDelegate), which is not a configuration key"
+        },
+        "why": "@ConditionalOnJndi value=[java:comp/UserTransaction,java:comp/TransactionManager,java:appserver/TransactionManager,java:pm/TransactionManager,java:/TransactionManager]",
+        "witness": {
+          "reference": {
+            "org.springframework.boot.transaction.jta.autoconfigure.JndiJtaConfiguration": {
+              "match": false,
+              "message": "@ConditionalOnJndi JNDI environment is not available"
+            }
+          }
+        }
+      },
+      "permitted": [
+        "keep-on-java"
+      ],
+      "offered": "no assertion is offered: the keys this condition reads cannot be derived from its code (org.springframework.boot.autoconfigure.condition.OnJndiCondition.isJndiAvailable consults JNDI (org.springframework.jndi.JndiLocatorDelegate), which is not a configuration key), so nothing could hold the assertion to the configuration; keep-on-java keeps the operations it guards (affects) on Java",
+      "fingerprint": "de477a384782c1b9b02817a398cf8dc8a96d1713fb2aa20cd3a723334ca368fd",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ],
+      "voided_decision": {
+        "id": "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+        "kind": "assertion",
+        "fingerprint": "f0059d16a1e60e93904cad5ed3a07a548a58cb73c2a9ef52c9e4018e3ad55045",
+        "answer": {
+          "holds": false
+        },
+        "by": "generator maker (Claude Opus 5.5)",
+        "reason": "There is no JNDI environment for a Go binary; the witness observed \"JNDI environment is not available\" under the reference configuration. It guards JndiJtaConfiguration and the JNDI data source, neither of which Go implements."
+      }
+    },
+    {
+      "id": "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+      "site": "condition class org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured, guarding org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration",
+      "observed": {
+        "answer": "keep-on-java: the operations it guards (affects) stay on Java",
+        "reads": {
+          "keys": null,
+          "derived": false,
+          "why": "org.springframework.boot.autoconfigure.condition.AbstractNestedCondition$MemberOutcomes.getConditionOutcome hands org.springframework.context.annotation.ConditionContext to org.springframework.context.annotation.Condition.matches, which cannot be followed"
+        },
+        "why": "@Conditional(org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured)",
+        "witness": {
+          "reference": {
+            "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration": {
+              "match": true,
+              "message": "AnyNestedCondition 1 matched 2 did not; NestedCondition on MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured.PasswordConfigured @ConditionalOnProperty (spring.security.user.password) did not find property 'spring.security.user.password'; NestedCondition on MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured.NameConfigured @ConditionalOnProperty (spring.security.user.name) did not find property 'spring.security.user.name'; NestedCondition on MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured.MissingAlternative @ConditionalOnMissingClass did not find unwanted classes 'org.springframework.security.oauth2.client.registration.ClientRegistrationRepository', 'org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector', 'org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository'"
+            }
+          }
+        }
+      },
+      "permitted": [
+        "keep-on-java"
+      ],
+      "offered": "no assertion is offered: the keys this condition reads cannot be derived from its code (org.springframework.boot.autoconfigure.condition.AbstractNestedCondition$MemberOutcomes.getConditionOutcome hands org.springframework.context.annotation.ConditionContext to org.springframework.context.annotation.Condition.matches, which cannot be followed), so nothing could hold the assertion to the configuration; keep-on-java keeps the operations it guards (affects) on Java",
+      "fingerprint": "939aab82559f786a9bf4f79a7e9edb7376e62acf31ab732fad130f9d29fb816b",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ],
+      "voided_decision": {
+        "id": "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+        "kind": "assertion",
+        "fingerprint": "eb970f549634a99ba2da517f3e754a15ef6126cd9b8936c630a4808b3cb86037",
+        "answer": {
+          "holds": true
+        },
+        "by": "generator maker (Claude Opus 5.5)",
+        "reason": "Its MissingAlternative branch holds whenever none of the OAuth2 client, opaque-token or SAML2 registration classes is on the class path, which is fixed; the witness observed it match under the reference configuration. It guards Boot's default InMemoryUserDetailsManager, which the global AuthenticationManagerBuilder makes irrelevant to authentication (rt/security README, the pilot configuration)."
+      }
+    },
+    {
+      "id": "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition",
+      "site": "condition class org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition, guarding org.springframework.boot.security.autoconfigure.actuate.web.servlet.ManagementWebSecurityAutoConfiguration, org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration",
+      "observed": {
+        "answer": "keep-on-java: the operations it guards (affects) stay on Java",
+        "reads": {
+          "keys": null,
+          "derived": false,
+          "why": "org.springframework.boot.autoconfigure.condition.AbstractNestedCondition$MemberOutcomes.getConditionOutcome hands org.springframework.context.annotation.ConditionContext to org.springframework.context.annotation.Condition.matches, which cannot be followed"
+        },
+        "why": "@ConditionalOnDefaultServletWebSecurity ",
+        "witness": {
+          "reference": {
+            "org.springframework.boot.security.autoconfigure.actuate.web.servlet.ManagementWebSecurityAutoConfiguration": {
+              "match": false,
+              "message": "AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultServletWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' filterChain; NestedCondition on DefaultServletWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity'"
+            },
+            "org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration$SecurityFilterChainConfiguration": {
+              "match": false,
+              "message": "AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultServletWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' filterChain; NestedCondition on DefaultServletWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity'"
+            }
+          }
+        }
+      },
+      "permitted": [
+        "keep-on-java"
+      ],
+      "offered": "no assertion is offered: the keys this condition reads cannot be derived from its code (org.springframework.boot.autoconfigure.condition.AbstractNestedCondition$MemberOutcomes.getConditionOutcome hands org.springframework.context.annotation.ConditionContext to org.springframework.context.annotation.Condition.matches, which cannot be followed), so nothing could hold the assertion to the configuration; keep-on-java keeps the operations it guards (affects) on Java",
+      "fingerprint": "8c64e8324bd1e04fe243af54c994cb82fef0566d864fca70e3c6b758810e0c54",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ],
+      "voided_decision": {
+        "id": "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition",
+        "kind": "assertion",
+        "fingerprint": "f3d44a3cf2e7621eb3e0e515bbc8df3865bf41d48641f57812d4c3902b706d55",
+        "answer": {
+          "holds": false
+        },
+        "by": "generator maker (Claude Opus 5.5)",
+        "reason": "Holds only when no SecurityFilterChain bean exists; the application declares one under petclinic.security.enable=true (BasicAuthenticationConfig) and under false (DisableSecurityConfig). Sound only with petclinic.security.enable constrained to the values that register a chain (key:petclinic.security.enable)."
+      }
+    },
+    {
+      "id": "key:petclinic.security.enable",
+      "site": "configuration key petclinic.security.enable",
+      "observed": {
+        "answer": "allowed: the values the binary accepts; any other value is refused at startup",
+        "read_by": [
+          "guard on basicAuthenticationConfig (org/springframework/samples/petclinic/security/BasicAuthenticationConfig): @ConditionalOnProperty prefix=\"\" name=[petclinic.security.enable] havingValue=\"true\" matchIfMissing=false",
+          "guard on configuration class org/springframework/samples/petclinic/security/BasicAuthenticationConfig: @ConditionalOnProperty prefix=\"\" name=[petclinic.security.enable] havingValue=\"true\" matchIfMissing=false",
+          "guard on configuration class org/springframework/samples/petclinic/security/DisableSecurityConfig: @ConditionalOnProperty prefix=\"\" name=[petclinic.security.enable] havingValue=\"false\" matchIfMissing=false",
+          "guard on disableSecurityConfig (org/springframework/samples/petclinic/security/DisableSecurityConfig): @ConditionalOnProperty prefix=\"\" name=[petclinic.security.enable] havingValue=\"false\" matchIfMissing=false"
+        ]
+      },
+      "permitted": [
+        "constrain"
+      ],
+      "fingerprint": "c016a32c1c4fe9f99fe91e0d19500e0ed3137a2d4c00ffd59d94859849988d2c",
+      "voided_decision": {
+        "id": "key:petclinic.security.enable",
+        "kind": "constrain",
+        "fingerprint": "f0ec42372aeb54bff490cffac90700dda94e1248cf835c3110dc62f660fa1f6f",
+        "answer": {
+          "allowed": [
+            "true"
+          ]
+        },
+        "by": "generator maker (Claude Opus 5.5)",
+        "reason": "The reference configuration enables security. Unset or any value but true and false registers no SecurityFilterChain, which would make the DefaultServletWebSecurityCondition assertion false and the binary serve without its filter chain; false registers DisableSecurityConfig, whose code is not converted. Enforced at startup."
+      }
+    },
+    {
+      "id": "participant:org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector",
+      "site": "selector org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector, imported by org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
+      "observed": {
+        "active_in": [
+          "reference"
+        ],
+        "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+        "can": "chooses configuration classes in code: any bean they declare may be registered",
+        "why": "not modelled in packs/participants.yaml",
+        "witness_beans_without_a_static_candidate": [
+          "data-jpa.repository-aot-processor#0",
+          "jpaContext",
+          "jpaMappingContext",
+          "jpaSharedEM_entityManagerFactory",
+          "org.springframework.data.jpa.repository.support.JpaEvaluationContextExtension",
+          "org.springframework.data.jpa.util.JpaMetamodelCacheCleanup"
+        ]
+      },
+      "permitted": [
+        "keep-on-java",
+        "assertion"
+      ],
+      "fingerprint": "1aff5ee1a5cc47182f20c8894f3f63a892c6df768455c720b20a89b9398f290b",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ]
+    },
+    {
+      "id": "participant:org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration#webMvcObservationFilter",
+      "site": "bean webMvcObservationFilter of type org.springframework.boot.web.servlet.FilterRegistrationBean, declared by org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration#webMvcObservationFilter",
+      "observed": {
+        "active_in": [
+          "reference"
+        ],
+        "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+        "can": "post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet context initialiser)",
+        "why": "not modelled in packs/participants.yaml",
+        "witness_beans_without_a_static_candidate": [
+          "data-jpa.repository-aot-processor#0",
+          "jpaContext",
+          "jpaMappingContext",
+          "jpaSharedEM_entityManagerFactory",
+          "org.springframework.data.jpa.repository.support.JpaEvaluationContextExtension",
+          "org.springframework.data.jpa.util.JpaMetamodelCacheCleanup"
+        ]
+      },
+      "permitted": [
+        "keep-on-java",
+        "assertion"
+      ],
+      "fingerprint": "48712abf6140e9b9dec9802a49bedd7e3ed2641f341e5c179b6f31c2be5b1f55",
+      "affects": [
+        "GET /api/owners",
+        "POST /api/owners",
+        "POST /api/owners/{ownerId}/pets/{petId}/visits"
+      ]
+    }
+  ]
+}

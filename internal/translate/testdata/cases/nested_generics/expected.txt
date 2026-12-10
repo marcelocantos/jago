@@ -1,0 +1,3 @@
+{eng={oslo=[ann, dee], rome=[bob]}, ops={lima=[eve], oslo=[cid]}} {eng=350, ops=185} {lima=[95], oslo=[120, 90, 130], rome=[100]} eng false {bash=[cid], go=[ann, cid, dee], java=[ann, bob, dee], rust=[dee]}
+[eng, ops] 2 {false=[cid, eve], true=[ann, bob, dee]} {eng={oslo=2, rome=1}, ops={lima=1, oslo=1}} dee95 [eng=350, ops=185] eng
+[[[0, 1, 2], [10, 11, 12]], [[100, 101, 102], [110, 111, 112]]] 672 102 {root={7=[{n=1, nested={k=[1, 2]}, tags=[a, b]}]}} B 3 1 112

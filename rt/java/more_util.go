@@ -450,3 +450,14 @@ func ArraysDeepEquals(a, b any) bool {
 	}
 	return eq(reflect.ValueOf(a), reflect.ValueOf(b))
 }
+
+// ObjectsDeepEquals is Objects.deepEquals: arrays compare by content.
+func ObjectsDeepEquals(a, b any) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	if reflect.TypeOf(a).Kind() == reflect.Slice && reflect.TypeOf(b).Kind() == reflect.Slice {
+		return ArraysDeepEquals(a, b)
+	}
+	return Equals(a, b)
+}

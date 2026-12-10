@@ -1,0 +1,5 @@
+<=> < =>>< <><> < >= >= < 1-1011-111 1-2-1-21 0-1
+[-2, -2, 0, 5, 7, 9] [-Infinity, -1.0, -0.0, 0.0, 2.5, NaN] [, 10, 9, A, B, Z, a, aa, b, é] [ , 0, A, a, z] [false, true, true] 90 é NaN -Infinity
+[, 9, A, a, B, b, Z, é, 10, aa] [0, -2, -2, 5, 7, 9] [null, null, 1, 2, 3] [3, 2, 1, null, null] -111 1
+null in natural sort
+1 -1 1 -1 -2147483648 2147483647 1 1 true false true -1

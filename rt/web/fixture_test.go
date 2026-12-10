@@ -292,7 +292,13 @@ func stable(text []byte) []byte {
 	text = whitelabelDate.ReplaceAll(text, []byte("<created>"))
 	// The clock inside text that is not JSON as a whole (an error body
 	// appended to a committed response).
-	text = errorClock.ReplaceAll(text, []byte(`"timestamp":"<timestamp>"`))
+	text = errorClock.ReplaceAllFunc(text, func(m []byte) []byte {
+		// The clock goes; the form stays: Jackson 2 writes +00:00, Jackson 3 Z.
+		if bytes.HasSuffix(m, []byte(`Z"`)) {
+			return []byte(`"timestamp":"<timestamp Z>"`)
+		}
+		return []byte(`"timestamp":"<timestamp +00:00>"`)
+	})
 	text = representations.ReplaceAllFunc(text, sortList)
 	text = arrayID.ReplaceAll(text, []byte("[Ljava.lang.String;@<identity>"))
 	text = violations.ReplaceAllFunc(text, func(m []byte) []byte {
@@ -447,7 +453,14 @@ func (n *normalizer) value(v any) any {
 				switch ts := m.value.(type) {
 				case string:
 					if isoTimestamp.MatchString(ts) || len(ts) == len("2026-01-02 03:04:05") {
-						m.value, n.changed = "<timestamp>", true
+						// The clock goes; the form of an ISO timestamp stays.
+						form := ""
+						if strings.HasSuffix(ts, "Z") {
+							form = " Z"
+						} else if strings.HasSuffix(ts, "+00:00") {
+							form = " +00:00"
+						}
+						m.value, n.changed = "<timestamp"+form+">", true
 					}
 				case stdjson.Number:
 					m.value, n.changed = "<timestamp>", true

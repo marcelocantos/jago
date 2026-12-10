@@ -132,9 +132,11 @@ func (e *Error) Error() string {
 
 // PathString is the reference chain as Jackson prints it:
 // recorder.web.Person["tags"]->java.util.ArrayList[1].
-func (e *Error) PathString() string {
+func (e *Error) PathString() string { return pathString(e.Path) }
+
+func pathString(path []Ref) string {
 	var b strings.Builder
-	for i, r := range e.Path {
+	for i, r := range path {
 		if i > 0 {
 			b.WriteString("->")
 		}
@@ -192,6 +194,92 @@ type WriteError struct {
 	// handed those bytes to the container, which commits the response
 	// once more than its output buffer has been written.
 	Partial []byte
+	// Original is the exception's original message
+	// (JsonProcessingException.getOriginalMessage()) where Message is
+	// not it: for a definition error Message is what Spring appends to
+	// "Type definition error: " (the type), Original what Jackson says.
+	Original string
+	// Path is the reference chain, outermost first: each bean property,
+	// map entry or collection element the failure unwound through.
+	Path []Ref
+	// Jackson is the line that wrote it: 3 for Jackson 3.
+	Jackson int
 }
 
 func (e *WriteError) Error() string { return e.Message }
+
+// original is the exception's own message, without location or chain.
+func (e *WriteError) original() string {
+	if e.Original != "" {
+		return e.Original
+	}
+	return e.Message
+}
+
+// definition reports whether this is an InvalidDefinitionException.
+func (e *WriteError) definition() bool { return e.Class == ClassDefinition }
+
+// JacksonClass is the class of the exception Jackson throws: on Jackson 2
+// a JsonMappingException (or InvalidDefinitionException) whose root cause
+// is the StreamConstraintsException of the nesting limit; on Jackson 3 the
+// StreamConstraintsException itself.
+func (e *WriteError) JacksonClass() string {
+	switch {
+	case e.Jackson == 3 && e.definition():
+		return "tools.jackson.databind.exc.InvalidDefinitionException"
+	case e.Jackson == 3 && e.constraints():
+		return "tools.jackson.core.exc.StreamConstraintsException"
+	case e.Jackson == 3:
+		return "tools.jackson.databind.DatabindException"
+	}
+	return e.Class
+}
+
+// constraints reports whether the failure is the generator's nesting limit.
+func (e *WriteError) constraints() bool {
+	return strings.HasPrefix(e.Message, "Document nesting depth (")
+}
+
+// JacksonMessage is Throwable.getMessage() of the exception Jackson
+// throws: the original message, on Jackson 3 a location (there is none to
+// give), then the reference chain.
+func (e *WriteError) JacksonMessage() string {
+	var b strings.Builder
+	b.WriteString(e.original())
+	if e.Jackson == 3 && e.definition() {
+		b.WriteString("\n at [No location information]")
+	}
+	if len(e.Path) > 0 {
+		b.WriteString(" (through reference chain: ")
+		b.WriteString(pathString(e.Path))
+		b.WriteByte(')')
+	}
+	return b.String()
+}
+
+// RootClass is the class of the innermost cause.
+func (e *WriteError) RootClass() string {
+	if e.constraints() && e.Jackson != 3 {
+		return "com.fasterxml.jackson.core.exc.StreamConstraintsException"
+	}
+	return e.JacksonClass()
+}
+
+// RootMessage is that cause's message: on Jackson 2 the nesting limit's
+// own, without a chain; otherwise the exception's.
+func (e *WriteError) RootMessage() string {
+	if e.constraints() && e.Jackson != 3 {
+		return e.original()
+	}
+	return e.JacksonMessage()
+}
+
+// through is JsonMappingException.wrapWithPath / prependPath for a write:
+// the failure passes the bean property, map entry or element r on its
+// way out.
+func through(err error, r Ref) error {
+	if we, ok := err.(*WriteError); ok {
+		we.Path = append([]Ref{r}, we.Path...)
+	}
+	return err
+}

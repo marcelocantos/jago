@@ -557,6 +557,14 @@ func (a *App) renderError(c *Ctx) {
 		return
 	}
 	jdk := a.cfg.JSON.Config().JDK
+	// The error body's timestamp is a java.util.Date the application's
+	// mapper writes: with a zero offset as Z by Jackson 3 (Boot 4), as
+	// +00:00 by Jackson 2. A mapper configuration that does not say which
+	// Jackson it is (Config.Jackson 0) is the Boot line's.
+	mapper := a.cfg.JSON
+	if mapper.Config().Jackson == 0 && a.boot4 {
+		mapper = mapper.WithJackson(3)
+	}
 	m := jdk.NewMap("java.util.LinkedHashMap")
 	jdk.Put(m, "timestamp", jdk.Date.Make(now.UnixMilli()))
 	jdk.Put(m, "status", boxInt(bodyStatus))
@@ -573,7 +581,7 @@ func (a *App) renderError(c *Ctx) {
 	if showPath && !direct {
 		jdk.Put(m, "path", path)
 	}
-	body, err := a.cfg.JSON.Write(json.ObjectType, m)
+	body, err := mapper.Write(json.ObjectType, m)
 	if err != nil {
 		panic(err)
 	}

@@ -230,7 +230,14 @@ func compareExchange(want *fixture.Exchange, got *fixture.Response) []string {
 		}
 	}
 	mask := func(b []byte) string {
-		s := wrapClock.ReplaceAllString(string(b), `"timestamp":"<t>"`)
+		// The clock goes; the form of the timestamp (Jackson 2's +00:00,
+		// Jackson 3's Z) stays.
+		s := wrapClock.ReplaceAllStringFunc(string(b), func(m string) string {
+			if strings.HasSuffix(m, `Z"`) {
+				return `"timestamp":"<t Z>"`
+			}
+			return `"timestamp":"<t +00:00>"`
+		})
 		return wrapCreated.ReplaceAllString(s, "<created>")
 	}
 	if w, g := mask(want.Response.Body), mask(got.Body); w != g {

@@ -393,6 +393,11 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 		if err := fixture.SaveJSON(filepath.Join(jsonOut, "graphs.json"), out); err != nil {
 			return 0, err
 		}
+		// The descriptors the graphs' types need.
+		graphTypes := []string{"recorder.json.Cyc", "recorder.json.Node", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.List<java.lang.Object>"}
+		if err := app.postTo("/__rec/json/describe", graphTypes, filepath.Join(jsonOut, "witness-json.json")); err != nil {
+			return 0, err
+		}
 		count += len(recorded)
 	}
 	if wrote {

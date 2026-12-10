@@ -38,10 +38,11 @@ type Config struct {
 	OrderMapEntriesByKeys            bool
 	FailOnEmptyBeans                 bool
 	// Jackson is the Jackson line reproduced where the two differ in
-	// behaviour rather than configuration: 0 or 2 for Jackson 2, 3 for
-	// Jackson 3 (which writes a zero offset of a java.util.Date as Z,
-	// refuses "+INF", and reads a negative fractional timestamp its
-	// own way).
+	// behaviour rather than configuration: 0 (unsaid) or 2 for Jackson 2,
+	// 3 for Jackson 3 (which writes a zero offset of a java.util.Date as
+	// Z, refuses "+INF", and reads a negative fractional timestamp its
+	// own way). rt/web takes an unsaid line to be its Boot line's for
+	// the error body's timestamp.
 	Jackson int
 	// CombineSurrogates is JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8:
 	// a supplementary character is written as its UTF-8 bytes instead
@@ -194,6 +195,17 @@ func (m *Mapper) Register(t *Type) error {
 
 // Config returns the mapper's configuration.
 func (m *Mapper) Config() *Config { return &m.cfg }
+
+// WithJackson is the mapper as the given Jackson line would behave
+// where the two lines differ in behaviour rather than configuration (a
+// java.util.Date's zero offset as Z, the nesting limit's error text,
+// byte offsets): a copy of this one with Config.Jackson set. The
+// configuration's feature settings are not changed.
+func (m *Mapper) WithJackson(line int) *Mapper {
+	c := *m
+	c.cfg.Jackson = line
+	return &c
+}
 
 // IsNull reports whether v is Java's null in any of the forms values
 // cross this package in.

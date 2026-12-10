@@ -64,6 +64,14 @@ type writer struct {
 
 func (w *writer) str(s string) { w.buf = append(w.buf, s...) }
 
+// line is the Jackson line the writer reproduces: 2 or 3.
+func (w *writer) line() int {
+	if w.m.cfg.Jackson == 3 {
+		return 3
+	}
+	return 2
+}
+
 // partial is what Jackson's generator has written when a failure
 // unwinds it: the text so far, and a closing character for every object
 // and array still open (JsonGenerator.Feature.AUTO_CLOSE_JSON_CONTENT,
@@ -94,7 +102,7 @@ func (w *writer) partial() []byte {
 // maximum nesting depth (the same as the read limit).
 func (w *writer) open(c byte) error {
 	if depth := len(w.scopes) + 1; depth > w.m.limits.maxDepth {
-		return &WriteError{Class: ClassMapping, Message: fmt.Sprintf("Document nesting depth (%d) exceeds the maximum allowed (%d, from `StreamWriteConstraints.getMaxNestingDepth()`)", depth, w.m.limits.maxDepth)}
+		return &WriteError{Class: ClassMapping, Jackson: w.line(), Message: fmt.Sprintf("Document nesting depth (%d) exceeds the maximum allowed (%d, from `StreamWriteConstraints.getMaxNestingDepth()`)", depth, w.m.limits.maxDepth)}
 	}
 	w.scopes = append(w.scopes, c)
 	return nil
@@ -273,14 +281,14 @@ func (w *writer) value(t *Type, v any, f *Format) error {
 	case KindBean:
 		return w.bean(t, v)
 	case KindCollection:
-		return w.array(t.Elem, m.jdk.Elements(v))
+		return w.array(t.Class, t.Elem, m.jdk.Elements(v))
 	case KindArray:
 		n := t.Array.Len(v)
 		elems := make([]any, n)
 		for i := range elems {
 			elems[i] = t.Array.At(v, i)
 		}
-		return w.array(t.Elem, elems)
+		return w.array(t.Elem.Class+"[]", t.Elem, elems)
 	case KindByteArray:
 		src := v.([]int8)
 		raw := make([]byte, len(src))
@@ -354,7 +362,9 @@ func (e *Enum) constant(v any) *EnumConstant {
 	return e.byValue[v]
 }
 
-func (w *writer) array(elem *Type, elems []any) error {
+// array writes the elements of a collection or array; from is the
+// class a reference chain names for it.
+func (w *writer) array(from string, elem *Type, elems []any) error {
 	pretty := w.m.cfg.IndentOutput
 	if err := w.open('['); err != nil {
 		return err
@@ -368,7 +378,7 @@ func (w *writer) array(elem *Type, elems []any) error {
 			w.buf = append(w.buf, ' ')
 		}
 		if err := w.value(elem, e, nil); err != nil {
-			return err
+			return through(err, Ref{From: from, Index: i, IsIndex: true})
 		}
 	}
 	if pretty {
@@ -461,11 +471,12 @@ func (w *writer) bean(t *Type, v any) error {
 			continue
 		}
 		w.content = p.Content
+		ref := Ref{From: t.Class, Field: p.Name}
 		switch p.Include {
 		case NonEmpty, NonAbsent:
 			empty, err := w.empty(p.Type, pv, p.Include == NonAbsent)
 			if err != nil {
-				return err
+				return through(err, ref)
 			}
 			if empty {
 				continue
@@ -475,7 +486,7 @@ func (w *writer) bean(t *Type, v any) error {
 				// A container or reference: NON_DEFAULT means NON_EMPTY.
 				empty, err := w.empty(p.Type, pv, false)
 				if err != nil {
-					return err
+					return through(err, ref)
 				}
 				if empty {
 					continue
@@ -484,7 +495,7 @@ func (w *writer) bean(t *Type, v any) error {
 			}
 			mark := len(w.buf)
 			if err := w.value(p.Type, pv, p.Format); err != nil {
-				return err
+				return through(err, ref)
 			}
 			text := string(w.buf[mark:])
 			w.buf = w.buf[:mark]
@@ -492,15 +503,18 @@ func (w *writer) bean(t *Type, v any) error {
 				continue
 			}
 		}
-		if p.Type.Kind == KindBean && selfReference(pv, v) {
+		if (p.Type.Kind == KindBean || p.Type.Kind == KindObject) && selfReference(pv, v) {
 			// BeanPropertyWriter._handleSelfReference: a property that holds
 			// the bean it belongs to cannot be written
-			// (SerializationFeature.FAIL_ON_SELF_REFERENCES, on by default).
-			return &WriteError{Class: ClassDefinition, Message: "[simple type, class " + p.Type.Class + "]"}
+			// (SerializationFeature.FAIL_ON_SELF_REFERENCES, on by default):
+			// an InvalidDefinitionException about the property's type, whose
+			// reference chain ends with this property.
+			return through(&WriteError{Class: ClassDefinition, Jackson: w.line(),
+				Message: "[simple type, class " + p.Type.Class + "]", Original: "Direct self-reference leading to cycle"}, ref)
 		}
 		w.field(n == 0, p.Name)
 		if err := w.value(p.Type, pv, p.Format); err != nil {
-			return err
+			return through(err, ref)
 		}
 		n++
 	}
@@ -652,7 +666,7 @@ func (w *writer) mapEntries(t *Type, v any, n int) (int, error) {
 		}
 		w.field(n == 0, e.key)
 		if err := w.value(t.Elem, e.val, nil); err != nil {
-			return n, err
+			return n, through(err, Ref{From: t.Class, Field: e.key})
 		}
 		n++
 	}

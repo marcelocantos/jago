@@ -1,0 +1,12 @@
+{
+  "service": "nacos",
+  "pin": "d29bfdba1c2afa02f9d13a6c03d28af159e25285",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

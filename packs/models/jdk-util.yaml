@@ -374,6 +374,7 @@ types:
     supers: [java/util/Map]
     members:
       "<init>(Ljava/lang/Class;)V": {go: "java.NewEnumMap($0)"}
+      "put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object;": {go: Put}
 
   java/util/EnumSet:
     go: "*java.TreeSet"

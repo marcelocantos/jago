@@ -829,6 +829,15 @@ func (f *fn) mayHoldString(n *frontend.Node, t *jtype) bool {
 		return false
 	}
 	switch n.Kind {
+	case "IDENTIFIER":
+		// A local that is assigned once, where it is declared, holds what
+		// its initialiser can: `Object o = Integer.valueOf(1)` never
+		// holds a String.
+		if n.Sym != nil && isLocalSym(n.Sym) && !f.mutated[n.Sym.ID] {
+			if init := f.tr.localInit[n.Sym.ID]; init != nil {
+				return f.mayHoldString(init, f.nodeType(init))
+			}
+		}
 	case "PARENTHESIZED":
 		return f.mayHoldString(n.Child("expression"), t)
 	case "TYPE_CAST":

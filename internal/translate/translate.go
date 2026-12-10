@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/packs"
 )
@@ -135,12 +136,13 @@ func Translate(args *Args) (*Result, error) {
 		return nil, fmt.Errorf("translate: Module is required")
 	}
 	tr := &translator{
-		args:    args,
-		m:       args.Model,
-		packs:   args.Packs,
-		classes: map[string]*classInfo{},
-		pkg:     args.Package,
-		imports: map[string]string{"java": "rt/java"},
+		localInit: map[int]*frontend.Node{},
+		args:      args,
+		m:         args.Model,
+		packs:     args.Packs,
+		classes:   map[string]*classInfo{},
+		pkg:       args.Package,
+		imports:   map[string]string{"java": "rt/java"},
 	}
 	if tr.pkg == "" {
 		tr.pkg = "app"
@@ -160,6 +162,10 @@ type translator struct {
 	packs   *packs.Model
 	pkg     string
 	imports map[string]string // qualifier -> path under the module
+
+	// localInit is the initialiser of every local variable declared with
+	// one, by symbol id: what a `final`-in-effect local can hold.
+	localInit map[int]*frontend.Node
 
 	classes map[string]*classInfo // every application class that has a tree
 	order   []string              // sorted class names

@@ -12,4 +12,5 @@
 26: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
 27: unsupported-construct: string-identity: == on java.lang.String and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
 28: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
-30: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have
+39: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
+42: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have

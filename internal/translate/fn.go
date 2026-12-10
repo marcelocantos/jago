@@ -52,12 +52,12 @@ type local struct {
 // frame is one Go function being emitted: its result type and the
 // bookkeeping for jumps that leave a try closure.
 type frame struct {
-	result  *jtype // erased; nil or 'V' for none
+	result *jtype // erased; nil or 'V' for none
 	// retPT is the type javac coerces a returned value to when that is
 	// narrower than result: a lambda whose instantiated return type is
 	// String, for an erased Object. nil when result says it all.
-	retPT *jtype
-	isYield bool   // a switch expression: `yield` is the return
+	retPT   *jtype
+	isYield bool // a switch expression: `yield` is the return
 	// retVar is the Go variable that carries a returned value out of
 	// a try closure; "" until one is needed.
 	retVar   string

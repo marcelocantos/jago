@@ -456,7 +456,11 @@ amended by D27.
   other JDK type) the comparison is encoded as reference equality as
   before: a String cannot be identical to a non-String, and the other
   operand's identity is a pointer. Comparison with `null`, and
-  comparison of two compile-time constants, are unchanged.
+  comparison of two compile-time constants, are unchanged. A cast, a
+  parenthesis, the branches of a conditional, and a local assigned only
+  where it is declared are looked through (`Object o = Integer.valueOf(1)`
+  never holds a String); a parameter, a field or a reassigned local is
+  not.
 - **Alternatives.** Box every String that flows into an `Object`, so
   that it has an identity (a cost on every string conversion for a
   comparison that is usually a bug; and strings from packs and the
@@ -713,7 +717,7 @@ amended by D27.
   so every product that feeds a sum goes through a non-inlined `mul`,
   and `TestFdlibmHasNoFusedMultiplyAdd` reads the compiler's assembly for a fused
   instruction.
-- **Evidence.** Measured: `TestFdlibmAgainstJDK`, 46,000 recorded inputs
+- **Evidence.** Measured: `TestFdlibmAgainstJDK`, 35,060 recorded inputs
   (`rt/java/testdata/fdlibm`, written by `gen/fdlibm/Gen.java` from
   `StrictMath`), all bit-equal; cases `math_fdlibm` and the reviewer's
   `math_ulps_reviewer`.
@@ -826,3 +830,30 @@ amended by D27.
   `testdata/refusals/zone_regions` and the reviewer's
   `time_conversions_chrono` (`zone_conversions_reviewer`).
 - **Reversal.** Additive: a zone type with rules.
+
+## D39. Lock fairness is a named limit (K6); the other small repairs
+
+- **K6.** `new ReentrantLock(true)`, `new ReentrantReadWriteLock(true)`
+  and `new Semaphore(n, true)` drop the `fair` argument. The JDK
+  documents an order among waiters only for fair instances, and a
+  program that relies on it for correctness relies on the scheduler as
+  well. Kept, and listed in the README's "Known differences" (the
+  architect's ruling: not silent).
+- **F12.** Every diagnostic names a real line: the native-method one the
+  method's, and any raised without a node the line of its method or class
+  (`translator.diag`). Case `testdata/refusals/native_method_reviewer`.
+- **EnumMap.** `EnumMap.put(Enum, Object)` (the narrowed signature javac
+  resolves on an `EnumMap`-typed receiver) is modelled; it was a
+  diagnostic where the program typed the variable as `EnumMap`. Case
+  `enummap_put`.
+- **Found while repairing, fixed.** `OffsetDateTime` made at a
+  `UTC`-family zone printed the zone's name; a `ZoneOffset` had no class
+  (`getClass().getSimpleName()` was empty); `%.10f` of a float used its
+  shortest digits; `Collection.removeIf`, `removeAll`, `retainAll` and
+  `clear` on an `Arrays.asList` list refused up front where the JDK
+  refuses only when something would be removed; the models of
+  `TreeSet.headSet/tailSet/subSet(.., boolean)` named functions that did
+  not exist (a build failure for any program using them); LocalDate.of
+  reported `1 - 31` for the day range where the JDK says `1 - 28/31`; an
+  edit by another maker to `parseISODate` had moved the error index of
+  `LocalDate.parse("28/02/2024")` (cases `time_basic` and `time_more`).

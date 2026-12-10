@@ -198,6 +198,9 @@ func (f *fn) localVar(n *frontend.Node) string {
 		}
 		rhs = f.exprAs(init, t)
 	}
+	if init != nil && n.Sym != nil {
+		f.tr.localInit[n.Sym.ID] = init
+	}
 	l := f.declare(n.Sym, t)
 	if init == nil {
 		return pre + "var " + l.goName + " " + g + "\n_ = " + l.goName + "\n"

@@ -26,6 +26,18 @@ public class Main {
     static boolean ternary(boolean c, Object a, Object b, Object d) { return (c ? a : b) == d; }
     static boolean fromList(List<String> l, Object o) { return l.get(0) == o; }
     static boolean wildcard(List<?> l, List<?> m) { return l.get(0) == m.get(0); }
+    static boolean reassigned(boolean c) {
+        Object a = Integer.valueOf(1);
+        Object b = Integer.valueOf(1);
+        if (c) {
+            b = "text";
+        }
+        return a == b;
+    }
+    static boolean fromString() {
+        Object a = "lit", b = new StringBuilder("li").append("t").toString();
+        return a == b;
+    }
     static boolean inLambda(Object o) {
         java.util.function.Supplier<Boolean> s = () -> o == "x";
         return s.get();
@@ -69,6 +81,10 @@ public class Main {
         System.out.println("a" + "b" == "ab");
         // Casts and conditionals are looked through: these operands are
         // boxes or application objects whatever their static type says.
+        // A local assigned once holds what its initialiser can.
+        Object oi1 = Integer.valueOf(127), oi2 = Integer.valueOf(127), oi3 = Integer.valueOf(128), oi4 = Integer.valueOf(128);
+        Object on1 = n1, on2 = n2;
+        System.out.println((oi1 == oi2) + " " + (oi3 == oi4) + " " + (on1 == on2) + " " + (on1 == n1) + " " + (on1 != on2));
         boolean flag = args.length == 0;
         System.out.println(((Object) 5 == (Object) 5) + " " + ((Object) 500 == (Object) 500) + " " + ((Object) 'a' == (Object) 'a')
                 + " " + ((Object) n1 == o1) + " " + ((flag ? n1 : n2) == o1) + " " + ((flag ? n2 : n1) != o1));

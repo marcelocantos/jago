@@ -18,11 +18,21 @@ method that contains it is emitted as a stub that panics with
 
 Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
 
-- 103 differential cases under [testdata/cases](testdata/cases). Each
+- 131 differential cases under [testdata/cases](testdata/cases). Each
   is a plain Java program whose standard output and exit status were
   recorded on the JVM by [record](record/main.go). `TestDifferential`
   translates each case, builds it with `go build`, runs it and compares
-  standard output byte for byte and the exit status. All 103 pass.
+  standard output byte for byte and the exit status. All 131 pass. The
+  first 103 were written by the first maker; the later ones answer the
+  first independent review ([docs/reviews/translator-review.md](../../docs/reviews/translator-review.md),
+  rejected) and include copies of the reviewer's programs under the
+  names `*_reviewer` (never edited, recorded again on the JVM).
+- `TestRefusals` (on [testdata/refusals](testdata/refusals)): programs
+  whose own `main` uses a refused construct, so they cannot run as
+  cases: the diagnostics each must report (kind, line, message), that
+  every diagnostic has a real line, and that the Go emitted around the
+  refused methods builds (`CheckBuild`). The reviewer's string-identity,
+  shell, native-method, covariance and zone programs are there.
 - `TestStubsAndTaint` (on the case `diagnosed`): each refused construct
   is a stub in `NotEmitted`, the method that calls one is in `Tainted`,
   the rest are translated, and every diagnostic has file, line, kind,
@@ -32,15 +42,20 @@ Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
 - `TestDeterministic`: translating the first twelve cases again gives
   identical bytes, three times.
 - `TestJDKModelNamesRealMembers`: every key of every `jdk-*.yaml`
-  entry (2,137) names a real member of the JDK, checked by reflection
+  entry (2,510) names a real member of the JDK, checked by reflection
   on the same JDK.
+- In `rt/java`, tests against data the JDK wrote (generators under
+  `rt/java/gen`, committed with their output): `TestFdlibmAgainstJDK`
+  (35,060 inputs of 21 `StrictMath` functions, bit-equal),
+  `TestCaseMappingAgainstJDK` (9,739 strings) and
+  `TestWordBreaksAgainstJDK` (18,775), `TestFdlibmHasNoFusedMultiplyAdd`
+  (the compiler's output for a fused instruction).
 - [PILOT-READINESS.md](PILOT-READINESS.md): the pilot service
-  (spring-petclinic-rest). In the closures of its three operations and
-  in the whole application (123 classes), no diagnostic is the
-  translator's; every one is a framework member or type waiting on its
-  pack. Of the 229 methods in the three closures, 201 are translated
-  clean today. The emitted closure compiles (`go build`) against this
-  repository's runtime.
+  (spring-petclinic-rest), as measured by the first maker. It has not
+  been run again since the repairs; the repairs refuse more than before
+  (a `==` on two `Object`s, a narrower array passed to an application
+  varargs method, a constant region zone id), so its numbers can only
+  have gone down.
 
 The recorded outputs are never edited by hand:
 
@@ -60,29 +75,37 @@ The cases, by what they exercise:
 
 - **Arithmetic and primitives**: int_overflow, long_math, int_division,
   shifts_bits, conversions, float_double, char_arith, boxing,
-  ternary_boxing, integer_api, math_api, eval_order, wrappers_compare,
-  equality.
+  ternary_boxing, integer_api, math_api, math_fdlibm, math_ulps_reviewer,
+  eval_order, wrappers_compare, equality, identity_refusals,
+  format_special_values, format_hex_float, printf_rounding_reviewer.
 - **Strings**: strings_utf16, string_api, string_concat, string_format,
   format_flags, string_switch, stringbuilder, text_blocks,
-  char_counting, text_processing, regex_basic.
+  char_counting, text_processing, regex_basic, string_case_mapping,
+  case_locale_reviewer.
 - **Classes and dispatch**: basics_classes, inheritance, polymorphism,
-  interfaces, iface_members, overloads, varargs, ctor_chains,
-  static_init, init_order, static_members, nested_classes,
-  inner_classes_more, object_methods, go_names.
+  interfaces, iface_members, iface_super_calls, iface_super_diamond,
+  overloads, varargs, ctor_chains, static_init, init_order,
+  class_init_failure, class_init_reviewer, static_members,
+  nested_classes, inner_classes_more, object_methods, go_names.
 - **Enums, records, generics, patterns**: enums, enum_advanced,
   records, records_more, generics, generics_more, nested_generics,
-  patterns, switch_classic.
+  erasure_casts, erasure_bridges, erasure_reviewer_d1, patterns,
+  switch_classic.
 - **Control flow and exceptions**: control_flow, labeled_flow,
   exceptions_basic, exceptions_finally, exceptions_more, finally_flow,
   npe_messages, null_handling.
 - **Lambdas**: lambdas, captures, functional_compose, iterable_impl,
   iterators_custom.
-- **Collections and streams**: arrays_basic, arrays_sorting,
-  collections_list, list_ops, deques, hashmap_order, maps_ordered,
-  sets_maps, treemap_nav, comparable_sort, optional_api,
-  optional_streams, streams_more.
+- **Collections and streams**: arrays_basic, array_identity,
+  arrays_sorting, collections_list, list_ops, deques, hashmap_order,
+  maps_ordered, sets_maps, treemap_nav, treemap_nav_reviewer,
+  views_writethrough, enummap_put, aslist_writethrough_reviewer,
+  iterators_views_reviewer, toarray_fidelity, comparable_sort,
+  optional_api, optional_streams, streams_more, model_probe_reviewer,
+  model_probe2_reviewer, behind_refusals_reviewer.
 - **BigDecimal, java.time, URI**: bigdecimal, bigdecimal_more,
-  time_basic, time_more, time_offset_uuid, date_business, uri_objects.
+  time_basic, time_more, time_offset_uuid, time_zone_ids,
+  time_formatter_smart, time_iso_years, date_business, uri_objects.
 - **Concurrency**: threads_basic, synchronized_blocks, atomics_locks,
   executors_futures, completable_future, concurrent_hashmap,
   concurrency_pipeline.
@@ -91,7 +114,8 @@ The cases, by what they exercise:
 - **Whole programs**: algorithms, recursion, matrix_ops,
   linked_structures, state_machine, parser, gof_patterns,
   queue_simulation, pilot_shapes.
-- **Refusals**: diagnosed.
+- **Refusals**: diagnosed, and under testdata/refusals the programs
+  named above.
 
 ## Go API
 
@@ -359,9 +383,11 @@ What the runtime reproduces beyond signatures:
 
 - **Strings** are Go strings holding WTF-8, indexed by UTF-16 code
   unit; `null` is `java.NullString`. `hashCode`, `compareTo`, case
-  mapping (the final sigma included), `String.format` with its flags,
-  date and time conversions and exceptions, `split`, `strip`, `repeat`
-  and the rest follow the JDK.
+  mapping (tables measured on the JDK, the one-to-many mappings and the
+  final sigma included, D34), `String.format` with its flags (`%a`
+  and the upper-case `%E %G %A` included, D31), date and time
+  conversions and exceptions, `split`, `strip`, `repeat` and the rest
+  follow the JDK.
 - **Collections** have Java's iteration orders: `HashMap` and
   `HashSet` reproduce the JVM's bucket order (hash spreading, resize
   points, where a new node goes in its bucket), `ConcurrentHashMap`
@@ -375,7 +401,17 @@ What the runtime reproduces beyond signatures:
   messages.
 - **java.time** is ISO calendar arithmetic with Java's overflow and
   clamping, `toString` and parsing formats, `DateTimeFormatter`
-  patterns and the ISO constants.
+  patterns resolved as the JDK's `ResolverStyle.SMART` (a day past the
+  end of the month is clamped) and the ISO constants (`ISO_LOCAL_DATE`,
+  `ISO_DATE` with its optional offset, `BASIC_ISO_DATE`) resolved
+  STRICT (D33).
+- **Math and StrictMath** transcendental functions are fdlibm 5.3,
+  ported (D35); `sqrt`, `floor`, `ceil`, `rint`, `abs` and the
+  exact-arithmetic methods are exact.
+- **Views** (`Arrays.asList`, `subList`, the windows and descending
+  views of `TreeMap` and `TreeSet`, `reversed()`, the keys, values and
+  entries of a map, the `Collections.unmodifiable*` wrappers) read and
+  write through to what they view (D36).
 - **Regex** is a backtracking engine in Java's flavour written for
   this runtime: possessive and lazy quantifiers, atomic groups,
   lookahead and lookbehind, named groups and backreferences, flags
@@ -439,7 +475,7 @@ starts with the construct, as in the second.
 | Kind | What |
 | --- | --- |
 | `unmodelled-member`, `unmodelled-type` | a JDK or framework member or type with no model entry, or none with a Go template |
-| `outside-closure` | a call, construction or field access on an application class that was not requested |
+| `outside-closure` | a call, construction, class literal, lambda, field read or write, enum switch label or superclass that is an application class that was not requested (a shell, D29); a type test, a catch or a cast to one is not a use of its members |
 | `thread-token` | a call that needs the token where none is in scope (a static initialiser) |
 | `pack-template` | a model entry that cannot be applied (a functional type spelling type arguments whose class file is absent) |
 | `go-build` | from `CheckBuild` only: the emitted Go does not compile |
@@ -447,8 +483,9 @@ starts with the construct, as in the second.
 
 | Construct | What |
 | --- | --- |
-| `string-identity` | `==` or `!=` on two `String` values. Go strings have no identity, so the result cannot be reproduced; `equals` is unaffected, and comparison with `null` works |
-| `array-covariance` | an array used as an array of a supertype (`String[]` as `Object[]`, a `String[]` passed for a generic `T[]`), outside a varargs argument, where the elements are copied |
+| `string-identity` | `==` or `!=` where both operands can be a String at run time: `String`, `Object`, `CharSequence`, `Comparable`, `Serializable`, a type variable, a wildcard, or a ternary of them (D27). Go strings have no identity, so the result cannot be reproduced. `equals`, comparison with `null`, comparison of two compile-time constants, and `==` where either side cannot be a String (an application class, a box, an array) are unaffected |
+| `array-covariance` | an array used as an array of a supertype (`String[]` as `Object[]`, a `String[]` passed for a generic `T[]` or to an application method's varargs), where a copy would lose write-through and `ArrayStoreException` (D37). A JDK member that only reads its varargs is given a copy |
+| `time-zone` | `ZoneId.of` of a constant region id (`"Europe/Paris"`); fixed offsets, `Z`, `UTC`, `GMT` and `UT` are fine (D38) |
 | `pattern` | record deconstruction patterns |
 | `lambda`, `conversion` | a lambda for, or an object used as, a type the model does not describe as functional |
 | (no prefix) | a class extending a framework class with no `embed`; a native method |
@@ -465,9 +502,32 @@ under "Where the work stopped".
 
 ## Known differences from the JVM
 
-These are not diagnosed. Each is a place where a program can observe
-something else than on the JVM.
+This is the one list. Each item is a place where a program can observe
+something else than on the JVM, with the case that shows it or the
+measurement behind it. The generated service's REGION.md cites it.
+Where the translator can refuse instead, it does (see "Diagnosed");
+what is below is what it cannot get right and could not refuse.
 
+**Named, measured limits**
+
+- **`Math.sin` and `Math.cos`** are fdlibm's (`StrictMath`'s), and
+  HotSpot's `Math.sin`/`cos` are intrinsics that differ from them by at
+  most one unit in the last place on about 7% of inputs, measured on
+  Temurin 21.0.13, arm64 (200,000 inputs: sin 14,201 differ, cos
+  13,430, worst 1 ulp;
+  [Measure.java](../../rt/java/gen/fdlibm/Measure.java)). Every other
+  `Math` function (`pow exp log log10 tan asin acos atan atan2 sinh
+  cosh tanh cbrt expm1 log1p hypot`) was bit-equal to `StrictMath` in
+  the same measurement and is ported from fdlibm, so it is bit-equal
+  here (35,060 recorded inputs). On a JVM whose intrinsics differ (x86-64
+  uses another implementation) the others may differ from `StrictMath`
+  too; the port follows the specification. Case `math_ulps_reviewer`.
+- **Lock fairness** (K6): `new ReentrantLock(true)`,
+  `ReentrantReadWriteLock(true)` and `Semaphore(n, true)` are not fair
+  here: the `fair` argument is dropped, so the order in which waiting
+  threads acquire is unspecified. The JDK documents that order only for
+  fair locks, and a program that depends on it for correctness
+  depends on the JVM's scheduler too.
 - **Stack traces are empty.** `getStackTrace()` returns no elements
   and an uncaught throwable prints its class and message only.
 - **Identity hash codes** (`Object.hashCode`, `System.identityHashCode`,
@@ -478,33 +538,14 @@ something else than on the JVM.
   bucket of a table of 64 or more may iterate in another order.
 - **`Set.of` and `Map.of`** iterate in argument order; the JVM's order
   is salted per run.
-- **Array covariance in varargs** copies: a method that writes into an
-  `Object...` parameter does not write into the caller's `String[]`.
 - **Unpaired surrogates in string literals** are lost in the front
   end's JSON export.
 - **`NullPointerException` messages naming a synthetic local**
   (`"<local4>"`, for a `switch` on a null string or a `for` over a
   null array) are not reproduced: the message names the expression.
-- **Views that are copies**: `Arrays.asList`, `TreeMap.headMap` and
-  friends, `List.reversed`, `subList` of a concurrent collection.
-- **`Math` transcendental functions** (`exp`, `log`, `sin` and the
-  rest) are Go's. The JDK's are within one unit in the last place of
-  the true value and so are Go's, but not always on the same side:
-  measured, `Math.exp(1)` prints `2.7182818284590455` on the JVM and
-  `2.718281828459045` here. `Math.pow` with a whole exponent is
-  computed exactly and rounded once, which matched the JVM where
-  measured; with a fractional exponent it is Go's. `sqrt`, `floor`,
-  `ceil`, `rint`, `abs` and the exact-arithmetic methods are exact.
-- **`Object[]` views of typed arrays** are copies: for `(Object[])
-  strings` in a varargs position and for a cast or pattern binding to
-  `Object[]`, a write through the view does not reach the original.
 - **Regex**: Unicode blocks (`\p{InGreek}`) and scripts beyond the
   common ones are refused with `PatternSyntaxException`; `CANON_EQ` is
   not modelled.
-- **Time zones**: only fixed offsets. `ZoneId.of("Europe/Paris")`
-  throws `UnsupportedOperationException`. The default zone is UTC.
-- **Case mapping** uses Go's Unicode tables, which can be a Unicode
-  version apart from the JDK's.
 - **A token for code the runtime calls on an unbound goroutine.** A
   `toString` that takes a lock, called by a pack on a goroutine whose
   token was not bound, runs with a fresh token.
@@ -515,6 +556,55 @@ something else than on the JVM.
 - **Cached thread pools** keep an idle thread for 60 seconds, as the
   JDK does, so a program that never shuts one down exits a minute
   late, as on the JVM.
+
+**Failing loudly at run time (never a wrong answer)**
+
+- **Region time zones** (D38): a constant `ZoneId.of("Europe/Paris")`
+  is refused at translation; one that is not a constant, or any other
+  region id, throws `UnsupportedOperationException` where the JVM
+  returns a zone (or a `ZoneRulesException` for an unknown one). Only
+  fixed offsets, `Z`, `UTC`, `GMT`, `UT` and `UTC+2`-style ids exist.
+  `ZoneId.systemDefault()` is UTC. Case `time_zone_ids`.
+- **A narrower array cast to `Object[]`** (D37): `(Object[]) o` where
+  `o` holds a `String[]` throws `UnsupportedOperationException`
+  instead of copying. An `Object[]` keeps its identity. Case
+  `array_identity`.
+- **`toLowerCase` of a string with a capital sigma and a supplementary
+  character** (D34) throws `UnsupportedOperationException`: the JDK's
+  word-break iterator decides a final sigma there in ways no rule set
+  reproduced.
+- **`DateTimeFormatter` pattern letters** the JDK has and the runtime
+  has not (`G Y w W e c F B V v z O X x Z p A N`), and optional
+  sections `[...]`, throw `UnsupportedOperationException` when the
+  pattern is built (D33).
+
+**Residue of a repair (each is the smaller of two evils, named in the
+decision)**
+
+- **Casts inside the JDK on a heap-polluted collection** (D28):
+  casts javac inserts in application code are reproduced (case
+  `erasure_casts`); a cast the JDK's own code makes on a polluted
+  collection is reproduced only for the joiners, sorts and `toArray`
+  (cases `toarray_fidelity`, `erasure_casts`). A method reference to a
+  JDK functional interface that `samGenerics` does not list takes its
+  arguments uncast.
+- **`toArray(IntFunction)`** (D30): a generator that returns an array
+  of a type other than the call's static one is not reproduced; the
+  message of an `ArrayStoreException` follows the JDK's per-class
+  implementation for the collection classes the runtime models.
+- **Views** (D36): a `subList` of a `subList` checks the root's
+  modification count, but a structural change through the inner one
+  is not written through the outer one. The array under
+  `Arrays.asList(a, b, c)` (a varargs literal) is an `Object[]` here and
+  an array of the elements' type on the JVM, so `set` of another type
+  succeeds here where the JVM throws `ArrayStoreException`.
+- **Unresolved fields in a `DateTimeParseException` message** (D33)
+  are listed in `ChronoField` order; the JDK's order is a `HashMap` of
+  identity hashes, not reproducible even on the JVM.
+- **Case mapping** (D34) is the no-argument methods only: the
+  locale-dependent mappings (`tr`, `az`, `lt`) are not modelled.
+- **Formatting a `Float`** widens it to double exactly as `Formatter`
+  does; `Float.toString` is unchanged.
 
 ## Where the work stopped
 
@@ -528,16 +618,22 @@ The owner's order was BigDecimal, java.time, regex, concurrency.
   `ScheduledExecutorService`, `ForkJoinPool` beyond the common pool,
   `StampedLock`, `Phaser`, `Exchanger`, parallel streams. Each is an
   `unmodelled-member` or `unmodelled-type` diagnostic today.
-- The corpus has 103 cases. Thin or absent: regex on supplementary
+- The corpus has 131 cases. Thin or absent: regex on supplementary
   characters and the less common flags, `DateTimeFormatter` with
   localised or optional sections, very large `BigInteger` arithmetic,
-  class hierarchies with several levels of generic bridges, programs
-  longer than a few hundred lines. The reviewer's held-out cases will
-  show what else.
+  programs longer than a few hundred lines, the JDK-internal casts of
+  heap-polluted collections beyond those in `erasure_casts`. The
+  reviewer's cases that the first maker could not run (`PriorityQueue`,
+  `Character` supplementary methods, `BigInteger` bit operations,
+  `EnumMap.put` on an `EnumMap`-typed variable, `LinkedHashMap` access
+  order and others in the review's refusal table) are still
+  `unmodelled-member` diagnostics.
 - The bean descriptor API (`jdbc.RegisterBean` tables) is not built;
   "Reflection" below says where it would go.
-- Record deconstruction patterns, array covariance outside varargs and
-  string identity are refused, not encoded.
+- Record deconstruction patterns, array covariance (except a copy
+  given to a JDK member that only reads its varargs), string identity
+  through any type a String can arrive in, and region time zones given
+  as constants are refused, not encoded.
 
 ## Reflection (target T13)
 

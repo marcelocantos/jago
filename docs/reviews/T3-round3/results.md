@@ -9,6 +9,7 @@
 | mall-portal | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | metersphere | PASS | PASS | PASS | PASS | PASS | PASS 302 | — |
 | nacos | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| novel | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |
 | piggymetrics | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |
 | reitti-oldest | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | reitti | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |

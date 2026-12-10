@@ -1,0 +1,12 @@
+{
+  "service": "novel",
+  "pin": "7418b8f87ff8c1fc11ca78607cd0018dae8e3017",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 401",
+  "error": "",
+  "remapped": {}
+}

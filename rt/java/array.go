@@ -426,6 +426,13 @@ func arrayCopyStore(c Collection, n int) bool {
 		return arrayCopyStore(v.list, n)
 	case *unmodRAList:
 		return arrayCopyStore(v.list, n)
+	case *reverseList:
+		// ArraysSupport.toArrayReversed: the base's toArray(T[0]).
+		return arrayCopyStore(v.base, n)
+	case *reverseRAList:
+		return arrayCopyStore(v.base, n)
+	case *linkedReverse:
+		return arrayCopyStore(v.rlist, n)
 	}
 	return false
 }

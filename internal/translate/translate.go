@@ -58,6 +58,11 @@ type Args struct {
 	// RuntimeOverlay maps an import path under Module ("rt/fakepack") to
 	// the directory of a package that is not under RuntimeDir.
 	RuntimeOverlay map[string]string
+	// Cover makes each translated method record its first execution
+	// (java.CoverMethod), for the JDK generators' coverage check: a
+	// model member counts as exercised when a method whose body resolved
+	// it (Result.Uses) ran. Never set for a service.
+	Cover bool
 }
 
 // Result is what Translate produced.

@@ -1393,3 +1393,56 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   caller is erased to its bound, as javac erases it.
 - **Evidence.** The reviewer's case and the lists generator (`Arrays.asList(literals)`
   then a raw `set` of an `Integer`), which found it unaided.
+
+## D58. Default-deny by evidence: the coverage table
+
+- **Question.** A member the generators never exercise has no evidence
+  behind it. Which modelled JDK members may stay?
+- **Choice.** `TestJDKCoverage` translates every generator with
+  `Args.Cover` (each translated method records its first execution,
+  `java.CoverMethod`, to the file `JAGO_COVER_OUT` names), runs every
+  seed, and counts a member as exercised by a generator when a method
+  whose body resolved it (`Result.Uses`) ran and the generator agreed with
+  the JVM on every seed. It adds the members each corpus case resolves.
+  A member is kept when (`gen`) a generator exercised it; (`case-noargs`)
+  a case uses it and it takes no arguments; (`case`) a case uses it and
+  no generator family claims its type (`scope.txt`); or (`pack`) a pack
+  needs it and nothing covers it yet (`testdata/gen/pack-uses.txt`, for
+  the architect). Every other member is removed from the model. The
+  table is `packs/models/jdk-coverage.tsv`, written with
+  `JAGO_WRITE_COVERAGE=1` and compared otherwise; the test fails while
+  any modelled member has no evidence.
+- **Granularity.** Uses are recorded per Java method, so a generator
+  keeps each operation in a method of its own or in a switch whose
+  cases are all reached (the generators print every operation; a case
+  that never runs leaves its members unexercised only if no other
+  executed method uses them). A lambda's uses count with the method that
+  writes it.
+- **Why the case rule is narrow.** A case is one program somebody thought
+  of; for a member with arguments in a family a generator answers for,
+  that is the evidence J29 says is not enough.
+
+## D59. Lists, second pass (8 seeds × 5,000 operations)
+
+- **Found and fixed.** `ArrayList` keeps the JDK's capacity (ten on the
+  first add of `new ArrayList()`, then half again, `ensureCapacity`'s
+  minimum otherwise): a sub-list whose root shrank reads `null` past the
+  size within the capacity and then fails fast, as the JVM does, where a
+  slice of exactly the size threw `ArrayIndexOutOfBoundsException`.
+  `Collections.reverseOrder` unwraps by identity as the JDK does
+  (`reverseOrder(reverseOrder())` is natural order, so a null element is
+  reported as `"c1"`); comparators are Go funcs, so the runtime's own are
+  package variables and a reversed comparator is found by its closure's
+  address (`comparators.go`, with a weak pointer so a reused address is
+  not mistaken for it). A reversed view's `toArray(T[])` stores as its
+  base does (`ArraysSupport.toArrayReversed`).
+- **Before the fixes.** 60 exploratory seeds of 1,500 operations against
+  the commit before this work (`ed23e96a`): every seed diverged, most in
+  the first 100 operations. The first divergences include the reviewer's
+  `r2_col_aslist_mut` (seeds 128, 136), `r2_col_listof_copyof` (151),
+  `r2_col_failfast` (137, 146) and stale nested sub-lists (110, 152),
+  and 20 other kinds: NullPointerException messages of `addAll`,
+  `containsAll`, `new LinkedList(null)`, `Collections.max/min`, sorting;
+  `removeIf`/`removeAll` of `nCopies`/`emptyList`/`singletonList`;
+  `emptyList().sort`; `removeFirst` of empty unmodifiable lists; index
+  messages of `List.of`; iterators failing fast or not.

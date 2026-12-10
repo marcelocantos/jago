@@ -29,6 +29,7 @@ public class Main {
         final Subject root;      // the subject this one views, or null
         final String[] array;    // the array under Arrays.asList
         final int depth;
+        LinkedList<Object> linked; // the subject typed as a LinkedList
 
         Subject(String name, Collection<Object> coll, List<Object> list, Subject root, String[] array, int depth) {
             this.name = name;
@@ -209,16 +210,20 @@ public class Main {
                 }
                 case 3: {
                     Out.op("new LinkedList()");
-                    List<Object> l = new LinkedList<>();
+                    LinkedList<Object> l = new LinkedList<>();
                     l.addAll(freshElements());
-                    add(new Subject(newName("ll"), l, l, null, null, 0));
+                    Subject sj = new Subject(newName("ll"), l, l, null, null, 0);
+                    sj.linked = l;
+                    add(sj);
                     break;
                 }
                 case 4: {
                     Collection<Object> c = argCollection();
                     Out.op("new LinkedList(" + state0(c) + ")");
-                    List<Object> l = new LinkedList<>(c);
-                    add(new Subject(newName("ll"), l, l, null, null, 0));
+                    LinkedList<Object> l = new LinkedList<>(c);
+                    Subject sj = new Subject(newName("ll"), l, l, null, null, 0);
+                    sj.linked = l;
+                    add(sj);
                     break;
                 }
                 case 5: {
@@ -316,7 +321,13 @@ public class Main {
                         Out.op("skip");
                         return;
                     }
-                    if (rng.chance(50)) {
+                    if (s.linked != null && rng.chance(50)) {
+                        Out.op("((LinkedList) " + s.name + ").reversed()");
+                        LinkedList<Object> l = s.linked.reversed();
+                        Subject sj = new Subject(newName("lrev"), l, l, s, null, s.depth + 1);
+                        sj.linked = l;
+                        add(sj);
+                    } else if (rng.chance(50)) {
                         Out.op(s.name + ".reversed()");
                         List<Object> l = s.list.reversed();
                         add(new Subject(newName("rev"), l, l, s, null, s.depth + 1));
@@ -367,9 +378,34 @@ public class Main {
     static void opQuery(Subject s) {
         Collection<Object> c = s.coll;
         List<Object> l = s.list;
-        int k = rng.nextInt(l == null ? 9 : 16);
+        int k = rng.nextInt(l == null ? 9 : 19);
         try {
             switch (k) {
+                case 16: {
+                    Out.op(s.name + ".stream().count()");
+                    Out.val(c.stream().count());
+                    break;
+                }
+                case 17: {
+                    Iterable<Object> itb = c;
+                    StringBuilder b = new StringBuilder();
+                    Out.op("((Iterable) " + s.name + ").iterator() traversal");
+                    for (Iterator<Object> i = itb.iterator(); i.hasNext(); ) {
+                        b.append(i.next()).append('/');
+                    }
+                    Out.val(b.toString());
+                    break;
+                }
+                case 18: {
+                    Iterable<Object> lam = () -> c.iterator();
+                    StringBuilder b = new StringBuilder();
+                    Out.op("(Iterable) () -> " + s.name + ".iterator(), for-each");
+                    for (Object x : lam) {
+                        b.append(x).append('|');
+                    }
+                    Out.val(b.toString());
+                    break;
+                }
                 case 0:
                     Out.op(s.name + ".size()");
                     Out.val(c.size());
@@ -782,12 +818,20 @@ public class Main {
                 case 0:
                 case 1:
                     Out.op(t.name + "(" + t.of.name + ").hasNext()");
-                    Out.val(t.it.hasNext());
+                    if (t.lit != null && rng.chance(50)) {
+                        Out.val(t.lit.hasNext());
+                    } else {
+                        Out.val(t.it.hasNext());
+                    }
                     break;
                 case 2:
                 case 3:
                     Out.op(t.name + "(" + t.of.name + ").next()");
-                    Out.val(t.it.next());
+                    if (t.lit != null && rng.chance(50)) {
+                        Out.val(t.lit.next());
+                    } else {
+                        Out.val(t.it.next());
+                    }
                     break;
                 case 4:
                     if (rng.chance(80)) {

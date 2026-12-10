@@ -29,6 +29,9 @@ import (
 //	record -gen-check [family ...]  record into a temporary directory and compare
 //	                                with the committed digests; change nothing
 //
+// JAGO_GEN_TRACES=<dir> reads the seeds from and writes the traces to
+// <dir>/<family> instead: exploratory runs that are not committed.
+//
 // For each seed line ("<seed> <ops>") of testdata/gen/<family>/seeds.txt
 // the program is run as `java gen.<family>.Main <seed> <ops>` on JDK 21
 // and its output written to trace-<seed>.txt.gz. DIGESTS holds the
@@ -158,6 +161,11 @@ func recordGenerators(dir string, only []string, check bool) error {
 	mismatch := 0
 	for _, fam := range families {
 		fdir := filepath.Join(dir, "gen", fam)
+		if alt := os.Getenv("JAGO_GEN_TRACES"); alt != "" {
+			// Exploratory seeds and traces kept outside the repository:
+			// <dir>/<family>/seeds.txt.
+			fdir = filepath.Join(alt, fam)
+		}
 		seeds, err := readSeeds(filepath.Join(fdir, "seeds.txt"))
 		if err != nil {
 			return err

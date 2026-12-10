@@ -119,6 +119,13 @@ func translateGen(t testing.TB, m *model.Model, pm *packs.Model, root, family st
 	if err != nil {
 		t.Fatalf("%s: %v", family, err)
 	}
+	writeGenPackage(t, res, root, family)
+	return res
+}
+
+// writeGenPackage writes a translated generator and its entry point.
+func writeGenPackage(t testing.TB, res *Result, root, family string) {
+	t.Helper()
 	dir := filepath.Join(root, "gen", family)
 	if err := os.MkdirAll(filepath.Join(dir, "app"), 0o755); err != nil {
 		t.Fatal(err)
@@ -147,14 +154,23 @@ func translateGen(t testing.TB, m *model.Model, pm *packs.Model, root, family st
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return res
 }
 
 type genSeed struct{ seed, ops string }
 
+// genTraceDir is where a family's seeds and traces are:
+// testdata/gen/<family>, or <JAGO_GEN_TRACES>/<family> for an
+// exploratory run against traces that are not committed.
+func genTraceDir(family string) string {
+	if alt := os.Getenv("JAGO_GEN_TRACES"); alt != "" {
+		return filepath.Join(alt, family)
+	}
+	return filepath.Join("testdata", "gen", family)
+}
+
 func genSeeds(t testing.TB, family string) []genSeed {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("testdata", "gen", family, "seeds.txt"))
+	data, err := os.ReadFile(filepath.Join(genTraceDir(family), "seeds.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -267,7 +283,7 @@ func TestGenerators(t *testing.T) {
 				t.Fatalf("the generated Go does not build:\n%s", msg)
 			}
 			for _, s := range genSeeds(t, fam) {
-				want := readTrace(t, filepath.Join("testdata", "gen", fam, "trace-"+s.seed+".txt.gz"))
+				want := readTrace(t, filepath.Join(genTraceDir(fam), "trace-"+s.seed+".txt.gz"))
 				cmd := exec.Command(filepath.Join(bin, fam), s.seed, s.ops)
 				var stdout, stderr bytes.Buffer
 				cmd.Stdout, cmd.Stderr = &stdout, &stderr

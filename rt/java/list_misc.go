@@ -1229,10 +1229,4 @@ func CollectionsAddAll(c Collection, elems []any) bool {
 	return result
 }
 
-// collectionsReverseOrder is Collections.reverseOrder(Comparator).
-func collectionsReverseOrder(c Comparator) Comparator {
-	if c == nil {
-		return ComparatorReverseOrder()
-	}
-	return func(t1, t2 any) int32 { return c(t2, t1) }
-}
+

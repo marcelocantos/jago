@@ -546,6 +546,9 @@ func (tr *translator) translateBody(f *fn, m *methodInfo) string {
 		return stubBody(m, f.diags[0].Kind+": "+f.diags[0].Message)
 	}
 	out := f.frameDecls(fr) + pre.String() + text
+	if tr.args.Cover {
+		out = "java.CoverMethod(" + lit(key) + ")\n" + out
+	}
 	if m.result.k != 'V' && !endsInJump(body) {
 		out += "panic(\"unreachable\")\n"
 	}

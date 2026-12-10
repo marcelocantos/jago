@@ -9,30 +9,61 @@ var (
 	arrayListItrClass = jdkClass("java.util.ArrayList$Itr", KindClass)
 )
 
-// ArrayList is java.util.ArrayList.
+// ArrayList is java.util.ArrayList. es is elementData: its length is
+// the JDK's capacity, grown by the JDK's rule, so that a stale
+// sub-list reading past the size sees null as on the JVM (D56).
 type ArrayList struct {
 	absList
-	es []any
+	es   []any
+	size int32
+	// defaultEmpty is DEFAULTCAPACITY_EMPTY_ELEMENTDATA: the first add
+	// grows to ten.
+	defaultEmpty bool
 }
 
 func (*ArrayList) randomAccess() {}
 
+// newArrayList is an ArrayList whose elementData is elems.
 func newArrayList(elems []any) *ArrayList {
-	l := &ArrayList{es: elems}
+	l := &ArrayList{es: elems, size: int32(len(elems))}
 	l.self = l
 	return l
 }
 
 // NewArrayList is `new ArrayList<>()`.
-func NewArrayList() List { return newArrayList(nil) }
+func NewArrayList() List {
+	l := newArrayList(nil)
+	l.defaultEmpty = true
+	return l
+}
 
 // NewArrayListCap is `new ArrayList<>(int)`.
 func NewArrayListCap(n int32) List {
 	if n < 0 {
 		panic(NewIllegalArgumentException("Illegal Capacity: " + IntToString(n)))
 	}
-	return newArrayList(make([]any, 0, n))
+	l := newArrayList(make([]any, n))
+	l.size = 0
+	return l
 }
+
+// grow is ArrayList.grow(minCapacity).
+func (l *ArrayList) grow(minCapacity int32) {
+	old := int32(len(l.es))
+	var n int32
+	if old > 0 || !l.defaultEmpty {
+		n = old + max(minCapacity-old, old>>1)
+	} else {
+		n = max(10, minCapacity)
+	}
+	l.defaultEmpty = false
+	es := make([]any, n)
+	copy(es, l.es)
+	l.es = es
+}
+
+// live is elementData[0:size].
+func (l *ArrayList) live() []any { return l.es[:l.size] }
 
 // NewArrayListOf is `new ArrayList<>(Collection)`.
 func NewArrayListOf(c Collection) List {
@@ -42,59 +73,70 @@ func NewArrayListOf(c Collection) List {
 	return newArrayList(c.ToArray())
 }
 
+// arrayElem is es[i] as the JVM reads elementData: past its length is the
+// ArrayIndexOutOfBoundsException of the array access.
+func arrayElem(es []any, i int32) any {
+	if i < 0 || int(i) >= len(es) {
+		panic(arrayIndexError(int(i), len(es)))
+	}
+	return es[i]
+}
+
 // As_ArrayList is the instanceof ArrayList test.
 func (l *ArrayList) As_ArrayList() *ArrayList { return l }
 
 func (l *ArrayList) Class_() *Class   { return arrayListClass }
-func (l *ArrayList) Size() int32      { return int32(len(l.es)) }
-func (l *ArrayList) IsEmpty() bool    { return len(l.es) == 0 }
+func (l *ArrayList) Size() int32      { return l.size }
+func (l *ArrayList) IsEmpty() bool    { return l.size == 0 }
 func (l *ArrayList) Contains(o any) bool { return l.IndexOf(o) >= 0 }
 
-func (l *ArrayList) IndexOf(o any) int32 { return l.indexOfRange(o, 0, int32(len(l.es))) }
+func (l *ArrayList) IndexOf(o any) int32 { return l.indexOfRange(o, 0, l.size) }
 
 func (l *ArrayList) indexOfRange(o any, start, end int32) int32 {
+	es := l.es
 	for i := start; i < end; i++ {
-		if eq(o, l.es[i]) {
+		if eq(o, arrayElem(es, i)) {
 			return i
 		}
 	}
 	return -1
 }
 
-func (l *ArrayList) LastIndexOf(o any) int32 { return l.lastIndexOfRange(o, 0, int32(len(l.es))) }
+func (l *ArrayList) LastIndexOf(o any) int32 { return l.lastIndexOfRange(o, 0, l.size) }
 
 func (l *ArrayList) lastIndexOfRange(o any, start, end int32) int32 {
+	es := l.es
 	for i := end - 1; i >= start; i-- {
-		if eq(o, l.es[i]) {
+		if eq(o, arrayElem(es, i)) {
 			return i
 		}
 	}
 	return -1
 }
 
-func (l *ArrayList) ToArray() []any { return append([]any{}, l.es...) }
+func (l *ArrayList) ToArray() []any { return append([]any{}, l.live()...) }
 
 func (l *ArrayList) Get(i int32) any {
-	checkIndex(i, int32(len(l.es)))
+	checkIndex(i, l.size)
 	return l.es[i]
 }
 
 func (l *ArrayList) GetFirst() any {
-	if len(l.es) == 0 {
+	if l.size == 0 {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	return l.es[0]
 }
 
 func (l *ArrayList) GetLast() any {
-	if len(l.es) == 0 {
+	if l.size == 0 {
 		panic(New0((*NoSuchElementException).Init0))
 	}
-	return l.es[len(l.es)-1]
+	return l.es[l.size-1]
 }
 
 func (l *ArrayList) Set(i int32, e any) any {
-	checkIndex(i, int32(len(l.es)))
+	checkIndex(i, l.size)
 	old := l.es[i]
 	l.es[i] = e
 	return old
@@ -102,36 +144,43 @@ func (l *ArrayList) Set(i int32, e any) any {
 
 func (l *ArrayList) Add(e any) bool {
 	l.modCount++
-	l.es = append(l.es, e)
+	if l.size == int32(len(l.es)) {
+		l.grow(l.size + 1)
+	}
+	l.es[l.size] = e
+	l.size++
 	return true
 }
 
 func (l *ArrayList) rangeCheckForAdd(i int32) {
-	if i > int32(len(l.es)) || i < 0 {
-		panic(NewIndexOutOfBoundsException(outOfBoundsMsg(i, int32(len(l.es)))))
+	if i > l.size || i < 0 {
+		panic(NewIndexOutOfBoundsException(outOfBoundsMsg(i, l.size)))
 	}
 }
 
 func (l *ArrayList) AddAt(i int32, e any) {
 	l.rangeCheckForAdd(i)
 	l.modCount++
-	l.es = append(l.es, nil)
-	copy(l.es[i+1:], l.es[i:])
+	if l.size == int32(len(l.es)) {
+		l.grow(l.size + 1)
+	}
+	copy(l.es[i+1:l.size+1], l.es[i:l.size])
 	l.es[i] = e
+	l.size++
 }
 
 func (l *ArrayList) AddFirst(e any) { l.AddAt(0, e) }
 func (l *ArrayList) AddLast(e any)  { l.Add(e) }
 
 func (l *ArrayList) RemoveAt(i int32) any {
-	checkIndex(i, int32(len(l.es)))
+	checkIndex(i, l.size)
 	old := l.es[i]
 	l.fastRemove(i)
 	return old
 }
 
 func (l *ArrayList) RemoveFirst() any {
-	if len(l.es) == 0 {
+	if l.size == 0 {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	old := l.es[0]
@@ -140,10 +189,10 @@ func (l *ArrayList) RemoveFirst() any {
 }
 
 func (l *ArrayList) RemoveLast() any {
-	if len(l.es) == 0 {
+	if l.size == 0 {
 		panic(New0((*NoSuchElementException).Init0))
 	}
-	i := int32(len(l.es) - 1)
+	i := l.size - 1
 	old := l.es[i]
 	l.fastRemove(i)
 	return old
@@ -151,9 +200,9 @@ func (l *ArrayList) RemoveLast() any {
 
 func (l *ArrayList) fastRemove(i int32) {
 	l.modCount++
-	copy(l.es[i:], l.es[i+1:])
-	l.es[len(l.es)-1] = nil
-	l.es = l.es[:len(l.es)-1]
+	copy(l.es[i:l.size], l.es[i+1:l.size])
+	l.size--
+	l.es[l.size] = nil
 }
 
 func (l *ArrayList) Remove(o any) bool {
@@ -167,7 +216,10 @@ func (l *ArrayList) Remove(o any) bool {
 
 func (l *ArrayList) Clear() {
 	l.modCount++
-	l.es = l.es[:0:0]
+	for i := int32(0); i < l.size; i++ {
+		l.es[i] = nil
+	}
+	l.size = 0
 }
 
 func (l *ArrayList) AddAll(c Collection) bool {
@@ -176,10 +228,15 @@ func (l *ArrayList) AddAll(c Collection) bool {
 	}
 	a := c.ToArray()
 	l.modCount++
-	if len(a) == 0 {
+	n := int32(len(a))
+	if n == 0 {
 		return false
 	}
-	l.es = append(l.es, a...)
+	if n > int32(len(l.es))-l.size {
+		l.grow(l.size + n)
+	}
+	copy(l.es[l.size:], a)
+	l.size += n
 	return true
 }
 
@@ -190,14 +247,16 @@ func (l *ArrayList) AddAllAt(i int32, c Collection) bool {
 	}
 	a := c.ToArray()
 	l.modCount++
-	if len(a) == 0 {
+	n := int32(len(a))
+	if n == 0 {
 		return false
 	}
-	out := make([]any, 0, len(l.es)+len(a))
-	out = append(out, l.es[:i]...)
-	out = append(out, a...)
-	out = append(out, l.es[i:]...)
-	l.es = out
+	if n > int32(len(l.es))-l.size {
+		l.grow(l.size + n)
+	}
+	copy(l.es[i+n:l.size+n], l.es[i:l.size])
+	copy(l.es[i:], a)
+	l.size += n
 	return true
 }
 
@@ -206,15 +265,26 @@ func (l *ArrayList) removeRange(from, to int32) {
 		panic(NewIndexOutOfBoundsException("From Index: " + IntToString(from) + " > To Index: " + IntToString(to)))
 	}
 	l.modCount++
-	l.es = append(l.es[:from], l.es[to:]...)
+	l.shiftTailOverGap(from, to)
+}
+
+// shiftTailOverGap is ArrayList.shiftTailOverGap: the elements from hi
+// move down to lo and the vacated slots are cleared.
+func (l *ArrayList) shiftTailOverGap(lo, hi int32) {
+	copy(l.es[lo:], l.es[hi:l.size])
+	n := l.size - (hi - lo)
+	for i := n; i < l.size; i++ {
+		l.es[i] = nil
+	}
+	l.size = n
 }
 
 func (l *ArrayList) RemoveAll(c Collection) bool {
-	return l.batchRemove(c, false, 0, int32(len(l.es)))
+	return l.batchRemove(c, false, 0, l.size)
 }
 
 func (l *ArrayList) RetainAll(c Collection) bool {
-	return l.batchRemove(c, true, 0, int32(len(l.es)))
+	return l.batchRemove(c, true, 0, l.size)
 }
 
 // batchRemove is ArrayList.batchRemove: the elements of [from, end)
@@ -241,12 +311,7 @@ func (l *ArrayList) batchRemove(c Collection, complement bool, from, end int32) 
 			w += end - r
 		}
 		l.modCount += end - w
-		n := int32(len(es)) - (end - w)
-		copy(es[w:], es[end:])
-		for i := n; i < int32(len(es)); i++ {
-			es[i] = nil
-		}
-		l.es = es[:n]
+		l.shiftTailOverGap(w, end)
 		if p != nil {
 			panic(p)
 		}
@@ -261,7 +326,7 @@ func (l *ArrayList) batchRemove(c Collection, complement bool, from, end int32) 
 	return true
 }
 
-func (l *ArrayList) RemoveIf(p Predicate) bool { return l.removeIf(p, 0, int32(len(l.es))) }
+func (l *ArrayList) RemoveIf(p Predicate) bool { return l.removeIf(p, 0, l.size) }
 
 // removeIf is ArrayList.removeIf(filter, i, end): the predicate sees
 // every element of the range first, then the survivors are compacted.
@@ -292,12 +357,7 @@ func (l *ArrayList) removeIf(p Predicate, i, end int32) bool {
 				w++
 			}
 		}
-		n := int32(len(es)) - (end - w)
-		copy(es[w:], es[end:])
-		for k := n; k < int32(len(es)); k++ {
-			es[k] = nil
-		}
-		l.es = es[:n]
+		l.shiftTailOverGap(w, end)
 		return true
 	}
 	if l.modCount != expected {
@@ -309,8 +369,8 @@ func (l *ArrayList) removeIf(p Predicate, i, end int32) bool {
 func (l *ArrayList) ForEach(f Consumer) {
 	requireNonNull(f == nil)
 	expected := l.modCount
-	es, n := l.es, len(l.es)
-	for i := 0; l.modCount == expected && i < n; i++ {
+	es, n := l.es, l.size
+	for i := int32(0); l.modCount == expected && i < n; i++ {
 		f(es[i])
 	}
 	if l.modCount != expected {
@@ -319,7 +379,7 @@ func (l *ArrayList) ForEach(f Consumer) {
 }
 
 func (l *ArrayList) ReplaceAll(op UnaryOperator) {
-	l.replaceAllRange(op, 0, int32(len(l.es)))
+	l.replaceAllRange(op, 0, l.size)
 	l.modCount++
 }
 
@@ -337,7 +397,7 @@ func (l *ArrayList) replaceAllRange(op UnaryOperator, i, end int32) {
 
 func (l *ArrayList) Sort(c Comparator) {
 	expected := l.modCount
-	sortObjects(l.es, 0, len(l.es), c)
+	sortObjects(l.es, 0, int(l.size), c)
 	if l.modCount != expected {
 		panic(newConcurrentModification())
 	}
@@ -357,7 +417,7 @@ func (l *ArrayList) Equals(o any) bool {
 	if ol, ok := o.(*ArrayList); ok {
 		equal = l.equalsArrayList(ol)
 	} else {
-		equal = l.equalsRange(other, 0, int32(len(l.es)))
+		equal = l.equalsRange(other, 0, l.size)
 	}
 	if l.modCount != expected {
 		panic(newConcurrentModification())
@@ -381,10 +441,10 @@ func (l *ArrayList) equalsRange(other List, from, to int32) bool {
 
 func (l *ArrayList) equalsArrayList(other *ArrayList) bool {
 	otherMod := other.modCount
-	s := len(l.es)
-	equal := s == len(other.es)
+	s := l.size
+	equal := s == other.size
 	if equal {
-		for i := 0; i < s; i++ {
+		for i := int32(0); i < s; i++ {
 			if !eq(l.es[i], other.es[i]) {
 				equal = false
 				break
@@ -399,7 +459,7 @@ func (l *ArrayList) equalsArrayList(other *ArrayList) bool {
 
 func (l *ArrayList) HashCode() int32 {
 	expected := l.modCount
-	h := l.hashCodeRange(0, int32(len(l.es)))
+	h := l.hashCodeRange(0, l.size)
 	if l.modCount != expected {
 		panic(newConcurrentModification())
 	}
@@ -427,7 +487,7 @@ func (l *ArrayList) ListIteratorAt(index int32) ListIterator {
 }
 
 func (l *ArrayList) SubList(from, to int32) List {
-	subListRangeCheck(from, to, int32(len(l.es)))
+	subListRangeCheck(from, to, l.size)
 	s := &arraySubList{root: l, offset: from, size: to - from}
 	s.modCount = l.modCount
 	s.self = s
@@ -443,7 +503,7 @@ type arrayItr struct {
 }
 
 func (it *arrayItr) Class_() *Class { return arrayListItrClass }
-func (it *arrayItr) HasNext() bool  { return it.cursor != int32(len(it.l.es)) }
+func (it *arrayItr) HasNext() bool  { return it.cursor != it.l.size }
 
 func (it *arrayItr) check() {
 	if it.l.modCount != it.expected {
@@ -454,8 +514,11 @@ func (it *arrayItr) check() {
 func (it *arrayItr) Next() any {
 	it.check()
 	i := it.cursor
-	if i >= int32(len(it.l.es)) {
+	if i >= it.l.size {
 		panic(New0((*NoSuchElementException).Init0))
+	}
+	if i >= int32(len(it.l.es)) {
+		panic(newConcurrentModification())
 	}
 	it.cursor = i + 1
 	it.last = i
@@ -477,10 +540,13 @@ func (it *arrayItr) Remove() {
 
 func (it *arrayItr) ForEachRemaining(f Consumer) {
 	requireNonNull(f == nil)
-	size := int32(len(it.l.es))
+	size := it.l.size
 	i := it.cursor
 	if i < size {
 		es := it.l.es
+		if i >= int32(len(es)) {
+			panic(newConcurrentModification())
+		}
 		for ; i < size && it.l.modCount == it.expected; i++ {
 			f(es[i])
 		}
@@ -502,6 +568,9 @@ func (it *arrayListItr) Previous() any {
 	i := it.cursor - 1
 	if i < 0 {
 		panic(New0((*NoSuchElementException).Init0))
+	}
+	if i >= int32(len(it.l.es)) {
+		panic(newConcurrentModification())
 	}
 	it.cursor = i
 	it.last = i
@@ -621,20 +690,20 @@ func (s *arraySubList) RetainAll(c Collection) bool { return s.batchRemove(c, tr
 
 func (s *arraySubList) batchRemove(c Collection, complement bool) bool {
 	s.check()
-	old := int32(len(s.root.es))
+	old := s.root.size
 	modified := s.root.batchRemove(c, complement, s.offset, s.offset+s.size)
 	if modified {
-		s.updateSizeAndModCount(int32(len(s.root.es)) - old)
+		s.updateSizeAndModCount(s.root.size - old)
 	}
 	return modified
 }
 
 func (s *arraySubList) RemoveIf(p Predicate) bool {
 	s.check()
-	old := int32(len(s.root.es))
+	old := s.root.size
 	modified := s.root.removeIf(p, s.offset, s.offset+s.size)
 	if modified {
-		s.updateSizeAndModCount(int32(len(s.root.es)) - old)
+		s.updateSizeAndModCount(s.root.size - old)
 	}
 	return modified
 }

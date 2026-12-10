@@ -1599,6 +1599,7 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 		}
 		if key != "" {
 			mm := mt.Members[key]
+			tr.noteUse(t.name, key)
 			sig := &funcSig{thread: mm.Thread, wrap: func(l string) string { return strings.ReplaceAll(mm.Go, "$0", l) }}
 			sig.params, sig.result = descTypes(key[strings.IndexByte(key, '('):])
 			return sig

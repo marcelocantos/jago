@@ -1,0 +1,53 @@
+# Logout edge cases:
+# Does logout().logoutSuccessUrl("/after-logout").permitAll() permit /after-logout anonymously?
+# Session invalidation, auth clearing, CSRF on logout, keep-session & keep-auth options.
+
+# Anonymous access to logoutSuccessUrl when logout().permitAll() was set!
+GET /after-logout
+
+# Login, verify session works, logout, verify session invalidated
+== logout-default
+GET /api/data
+Authorization: ${basic:user:password}
+
+GET /api/data
+
+GET /signout
+Accept: text/html
+
+GET /api/data
+
+== logout-json-204
+GET /api/data
+Authorization: ${basic:user:password}
+
+POST /signout
+Accept: application/json
+
+# --- Chain 1: /keep/** with CSRF, invalidateHttpSession(false), clearAuthentication(false) ---
+== logout-keep
+GET /keep/done
+
+GET /keep/csrf
+@ capture ktok=json:token
+
+GET /keep/data
+Authorization: ${basic:user:password}
+
+GET /keep/csrf
+@ capture ktok2=json:token
+
+# GET /keep/out with CSRF enabled should NOT trigger logout (only POST matches)
+GET /keep/out
+
+# POST /keep/out without CSRF -> 403
+POST /keep/out
+
+# POST /keep/out with CSRF -> triggers logout
+POST /keep/out
+Accept: text/html
+X-CSRF-TOKEN: ${ktok2}
+
+# Session was NOT invalidated, auth was cleared from repository or kept?
+GET /keep/data
+==

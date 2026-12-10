@@ -1,0 +1,114 @@
+# Session policies (ALWAYS, IF_REQUIRED, NEVER, STATELESS):
+# unauthenticated session creation, cookie reuse without creds, same-user wrong-pw reuse,
+# session fixation (pre-auth session rotation), invalid/expired session ID.
+
+# --- 1. ALWAYS ---
+== always-reuse
+GET /pol-always/secured
+
+GET /pol-always/secured
+Authorization: ${basic:user:password}
+
+GET /pol-always/secured
+
+GET /pol-always/secured
+Authorization: ${basic:user:wrong}
+
+GET /pol-always/secured
+Authorization: ${basic:admin:adminpw}
+
+== always-fixation
+GET /pol-always/mk
+@ capture oldsid=cookie:JSESSIONID
+
+GET /pol-always/secured
+Authorization: ${basic:user:password}
+@ capture newsid=cookie:JSESSIONID
+
+GET /pol-always/secured
+@ nocookies
+Cookie: JSESSIONID=${oldsid}
+
+GET /pol-always/secured
+@ nocookies
+Cookie: JSESSIONID=${newsid}
+
+# --- 2. IF_REQUIRED ---
+== ifreq-reuse
+GET /pol-ifreq/secured
+
+GET /pol-ifreq/secured
+Authorization: ${basic:user:password}
+
+GET /pol-ifreq/secured
+
+GET /pol-ifreq/secured
+Authorization: ${basic:user:wrong}
+
+== ifreq-fixation
+GET /pol-ifreq/mk
+@ capture oldsid=cookie:JSESSIONID
+
+GET /pol-ifreq/secured
+Authorization: ${basic:user:password}
+@ capture newsid=cookie:JSESSIONID
+
+GET /pol-ifreq/secured
+@ nocookies
+Cookie: JSESSIONID=${oldsid}
+
+GET /pol-ifreq/secured
+@ nocookies
+Cookie: JSESSIONID=${newsid}
+
+# --- 3. NEVER ---
+== never-unauth
+GET /pol-never/secured
+
+GET /pol-never/open/x
+
+== never-with-app-session
+GET /pol-never/mk
+@ capture oldsid=cookie:JSESSIONID
+
+GET /pol-never/secured
+Authorization: ${basic:user:password}
+@ capture newsid=cookie:JSESSIONID
+
+GET /pol-never/secured
+@ nocookies
+Cookie: JSESSIONID=${oldsid}
+
+GET /pol-never/secured
+@ nocookies
+Cookie: JSESSIONID=${newsid}
+
+# --- 4. STATELESS ---
+== stateless-reuse
+GET /pol-stateless/secured
+
+GET /pol-stateless/mk
+@ capture appsid=cookie:JSESSIONID
+
+GET /pol-stateless/secured
+Authorization: ${basic:user:password}
+
+GET /pol-stateless/secured
+
+# --- 5. Invalid / unknown session IDs ---
+== invalid-sid
+GET /pol-ifreq/secured
+Cookie: JSESSIONID=DEADBEEF000000000000000000000000
+
+GET /pol-ifreq/open/x
+Cookie: JSESSIONID=DEADBEEF000000000000000000000000
+
+GET /pol-always/open/x
+Cookie: JSESSIONID=DEADBEEF000000000000000000000000
+
+GET /pol-never/open/x
+Cookie: JSESSIONID=DEADBEEF000000000000000000000000
+
+GET /pol-stateless/open/x
+Cookie: JSESSIONID=DEADBEEF000000000000000000000000
+==

@@ -1,0 +1,48 @@
+# Multiple SecurityFilterChain beans with securityMatcher ordering & unmatched requests.
+
+# Chain 1 (/loose/** permitAll) shadows Chain 2 (/loose/secret/** denyAll)
+GET /loose/open
+
+GET /loose/secret/data
+
+GET /loose/secret/data
+Authorization: ${basic:user:password}
+
+POST /loose/secret/data
+
+# Chain 3 (/strict/secret/** hasRole ADMIN) precedes Chain 4 (/strict/** permitAll)
+GET /strict/open
+
+GET /strict/secret/data
+
+GET /strict/secret/data
+Authorization: ${basic:user:password}
+
+GET /strict/secret/data
+Authorization: ${basic:admin:adminpw}
+
+# Chain 5 (POST /only-post/** hasRole ADMIN) vs GET /only-post/x (NO chain matches!)
+POST /only-post/item
+
+POST /only-post/item
+Authorization: ${basic:user:password}
+
+POST /only-post/item
+Authorization: ${basic:admin:adminpw}
+
+GET /only-post/item
+
+# Unmatched by ANY chain (no security headers, served directly)
+GET /unmatched/path
+
+POST /unmatched/path
+
+GET /unmatched/path
+Authorization: ${basic:bad:bad}
+
+# Firewall still runs even for requests no chain matches!
+GET /unmatched/path;param=1
+
+GET //unmatched/path
+
+FOO /unmatched/path

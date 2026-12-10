@@ -570,3 +570,38 @@ boundary".
 
 **Reversal cost.** Time: a second corpus pass, and possibly a second
 round of pilot-specific pack work.
+
+## J19. The oracle's review reversed two leniencies the orchestrator's contract had asked for
+
+**Question.** The independent review of the oracle
+(`docs/reviews/T2-review.md`, Grok 4.7) found 🎯T2 not achieved. It
+confirmed that recordings are complete, that every difference it
+provoked was named on the right channel, and that only the oracle's
+maker has touched `oracle/`. It then built wrong implementations that
+passed: one that stamps a single constant time on every generated
+timestamp; one that drops a tenant predicate from a read; one that
+prints `30` for `30.00`. It also found the message channel silently
+switched off by one slow control run, five statement shapes that
+pgjdbc and pgx record differently, and the oracle losing its own
+database when two runs shared the machine. Two of the holes come from
+the contract the orchestrator wrote (`design/oracle.md`): reads
+compared only as a count by default, and numbers compared by value.
+
+**Choice.** Sent back to the oracle's maker with instructions to
+reverse both defaults (every statement compared by text and bindings
+unless a suite opts out; numbers compared with their scale), to bound
+every masked value with a plausibility check, to make a structural
+difference between control runs an error and never a mask, and to
+canonicalise the driver differences. The contract file is changed by
+the oracle's maker to match, with the reason.
+
+**Why it matters.** Every later result rests on the oracle. The first
+version, which its maker's own tests passed, would have accepted a
+converted service with a missing tenant predicate.
+
+**Consequence.** The seeded-defect run for 🎯T6 was started against
+the first version; its results describe that version. The same
+undisclosed variants are to be re-run against the repaired oracle
+before 🎯T6 is judged, and both sets of results published.
+
+**Reversal cost.** None; stricter defaults can be relaxed per suite.

@@ -1,0 +1,35 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+def bootVersion = providers.gradleProperty('bootVersion').get()
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-parameters'
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+application {
+    mainClass = 'adv.AdvApp'
+}
+
+def out = providers.gradleProperty('recorderBuildDir')
+if (out.present) {
+    layout.buildDirectory = file(out.get())
+}

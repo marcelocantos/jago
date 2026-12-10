@@ -1,0 +1,124 @@
+# CORS: simple and preflight requests, allowed/disallowed/null/case-variant origins,
+# credentials, disallowed methods & headers (including partial allowed+disallowed),
+# permitted vs secured paths, and paths with no CORS config.
+
+# --- 1. Simple requests on PERMITTED path (/cors/open/**) ---
+GET /cors/open/item
+Origin: https://good.example
+
+GET /cors/open/item
+Origin: https://good.example/
+
+GET /cors/open/item
+Origin: HTTPS://GOOD.EXAMPLE
+
+GET /cors/open/item
+Origin: https://evil.example
+
+GET /cors/open/item
+Origin: null
+
+GET /cors/open/item
+Origin: http://recorder.test
+
+# --- 2. Simple requests on SECURED path (/cors/strict/**) ---
+GET /cors/strict/item
+Origin: https://good.example
+
+GET /cors/strict/item
+Origin: https://good.example
+Authorization: ${basic:user:password}
+
+GET /cors/strict/item
+Origin: https://evil.example
+
+GET /cors/strict/item
+Origin: https://evil.example
+Authorization: ${basic:user:password}
+
+POST /cors/strict/item
+Origin: https://evil.example
+Authorization: ${basic:user:password}
+
+DELETE /cors/strict/item
+Origin: https://good.example
+Authorization: ${basic:user:password}
+
+# --- 3. Preflight requests on SECURED path (must NOT require auth!) ---
+OPTIONS /cors/strict/item
+Origin: https://good.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: X-Allowed, Authorization
+
+OPTIONS /cors/strict/item
+Origin: https://good.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /cors/strict/item
+Origin: https://good.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: X-Forbidden
+
+# Mixed allowed + disallowed header in Access-Control-Request-Headers!
+OPTIONS /cors/strict/item
+Origin: https://good.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: X-Allowed, X-Forbidden
+
+OPTIONS /cors/strict/item
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+OPTIONS /cors/strict/item
+Origin: null
+Access-Control-Request-Method: GET
+
+# --- 4. Preflight on PERMITTED path ---
+OPTIONS /cors/open/item
+Origin: https://good.example
+Access-Control-Request-Method: GET
+
+OPTIONS /cors/open/item
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+# --- 5. Origin patterns with ports & case sensitivity ---
+GET /cors/pattern/item
+Origin: https://sub.app.example:8443
+
+GET /cors/pattern/item
+Origin: https://sub.app.example:9443
+
+GET /cors/pattern/item
+Origin: https://sub.app.example:7777
+
+GET /cors/pattern/item
+Origin: HTTPS://SUB.APP.EXAMPLE:8443
+
+OPTIONS /cors/pattern/item
+Origin: HTTPS://SUB.APP.EXAMPLE:8443
+Access-Control-Request-Method: PUT
+Access-Control-Request-Headers: X-One
+
+# --- 6. Explicit "null" origin config ---
+GET /cors/null/item
+Origin: null
+
+GET /cors/null/item
+Origin: https://good.example
+
+# --- 7. Paths with NO CORS config (Boot 3.5 vs Boot 4.0 difference!) ---
+OPTIONS /cors/none/item
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+OPTIONS /cors/none-open/item
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+GET /cors/none-open/item
+Origin: https://evil.example
+
+GET /cors/none/item
+Origin: https://evil.example
+Authorization: ${basic:user:password}

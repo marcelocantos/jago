@@ -1,0 +1,173 @@
+# Adversarial rule ordering, overlap, path patterns, encoding, firewall, and HTTP methods.
+
+# --- 1. Overlap: permitAll BEFORE narrower authenticated rule (first match wins -> permitted) ---
+GET /overlap/open/x
+
+GET /overlap/open/secret
+
+GET /overlap/open/secret
+Authorization: ${basic:user:password}
+
+# --- 2. Overlap: permitAll AFTER narrower authenticated rule (narrower rule wins -> requires ADMIN) ---
+GET /overlap/tight/x
+
+GET /overlap/tight/secret
+
+GET /overlap/tight/secret
+Authorization: ${basic:user:password}
+
+GET /overlap/tight/secret
+Authorization: ${basic:admin:adminpw}
+
+# --- 3. Method-specific matchers WITH pattern and WITHOUT pattern ---
+GET /mpath/item
+
+POST /mpath/item
+
+POST /mpath/item
+Authorization: ${basic:user:password}
+
+POST /mpath/item
+Authorization: ${basic:admin:adminpw}
+
+DELETE /mpath/item
+
+DELETE /mpath/item
+Authorization: ${basic:admin:adminpw}
+
+PUT /anywhere/item
+
+PUT /anywhere/item
+Authorization: ${basic:user:password}
+
+PUT /anywhere/item
+Authorization: ${basic:admin:adminpw}
+
+PATCH /anywhere/item
+
+PATCH /anywhere/item
+Authorization: ${basic:admin:adminpw}
+
+# --- 4. Trailing slash, *, **, ?, {var}, {var:\d+}, {*tail}, mixed case, trailing dot ---
+GET /slash/exact
+
+GET /slash/exact
+Authorization: ${basic:admin:adminpw}
+
+GET /slash/exact/
+
+GET /slash/exact/
+Authorization: ${basic:admin:adminpw}
+
+GET /slash/exact.
+
+GET /slash/dir
+
+GET /slash/dir/
+
+GET /slash/dir/
+Authorization: ${basic:admin:adminpw}
+
+# Single-segment wildcard /* with and without trailing slash!
+GET /slash/star/a
+
+GET /slash/star/
+
+GET /slash/star
+
+GET /slash/star/a/
+
+GET /slash/star/a/b
+
+# Prefix wildcard
+GET /slash/prefix
+
+GET /slash/prefixFoo
+
+GET /slash/prefix/
+
+# Single-char ? with ASCII vs multi-byte UTF-8 (%C3%A9 = é)
+GET /slash/qa
+
+GET /slash/qab
+
+GET /slash/q%C3%A9
+
+# Path variables {id} and regex {id:\d+}
+GET /slash/var/abc
+
+GET /slash/var/
+
+GET /slash/var/a%20b
+
+GET /slash/var/%C3%A9
+
+GET /slash/num/123
+
+GET /slash/num/abc
+
+GET /slash/num/
+
+# Mixed case
+GET /slash/MixedCase
+
+GET /slash/MixedCase
+Authorization: ${basic:admin:adminpw}
+
+GET /slash/mixedcase
+
+# Capture-rest {*tail}
+GET /slash/rest
+
+GET /slash/rest/
+
+GET /slash/rest/a/b/c
+
+# Fallback anyRequest().denyAll()
+GET /unmatched/anything
+
+GET /unmatched/anything
+Authorization: ${basic:admin:adminpw}
+
+# --- 5. Encoded characters, path parameters, traversal, firewall bypasses ---
+GET /overlap/tight/secret;jsessionid=ABC123
+
+GET /slash/exact;foo=bar
+
+GET /overlap/tight%2Fsecret
+
+GET /overlap/tight%2fsecret
+
+GET /overlap/tight/%2e%2e/tight/secret
+
+GET //overlap/tight/secret
+
+GET /./overlap/tight/secret
+
+GET /overlap/./tight/secret
+
+GET /overlap/tight/../tight/secret
+
+GET /slash/exact%00
+
+GET /slash/exact%0d%0a
+
+GET /slash/star/caf%C3%A9
+
+# --- 6. HEAD, OPTIONS, TRACE, unknown methods ---
+HEAD /overlap/open/x
+
+HEAD /overlap/tight/secret
+
+HEAD /overlap/tight/secret
+Authorization: ${basic:admin:adminpw}
+
+OPTIONS /overlap/open/x
+
+OPTIONS /overlap/tight/secret
+
+TRACE /overlap/open/x
+
+FOO /overlap/open/x
+
+get /overlap/open/x

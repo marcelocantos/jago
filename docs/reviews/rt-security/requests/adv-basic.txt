@@ -1,0 +1,123 @@
+# HTTP Basic edge cases: empty user/pw, colons, UTF-8 vs Latin-1, malformed base64,
+# casing, extra spaces, duplicate Authorization headers, Bearer, challenge & session creation.
+
+# --- 1. Empty user, empty password, colons ---
+GET /api/data
+Authorization: ${basic::password}
+
+GET /api/data
+Authorization: ${basic:user:}
+
+GET /api/data
+Authorization: ${basic:empty:}
+
+GET /api/data
+Authorization: ${basic::}
+
+GET /api/data
+Authorization: ${basic:colon:pa:ss}
+
+GET /api/data
+Authorization: ${basic:colon2:a:b:c}
+
+GET /api/data
+Authorization: ${basic:colon:pa:ss:extra}
+
+# --- 2. Non-ASCII: UTF-8 vs Latin-1 (ISO-8859-1 bytes base64-encoded: j\xfcrgen:p\xe4ss -> avxyZ2VuOnDkc3M=) ---
+GET /api/data
+Authorization: ${basic:jürgen:päss}
+
+GET /api/data
+Authorization: Basic avxyZ2VuOnDkc3M=
+
+# --- 3. Invalid base64, missing colon, scheme casing, extra spaces ---
+GET /api/data
+Authorization: Basic !!!
+
+GET /api/data
+Authorization: Basic dXNlcjpwYXNz=
+
+GET /api/data
+Authorization: Basic a
+
+GET /api/data
+Authorization: Basic dXNlcm5vY29sb24=
+
+GET /api/data
+Authorization: basic ${b64:user:password}
+
+GET /api/data
+Authorization: bAsIc ${b64:user:password}
+
+GET /api/data
+Authorization: Basic  ${b64:user:password}
+
+GET /api/data
+Authorization:   Basic ${b64:user:password}  
+
+GET /api/data
+Authorization: Basic
+
+GET /api/data
+Authorization: Basic 
+
+GET /api/data
+Authorization: BasicX${b64:user:password}
+
+# --- 4. Two Authorization headers ---
+GET /api/data
+Authorization: ${basic:user:password}
+Authorization: ${basic:user:wrong}
+
+GET /api/data
+Authorization: ${basic:user:wrong}
+Authorization: ${basic:user:password}
+
+GET /api/data
+Authorization: Bearer some-jwt-token
+Authorization: ${basic:user:password}
+
+GET /api/data
+Authorization: ${basic:user:password}
+Authorization: Bearer some-jwt-token
+
+# --- 5. Bearer alone where Basic is configured ---
+GET /api/data
+Authorization: Bearer some-jwt-token
+
+# --- 6. Challenge header and session/cookie creation on first & repeated requests (IF_REQUIRED vs STATELESS) ---
+== default-challenge-flow
+GET /api/data
+
+GET /api/data
+
+GET /api/data
+Authorization: ${basic:user:password}
+
+GET /api/data
+Authorization: ${basic:user:password}
+
+== default-accept-variants
+GET /api/data
+Accept: application/json
+
+GET /api/data
+Accept: text/html, application/json
+
+GET /api/data
+X-Requested-With: XMLHttpRequest
+
+== stateless-challenge-flow
+GET /stateless/data
+
+GET /stateless/data
+
+GET /stateless/data
+Authorization: ${basic:user:password}
+
+GET /stateless/data
+Authorization: ${basic:user:password}
+
+GET /stateless/data
+Authorization: ${basic:user:wrong}
+==

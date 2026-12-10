@@ -1,0 +1,88 @@
+# CSRF with HttpSessionCsrfTokenRepository + HTTP Basic:
+# safe vs unsafe methods, missing/wrong/right token in header/param/form,
+# empty header fallback to param, cross-session token theft, with Basic auth.
+
+# --- 1. Safe vs unsafe methods without CSRF ---
+GET /open/x
+
+HEAD /open/x
+
+OPTIONS /open/x
+
+POST /open/x
+
+PUT /open/x
+
+DELETE /open/x
+
+PATCH /open/x
+
+# --- 2. Header, query param, form body, empty header + valid param ---
+== csrf-sess-a
+GET /csrf
+@ capture tokA=json:token
+@ capture sidA=cookie:JSESSIONID
+
+POST /open/x
+
+POST /open/x
+X-CSRF-TOKEN: wrong-token
+
+POST /open/x
+X-CSRF-TOKEN: ${tokA}
+
+PUT /open/x
+X-CSRF-TOKEN: ${tokA}
+
+DELETE /open/x
+X-CSRF-TOKEN: ${tokA}
+
+PATCH /open/x
+X-CSRF-TOKEN: ${tokA}
+
+POST /open/x?_csrf=${tokA}
+
+POST /open/x
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${tokA}
+
+# Empty header with valid query param (Spring checks StringUtils.hasText!)
+POST /open/x?_csrf=${tokA}
+X-CSRF-TOKEN: 
+
+# --- 3. Cross-session CSRF token theft (Session B uses Session A's token) ---
+GET /csrf
+@ nocookies
+@ capture sidB=cookie:JSESSIONID
+
+POST /open/x
+@ nocookies
+Cookie: JSESSIONID=${sidB}
+X-CSRF-TOKEN: ${tokA}
+
+# --- 4. CSRF + HTTP Basic on secured endpoint ---
+POST /api/item
+Authorization: ${basic:user:password}
+
+POST /api/item
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${tokA}
+
+== csrf-explicit-sess-basic
+GET /sess/csrf
+@ capture tokS=json:token
+
+POST /sess/api/item
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${tokS}
+
+# After auth with explicit IF_REQUIRED, CSRF token rotates! Reusing old tokS must fail!
+POST /sess/api/item
+X-CSRF-TOKEN: ${tokS}
+
+GET /sess/csrf
+@ capture tokS2=json:token
+
+POST /sess/api/item
+X-CSRF-TOKEN: ${tokS2}
+==

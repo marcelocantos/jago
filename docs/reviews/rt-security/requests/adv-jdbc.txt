@@ -1,0 +1,75 @@
+# JDBC authentication against PostgreSQL in Docker with custom queries & DelegatingPasswordEncoder:
+# bcrypt revisions ($2a/04, $2b/05, $2y/06, $2a/10), {noop}, disabled user,
+# user with no authorities, authorities differing only in case, malformed hashes,
+# nonexistent user, and repeat requests (verify 2 queries, no caching, outside tx).
+
+# 1. Valid $2a/04 admin -> 200 (2 SQL queries)
+GET /admin/panel
+Authorization: ${basic:alice_2a:secret}
+
+# 2. Repeat request -> must send 2 SQL queries again (no caching!)
+GET /admin/panel
+Authorization: ${basic:alice_2a:secret}
+
+# 3. Valid $2a/04 with perm:read -> 200
+GET /perm/read
+Authorization: ${basic:alice_2a:secret}
+
+# 4. Valid $2b/05 user -> 200 on /api, 403 on /admin
+GET /api/item
+Authorization: ${basic:bob_2b:secret}
+
+GET /admin/panel
+Authorization: ${basic:bob_2b:secret}
+
+# 5. Valid $2y/06 admin -> 200 on /admin
+GET /admin/panel
+Authorization: ${basic:carol_2y:secret}
+
+# 6. Valid $2a/10 user -> 200
+GET /api/item
+Authorization: ${basic:dave_10:secret}
+
+# 7. Valid {noop} user -> 200
+GET /api/item
+Authorization: ${basic:eve_noop:secret}
+
+# 8. Wrong password -> 401 (both queries sent!)
+GET /api/item
+Authorization: ${basic:alice_2a:wrong}
+
+# 9. Nonexistent user -> 401 (only 1 query sent!)
+GET /api/item
+Authorization: ${basic:nobody:secret}
+
+# 10. Disabled user -> 401 (both queries sent, then DisabledException!)
+GET /admin/panel
+Authorization: ${basic:disabled_u:secret}
+
+# 11. User with NO authorities -> 401 (both queries sent, then UsernameNotFoundException!)
+GET /api/item
+Authorization: ${basic:noauth_u:secret}
+
+# 12. User with case-differing authorities (ROLE_admin, perm:Read):
+# Authenticated -> 200 on /api, DENIED 403 on /admin (needs ROLE_ADMIN) and /perm (needs perm:read)!
+GET /api/item
+Authorization: ${basic:case_u:secret}
+
+GET /admin/panel
+Authorization: ${basic:case_u:secret}
+
+GET /perm/read
+Authorization: ${basic:case_u:secret}
+
+# 13. Malformed hashes: {bcrypt}not-a-valid-bcrypt-hash, {unknown}secret, bare secret (no prefix)
+GET /api/item
+Authorization: ${basic:bad_bcrypt:secret}
+
+GET /api/item
+Authorization: ${basic:bad_prefix:secret}
+
+GET /api/item
+Authorization: ${basic:no_prefix:secret}
+
+# 14. Unauthenticated -> 401 (0 SQL queries!)
+GET /api/item

@@ -1,0 +1,24 @@
+# Security headers & unusual configurer order:
+# defaultsDisabled + selective headers + second headers() call overriding frameOptions,
+# HSTS with X-Forwarded-Proto: https, handler-provided headers not overwritten, 304 skips cache control.
+
+GET /hdr/plain
+
+GET /hdr/plain
+X-Forwarded-Proto: https
+
+GET /hdr/cached
+
+GET /hdr/cached
+X-Forwarded-Proto: https
+
+GET /hdr/notmod
+
+GET /secured/item
+
+GET /secured/item
+X-Forwarded-Proto: https
+
+GET /secured/item
+Authorization: ${basic:user:password}
+X-Forwarded-Proto: https

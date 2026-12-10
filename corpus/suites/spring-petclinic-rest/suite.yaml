@@ -1,10 +1,12 @@
-# Oracle suite for the pilot, spring-petclinic-rest at
+# Oracle suite for spring-petclinic-rest at
 # 476026ae8bc519b197bc70d55f936b3c6449972d, reference configuration
 # postgres,jdbc with petclinic.security.enable=true.
+# This service is not the pilot. The pilot is reitti.
 #
-# The three T10 operations are the cases marked "T10" below:
+# The three recorded operations are the cases below:
 # owner-create, visit-rollback, owners-denied. They use exact SQL.
 # Every other case uses the suite default (writes).
+# They were the first freeze's operations for this service.
 #
 # Schema and seed: schema.sql and data.sql, copied from
 # src/main/resources/db/postgres/ at that revision. The stand starts
@@ -27,14 +29,14 @@ defaults:
   auth: {user: admin, password: admin}
 
 cases:
-  # T10 operation 1 of 3: the JDBC write. POST /petclinic/api/owners as
-  # admin, the body named in corpus/pilot-operations.md. Exact SQL, so
-  # the INSERT and its bind values are the contract. A peer sees the
-  # row only after the transaction ends.
+  # Recorded operation 1 of 3: the JDBC write. POST /petclinic/api/owners as
+  # admin, the body named in corpus/pilot-operations.md when this suite
+  # was recorded. Exact SQL, so the INSERT and its bind values are the
+  # contract. A peer sees the row only after the transaction ends.
   - name: owner-create
     operation: POST /petclinic/api/owners
     sqlMode: exact
-    note: T10 JDBC write. SimpleJdbcInsert into owners, then commit.
+    note: Recorded JDBC write. SimpleJdbcInsert into owners, then commit.
     steps:
       - request:
           name: create
@@ -321,8 +323,8 @@ cases:
           sql: "SELECT first_name, last_name, telephone FROM owners WHERE last_name = 'Surplus'"
 
   # The write with wrong credentials, an unknown user, a disabled user
-  # and a malformed Authorization header. The body is the valid T10
-  # body, so a candidate that skips authentication inserts a row.
+  # and a malformed Authorization header. The body is the valid owner
+  # write, so a candidate that skips authentication inserts a row.
   - name: owner-create-auth
     operation: POST /petclinic/api/owners
     note: The owner write refused before the handler runs.
@@ -449,7 +451,7 @@ cases:
           name: stored
           sql: "SELECT count(*) AS n FROM owners"
 
-  # T10 operation 2 of 3: the rollback. The pet does not exist. The
+  # Recorded operation 2 of 3: the rollback. The pet does not exist. The
   # handler inserts anyway; the foreign key fails; Spring rolls the
   # transaction back. Exact SQL, so a candidate that returns 404
   # without inserting does not pass. before-commit does not fire on a
@@ -458,7 +460,7 @@ cases:
   - name: visit-rollback
     operation: POST /petclinic/api/owners/1/pets/999999/visits
     sqlMode: exact
-    note: T10 rollback. Insert of a visit for a missing pet, then rollback.
+    note: Recorded rollback. Insert of a visit for a missing pet, then rollback.
     steps:
       - request:
           name: create
@@ -570,13 +572,13 @@ cases:
           name: pet-visits
           sql: "SELECT count(*) AS n FROM visits WHERE pet_id = 1"
 
-  # T10 operation 3 of 3: the denied request. No Authorization header.
+  # Recorded operation 3 of 3: the denied request. No Authorization header.
   # Exact SQL: an implementation that consults the database, or that
   # returns the owner list, differs. No row changes.
   - name: owners-denied
     operation: GET /petclinic/api/owners
     sqlMode: exact
-    note: T10 denied. SecurityFilterChain rejects a request with no credentials.
+    note: Recorded denial. SecurityFilterChain rejects a request with no credentials.
     steps:
       - request:
           name: anonymous

@@ -1,10 +1,10 @@
-# Pilot reference
+# spring-petclinic-rest reference
 
 The oracle suite and the JVM recording for spring-petclinic-rest.
 This service is not the pilot. The pilot is reitti, and its suite is
 not written yet. The three operations below are the first freeze's
-T10 operations for this service, defined then in
-[pilot-operations.md](../pilot-operations.md). That file now describes
+operations for this service, defined then in
+[pilot-operations.md](../../pilot-operations.md). That file now describes
 reitti, not this suite. Converter makers are not judged against this
 recording. They do not edit this directory.
 
@@ -78,7 +78,7 @@ PostgreSQL 18's `pg_dump` writes. Row counts matched: owners 10, pets
 13, visits 4, users 1, roles 3.
 
 The same jar then served each database, one at a time, and the three
-T10 calls were sent to both. Mode `always` against `app_init` and
+recorded calls were sent to both. Mode `always` against `app_init` and
 mode `never` against `suite_init` both returned: 401 with an empty
 body for `GET /petclinic/api/owners` with no credentials; 201 and
 owner id 11 for the Franklin write; 404 ProblemDetail for the visit
@@ -133,7 +133,7 @@ were produced by those `jago-oracle` commands against the jar named
 above. `make petclinic-rest-reference` is the same sequence with the rebuild
 in front.
 
-The recipe, from [corpus.yaml](../corpus.yaml):
+The recipe, from [corpus.yaml](../../corpus.yaml):
 
 ```
 test -n "$JAGO_CACHE"
@@ -158,10 +158,10 @@ replayed against the reference:
 | [reports/replay-2.json](reports/replay-2.json) | PASS, 17 passed, 0 failed, 0 errors |
 | [reports/replay-3.json](reports/replay-3.json) | PASS, 17 passed, 0 failed, 0 errors |
 
-`sqlMode: exact` is set on the three T10 cases only. Every other case
+`sqlMode: exact` is set on the three recorded operations only. Every other case
 uses the suite default, `writes`.
 
-The three T10 operations, marked in [suite.yaml](suite.yaml):
+The three recorded operations, marked in [suite.yaml](suite.yaml):
 
 - `owner-create`. `POST /petclinic/api/owners` as admin, body
   `{"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}`.

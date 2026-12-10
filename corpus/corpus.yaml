@@ -771,6 +771,9 @@ services:
         - backend/app/src/main/java
         - backend/framework/ai-engine/src/main/java
         - backend/framework/domain/src/main/java
+        - backend/framework/plugin/plugin-api-sdk/src/main/java
+        - backend/framework/plugin/plugin-platform-sdk/src/main/java
+        - backend/framework/plugin/plugin-sdk/src/main/java
         - backend/framework/provider/src/main/java
         - backend/framework/sdk/src/main/java
         - backend/services/api-test/src/main/java

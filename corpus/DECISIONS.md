@@ -29,7 +29,7 @@ This refreeze:
 - Leaves `metersphere` and `shenyu` `security` false. Both use Apache Shiro.
 - Pins the exclusion revisions for `thingsboard` and `gravitee-api-management`. The trees were not re-cloned.
 
-No file outside `corpus/` and `docs/reviews/` names the families added here.
+Files outside `corpus/` and `docs/reviews/` do name the families added here. The freeze commit includes the reitti pilot manifest `pilots/reitti/jago.yaml` (and the rest of `pilots/reitti/`), `docs/pilot/reitti-closure.md`, `docs/pilot/reitti-wiring.md`, the cvfile's reitti build, census rows `docs/census/services/metersphere.json` and `docs/census/services/shenyu.json`, `docs/census/report.md` and `docs/census/report.json` (those reports also name wvp-gb28181-pro and alf.io), `docs/judgement-calls.md`, and `docs/roles.md`. Later census rows also name reitti and wvp-gb28181-pro.
 
 ## The pilot changed
 
@@ -99,13 +99,13 @@ Choice: walk the default branch backwards from the pin, first parent only:
 git log --first-parent --date=short --format='%H%x1f%P%x1f%ad%x1f%s' c34a69913b2e7567ae0e74980b986c40a59503a1
 ```
 
-A commit is kept when it is not a merge, the diff changes at least one Java file under `src/main/java`, and the diff is a feature or a bug fix. A subject that says bugfix, hotfix, or fix is a bug fix. Any other kept commit is a feature. The walk stops at twenty. The pin is a merge, so it is skipped and is not one of the twenty.
+A commit is kept when it is not a merge, the diff changes at least one Java file under `src/main/java`, and both the diff and the message make it a feature or a bug fix. A subject that says bugfix, hotfix, or fix is a bug fix. Any other kept commit is a feature. A refactor is skipped even when it changes main Java. The walk stops at twenty. The pin is a merge, so it is skipped and is not one of the twenty.
 
-The twenty commits are in `pilot-replay.yaml`, oldest first. Each is an ancestor of the next: `git merge-base --is-ancestor` on the nineteen consecutive pairs exited 0. The oldest is `9339a14048cecf116d2ce90116140c1f14debcbf` (2026-09-26). The newest is `9f59851470079152ffc4651fec3f9cca9cad8427` (2026-10-18). Sixty-seven commits on that stretch are skipped, and each is in that file with its SHA and the reason: 61 merges, 3 translation commits, 2 commits with no main Java, and 1 documentation commit.
+The twenty commits are in `pilot-replay.yaml`, oldest first. Each is an ancestor of the next: `git merge-base --is-ancestor` on the nineteen consecutive pairs exited 0. The oldest is `d3f0ba05f394de17882a2dd319330a3011de7a5e` (2026-09-24). The newest is `9f59851470079152ffc4651fec3f9cca9cad8427` (2026-10-18). Seventy-three commits on that stretch are skipped, and each is in that file with its SHA and the reason: 61 merges, 4 translation commits, 5 commits with no main Java, 2 refactors, and 1 documentation commit. The two refactors are `6363e6380f232fb21aa4cc0a3e505a78bcd507c2` and `eafbdaa7c3f18c1730145d77ac37fa3fe29f6115`. An earlier list kept them, so the walk stopped at `9339a14048cecf116d2ce90116140c1f14debcbf`.
 
 An earlier list of this section walked merged pull-request branches by date and called that a first-parent walk. None of those twenty commits is this sequence. The oldest named there was `bf099665231abd1806100309ef46cf501b476fb0`, and the Boot bump named there was `99a836c78f`. Five consecutive pairs in that list were not ancestor and descendant.
 
-On this first-parent line the Boot parent becomes 4.1.2 in merge `9220143e960693033455ef688ece0d62e7562a29` (2026-11-15, pull request 1397). That commit is a merge, so it is skipped. `java.version` stays 25 and `finalName` stays `reitti-app`, so the recipe commands do not change. The oldest kept commit is still on Boot 4.1.1. It built and booted with the pinned recipe and no command change. `GET /actuator/health` returned 200. The detail is under `oldest_boot` in `pilot-replay.yaml`.
+On this first-parent line the Boot parent becomes 4.1.2 in merge `9220143e960693033455ef688ece0d62e7562a29` (2026-11-15, pull request 1397). That commit is a merge, so it is skipped. `java.version` stays 25 and `finalName` stays `reitti-app`, so the recipe commands do not change. The oldest kept commit, `d3f0ba05f394de17882a2dd319330a3011de7a5e`, is still on Boot 4.1.1. It built and booted with the pinned recipe and no command change. `GET /actuator/health` returned 200. The detail is under `oldest_boot` in `pilot-replay.yaml`.
 
 The first freeze's replay of `spring-petclinic-rest` is withdrawn. It kept a non-behavioural commit and called a Boot 3.5 to 4.0 crossing the same recipe.
 

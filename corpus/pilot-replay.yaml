@@ -8,10 +8,11 @@ walk: >
   That is the default branch walked backwards from the pin,
   following only the first parent. A commit is kept when it is
   not a merge, the diff changes at least one Java file under
-  src/main/java, and the diff is a feature or a bug fix.
-  A subject that says bugfix, hotfix, or fix is bug-fix.
-  Anything else that changes main Java is feature.
-  The walk stops when twenty commits are kept. The pin itself
+  src/main/java, and both the diff and the message make it a
+  feature or a bug fix. A subject that says bugfix, hotfix, or
+  fix is bug-fix. Any other kept commit is feature. A refactor
+  is skipped even when it changes main Java. The walk stops
+  when twenty commits are kept. The pin itself
   is a merge, so it is the first skip and not one of the twenty.
   An earlier list ordered commits from merged pull-request
   branches by timestamp. Those commits are not on this line.
@@ -34,14 +35,31 @@ recipe_changes:
       boot command do not change. The oldest kept commit is
       still on Boot 4.1.1.
 oldest_boot: >
-  Built and booted with the pinned recipe, unchanged. The build
-  ran in maven:3.9.11-eclipse-temurin-25. The boot ran in
-  eclipse-temurin:25-jdk, after that command created the postgis
-  and btree_gist extensions. PostGIS was on port 25432 and Redis
-  on port 25479. GET /actuator/health returned 200. The jar was
-  target/reitti-app.jar. Nothing else was installed. The Boot
-  parent on this commit is 4.1.1.
+  d3f0ba05f394de17882a2dd319330a3011de7a5e built and booted with
+  the pinned recipe, unchanged. Fresh clone, private Maven cache,
+  checkout of that SHA. Build command: docker run --rm --label
+  jago-clerk=1 -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src
+  maven:3.9.11-eclipse-temurin-25 mvn -B -DskipTests package
+  -Dmaven.repo.local=/root/.m2. It wrote target/reitti-app.jar.
+  PostGIS was imresamu/postgis:17-3.5-alpine on port 25432 and
+  Redis was redis:7-alpine on port 25479. The recipe's psql
+  command created btree_gist; postgis was already present in the
+  image. The boot was the recipe's eclipse-temurin:25-jdk
+  java -jar target/reitti-app.jar command on port 18091, started
+  detached so the HTTP check could run. GET /actuator/health
+  returned 200 with status UP. No cv job. The Boot parent on
+  this commit is 4.1.1.
 commits:
+  - sha: d3f0ba05f394de17882a2dd319330a3011de7a5e
+    date: 2026-09-24
+    subject: "feature(#1253) Sort jobs by JobState and enqueue timestamp (#1263)"
+    kind: feature
+    changes: Sorts the pending-job list by job state then enqueue time, and puts RUNNING first in the JobState enum so that order is the sort order.
+  - sha: 5de730c4fbe2a476142a81c516da62795649339f
+    date: 2026-09-25
+    subject: "feature(#1267) Add export support for raw location points timeline (#1269)"
+    kind: feature
+    changes: Adds GPX and page export of the consolidated raw-point timeline, and drops the relevant-only flag so a device export includes both relevant and imported points.
   - sha: 9339a14048cecf116d2ce90116140c1f14debcbf
     date: 2026-09-26
     subject: "1268 feature request handle sparse data better (#1272)"
@@ -62,17 +80,9 @@ commits:
     date: 2026-10-03
     subject: "Improve latest pr (#1303)"
     kind: feature
-  - sha: 6363e6380f232fb21aa4cc0a3e505a78bcd507c2
-    date: 2026-10-03
-    subject: "Improve latest pr (#1304)"
-    kind: feature
   - sha: 3aa3012ed09677c0ae4b75afa84b5efd8ec41e3d
     date: 2026-10-03
     subject: "security: setup flow only for local admins without a password (#1286)"
-    kind: feature
-  - sha: eafbdaa7c3f18c1730145d77ac37fa3fe29f6115
-    date: 2026-10-03
-    subject: "Improve latest pr (#1305)"
     kind: feature
   - sha: f5eac4bf68978d294bd3df7667e55535a7d80933
     date: 2026-10-03
@@ -383,6 +393,14 @@ skips:
     date: 2026-10-08
     subject: "feature(#1306) Remove animation from avatar bubble on the map (#1313)"
     reason: "no main Java"
+  - sha: eafbdaa7c3f18c1730145d77ac37fa3fe29f6115
+    date: 2026-10-03
+    subject: "Improve latest pr (#1305)"
+    reason: "refactor: inlines the same local-admin predicate in the two callers and renames their private lookup. The role, empty-password and empty-external-id conditions are identical"
+  - sha: 6363e6380f232fb21aa4cc0a3e505a78bcd507c2
+    date: 2026-10-03
+    subject: "Improve latest pr (#1304)"
+    reason: "refactor: re-nests the same OIDC already-linked decision and replaces the non-null non-blank string test with StringUtils.hasText"
   - sha: a4d4e63d8d359f44933e4b0ece495c044469e7c1
     date: 2026-10-03
     subject: "Translations update from Hosted Weblate (#1266)"
@@ -391,3 +409,19 @@ skips:
     date: 2026-09-29
     subject: "Add Patreon funding model to FUNDING.yml (#1278)"
     reason: "documentation"
+  - sha: 0ca3f86f8f953b362844d368ff80cfa0ad4ff9a4
+    date: 2026-09-25
+    subject: "1268 feature request handle sparse data better (#1270)"
+    reason: "no main Java"
+  - sha: 359b4ab8b621b27d208e5bf1a5cd32abcceb12da
+    date: 2026-09-24
+    subject: "Translations update from Hosted Weblate (#1259)"
+    reason: "no main Java (translation)"
+  - sha: 706eb56b9a40ca2941f8c858b0963d1efa80f000
+    date: 2026-09-24
+    subject: "feature(#1262) Allow setting additional groups via Docker Compose (#1265)"
+    reason: "no main Java"
+  - sha: 92691ad42bc975d80d6422d1efc267693352f9ad
+    date: 2026-09-24
+    subject: "feature(#1256) Improve point selection and viewport interaction in wo… (#1264)"
+    reason: "no main Java"

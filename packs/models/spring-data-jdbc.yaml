@@ -1,0 +1,54 @@
+# Model entries for what the pilot service uses of two libraries next
+# to Spring JDBC: spring-data-jdbc-core's OneToManyResultSetExtractor
+# (org.springframework.data.jdbc.core, the 1.2.1.RELEASE artifact of
+# the old Spring Data JDBC Extensions project) and spring-orm's
+# ObjectRetrievalFailureException. The Go side is rt/jdbc and
+# rt/tx/dao; the fixtures are jdbc/one-to-many-extractor,
+# jdbc/pilot-owner-save and jdbc/object-retrieval-failure.
+pack: spring-data-jdbc
+imports:
+  java: rt/java
+  jdbc: rt/jdbc
+  dao: rt/tx/dao
+
+types:
+  # An abstract ResultSetExtractor for a join of parents and children:
+  # an application class extends it, embedding the struct, and defines
+  # the three methods the class leaves abstract. The struct's
+  # extractData calls them on the object.
+  org/springframework/data/jdbc/core/OneToManyResultSetExtractor:
+    go: jdbc.OneToManyExtractor
+    embed: jdbc.OneToManyResultSetExtractor
+    supers: [org/springframework/jdbc/core/ResultSetExtractor]
+    members:
+      "<init>(Lorg/springframework/jdbc/core/RowMapper;Lorg/springframework/jdbc/core/RowMapper;)V": {go: Init}
+      "<init>(Lorg/springframework/jdbc/core/RowMapper;Lorg/springframework/jdbc/core/RowMapper;Lorg/springframework/data/jdbc/core/OneToManyResultSetExtractor$ExpectedResults;)V": {go: InitExpected}
+      "extractData(Ljava/sql/ResultSet;)Ljava/util/List;": {go: "$recv.As_OneToManyResultSetExtractor().ExtractDataList($th, $0)", thread: true}
+      "extractData(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "$recv.ExtractData($th, $0)", thread: true}
+      "mapPrimaryKey(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "$recv.MapPrimaryKey($th, $0)", thread: true}
+      "mapForeignKey(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "$recv.MapForeignKey($th, $0)", thread: true}
+      "addChild(Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.AddChild($th, $0, $1)", thread: true}
+  org/springframework/data/jdbc/core/OneToManyResultSetExtractor$ExpectedResults:
+    go: "*jdbc.ExpectedResults"
+    members:
+      "ANY": {go: "jdbc.ExpectedResultsAny"}
+      "ONE_AND_ONLY_ONE": {go: "jdbc.ExpectedResultsOneAndOnlyOne"}
+      "ONE_OR_NONE": {go: "jdbc.ExpectedResultsOneOrNone"}
+      "AT_LEAST_ONE": {go: "jdbc.ExpectedResultsAtLeastOne"}
+      "values()[Lorg/springframework/data/jdbc/core/OneToManyResultSetExtractor$ExpectedResults;": {go: "jdbc.ExpectedResultsValues()"}
+
+  # spring-orm's exception for an object that was not found by its
+  # identifier; the pilot's repositories throw it.
+  org/springframework/orm/ObjectRetrievalFailureException:
+    go: dao.ObjectRetrievalFailureThrowable
+    embed: dao.ObjectRetrievalFailureException
+    supers: [org/springframework/dao/DataRetrievalFailureException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Class;Ljava/lang/Object;)V": {go: InitClassIdentifier}
+      "<init>(Ljava/lang/Class;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitClassIdentifierMessageCause}
+      "<init>(Ljava/lang/String;Ljava/lang/Object;)V": {go: InitNameIdentifier}
+      "<init>(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitNameIdentifierMessageCause}
+      "getPersistentClass()Ljava/lang/Class;": {go: GetPersistentClass}
+      "getPersistentClassName()Ljava/lang/String;": {go: GetPersistentClassName}
+      "getIdentifier()Ljava/lang/Object;": {go: GetIdentifier}

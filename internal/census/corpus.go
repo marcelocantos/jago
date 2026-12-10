@@ -126,7 +126,7 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 	module := filepath.Join(src, s.Recipe.Subdir)
 	jar := filepath.Join(module, s.Recipe.Jar)
 	if matches, _ := filepath.Glob(jar); len(matches) > 0 {
-		return matches[0], nil
+		return bootJar(matches[0])
 	}
 	cache := filepath.Join(dir, "cache")
 	if err := os.MkdirAll(cache, 0o755); err != nil {
@@ -138,7 +138,10 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 	// when that exists.
 	if maven := filepath.Join(work, "tools", "maven"); dirExists(maven) {
 		env = append(env, "PATH="+filepath.Join(maven, "bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
-		if link := filepath.Join(cache, "maven"); !dirExists(link) {
+		if link := filepath.Join(cache, "maven"); !fileExists(filepath.Join(link, "bin", "mvn")) {
+			if err := os.RemoveAll(link); err != nil {
+				return "", err
+			}
 			if err := copyTree(maven, link); err != nil {
 				return "", err
 			}
@@ -197,6 +200,11 @@ func bootJar(path string) (string, error) {
 func dirExists(p string) bool {
 	info, err := os.Stat(p)
 	return err == nil && info.IsDir()
+}
+
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
 }
 
 func copyTree(src, dst string) error {

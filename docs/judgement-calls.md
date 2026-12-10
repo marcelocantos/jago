@@ -662,3 +662,24 @@ had started (the maker choosing its case).
 
 **Reversal cost.** None to the record. The owner may prefer to fix
 the pilot by hand; the rule and the hashes are in `corpus/DECISIONS.md`.
+
+## J21. Implementation language: Go (owner's decision, recorded mid-pass)
+
+**What the owner said.** The implementation language should be Go, in
+keeping with the target language.
+
+**Where the pass stood.** Already Go for the transpiler, the runtime
+packs, the oracle and the tools. Not Go: two Java sources that run
+inside a JVM (the javac export plugin and the Spring witness) and the
+Java recorder applications that fixtures come from, which have to be
+Java; and two shell scripts the oracle's maker wrote
+(`oracle/selftest.sh`, `oracle/selftest-concurrent.sh`), which do not.
+Reviewers committed Python and shell under `docs/reviews/` as their
+own evidence.
+
+**Choice.** Written into `AGENTS.md` as a rule. The oracle's two shell
+scripts are to be ported to Go by the oracle's maker at its next
+change (the orchestrator does not edit `oracle/`). Reviewers' scripts
+stay as they are: they are evidence, not product.
+
+**Reversal cost.** None.

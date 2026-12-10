@@ -16,13 +16,9 @@ imports:
   dao: rt/tx/dao
   tx: rt/tx
 
-x-throwable: &throwable
-  "<init>(Ljava/lang/String;)V": {go: InitM}
-  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-
+# JdbcOperations, the interface: what JdbcTemplate adds is on its own
+# entry.
 x-template: &template
-  "<init>(Ljavax/sql/DataSource;)V": {go: "jdbc.NewTemplate($0)"}
-  "getDataSource()Ljavax/sql/DataSource;": {go: GetDataSource}
   "execute(Ljava/lang/String;)V": {go: Execute, thread: true}
   "execute(Ljava/lang/String;Lorg/springframework/jdbc/core/PreparedStatementCallback;)Ljava/lang/Object;": {go: ExecuteCallback, thread: true}
   "execute(Lorg/springframework/jdbc/core/PreparedStatementCreator;Lorg/springframework/jdbc/core/PreparedStatementCallback;)Ljava/lang/Object;": {go: ExecuteCreatorCallback, thread: true}
@@ -73,11 +69,9 @@ x-template: &template
   "batchUpdate(Ljava/lang/String;Lorg/springframework/jdbc/core/BatchPreparedStatementSetter;)[I": {go: BatchUpdateSetter, thread: true}
   "batchUpdate(Ljava/lang/String;Ljava/util/Collection;ILorg/springframework/jdbc/core/ParameterizedPreparedStatementSetter;)[[I": {go: BatchUpdateParameterized, thread: true}
 
+# NamedParameterJdbcOperations, the interface.
 x-named: &named
-  "<init>(Ljavax/sql/DataSource;)V": {go: "jdbc.NewNamedTemplateDataSource($0)"}
-  "<init>(Lorg/springframework/jdbc/core/JdbcOperations;)V": {go: "jdbc.NewNamedTemplate($0)"}
   "getJdbcOperations()Lorg/springframework/jdbc/core/JdbcOperations;": {go: GetJdbcOperations}
-  "getJdbcTemplate()Lorg/springframework/jdbc/core/JdbcTemplate;": {go: GetJdbcTemplate}
   "update(Ljava/lang/String;Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)I": {go: Update, thread: true}
   "update(Ljava/lang/String;Ljava/util/Map;)I": {go: UpdateMap, thread: true}
   "update(Ljava/lang/String;Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;Lorg/springframework/jdbc/support/KeyHolder;)I": {go: UpdateKeys, thread: true}
@@ -106,11 +100,27 @@ types:
   # The stereotype annotation the wiring generator reads.
   org/springframework/stereotype/Repository:
     all_members: true
+  # Marks a bean that must be created after the database is
+  # initialised: after the SqlInitializer bean (beans: below).
+  org/springframework/boot/sql/init/dependency/DependsOnDatabaseInitialization:
+    all_members: true
 
+  # The statement settings (fetch size, max rows, query timeout) are
+  # applied to every statement the template creates; fixture
+  # jdbc/statement-timeouts.
   org/springframework/jdbc/core/JdbcTemplate:
     go: "*jdbc.Template"
     supers: [org/springframework/jdbc/core/JdbcOperations]
-    members: *template
+    members:
+      <<: *template
+      "<init>(Ljavax/sql/DataSource;)V": {go: "jdbc.NewTemplate($0)"}
+      "getDataSource()Ljavax/sql/DataSource;": {go: GetDataSource}
+      "setFetchSize(I)V": {go: SetFetchSize}
+      "getFetchSize()I": {go: GetFetchSize}
+      "setMaxRows(I)V": {go: SetMaxRows}
+      "getMaxRows()I": {go: GetMaxRows}
+      "setQueryTimeout(I)V": {go: SetQueryTimeout}
+      "getQueryTimeout()I": {go: GetQueryTimeout}
   org/springframework/jdbc/core/JdbcOperations:
     go: "*jdbc.Template"
     members: *template
@@ -118,20 +128,32 @@ types:
   org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate:
     go: "*jdbc.NamedTemplate"
     supers: [org/springframework/jdbc/core/namedparam/NamedParameterJdbcOperations]
-    members: *named
+    members:
+      <<: *named
+      "<init>(Ljavax/sql/DataSource;)V": {go: "jdbc.NewNamedTemplateDataSource($0)"}
+      "<init>(Lorg/springframework/jdbc/core/JdbcOperations;)V": {go: "jdbc.NewNamedTemplate($0)"}
+      "getJdbcTemplate()Lorg/springframework/jdbc/core/JdbcTemplate;": {go: GetJdbcTemplate}
   org/springframework/jdbc/core/namedparam/NamedParameterJdbcOperations:
     go: "*jdbc.NamedTemplate"
     members: *named
 
-  # The callback interfaces: Go funcs that take the thread first.
+  # RowMapper and ResultSetExtractor are Go interfaces whose method
+  # takes the thread first: Spring has classes that implement them and
+  # that applications extend (BeanPropertyRowMapper,
+  # OneToManyResultSetExtractor), and an application class is one by
+  # having or inheriting the method. A lambda is wrapped in the Func
+  # adapter.
   org/springframework/jdbc/core/RowMapper:
     go: jdbc.RowMapper
     members:
-      "mapRow(Ljava/sql/ResultSet;I)Ljava/lang/Object;": {go: "$recv($th, $args)", thread: true}
+      "mapRow(Ljava/sql/ResultSet;I)Ljava/lang/Object;": {go: "$recv.MapRow($th, $0, $1)", thread: true}
+      "lambda:mapRow(Ljava/sql/ResultSet;I)Ljava/lang/Object;": {go: "jdbc.RowMapperFunc($0)", thread: true}
   org/springframework/jdbc/core/ResultSetExtractor:
     go: jdbc.ResultSetExtractor
     members:
-      "extractData(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "$recv($th, $args)", thread: true}
+      "extractData(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "$recv.ExtractData($th, $0)", thread: true}
+      "lambda:extractData(Ljava/sql/ResultSet;)Ljava/lang/Object;": {go: "jdbc.ResultSetExtractorFunc($0)", thread: true}
+  # The other callback interfaces: Go funcs that take the thread first.
   org/springframework/jdbc/core/RowCallbackHandler:
     go: jdbc.RowCallbackHandler
     members:
@@ -160,28 +182,53 @@ types:
     go: jdbc.ParameterizedPreparedStatementSetter
     members:
       "setValues(Ljava/sql/PreparedStatement;Ljava/lang/Object;)V": {go: "$recv($th, $args)", thread: true}
-  # Implemented by an application class with two methods.
+  # Implemented by an application class with two methods: a Go
+  # interface.
   org/springframework/jdbc/core/BatchPreparedStatementSetter:
     go: jdbc.BatchPreparedStatementSetter
     members:
-      "setValues(Ljava/sql/PreparedStatement;I)V": {go: SetValues, thread: true}
-      "getBatchSize()I": {go: GetBatchSize}
+      "setValues(Ljava/sql/PreparedStatement;I)V": {go: "$recv.SetValues($th, $0, $1)", thread: true}
+      "getBatchSize()I": {go: "$recv.GetBatchSize()"}
 
   # Row mappers Spring provides, as RowMapper values. The class-based
-  # one needs the bean descriptors of the class it names
-  # (jdbc.RegisterBean), so its argument must be a constant.
+  # ones need the bean descriptors of the class they name
+  # (jdbc.RegisterBean), so the class argument must be a constant: a
+  # generator can then emit the descriptors.
   org/springframework/jdbc/core/SingleColumnRowMapper:
     go: jdbc.RowMapper
+    supers: [org/springframework/jdbc/core/RowMapper]
     members:
       "<init>(Ljava/lang/Class;)V": {go: "jdbc.SingleColumnRowMapper($0)"}
   org/springframework/jdbc/core/ColumnMapRowMapper:
     go: jdbc.RowMapper
+    supers: [org/springframework/jdbc/core/RowMapper]
     members:
       "<init>()V": {go: "jdbc.ColumnMapRowMapper()"}
   org/springframework/jdbc/core/SimplePropertyRowMapper:
     go: jdbc.RowMapper
+    supers: [org/springframework/jdbc/core/RowMapper]
     members:
       "<init>(Ljava/lang/Class;)V": {go: "jdbc.SimplePropertyRowMapper($0)", dynamic: [0]}
+  # BeanPropertyRowMapper maps columns to the setters of a class. An
+  # application class may extend it (the pilot has an anonymous one
+  # that overrides mapRow): it embeds jdbc.BeanPropertyMapper. Fixture
+  # jdbc/bean-row-mapper.
+  org/springframework/jdbc/core/BeanPropertyRowMapper:
+    go: jdbc.BeanPropertyRowMapperValue
+    embed: jdbc.BeanPropertyMapper
+    supers: [org/springframework/jdbc/core/RowMapper]
+    members:
+      "<init>()V": {go: Init}
+      "<init>(Ljava/lang/Class;)V": {go: InitClass, dynamic: [0]}
+      "<init>(Ljava/lang/Class;Z)V": {go: InitChecked, dynamic: [0]}
+      "newInstance(Ljava/lang/Class;)Lorg/springframework/jdbc/core/BeanPropertyRowMapper;": {go: "jdbc.BeanPropertyRowMapper($0)", dynamic: [0]}
+      "mapRow(Ljava/sql/ResultSet;I)Ljava/lang/Object;": {go: "$recv.MapRow($th, $0, $1)", thread: true}
+      "setMappedClass(Ljava/lang/Class;)V": {go: "$recv.As_BeanPropertyMapper().SetMappedClass($0)", dynamic: [0]}
+      "getMappedClass()Ljava/lang/Class;": {go: "$recv.As_BeanPropertyMapper().GetMappedClass()"}
+      "setCheckFullyPopulated(Z)V": {go: "$recv.As_BeanPropertyMapper().SetCheckFullyPopulated($0)"}
+      "isCheckFullyPopulated()Z": {go: "$recv.As_BeanPropertyMapper().IsCheckFullyPopulated()"}
+      "setPrimitivesDefaultedForNullValue(Z)V": {go: "$recv.As_BeanPropertyMapper().SetPrimitivesDefaultedForNullValue($0)"}
+      "isPrimitivesDefaultedForNullValue()Z": {go: "$recv.As_BeanPropertyMapper().IsPrimitivesDefaultedForNullValue()"}
 
   org/springframework/jdbc/core/SqlParameterValue:
     go: "*jdbc.SqlParameterValue"
@@ -215,6 +262,8 @@ types:
     members:
       "<init>(Ljava/lang/Object;)V": {go: "jdbc.NewBeanPropertySqlParameterSource($0)"}
       "registerSqlType(Ljava/lang/String;I)V": {go: RegisterSqlType}
+      "getParameterNames()[Ljava/lang/String;": {go: GetParameterNames}
+      "getReadablePropertyNames()[Ljava/lang/String;": {go: GetReadablePropertyNames}
 
   org/springframework/jdbc/support/KeyHolder:
     go: "*jdbc.KeyHolder"
@@ -228,6 +277,74 @@ types:
     supers: [org/springframework/jdbc/support/KeyHolder]
     members:
       "<init>()V": {go: "jdbc.NewKeyHolder()"}
+
+  # SimpleJdbcInsert. It reads the table's columns from the database
+  # the first time it is used (pgjdbc's metadata queries, reproduced on
+  # the wire) and builds the INSERT from them; fixtures
+  # jdbc/pilot-owner-save, jdbc/insert-surface, jdbc/insert-metadata.
+  org/springframework/jdbc/core/simple/SimpleJdbcInsertOperations:
+    go: "*jdbc.SimpleJdbcInsert"
+    members:
+      "withTableName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: WithTableName}
+      "withSchemaName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: WithSchemaName}
+      "withCatalogName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: WithCatalogName}
+      "usingColumns([Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: UsingColumns}
+      "usingGeneratedKeyColumns([Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: UsingGeneratedKeyColumns}
+      "usingQuotedIdentifiers()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: UsingQuotedIdentifiers}
+      "withoutTableColumnMetaDataAccess()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: WithoutTableColumnMetaDataAccess}
+      "includeSynonymsForTableColumnMetaData()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsertOperations;": {go: IncludeSynonymsForTableColumnMetaData}
+      "execute(Ljava/util/Map;)I": {go: Execute, thread: true}
+      "execute(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)I": {go: ExecuteSource, thread: true}
+      "executeAndReturnKey(Ljava/util/Map;)Ljava/lang/Number;": {go: ExecuteAndReturnKey, thread: true}
+      "executeAndReturnKey(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)Ljava/lang/Number;": {go: ExecuteAndReturnKeySource, thread: true}
+      "executeAndReturnKeyHolder(Ljava/util/Map;)Lorg/springframework/jdbc/support/KeyHolder;": {go: ExecuteAndReturnKeyHolder, thread: true}
+      "executeAndReturnKeyHolder(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)Lorg/springframework/jdbc/support/KeyHolder;": {go: ExecuteAndReturnKeyHolderSource, thread: true}
+      "executeBatch([Ljava/util/Map;)[I": {go: ExecuteBatch, thread: true}
+      "executeBatch([Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)[I": {go: ExecuteBatchSources, thread: true}
+  org/springframework/jdbc/core/simple/AbstractJdbcInsert:
+    go: "*jdbc.SimpleJdbcInsert"
+    members:
+      "getJdbcTemplate()Lorg/springframework/jdbc/core/JdbcTemplate;": {go: GetJdbcTemplate}
+      "setTableName(Ljava/lang/String;)V": {go: SetTableName}
+      "getTableName()Ljava/lang/String;": {go: GetTableName}
+      "setSchemaName(Ljava/lang/String;)V": {go: SetSchemaName}
+      "getSchemaName()Ljava/lang/String;": {go: GetSchemaName}
+      "setCatalogName(Ljava/lang/String;)V": {go: SetCatalogName}
+      "getCatalogName()Ljava/lang/String;": {go: GetCatalogName}
+      "setColumnNames(Ljava/util/List;)V": {go: SetColumnNames}
+      "getColumnNames()Ljava/util/List;": {go: GetColumnNames}
+      "setGeneratedKeyName(Ljava/lang/String;)V": {go: SetGeneratedKeyName}
+      "setGeneratedKeyNames([Ljava/lang/String;)V": {go: SetGeneratedKeyNames}
+      "getGeneratedKeyNames()[Ljava/lang/String;": {go: GetGeneratedKeyNames}
+      "setAccessTableColumnMetaData(Z)V": {go: SetAccessTableColumnMetaData}
+      "setQuoteIdentifiers(Z)V": {go: SetQuoteIdentifiers}
+      "isQuoteIdentifiers()Z": {go: IsQuoteIdentifiers}
+      "getInsertString()Ljava/lang/String;": {go: GetInsertString}
+      "getInsertTypes()[I": {go: GetInsertTypes}
+      "compile()V": {go: Compile, thread: true}
+      "isCompiled()Z": {go: IsCompiled}
+  org/springframework/jdbc/core/simple/SimpleJdbcInsert:
+    go: "*jdbc.SimpleJdbcInsert"
+    supers: [org/springframework/jdbc/core/simple/AbstractJdbcInsert, org/springframework/jdbc/core/simple/SimpleJdbcInsertOperations]
+    members:
+      "<init>(Ljavax/sql/DataSource;)V": {go: "jdbc.NewSimpleJdbcInsert($0)"}
+      "<init>(Lorg/springframework/jdbc/core/JdbcTemplate;)V": {go: "jdbc.NewSimpleJdbcInsertTemplate($0)"}
+      "withTableName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: WithTableName}
+      "withSchemaName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: WithSchemaName}
+      "withCatalogName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: WithCatalogName}
+      "usingColumns([Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: UsingColumns}
+      "usingGeneratedKeyColumns([Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: UsingGeneratedKeyColumns}
+      "usingQuotedIdentifiers()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: UsingQuotedIdentifiers}
+      "withoutTableColumnMetaDataAccess()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: WithoutTableColumnMetaDataAccess}
+      "includeSynonymsForTableColumnMetaData()Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;": {go: IncludeSynonymsForTableColumnMetaData}
+      "execute(Ljava/util/Map;)I": {go: Execute, thread: true}
+      "execute(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)I": {go: ExecuteSource, thread: true}
+      "executeAndReturnKey(Ljava/util/Map;)Ljava/lang/Number;": {go: ExecuteAndReturnKey, thread: true}
+      "executeAndReturnKey(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)Ljava/lang/Number;": {go: ExecuteAndReturnKeySource, thread: true}
+      "executeAndReturnKeyHolder(Ljava/util/Map;)Lorg/springframework/jdbc/support/KeyHolder;": {go: ExecuteAndReturnKeyHolder, thread: true}
+      "executeAndReturnKeyHolder(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)Lorg/springframework/jdbc/support/KeyHolder;": {go: ExecuteAndReturnKeyHolderSource, thread: true}
+      "executeBatch([Ljava/util/Map;)[I": {go: ExecuteBatch, thread: true}
+      "executeBatch([Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)[I": {go: ExecuteBatchSources, thread: true}
 
   # JdbcClient (Spring Framework 6.1 and later).
   org/springframework/jdbc/core/simple/JdbcClient:
@@ -315,7 +432,11 @@ types:
       "getUpdateCount()I": {go: GetUpdateCount}
       "getConnection()Ljava/sql/Connection;": {go: GetConnection}
       "setQueryTimeout(I)V": {go: SetQueryTimeout}
+      "getQueryTimeout()I": {go: GetQueryTimeout}
       "setFetchSize(I)V": {go: SetFetchSize}
+      "getFetchSize()I": {go: GetFetchSize}
+      "setMaxRows(I)V": {go: SetMaxRows}
+      "getMaxRows()I": {go: GetMaxRows}
       "close()V": {go: Close}
   java/sql/PreparedStatement:
     go: "*jdbc.PreparedStatement"
@@ -336,6 +457,7 @@ types:
       "setTimestamp(ILjava/sql/Timestamp;)V": {go: SetTimestamp}
       "setObject(ILjava/lang/Object;)V": {go: SetObject}
       "setObject(ILjava/lang/Object;I)V": {go: SetObjectType}
+      "setNString(ILjava/lang/String;)V": {go: SetNString}
       "executeUpdate()I": {go: "$recv.ExecuteUpdate()"}
       "executeQuery()Ljava/sql/ResultSet;": {go: "$recv.ExecuteQuery()"}
       "execute()Z": {go: "$recv.Execute()"}
@@ -344,7 +466,11 @@ types:
       "getGeneratedKeys()Ljava/sql/ResultSet;": {go: GetGeneratedKeys}
       "getConnection()Ljava/sql/Connection;": {go: GetConnection}
       "setQueryTimeout(I)V": {go: SetQueryTimeout}
+      "getQueryTimeout()I": {go: GetQueryTimeout}
       "setFetchSize(I)V": {go: SetFetchSize}
+      "getFetchSize()I": {go: GetFetchSize}
+      "setMaxRows(I)V": {go: SetMaxRows}
+      "getMaxRows()I": {go: GetMaxRows}
       "close()V": {go: Close}
   java/sql/ResultSet:
     go: "*jdbc.ResultSet"
@@ -476,101 +602,320 @@ types:
       "getValue()Ljava/lang/String;": {go: GetValue}
       "setValue(Ljava/lang/String;)V": {go: SetValue}
 
-  # java.sql.SQLException and the driver's and pool's exceptions.
+  # java.sql.SQLException and the driver's and pool's exceptions. The Go
+  # type of an expression of one of these classes is an interface that
+  # carries the class's accessors (jdbc.SQLThrowable and its
+  # subtypes), so a call of getSQLState is a method call on it; the
+  # struct an application subclass embeds is named by embed.
   java/sql/SQLException:
-    go: java.Throwable
+    go: jdbc.SQLThrowable
     embed: jdbc.SQLException
     supers: [java/lang/Exception]
     members:
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitStateCode}
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
       "<init>(Ljava/lang/String;)V": {go: InitM}
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
       "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitStateCause}
-      "getSQLState()Ljava/lang/String;": {go: "$recv.As_SQLException().GetSQLState()"}
-      "getErrorCode()I": {go: "$recv.As_SQLException().GetErrorCode()"}
-      "getNextException()Ljava/sql/SQLException;": {go: "$recv.As_SQLException().GetNextException()"}
-  java/sql/BatchUpdateException: {go: java.Throwable, embed: jdbc.BatchUpdateException, supers: [java/sql/SQLException]}
-  java/sql/SQLTransientException: {go: java.Throwable, embed: jdbc.SQLTransientException, supers: [java/sql/SQLException]}
-  java/sql/SQLTransientConnectionException: {go: java.Throwable, embed: jdbc.SQLTransientConnectionException, supers: [java/sql/SQLTransientException]}
-  java/sql/SQLNonTransientException: {go: java.Throwable, embed: jdbc.SQLNonTransientException, supers: [java/sql/SQLException]}
-  java/sql/SQLFeatureNotSupportedException: {go: java.Throwable, embed: jdbc.SQLFeatureNotSupportedException, supers: [java/sql/SQLNonTransientException]}
-  org/postgresql/util/PSQLException: {go: java.Throwable, embed: jdbc.PSQLException, supers: [java/sql/SQLException]}
+      "getSQLState()Ljava/lang/String;": {go: GetSQLState}
+      "getErrorCode()I": {go: GetErrorCode}
+      "getNextException()Ljava/sql/SQLException;": {go: GetNextException}
+      "setNextException(Ljava/sql/SQLException;)V": {go: SetNextException}
+  java/sql/BatchUpdateException:
+    go: jdbc.BatchUpdateThrowable
+    embed: jdbc.BatchUpdateException
+    supers: [java/sql/SQLException]
+    members:
+      "getUpdateCounts()[I": {go: GetUpdateCounts}
+  java/sql/SQLTransientException:
+    go: jdbc.SQLThrowable
+    embed: jdbc.SQLTransientException
+    supers: [java/sql/SQLException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitStateCode}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitStateCause}
+  java/sql/SQLTransientConnectionException:
+    go: jdbc.SQLThrowable
+    embed: jdbc.SQLTransientConnectionException
+    supers: [java/sql/SQLTransientException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitStateCode}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitStateCause}
+  java/sql/SQLNonTransientException:
+    go: jdbc.SQLThrowable
+    embed: jdbc.SQLNonTransientException
+    supers: [java/sql/SQLException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitStateCode}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitStateCause}
+  java/sql/SQLFeatureNotSupportedException:
+    go: jdbc.SQLThrowable
+    embed: jdbc.SQLFeatureNotSupportedException
+    supers: [java/sql/SQLNonTransientException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitState}
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitStateCode}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitStateCause}
+  org/postgresql/util/PSQLException:
+    go: jdbc.SQLThrowable
+    embed: jdbc.PSQLException
+    supers: [java/sql/SQLException]
 
-  # Spring's data access exceptions.
+  # Spring's exceptions. Every one is a NestedRuntimeException, whose
+  # accessors (getRootCause, getMostSpecificCause, contains) are on the
+  # Go type tx.NestedThrowable; a class with accessors of its own has
+  # its own subtype of it. getMessage, getCause and the rest of
+  # Throwable come from java.lang.Throwable's model.
   org/springframework/core/NestedRuntimeException:
-    go: java.Throwable
+    go: tx.NestedThrowable
     embed: tx.NestedRuntimeException
     supers: [java/lang/RuntimeException]
     members:
       "<init>(Ljava/lang/String;)V": {go: InitM}
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-      "getRootCause()Ljava/lang/Throwable;": {go: "$recv.As_NestedRuntimeException().GetRootCause()"}
-      "getMostSpecificCause()Ljava/lang/Throwable;": {go: "$recv.As_NestedRuntimeException().GetMostSpecificCause()"}
-  org/springframework/core/convert/ConversionFailedException: {go: java.Throwable, embed: jdbc.ConversionFailedException, supers: [org/springframework/core/NestedRuntimeException]}
-  org/springframework/dao/DataAccessException: {go: java.Throwable, embed: dao.DataAccessException, supers: [org/springframework/core/NestedRuntimeException], members: *throwable}
-  org/springframework/dao/NonTransientDataAccessException: {go: java.Throwable, embed: dao.NonTransientDataAccessException, supers: [org/springframework/dao/DataAccessException], members: *throwable}
-  org/springframework/dao/TransientDataAccessException: {go: java.Throwable, embed: dao.TransientDataAccessException, supers: [org/springframework/dao/DataAccessException], members: *throwable}
-  org/springframework/dao/RecoverableDataAccessException: {go: java.Throwable, embed: dao.RecoverableDataAccessException, supers: [org/springframework/dao/DataAccessException], members: *throwable}
-  org/springframework/dao/CleanupFailureDataAccessException: {go: java.Throwable, embed: dao.CleanupFailureDataAccessException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/DataIntegrityViolationException: {go: java.Throwable, embed: dao.DataIntegrityViolationException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/DuplicateKeyException: {go: java.Throwable, embed: dao.DuplicateKeyException, supers: [org/springframework/dao/DataIntegrityViolationException], members: *throwable}
-  org/springframework/dao/DataRetrievalFailureException: {go: java.Throwable, embed: dao.DataRetrievalFailureException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/InvalidDataAccessApiUsageException: {go: java.Throwable, embed: dao.InvalidDataAccessApiUsageException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/InvalidDataAccessResourceUsageException: {go: java.Throwable, embed: dao.InvalidDataAccessResourceUsageException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/IncorrectUpdateSemanticsDataAccessException: {go: java.Throwable, embed: dao.IncorrectUpdateSemanticsDataAccessException, supers: [org/springframework/dao/InvalidDataAccessResourceUsageException], members: *throwable}
-  org/springframework/dao/TypeMismatchDataAccessException: {go: java.Throwable, embed: dao.TypeMismatchDataAccessException, supers: [org/springframework/dao/InvalidDataAccessResourceUsageException], members: *throwable}
-  org/springframework/dao/NonTransientDataAccessResourceException: {go: java.Throwable, embed: dao.NonTransientDataAccessResourceException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/DataAccessResourceFailureException: {go: java.Throwable, embed: dao.DataAccessResourceFailureException, supers: [org/springframework/dao/NonTransientDataAccessResourceException], members: *throwable}
-  org/springframework/dao/PermissionDeniedDataAccessException: {go: java.Throwable, embed: dao.PermissionDeniedDataAccessException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/UncategorizedDataAccessException: {go: java.Throwable, embed: dao.UncategorizedDataAccessException, supers: [org/springframework/dao/NonTransientDataAccessException], members: *throwable}
-  org/springframework/dao/ConcurrencyFailureException: {go: java.Throwable, embed: dao.ConcurrencyFailureException, supers: [org/springframework/dao/TransientDataAccessException], members: *throwable}
-  org/springframework/dao/OptimisticLockingFailureException: {go: java.Throwable, embed: dao.OptimisticLockingFailureException, supers: [org/springframework/dao/ConcurrencyFailureException], members: *throwable}
-  org/springframework/dao/PessimisticLockingFailureException: {go: java.Throwable, embed: dao.PessimisticLockingFailureException, supers: [org/springframework/dao/ConcurrencyFailureException], members: *throwable}
-  org/springframework/dao/CannotAcquireLockException: {go: java.Throwable, embed: dao.CannotAcquireLockException, supers: [org/springframework/dao/PessimisticLockingFailureException], members: *throwable}
-  org/springframework/dao/CannotSerializeTransactionException: {go: java.Throwable, embed: dao.CannotSerializeTransactionException, supers: [org/springframework/dao/PessimisticLockingFailureException], members: *throwable}
-  org/springframework/dao/DeadlockLoserDataAccessException: {go: java.Throwable, embed: dao.DeadlockLoserDataAccessException, supers: [org/springframework/dao/PessimisticLockingFailureException], members: *throwable}
-  org/springframework/dao/QueryTimeoutException: {go: java.Throwable, embed: dao.QueryTimeoutException, supers: [org/springframework/dao/TransientDataAccessException], members: *throwable}
-  org/springframework/dao/TransientDataAccessResourceException: {go: java.Throwable, embed: dao.TransientDataAccessResourceException, supers: [org/springframework/dao/TransientDataAccessException], members: *throwable}
+      "getRootCause()Ljava/lang/Throwable;": {go: GetRootCause}
+      "getMostSpecificCause()Ljava/lang/Throwable;": {go: GetMostSpecificCause}
+      "contains(Ljava/lang/Class;)Z": {go: Contains}
+  org/springframework/core/convert/ConversionFailedException:
+    go: tx.NestedThrowable
+    embed: jdbc.ConversionFailedException
+    supers: [org/springframework/core/NestedRuntimeException]
+  org/springframework/dao/DataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.DataAccessException
+    supers: [org/springframework/core/NestedRuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/NonTransientDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.NonTransientDataAccessException
+    supers: [org/springframework/dao/DataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/TransientDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.TransientDataAccessException
+    supers: [org/springframework/dao/DataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/RecoverableDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.RecoverableDataAccessException
+    supers: [org/springframework/dao/DataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/CleanupFailureDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.CleanupFailureDataAccessException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/DataIntegrityViolationException:
+    go: tx.NestedThrowable
+    embed: dao.DataIntegrityViolationException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/DuplicateKeyException:
+    go: tx.NestedThrowable
+    embed: dao.DuplicateKeyException
+    supers: [org/springframework/dao/DataIntegrityViolationException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/DataRetrievalFailureException:
+    go: tx.NestedThrowable
+    embed: dao.DataRetrievalFailureException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/InvalidDataAccessApiUsageException:
+    go: tx.NestedThrowable
+    embed: dao.InvalidDataAccessApiUsageException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/InvalidDataAccessResourceUsageException:
+    go: tx.NestedThrowable
+    embed: dao.InvalidDataAccessResourceUsageException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/IncorrectUpdateSemanticsDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.IncorrectUpdateSemanticsDataAccessException
+    supers: [org/springframework/dao/InvalidDataAccessResourceUsageException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/TypeMismatchDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.TypeMismatchDataAccessException
+    supers: [org/springframework/dao/InvalidDataAccessResourceUsageException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/NonTransientDataAccessResourceException:
+    go: tx.NestedThrowable
+    embed: dao.NonTransientDataAccessResourceException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/DataAccessResourceFailureException:
+    go: tx.NestedThrowable
+    embed: dao.DataAccessResourceFailureException
+    supers: [org/springframework/dao/NonTransientDataAccessResourceException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/PermissionDeniedDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.PermissionDeniedDataAccessException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/UncategorizedDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.UncategorizedDataAccessException
+    supers: [org/springframework/dao/NonTransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/ConcurrencyFailureException:
+    go: tx.NestedThrowable
+    embed: dao.ConcurrencyFailureException
+    supers: [org/springframework/dao/TransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/OptimisticLockingFailureException:
+    go: tx.NestedThrowable
+    embed: dao.OptimisticLockingFailureException
+    supers: [org/springframework/dao/ConcurrencyFailureException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/PessimisticLockingFailureException:
+    go: tx.NestedThrowable
+    embed: dao.PessimisticLockingFailureException
+    supers: [org/springframework/dao/ConcurrencyFailureException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/CannotAcquireLockException:
+    go: tx.NestedThrowable
+    embed: dao.CannotAcquireLockException
+    supers: [org/springframework/dao/PessimisticLockingFailureException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/CannotSerializeTransactionException:
+    go: tx.NestedThrowable
+    embed: dao.CannotSerializeTransactionException
+    supers: [org/springframework/dao/PessimisticLockingFailureException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/DeadlockLoserDataAccessException:
+    go: tx.NestedThrowable
+    embed: dao.DeadlockLoserDataAccessException
+    supers: [org/springframework/dao/PessimisticLockingFailureException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/QueryTimeoutException:
+    go: tx.NestedThrowable
+    embed: dao.QueryTimeoutException
+    supers: [org/springframework/dao/TransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  org/springframework/dao/TransientDataAccessResourceException:
+    go: tx.NestedThrowable
+    embed: dao.TransientDataAccessResourceException
+    supers: [org/springframework/dao/TransientDataAccessException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
   org/springframework/dao/IncorrectResultSizeDataAccessException:
-    go: java.Throwable
+    go: dao.IncorrectResultSizeThrowable
     embed: dao.IncorrectResultSizeDataAccessException
     supers: [org/springframework/dao/DataRetrievalFailureException]
     members:
       "<init>(I)V": {go: InitSize}
       "<init>(II)V": {go: InitSizes}
       "<init>(Ljava/lang/String;I)V": {go: InitMessageSize}
-      "getExpectedSize()I": {go: "$recv.As_IncorrectResultSizeDataAccessException().GetExpectedSize()"}
-      "getActualSize()I": {go: "$recv.As_IncorrectResultSizeDataAccessException().GetActualSize()"}
+      "getExpectedSize()I": {go: GetExpectedSize}
+      "getActualSize()I": {go: GetActualSize}
   org/springframework/dao/EmptyResultDataAccessException:
-    go: java.Throwable
+    go: dao.IncorrectResultSizeThrowable
     embed: dao.EmptyResultDataAccessException
     supers: [org/springframework/dao/IncorrectResultSizeDataAccessException]
     members:
       "<init>(I)V": {go: InitExpected}
       "<init>(Ljava/lang/String;I)V": {go: InitMessageExpected}
   org/springframework/jdbc/BadSqlGrammarException:
-    go: java.Throwable
+    go: jdbc.BadSqlGrammarThrowable
     embed: jdbc.BadSqlGrammarException
     supers: [org/springframework/dao/InvalidDataAccessResourceUsageException]
     members:
       "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/sql/SQLException;)V": {go: InitTask}
-      "getSql()Ljava/lang/String;": {go: "$recv.As_BadSqlGrammarException().GetSql()"}
-      "getSQLException()Ljava/sql/SQLException;": {go: "$recv.As_BadSqlGrammarException().GetSQLException()"}
+      "getSql()Ljava/lang/String;": {go: GetSql}
+      "getSQLException()Ljava/sql/SQLException;": {go: GetSQLException}
   org/springframework/jdbc/UncategorizedSQLException:
-    go: java.Throwable
+    go: jdbc.UncategorizedSQLThrowable
     embed: jdbc.UncategorizedSQLException
     supers: [org/springframework/dao/UncategorizedDataAccessException]
     members:
-      "getSql()Ljava/lang/String;": {go: "$recv.As_UncategorizedSQLException().GetSql()"}
-      "getSQLException()Ljava/sql/SQLException;": {go: "$recv.As_UncategorizedSQLException().GetSQLException()"}
-  org/springframework/jdbc/CannotGetJdbcConnectionException: {go: java.Throwable, embed: jdbc.CannotGetJdbcConnectionException, supers: [org/springframework/dao/DataAccessResourceFailureException], members: *throwable}
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/sql/SQLException;)V": {go: InitTask}
+      "getSql()Ljava/lang/String;": {go: GetSql}
+      "getSQLException()Ljava/sql/SQLException;": {go: GetSQLException}
+  org/springframework/jdbc/CannotGetJdbcConnectionException:
+    go: tx.NestedThrowable
+    embed: jdbc.CannotGetJdbcConnectionException
+    supers: [org/springframework/dao/DataAccessResourceFailureException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/sql/SQLException;)V": {go: InitSQLException}
   org/springframework/jdbc/IncorrectResultSetColumnCountException:
-    go: java.Throwable
+    go: jdbc.IncorrectResultSetColumnCountThrowable
     embed: jdbc.IncorrectResultSetColumnCountException
     supers: [org/springframework/dao/DataRetrievalFailureException]
     members:
       "<init>(II)V": {go: InitCounts}
-  org/springframework/jdbc/InvalidResultSetAccessException: {go: java.Throwable, embed: jdbc.InvalidResultSetAccessException, supers: [org/springframework/dao/InvalidDataAccessResourceUsageException]}
+      "getExpectedCount()I": {go: GetExpectedCount}
+      "getActualCount()I": {go: GetActualCount}
+  org/springframework/jdbc/InvalidResultSetAccessException:
+    go: tx.NestedThrowable
+    embed: jdbc.InvalidResultSetAccessException
+    supers: [org/springframework/dao/InvalidDataAccessResourceUsageException]
+  # What a batch split into several (batchUpdate with a batch size)
+  # reports when a later batch fails.
+  org/springframework/jdbc/core/AggregatedBatchUpdateException:
+    go: jdbc.AggregatedBatchUpdateThrowable
+    embed: jdbc.AggregatedBatchUpdateException
+    supers: [java/sql/BatchUpdateException]
+    members:
+      "getSuccessfulUpdateCounts()[[I": {go: GetSuccessfulUpdateCounts}
+      "getOriginalException()Ljava/sql/BatchUpdateException;": {go: GetOriginalException}
 
 # The framework beans Go can build, keyed by the type Spring Boot's
 # auto-configuration declares for the bean (Boot 3 and Boot 4 declare
@@ -591,6 +936,19 @@ beans:
   - type: org/springframework/jdbc/core/simple/JdbcClient
     go_type: "*jdbc.Client"
     go: "jdbc.NewClientNamed($dep(org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate))"
+  # The bean that runs SQL scripts at start-up, which beans annotated
+  # @DependsOnDatabaseInitialization wait for (Boot 3's class, then
+  # Boot 4's). Running scripts is not implemented: the constructor
+  # refuses spring.sql.init.mode=always by name and is inert otherwise,
+  # as Boot is against a database that is not embedded.
+  - type: org/springframework/boot/autoconfigure/sql/init/SqlDataSourceScriptDatabaseInitializer
+    go_type: "*jdbc.SqlInitializer"
+    go: "jdbc.NewSqlInitializer($dep(javax/sql/DataSource), $env)"
+    fallible: true
+  - type: org/springframework/boot/jdbc/autoconfigure/ApplicationDataSourceScriptDatabaseInitializer
+    go_type: "*jdbc.SqlInitializer"
+    go: "jdbc.NewSqlInitializer($dep(javax/sql/DataSource), $env)"
+    fallible: true
   # Boot declares DataSourceTransactionManager and returns a
   # JdbcTransactionManager unless spring.dao.exceptiontranslation.enabled
   # is false; NewTransactionManager reads that key.
@@ -606,6 +964,8 @@ conditions:
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$PooledDataSourceCondition": "jdbc.PooledDataSourceCondition"
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$EmbeddedDatabaseCondition": "jdbc.EmbeddedDatabaseCondition"
   "org/springframework/boot/autoconfigure/sql/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": "jdbc.SqlInitializationModeCondition"
+  # Boot 4 (the class a witness boot of the pilot jar on 4.2 reports;
+  # rt/jdbc/testdata/conditions/boot-4.2-pilot-init-*.json).
   "org/springframework/boot/jdbc/autoconfigure/DataSourceAutoConfiguration$PooledDataSourceCondition": "jdbc.PooledDataSourceCondition"
   "org/springframework/boot/jdbc/autoconfigure/DataSourceAutoConfiguration$EmbeddedDatabaseCondition": "jdbc.EmbeddedDatabaseCondition"
-  "org/springframework/boot/sql/autoconfigure/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": "jdbc.SqlInitializationModeCondition"
+  "org/springframework/boot/sql/autoconfigure/init/OnSqlInitializationCondition": "jdbc.SqlInitializationModeCondition"

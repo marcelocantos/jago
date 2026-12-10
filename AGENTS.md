@@ -23,6 +23,17 @@ or implementation work; it governs where it differs from the research.
 - **Reference corpora and held-out cases are frozen** once created. A
   change to them is its own commit with the reason.
 
+## Implementation language
+
+jago is written in Go, the language it targets (owner's decision, 10
+December 2026). That covers the transpiler, the runtime packs, the
+oracle, and every tool, recorder driver and test harness. Java is used
+only for code that has to run inside a JVM: the javac export plugin,
+the Spring witness, and the small Spring applications that fixtures
+are recorded from. No shell, Python or other scripting for anything
+committed outside `docs/research/probes` (historical) and
+`docs/reviews` (reviewers' own evidence).
+
 ## Running Java
 
 Unlike gouml, agents here may run Java: the product is built on

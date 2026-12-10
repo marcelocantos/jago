@@ -36,8 +36,9 @@ type Report struct {
 	// JDK is default-denied like a framework: a member with no model
 	// entry is open. The primitives above are the members known to
 	// load or choose code; this list is what makes the sweep complete
-	// for the ones nobody has classified. A JDK member is matched by
-	// the owner named at the call, so a member inherited from a
+	// for the ones nobody has classified. A member reached through a
+	// kept subclass is attributed to the JDK supertype; the JDK's own
+	// hierarchy is not walked, so a member a JDK type inherits from a
 	// modelled supertype is reported open: over-reporting, never the
 	// reverse.
 	JDKMembers  []SeamMember `json:"jdk_members"`
@@ -901,28 +902,21 @@ func (s *sweeper) isJDKClass(name string) bool {
 	return isJDK(name)
 }
 
-// jdkPackage reports whether a class name is in a package that belongs
-// to a JDK module. It is narrower than isJDK, which also guesses for
-// names that are on no class path (com.sun.* is the JDK's or JavaMail's).
+// jdkPackages is the JDK runtime image's own package set.
+var jdkPackages = func() map[string]bool {
+	set, err := packs.JDKPackages()
+	if err != nil {
+		panic(err)
+	}
+	return set
+}()
+
+// jdkPackage reports whether a class is in a package of a JDK module,
+// exported or concealed. The answer comes from the runtime image's
+// package list, not from name prefixes.
 func jdkPackage(name string) bool {
-	for _, p := range []string{
-		"java/", "jdk/", "sun/", "org/w3c/dom/", "org/xml/sax/", "org/ietf/jgss/",
-		"com/sun/net/httpserver/", "com/sun/management/", "com/sun/jdi/", "com/sun/source/", "com/sun/tools/",
-		"com/sun/security/", "com/sun/nio/", "com/sun/java/", "com/sun/crypto/", "com/sun/jndi/", "com/sun/naming/",
-		"com/sun/org/apache/", "com/sun/beans/", "com/sun/rowset/", "com/sun/jmx/",
-	} {
-		if strings.HasPrefix(name, p) {
-			return true
-		}
-	}
-	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
-		for _, p := range jdkJavax {
-			if strings.HasPrefix(rest, p+"/") {
-				return true
-			}
-		}
-	}
-	return false
+	i := strings.LastIndexByte(name, '/')
+	return i > 0 && jdkPackages[name[:i]]
 }
 
 // supers returns every supertype of a class, transitively, in a

@@ -16,7 +16,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed catalog.yaml models
+//go:embed catalog.yaml jdk-packages.txt models
 var files embed.FS
 
 // Framework is one replaced framework family.
@@ -215,4 +215,20 @@ func (c *Catalog) FrameworkOf(class string) string {
 		}
 	}
 	return best
+}
+
+// JDKPackages returns the packages of the JDK runtime image the
+// catalogue was built for, as slash-separated names.
+func JDKPackages() (map[string]bool, error) {
+	data, err := files.ReadFile("jdk-packages.txt")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			out[line] = true
+		}
+	}
+	return out, nil
 }

@@ -1,0 +1,158 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// The harness rt/security's TestTranslatedFormReplay builds beside the
+// translator's output (probe.ReviewLogin, probe.PilotForm): it wires the
+// translated chains as a generated service does (UseVersion, the
+// configuration, the security filter in rt/web's hook with its
+// registration) in front of the recorder's Api (who, csrf) as rt/web
+// routes, sends each recorded configuration's requests and saves the
+// responses. The comparison with Spring's is the pack test's.
+
+package app
+
+import (
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+func simpleName(x any) string {
+	if x == nil {
+		return "null"
+	}
+	return java.GetClass(x).GetSimpleName()
+}
+
+// describe is recorder.Api.describe.
+func describe(a security.Authentication) string {
+	if a == nil {
+		return "auth=none"
+	}
+	var names []string
+	for it := a.GetAuthorities().Iterator(); it.HasNext(); {
+		names = append(names, it.Next().(security.GrantedAuthority).GetAuthority())
+	}
+	sort.Strings(names)
+	return "name=" + a.GetName() + " type=" + simpleName(a) + " authenticated=" + java.BooleanToString(a.IsAuthenticated()) +
+		" principal=" + simpleName(a.GetPrincipal()) + " details=" + simpleName(a.GetDetails()) +
+		" authorities=[" + strings.Join(names, ", ") + "]"
+}
+
+// users is recorder.Users.
+func users() *security.InMemoryUserDetailsManager {
+	b := security.UserWithUsername
+	return security.NewInMemoryUserDetailsManager([]security.UserDetails{
+		b("user").Password("{noop}password").Roles([]string{"USER"}).Build(),
+		b("admin").Password("{bcrypt}$2y$10$jrqP5m89PYLRyNVkhuPaYeZq3yWQqhPswlWN2d3dPpYHugwkjbBaC").Roles([]string{"ADMIN", "USER"}).Build(),
+		b("staff").Password("{noop}staff").Authorities([]string{"ROLE_STAFF", "perm:read"}).Build(),
+	})
+}
+
+var api = &web.Controller{Class: "recorder.Api", Assignable: []string{"recorder.Api", "java.lang.Object"}}
+
+func serve(t *testing.T, name string, chain func(config *security.Configuration) security.SecurityFilterChain) *httptest.Server {
+	u := users()
+	config, err := security.NewConfiguration(&security.ConfigurationArgs{UserDetailsService: u, UserDetailsPasswordService: u, FilterRegistrationApplied: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	built := chain(config)
+	// The chain's filters, as Spring logs them: compared with the
+	// recorded <name>.chains.txt.
+	var filters []string
+	for _, full := range built.(*security.DefaultSecurityFilterChain).FilterClassNames() {
+		filters = append(filters, full[strings.LastIndexAny(full, ".$")+1:])
+	}
+	if err := os.WriteFile(filepath.Join(os.Getenv("H_OUT"), name+".chains.txt"), []byte(strings.Join(filters, " ")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []security.SecurityFilterChain{built}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	props := map[string]string{"server.error.include-message": "always", "spring.web.error.include-message": "always"}
+	cfg, err := web.ConfigFromProperties(os.Getenv("H_BOOT"), func(k string) (string, bool) { v, ok := props[k]; return v, ok })
+	if err != nil {
+		t.Fatal(err)
+	}
+	jdk := jsontest.JDK()
+	if cfg.JSON, err = json.NewMapper(json.BootDefaults(jdk)); err != nil {
+		t.Fatal(err)
+	}
+	hook, err := webjava.HookRegistered(webjava.Registered{Filter: proxy, Registration: webjava.RegistrationOf(config.FilterRegistration(), "/*")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Filter, cfg.Java, cfg.Locale = hook, webjava.Java(), "en-AU"
+	app, err := web.New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	app.Handle(&web.Route{Method: "public java.lang.String recorder.Api.who(org.springframework.web.context.request.ServletWebRequest)",
+		Controller: api, Paths: []string{"/", "/public/**", "/api/**", "/admin/**", "/user/**", "/a/**", "/b/**", "/c/**", "/d/**", "/e/**", "/f/**"},
+		Handler: func(c *web.Ctx) {
+			r := webjava.Request(c)
+			c.Text(r.GetMethod() + " " + r.GetRequestURI() + " " + describe(security.GetContext(c.Thread.(*java.Thread)).GetAuthentication()))
+		}})
+	app.Handle(&web.Route{Method: "public java.util.Map recorder.Api.csrf(org.springframework.security.web.csrf.CsrfToken)",
+		Controller: api, Methods: []string{"GET"}, Paths: []string{"/csrf", "/{p}/csrf"}, Handler: func(c *web.Ctx) {
+			token := webjava.Request(c).GetAttribute("org.springframework.security.web.csrf.CsrfToken").(security.CsrfToken)
+			out := jdk.NewMap("java.util.LinkedHashMap")
+			jdk.Put(out, "headerName", token.GetHeaderName())
+			jdk.Put(out, "parameterName", token.GetParameterName())
+			jdk.Put(out, "token", token.GetToken())
+			c.Body(json.ObjectType, out)
+		}})
+	return httptest.NewServer(app)
+}
+
+func TestHarness(t *testing.T) {
+	if err := security.UseVersion(os.Getenv("H_SECURITY")); err != nil {
+		t.Fatal(err)
+	}
+	if err := security.UseFrameworkVersion(os.Getenv("H_FRAMEWORK")); err != nil {
+		t.Fatal(err)
+	}
+	configs := map[string]func(config *security.Configuration) security.SecurityFilterChain{
+		"review-login": func(config *security.Configuration) security.SecurityFilterChain {
+			return New_ReviewLogin().sessions(config.HttpSecurity())
+		},
+		"pilot-form": func(config *security.Configuration) security.SecurityFilterChain {
+			// recorder.config.PilotFormProfile's bean, as reitti writes it.
+			success := security.AuthenticationSuccessHandlerFunc(func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, authentication security.Authentication) {
+				response.SendRedirect("/")
+			})
+			return New_PilotForm().pilotForm(config.HttpSecurity(), success)
+		},
+	}
+	if err := os.MkdirAll(os.Getenv("H_OUT"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, chain := range configs {
+		server := serve(t, name, chain)
+		list, err := sectest.ReadList(filepath.Join(os.Getenv("H_TESTDATA"), "requests", name+".txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := sectest.Run(server.Listener.Addr().String(), list.For(os.Getenv("H_MAJOR")))
+		server.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := sectest.Save(filepath.Join(os.Getenv("H_OUT"), name+".json"), &sectest.File{Exchange: got}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

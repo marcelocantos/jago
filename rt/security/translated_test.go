@@ -5,6 +5,7 @@ package security_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -222,4 +223,158 @@ func TestRefusedAtTranslation(t *testing.T) {
 			t.Logf("Boot %s: %d diagnostics, every unsupported member and listener named", boot, len(res.Diagnostics))
 		})
 	}
+}
+
+// TestTranslatedFormReplay translates the second review's form-login
+// chain (probe.ReviewLogin, held to the review's original) and the
+// reitti-shaped form login (probe.PilotForm) with the real translator
+// on each line, builds the Go it emits in a module of its own with a
+// harness that runs it on the shipping container (rt/web, the security
+// filter installed with its registration), and compares every exchange
+// with what real Spring answered to the same Java (the review-login and
+// pilot-form recordings). PilotForm's success handler is the
+// application's bean: a redirect to "/", written here by hand, since a
+// lambda over the servlet response cannot be translated until the web
+// pack models HttpServletResponse.
+func TestTranslatedFormReplay(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds the recorder, runs javac and builds a module")
+	}
+	original, err := os.ReadFile(filepath.Join(reviewRound2, "ReviewLogin.java"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	copied, err := os.ReadFile(filepath.Join("testdata", "recorder", "src", "shared", "java", "probe", "ReviewLogin.java"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(string(copied), string(original)) {
+		t.Fatal("testdata/recorder/src/shared/java/probe/ReviewLogin.java is not the review's ReviewLogin.java under its header")
+	}
+	for _, line := range bootLines {
+		t.Run(line.boot, func(t *testing.T) {
+			src := filepath.Join(t.TempDir(), "src")
+			if err := os.MkdirAll(filepath.Join(src, "probe"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range []string{"ReviewLogin.java", "PilotForm.java"} {
+				data, err := os.ReadFile(filepath.Join("testdata", "recorder", "src", "shared", "java", "probe", f))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(src, "probe", f), data, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			args, res := translateJava(t, fullBoot(line), src, "probe/")
+			for _, d := range checkBuild(t, args, res) {
+				t.Fatalf("%s:%d %s.%s: %s: %s", d.File, d.Line, d.Class, d.Method, d.Kind, d.Message)
+			}
+			out := runTranslatedHarness(t, line, res.Files)
+			for _, name := range []string{"review-login", "pilot-form"} {
+				fixture, err := sectest.Load(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				list, err := sectest.ReadList(filepath.Join("testdata", "requests", name+".txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, err := sectest.Load(filepath.Join(out, name+".json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				requests := list.For(line.major)
+				if len(got.Exchange) != len(fixture.Exchange) || len(requests) != len(got.Exchange) {
+					t.Fatalf("%s: %d requests, %d recorded, %d answered", name, len(requests), len(fixture.Exchange), len(got.Exchange))
+				}
+				wantChain, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				gotChain, err := os.ReadFile(filepath.Join(out, name+".chains.txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if strings.TrimSpace(string(wantChain)) != strings.TrimSpace(string(gotChain)) {
+					t.Errorf("%s: the translated chain's filters differ from Spring's:\n  spring %s\n  go     %s", name, wantChain, gotChain)
+				}
+				n, waiting := compareOnWeb(t, line, requests, fixture.Exchange, got.Exchange)
+				t.Logf("%s: %d exchanges of the translated chain compared on rt/web; waiting on rt/web: %v", name, n, waiting)
+			}
+		})
+	}
+}
+
+// runTranslatedHarness builds the translated files with harness.go in a
+// module of their own and runs it: the responses of each recorded
+// configuration, in the directory it returns.
+func runTranslatedHarness(t *testing.T, line bootLine, files map[string][]byte) string {
+	t.Helper()
+	root := t.TempDir()
+	pkg := filepath.Join(root, "app")
+	if err := os.MkdirAll(pkg, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, src := range files {
+		if err := os.WriteFile(filepath.Join(pkg, name), src, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	harness, err := os.ReadFile(filepath.Join("testdata", "translated", "harness_test.go.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkg, "harness_test.go"), harness, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	repo, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod, err := os.ReadFile(filepath.Join(repo, "go.mod"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The module borrows the runtime module's requirements, as
+	// translate.CheckBuild's does.
+	var mod strings.Builder
+	mod.WriteString("module jagoreplay\n\n")
+	inRequire := false
+	for _, l := range strings.Split(string(gomod), "\n") {
+		tl := strings.TrimSpace(l)
+		switch {
+		case strings.HasPrefix(tl, "go "):
+			mod.WriteString(l + "\n\nrequire github.com/marcelocantos/jago v0.0.0\n\nreplace github.com/marcelocantos/jago => " + repo + "\n\n")
+		case strings.HasPrefix(tl, "require ("):
+			inRequire = true
+			mod.WriteString(l + "\n")
+		case inRequire:
+			mod.WriteString(l + "\n")
+			if tl == ")" {
+				inRequire = false
+			}
+		case strings.HasPrefix(tl, "require "):
+			mod.WriteString(l + "\n")
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(mod.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := os.ReadFile(filepath.Join(repo, "go.sum")); err == nil {
+		if err := os.WriteFile(filepath.Join(root, "go.sum"), sum, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := filepath.Join(root, "out")
+	abs, _ := filepath.Abs("testdata")
+	cmd := exec.Command("go", "test", "-count=1", "-run", "TestHarness", "./app")
+	cmd.Dir = root
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod",
+		"H_TESTDATA="+abs, "H_OUT="+out, "H_BOOT="+line.boot, "H_MAJOR="+line.major,
+		"H_SECURITY="+line.security, "H_FRAMEWORK="+line.framework)
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("the harness over the translated Go failed: %v\n%s", err, b)
+	}
+	return out
 }

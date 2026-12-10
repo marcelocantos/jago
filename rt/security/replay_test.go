@@ -186,6 +186,10 @@ func TestReplay(t *testing.T) {
 				// deprecated DSL under Spring Security 7).
 				continue
 			}
+			if _, onWeb := webConfigurations[name]; onWeb {
+				// Replayed on the shipping container (TestReplayOnWeb).
+				continue
+			}
 			t.Run(line.boot+"/"+name, func(t *testing.T) {
 				var db *sectest.Database
 				if set := configurations[name].database; set != "" {
@@ -246,9 +250,12 @@ func TestEveryFixtureIsReplayed(t *testing.T) {
 		name := strings.TrimSuffix(filepath.Base(p), ".json")
 		_, replayed := configurations[name]
 		_, refused := refusedConfigurations[name]
-		// The pilot configurations are replayed by TestPilot, against a database.
+		// The pilot configurations are replayed by TestPilot, against a
+		// database; review-login and pilot-form from the translator's
+		// output by TestTranslatedFormReplay.
 		pilot := name == "pilot" || name == "pilot-plain"
-		if !replayed && !refused && !pilot {
+		translated := name == "review-login" || name == "pilot-form"
+		if !replayed && !refused && !pilot && !translated {
 			t.Errorf("fixture %s has no configuration in the replay", name)
 		}
 	}

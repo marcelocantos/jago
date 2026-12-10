@@ -34,6 +34,17 @@ import (
 //
 // The probe is generated from the class files (javap), so a model entry
 // that names no member of the class fails as well.
+//
+// It also starts from the other side (the review of round 2 found
+// eight form-login members the README claimed and the model lacked,
+// which a probe of declared entries cannot see): for every configurer
+// and DSL type the pack claims (claimedTypes), every public member of
+// the real class on each line, its own and inherited, is probed. Each
+// must translate and build, or be listed in
+// testdata/members/refused.tsv with the outcome the translator gives
+// it there (its diagnostic), on exactly the lines the table names. A
+// row that no longer holds fails too. JAGO_SECURITY_WRITE_REFUSALS=1
+// rewrites the table from what was measured, for review.
 func TestModelProbeEveryMember(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds the recorder and runs javac")
@@ -45,10 +56,26 @@ func TestModelProbeEveryMember(t *testing.T) {
 	// on 6.5; DaoAuthenticationProvider() too): it is probed where it
 	// exists, and a model entry that names a member of no line fails.
 	missing := map[string]int{}
-	for _, boot := range probeBoots {
+	measured := map[string]*refusalRow{} // type+"\t"+member -> outcome and lines
+	boots := probeBoots
+	if only := os.Getenv("JAGO_SECURITY_PROBE_BOOTS"); only != "" {
+		// Diagnosis only: the refusal table is checked on every line.
+		boots = strings.Split(only, ",")
+	}
+	for _, boot := range boots {
 		t.Run(boot, func(t *testing.T) {
-			for _, u := range modelProbe(t, boot) {
+			unmatched, refusals := modelProbe(t, boot)
+			for _, u := range unmatched {
 				missing[u]++
+			}
+			for key, outcome := range refusals {
+				row := measured[key]
+				if row == nil {
+					typ, member, _ := strings.Cut(key, "\t")
+					row = &refusalRow{typ: typ, member: member, outcome: map[string]string{}}
+					measured[key] = row
+				}
+				row.outcome[lineOf(boot)] = outcome
 			}
 		})
 	}
@@ -64,14 +91,157 @@ func TestModelProbeEveryMember(t *testing.T) {
 			t.Logf("model entry names a member some lines lack: %s", k)
 		}
 	}
+	if t.Failed() || len(boots) != len(probeBoots) {
+		return
+	}
+	checkRefusalTable(t, measured)
 }
 
-// probeBoots are the Spring Boot lines the probe compiles against: the
-// first and the last Spring Security generation the pack reproduces
-// (6.5, and 7.1, the pilot's).
-var probeBoots = []string{"3.5.16", "4.1.2"}
+// probeBoots are the Spring Boot lines the probe compiles against: one
+// for each Spring Security line the pack claims.
+var probeBoots = allBoots
 
-func modelProbe(t *testing.T, boot string) (unmatched []string) {
+func lineOf(boot string) string {
+	switch {
+	case strings.HasPrefix(boot, "3.5."):
+		return "6.5"
+	case strings.HasPrefix(boot, "4.0."):
+		return "7.0"
+	case strings.HasPrefix(boot, "4.1."):
+		return "7.1"
+	case strings.HasPrefix(boot, "4.2."):
+		return "7.2"
+	}
+	panic("no Spring Security line for Boot " + boot)
+}
+
+// claimedTypes are the configurer and DSL types README.md claims: what
+// an application's security configuration calls. Every public member
+// of each, on each line, is accounted for (TestModelProbeEveryMember).
+// Every model type under config/annotation/ must be here
+// (TestClaimedTypesCoverModel), so a configurer cannot be added to the
+// model without its members being enumerated.
+var claimedTypes = []string{
+	"org/springframework/security/config/annotation/web/builders/HttpSecurity",
+	"org/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry",
+	"org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizedUrl",
+	"org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry",
+	"org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl",
+	"org/springframework/security/config/annotation/web/configurers/AbstractHttpConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/CsrfConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/CorsConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/AnonymousConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/LogoutConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/RequestCacheConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentTypeOptionsConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$XXssConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CacheControlConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$HstsConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$FrameOptionsConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentSecurityPolicyConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ReferrerPolicyConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$PermissionsPolicyConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginOpenerPolicyConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginEmbedderPolicyConfig",
+	"org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginResourcePolicyConfig",
+	"org/springframework/security/config/annotation/authentication/builders/AuthenticationManagerBuilder",
+	"org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer",
+	"org/springframework/security/config/annotation/authentication/configurers/userdetails/DaoAuthenticationConfigurer",
+	"org/springframework/security/config/annotation/authentication/configuration/AuthenticationConfiguration",
+	"org/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher",
+	"org/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher$Builder",
+	"org/springframework/security/web/csrf/CookieCsrfTokenRepository",
+	"org/springframework/security/web/csrf/HttpSessionCsrfTokenRepository",
+	"org/springframework/security/web/csrf/CsrfTokenRequestAttributeHandler",
+	"org/springframework/security/web/csrf/XorCsrfTokenRequestAttributeHandler",
+}
+
+// refusalRow is one row of testdata/members/refused.tsv: a public
+// member of a claimed type that does not translate, with the outcome
+// on each line where it exists.
+type refusalRow struct {
+	typ, member string
+	outcome     map[string]string // line -> outcome
+}
+
+var refusalTable = filepath.Join("testdata", "members", "refused.tsv")
+
+// checkRefusalTable compares what was measured with the committed
+// table: same rows, same outcome on the same lines.
+func checkRefusalTable(t *testing.T, measured map[string]*refusalRow) {
+	t.Helper()
+	format := func(r *refusalRow) string {
+		// Lines sharing an outcome are grouped: "6.5,7.0<TAB>outcome".
+		byOutcome := map[string][]string{}
+		for line, o := range r.outcome {
+			byOutcome[o] = append(byOutcome[o], line)
+		}
+		var parts []string
+		for o, lines := range byOutcome {
+			sort.Strings(lines)
+			parts = append(parts, strings.Join(lines, ",")+"\t"+r.typ+"\t"+r.member+"\t"+o)
+		}
+		sort.Strings(parts)
+		return strings.Join(parts, "\n")
+	}
+	var got []string
+	for _, r := range measured {
+		got = append(got, format(r))
+	}
+	sort.Strings(got)
+	if os.Getenv("JAGO_SECURITY_WRITE_REFUSALS") != "" {
+		head := "# The public members of the configurer and DSL types rt/security claims\n" +
+			"# (modelprobe_test.go, claimedTypes) that do not translate, measured by\n" +
+			"# TestModelProbeEveryMember on each Spring Security line: what the real\n" +
+			"# translator does with a call to each. Every other public member of those\n" +
+			"# types translates and builds. Do not edit by hand: the test rewrites it\n" +
+			"# with JAGO_SECURITY_WRITE_REFUSALS=1 and fails when it differs.\n" +
+			"#\n" +
+			"# lines\ttype\tmember (name and parameters)\toutcome\n"
+		if err := os.MkdirAll(filepath.Dir(refusalTable), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(refusalTable, []byte(head+strings.Join(got, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("wrote %s: %d members", refusalTable, len(got))
+		return
+	}
+	data, err := os.ReadFile(refusalTable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line != "" && !strings.HasPrefix(line, "#") {
+			want[line] = true
+		}
+	}
+	have := map[string]bool{}
+	for _, g := range got {
+		for _, line := range strings.Split(g, "\n") {
+			have[line] = true
+			if !want[line] {
+				t.Errorf("a public member of a claimed type is neither modelled and built nor in %s as measured:\n\t%s", refusalTable, line)
+			}
+		}
+	}
+	for line := range want {
+		if !have[line] {
+			t.Errorf("%s lists what no longer holds (the member translates now, or its outcome or lines changed):\n\t%s", refusalTable, line)
+		}
+	}
+	t.Logf("%d public members of %d claimed types refused, as %s lists", len(have), len(claimedTypes), refusalTable)
+}
+
+func modelProbe(t *testing.T, boot string) (unmatched []string, refusals map[string]string) {
+	refusals = map[string]string{}
 	lib, err := sectest.RecorderLib(filepath.Join("testdata", "recorder"), boot)
 	if err != nil {
 		t.Fatal(err)
@@ -114,6 +284,25 @@ func modelProbe(t *testing.T, boot string) (unmatched []string) {
 			probes = append(probes, ps...)
 		}
 	}
+	// Every public member of each claimed type, as the line has it.
+	claimed := 0
+	for _, typ := range claimedTypes {
+		if classes.get(typ) == nil {
+			continue // a type of another line (authorizeRequests' on 7)
+		}
+		for _, key := range classes.publicMembers(typ) {
+			ps := classes.probesFor(typ, key)
+			if len(ps) == 0 {
+				t.Errorf("no probe for the public member %s.%s", typ, key)
+				continue
+			}
+			for _, p := range ps {
+				p.claimed = typ + "\t" + key
+			}
+			claimed++
+			probes = append(probes, ps...)
+		}
+	}
 
 	work := t.TempDir()
 	if dir := os.Getenv("JAGO_SECURITY_PROBE_OUT"); dir != "" {
@@ -141,6 +330,17 @@ func modelProbe(t *testing.T, boot string) (unmatched []string) {
 					// methods take servlet types: an application subclass
 					// can only be written once another pack models them.
 					t.Logf("probe for %s %s blocked: %s", p.owner, p.member, msg)
+					continue
+				}
+				if p.claimed != "" {
+					// The generator could not write a call javac accepts.
+					// Acceptable only for a member the model does not
+					// have, which the translator refuses by construction.
+					if classes.modelled(pm, p.owner, p.member) {
+						t.Errorf("the public member %s %s is modelled and no probe of it compiles: %s\n%s", p.owner, p.member, msg, p.java)
+					} else {
+						refusals[p.claimed] = "unmodelled (no probe compiles: " + javacReason(msg) + ")"
+					}
 					continue
 				}
 				t.Errorf("probe for %s %s could not be compiled: %s\n%s", p.owner, p.member, msg, p.java)
@@ -196,6 +396,19 @@ func modelProbe(t *testing.T, boot string) (unmatched []string) {
 			t.Errorf("%s outside any probe: %s %s: %s", stage, d.Class, d.Method, d.Message)
 			return
 		}
+		if p.claimed != "" && stage == "translate" {
+			// A public member of a claimed type: its outcome is what the
+			// refusal table must list.
+			msg := probeID.ReplaceAllString(d.Message, "p")
+			if prev := refusals[p.claimed]; prev != "" && !strings.Contains(prev, msg) {
+				msg = prev + " | " + d.Kind + ": " + msg
+			} else {
+				msg = d.Kind + ": " + msg
+			}
+			refusals[p.claimed] = msg
+			p.refused = true
+			return
+		}
 		if foreign := foreignType(d.Message, pm); foreign != "" {
 			blocked[foreign] = append(blocked[foreign], p.owner+"."+p.member)
 			p.blocked = true
@@ -220,9 +433,12 @@ func modelProbe(t *testing.T, boot string) (unmatched []string) {
 	for _, d := range diags {
 		report(d, "go build")
 	}
-	clean := 0
+	clean, refused := 0, 0
 	for _, p := range probes {
-		if !p.blocked && !p.failed {
+		switch {
+		case p.refused:
+			refused++
+		case !p.blocked && !p.failed:
 			clean++
 		}
 	}
@@ -234,9 +450,10 @@ func modelProbe(t *testing.T, boot string) (unmatched []string) {
 	for _, f := range foreign {
 		t.Logf("blocked on %s (another pack's model): %d probes, e.g. %s", f, len(blocked[f]), blocked[f][0])
 	}
-	t.Logf("Boot %s: %d model members, %d probes: %d translate and build, %d blocked on other packs' types, %d failed; %d members absent on this line",
-		boot, countMembers(pm, types), len(probes), clean, len(probes)-clean-failed, failed, len(unmatched))
-	return unmatched
+	t.Logf("Boot %s: %d model members, %d probes: %d translate and build, %d blocked on other packs' types, %d refused (claimed members not modelled), %d failed; %d members absent on this line",
+		boot, countMembers(pm, types), len(probes), clean, len(probes)-clean-failed-refused, refused, failed, len(unmatched))
+	t.Logf("Boot %s: %d public members of %d claimed types probed; %d refused", boot, claimed, len(claimedTypes), len(refusals))
+	return unmatched, refusals
 }
 
 var probeID = regexp.MustCompile(`p[0-9]+\b|p[0-9]+$`)
@@ -273,6 +490,10 @@ type probe struct {
 	id, owner, member string
 	java              string // the method's source
 	blocked, failed   bool
+	// claimed is "type\tmember" for the probe of a public member of a
+	// claimed type; refused, that the translator refused it.
+	claimed string
+	refused bool
 }
 
 func writeProbes(dir string, probes []*probe) error {
@@ -327,8 +548,9 @@ func javacErrors(t *testing.T, src string, cp []string, outDir string) map[strin
 		// The probe a line belongs to is the last "static ... pN(" above it.
 		for i := n - 1; i >= 0 && i < len(lines); i-- {
 			if id := probeDecl.FindStringSubmatch(lines[i]); id != nil {
-				if _, seen := bad[id[1]]; !seen {
-					bad[id[1]] = m[3]
+				p := id[1] + id[2]
+				if _, seen := bad[p]; !seen {
+					bad[p] = m[3]
 				}
 				break
 			}
@@ -340,7 +562,9 @@ func javacErrors(t *testing.T, src string, cp []string, outDir string) map[strin
 	return bad
 }
 
-var probeDecl = regexp.MustCompile(`^    (?:static |public static ).* (p\d+)\(`)
+// probeDecl finds the probe a line belongs to: its method, or the
+// class a constructor or protected-member probe declares.
+var probeDecl = regexp.MustCompile(`^    (?:static (?:abstract )?class [AS](p\d+) |(?:static |public static ).* (p\d+)\()`)
 
 // classFiles reads class signatures with javap.
 type classFiles struct {
@@ -841,22 +1065,35 @@ func (c *classFiles) probesFor(owner, key string) []*probe {
 	if hasDesc {
 		desc = "(" + desc
 	}
+	// A key that ends at its parameters ("m(I)") names the member by
+	// name and parameters, whatever it returns.
+	descMatches := func(d string) bool {
+		if strings.HasSuffix(desc, ")") {
+			return strings.HasPrefix(d, desc)
+		}
+		return d == desc
+	}
 	var matches []found
 	if name == "<init>" {
 		// Constructors are not inherited.
 		if ci := c.get(owner); ci != nil {
 			for _, m := range ci.members {
-				if m.ctor && (!hasDesc || m.descriptor == desc) {
+				if m.ctor && (!hasDesc || descMatches(m.descriptor)) {
 					matches = append(matches, found{m, vars, ci})
 				}
 			}
 		}
 	} else {
 		matches = c.lookup(owner, vars, func(m member) bool {
-			return m.name == name && (!hasDesc || m.descriptor == desc)
+			return m.name == name && (!hasDesc || descMatches(m.descriptor))
 		}, map[string]bool{})
 	}
 	matches = dropBridges(matches)
+	if strings.HasSuffix(desc, ")") {
+		// By name and parameters: javac calls the declaration with the
+		// most specific result; the others are bridges.
+		matches = c.mostSpecific(matches)
+	}
 	ownerInfo := c.get(owner)
 	for _, f := range matches {
 		fvars := f.vars
@@ -976,4 +1213,173 @@ func countParams(d string) int {
 		n++
 	}
 	return n
+}
+
+// publicMembers lists every public member a caller can reach on a
+// class, its own and inherited (but not java.lang.Object's or a JDK
+// interface's), each once by name and parameter list ("m(I)"), and the
+// class's own public constructors.
+func (c *classFiles) publicMembers(internal string) []string {
+	seen := map[string]bool{}
+	var out []string
+	visited := map[string]bool{}
+	var walk func(name string, own bool)
+	walk = func(name string, own bool) {
+		if visited[name] || strings.HasPrefix(name, "java/") {
+			return
+		}
+		visited[name] = true
+		ci := c.get(name)
+		if ci == nil {
+			return
+		}
+		for _, m := range ci.members {
+			if !strings.HasPrefix(m.decl, "public ") {
+				continue
+			}
+			if !own && (m.ctor || m.static) {
+				continue // not reached through the subclass
+			}
+			key := m.name
+			if !m.field {
+				key += m.descriptor[:strings.IndexByte(m.descriptor, ')')+1]
+			}
+			if !seen[key] {
+				seen[key] = true
+				out = append(out, key)
+			}
+		}
+		for _, s := range ci.supers {
+			if sup, _ := c.superOf(s, map[string]string{}); sup != "" {
+				walk(sup, false)
+			}
+		}
+	}
+	walk(internal, true)
+	sort.Strings(out)
+	return out
+}
+
+// modelled reports whether the translator would find a model entry for
+// a member (name and parameters) of a class: on the class or a
+// supertype, by full descriptor or by bare name, as lookupMember in
+// internal/translate does.
+func (c *classFiles) modelled(pm *packs.Model, owner, key string) bool {
+	name, params, _ := strings.Cut(key, "(")
+	params = "(" + params
+	visited := map[string]bool{}
+	var walk func(t string) bool
+	walk = func(t string) bool {
+		if visited[t] {
+			return false
+		}
+		visited[t] = true
+		if mt, ok := pm.Types[t]; ok {
+			if _, ok := mt.Members[name]; ok {
+				return true
+			}
+			for k := range mt.Members {
+				if strings.HasPrefix(k, name+params) {
+					return true
+				}
+			}
+		}
+		ci := c.get(t)
+		if ci == nil {
+			return false
+		}
+		for _, s := range ci.supers {
+			if sup, _ := c.superOf(s, map[string]string{}); sup != "" && walk(sup) {
+				return true
+			}
+		}
+		return false
+	}
+	return walk(owner)
+}
+
+// javacReason shortens a javac error to its first clause.
+func javacReason(msg string) string {
+	if i := strings.IndexAny(msg, ";\n"); i >= 0 {
+		msg = msg[:i]
+	}
+	return strings.TrimSpace(msg)
+}
+
+// TestClaimedTypesCoverModel: every configurer or builder the model
+// gives members (config/annotation/, a matcher builder, a CSRF
+// repository or handler) is a claimed type, so its every public member
+// is accounted for by TestModelProbeEveryMember.
+func TestClaimedTypesCoverModel(t *testing.T) {
+	pm, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	claimed := map[string]bool{}
+	for _, c := range claimedTypes {
+		claimed[c] = true
+	}
+	for name, typ := range pm.Types {
+		if pm.Pack[name] != "spring-security" || typ.AllMembers || len(typ.Members) == 0 {
+			continue
+		}
+		dsl := strings.Contains(name, "/config/annotation/") || strings.HasSuffix(name, "$Builder") ||
+			strings.HasPrefix(name, "org/springframework/security/web/csrf/") && typ.Go != "" && strings.HasPrefix(typ.Go, "*")
+		if dsl && !claimed[name] {
+			t.Errorf("%s is a configurer, builder or CSRF class in the model and not in claimedTypes", name)
+		}
+	}
+}
+
+// mostSpecific keeps, of members with the same parameters, those whose
+// result is not a proper supertype of another's (a covariant
+// override's bridge returns the supertype).
+func (c *classFiles) mostSpecific(fs []found) []found {
+	result := func(f found) string {
+		d := f.m.descriptor
+		r := d[strings.IndexByte(d, ')')+1:]
+		if strings.HasPrefix(r, "L") && strings.HasSuffix(r, ";") {
+			return r[1 : len(r)-1]
+		}
+		return r
+	}
+	var out []found
+	for i, f := range fs {
+		super := false
+		for j, g := range fs {
+			if i != j && paramsOf(f.m.descriptor) == paramsOf(g.m.descriptor) && result(f) != result(g) && c.isSubtype(result(g), result(f)) {
+				super = true
+			}
+		}
+		if !super {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// isSubtype reports whether class a is b or extends or implements it.
+func (c *classFiles) isSubtype(a, b string) bool {
+	seen := map[string]bool{}
+	var walk func(t string) bool
+	walk = func(t string) bool {
+		if t == b {
+			return true
+		}
+		if seen[t] {
+			return false
+		}
+		seen[t] = true
+		ci := c.get(t)
+		if ci == nil {
+			return false
+		}
+		for _, s := range ci.supers {
+			if sup, _ := c.superOf(s, map[string]string{}); sup != "" && walk(sup) {
+				return true
+			}
+		}
+		return b == "java/lang/Object"
+	}
+	return walk(a)
 }

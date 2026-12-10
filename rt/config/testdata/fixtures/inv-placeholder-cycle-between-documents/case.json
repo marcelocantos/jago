@@ -1,0 +1,7 @@
+{
+ "description": "Two documents whose on-profile placeholders read each other's keys.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

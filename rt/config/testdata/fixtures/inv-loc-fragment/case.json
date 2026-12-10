@@ -1,0 +1,10 @@
+{
+ "description": "A # in a file location: Boot reads it as a URL fragment.",
+ "unsupported": "file locations with URL syntax",
+ "args": [
+  "--spring.config.additional-location=optional:file:./x#y.properties"
+ ],
+ "queries": [
+  "frag"
+ ]
+}

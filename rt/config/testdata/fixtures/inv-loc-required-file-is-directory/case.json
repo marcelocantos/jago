@@ -1,0 +1,10 @@
+{
+ "description": "A required file location that is a directory. Boot reads the directory listing as properties.",
+ "unsupported": "directories read as config files",
+ "args": [
+  "--spring.config.additional-location=file:./app.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

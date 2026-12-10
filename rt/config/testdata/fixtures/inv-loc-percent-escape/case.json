@@ -1,0 +1,10 @@
+{
+ "description": "A percent escape in a file location: Boot decodes it.",
+ "unsupported": "file locations with URL syntax",
+ "args": [
+  "--spring.config.additional-location=optional:file:./a%20b/"
+ ],
+ "queries": [
+  "pct"
+ ]
+}

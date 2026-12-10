@@ -1,0 +1,10 @@
+{
+ "description": "on-not-found from the environment.",
+ "environ": [
+  "SPRING_CONFIG_ONNOTFOUND=ignore",
+  "SPRING_CONFIG_ADDITIONALLOCATION=file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

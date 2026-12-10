@@ -1,0 +1,9 @@
+{
+ "description": "A space in a file location.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./a b/"
+ ],
+ "queries": [
+  "space"
+ ]
+}

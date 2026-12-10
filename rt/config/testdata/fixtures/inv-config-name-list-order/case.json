@@ -1,0 +1,11 @@
+{
+ "description": "Several config names: later names win.",
+ "args": [
+  "--spring.config.name=first,second"
+ ],
+ "queries": [
+  "k",
+  "f",
+  "s"
+ ]
+}

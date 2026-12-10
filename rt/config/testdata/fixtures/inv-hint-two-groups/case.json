@@ -1,0 +1,9 @@
+{
+ "description": "Two bracket groups: an extension and an encoding.",
+ "args": [
+  "--spring.config.additional-location=file:./t.conf[.properties][encoding=UTF-8]"
+ ],
+ "queries": [
+  "w"
+ ]
+}

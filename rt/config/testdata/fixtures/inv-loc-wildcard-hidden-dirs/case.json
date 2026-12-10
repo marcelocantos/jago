@@ -1,0 +1,13 @@
+{
+ "description": "A */ wildcard skips subdirectories whose names start with '..' only.",
+ "args": [
+  "--spring.config.location=file:./conf/*/"
+ ],
+ "queries": [
+  "dot",
+  "dd",
+  "a",
+  "b",
+  "k"
+ ]
+}

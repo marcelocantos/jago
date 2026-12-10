@@ -1,0 +1,9 @@
+{
+ "description": "An optional */ wildcard with no subdirectories.",
+ "args": [
+  "--spring.config.location=optional:file:./conf/*/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

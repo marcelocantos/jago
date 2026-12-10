@@ -32,7 +32,7 @@ func (l *loader) load(r *cdResource) ([]*source, error) {
 	}
 	data, err := l.read(r)
 	if err != nil {
-		return nil, errorf("IO error on loading %s: %v", r, err)
+		return nil, errorf("IO error on loading %s: %w", r, err)
 	}
 	var docs []*document
 	switch r.loader {

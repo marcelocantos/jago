@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Unable to load config data from 'file:./b.properties[encoding=NOPE-9]'",
+ "root_error": "java.nio.charset.UnsupportedCharsetException: NOPE-9"
+}

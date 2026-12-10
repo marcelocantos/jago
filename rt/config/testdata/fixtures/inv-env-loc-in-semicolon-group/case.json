@@ -1,0 +1,12 @@
+{
+ "description": "env: after ';' in one entry is not the env: resolver.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./;optional:env:X"
+ ],
+ "environ": [
+  "X=k=env"
+ ],
+ "queries": [
+  "k"
+ ]
+}

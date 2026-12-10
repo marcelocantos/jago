@@ -1,0 +1,9 @@
+{
+ "description": "on-not-found in a config file is read too late to matter.",
+ "args": [
+  "--spring.config.additional-location=file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

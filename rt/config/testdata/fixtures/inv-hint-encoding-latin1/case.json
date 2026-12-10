@@ -1,0 +1,9 @@
+{
+ "description": "An encoding hint of ISO-8859-1 on a properties file.",
+ "args": [
+  "--spring.config.additional-location=file:./l.properties[encoding=ISO-8859-1]"
+ ],
+ "queries": [
+  "w"
+ ]
+}

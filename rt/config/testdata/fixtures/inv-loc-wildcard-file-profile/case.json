@@ -1,0 +1,10 @@
+{
+ "description": "A wildcard file location with an active profile.",
+ "args": [
+  "--spring.config.location=file:./conf/*/app.yml",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

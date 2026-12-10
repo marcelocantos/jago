@@ -1,0 +1,59 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:file:./custom.txt[.properties]"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [custom.txt-dev]' via location 'optional:file:./custom.txt[.properties]'",
+  "Config resource 'file [custom.txt]' via location 'optional:file:./custom.txt[.properties]'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [custom.txt-dev]' via location 'optional:file:./custom.txt[.properties]'": [
+   "k"
+  ],
+  "Config resource 'file [custom.txt]' via location 'optional:file:./custom.txt[.properties]'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

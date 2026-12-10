@@ -1,0 +1,10 @@
+{
+ "description": "An empty on-not-found is no value.",
+ "args": [
+  "--spring.config.on-not-found=",
+  "--spring.config.additional-location=optional:file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

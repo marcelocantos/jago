@@ -1,0 +1,15 @@
+{
+ "description": "env: locations have no profile-specific variants.",
+ "args": [
+  "--spring.config.additional-location=env:X",
+  "--spring.profiles.active=dev"
+ ],
+ "environ": [
+  "X=k=x",
+  "X-dev=k=dev",
+  "X_DEV=k=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

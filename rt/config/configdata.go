@@ -626,7 +626,7 @@ func (d *configData) profilesOf(b *binder, validate bool, property string, def [
 	if found && v != "" {
 		set := appendUnique(nil, delimitedList(trimAllWhitespace(v), ",")...)
 		if err := checkProfiles(validate, set); err != nil {
-			return nil, errorf("Invalid profile property value found in Environment under '%s': %v", property, err)
+			return nil, errorf("Invalid profile property value found in Environment under '%s': %w", property, err)
 		}
 	}
 	if found && hasText(v) {

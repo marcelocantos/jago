@@ -1,0 +1,59 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "one-dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "file:./conf/*/app.yml"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [conf/one/app-dev.yml]' via location 'file:./conf/*/app.yml'",
+  "Config resource 'file [conf/one/app.yml]' via location 'file:./conf/*/app.yml'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "one-dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [conf/one/app-dev.yml]' via location 'file:./conf/*/app.yml'": [
+   "k"
+  ],
+  "Config resource 'file [conf/one/app.yml]' via location 'file:./conf/*/app.yml'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

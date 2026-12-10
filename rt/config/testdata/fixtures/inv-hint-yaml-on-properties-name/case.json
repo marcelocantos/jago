@@ -1,0 +1,9 @@
+{
+ "description": "A [.yaml] hint makes a .properties-named file YAML.",
+ "args": [
+  "--spring.config.additional-location=file:./a.properties[.yaml]"
+ ],
+ "queries": [
+  "hinted.yaml"
+ ]
+}

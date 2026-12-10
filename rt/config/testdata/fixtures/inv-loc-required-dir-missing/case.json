@@ -1,0 +1,9 @@
+{
+ "description": "A required directory that does not exist stops the application.",
+ "args": [
+  "--spring.config.additional-location=file:./missing/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

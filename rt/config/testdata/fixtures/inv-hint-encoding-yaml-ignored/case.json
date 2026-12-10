@@ -1,0 +1,9 @@
+{
+ "description": "An encoding hint on YAML: the YAML loader ignores it.",
+ "args": [
+  "--spring.config.additional-location=file:./y.yml[encoding=ISO-8859-1]"
+ ],
+ "queries": [
+  "w"
+ ]
+}

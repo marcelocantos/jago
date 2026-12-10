@@ -1,0 +1,12 @@
+{
+ "description": "env: of an empty variable: an empty location.",
+ "args": [
+  "--spring.config.additional-location=env:X"
+ ],
+ "environ": [
+  "X="
+ ],
+ "queries": [
+  "k"
+ ]
+}

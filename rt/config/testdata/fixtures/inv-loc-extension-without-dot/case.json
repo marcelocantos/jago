@@ -1,0 +1,9 @@
+{
+ "description": "A file location whose name ends in an extension with no dot before it: Boot cuts one character more and reads foo.m.properties.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./foo.myproperties"
+ ],
+ "queries": [
+  "weird"
+ ]
+}

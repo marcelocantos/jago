@@ -1,0 +1,10 @@
+{
+ "description": "A valid charset this package does not read.",
+ "unsupported": "file hint encodings",
+ "args": [
+  "--spring.config.additional-location=file:./u.properties[encoding=UTF-16]"
+ ],
+ "queries": [
+  "w"
+ ]
+}

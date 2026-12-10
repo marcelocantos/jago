@@ -1,0 +1,10 @@
+{
+ "description": "on-not-found=ignore and a required file that does not exist.",
+ "args": [
+  "--spring.config.on-not-found=ignore",
+  "--spring.config.additional-location=file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

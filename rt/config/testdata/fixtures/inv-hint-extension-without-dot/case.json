@@ -1,0 +1,9 @@
+{
+ "description": "A hint without a leading dot is not an extension.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./c.txt[properties]"
+ ],
+ "queries": [
+  "n"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "description": "A */ wildcard naming a file in each subdirectory.",
+ "args": [
+  "--spring.config.location=file:./conf/*/app.yml"
+ ],
+ "queries": [
+  "one",
+  "two",
+  "k"
+ ]
+}

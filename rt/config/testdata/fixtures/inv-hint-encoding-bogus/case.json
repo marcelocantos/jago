@@ -1,0 +1,9 @@
+{
+ "description": "A charset name Java does not know.",
+ "args": [
+  "--spring.config.additional-location=file:./b.properties[encoding=NOPE-9]"
+ ],
+ "queries": [
+  "w"
+ ]
+}

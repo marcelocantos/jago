@@ -1,0 +1,9 @@
+{
+ "description": "A required directory that exists but holds no config file is found (an empty location).",
+ "args": [
+  "--spring.config.additional-location=file:./empty/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

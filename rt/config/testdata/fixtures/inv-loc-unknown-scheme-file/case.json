@@ -1,0 +1,9 @@
+{
+ "description": "A scheme Java has no URL handler for is part of a file name.",
+ "args": [
+  "--spring.config.additional-location=optional:vault:conf/"
+ ],
+ "queries": [
+  "vault"
+ ]
+}

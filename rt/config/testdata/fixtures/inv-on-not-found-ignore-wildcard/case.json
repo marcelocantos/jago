@@ -1,0 +1,10 @@
+{
+ "description": "on-not-found=ignore and a required wildcard with no subdirectories.",
+ "args": [
+  "--spring.config.on-not-found= Ignore ",
+  "--spring.config.location=file:./conf/*/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

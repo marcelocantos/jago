@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Location 'file:./*/x/*/application.yaml' cannot contain multiple wildcards",
+ "root_error": "java.lang.IllegalStateException: Location 'file:./*/x/*/application.yaml' cannot contain multiple wildcards"
+}

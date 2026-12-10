@@ -1,0 +1,10 @@
+{
+ "description": "A hinted file with a profile: Boot looks for name-profile with no extension.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./custom.txt[.properties]",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

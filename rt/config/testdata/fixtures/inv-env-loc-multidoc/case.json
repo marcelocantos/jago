@@ -1,0 +1,13 @@
+{
+ "description": "env: content with a #--- divider: two documents.",
+ "args": [
+  "--spring.config.additional-location=env:X"
+ ],
+ "environ": [
+  "X=a=1\n#---\na=2\nb=3"
+ ],
+ "queries": [
+  "a",
+  "b"
+ ]
+}

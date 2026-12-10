@@ -1,0 +1,10 @@
+{
+ "description": "on-not-found=fail is the default.",
+ "args": [
+  "--spring.config.on-not-found=fail",
+  "--spring.config.additional-location=file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

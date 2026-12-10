@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.activate.on-profile' to java.lang.String[]",
+ "root_error": "org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)' imported from location 'class path resource [application.properties]' cannot contain property 'x' [origin: class path resource [application.properties] - 2:3]"
+}

@@ -1,0 +1,7 @@
+{
+ "description": "An empty spring.config.activate: the document is inactive while no context exists, so a placeholder that reads it fails.",
+ "queries": [
+  "k",
+  "x"
+ ]
+}

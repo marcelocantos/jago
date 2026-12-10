@@ -1,0 +1,6 @@
+{
+ "description": "A malformed on-profile expression is evaluated once profiles are known.",
+ "queries": [
+  "k"
+ ]
+}

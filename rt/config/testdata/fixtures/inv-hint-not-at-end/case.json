@@ -1,0 +1,9 @@
+{
+ "description": "Brackets not at the end are part of the name.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./x[.yml]y.properties"
+ ],
+ "queries": [
+  "n"
+ ]
+}

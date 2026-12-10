@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:vault:conf/"
+  },
+  "vault": {
+   "found": true,
+   "value": "file"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [vault:conf/application.properties]' via location 'optional:vault:conf/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "vault": {
+   "found": true,
+   "value": "file"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [vault:conf/application.properties]' via location 'optional:vault:conf/'": [
+   "vault"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

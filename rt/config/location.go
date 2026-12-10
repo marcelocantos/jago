@@ -362,7 +362,7 @@ func (l *loader) resolveStandard(loc cdLocation, profile string, hasProfile bool
 		} else {
 			partRefs, err = fileReferences(part, rl, profile, hasProfile)
 			if err != nil {
-				return nil, errorf("Unable to load config data from '%s': %v", part, err)
+				return nil, errorf("Unable to load config data from '%s': %w", part, err)
 			}
 		}
 		for _, r := range partRefs {
@@ -389,7 +389,7 @@ func (l *loader) resolveStandardProfiles(loc cdLocation, profiles []string) ([]*
 			} else {
 				partRefs, err = fileReferences(part, rl, p, true)
 				if err != nil {
-					return nil, errorf("Unable to load config data from '%s': %v", part, err)
+					return nil, errorf("Unable to load config data from '%s': %w", part, err)
 				}
 			}
 			for _, r := range partRefs {
@@ -627,7 +627,7 @@ func (l *loader) exists(r *cdResource) bool {
 		if r.emptyDir {
 			return err == nil && st.IsDir()
 		}
-		return err == nil && !st.IsDir()
+		return err == nil
 	}
 	_, err := os.Stat(l.fsPath(r.path))
 	return err == nil
@@ -636,6 +636,16 @@ func (l *loader) exists(r *cdResource) bool {
 func (l *loader) read(r *cdResource) ([]byte, error) {
 	if r.env {
 		return []byte(l.environ[r.variable]), nil
+	}
+	var st fs.FileInfo
+	var err error
+	if r.classpath {
+		st, err = fs.Stat(l.classpath, r.path)
+	} else {
+		st, err = os.Stat(l.fsPath(r.path))
+	}
+	if err == nil && st.IsDir() {
+		return nil, unsupported("directories read as config files", r.String()+" is a directory (Boot reads its listing as the file's content)")
 	}
 	if r.classpath {
 		return fs.ReadFile(l.classpath, r.path)

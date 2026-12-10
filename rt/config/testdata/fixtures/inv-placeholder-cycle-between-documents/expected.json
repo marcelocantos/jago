@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: java.lang.StackOverflowError",
+ "root_error": "java.lang.StackOverflowError: "
+}

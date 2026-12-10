@@ -1,0 +1,9 @@
+{
+ "description": "optional:env: of a variable that is not set.",
+ "args": [
+  "--spring.config.additional-location=optional:env:NOPE"
+ ],
+ "queries": [
+  "k"
+ ]
+}

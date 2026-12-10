@@ -1,0 +1,9 @@
+{
+ "description": "An on-not-found value that is not FAIL or IGNORE.",
+ "args": [
+  "--spring.config.on-not-found=skip"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "description": "spring.config.location=env: replaces the default locations.",
+ "args": [
+  "--spring.config.location=env:X"
+ ],
+ "environ": [
+  "X=k=env"
+ ],
+ "queries": [
+  "k",
+  "c"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "on-not-found=ignore and a required env: variable that is not set.",
+ "args": [
+  "--spring.config.on-not-found=IGNORE",
+  "--spring.config.additional-location=env:NOPE"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -287,16 +287,16 @@ func checkSpringMain(ps *propertySources) error {
 	b := ps.binder()
 	for _, n := range springMainBooleans {
 		if _, err := b.bind(mustName("spring.main."+n), targetBool, nil); err != nil {
-			return errorf("Cannot bind to SpringApplication: %v", err)
+			return errorf("Cannot bind to SpringApplication: %w", err)
 		}
 	}
 	for _, n := range sortedKeys(springMainEnums) {
 		if _, err := b.bind(mustName("spring.main."+n), springMainEnums[n], nil); err != nil {
-			return errorf("Cannot bind to SpringApplication: %v", err)
+			return errorf("Cannot bind to SpringApplication: %w", err)
 		}
 	}
 	if _, err := b.bind(mustName("spring.main.sources"), targetSet, nil); err != nil {
-		return errorf("Cannot bind to SpringApplication: %v", err)
+		return errorf("Cannot bind to SpringApplication: %w", err)
 	}
 	return nil
 }

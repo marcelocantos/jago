@@ -1,0 +1,12 @@
+{
+ "description": "env: with an extension hint no loader knows.",
+ "args": [
+  "--spring.config.additional-location=optional:env:X[.txt]"
+ ],
+ "environ": [
+  "X=a=1"
+ ],
+ "queries": [
+  "a"
+ ]
+}

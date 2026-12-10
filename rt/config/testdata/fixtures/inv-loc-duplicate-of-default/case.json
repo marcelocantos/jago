@@ -1,0 +1,9 @@
+{
+ "description": "A location that names a file the defaults already read: loaded once.",
+ "args": [
+  "--spring.config.additional-location=classpath:/application.properties"
+ ],
+ "queries": [
+  "dup"
+ ]
+}

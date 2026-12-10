@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.on-not-found' to org.springframework.boot.context.config.ConfigDataNotFoundAction",
+ "root_error": "java.lang.IllegalArgumentException: No enum constant org.springframework.boot.context.config.ConfigDataNotFoundAction.skip"
+}

@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalArgumentException: Unable to instantiate factory class [org.springframework.boot.context.config.StandardConfigDataLocationResolver] for factory type [org.springframework.boot.context.config.ConfigDataLocationResolver]",
+ "root_error": "java.lang.IllegalStateException: Config name 'app*' cannot contain '*'"
+}

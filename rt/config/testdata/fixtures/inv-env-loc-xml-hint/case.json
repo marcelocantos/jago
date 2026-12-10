@@ -1,0 +1,12 @@
+{
+ "description": "env: with an [.xml] hint is read by the properties loader as properties.",
+ "args": [
+  "--spring.config.additional-location=env:X[.xml]"
+ ],
+ "environ": [
+  "X=k=1"
+ ],
+ "queries": [
+  "k"
+ ]
+}

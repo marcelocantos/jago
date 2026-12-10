@@ -1,0 +1,5 @@
+k: 1
+---
+spring.config.activate.on-cloud-platform: heroku
+spring.config.activate.on-profile: 'a &'
+k: 2

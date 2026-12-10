@@ -1,0 +1,9 @@
+{
+ "description": "Two wildcards in one location.",
+ "args": [
+  "--spring.config.location=optional:file:./*/x/*/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

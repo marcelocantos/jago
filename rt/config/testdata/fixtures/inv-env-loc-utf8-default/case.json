@@ -1,0 +1,12 @@
+{
+ "description": "env: content is read in the JVM's default charset (UTF-8).",
+ "args": [
+  "--spring.config.additional-location=env:X"
+ ],
+ "environ": [
+  "X=w=café"
+ ],
+ "queries": [
+  "w"
+ ]
+}

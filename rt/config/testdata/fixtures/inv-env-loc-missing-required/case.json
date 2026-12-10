@@ -1,0 +1,9 @@
+{
+ "description": "env: of a variable that is not set stops the application.",
+ "args": [
+  "--spring.config.additional-location=env:NOPE"
+ ],
+ "queries": [
+  "k"
+ ]
+}

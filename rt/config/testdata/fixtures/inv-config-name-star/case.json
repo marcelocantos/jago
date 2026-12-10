@@ -1,0 +1,9 @@
+{
+ "description": "A config name with '*' stops the application.",
+ "args": [
+  "--spring.config.name=app*"
+ ],
+ "queries": [
+  "k"
+ ]
+}

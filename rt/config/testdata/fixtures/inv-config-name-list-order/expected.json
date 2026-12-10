@@ -1,0 +1,70 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "f": {
+   "found": true,
+   "value": "1"
+  },
+  "k": {
+   "found": true,
+   "value": "second"
+  },
+  "s": {
+   "found": true,
+   "value": "2"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.name": {
+   "found": true,
+   "value": "first,second"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [second.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [first.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "f": {
+   "found": true,
+   "value": "1"
+  },
+  "k": {
+   "found": true,
+   "value": "second"
+  },
+  "s": {
+   "found": true,
+   "value": "2"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [first.properties]' via location 'optional:classpath:/'": [
+   "f",
+   "k"
+  ],
+  "Config resource 'class path resource [second.properties]' via location 'optional:classpath:/'": [
+   "k",
+   "s"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.name"
+  ]
+ },
+ "subs": {}
+}

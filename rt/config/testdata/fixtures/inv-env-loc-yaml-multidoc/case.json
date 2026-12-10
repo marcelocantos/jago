@@ -1,0 +1,13 @@
+{
+ "description": "env: with a [.yml] hint and two YAML documents.",
+ "args": [
+  "--spring.config.additional-location=env:X[.yml]"
+ ],
+ "environ": [
+  "X=a: 1\n---\na: 2\nb: 3"
+ ],
+ "queries": [
+  "a",
+  "b"
+ ]
+}

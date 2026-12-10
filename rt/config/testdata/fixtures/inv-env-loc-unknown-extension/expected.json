@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: File extension 'txt' is not known to any PropertySourceLoader",
+ "root_error": "java.lang.IllegalStateException: File extension 'txt' is not known to any PropertySourceLoader"
+}

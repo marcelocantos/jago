@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Environment variable 'NOPE' is not set",
+ "root_error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Environment variable 'NOPE' is not set"
+}

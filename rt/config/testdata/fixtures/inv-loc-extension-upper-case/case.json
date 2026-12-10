@@ -1,0 +1,9 @@
+{
+ "description": "An upper-case extension is matched ignoring case.",
+ "args": [
+  "--spring.config.additional-location=file:./UP.PROPERTIES"
+ ],
+ "queries": [
+  "up"
+ ]
+}

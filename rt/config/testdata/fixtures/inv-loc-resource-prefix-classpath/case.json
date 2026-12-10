@@ -1,0 +1,9 @@
+{
+ "description": "A location with the resource: prefix, which the standard resolver strips.",
+ "args": [
+  "--spring.config.additional-location=optional:resource:classpath:/extra/"
+ ],
+ "queries": [
+  "from.extra"
+ ]
+}

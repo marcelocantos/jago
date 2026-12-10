@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "file:./l.properties[encoding=ISO-8859-1]"
+  },
+  "w": {
+   "found": true,
+   "value": "cafÃ©"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [l.properties]' via location 'file:./l.properties[encoding=ISO-8859-1]'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "w": {
+   "found": true,
+   "value": "cafÃ©"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [l.properties]' via location 'file:./l.properties[encoding=ISO-8859-1]'": [
+   "w"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

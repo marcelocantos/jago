@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'file:./conf/*/' contains no subdirectories",
+ "root_error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'file:./conf/*/' contains no subdirectories"
+}

@@ -1,0 +1,10 @@
+{
+ "description": "An http: location: Boot reads it over the network.",
+ "unsupported": "URL config locations",
+ "args": [
+  "--spring.config.additional-location=optional:http://127.0.0.1:1/app.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

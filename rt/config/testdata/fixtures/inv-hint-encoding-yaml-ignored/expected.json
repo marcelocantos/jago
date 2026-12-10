@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "file:./y.yml[encoding=ISO-8859-1]"
+  },
+  "w": {
+   "found": true,
+   "value": "café"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [y.yml]' via location 'file:./y.yml[encoding=ISO-8859-1]'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "w": {
+   "found": true,
+   "value": "café"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [y.yml]' via location 'file:./y.yml[encoding=ISO-8859-1]'": [
+   "w"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

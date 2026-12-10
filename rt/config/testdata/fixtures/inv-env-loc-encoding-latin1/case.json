@@ -1,0 +1,12 @@
+{
+ "description": "env: read with an ISO-8859-1 hint.",
+ "args": [
+  "--spring.config.additional-location=env:X[encoding=ISO-8859-1]"
+ ],
+ "environ": [
+  "X=w=café"
+ ],
+ "queries": [
+  "w"
+ ]
+}

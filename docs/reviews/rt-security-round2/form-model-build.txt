@@ -1,0 +1,7 @@
+=== RUN   TestProbeTranslatesAndBuilds
+    probe_test.go:87: translate: probe/ReviewLogin.java:14 probe/ReviewLogin.probe/ReviewLogin.sessions(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain;: unmodelled-member: method org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer.permitAll()Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer; has no pack model entry
+    probe_test.go:106: 3 probe classes translated to 3 files
+--- FAIL: TestProbeTranslatesAndBuilds (8.42s)
+FAIL
+FAIL	github.com/marcelocantos/jago/rt/security	8.591s
+FAIL

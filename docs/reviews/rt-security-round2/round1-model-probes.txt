@@ -1,0 +1,12 @@
+
+=== TRANSLATE & BUILD PROBE: maker-probe (rt/security/testdata/probe/src) ===
+  translated 3 classes -> 2 files, 0 translate diagnostics
+  go build diagnostics: 0
+
+=== TRANSLATE & BUILD PROBE: reviewer-adv-probe (docs/reviews/rt-security/probe/src) ===
+  translated 1 classes -> 1 files, 0 translate diagnostics
+  go build diagnostics: 0
+
+=== TRANSLATE & BUILD PROBE: reviewer-missing-models-probe (docs/reviews/rt-security/probe-missing/src) ===
+  translated 1 classes -> 1 files, 0 translate diagnostics
+  go build diagnostics: 0

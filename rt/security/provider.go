@@ -38,6 +38,21 @@ type ProviderManager struct {
 	parent    AuthenticationManager
 	// eraseCredentials is eraseCredentialsAfterAuthentication (true by default).
 	eraseCredentials bool
+	// publish is the AuthenticationEventPublisher Spring gives the
+	// managers it builds (Boot's DefaultAuthenticationEventPublisher);
+	// nil for one the application constructs itself.
+	publish func(th *java.Thread, event any)
+}
+
+// publishFailure is prepareException: the failure event of the
+// exception's class, if it has one.
+func (m *ProviderManager) publishFailure(th *java.Thread, ex isAuthenticationException, a Authentication) {
+	if m.publish == nil {
+		return
+	}
+	if e := newFailureEvent(ex, a); e != nil {
+		m.publish(th, e)
+	}
 }
 
 var providerManagerClass = java.JDKClass("org.springframework.security.authentication.ProviderManager")
@@ -108,6 +123,7 @@ func (m *ProviderManager) Authenticate(th *java.Thread, authentication Authentic
 			})
 			if status || internal {
 				// Spring stops here: these are not tried against other providers.
+				m.publishFailure(th, thrown, authentication)
 				panic(thrown.Self())
 			}
 			last = thrown
@@ -136,13 +152,18 @@ func (m *ProviderManager) Authenticate(th *java.Thread, authentication Authentic
 				c.EraseCredentials()
 			}
 		}
+		if parentResult == nil && m.publish != nil {
+			m.publish(th, newAuthenticationSuccessEvent(result))
+		}
 		return result
 	}
 	if last == nil {
 		last = java.New1((*ProviderNotFoundException).InitM,
 			"No AuthenticationProvider found for "+java.GetClass(authentication).GetName())
 	}
-	_ = parentException
+	if parentException == nil {
+		m.publishFailure(th, last, authentication)
+	}
 	panic(last.Self())
 }
 

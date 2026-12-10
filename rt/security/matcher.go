@@ -190,7 +190,7 @@ func parseMediaTypes(accept string) []mediaType {
 		if !ok {
 			continue
 		}
-		out = append(out, mediaType{strings.ToLower(t), strings.ToLower(s)})
+		out = append(out, mediaType{java.StringToLowerCase(t), java.StringToLowerCase(s)})
 	}
 	return out
 }
@@ -283,4 +283,45 @@ func httpMethodName(method any) string {
 		return v.ToString()
 	}
 	panic(illegalArgument("security: an HttpMethod was expected, got " + java.GetClass(method).GetName()))
+}
+
+// PathPatternRequestMatcherBuilder is PathPatternRequestMatcher.Builder
+// (PathPatternRequestMatcher.withDefaults()): matchers over Spring's
+// default PathPatternParser.
+type PathPatternRequestMatcherBuilder struct {
+	java.Object
+	basePath string
+}
+
+// PathPatternRequestMatcherWithDefaults is PathPatternRequestMatcher.withDefaults().
+func PathPatternRequestMatcherWithDefaults() *PathPatternRequestMatcherBuilder {
+	b := &PathPatternRequestMatcherBuilder{}
+	b.SetSelf(b)
+	return b
+}
+
+// BasePath is basePath(String).
+func (b *PathPatternRequestMatcherBuilder) BasePath(path string) *PathPatternRequestMatcherBuilder {
+	refuse("PathPatternRequestMatcher.Builder.basePath")
+	return b
+}
+
+// Matcher is matcher(String).
+func (b *PathPatternRequestMatcherBuilder) Matcher(pattern string) RequestMatcher {
+	return b.MatcherMethod(nil, pattern)
+}
+
+// MatcherMethod is matcher(HttpMethod, String).
+func (b *PathPatternRequestMatcherBuilder) MatcherMethod(method any, pattern string) RequestMatcher {
+	if pattern == java.NullString {
+		panic(illegalArgument("pattern cannot be null"))
+	}
+	if !strings.HasPrefix(pattern, "/") {
+		panic(illegalArgument("pattern must start with a /"))
+	}
+	m, err := NewPathPatternMatcher(httpMethodName(method), pattern)
+	if err != nil {
+		panic(illegalArgument(err.Error()))
+	}
+	return m
 }

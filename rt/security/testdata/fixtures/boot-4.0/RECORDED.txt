@@ -8,7 +8,21 @@ spring-security-web: 7.0.2
 spring-webmvc: 7.0.3
 tomcat-embed-core: 11.0.15
 jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
-exchanges: 1018 over 22 configurations
+exchanges: 1570 over 38 configurations
+  adv-basic        37
+  adv-chains       18
+  adv-context      23
+  adv-cors         31
+  adv-csrf-cookie  22
+  adv-csrf-session 26
+  adv-headers      8
+  adv-jdbc         19
+  adv-logout       15
+  adv-method-advice 9
+  adv-method       41
+  adv-reitti       52
+  adv-rules        75
+  adv-sessions     32
   anonymous        17
   basic-noerror    20
   basic            155
@@ -20,6 +34,7 @@ exchanges: 1018 over 22 configurations
   default-user     5
   default          9
   extra            86
+  form             61
   handlers         36
   headers          26
   method           254
@@ -29,5 +44,7 @@ exchanges: 1018 over 22 configurations
   pilot            48
   sessions         43
   stateless        16
+  text             83
   token            41
   userdetails      19
+encoder results: 5061

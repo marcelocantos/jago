@@ -1,0 +1,1621 @@
+{
+ "recorded": {
+  "configuration": "adv-basic",
+  "spring-boot": "4.2.0",
+  "spring-security-config": "7.2.0",
+  "spring-security-crypto": "7.2.0",
+  "spring-security-web": "7.2.0",
+  "spring-webmvc": "7.1.0",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-basic.txt:5",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic::password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:8",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:11",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:empty:}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:14",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic::}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:17",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:colon:pa:ss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "140"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=colon type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:20",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:colon2:a:b:c}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "141"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=colon2 type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:23",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:colon:pa:ss:extra}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:27",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "142"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:30",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic avxyZ2VuOnDkc3M="
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:34",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic !!!"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:37",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic dXNlcjpwYXNz="
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:40",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic a"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:43",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic dXNlcm5vY29sb24="
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:46",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "basic ${b64:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:49",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "bAsIc ${b64:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:52",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic  ${b64:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:55",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "  Basic ${b64:user:password}  "
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:58",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:61",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic "
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:64",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "BasicX${b64:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:68",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "Authorization",
+      "${basic:user:wrong}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:72",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:wrong}"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:76",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Bearer some-jwt-token"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:80",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "Authorization",
+      "Bearer some-jwt-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:85",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Bearer some-jwt-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:90",
+    "flow": "default-challenge-flow",
+    "method": "GET",
+    "path": "/api/data"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:92",
+    "flow": "default-challenge-flow",
+    "method": "GET",
+    "path": "/api/data"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:94",
+    "flow": "default-challenge-flow",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:97",
+    "flow": "default-challenge-flow",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "139"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:101",
+    "flow": "default-accept-variants",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:104",
+    "flow": "default-accept-variants",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Accept",
+      "text/html, application/json"
+     ]
+    ],
+    "webBody": true
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Language": [
+      "en-AU"
+     ],
+     "Content-Length": [
+      "301"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003e\u003cdate\u003e\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003cdiv\u003eUnauthorized\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:108",
+    "flow": "default-accept-variants",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "X-Requested-With",
+      "XMLHttpRequest"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:112",
+    "flow": "stateless-challenge-flow",
+    "method": "GET",
+    "path": "/stateless/data"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"StatelessRealm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/stateless/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:114",
+    "flow": "stateless-challenge-flow",
+    "method": "GET",
+    "path": "/stateless/data"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"StatelessRealm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/stateless/data\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:116",
+    "flow": "stateless-challenge-flow",
+    "method": "GET",
+    "path": "/stateless/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /stateless/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:119",
+    "flow": "stateless-challenge-flow",
+    "method": "GET",
+    "path": "/stateless/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /stateless/data name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-basic.txt:122",
+    "flow": "stateless-challenge-flow",
+    "method": "GET",
+    "path": "/stateless/data",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:wrong}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"StatelessRealm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/stateless/data\"}"
+   }
+  }
+ ]
+}

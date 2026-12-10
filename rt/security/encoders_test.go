@@ -1,7 +1,7 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
 
-package security
+package security_test
 
 import (
 	"bufio"
@@ -12,36 +12,79 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
 )
 
 type encoderCase struct {
-	Op       string  `json:"op"`
-	Encoder  string  `json:"encoder"`
-	Password *string `json:"password"`
-	Stored   *string `json:"stored"`
-	Result   string  `json:"result"`
+	Op       string
+	Encoder  string
+	Password *string
+	Stored   *string
+	Result   string
 }
 
-func testEncoders() map[string]PasswordEncoder {
-	return map[string]PasswordEncoder{
-		"bcrypt":        NewBCryptPasswordEncoder(nil),
-		"bcrypt(4)":     NewBCryptPasswordEncoder(&BCryptPasswordEncoderArgs{Strength: 4}),
-		"bcrypt($2B,5)": NewBCryptPasswordEncoder(&BCryptPasswordEncoderArgs{Version: "$2b", Strength: 5}),
-		"bcrypt($2Y,4)": NewBCryptPasswordEncoder(&BCryptPasswordEncoderArgs{Version: "$2y", Strength: 4}),
-		"delegating":    CreateDelegatingPasswordEncoder(),
-		"noop":          NoOpPasswordEncoderInstance(),
-		"pbkdf2(v5_8)":  Pbkdf2DefaultsForSpringSecurity_v5_8(),
-		"pbkdf2(v5_5)":  Pbkdf2DefaultsForSpringSecurity_v5_5(),
-		"scrypt(v5_8)":  SCryptDefaultsForSpringSecurity_v5_8(),
-		"scrypt(v4_1)":  SCryptDefaultsForSpringSecurity_v4_1(),
-		"argon2(v5_8)":  Argon2DefaultsForSpringSecurity_v5_8(),
-		"argon2(v5_2)":  Argon2DefaultsForSpringSecurity_v5_2(),
-		"sha256":        NewStandardPasswordEncoder(),
-		"MD5":           NewMessageDigestPasswordEncoder("MD5"),
-		"SHA-1":         NewMessageDigestPasswordEncoder("SHA-1"),
-		"SHA-256":       NewMessageDigestPasswordEncoder("SHA-256"),
-		"MD4":           NewMd4PasswordEncoder(),
-		"ldap":          NewLdapShaPasswordEncoder(),
+// readEncoderCase reads one recorded line. Its strings are Java
+// literals (sectest.ParseJavaLiteral): a lone surrogate survives.
+func readEncoderCase(line []byte) (*encoderCase, error) {
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(line, &raw); err != nil {
+		return nil, err
+	}
+	field := func(name string) (*string, error) {
+		v, err := sectest.ParseJavaLiteral(string(raw[name]))
+		if err != nil {
+			return nil, err
+		}
+		if v == java.NullString {
+			return nil, nil
+		}
+		return &v, nil
+	}
+	c := &encoderCase{}
+	for _, f := range []struct {
+		name string
+		to   *string
+	}{{"op", &c.Op}, {"encoder", &c.Encoder}, {"result", &c.Result}} {
+		v, err := field(f.name)
+		if err != nil {
+			return nil, err
+		}
+		if v == nil {
+			return nil, fmt.Errorf("%s is null", f.name)
+		}
+		*f.to = *v
+	}
+	var err error
+	if c.Password, err = field("password"); err != nil {
+		return nil, err
+	}
+	if c.Stored, err = field("stored"); err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+func testEncoders() map[string]security.PasswordEncoder {
+	return map[string]security.PasswordEncoder{
+		"bcrypt":        security.NewBCryptPasswordEncoder(nil),
+		"bcrypt(4)":     security.NewBCryptPasswordEncoder(&security.BCryptPasswordEncoderArgs{Strength: 4}),
+		"bcrypt($2B,5)": security.NewBCryptPasswordEncoder(&security.BCryptPasswordEncoderArgs{Version: "$2b", Strength: 5}),
+		"bcrypt($2Y,4)": security.NewBCryptPasswordEncoder(&security.BCryptPasswordEncoderArgs{Version: "$2y", Strength: 4}),
+		"delegating":    security.CreateDelegatingPasswordEncoder(),
+		"noop":          security.NoOpPasswordEncoderInstance(),
+		"pbkdf2(v5_8)":  security.Pbkdf2DefaultsForSpringSecurity_v5_8(),
+		"pbkdf2(v5_5)":  security.Pbkdf2DefaultsForSpringSecurity_v5_5(),
+		"scrypt(v5_8)":  security.SCryptDefaultsForSpringSecurity_v5_8(),
+		"scrypt(v4_1)":  security.SCryptDefaultsForSpringSecurity_v4_1(),
+		"argon2(v5_8)":  security.Argon2DefaultsForSpringSecurity_v5_8(),
+		"argon2(v5_2)":  security.Argon2DefaultsForSpringSecurity_v5_2(),
+		"sha256":        security.NewStandardPasswordEncoder(),
+		"MD5":           security.NewMessageDigestPasswordEncoder("MD5"),
+		"SHA-1":         security.NewMessageDigestPasswordEncoder("SHA-1"),
+		"SHA-256":       security.NewMessageDigestPasswordEncoder("SHA-256"),
+		"MD4":           security.NewMd4PasswordEncoder(),
+		"ldap":          security.NewLdapShaPasswordEncoder(),
 	}
 }
 
@@ -94,11 +137,25 @@ func shape(s string) string {
 }
 
 // TestEncodersAgainstSpring replays every recorded password-encoder
-// result: fixed-salt hashes byte for byte, Spring-made hashes verified
-// by the Go encoders, and the outcome of matches and upgradeEncoding
-// for right, wrong, malformed and null input.
+// result, on every recorded line: fixed-salt hashes byte for byte,
+// Spring-made hashes verified by the Go encoders, Go-made hashes as
+// Spring verified them, and the outcome of matches and upgradeEncoding
+// for right, wrong, empty, malformed and null input.
 func TestEncodersAgainstSpring(t *testing.T) {
-	f, err := os.Open("testdata/fixtures/boot-3.5/encoders.jsonl")
+	for _, line := range []struct{ boot, security string }{
+		{"3.5", "6.5.11"}, {"4.0", "7.0.2"}, {"4.1", "7.1.2"}, {"4.2", "7.2.0"},
+	} {
+		t.Run(line.boot, func(t *testing.T) {
+			if err := security.UseVersion(line.security); err != nil {
+				t.Fatal(err)
+			}
+			replayEncoders(t, "testdata/fixtures/boot-"+line.boot+"/encoders.jsonl")
+		})
+	}
+}
+
+func replayEncoders(t *testing.T, path string) {
+	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,18 +166,19 @@ func TestEncodersAgainstSpring(t *testing.T) {
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	for line := 1; sc.Scan(); line++ {
-		var c encoderCase
-		if err := json.Unmarshal(sc.Bytes(), &c); err != nil {
+		c, err := readEncoderCase(sc.Bytes())
+		if err != nil {
 			t.Fatalf("line %d: %v", line, err)
 		}
 		var got string
 		want := c.Result
 		switch c.Op {
 		case "hashpw":
-			got = outcome(func() string { return BCryptHashpw(javaString(c.Password), javaString(c.Stored)) })
+			got = outcome(func() string { return security.BCryptHashpw(javaString(c.Password), javaString(c.Stored)) })
 		case "encode", "encode-null":
 			enc := encoders[c.Encoder]
-			got = outcome(func() string { return enc.Encode(javaArg(c.Password)) })
+			// The recorder prints String.valueOf of the result.
+			got = outcome(func() string { return java.Str(java.SAny(enc.Encode(javaArg(c.Password)))) })
 			if !strings.HasPrefix(want, "error: ") && !strings.HasPrefix(got, "error: ") {
 				// Random salts: the Go value must have Spring's shape and
 				// Spring's value must verify here (the matches lines).
@@ -128,7 +186,7 @@ func TestEncodersAgainstSpring(t *testing.T) {
 					got, want = shape(got), shape(want)
 				}
 			}
-		case "matches", "matches-null-raw", "matches-null-stored":
+		case "matches", "matches-null-raw", "matches-null-stored", "go-matches":
 			enc := encoders[c.Encoder]
 			got = outcome(func() string { return fmt.Sprint(enc.Matches(javaArg(c.Password), javaString(c.Stored))) })
 		case "upgrade":
@@ -140,13 +198,14 @@ func TestEncodersAgainstSpring(t *testing.T) {
 		counts[c.Op]++
 		if got != want {
 			failures++
-			if failures <= 40 {
-				t.Errorf("line %d: %s %s password=%q stored=%q\n  spring: %s\n  go:     %s", line, c.Op, c.Encoder, javaString(c.Password), javaString(c.Stored), want, got)
+			if failures <= 400 {
+				t.Errorf("line %d: %s %s password=%s stored=%.80s\n  spring: %s\n  go:     %s", line, c.Op, c.Encoder,
+					sectest.QuoteJava(javaString(c.Password)), sectest.QuoteJava(javaString(c.Stored)), want, got)
 			}
 		}
 	}
-	if failures > 40 {
-		t.Errorf("%d more differences", failures-40)
+	if failures > 400 {
+		t.Errorf("%d more differences", failures-400)
 	}
 	t.Logf("replayed %v", counts)
 }

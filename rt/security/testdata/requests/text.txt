@@ -1,0 +1,242 @@
+# Text as Spring handles it (recorder.config.TextConfig). Each protecting
+# rule is followed by one that lets the request through, so a rule that
+# fails to match is a 200 or 404 where Spring answers 401.
+
+# --- '?' is one UTF-16 code unit (SingleCharWildcardedPathElement) ---
+GET /e/qx
+
+GET /e/q%C3%A9
+
+GET /e/q%F0%9F%98%80
+
+GET /e/qe%CC%81
+
+GET /e/p/qx
+
+GET /e/p/q%C3%A9
+
+GET /e/p/q%F0%9F%98%80
+
+GET /e/p/qe%CC%81
+
+GET /e/p/q%E2%82%AC
+
+GET /e/two/q%F0%9F%98%80
+
+GET /e/two/q%C3%A9%C3%A9
+
+GET /e/two/q%C3%A9
+
+GET /e/two/qxy
+
+# --- in a regex element '?' is '.', one code point ---
+GET /e/re/q%F0%9F%98%80x
+
+GET /e/re/q%C3%A9xyz
+
+GET /e/re/qe%CC%81x
+
+GET /e/re/qx
+
+# --- capture constraints are java.util.regex with DOTALL ---
+GET /e/cap/%F0%9F%98%80
+
+GET /e/cap/%C3%A9
+
+GET /e/cap/e%CC%81
+
+GET /e/cap/ab
+
+GET /e/ci/k
+
+GET /e/ci/K
+
+GET /e/ci/%E2%84%AA
+
+GET /e/cls/abc_9
+
+GET /e/cls/%C3%A9
+
+GET /e/cls/%D9%A3
+
+GET /e/dot/a%C2%85b
+
+GET /e/dot/a%E2%80%A8b
+
+GET /e/dot/a%E2%80%A9b
+
+GET /e/dot/axb
+
+GET /e/look/admin
+
+GET /e/look/user
+
+# --- literal text: no normalisation, no case folding ---
+GET /e/lit/caf%C3%A9
+
+GET /e/lit/cafe%CC%81
+
+GET /e/lit/CAF%C3%89
+
+GET /e/lit/caf%c3%a9
+
+# --- bytes that are not printable ASCII in the request line ---
+GET ${q:"/e/p/q\xc3\xa9"}
+
+GET /e/p/q%C3
+
+GET /e/p/q%FF
+
+GET /e/p/q%C0%80
+
+GET /e/p/q%ED%A0%80
+
+# --- header values are ISO-8859-1 to the container ---
+GET /e/secret
+X-Requested-With: ${q:"\xc4\x80"}
+
+GET /e/secret
+X-Requested-With: ${q:"\xc3\xa9"}
+
+GET /e/secret
+X-Requested-With: ${q:"\x85"}
+
+GET /e/secret
+Accept: ${q:"text/\xe9"}
+@ webbody
+
+GET /e/open/hdr
+X-Anything: ${q:"\xc4\x80"}
+
+# --- Basic credentials: UTF-8, and the JDK's replacement of malformed bytes ---
+GET /e/who
+Authorization: ${basic:jürgen:päss}
+
+GET /e/who
+Authorization: ${basicq:"j\xfcrgen:p\xe4ss"}
+
+GET /e/who
+Authorization: ${basic:JÜRGEN:päss}
+
+GET /e/who
+Authorization: ${basic:STRASSE:x}
+
+GET /e/who
+Authorization: ${basic:STRAßE:x}
+
+GET /e/who
+Authorization: ${basicq:"r\xff:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xff\xff:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xff\xff\xff:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xe0\x80:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xed\xa0\x80:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xf0\x9f\x98:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xc3:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xc0\xaf:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xf4\x90\x80\x80:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xe1\x80:x"}
+
+GET /e/who
+Authorization: ${basicq:"r\xf0\x9f:x"}
+
+GET /e/who
+Authorization: ${basicq:"p\xff:\xff"}
+
+GET /e/who
+Authorization: ${basicq:"p\xff:\xff\xff"}
+
+GET /e/who
+Authorization: ${basicq:"r\xff:x\xff"}
+
+GET /e/who
+Authorization: ${basicq:"emoji:\xf0\x9f\x98\x80"}
+
+GET /e/who
+Authorization: ${basicq:"emoji:\xed\xa0\xbd\xed\xb8\x80"}
+
+GET /e/who
+Authorization: ${basicq:"jürgen\x00:päss"}
+
+GET /e/who
+Authorization: BASIC ${b64:jürgen:päss}
+
+GET /e/who
+Authorization: basic ${b64:jürgen:päss}
+
+GET /e/who
+Authorization: ${q:"Basic\xa0"}${b64:jürgen:päss}
+
+GET /e/who
+Authorization: ${q:"B\xe1sic "}${b64:jürgen:päss}
+
+# --- roles are compared as they are ---
+GET /e/role/x
+Authorization: ${basic:editeur:x}
+
+GET /e/role/x
+Authorization: ${basic:editeur2:x}
+
+# --- a masked CSRF token is compared after unmasking, as UTF-8 ---
+== xor-ok
+GET /f/csrf
+Authorization: ${basic:admin:adminpw}
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=abcd
+X-XSRF-TOKEN: ${xor:"abcd"}
+@ nocookies
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=abcd
+X-XSRF-TOKEN: ${xor:"abce"}
+@ nocookies
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=abcd
+X-XSRF-TOKEN: ${xor:"\xff\xfe\xfd\xfc"}
+@ nocookies
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=ab%C3%A9
+X-XSRF-TOKEN: ${xor:"ab%C3%A9"}
+@ nocookies
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=abcd
+X-XSRF-TOKEN: abcd
+@ nocookies
+
+POST /f/item?_csrf=${xor:"abcd"}
+Authorization: ${basic:admin:adminpw}
+Cookie: XSRF-TOKEN=abcd
+@ nocookies
+
+POST /f/item
+Authorization: ${basic:admin:adminpw}
+Cookie: ${q:"XSRF-TOKEN=ab\xc3\xa9"}
+X-XSRF-TOKEN: ${xor:"ab\xc3\xa9"}
+@ nocookies
+==

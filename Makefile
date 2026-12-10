@@ -104,16 +104,16 @@ jdbc-test:
 	go test -count=1 ./rt/jdbc/... ./rt/tx/...
 
 # --- rt/security (owned by the security pack maker; see rt/security/README.md) ---
-# security-record re-records the fixtures from real Spring (JDK 21, gradle);
-# pass SECURITY_BOOT=4.2.0 for another Boot line.
-SECURITY_BOOT ?= 3.5.16
+# security-record re-records the fixtures from real Spring (JDK 21, gradle)
+# on every recorded Boot line; SECURITY_BOOTS=4.1.2 narrows it.
+SECURITY_BOOTS ?= 3.5.16 4.0.2 4.1.2 4.2.0
 .PHONY: security-test security-record
 security-test:
 	go vet ./rt/security/...
-	go test ./rt/security/...
+	go test -timeout 180m ./rt/security/...
 
 security-record:
-	go run ./rt/security/testdata/recorder/driver -boot $(SECURITY_BOOT)
+	for b in $(SECURITY_BOOTS); do go run ./rt/security/testdata/recorder/driver -boot $$b || exit 1; done
 
 # --- census (target T7) --------------------------------------------------
 # Fetches and builds every corpus service that is not held out, under

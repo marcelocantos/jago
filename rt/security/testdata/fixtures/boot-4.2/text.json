@@ -1,0 +1,3332 @@
+{
+ "recorded": {
+  "configuration": "text",
+  "spring-boot": "4.2.0",
+  "spring-security-config": "7.2.0",
+  "spring-security-crypto": "7.2.0",
+  "spring-security-web": "7.2.0",
+  "spring-webmvc": "7.1.0",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "text.txt:6",
+    "method": "GET",
+    "path": "/e/qx"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/qx name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:8",
+    "method": "GET",
+    "path": "/e/q%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "165"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/q%C3%A9 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:10",
+    "method": "GET",
+    "path": "/e/q%F0%9F%98%80"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/q%F0%9F%98%80\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:12",
+    "method": "GET",
+    "path": "/e/qe%CC%81"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/qe%CC%81\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:14",
+    "method": "GET",
+    "path": "/e/p/qx"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/p/qx\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:16",
+    "method": "GET",
+    "path": "/e/p/q%C3%A9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/p/q%C3%A9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:18",
+    "method": "GET",
+    "path": "/e/p/q%F0%9F%98%80"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/p/q%F0%9F%98%80 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:20",
+    "method": "GET",
+    "path": "/e/p/qe%CC%81"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/p/qe%CC%81 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:22",
+    "method": "GET",
+    "path": "/e/p/q%E2%82%AC"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/p/q%E2%82%AC\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:24",
+    "method": "GET",
+    "path": "/e/two/q%F0%9F%98%80"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/two/q%F0%9F%98%80\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:26",
+    "method": "GET",
+    "path": "/e/two/q%C3%A9%C3%A9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/two/q%C3%A9%C3%A9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:28",
+    "method": "GET",
+    "path": "/e/two/q%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/two/q%C3%A9 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:30",
+    "method": "GET",
+    "path": "/e/two/qxy"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/two/qxy\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:33",
+    "method": "GET",
+    "path": "/e/re/q%F0%9F%98%80x"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/re/q%F0%9F%98%80x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:35",
+    "method": "GET",
+    "path": "/e/re/q%C3%A9xyz"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/re/q%C3%A9xyz\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:37",
+    "method": "GET",
+    "path": "/e/re/qe%CC%81x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "170"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/re/qe%CC%81x name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:39",
+    "method": "GET",
+    "path": "/e/re/qx"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "163"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/re/qx name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:42",
+    "method": "GET",
+    "path": "/e/cap/%F0%9F%98%80"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/cap/%F0%9F%98%80\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:44",
+    "method": "GET",
+    "path": "/e/cap/%C3%A9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/cap/%C3%A9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:46",
+    "method": "GET",
+    "path": "/e/cap/e%CC%81"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/cap/e%CC%81 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:48",
+    "method": "GET",
+    "path": "/e/cap/ab"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "164"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/cap/ab name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:50",
+    "method": "GET",
+    "path": "/e/ci/k"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/ci/k\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:52",
+    "method": "GET",
+    "path": "/e/ci/K"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/ci/K\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:54",
+    "method": "GET",
+    "path": "/e/ci/%E2%84%AA"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "170"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/ci/%E2%84%AA name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:56",
+    "method": "GET",
+    "path": "/e/cls/abc_9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/cls/abc_9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:58",
+    "method": "GET",
+    "path": "/e/cls/%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/cls/%C3%A9 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:60",
+    "method": "GET",
+    "path": "/e/cls/%D9%A3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/cls/%D9%A3 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:62",
+    "method": "GET",
+    "path": "/e/dot/a%C2%85b"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/dot/a%C2%85b\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:64",
+    "method": "GET",
+    "path": "/e/dot/a%E2%80%A8b"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/e/dot/a%E2%80%A8b\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:66",
+    "method": "GET",
+    "path": "/e/dot/a%E2%80%A9b"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/e/dot/a%E2%80%A9b\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:68",
+    "method": "GET",
+    "path": "/e/dot/axb"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/dot/axb\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:70",
+    "method": "GET",
+    "path": "/e/look/admin"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/look/admin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:72",
+    "method": "GET",
+    "path": "/e/look/user"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "167"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/look/user name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:75",
+    "method": "GET",
+    "path": "/e/lit/caf%C3%A9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/lit/caf%C3%A9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:77",
+    "method": "GET",
+    "path": "/e/lit/cafe%CC%81"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/lit/cafe%CC%81 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:79",
+    "method": "GET",
+    "path": "/e/lit/CAF%C3%89"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "171"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/lit/CAF%C3%89 name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:81",
+    "method": "GET",
+    "path": "/e/lit/caf%c3%a9"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/lit/caf%c3%a9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:84",
+    "method": "GET",
+    "path": "${q:\"/e/p/q\\xc3\\xa9\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:86",
+    "method": "GET",
+    "path": "/e/p/q%C3"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:88",
+    "method": "GET",
+    "path": "/e/p/q%FF"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:90",
+    "method": "GET",
+    "path": "/e/p/q%C0%80"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:92",
+    "method": "GET",
+    "path": "/e/p/q%ED%A0%80"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:95",
+    "method": "GET",
+    "path": "/e/secret",
+    "headers": [
+     [
+      "X-Requested-With",
+      "${q:\"\\xc4\\x80\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/e/secret\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:98",
+    "method": "GET",
+    "path": "/e/secret",
+    "headers": [
+     [
+      "X-Requested-With",
+      "${q:\"\\xc3\\xa9\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/secret\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:101",
+    "method": "GET",
+    "path": "/e/secret",
+    "headers": [
+     [
+      "X-Requested-With",
+      "${q:\"\\x85\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/e/secret\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:104",
+    "method": "GET",
+    "path": "/e/secret",
+    "headers": [
+     [
+      "Accept",
+      "${q:\"text/\\xe9\"}"
+     ]
+    ],
+    "webBody": true
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:108",
+    "method": "GET",
+    "path": "/e/open/hdr",
+    "headers": [
+     [
+      "X-Anything",
+      "${q:\"\\xc4\\x80\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "166"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/open/hdr name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:112",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:115",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"j\\xfcrgen:p\\xe4ss\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:118",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:JÜRGEN:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:121",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:STRASSE:x}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:124",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:STRAßE:x}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=straße type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:127",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xff:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:130",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xff\\xff:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r�� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:133",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xff\\xff\\xff:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "175"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r��� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:136",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xe0\\x80:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r�� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:139",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xed\\xa0\\x80:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:142",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xf0\\x9f\\x98:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:145",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xc3:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:148",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xc0\\xaf:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r�� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:151",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xf4\\x90\\x80\\x80:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:154",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xe1\\x80:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:157",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xf0\\x9f:x\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=r� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:160",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"p\\xff:\\xff\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=p� type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:163",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"p\\xff:\\xff\\xff\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:166",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"r\\xff:x\\xff\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:169",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"emoji:\\xf0\\x9f\\x98\\x80\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "170"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=emoji type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:172",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"emoji:\\xed\\xa0\\xbd\\xed\\xb8\\x80\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:175",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${basicq:\"jürgen\\x00:päss\"}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:178",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "BASIC ${b64:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:181",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "basic ${b64:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:184",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${q:\"Basic\\xa0\"}${b64:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "172"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/who name=jürgen type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:187",
+    "method": "GET",
+    "path": "/e/who",
+    "headers": [
+     [
+      "Authorization",
+      "${q:\"B\\xe1sic \"}${b64:jürgen:päss}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/who\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:191",
+    "method": "GET",
+    "path": "/e/role/x",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:editeur:x}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "179"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /e/role/x name=editeur type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_ÉDITEUR]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:194",
+    "method": "GET",
+    "path": "/e/role/x",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:editeur2:x}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/e/role/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:199",
+    "flow": "xor-ok",
+    "method": "GET",
+    "path": "/f/csrf",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-XSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:202",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=abcd"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${xor:\"abcd\"}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "184"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /f/item name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:208",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=abcd"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${xor:\"abce\"}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/f/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:214",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=abcd"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${xor:\"\\xff\\xfe\\xfd\\xfc\"}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"Decoding failed\",\"path\":\"/f/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:220",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=ab%C3%A9"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${xor:\"ab%C3%A9\"}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "184"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /f/item name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:226",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=abcd"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "abcd"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/f/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:232",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item?_csrf=${xor:\"abcd\"}",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "XSRF-TOKEN=abcd"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "184"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /f/item name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "text.txt:237",
+    "flow": "xor-ok",
+    "method": "POST",
+    "path": "/f/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ],
+     [
+      "Cookie",
+      "${q:\"XSRF-TOKEN=ab\\xc3\\xa9\"}"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${xor:\"ab\\xc3\\xa9\"}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/f/item\"}"
+   }
+  }
+ ]
+}

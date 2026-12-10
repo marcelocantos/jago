@@ -11,7 +11,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 /** The users of every configuration that does not bring its own. */
 @Configuration
-@Profile("!userdetails & !default & !default-user & !pilot & !pilot-plain")
+@Profile("!userdetails & !default & !default-user & !pilot & !pilot-plain & !text")
 public class Users {
     @Bean
     public InMemoryUserDetailsManager userDetailsService() {

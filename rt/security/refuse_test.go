@@ -4,6 +4,7 @@
 package security_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"sort"
@@ -32,7 +33,7 @@ func TestChainFilters(t *testing.T) {
 				continue
 			}
 			want := strings.Split(strings.TrimSpace(string(data)), "\n")
-			_, chains, err := buildChains(name, line)
+			_, chains, err := buildChains(name, line, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -43,7 +44,7 @@ func TestChainFilters(t *testing.T) {
 			for i, c := range chains {
 				var got []string
 				for _, full := range c.(*security.DefaultSecurityFilterChain).FilterClassNames() {
-					got = append(got, full[strings.LastIndexByte(full, '.')+1:])
+					got = append(got, full[strings.LastIndexAny(full, ".$")+1:])
 				}
 				if strings.Join(got, " ") != want[i] {
 					t.Errorf("%s %s chain %d:\n  spring %s\n  go     %s", line.boot, name, i+1, want[i], strings.Join(got, " "))
@@ -98,8 +99,9 @@ func TestDefaultDeny(t *testing.T) {
 		want string // a substring of the refusal
 		run  func(http *hs)
 	}{
-		{"formLogin", "refused: formLogin()", func(http *hs) {
-			http.FormLogin(func(*security.FormLoginConfigurer) {})
+		{"formLogin without a login page", "refused: formLogin() without loginPage(...)", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().Authenticated() }).
+				FormLogin(func(*security.FormLoginConfigurer) {}).Build()
 		}},
 		{"a session option", "refused: sessionManagement().maximumSessions", func(http *hs) {
 			http.SessionManagement(func(s *security.SessionManagementConfigurer) { s.Refuse("maximumSessions") })
@@ -117,7 +119,7 @@ func TestDefaultDeny(t *testing.T) {
 				a.AnyRequest().Access(security.NewWebExpressionAuthorizationManager("hasIpAddress('10.0.0.0/8')"))
 			})
 		}},
-		{"a pattern with ** in the middle", "No more pattern data allowed after {*...} or ** pattern element", func(http *hs) {
+		{"a pattern with ** in the middle", "'{*...}' or '**' pattern elements should be placed at the start or end of the pattern", func(http *hs) {
 			http.AuthorizeHttpRequests(func(a *az) { a.RequestMatchers([]string{"/a/**/b"}).PermitAll() })
 		}},
 		{"path variables of a rule", "refused: RequestAuthorizationContext.getVariables", func(http *hs) {
@@ -164,7 +166,7 @@ func TestDefaultDeny(t *testing.T) {
 		t.Errorf("an unreachable chain: got %v", err)
 	}
 	// The lines that were not recorded.
-	for _, v := range []string{"5.7.11", "6.4.2", "7.1.0", "8.0.0", "x"} {
+	for _, v := range []string{"5.7.11", "6.4.2", "7.3.0", "8.0.0", "x"} {
 		if err := security.UseVersion(v); err == nil {
 			t.Errorf("Spring Security %s: accepted", v)
 		}
@@ -213,5 +215,83 @@ func TestExpressionSubset(t *testing.T) {
 	// Method annotations that are not implemented.
 	if _, err := security.NewMethodRule(&security.MethodRuleArgs{Method: "m", PreFilter: "filterObject.owner == authentication.name"}); err == nil {
 		t.Error("@PreFilter: accepted")
+	}
+}
+
+// keysEnv is an environment that can list its keys, as rt/config's can.
+type keysEnv map[string]string
+
+func (e keysEnv) Get(key string) (string, bool) { v, ok := e[key]; return v, ok }
+func (e keysEnv) Keys() []string {
+	var out []string
+	for k := range e {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// TestEnvironment holds NewConfiguration to the properties that change
+// what Spring Security does: each is honoured or refused by name at
+// startup, never ignored.
+func TestEnvironment(t *testing.T) {
+	if err := security.UseVersion("7.1.2"); err != nil {
+		t.Fatal(err)
+	}
+	refused := []keysEnv{
+		{"spring.security.filter.order": "10"},
+		{"spring.security.oauth2.resourceserver.jwt.issuer-uri": "https://idp.example"},
+		{"spring.security.saml2.relyingparty.registration.x.entity-id": "y"},
+		{"spring.security.oauth2.client.registration.x.client-id": "y"},
+		{"spring.mvc.pathmatch.matching-strategy": "ant_path_matcher"},
+		{"spring.mvc.pathmatch.matching-strategy": "ANT-PATH-MATCHER"},
+		{"spring.mvc.servlet.path": "/api"},
+		{"server.servlet.session.tracking-modes": "cookie,url"},
+	}
+	for _, env := range refused {
+		_, err := security.NewConfiguration(&security.ConfigurationArgs{Env: env})
+		var refusal *security.NotImplementedError
+		if !errors.As(err, &refusal) {
+			t.Errorf("%v: want a refusal by name, got %v", env, err)
+		}
+	}
+	if _, err := security.NewConfiguration(&security.ConfigurationArgs{Env: keysEnv{"spring.security.filter.dispatcher-types": "request,bogus"}}); err == nil {
+		t.Error("an unknown dispatcher type was accepted")
+	}
+	accepted := []struct {
+		env   keysEnv
+		types string
+	}{
+		{keysEnv{}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
+		{keysEnv{"spring.security.filter.dispatcher-types": "request,error,forward,include"}, "FORWARD INCLUDE REQUEST ERROR"},
+		{keysEnv{"spring.security.filter.dispatcher-types[0]": "REQUEST"}, "REQUEST"},
+		{keysEnv{"spring.security.user.name": "u", "spring.security.user.roles": "A", "spring.security.filter.order": "-100",
+			"spring.mvc.pathmatch.matching-strategy": "path_pattern_parser"}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
+	}
+	for _, c := range accepted {
+		config, err := security.NewConfiguration(&security.ConfigurationArgs{Env: c.env})
+		if err != nil {
+			t.Errorf("%v: %v", c.env, err)
+			continue
+		}
+		if got := strings.Join(config.FilterRegistration().DispatcherTypes, " "); got != c.types {
+			t.Errorf("%v: dispatcher types %s, want %s", c.env, got, c.types)
+		}
+	}
+}
+
+// TestRefusedWhenConfigured: what is refused is refused when the bean is
+// configured, at startup, not when the first request needs it.
+func TestRefusedWhenConfigured(t *testing.T) {
+	if got := thrown(func() { security.NewCookieCsrfTokenRepository().SetCookieMaxAge(3600) }); !strings.Contains(got, "setCookieMaxAge") {
+		t.Errorf("SetCookieMaxAge(3600): %s", got)
+	}
+	config := newTestConfiguration(t)
+	got := thrown(func() {
+		http := config.HttpSecurity()
+		http.Logout(func(l *security.LogoutConfigurer) { l.PermitAll() }).Build()
+	})
+	if !strings.Contains(got, "permitAll only works with") {
+		t.Errorf("logout().permitAll() without authorizeHttpRequests: %s", got)
 	}
 }

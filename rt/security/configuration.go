@@ -18,7 +18,7 @@ import (
 // pack reproduces. Each line was recorded from real Spring
 // (testdata/fixtures); a line that was not recorded is refused.
 type behaviour struct {
-	// line is "6.5", "7.0" or "7.2".
+	// line is "6.5", "7.0", "7.1" or "7.2".
 	line  string
 	major int
 	// factorAuthority: a password login gains the FACTOR_PASSWORD
@@ -40,12 +40,23 @@ type behaviour struct {
 	// cspNonceFilter: a chain with a Content-Security-Policy has the
 	// ContentSecurityPolicyNonceGeneratingFilter (7.2).
 	cspNonceFilter bool
+	// validatingEncoders: every password encoder is an
+	// AbstractValidatingPasswordEncoder (7.0 and later): null and empty
+	// input never match, encode(null) is null.
+	validatingEncoders bool
+	// relativeRedirects: Spring Framework 7.1 (Boot 4.2) leaves a
+	// redirect's Location relative.
+	relativeRedirects bool
 }
 
 var behaviours = map[string]*behaviour{
 	"6.5": {line: "6.5", major: 6, faviconNotSaved: true, userNotFoundNamesUser: true, authorizeRequests: true},
-	"7.0": {line: "7.0", major: 7, factorAuthority: true, preflightWithoutConfigPasses: true},
-	"7.2": {line: "7.2", major: 7, factorAuthority: true, preflightWithoutConfigPasses: true, basicCharset: true, cspNonceFilter: true},
+	"7.0": {line: "7.0", major: 7, factorAuthority: true, preflightWithoutConfigPasses: true, validatingEncoders: true},
+	// 7.1 (Spring Boot 4.1) sits between: the Basic challenge of 7.2,
+	// the absolute redirects and the filters of 7.0.
+	"7.1": {line: "7.1", major: 7, factorAuthority: true, preflightWithoutConfigPasses: true, validatingEncoders: true, basicCharset: true},
+	"7.2": {line: "7.2", major: 7, factorAuthority: true, preflightWithoutConfigPasses: true, validatingEncoders: true, basicCharset: true,
+		cspNonceFilter: true, relativeRedirects: true},
 }
 
 var current atomic.Pointer[behaviour]
@@ -55,8 +66,8 @@ var current atomic.Pointer[behaviour]
 // path (for example "7.0.2"). The generated main calls it once, before
 // any bean is built: the line is a property of the library the
 // application was written against, so it is process-wide. Only the
-// lines that were recorded from real Spring are accepted: 6.5, 7.0 and
-// 7.2 (any patch release of them); another is refused by name.
+// lines that were recorded from real Spring are accepted: 6.5, 7.0,
+// 7.1 and 7.2 (any patch release of them); another is refused by name.
 func UseVersion(springSecurityVersion string) error {
 	parts := strings.Split(springSecurityVersion, ".")
 	if len(parts) < 2 {
@@ -64,7 +75,7 @@ func UseVersion(springSecurityVersion string) error {
 	}
 	b := behaviours[parts[0]+"."+parts[1]]
 	if b == nil {
-		return fmt.Errorf("security: Spring Security %s is not implemented: only the recorded lines are (6.5, 7.0, 7.2); "+
+		return fmt.Errorf("security: Spring Security %s is not implemented: only the recorded lines are (6.5, 7.0, 7.1, 7.2); "+
 			"running %s.%s on another line's behaviour would be a guess", springSecurityVersion, parts[0], parts[1])
 	}
 	current.Store(b)
@@ -110,7 +121,128 @@ type ConfigurationArgs struct {
 	// corsConfigurationSource bean. Without the assertion that fallback
 	// is refused.
 	MvcCorsConfigurationEmpty bool
+	// EventPublisher is the application context's event publisher:
+	// Spring Boot's DefaultAuthenticationEventPublisher publishes the
+	// authentication events to it. Nil publishes nothing.
+	EventPublisher ApplicationEventPublisher
+	// Env is the application's environment (rt/config). Every property
+	// that changes what Spring Security does is either honoured or
+	// refused by name when the configuration is built; nil checks
+	// nothing (tests).
+	Env Env
 }
+
+// FilterRegistration is how Spring Boot registers the
+// springSecurityFilterChain servlet filter (SecurityFilterAutoConfiguration
+// from spring.security.filter.*): the web pack runs the proxy for these
+// dispatcher types only, at this order.
+type FilterRegistration struct {
+	// Order is spring.security.filter.order: always -100 here (another
+	// value is refused).
+	Order int32
+	// DispatcherTypes is spring.security.filter.dispatcher-types, in
+	// DispatcherType order: by default all five.
+	DispatcherTypes []string
+}
+
+// Includes reports whether the proxy runs for a dispatcher type
+// ("REQUEST", "ERROR", "ASYNC", "FORWARD", "INCLUDE").
+func (r *FilterRegistration) Includes(dispatcherType string) bool {
+	for _, t := range r.DispatcherTypes {
+		if t == dispatcherType {
+			return true
+		}
+	}
+	return false
+}
+
+var dispatcherTypes = []string{"FORWARD", "INCLUDE", "REQUEST", "ASYNC", "ERROR"}
+
+// enumerable is rt/config's Environment: it can list its keys.
+type enumerable interface {
+	Keys() []string
+}
+
+// checkEnvironment honours or refuses, by name, every property that
+// changes what Spring Security does, and returns the filter
+// registration.
+func checkEnvironment(env Env) (*FilterRegistration, error) {
+	reg := &FilterRegistration{Order: -100, DispatcherTypes: dispatcherTypes}
+	if env == nil {
+		return reg, nil
+	}
+	refused := func(key, why string) error {
+		return &NotImplementedError{Member: "the property " + key + " (" + why + ")"}
+	}
+	if v, ok := env.Get("spring.security.filter.order"); ok && strings.TrimSpace(v) != "-100" {
+		return nil, refused("spring.security.filter.order="+v, "the web pack runs the security filter at Boot's default order, -100")
+	}
+	var types []string
+	if v, ok := env.Get("spring.security.filter.dispatcher-types"); ok {
+		types = splitCommas(v)
+	} else {
+		for i := 0; ; i++ {
+			v, ok := env.Get(fmt.Sprintf("spring.security.filter.dispatcher-types[%d]", i))
+			if !ok {
+				break
+			}
+			types = append(types, strings.TrimSpace(v))
+		}
+	}
+	if types != nil {
+		set := map[string]bool{}
+		for _, t := range types {
+			// Boot binds enums leniently: case and '-' / '_' do not matter.
+			name := strings.ToUpper(strings.ReplaceAll(t, "-", "_"))
+			known := false
+			for _, d := range dispatcherTypes {
+				known = known || d == name
+			}
+			if !known {
+				return nil, fmt.Errorf("security: spring.security.filter.dispatcher-types: %q is not a DispatcherType", t)
+			}
+			set[name] = true
+		}
+		reg.DispatcherTypes = nil
+		for _, d := range dispatcherTypes {
+			if set[d] {
+				reg.DispatcherTypes = append(reg.DispatcherTypes, d)
+			}
+		}
+	}
+	if v, ok := env.Get("spring.mvc.pathmatch.matching-strategy"); ok {
+		norm := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(v), "-", "_"))
+		if norm != "path_pattern_parser" {
+			return nil, refused("spring.mvc.pathmatch.matching-strategy="+v, "the rules are matched with PathPattern; AntPathMatcher matching of MVC request matchers is not implemented")
+		}
+	}
+	if v, ok := env.Get("spring.mvc.servlet.path"); ok && strings.TrimSpace(v) != "" && strings.TrimSpace(v) != "/" {
+		return nil, refused("spring.mvc.servlet.path="+v, "request matchers under a dispatcher servlet mapped to a path are not implemented")
+	}
+	if v, ok := env.Get("server.servlet.session.tracking-modes"); ok && strings.Contains(strings.ToLower(v), "url") {
+		return nil, refused("server.servlet.session.tracking-modes="+v, "session ids in URLs are not implemented")
+	}
+	if e, ok := env.(enumerable); ok {
+		for _, key := range e.Keys() {
+			if !strings.HasPrefix(key, "spring.security.") {
+				continue
+			}
+			switch {
+			case key == "spring.security.user.name", key == "spring.security.user.password", key == "spring.security.user.roles",
+				strings.HasPrefix(key, "spring.security.user.roles["),
+				key == "spring.security.filter.order", key == "spring.security.filter.dispatcher-types",
+				strings.HasPrefix(key, "spring.security.filter.dispatcher-types["):
+			default:
+				return nil, refused(key, "not implemented by rt/security")
+			}
+		}
+	}
+	return reg, nil
+}
+
+// FilterRegistration is the registration of the springSecurityFilterChain
+// filter that the application's properties describe.
+func (c *Configuration) FilterRegistration() *FilterRegistration { return c.registration }
 
 // Configuration stands for the security configuration Spring keeps in
 // the application context: AuthenticationConfiguration (the global
@@ -126,6 +258,8 @@ type Configuration struct {
 	// has been built from it.
 	builder *AuthenticationManagerBuilder
 	built   bool
+	// registration is the springSecurityFilterChain registration.
+	registration *FilterRegistration
 }
 
 // NewConfiguration builds the configuration.
@@ -133,7 +267,11 @@ func NewConfiguration(args *ConfigurationArgs) (*Configuration, error) {
 	if current.Load() == nil {
 		return nil, fmt.Errorf("security: UseVersion was not called: the Spring Security line to reproduce is not selected")
 	}
-	c := &Configuration{args: *args, anonymousKey: randomUUID()}
+	reg, err := checkEnvironment(args.Env)
+	if err != nil {
+		return nil, err
+	}
+	c := &Configuration{args: *args, anonymousKey: randomUUID(), registration: reg}
 	c.SetSelf(c)
 	return c, nil
 }
@@ -154,9 +292,9 @@ func (c *Configuration) GetAuthenticationManager() AuthenticationManager {
 			for i, p := range c.builder.providers {
 				providers[i] = p()
 			}
-			c.global = NewProviderManager(providers, nil)
+			c.global = c.publishing(NewProviderManager(providers, nil))
 		case len(c.args.AuthenticationProviders) > 0:
-			c.global = NewProviderManager(c.args.AuthenticationProviders, nil)
+			c.global = c.publishing(NewProviderManager(c.args.AuthenticationProviders, nil))
 		case c.args.UserDetailsService != nil:
 			provider := NewDaoAuthenticationProvider(c.args.UserDetailsService)
 			if c.args.PasswordEncoder != nil {
@@ -165,12 +303,20 @@ func (c *Configuration) GetAuthenticationManager() AuthenticationManager {
 			if c.args.UserDetailsPasswordService != nil {
 				provider.SetUserDetailsPasswordService(c.args.UserDetailsPasswordService)
 			}
-			c.global = NewProviderManager([]AuthenticationProvider{provider}, nil)
+			c.global = c.publishing(NewProviderManager([]AuthenticationProvider{provider}, nil))
 		case c.args.AuthenticationManager != nil:
 			c.global = c.args.AuthenticationManager()
 		}
 	})
 	return c.global
+}
+
+// publishing gives a manager Spring builds the event publisher.
+func (c *Configuration) publishing(m *ProviderManager) *ProviderManager {
+	if c.args.EventPublisher != nil {
+		m.publish = c.publishEvent
+	}
+	return m
 }
 
 // lazyPasswordEncoder is the encoder of a DaoAuthenticationProvider

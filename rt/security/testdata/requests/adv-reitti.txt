@@ -1,0 +1,175 @@
+@@ boot=4
+# Reitti-shaped configuration (formLogin + CookieCsrfTokenRepository +
+# CsrfTokenRequestAttributeHandler + CsrfCookieFilter + SetupFilter +
+# HtmxAuthenticationEntryPoint + hasAnyRole + logout.deleteCookies + token auth).
+
+# --- Phase 1: Pre-setup (SetupFilter redirects everything except /setup, /css, /actuator/health) ---
+GET /
+
+GET /api/v1/visits
+
+GET /login
+
+GET /css/app.css
+
+GET /actuator/health
+
+== setup-flow
+GET /setup
+@ capture xsrf=cookie:XSRF-TOKEN
+
+# POST /setup/complete without CSRF -> 403
+POST /setup/complete
+
+# POST /setup/complete with _csrf form field -> 200 (disables SetupFilter)
+POST /setup/complete
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${xsrf}
+==
+
+# --- Phase 2: Post-setup unauthenticated entry point behaviour ---
+GET /
+
+GET /settings/users
+HX-Request: true
+
+GET /api/v1/visits
+
+GET /api/v1/tiles/1
+
+# Webhook path: permitAll + CSRF ignored
+POST /api/v1/reitti-integration/notify/ping
+
+# --- Phase 3: Form login, CSRF cookie/form/header, session, roles, logout ---
+== admin-form-flow
+GET /login
+@ capture xsrf1=cookie:XSRF-TOKEN
+
+# Login without CSRF -> 403
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=admin&password=adminpw
+
+# Login with wrong password -> 302 /login?error
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=admin&password=wrong&_csrf=${xsrf1}
+
+# Login with right password -> 302 /, session created, check XSRF rotation
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=admin&password=adminpw&_csrf=${xsrf1}
+
+# Follow redirect to / -> CsrfCookieFilter publishes rotated XSRF-TOKEN cookie
+GET /
+@ capture xsrf2=cookie:XSRF-TOKEN
+
+GET /settings/logging/level
+
+GET /settings/users
+
+# POST without CSRF -> 403
+POST /settings/users
+
+# POST with _csrf form parameter -> 200
+POST /settings/users
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${xsrf2}&name=test
+
+# POST with X-XSRF-TOKEN header -> 200
+POST /settings/users
+X-XSRF-TOKEN: ${xsrf2}
+
+# Logout without CSRF -> 403
+POST /logout
+
+# Logout with _csrf form parameter -> 302 /login?logout + deleteCookies
+POST /logout
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${xsrf2}
+
+# Post-logout session must be dead -> 302 /login
+GET /
+==
+
+# --- Phase 4: USER role (denied /settings/logging, allowed /settings/users & /api/v1/visits) ---
+== user-form-flow
+GET /login
+@ capture uxsrf=cookie:XSRF-TOKEN
+
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=userpw&_csrf=${uxsrf}
+
+GET /
+@ capture uxsrf2=cookie:XSRF-TOKEN
+
+GET /settings/users
+
+GET /settings/logging/level
+
+GET /api/v1/visits/today
+
+POST /memories/42
+X-XSRF-TOKEN: ${uxsrf2}
+
+DELETE /memories/42
+X-XSRF-TOKEN: ${uxsrf2}
+==
+
+# --- Phase 5: ONLY_LIVE & MEMORY_VIEW_ONLY role boundaries ---
+== live-flow
+GET /login
+@ capture lxsrf=cookie:XSRF-TOKEN
+
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=live&password=livepw&_csrf=${lxsrf}
+
+GET /
+
+GET /api/v1/visits/today
+
+GET /settings/users
+
+GET /memories/42
+==
+
+== memview-flow
+GET /login
+@ capture mxsrf=cookie:XSRF-TOKEN
+
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=memview&password=mempw&_csrf=${mxsrf}
+
+GET /
+@ capture mxsrf2=cookie:XSRF-TOKEN
+
+GET /memories/42
+
+POST /memories/42
+X-XSRF-TOKEN: ${mxsrf2}
+
+DELETE /memories/42
+X-XSRF-TOKEN: ${mxsrf2}
+==
+
+# --- Phase 6: API token & URL token auth (CSRF exemptions) ---
+GET /api/v1/visits/today
+X-API-Token: valid-api-token
+
+POST /api/v1/tiles/1
+X-API-Token: valid-api-token
+
+POST /api/v1/tiles/1
+Authorization: Bearer valid-bearer-token
+
+POST /api/v1/tiles/1?token=valid-url-token
+
+# URL token outside /api/ is NOT CSRF-exempt -> 403
+POST /settings/users?token=valid-url-token
+
+# OPTIONS check
+OPTIONS /api/v1/visits/today
+X-API-Token: valid-api-token

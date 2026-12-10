@@ -5,7 +5,6 @@ package security
 
 import (
 	"net/url"
-	"regexp"
 	"strings"
 
 	"github.com/marcelocantos/jago/rt/java"
@@ -30,7 +29,7 @@ type CorsConfiguration struct {
 
 type originPattern struct {
 	declared string
-	re       *regexp.Regexp
+	pattern  *java.Pattern
 }
 
 // NewCorsConfiguration is `new CorsConfiguration()`.
@@ -68,45 +67,42 @@ func (c *CorsConfiguration) AddAllowedOrigin(origin string) {
 }
 
 // SetAllowedOriginPatterns is setAllowedOriginPatterns(List<String>).
-func (c *CorsConfiguration) SetAllowedOriginPatterns(patterns []string) {
+func (c *CorsConfiguration) SetAllowedOriginPatterns(patterns []string) *CorsConfiguration {
 	c.allowedOriginPatterns = nil
 	if patterns == nil {
-		return
+		return c
 	}
 	c.allowedOriginPatterns = []originPattern{}
 	for _, p := range patterns {
 		c.AddAllowedOriginPattern(p)
 	}
+	return c
 }
 
-var originPortsPattern = regexp.MustCompile(`\A(.*):\[(\*|\d+(,\d+)*)]\z`)
+var originPortsPattern = java.PatternCompile(`(.*):\[(\*|\d+(,\d+)*)]`)
 
-// AddAllowedOriginPattern is addAllowedOriginPattern(String).
+// AddAllowedOriginPattern is addAllowedOriginPattern(String): the
+// java.util.regex pattern CorsConfiguration.OriginPattern builds, by the
+// same string operations (\Q...\E around the value, * as .*, the port
+// list as an alternation).
 func (c *CorsConfiguration) AddAllowedOriginPattern(pattern string) {
 	if pattern == java.NullString {
 		return
 	}
 	pattern = trimTrailingSlash(pattern)
-	value, ports := pattern, ""
-	if m := originPortsPattern.FindStringSubmatch(pattern); m != nil {
-		value, ports = m[1], m[2]
+	value, ports, hasPorts := pattern, "", false
+	if m := originPortsPattern.Matcher(pattern); m.Matches() {
+		value, ports, hasPorts = m.GroupN(1), m.GroupN(2), true
 	}
-	var b strings.Builder
-	b.WriteString(`\A`)
-	for i, part := range strings.Split(value, "*") {
-		if i > 0 {
-			b.WriteString(".*")
+	regex := strings.ReplaceAll(`\Q`+value+`\E`, "*", `\E.*\Q`)
+	if hasPorts {
+		if ports == "*" {
+			regex += `(:\d+)?`
+		} else {
+			regex += ":(" + strings.ReplaceAll(ports, ",", "|") + ")"
 		}
-		b.WriteString(regexp.QuoteMeta(part))
 	}
-	switch {
-	case ports == "*":
-		b.WriteString(`(:\d+)?`)
-	case ports != "":
-		b.WriteString(":(" + strings.ReplaceAll(ports, ",", "|") + ")")
-	}
-	b.WriteString(`\z`)
-	c.allowedOriginPatterns = append(c.allowedOriginPatterns, originPattern{declared: pattern, re: regexp.MustCompile(b.String())})
+	c.allowedOriginPatterns = append(c.allowedOriginPatterns, originPattern{declared: pattern, pattern: java.PatternCompile(regex)})
 }
 
 // SetAllowedMethods is setAllowedMethods(List<String>).
@@ -223,7 +219,7 @@ func containsString(list []string, s string) bool {
 // checkOrigin is CorsConfiguration.checkOrigin: the value for
 // Access-Control-Allow-Origin, or false.
 func (c *CorsConfiguration) checkOrigin(origin string) (string, bool) {
-	if strings.TrimSpace(origin) == "" {
+	if !hasText(origin) {
 		return "", false
 	}
 	toCheck := trimTrailingSlash(origin)
@@ -244,13 +240,13 @@ func (c *CorsConfiguration) checkOrigin(origin string) (string, bool) {
 			return "*", true
 		}
 		for _, allowed := range c.allowedOrigins {
-			if strings.EqualFold(toCheck, allowed) {
+			if equalsIgnoreCase(toCheck, allowed) {
 				return origin, true
 			}
 		}
 	}
 	for _, p := range c.allowedOriginPatterns {
-		if p.declared == "*" || p.re.MatchString(toCheck) {
+		if p.declared == "*" || p.pattern.Matcher(toCheck).Matches() {
 			return origin, true
 		}
 	}
@@ -291,7 +287,7 @@ func (c *CorsConfiguration) checkHeaders(requested []string) ([]string, bool) {
 			continue
 		}
 		for _, allowed := range c.allowedHeaders {
-			if strings.EqualFold(h, allowed) {
+			if equalsIgnoreCase(h, allowed) {
 				result = append(result, h)
 				break
 			}
@@ -492,7 +488,7 @@ func corsProcess(config *CorsConfiguration, request HttpServletRequest, response
 		response.SetHeader("Access-Control-Allow-Credentials", "true")
 	}
 	if config.allowPrivateNetwork != nil && *config.allowPrivateNetwork &&
-		strings.EqualFold(orEmpty(request.GetHeader("Access-Control-Request-Private-Network")), "true") {
+		equalsIgnoreCase(orEmpty(request.GetHeader("Access-Control-Request-Private-Network")), "true") {
 		response.SetHeader("Access-Control-Allow-Private-Network", "true")
 	}
 	if preFlight && config.maxAge != nil {

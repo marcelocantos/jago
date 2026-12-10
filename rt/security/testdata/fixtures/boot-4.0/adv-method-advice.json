@@ -1,0 +1,373 @@
+{
+ "recorded": {
+  "configuration": "adv-method-advice",
+  "spring-boot": "4.0.2",
+  "spring-security-config": "7.0.2",
+  "spring-security-crypto": "7.0.2",
+  "spring-security-web": "7.0.2",
+  "spring-webmvc": "7.0.3",
+  "tomcat-embed-core": "11.0.15"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-method-advice.txt:6",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"detail\":\"caught by advice\",\"instance\":\"/method/preHasRoleAdmin\",\"status\":500,\"title\":\"AuthorizationDeniedException\",\"type\":\"http://recorder.test/method/preHasRoleAdmin\",\"timestamp\":\"\u003cinstant\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:9",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"detail\":\"caught by advice\",\"instance\":\"/method/preHasRoleAdmin\",\"status\":500,\"title\":\"AuthorizationDeniedException\",\"type\":\"http://recorder.test/method/preHasRoleAdmin\",\"timestamp\":\"\u003cinstant\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:13",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preHasRoleAdmin"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:17",
+    "method": "GET",
+    "path": "/method/postOwner?owner=other",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"detail\":\"caught by advice\",\"instance\":\"/method/postOwner\",\"status\":500,\"title\":\"AuthorizationDeniedException\",\"type\":\"http://recorder.test/method/postOwner\",\"timestamp\":\"\u003cinstant\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:21",
+    "method": "GET",
+    "path": "/method/jsrRolesAllowedBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"detail\":\"caught by advice\",\"instance\":\"/method/jsrRolesAllowedBare\",\"status\":500,\"title\":\"AuthorizationDeniedException\",\"type\":\"http://recorder.test/method/jsrRolesAllowedBare\",\"timestamp\":\"\u003cinstant\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:25",
+    "method": "GET",
+    "path": "/method/jsrDeny",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"detail\":\"caught by advice\",\"instance\":\"/method/jsrDeny\",\"status\":500,\"title\":\"AuthorizationDeniedException\",\"type\":\"http://recorder.test/method/jsrDeny\",\"timestamp\":\"\u003cinstant\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:29",
+    "method": "GET",
+    "path": "/guarded/item"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/guarded/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:31",
+    "method": "GET",
+    "path": "/guarded/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/guarded/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method-advice.txt:34",
+    "method": "GET",
+    "path": "/guarded/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "156"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /guarded/item name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN, ROLE_USER]"
+   }
+  }
+ ]
+}

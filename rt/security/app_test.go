@@ -6,6 +6,7 @@ package security_test
 import (
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/security"
@@ -45,6 +46,38 @@ type api struct {
 	// boot is the recorded Boot line: Spring MVC's own behaviour around
 	// the handlers differs between them.
 	boot string
+	// events is FormConfig.EventLog: the authentication events, in order.
+	events *eventLog
+}
+
+// eventLog is recorder.config.FormConfig.EventLog.
+type eventLog struct {
+	mu    sync.Mutex
+	lines []string
+}
+
+func (l *eventLog) PublishEvent(th *java.Thread, event any) {
+	e, ok := event.(interface {
+		GetAuthentication() security.Authentication
+	})
+	if !ok {
+		return
+	}
+	line := java.GetClass(event).GetSimpleName() + " " + e.GetAuthentication().GetName()
+	if f, ok := event.(interface{ GetException() any }); ok {
+		line += " " + java.GetClass(f.GetException()).GetSimpleName()
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.lines = append(l.lines, line)
+}
+
+func (l *eventLog) take() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := "events:\n" + strings.Join(l.lines, "\n")
+	l.lines = nil
+	return out
 }
 
 var whoPrefixes = []string{"/public", "/api", "/admin", "/user", "/a", "/b", "/c", "/d", "/e", "/f"}
@@ -81,9 +114,19 @@ func (a *api) handle(th *java.Thread, request security.HttpServletRequest, respo
 	path := request.GetServletPath()
 	method := request.GetMethod()
 	get := method == "GET" || method == "HEAD"
-	text := func(s string) { out.WriteBody("text/plain;charset=UTF-8", s) }
+	text := func(s string) {
+		// Spring MVC writes a String in the media type the request
+		// accepts: text/html for a browser's Accept.
+		if request.GetHeader("Accept") == "text/html" {
+			out.WriteBody("text/html;charset=UTF-8", s)
+			return
+		}
+		out.WriteBody("text/plain;charset=UTF-8", s)
+	}
 	current := func() security.Authentication { return security.GetContext(th).GetAuthentication() }
 	switch {
+	case get && path == "/events" && a.events != nil:
+		text(a.events.take())
 	case get && strings.HasPrefix(path, "/m/") && !strings.Contains(path[3:], "/"):
 		text(a.secured.call(th, path[3:], request))
 	case get && (path == "/session/create" || oneSegment(path, "/session/create")):

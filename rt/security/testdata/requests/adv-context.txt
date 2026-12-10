@@ -1,0 +1,57 @@
+# Servlet context path /appctx: pattern matching, redirects, cookies, firewall, error dispatch.
+
+GET /appctx
+
+GET /appctx/
+
+GET /other
+
+GET /appctx/public/open
+
+GET /appctx/admin/exact
+
+GET /appctx/admin/exact
+Authorization: ${basic:user:password}
+
+GET /appctx/admin/exact
+Authorization: ${basic:admin:adminpw}
+
+GET /appctx/admin/exact/
+
+GET /appctx/admin/exact/
+Authorization: ${basic:admin:adminpw}
+
+GET /appctx/admin/dir
+
+GET /appctx/admin/dir/
+
+GET /appctx/admin/dir/
+Authorization: ${basic:admin:adminpw}
+
+GET /appctx/private/x
+
+GET /appctx/private/x
+Accept: application/json
+
+GET /appctx/private/x
+Authorization: ${basic:user:password}
+
+# Firewall / traversal under context path
+GET /appctx//public/open
+
+GET /appctx/./public/open
+
+GET /appctx/admin/exact;a=1
+
+GET /appctx/admin/%2e%2e/public/open
+
+# Logout under context path (redirect location & permitAll)
+GET /appctx/signout
+Accept: text/html
+
+GET /appctx/signout
+Accept: application/json
+
+GET /appctx/public/bye
+
+FOO /appctx/public/open

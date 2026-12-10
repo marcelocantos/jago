@@ -51,6 +51,17 @@ type Container struct {
 	// ContextPath is server.servlet.context-path without its trailing
 	// slash ("/petclinic"); empty for the root context.
 	ContextPath string
+	// SessionCookieSameSite is server.servlet.session.cookie.same-site
+	// as Tomcat writes it ("Lax"); empty for none.
+	SessionCookieSameSite string
+	// ServletFilters are the application's Filter beans, which Spring
+	// Boot registers as servlet filters of their own after the security
+	// filter, for REQUEST dispatches.
+	ServletFilters []security.Filter
+	// Registration is the springSecurityFilterChain registration
+	// (spring.security.filter.dispatcher-types): nil runs the filter
+	// for every dispatch.
+	Registration *security.FilterRegistration
 
 	mu       sync.Mutex
 	sessions map[string]*Session
@@ -85,6 +96,16 @@ func (s *Session) Invalidate() {
 	defer s.container.mu.Unlock()
 	s.valid = false
 	delete(s.container.sessions, s.id)
+}
+
+// latin1 is a header value as Tomcat gives it to the application: its
+// bytes decoded as ISO-8859-1, one char per byte.
+func latin1(s string) string {
+	u := make([]uint16, len(s))
+	for i := 0; i < len(s); i++ {
+		u[i] = uint16(s[i])
+	}
+	return java.StringValueOfChars(u)
 }
 
 func newSessionID() string {
@@ -133,7 +154,7 @@ func (r *ServletRequest) GetHeader(name string) string {
 		}
 		return java.NullString
 	}
-	return java.FromGo(vs[0])
+	return latin1(vs[0])
 }
 
 func (r *ServletRequest) GetParameter(name string) string {
@@ -255,6 +276,11 @@ type ServletResponse struct {
 	contentType       string
 	charsetSet        bool
 	writerUsed        bool
+	// secure: the request is secure, so the session cookie is too.
+	secure bool
+	// sessionCookieSameSite is the container's SameSite for JSESSIONID.
+	sessionCookieSameSite string
+	tomcat11              bool
 }
 
 func (w *ServletResponse) sessionCookie(id string) {
@@ -272,7 +298,51 @@ func (w *ServletResponse) sessionCookie(id string) {
 	if path == "" {
 		path = "/"
 	}
-	w.headers.Add("Set-Cookie", "JSESSIONID="+id+"; Path="+path+"; HttpOnly")
+	// Tomcat's session cookie: Secure when the request is,
+	// server.servlet.session.cookie.same-site when set.
+	cookie := "JSESSIONID=" + id + "; Path=" + path
+	if w.secure {
+		cookie += "; Secure"
+	}
+	cookie += "; HttpOnly"
+	if w.sessionCookieSameSite != "" {
+		cookie += "; SameSite=" + w.sessionCookieSameSite
+	}
+	w.headers.Add("Set-Cookie", cookie)
+}
+
+// AddServletCookie is addCookie(Cookie) as Tomcat's RFC 6265 processor
+// writes it: Max-Age (with Expires for zero), Domain, Path, Secure,
+// HttpOnly, and the session cookie's SameSite for a cookie of its name.
+func (w *ServletResponse) AddServletCookie(name, value string, maxAge int32, path, domain string, secure, httpOnly bool) {
+	var b strings.Builder
+	b.WriteString(name + "=" + value)
+	if maxAge > 0 {
+		panic("sectest: a cookie with a positive Max-Age")
+	}
+	if maxAge == 0 {
+		// Tomcat 11 writes no Max-Age for an expired cookie.
+		if !w.tomcat11 {
+			b.WriteString("; Max-Age=0")
+		}
+		b.WriteString("; Expires=Thu, 01 Jan 1970 00:00:10 GMT")
+	}
+	if domain != "" {
+		b.WriteString("; Domain=" + domain)
+	}
+	if path != "" {
+		b.WriteString("; Path=" + path)
+	}
+	if secure {
+		b.WriteString("; Secure")
+	}
+	if httpOnly {
+		b.WriteString("; HttpOnly")
+	}
+	if name == "JSESSIONID" && w.sessionCookieSameSite != "" {
+		b.WriteString("; SameSite=" + w.sessionCookieSameSite)
+	}
+	w.headers.Add("Set-Cookie", b.String())
 }
 
 func (w *ServletResponse) SetStatus(sc int32) {
@@ -425,7 +495,7 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	}
 
 	th := java.NewThread(in.Context(), "http-nio-exec")
-	response := &ServletResponse{status: 200, headers: http.Header{}, contextPath: c.ContextPath}
+	response := &ServletResponse{status: 200, headers: http.Header{}, contextPath: c.ContextPath, sessionCookieSameSite: c.SessionCookieSameSite, tomcat11: c.Tomcat11}
 	uri, query, hasQuery := strings.Cut(in.RequestURI, "?")
 	if c.ContextPath != "" {
 		// Tomcat: the context's own path redirects to its root, and
@@ -456,6 +526,7 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	if c.ForwardHeaders && strings.EqualFold(in.Header.Get("X-Forwarded-Proto"), "https") {
 		request.secure = true
 	}
+	response.secure = request.secure
 	if ck, err := in.Cookie("JSESSIONID"); err == nil {
 		request.requested = ck.Value
 		c.mu.Lock()
@@ -529,7 +600,7 @@ func (c *Container) dispatch(th *java.Thread, request *ServletRequest, response 
 			thrown = t
 		}
 	}()
-	rest := security.FilterChainFunc(func(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+	handler := security.FilterChainFunc(func(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
 		if request.dispatch == security.DispatchError {
 			c.errorController(request, response)
 			return
@@ -540,7 +611,18 @@ func (c *Container) dispatch(th *java.Thread, request *ServletRequest, response 
 		}
 		c.Handler(th, req, res)
 	})
-	if c.Filter == nil {
+	// The application's servlet filters, then the dispatcher.
+	var servlet func(i int) security.FilterChain
+	servlet = func(i int) security.FilterChain {
+		if i == len(c.ServletFilters) || request.dispatch != security.DispatchRequest {
+			return handler
+		}
+		return security.FilterChainFunc(func(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+			c.ServletFilters[i].DoFilter(th, req, res, servlet(i+1))
+		})
+	}
+	rest := servlet(0)
+	if c.Filter == nil || (c.Registration != nil && !c.Registration.Includes(request.dispatch)) {
 		rest.DoFilter(th, request, response)
 		return nil
 	}

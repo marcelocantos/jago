@@ -32,8 +32,13 @@ import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
  * result of matches() for right, wrong and malformed input.
  *
  * Arguments: the file of passwords (one per line, as a JSON string
- * literal), the file of stored values to try each against, and the
- * file to write (the libraries log to standard output).
+ * literal), the file of stored values to try each against, the file to
+ * write (the libraries log to standard output), and optionally the file
+ * of pairs (a password and a variant of it, two literals per line: each
+ * encoder hashes the first and is asked to match the second) and the
+ * file of hashes the Go encoders made (encoder, password and hash, three
+ * literals per line: Spring is asked to verify each, with the password
+ * and with a wrong one).
  */
 @SuppressWarnings("deprecation")
 public class Encoders {
@@ -119,6 +124,38 @@ public class Encoders {
                 }
             }
         }
+        // Each pair: the hash of a password against a variant of it (one
+        // byte past BCrypt's 72, a NUL and what follows it, another
+        // normalisation form of the same text).
+        if (args.length > 3) {
+            for (String line : Files.readAllLines(Paths.get(args[3]), StandardCharsets.UTF_8)) {
+                List<String> pair = splitLiterals(line);
+                if (pair.size() != 2) {
+                    continue;
+                }
+                for (Map.Entry<String, PasswordEncoder> e : encoders.entrySet()) {
+                    String hash = attempt(() -> e.getValue().encode(pair.get(0)));
+                    if (hash.startsWith("error: ")) {
+                        continue;
+                    }
+                    emit("matches", e.getKey(), pair.get(1), hash, attempt(() -> String.valueOf(e.getValue().matches(pair.get(1), hash))));
+                }
+            }
+        }
+        // Hashes the Go encoders made: Spring must accept each with its
+        // password and refuse it with a wrong one.
+        if (args.length > 4 && Files.exists(Paths.get(args[4]))) {
+            for (String line : Files.readAllLines(Paths.get(args[4]), StandardCharsets.UTF_8)) {
+                List<String> f = splitLiterals(line);
+                if (f.size() != 3) {
+                    continue;
+                }
+                PasswordEncoder enc = encoders.get(f.get(0));
+                String p = f.get(1), h = f.get(2);
+                emit("go-matches", f.get(0), p, h, attempt(() -> String.valueOf(enc.matches(p, h))));
+                emit("go-matches", f.get(0), p + "x", h, attempt(() -> String.valueOf(enc.matches(p + "x", h))));
+            }
+        }
         // Null arguments.
         for (Map.Entry<String, PasswordEncoder> e : encoders.entrySet()) {
             emit("matches-null-raw", e.getKey(), null, "x", attempt(() -> String.valueOf(e.getValue().matches(null, "x"))));
@@ -150,6 +187,28 @@ public class Encoders {
         return out;
     }
 
+    /** Splits a line of space- or tab-separated JSON string literals. */
+    private static List<String> splitLiterals(String line) {
+        List<String> out = new ArrayList<>();
+        if (line.isEmpty() || line.startsWith("#")) {
+            return out;
+        }
+        int i = 0;
+        while (i < line.length()) {
+            if (line.charAt(i) != '"') {
+                i++;
+                continue;
+            }
+            int j = i + 1;
+            while (j < line.length() && line.charAt(j) != '"') {
+                j += line.charAt(j) == '\\' ? 2 : 1;
+            }
+            out.add(unquote(line.substring(i, j + 1)));
+            i = j + 1;
+        }
+        return out;
+    }
+
     /** Reads a JSON string literal: the committed inputs are written as such so any character can be given. */
     private static String unquote(String s) {
         StringBuilder b = new StringBuilder();
@@ -162,6 +221,8 @@ public class Encoders {
             c = s.charAt(++i);
             switch (c) {
             case 'n': b.append('\n'); break;
+            case 'r': b.append('\r'); break;
+            case '0': b.append('\0'); break;
             case 't': b.append('\t'); break;
             case 'u': b.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16)); i += 4; break;
             default: b.append(c);

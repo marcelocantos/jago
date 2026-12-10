@@ -217,7 +217,7 @@ func TestPilot(t *testing.T) {
 				continue
 			}
 			t.Run(line.boot+"/"+name, func(t *testing.T) {
-				db, err := sectest.StartDatabase(ctx, "testdata")
+				db, err := sectest.StartDatabase(ctx, "testdata", "pilot")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -233,7 +233,7 @@ func TestPilot(t *testing.T) {
 				}
 				var filters []string
 				for _, full := range chain.FilterClassNames() {
-					filters = append(filters, full[strings.LastIndexByte(full, '.')+1:])
+					filters = append(filters, full[strings.LastIndexAny(full, ".$")+1:])
 				}
 				if got := strings.Join(filters, " "); got != strings.TrimSpace(string(logged)) {
 					t.Errorf("filters:\n  spring %s\n  go     %s", strings.TrimSpace(string(logged)), got)

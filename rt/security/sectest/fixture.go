@@ -181,7 +181,10 @@ type List struct {
 //	>> "a Go-quoted body"
 //
 // ${basic:user:password} is the Basic credentials for the pair,
-// ${name} a captured value.
+// ${b64:text} its base64, ${q:"go-quoted"} raw bytes (any byte, not
+// only UTF-8), ${basicq:"go-quoted"} Basic credentials of raw bytes,
+// ${xor:"go-quoted"} a CSRF token masked so that it unmasks to those
+// bytes, ${name} a captured value.
 func ParseList(name string, data []byte) (*List, error) {
 	l := &List{}
 	var cur *Request
@@ -326,6 +329,39 @@ func (s *session) expand(text string) (string, error) {
 		}
 		if rest, ok := strings.CutPrefix(name, "b64:"); ok {
 			return base64.StdEncoding.EncodeToString([]byte(rest))
+		}
+		// Raw bytes, written as a Go-quoted string: ${q:"\xc4\x80"}.
+		if rest, ok := strings.CutPrefix(name, "q:"); ok {
+			raw, e := strconv.Unquote(rest)
+			if e != nil {
+				err = fmt.Errorf("${q:...}: %v", e)
+			}
+			return raw
+		}
+		// Basic credentials of raw bytes: ${basicq:"r\xff:x"}.
+		if rest, ok := strings.CutPrefix(name, "basicq:"); ok {
+			raw, e := strconv.Unquote(rest)
+			if e != nil {
+				err = fmt.Errorf("${basicq:...}: %v", e)
+			}
+			return "Basic " + base64.StdEncoding.EncodeToString([]byte(raw))
+		}
+		// A CSRF token masked as XorCsrfTokenRequestAttributeHandler masks
+		// one, with a fixed mask (0x01 bytes) so that it is the same every
+		// run: ${xor:"<the bytes the unmasking must give>"}.
+		if rest, ok := strings.CutPrefix(name, "xor:"); ok {
+			raw, e := strconv.Unquote(rest)
+			if e != nil {
+				err = fmt.Errorf("${xor:...}: %v", e)
+			}
+			masked := make([]byte, 0, 2*len(raw))
+			for range raw {
+				masked = append(masked, 1)
+			}
+			for i := 0; i < len(raw); i++ {
+				masked = append(masked, raw[i]^1)
+			}
+			return base64.URLEncoding.EncodeToString(masked)
 		}
 		v, ok := s.values[name]
 		if !ok {

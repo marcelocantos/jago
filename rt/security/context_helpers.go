@@ -49,16 +49,26 @@ func StringList(list java.Collection) []string {
 	return out
 }
 
+// HttpMethodValueOf is HttpMethod.valueOf(String): the method's name.
+func HttpMethodValueOf(method string) string {
+	if method == java.NullString {
+		panic(illegalArgument("Method must not be null"))
+	}
+	return method
+}
+
 // HttpMethodName is the name of an org.springframework.http.HttpMethod
 // as the web pack represents it, or of a String.
 func HttpMethodName(method any) string { return httpMethodName(method) }
 
-// ConfigurationFromBeans fills ConfigurationArgs from the beans the
-// wiring found, each nil when the application has no such bean: the
-// single UserDetailsService, PasswordEncoder and AuthenticationProvider
-// beans and the CorsConfigurationSource bean.
+// ConfigurationFromBeans fills ConfigurationArgs from the environment
+// and the beans the wiring found, each nil when the application has no
+// such bean: the single UserDetailsService, PasswordEncoder and
+// AuthenticationProvider beans and the CorsConfigurationSource bean.
+// NewConfiguration checks the environment: a property it does not
+// implement is refused there, at startup.
 func ConfigurationFromBeans(env Env, users, encoder, provider, cors any) *ConfigurationArgs {
-	args := &ConfigurationArgs{}
+	args := &ConfigurationArgs{Env: env}
 	if u, ok := users.(UserDetailsService); ok {
 		args.UserDetailsService = u
 	}

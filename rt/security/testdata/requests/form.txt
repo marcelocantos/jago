@@ -1,0 +1,188 @@
+# Form login (recorder.config.FormConfig): the pilot's shape.
+
+# --- /a: custom login page, the saved request, CSRF in a cookie (plain
+# handler), rotation at login, fixation, logout with deleteCookies ---
+== a-login
+GET /a/user/page
+Accept: text/html
+
+GET /a/login
+Accept: text/html
+
+GET /a/csrf
+@ capture tok=json:token
+
+GET /events
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=password&_csrf=${tok}
+
+GET /events
+
+GET /a/user/page?continue
+Accept: text/html
+
+GET /a/csrf
+@ capture tok2=json:token
+
+POST /a/user/save
+X-XSRF-TOKEN: ${tok2}
+
+POST /a/user/save
+X-XSRF-TOKEN: ${tok}
+
+POST /a/user/save
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${tok2}
+
+GET /a/admin/page
+
+POST /a/logout
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${tok2}
+
+GET /events
+
+GET /a/login?logout
+
+GET /a/user/page
+==
+
+== a-fail
+GET /a/csrf
+@ capture tok=json:token
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=wrong&_csrf=${tok}
+
+GET /events
+
+GET /a/login?error
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=nobody&password=x&_csrf=${tok}
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=locked&password=locked&_csrf=${tok}
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=disabled&password=disabled&_csrf=${tok}
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=%20user%20&password=password&_csrf=${tok}
+
+GET /events
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+> username=staff&password=staff
+
+POST /a/login?username=staff&password=staff&_csrf=${tok}
+
+GET /a/login?username=staff&password=staff&_csrf=${tok}
+
+GET /events
+
+GET /a/admin/page
+==
+
+== a-staff
+GET /a/csrf
+@ capture tok=json:token
+
+POST /a/login
+Content-Type: application/x-www-form-urlencoded
+X-XSRF-TOKEN: ${tok}
+> username=staff&password=staff
+
+GET /a/admin/page
+
+GET /a/user/page
+
+GET /events
+==
+
+# Unauthenticated requests of other kinds: the entry point's matcher.
+GET /a/user/page
+Accept: application/json
+
+GET /a/user/page
+X-Requested-With: XMLHttpRequest
+
+GET /a/user/page
+
+POST /a/user/save
+Accept: text/html
+@ webbody
+
+# --- /b: other parameter names and URLs, CSRF in the session (masked) ---
+== b-login
+GET /b/home
+Accept: text/html
+
+GET /b/csrf
+@ capture tok=json:token
+
+POST /b/do-login
+Content-Type: application/x-www-form-urlencoded
+> u=admin&p=admin&_csrf=${tok}
+
+GET /b/home
+
+GET /events
+==
+
+== b-fail
+GET /b/csrf
+@ capture tok=json:token
+
+POST /b/do-login
+Content-Type: application/x-www-form-urlencoded
+> u=admin&p=nope&_csrf=${tok}
+
+POST /b/signin
+Content-Type: application/x-www-form-urlencoded
+> u=admin&p=admin&_csrf=${tok}
+
+GET /b/signin?bad
+
+GET /events
+==
+
+# --- /c: the application's success, failure and entry-point handlers ---
+GET /c/page
+
+GET /c/page
+HX-Request: true
+
+GET /c/api/x
+
+== c-login
+POST /c/login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=password
+
+GET /c/page
+
+GET /c/admin/x
+
+GET /events
+
+POST /c/logout
+
+GET /events
+
+GET /c/page
+==
+
+POST /c/login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=bad
+
+GET /events

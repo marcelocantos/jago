@@ -141,7 +141,9 @@ func orEmpty(s string) string {
 }
 
 // cookieValue reads one cookie of the request, as WebUtils.getCookie
-// does over request.getCookies().
+// does over request.getCookies(). The header is ISO-8859-1 to the
+// container, and Tomcat keeps a value with non-ASCII bytes (recorded:
+// text.txt, a cookie of raw UTF-8).
 func cookieValue(request HttpServletRequest, name string) (string, bool) {
 	raw, ok := header(request, "Cookie")
 	if !ok {
@@ -157,4 +159,41 @@ func cookieValue(request HttpServletRequest, name string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+
+// CookieAdder is response.addCookie(Cookie) as the container provides
+// it: the container writes the Set-Cookie header with the attributes it
+// configures for that cookie (Tomcat gives the session cookie the
+// SameSite of server.servlet.session.cookie.same-site). A container
+// without it gets the header this pack renders.
+type CookieAdder interface {
+	AddServletCookie(name, value string, maxAge int32, path, domain string, secure, httpOnly bool)
+}
+
+// wrappedResponse is a response wrapper of this pack.
+type wrappedResponse interface {
+	wrapped() HttpServletResponse
+}
+
+// addServletCookie is response.addCookie.
+func addServletCookie(response HttpServletResponse, c *cookieArgs) {
+	for r := response; r != nil; {
+		if a, ok := r.(CookieAdder); ok {
+			a.AddServletCookie(c.name, c.value, c.maxAge, c.path, c.domain, c.secure, c.httpOnly)
+			return
+		}
+		if _, firewalled := r.(*firewalledResponse); firewalled {
+			// FirewalledResponse.addCookie.
+			for _, v := range []string{c.name, c.value, c.path, c.domain} {
+				checkCRLF("Set-Cookie", v)
+			}
+		}
+		w, ok := r.(wrappedResponse)
+		if !ok {
+			break
+		}
+		r = w.wrapped()
+	}
+	response.AddHeader("Set-Cookie", servletCookie(c))
 }

@@ -233,7 +233,7 @@ func bcryptRaw(password, salt []byte, logRounds int, bug bool, safety uint32, fo
 
 // BCryptHashpw is BCrypt.hashpw(password, salt).
 func BCryptHashpw(password, salt string) string {
-	return bcryptHashpw([]byte(password), salt, false)
+	return bcryptHashpw(utf8GetBytes(password), salt, false)
 }
 
 func bcryptHashpw(password []byte, saltStr string, forCheck bool) string {
@@ -294,9 +294,15 @@ func bcryptHashpw(password []byte, saltStr string, forCheck bool) string {
 
 // BCryptCheckpw is BCrypt.checkpw(plaintext, hashed).
 func BCryptCheckpw(plaintext, hashed string) bool {
-	computed := bcryptHashpw([]byte(plaintext), hashed, true)
+	computed := bcryptHashpw(utf8GetBytes(plaintext), hashed, true)
 	return subtle.ConstantTimeCompare([]byte(hashed), []byte(computed)) == 1
 }
+
+// BCryptGensaltRounds is BCrypt.gensalt(log_rounds): the $2a prefix.
+func BCryptGensaltRounds(logRounds int32) string { return BCryptGensalt("$2a", logRounds) }
+
+// BCryptGensaltDefault is BCrypt.gensalt(): $2a, 10 rounds.
+func BCryptGensaltDefault() string { return BCryptGensalt("$2a", 10) }
 
 // BCryptGensalt is BCrypt.gensalt(prefix, log_rounds).
 func BCryptGensalt(prefix string, logRounds int32) string {
@@ -364,6 +370,9 @@ func NewBCryptPasswordEncoder(args *BCryptPasswordEncoderArgs) *BCryptPasswordEn
 func (e *BCryptPasswordEncoder) Class_() *java.Class { return bcryptPasswordEncoderClass }
 
 func (e *BCryptPasswordEncoder) Encode(rawPassword any) string {
+	if line().validatingEncoders && rawPassword == nil {
+		return java.NullString
+	}
 	if rawPassword == nil {
 		panic(illegalArgument("rawPassword cannot be null"))
 	}
@@ -371,6 +380,9 @@ func (e *BCryptPasswordEncoder) Encode(rawPassword any) string {
 }
 
 func (e *BCryptPasswordEncoder) Matches(rawPassword any, encodedPassword string) bool {
+	if line().validatingEncoders && emptyArguments(rawPassword, encodedPassword) {
+		return false
+	}
 	if rawPassword == nil {
 		panic(illegalArgument("rawPassword cannot be null"))
 	}
@@ -384,6 +396,9 @@ func (e *BCryptPasswordEncoder) Matches(rawPassword any, encodedPassword string)
 }
 
 func (e *BCryptPasswordEncoder) UpgradeEncoding(encodedPassword string) bool {
+	if line().validatingEncoders && (encodedPassword == java.NullString || encodedPassword == "") {
+		return false
+	}
 	if encodedPassword == java.NullString || encodedPassword == "" {
 		return false
 	}

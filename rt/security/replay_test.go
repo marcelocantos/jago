@@ -5,6 +5,7 @@ package security_test
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"net/http/httptest"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/security/sectest"
@@ -72,7 +74,7 @@ func headerText(h map[string][]string) string {
 	return b.String()
 }
 
-func replay(t *testing.T, boot, major, name string, container *sectest.Container) (compared, containerLevel int) {
+func replay(t *testing.T, boot, major, name string, container *sectest.Container, db *sectest.Database) (compared, containerLevel int) {
 	t.Helper()
 	fixture, err := sectest.Load(filepath.Join("testdata", "fixtures", "boot-"+boot, name+".json"))
 	if err != nil {
@@ -88,7 +90,11 @@ func replay(t *testing.T, boot, major, name string, container *sectest.Container
 	}
 	server := httptest.NewServer(container)
 	defer server.Close()
-	got, err := sectest.Run(server.Listener.Addr().String(), requests)
+	var hooks *sectest.Hooks
+	if db != nil {
+		hooks = db.Hooks()
+	}
+	got, err := sectest.RunWith(server.Listener.Addr().String(), requests, hooks)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,6 +143,9 @@ func replay(t *testing.T, boot, major, name string, container *sectest.Container
 		if !bytes.Equal(got[i].Response.Body, want.Response.Body) {
 			diffs = append(diffs, fmt.Sprintf("body: spring %.160q | go %.160q", want.Response.Body, got[i].Response.Body))
 		}
+		if db != nil && !reflect.DeepEqual(got[i].SQL, want.SQL) {
+			diffs = append(diffs, fmt.Sprintf("sql:\n    spring %+v\n    go     %+v", want.SQL, got[i].SQL))
+		}
 		if len(diffs) > 0 {
 			failures++
 			if failures <= limit {
@@ -178,11 +187,21 @@ func TestReplay(t *testing.T) {
 				continue
 			}
 			t.Run(line.boot+"/"+name, func(t *testing.T) {
-				container, err := buildConfiguration(name, line)
+				var db *sectest.Database
+				if set := configurations[name].database; set != "" {
+					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+					defer cancel()
+					var err error
+					if db, err = sectest.StartDatabase(ctx, "testdata", set); err != nil {
+						t.Fatal(err)
+					}
+					defer db.Close()
+				}
+				container, err := buildConfiguration(name, line, db)
 				if err != nil {
 					t.Fatal(err)
 				}
-				compared, containerLevel := replay(t, line.boot, line.major, name, container)
+				compared, containerLevel := replay(t, line.boot, line.major, name, container, db)
 				total += compared
 				containerTotal += containerLevel
 				count++

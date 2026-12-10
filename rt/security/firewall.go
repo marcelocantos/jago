@@ -6,7 +6,7 @@ package security
 import (
 	"sort"
 	"strings"
-	"unicode"
+	"unicode/utf16"
 
 	"github.com/marcelocantos/jago/rt/java"
 )
@@ -108,16 +108,43 @@ type firewalledRequest struct {
 	HttpServletRequest
 }
 
+// assignedNotControl is StrictHttpFirewall's
+// [\p{IsAssigned}&&[^\p{IsControl}]]* (with a tab allowed in a header
+// value): every code point is defined on the JVM (jvmDefined, generated
+// from Character.isDefined, so a character a newer Unicode assigns is
+// refused as the JVM refuses it) and is not a control character.
 func assignedNotControl(s string, allowTab bool) bool {
-	for _, r := range s {
-		if r == '\t' && allowTab {
+	units := java.StringToCharArray(s)
+	for i := 0; i < len(units); i++ {
+		cp := rune(units[i])
+		if utf16.IsSurrogate(cp) && cp < 0xDC00 && i+1 < len(units) && units[i+1] >= 0xDC00 && units[i+1] <= 0xDFFF {
+			cp = utf16.DecodeRune(cp, rune(units[i+1]))
+			i++
+		}
+		if cp == '\t' && allowTab {
 			continue
 		}
-		if unicode.IsControl(r) || !unicode.IsOneOf([]*unicode.RangeTable{unicode.L, unicode.M, unicode.N, unicode.P, unicode.S, unicode.Z, unicode.Cf, unicode.Co, unicode.Cs}, r) {
+		if cp <= 0x1F || (cp >= 0x7F && cp <= 0x9F) || !jvmIsDefined(cp) {
 			return false
 		}
 	}
 	return true
+}
+
+func jvmIsDefined(cp rune) bool {
+	lo, hi := 0, len(jvmDefined)
+	for lo < hi {
+		m := (lo + hi) / 2
+		switch {
+		case cp < jvmDefined[m][0]:
+			hi = m
+		case cp > jvmDefined[m][1]:
+			lo = m + 1
+		default:
+			return true
+		}
+	}
+	return false
 }
 
 func (f *firewalledRequest) GetHeader(name string) string {

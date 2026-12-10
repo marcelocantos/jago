@@ -284,6 +284,52 @@ func (c *HeadersConfigurer) CrossOriginResourcePolicy(customizer func(*CrossOrig
 	return c
 }
 
+// HeaderWriter is org.springframework.security.web.header.HeaderWriter.
+type HeaderWriter interface {
+	WriteHeaders(request HttpServletRequest, response HttpServletResponse)
+}
+
+// HeaderWriterFunc adapts a lambda to HeaderWriter.
+type HeaderWriterFunc func(request HttpServletRequest, response HttpServletResponse)
+
+func (f HeaderWriterFunc) WriteHeaders(request HttpServletRequest, response HttpServletResponse) {
+	f(request, response)
+}
+
+// StaticHeadersWriter is the class of that name for one header: the
+// values are added unless the response already has the header.
+type StaticHeadersWriter struct {
+	java.Object
+	write headerWriter
+}
+
+// NewStaticHeadersWriter is `new StaticHeadersWriter(headerName, headerValues...)`.
+func NewStaticHeadersWriter(name string, values []string) *StaticHeadersWriter {
+	if name == java.NullString {
+		panic(illegalArgument("headerName cannot be null"))
+	}
+	if len(values) == 0 {
+		panic(illegalArgument("headerValues cannot be null or empty"))
+	}
+	w := &StaticHeadersWriter{write: staticHeader(name, values...)}
+	w.SetSelf(w)
+	return w
+}
+
+func (w *StaticHeadersWriter) WriteHeaders(request HttpServletRequest, response HttpServletResponse) {
+	w.write(request, response)
+}
+
+// AddHeaderWriter is headers.addHeaderWriter(HeaderWriter): the writer
+// runs after the built-in ones, as Spring adds it.
+func (c *HeadersConfigurer) AddHeaderWriter(w HeaderWriter) *HeadersConfigurer {
+	if w == nil {
+		panic(illegalArgument("headerWriter cannot be null"))
+	}
+	c.custom = append(c.custom, w.WriteHeaders)
+	return c
+}
+
 // AddStaticHeader is headers.addHeaderWriter(new StaticHeadersWriter(name, values...)).
 func (c *HeadersConfigurer) AddStaticHeader(name string, values []string) *HeadersConfigurer {
 	if len(values) == 0 {
@@ -322,7 +368,12 @@ func (c *HeadersConfigurer) build() Filter {
 		writers = append(writers, hstsWriter(c.hsts.maxAge, c.hsts.includeSubDomains, c.hsts.preload))
 	}
 	if c.frameOptions != "" {
-		writers = append(writers, staticHeader("X-Frame-Options", c.frameOptions))
+		// XFrameOptionsHeaderWriter sets the header whatever the
+		// application wrote (the other writers keep an existing header).
+		mode := c.frameOptions
+		writers = append(writers, func(request HttpServletRequest, response HttpServletResponse) {
+			response.SetHeader("X-Frame-Options", mode)
+		})
 	}
 	if c.csp != nil {
 		name := "Content-Security-Policy"

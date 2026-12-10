@@ -1,0 +1,87 @@
+# CSRF with CookieCsrfTokenRepository (XOR handler + plain handler) & HTTP Basic.
+
+# --- 1. XOR handler (/xor/**) ---
+POST /xor/open/item
+
+POST /xor/hook/webhook
+
+== xor-flow
+GET /xor/csrf
+@ capture rawCookie=cookie:XSRF-TOKEN
+@ capture maskedTok=json:token
+
+# Raw cookie sent directly to XOR handler (must fail!)
+POST /xor/open/item
+X-XSRF-TOKEN: ${rawCookie}
+
+# Masked token in header (must succeed)
+POST /xor/open/item
+X-XSRF-TOKEN: ${maskedTok}
+
+# Masked token in param (must succeed)
+POST /xor/open/item?_csrf=${maskedTok}
+
+# Empty header with valid param
+POST /xor/open/item?_csrf=${maskedTok}
+X-XSRF-TOKEN: 
+
+# Cross-client: cookie from client B with maskedTok from client A (must fail!)
+GET /xor/csrf
+@ nocookies
+@ capture cookieB=cookie:XSRF-TOKEN
+
+POST /xor/open/item
+@ nocookies
+Cookie: XSRF-TOKEN=${cookieB}
+X-XSRF-TOKEN: ${maskedTok}
+
+# With HTTP Basic on secured endpoint
+POST /xor/api/item
+Authorization: ${basic:user:password}
+
+POST /xor/api/item
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${maskedTok}
+
+# --- 2. Plain CsrfTokenRequestAttributeHandler (/plain/**) ---
+==
+POST /plain/open/item
+
+== plain-flow
+GET /plain/csrf
+@ capture plainCookie=cookie:XSRF-TOKEN
+@ capture plainTok=json:token
+
+POST /plain/open/item
+X-XSRF-TOKEN: wrong
+
+POST /plain/open/item
+X-XSRF-TOKEN: ${plainCookie}
+
+PUT /plain/open/item
+X-XSRF-TOKEN: ${plainTok}
+
+DELETE /plain/open/item
+X-XSRF-TOKEN: ${plainTok}
+
+POST /plain/open/item?_csrf=${plainCookie}
+
+# Empty header with valid param
+POST /plain/open/item?_csrf=${plainCookie}
+X-XSRF-TOKEN: 
+
+# Mismatched cookie vs header (cross-client)
+GET /plain/csrf
+@ nocookies
+@ capture plainCookieB=cookie:XSRF-TOKEN
+
+POST /plain/open/item
+@ nocookies
+Cookie: XSRF-TOKEN=${plainCookieB}
+X-XSRF-TOKEN: ${plainCookie}
+
+# With HTTP Basic
+POST /plain/api/item
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${plainCookie}
+==

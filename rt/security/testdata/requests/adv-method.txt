@@ -1,0 +1,129 @@
+# Method security via m__proxy (NO catch-all advice):
+# hasRole vs hasAuthority against ROLE_ADMIN and bare ADMIN; and/or/not;
+# arg refs, nested property paths, @bean.property; @PostAuthorize;
+# @RolesAllowed with & without ROLE_; @Secured; anonymous on permitAll path.
+
+# --- 1. hasRole('ADMIN') & hasRole('ROLE_ADMIN') ---
+GET /method/preHasRoleAdmin
+
+GET /method/preHasRoleAdmin
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preHasRoleAdmin
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/preHasRoleAdmin
+Authorization: ${basic:user:password}
+
+GET /method/preHasRolePrefixed
+
+GET /method/preHasRolePrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preHasRolePrefixed
+Authorization: ${basic:bareadmin:barepw}
+
+# --- 2. hasAuthority('ADMIN') & hasAuthority('ROLE_ADMIN') ---
+GET /method/preHasAuthBare
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/preHasAuthBare
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preHasAuthPrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preHasAuthPrefixed
+Authorization: ${basic:bareadmin:barepw}
+
+# --- 3. Boolean expressions: and / or / not / parens ---
+GET /method/preUserNotAdmin
+Authorization: ${basic:user:password}
+
+GET /method/preUserNotAdmin
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preUserNotAdmin
+
+GET /method/preAdminOrReadNotAnon
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preAdminOrReadNotAnon
+Authorization: ${basic:reader:readpw}
+
+GET /method/preAdminOrReadNotAnon
+Authorization: ${basic:user:password}
+
+GET /method/preAdminOrReadNotAnon
+
+# --- 4. Argument refs & nested property paths ---
+GET /method/preArgOwner?owner=user
+Authorization: ${basic:user:password}
+
+GET /method/preArgOwner?owner=admin
+Authorization: ${basic:user:password}
+
+GET /method/preArgOwner?owner=anonymousUser
+
+GET /method/preNestedProp?owner=user&level=5
+Authorization: ${basic:user:password}
+
+GET /method/preNestedProp?owner=user&level=4
+Authorization: ${basic:user:password}
+
+GET /method/preNestedProp?owner=admin&level=9
+Authorization: ${basic:user:password}
+
+# --- 5. Bean property references (@advRoles.ADMIN / BARE / USER) ---
+GET /method/preBeanRolePrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preBeanRolePrefixed
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/preBeanRoleBare
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preBeanRoleBare
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/preBeanRoleUser
+Authorization: ${basic:user:password}
+
+# --- 6. @PostAuthorize ---
+GET /method/postOwner?owner=user
+Authorization: ${basic:user:password}
+
+GET /method/postOwner?owner=other
+Authorization: ${basic:user:password}
+
+# --- 7. @RolesAllowed (bare vs ROLE_-prefixed!), @Secured, @PermitAll, @DenyAll ---
+GET /method/jsrRolesAllowedBare
+Authorization: ${basic:admin:adminpw}
+
+GET /method/jsrRolesAllowedBare
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/jsrRolesAllowedPrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/jsrRolesAllowedPrefixed
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/securedBare
+Authorization: ${basic:bareadmin:barepw}
+
+GET /method/securedBare
+Authorization: ${basic:admin:adminpw}
+
+GET /method/securedPrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/jsrPermit
+
+GET /method/jsrDeny
+Authorization: ${basic:admin:adminpw}
+
+# --- 8. Filter-level secured path for contrast ---
+GET /guarded/item
+Authorization: ${basic:user:password}

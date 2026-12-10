@@ -5,6 +5,7 @@ package security_test
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/security"
@@ -31,6 +32,12 @@ type world struct {
 	// properties are the container's settings for the profile.
 	includeMessage bool
 	forwardHeaders bool
+	// db is the configuration's database, when it has one.
+	db *sectest.Database
+	// line is the Boot line being replayed.
+	line bootLine
+	// beanFilter is FormConfig.BeanFilter.
+	beanFilter security.Filter
 }
 
 type configuration struct {
@@ -43,6 +50,23 @@ type configuration struct {
 	forwardHeaders bool
 	// ignoring are the patterns of the WebSecurityCustomizer's web.ignoring().
 	ignoring []string
+	// handler is the application behind the filters; nil is the
+	// recorder's Api.
+	handler func(w *world) func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse)
+	// contextPath is server.servlet.context-path.
+	contextPath string
+	// database names the schema and data the configuration's
+	// PostgreSQL holds (sectest.DatabaseSet); "" for none.
+	database string
+	// sameSite is server.servlet.session.cookie.same-site.
+	sameSite string
+	// events: the application listens to the authentication events.
+	events bool
+	// env are the application's properties that NewConfiguration reads.
+	env mapEnv
+	// servletFilters are the application's Filter beans (servlet
+	// filters of their own besides any place in a chain).
+	servletFilters func(w *world) []security.Filter
 }
 
 func csrfOff(c *security.CsrfConfigurer)          { c.Disable() }
@@ -582,6 +606,135 @@ var configurations = map[string]configuration{
 			return []sfc{http.Build()}
 		},
 	},
+	"form": {
+		sameSite: "Lax", events: true,
+		env:            mapEnv{"spring.security.filter.dispatcher-types": "request,error,forward,include"},
+		servletFilters: func(w *world) []security.Filter { return []security.Filter{w.beanFilter} },
+		chains: func(w *world) []sfc {
+			w.beanFilter = &beanFilter{}
+			a := w.config.HttpSecurity()
+			a.SecurityMatcher([]string{"/a/**"}).
+				Csrf(func(c *security.CsrfConfigurer) {
+					c.CsrfTokenRepository(security.CookieCsrfTokenRepositoryWithHttpOnlyFalse()).
+						CsrfTokenRequestHandler(security.NewCsrfTokenRequestAttributeHandler())
+				}).
+				AuthorizeHttpRequests(func(auth *az) {
+					auth.RequestMatchers([]string{"/a/csrf", "/a/open/**"}).PermitAll().
+						RequestMatchers([]string{"/a/admin/**"}).HasAnyRole([]string{"ADMIN", "STAFF"}).
+						RequestMatchers([]string{"/a/user/**"}).HasRole("USER").
+						AnyRequest().Authenticated()
+				}).
+				FormLogin(func(f *security.FormLoginConfigurer) { f.LoginPage("/a/login").PermitAll() }).
+				Logout(func(l *security.LogoutConfigurer) {
+					l.LogoutUrl("/a/logout").DeleteCookies([]string{"JSESSIONID", "XSRF-TOKEN"}).PermitAll()
+				}).
+				AddFilterBefore(w.beanFilter, authorizationFilterClass)
+			b := w.config.HttpSecurity()
+			b.SecurityMatcher([]string{"/b/**"}).
+				AuthorizeHttpRequests(func(auth *az) {
+					auth.RequestMatchers([]string{"/b/csrf", "/b/signin"}).PermitAll().AnyRequest().Authenticated()
+				}).
+				FormLogin(func(f *security.FormLoginConfigurer) {
+					f.LoginPage("/b/signin").LoginProcessingUrl("/b/do-login").UsernameParameter("u").PasswordParameter("p").
+						DefaultSuccessUrlAlways("/b/home", true).FailureUrl("/b/signin?bad")
+				})
+			c := w.config.HttpSecurity()
+			c.SecurityMatcher([]string{"/c/**"}).
+				Csrf(csrfOff).
+				AuthorizeHttpRequests(func(auth *az) {
+					auth.RequestMatchers([]string{"/c/login"}).PermitAll().
+						RequestMatchers([]string{"/c/admin/**"}).HasRole("ADMIN").
+						AnyRequest().HasAnyRole([]string{"ADMIN", "USER"})
+				}).
+				FormLogin(func(f *security.FormLoginConfigurer) {
+					f.LoginPage("/c/login").
+						SuccessHandler(security.AuthenticationSuccessHandlerFunc(func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, a security.Authentication) {
+							response.SendRedirect("/c/landing")
+						})).
+						FailureHandler(security.AuthenticationFailureHandlerFunc(func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, ex *security.AuthenticationException) {
+							response.SetStatus(401)
+							response.SetContentType("text/plain")
+							response.GetWriter().Write("failed " + java.GetClass(ex.Self()).GetSimpleName())
+						}))
+				}).
+				ExceptionHandling(func(e *security.ExceptionHandlingConfigurer) {
+					e.AuthenticationEntryPoint(security.AuthenticationEntryPointFunc(func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, ex *security.AuthenticationException) {
+						switch {
+						case request.GetHeader("HX-Request") == "true":
+							response.SetHeader("HX-Redirect", "/c/login")
+							response.SetStatus(401)
+						case strings.HasPrefix(request.GetRequestURI(), "/c/api/"):
+							response.SendError(401, "Unauthorized")
+						default:
+							response.SendRedirect("/c/login")
+						}
+					}))
+				}).
+				Logout(func(l *security.LogoutConfigurer) { l.LogoutUrl("/c/logout").PermitAll() })
+			rest := w.config.HttpSecurity()
+			rest.Csrf(csrfOff).AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().PermitAll() })
+			return []sfc{a.Build(), b.Build(), c.Build(), rest.Build()}
+		},
+	},
+	"text": {
+		beans: func(args *security.ConfigurationArgs, w *world) {
+			b := security.UserWithUsername
+			u := security.NewInMemoryUserDetailsManager([]security.UserDetails{
+				b("admin").Password("{noop}adminpw").Roles([]string{"ADMIN", "USER"}).Build(),
+				b("jürgen").Password("{noop}päss").Roles([]string{"USER"}).Build(),
+				b("straße").Password("{noop}x").Roles([]string{"USER"}).Build(),
+				b("r\uFFFD").Password("{noop}x").Roles([]string{"USER"}).Build(),
+				b("r\uFFFD\uFFFD").Password("{noop}x").Roles([]string{"USER"}).Build(),
+				b("r\uFFFD\uFFFD\uFFFD").Password("{noop}x").Roles([]string{"USER"}).Build(),
+				b("p\uFFFD").Password("{noop}\uFFFD").Roles([]string{"USER"}).Build(),
+				b("editeur").Password("{noop}x").Authorities([]string{"ROLE_ÉDITEUR"}).Build(),
+				b("editeur2").Password("{noop}x").Authorities([]string{"ROLE_éditeur"}).Build(),
+				b("emoji").Password("{noop}\U0001F600").Roles([]string{"USER"}).Build(),
+			})
+			args.UserDetailsService, args.UserDetailsPasswordService = u, u
+			w.users = u
+		},
+		chains: func(w *world) []sfc {
+			f := w.config.HttpSecurity()
+			f.SecurityMatcher([]string{"/f/**"}).
+				Csrf(func(c *security.CsrfConfigurer) {
+					c.CsrfTokenRepository(security.CookieCsrfTokenRepositoryWithHttpOnlyFalse())
+				}).
+				AuthorizeHttpRequests(func(auth *az) {
+					auth.RequestMatchers([]string{"/f/csrf", "/f/open/**"}).PermitAll().AnyRequest().Authenticated()
+				}).
+				HttpBasic(basicDefaults)
+			e := w.config.HttpSecurity()
+			e.Csrf(csrfOff).
+				AuthorizeHttpRequests(func(auth *az) {
+					auth.RequestMatchers([]string{"/error"}).PermitAll().
+						RequestMatchers([]string{"/e/q?"}).PermitAll().
+						RequestMatchers([]string{"/e/p/q?"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/p/**"}).PermitAll().
+						RequestMatchers([]string{"/e/two/q??"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/two/**"}).PermitAll().
+						RequestMatchers([]string{"/e/re/q?x*"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/re/**"}).PermitAll().
+						RequestMatchers([]string{"/e/cap/{id:.}"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/cap/**"}).PermitAll().
+						RequestMatchers([]string{"/e/ci/{id:(?i)k}"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/ci/**"}).PermitAll().
+						RequestMatchers([]string{`/e/cls/{id:\w+}`}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/cls/**"}).PermitAll().
+						RequestMatchers([]string{"/e/dot/{id:a.b}"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/dot/**"}).PermitAll().
+						RequestMatchers([]string{"/e/look/{id:(?!adm).+}"}).PermitAll().
+						RequestMatchers([]string{"/e/look/**"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/lit/café"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/e/lit/**"}).PermitAll().
+						RequestMatchers([]string{"/e/role/**"}).HasRole("ÉDITEUR").
+						RequestMatchers([]string{"/e/open/**"}).PermitAll().
+						AnyRequest().Authenticated()
+				}).
+				HttpBasic(basicDefaults)
+			return []sfc{f.Build(), e.Build()}
+		},
+	},
 }
 
 func chainsConfig(w *world, withDefault bool) []sfc {
@@ -635,15 +788,16 @@ type bootLine struct {
 var bootLines = []bootLine{
 	{boot: "3.5", major: "3", security: "6.5.11"},
 	{boot: "4.0", major: "4", security: "7.0.2"},
+	{boot: "4.1", major: "4", security: "7.1.2"},
 	{boot: "4.2", major: "4", security: "7.2.0"},
 }
 
-func buildConfiguration(name string, line bootLine) (container *sectest.Container, err error) {
-	container, _, err = buildChains(name, line)
+func buildConfiguration(name string, line bootLine, db *sectest.Database) (container *sectest.Container, err error) {
+	container, _, err = buildChains(name, line, db)
 	return container, err
 }
 
-func buildChains(name string, line bootLine) (container *sectest.Container, chains []sfc, err error) {
+func buildChains(name string, line bootLine, db *sectest.Database) (container *sectest.Container, chains []sfc, err error) {
 	if err := security.UseVersion(line.security); err != nil {
 		return nil, nil, err
 	}
@@ -660,7 +814,7 @@ func buildChains(name string, line bootLine) (container *sectest.Container, chai
 			panic(r)
 		}
 	}()
-	w := &world{}
+	w := &world{db: db, line: line}
 	args := &security.ConfigurationArgs{}
 	if c.beans != nil {
 		c.beans(args, w)
@@ -668,6 +822,14 @@ func buildChains(name string, line bootLine) (container *sectest.Container, chai
 		u := users()
 		args.UserDetailsService, args.UserDetailsPasswordService = u, u
 		w.users = u
+	}
+	var events *eventLog
+	if c.events {
+		events = &eventLog{}
+		args.EventPublisher = events
+	}
+	if c.env != nil {
+		args.Env = c.env
 	}
 	w.config, err = security.NewConfiguration(args)
 	if err != nil {
@@ -690,9 +852,30 @@ func buildChains(name string, line bootLine) (container *sectest.Container, chai
 	if err != nil {
 		return nil, nil, err
 	}
-	app := &api{secured: secured, manager: w.manager, boot: line.boot}
+	app := &api{secured: secured, manager: w.manager, boot: line.boot, events: events}
+	var servletFilters []security.Filter
+	if c.servletFilters != nil {
+		servletFilters = c.servletFilters(w)
+	}
+	handler := app.handle
+	if c.handler != nil {
+		handler = c.handler(w)
+	}
 	return &sectest.Container{
-		Filter: proxy, Handler: app.handle, IncludeMessage: !c.noMessage, ForwardHeaders: c.forwardHeaders,
+		Filter: proxy, Handler: handler, IncludeMessage: !c.noMessage, ForwardHeaders: c.forwardHeaders,
 		Tomcat11: line.major == "4", Boot4: line.major == "4", RelativeRedirects: line.boot == "4.2",
+		ContextPath: c.contextPath, SessionCookieSameSite: c.sameSite, Registration: w.config.FilterRegistration(),
+		ServletFilters: servletFilters,
 	}, chains, nil
+}
+
+// beanFilter is FormConfig.BeanFilter: a plain Filter bean.
+type beanFilter struct{ java.Object }
+
+var beanFilterClass = java.NewClass("recorder.config.FormConfig$BeanFilter", "BeanFilter", java.KindClass)
+
+func (f *beanFilter) Class_() *java.Class { return beanFilterClass }
+func (f *beanFilter) DoFilter(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, chain security.FilterChain) {
+	response.AddHeader("X-Bean-Filter", request.GetDispatcherType())
+	chain.DoFilter(th, request, response)
 }

@@ -36,6 +36,7 @@ type args struct {
 	profiles string
 	scratch  string
 	javaHome string
+	since    string
 }
 
 func main() {
@@ -44,6 +45,7 @@ func main() {
 	flag.StringVar(&a.dir, "dir", "rt/security/testdata", "rt/security testdata directory")
 	flag.StringVar(&a.profiles, "profiles", "", "record only these configurations (comma-separated)")
 	flag.StringVar(&a.scratch, "scratch", "", "build and log directory (default: <scratch-root>/jago-security-rec)")
+	flag.StringVar(&a.since, "since", "", "resume: keep configurations whose fixture was written after this RFC 3339 time")
 	flag.StringVar(&a.javaHome, "java-home", "", "JDK to build and run with (default: /usr/libexec/java_home -v 21)")
 	flag.Parse()
 	if a.boot == "" {
@@ -132,7 +134,35 @@ func run(a *args) error {
 		if len(requests) == 0 {
 			continue
 		}
-		exchanges, err := recordProfile(a, lib, profile, requests)
+		fixture := filepath.Join(outDir, profile+".json")
+		if a.since != "" {
+			// Resuming a run: a configuration recorded since then is
+			// kept, and counted.
+			if since, err := time.Parse(time.RFC3339, a.since); err == nil {
+				if fi, err := os.Stat(fixture); err == nil && fi.ModTime().After(since) {
+					kept, err := sectest.Load(fixture)
+					if err != nil {
+						return err
+					}
+					summary = append(summary, fmt.Sprintf("  %-16s %d", profile, len(kept.Exchange)))
+					total += len(kept.Exchange)
+					fmt.Printf("%s: %d exchanges (kept)\n", profile, len(kept.Exchange))
+					continue
+				}
+			}
+		}
+		// The machine is shared: a JVM another session's clean-up kills
+		// (before it is ready, or under the requests) is run again from
+		// the start of the configuration.
+		var exchanges []sectest.Exchange
+		for attempt := 1; ; attempt++ {
+			exchanges, err = recordProfile(a, lib, profile, requests)
+			if err == nil || attempt == 3 || !(strings.Contains(err.Error(), "exited before it was ready") ||
+				strings.Contains(err.Error(), "connection refused") || strings.Contains(err.Error(), "connection reset")) {
+				break
+			}
+			fmt.Fprintf(os.Stderr, "configuration %s: %v; starting it again\n", profile, err)
+		}
 		if err != nil {
 			return fmt.Errorf("configuration %s: %w", profile, err)
 		}
@@ -143,7 +173,7 @@ func run(a *args) error {
 		for k, v := range versions {
 			f.Recorded[k] = v
 		}
-		if err := sectest.Save(filepath.Join(outDir, profile+".json"), f); err != nil {
+		if err := sectest.Save(fixture, f); err != nil {
 			return err
 		}
 		summary = append(summary, fmt.Sprintf("  %-16s %d", profile, len(exchanges)))
@@ -152,7 +182,9 @@ func run(a *args) error {
 	}
 
 	encoderLines := 0
-	if _, err := os.Stat(filepath.Join(recorder, "src", "boot"+major, "java", "recorder", "Encoders.java")); err == nil && (len(only) == 0 || only["encoders"]) {
+	// The encoders are recorded on every line: Spring Security 7 changed
+	// what they answer for empty and null input.
+	if len(only) == 0 || only["encoders"] {
 		n, err := recordEncoders(a, lib, outDir)
 		if err != nil {
 			return fmt.Errorf("encoders: %w", err)
@@ -215,14 +247,14 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 	if err != nil {
 		return nil, err
 	}
-	// The pilot configurations authenticate against PostgreSQL, and
+	// The database configurations authenticate against PostgreSQL, and
 	// what each request makes it execute is recorded with the exchange.
 	var extra []string
 	var hooks *sectest.Hooks
-	if strings.HasPrefix(profile, "pilot") {
+	if set := sectest.DatabaseSet(profile); set != "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
-		db, err := sectest.StartDatabase(ctx, a.dir)
+		db, err := sectest.StartDatabase(ctx, a.dir, set)
 		if err != nil {
 			return nil, err
 		}
@@ -236,8 +268,14 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 		return nil, err
 	}
 	defer log.Close()
+	// The reviewer's configurations are a second application in the
+	// same build.
+	mainClass := "recorder.App"
+	if strings.HasPrefix(profile, "adv-") {
+		mainClass = "adv.AdvApp"
+	}
 	cmd := exec.Command(filepath.Join(a.javaHome, "bin", "java"),
-		"-Duser.timezone=UTC", "-Dfile.encoding=UTF-8", "-cp", filepath.Join(lib, "*"), "recorder.App",
+		"-Duser.timezone=UTC", "-Dfile.encoding=UTF-8", "-cp", filepath.Join(lib, "*"), mainClass,
 		"--spring.profiles.active="+profile, fmt.Sprintf("--server.port=%d", port), "--server.address=127.0.0.1",
 		// Spring Security logs each chain it builds and its filters.
 		"--logging.level.org.springframework.security.web.DefaultSecurityFilterChain=DEBUG")
@@ -254,7 +292,7 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 	}()
 
 	addr := fmt.Sprintf("127.0.0.1:%d", port)
-	deadline := time.Now().Add(90 * time.Second)
+	deadline := time.Now().Add(5 * time.Minute)
 	for {
 		select {
 		case err := <-exited:
@@ -271,7 +309,7 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 			break
 		}
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("the application did not listen on %s within 90s; see %s", addr, logPath)
+			return nil, fmt.Errorf("the application did not listen on %s within 5 minutes; see %s", addr, logPath)
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
@@ -322,7 +360,8 @@ func recordEncoders(a *args, lib, outDir string) (int, error) {
 	outPath := filepath.Join(outDir, "encoders.jsonl")
 	cmd := exec.Command(filepath.Join(a.javaHome, "bin", "java"), "-Dfile.encoding=UTF-8",
 		"-cp", filepath.Join(lib, "*"), "recorder.Encoders",
-		filepath.Join(a.dir, "encoders", "passwords.txt"), filepath.Join(a.dir, "encoders", "stored.txt"), outPath)
+		filepath.Join(a.dir, "encoders", "passwords.txt"), filepath.Join(a.dir, "encoders", "stored.txt"), outPath,
+		filepath.Join(a.dir, "encoders", "pairs.txt"), filepath.Join(a.dir, "encoders", "go-hashes.txt"))
 	if out, err := cmd.CombinedOutput(); err != nil {
 		if len(out) > 4000 {
 			out = out[len(out)-4000:]

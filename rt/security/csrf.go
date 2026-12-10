@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
+	"unicode/utf8"
 	"encoding/hex"
 	"strings"
 
@@ -153,6 +154,11 @@ func (r *CookieCsrfTokenRepository) SetCookieMaxAge(seconds int32) {
 	if seconds == 0 {
 		panic(illegalArgument("cookieMaxAge cannot be zero"))
 	}
+	if seconds > 0 {
+		// Refused when the bean is configured, at startup, not when the
+		// first token is saved.
+		refuse("CookieCsrfTokenRepository.setCookieMaxAge with a positive value (the cookie's Expires depends on the clock)")
+	}
 	r.maxAge = seconds
 }
 
@@ -177,9 +183,10 @@ func (r *CookieCsrfTokenRepository) SaveToken(token CsrfToken, request HttpServl
 			path = "/"
 		}
 	}
-	response.AddHeader("Set-Cookie", servletCookie(&cookieArgs{
+	// response.addCookie: the container renders it.
+	addServletCookie(response, &cookieArgs{
 		name: r.cookieName, value: value, maxAge: maxAge, domain: r.cookieDomain, path: path, secure: secure, httpOnly: r.httpOnly,
-	}))
+	})
 	if value == "" {
 		request.SetAttribute(csrfTokenRemovedAttribute, true)
 	} else {
@@ -206,17 +213,21 @@ type cookieArgs struct {
 }
 
 // servletCookie renders a cookie as the servlet container (Tomcat's
-// RFC 6265 processor) writes one given to response.addCookie.
+// RFC 6265 processor) writes one given to response.addCookie, for a
+// container that does not implement CookieAdder: Tomcat 10.1 (Spring
+// Boot 3) writes Max-Age then Expires, Tomcat 11 (Boot 4) Expires and
+// Max-Age only when positive.
 func servletCookie(c *cookieArgs) string {
 	var b strings.Builder
 	b.WriteString(c.name + "=" + c.value)
-	if c.maxAge >= 0 {
-		b.WriteString("; Max-Age=" + java.IntToString(c.maxAge))
-		if c.maxAge == 0 {
-			b.WriteString("; Expires=Thu, 01 Jan 1970 00:00:10 GMT")
-		} else {
-			refuse("a cookie with a positive Max-Age (its Expires attribute depends on the clock)")
+	if c.maxAge > 0 {
+		refuse("a cookie with a positive Max-Age (its Expires attribute depends on the clock)")
+	}
+	if c.maxAge == 0 {
+		if line().major < 7 {
+			b.WriteString("; Max-Age=0")
 		}
+		b.WriteString("; Expires=Thu, 01 Jan 1970 00:00:10 GMT")
 	}
 	if c.domain != "" {
 		b.WriteString("; Domain=" + c.domain)
@@ -347,7 +358,7 @@ func (h *XorCsrfTokenRequestAttributeHandler) ResolveCsrfTokenValue(request Http
 }
 
 func xorMask(token string) string {
-	tokenBytes := []byte(token)
+	tokenBytes := springUtf8Encode(token)
 	random := randomBytes(len(tokenBytes))
 	combined := make([]byte, 0, 2*len(tokenBytes))
 	combined = append(combined, random...)
@@ -364,7 +375,7 @@ func xorUnmask(actual, token string) string {
 	if !ok {
 		return java.NullString
 	}
-	size := len([]byte(token))
+	size := len(springUtf8Encode(token))
 	if len(decoded) != size*2 {
 		return java.NullString
 	}
@@ -372,7 +383,11 @@ func xorUnmask(actual, token string) string {
 	for i := 0; i < size; i++ {
 		out[i] = decoded[i] ^ decoded[size+i]
 	}
-	return java.FromGo(string(out))
+	// Utf8.decode reports malformed input: the request fails (500).
+	if !utf8.Valid(out) {
+		panic(illegalArgument("Decoding failed"))
+	}
+	return string(out)
 }
 
 // javaBase64URLDecode is Base64.getUrlDecoder().decode.

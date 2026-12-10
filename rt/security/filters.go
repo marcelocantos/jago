@@ -228,6 +228,8 @@ type headerWriterResponse struct {
 	written bool
 }
 
+func (r *headerWriterResponse) wrapped() HttpServletResponse { return r.HttpServletResponse }
+
 func (r *headerWriterResponse) writeHeaders() {
 	if r.written {
 		return
@@ -344,17 +346,20 @@ func basicCredentials(request HttpServletRequest) *UsernamePasswordAuthenticatio
 		return nil
 	}
 	h = java.StringTrim(h)
-	if len(h) < 5 || !strings.EqualFold(h[:5], "Basic") {
+	if !startsWithIgnoreCase(h, "Basic") {
 		return nil
 	}
-	if strings.EqualFold(h, "Basic") {
+	if equalsIgnoreCase(h, "Basic") {
 		panic(newBadCredentials("Empty basic authentication token"))
 	}
-	decoded, msg := base64DecodeStrict(h[6:])
+	// header.substring(6).getBytes(UTF_8), base64-decoded, then
+	// new String(decoded, UTF_8): the JDK's decoder, malformed bytes
+	// replaced as the JVM replaces them.
+	decoded, msg := base64DecodeStrict(string(utf8GetBytes(java.StringSubstringFrom(h, 6))))
 	if msg != "" {
 		panic(newBadCredentials("Failed to decode basic authentication token"))
 	}
-	token := java.FromGo(string(decoded))
+	token := decodeUTF8(decoded)
 	delim := strings.IndexByte(token, ':')
 	if delim == -1 {
 		panic(newBadCredentials("Invalid basic authentication token"))

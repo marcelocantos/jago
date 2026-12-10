@@ -15,48 +15,46 @@ runs with weaker protection than the application configured.
 
 Everything below is measured by `make security-test` against fixtures
 recorded from real Spring by `testdata/recorder`. The test needs
-Docker (PostgreSQL for the pilot configuration), JDK 21 and `gradle`
-(the translator probe compiles against real Spring Security).
+Docker (PostgreSQL for the database configurations), JDK 21 and
+`gradle` (the model probe compiles against real Spring Security).
 
-| Recorded from | Spring Security | Exchanges | Replayed in Go |
-|---|---|---|---|
-| Spring Boot 3.5.16, Tomcat 10.1 | 6.5.11 | 1043 over 23 configurations | all but the 9 of Boot's default chain (refused): 1019 identical in status, headers and body, 15 answered by Tomcat before any filter (only checked not to be served) |
-| Spring Boot 4.0.2, Tomcat 11.0 | 7.0.2 | 1018 over 22 | all but the same 9: 994 identical, 15 answered by Tomcat |
-| Spring Boot 4.2.0, Tomcat 11.0 | 7.2.0 | 1018 over 22 | as 4.0 |
-
-On every line the chains have the filters Spring logged for them, in
-its order, and the pilot configuration's SQL matches statement for
-statement. The 3452 password-encoder results (recorded once, from
-6.5.11) are all identical.
-
-Exchanges per configuration (`testdata/requests/<name>.txt` holds the
-requests, `testdata/fixtures/boot-<line>/<name>.json` what Spring
-answered):
-
-| Configuration | Exchanges | What it exercises |
+| Recorded from | Spring Security | Tomcat |
 |---|---|---|
-| **pilot** | 48 | the pilot service's configuration exactly (below), with the SQL of each request |
-| pilot-plain | 7 | the same without the service's catch-all exception advice |
-| basic | 155 | HTTP Basic; rules by pattern, method, role, authority, expression; malformed credentials; account states; pattern edge cases; the firewall |
-| basic-noerror | 20 | the same with `/error` not open: the error dispatch is itself denied |
-| stateless | 16 | `STATELESS`; a session the application made |
-| sessions | 43 | one chain per session policy; what `Set-Cookie` each sends |
-| csrf-session | 44 | CSRF on, token in the session, every state-changing method |
-| csrf-cookie | 40 | cookie token repository, the masked and the plain request handler, ignored paths |
-| no-entry-point | 7 | no mechanism configured: `Http403ForbiddenEntryPoint` |
-| handlers | 36 | custom and default entry points and denied handlers, realm names, a token filter |
-| chains, chains-default | 27 + 27 | several chains, shadowed chains, requests no chain matches |
-| token | 41 | the shape of a JWT service: stateless, a filter before the standard ones, filters placed around them, the `AuthenticationManager` bean called from a login endpoint |
-| anonymous | 17 | anonymous off and customised |
-| headers | 26 | the security response headers and their options |
-| cors | 44 | simple and preflight requests, origin patterns, wildcards |
-| method | 254 | 51 method-security rules and an unadvised self-call, as anonymous and as four users |
-| legacy | 25 | the deprecated chained DSL and `authorizeRequests` (Spring Security 6 only) |
-| userdetails | 19 | the application's own `UserDetailsService`, encoder, provider and manager |
-| default-user | 5 | the user of `spring.security.user.*` |
-| extra | 86 | logout, the request cache, path variables, a lambda rule, CSRF with an explicit session policy |
-| options | 47 | `web.ignoring()`, matcher lambdas, token repositories under other names, logout options, header policies, a chain's own users, provider and manager, the firewall on a header value, `@AuthenticationPrincipal` |
-| default | 9 | Boot's own chain (form login): recorded, refused by name |
+| Spring Boot 3.5.16 | 6.5.11 | 10.1 |
+| Spring Boot 4.0.2 | 7.0.2 | 11.0 |
+| Spring Boot 4.1.2 (the reitti pilot's) | 7.1.2 | 11.0 |
+| Spring Boot 4.2.0 | 7.2.0 | 11.0 |
+
+Every configuration is recorded on every line its request list allows
+(the deprecated DSL is Spring Security 6 only, the reitti-shaped
+configuration Boot 4 only), and so are the password encoders: no
+fixture family rests on one line (DECISIONS.md S17). `RECORDED.txt` in
+each `testdata/fixtures/boot-<line>/` says what was recorded and how
+many exchanges; the replay logs how many it compared.
+
+The configurations (`testdata/requests/<name>.txt` holds the requests,
+`testdata/fixtures/boot-<line>/<name>.json` what Spring answered):
+
+| Configuration | What it exercises |
+|---|---|
+| **pilot**, pilot-plain | spring-petclinic-rest's configuration exactly (below), with the SQL of each request |
+| **form** | form login as the reitti pilot uses it: a custom login page, the saved request, CSRF in a cookie with the plain handler and its rotation at login, session fixation, default and custom success and failure handlers, an HTMX-aware entry point, logout with permitAll and deleteCookies, hasAnyRole, the `SameSite` of the session cookie, and the authentication events a listener receives |
+| **text** | text as the JVM handles it (S16): `?` over UTF-16, regex elements and constraints on java.util.regex, decoding, ISO-8859-1 header values, the JDK's replacement of malformed UTF-8 in Basic credentials, case folding of user names, non-ASCII roles, masked CSRF tokens that unmask to chosen bytes |
+| basic, basic-noerror | HTTP Basic; rules by pattern, method, role, authority, expression; malformed credentials; account states; pattern edge cases; the firewall |
+| stateless, sessions | the session policies and what `Set-Cookie` each sends |
+| csrf-session, csrf-cookie | CSRF in the session and in a cookie, both request handlers, ignored paths |
+| no-entry-point, handlers | entry points and denied handlers, realm names, a token filter |
+| chains, chains-default | several chains, shadowed chains, requests no chain matches |
+| token | a JWT-shaped service: stateless, filters placed around the standard ones, the `AuthenticationManager` bean called from a login endpoint |
+| anonymous, headers, cors, method, legacy, userdetails, default-user, extra, options | as named (the README of the first maker's pass describes each) |
+| default | Boot's own chain (the generated login page): recorded, refused by name |
+| adv-rules, adv-context, adv-chains, adv-basic, adv-sessions, adv-csrf-session, adv-csrf-cookie, adv-cors, adv-method, adv-method-advice, adv-logout, adv-headers, adv-jdbc | the independent reviewer's configurations (docs/reviews/rt-security), re-recorded by this recorder on every line (S19): C1, C2, O1, O2 and H1 are among them |
+| adv-reitti | the reviewer's configuration in the shape of reitti's SecurityConfig (Boot 4 lines) |
+| encoders | every encoder over the committed passwords, stored values and pairs, and Spring's verdict on hashes this pack made (`encoders/go-hashes.txt`) |
+
+`TestModelProbeEveryMember` translates and builds a probe of every
+member `packs/models/spring-security.yaml` lists, on Spring Security 6.5
+and 7.1 (S21).
 
 This is the maker's evidence. It is not acceptance: a reviewer adds
 configurations and requests of their own and re-records.
@@ -66,34 +64,72 @@ configurations and requests of their own and re-records.
 `security.UseVersion(version)` selects the line once, at startup, from
 the version of `spring-security-core` on the original application's
 class path. Only the recorded lines are accepted, in any patch
-release: **6.5**, **7.0**, **7.2**. Anything else is refused by name.
+release: **6.5**, **7.0**, **7.1**, **7.2**. Anything else is refused by
+name.
 
 What differs, each difference from the recordings:
 
-| | 6.5 | 7.0 | 7.2 |
-|---|---|---|---|
-| A password login's authorities | the user's | plus `FACTOR_PASSWORD` | as 7.0 |
-| A path with no CORS configuration | `Vary` headers added; a preflight is rejected 403 | left alone; a preflight is answered 200 | as 7.0 |
-| The request cache and `favicon.*` | not saved | saved (a session is created) | as 7.0 |
-| `InMemoryUserDetailsManager`'s not-found message | names the user | `user not found` | as 7.0 |
-| `authorizeRequests()` | exists | removed | removed |
-| The Basic challenge | `Basic realm="Realm"` | the same | `Basic realm="Realm", charset="UTF-8"` |
-| A chain with a Content-Security-Policy | | | has `ContentSecurityPolicyNonceGeneratingFilter` before the header writer |
+| | 6.5 | 7.0 | 7.1 | 7.2 |
+|---|---|---|---|---|
+| A password login's authorities | the user's | plus `FACTOR_PASSWORD` | as 7.0 | as 7.0 |
+| An empty or null password, or stored value (every encoder) | compared | never matches; `encode(null)` is null | as 7.0 | as 7.0 |
+| `DelegatingPasswordEncoder.upgradeEncoding("{BCRYPT}...")` | NullPointerException | the encoder of `idForEncode` | as 7.0 | as 7.0 |
+| A path with no CORS configuration | `Vary` headers added; a preflight is rejected 403 | left alone; a preflight is answered 200 | as 7.0 | as 7.0 |
+| The request cache and `favicon.*` | not saved | saved (a session is created) | as 7.0 | as 7.0 |
+| `InMemoryUserDetailsManager`'s not-found message | names the user | `user not found` | as 7.0 | as 7.0 |
+| `authorizeRequests()`, `and()` | exist | removed | removed | removed |
+| The Basic challenge | `Basic realm="Realm"` | the same | `Basic realm="Realm", charset="UTF-8"` | as 7.1 |
+| The login page entry point | an absolute URL | context-relative (the container makes it absolute) | as 7.0 | as 7.0 |
+| A chain with a Content-Security-Policy | | | | has `ContentSecurityPolicyNonceGeneratingFilter` before the header writer |
 
-Between Boot 4.0 and 4.2, 198 of the 910 exchanges of the first 19
-configurations differ, and only in the
-two 7.2 rows above and in two things that are not this pack's: Spring
-MVC 7.1 answers `OPTIONS` with `QUERY` in `Allow` and an `Accept-Query`
-header, and a redirect's `Location` is left relative. The pilot is on
-7.0: its Basic challenge has no `charset`.
+What the servlet container and Spring MVC add, outside this pack: Boot
+4.2 leaves a redirect's `Location` relative and answers `OPTIONS` with
+`QUERY` and `Accept-Query`; Tomcat 11 (Boot 4) makes the error
+dispatch a GET and writes an expired cookie without `Max-Age`; Tomcat
+10.1 writes `Max-Age=0; Expires=...`.
 
-The servlet container changes with Boot 4 as well (Tomcat 11, Servlet
-6.1): **the error dispatch is made as a GET**, whatever the request's
-method. A request the firewall refused for its method (`FOO`, `TRACE`)
-therefore gets Boot's JSON error body under Boot 4 and a bare status
-under Boot 3. That is the container's to reproduce.
+## The reitti pilot
 
-## The pilot configuration
+reitti (Spring Boot 4.1.2, Spring Security 7.1.2) at its pinned
+revision, `SecurityConfig` and its filters read member by member:
+
+| What reitti uses | State |
+|---|---|
+| Spring Security 7.1 | implemented, recorded (S18) |
+| `authorizeHttpRequests` with `requestMatchers(String...)`, `requestMatchers(HttpMethod, String...)`, `permitAll`, `hasRole`, `hasAnyRole`, `authenticated`, `anyRequest` | implemented; `HttpMethod` modelled (S22) |
+| `addFilterBefore` / `addFilterAfter` placed by its own filter classes | implemented (adv-reitti's 19-filter chain matches Spring's) |
+| a `Filter` bean that is also in the chain (`SetupFilter`) | the chain's part implemented; the servlet registration Boot adds is the web pack's (`form` records both) |
+| `csrf` with `CookieCsrfTokenRepository.withHttpOnlyFalse()`, `CsrfTokenRequestAttributeHandler`, `ignoringRequestMatchers(lambda, PathPatternRequestMatcher.withDefaults().matcher(...))`, `CsrfTokenRepository.saveToken` from its `CsrfCookieFilter` | implemented, recorded |
+| the token as form field `_csrf` and header `X-XSRF-TOKEN`, its rotation at login | implemented, recorded |
+| `formLogin(loginPage("/login"), successHandler(...))` | implemented, recorded (S25) |
+| session fixation at login, `server.servlet.session.cookie.same-site=lax` | fixation implemented; the cookie attribute is the web pack's (`sectest` reproduces it) |
+| `exceptionHandling(authenticationEntryPoint(...))` (`HtmxAuthenticationEntryPoint`) | implemented |
+| `logout(deleteCookies(...), permitAll(), logoutSuccessHandler(...))` | implemented, recorded |
+| `LoginAttemptService`'s `@EventListener` on `AuthenticationFailureBadCredentialsEvent` and `AuthenticationSuccessEvent` | the events are published (S26); delivery to the listener is the generator's |
+| `spring.security.filter.dispatcher-types=request,error,forward,include` | honoured as `FilterRegistration` (S20); applying it is the web pack's |
+| `BCryptPasswordEncoder`, its `UserDetailsService`, `User` | implemented |
+| `AbstractAuthenticationToken` and `UsernamePasswordAuthenticationToken` subclasses | extendable (`embed`) |
+| `rememberMe(key, rememberMeServices)`, `TokenBasedRememberMeServices` subclassed (`SsoSafeTokenBasedRememberMeServices`), `setCookieCustomizer` | **refused** (not modelled) |
+| `oauth2Login`, `oauth2Client`, `oidcLogout` (in a branch taken only when OIDC is configured) | **refused** (not modelled) |
+| `HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY` | not modelled |
+| the servlet API its filters use (`Filter`, `FilterChain`, `HttpServletRequest.getCookies()`, `HttpServletResponse.sendError(int)`, `Cookie`) | the web pack's model; not there yet |
+
+**What that means for the pilot's three operations**
+(corpus/pilot-operations.md). All three go through `SecurityConfig`,
+which calls `rememberMe(...)` unconditionally and declares a
+`TokenBasedRememberMeServices` bean, and whose method also names
+`oauth2Login` and `oidcLogout`: the security configuration does not
+translate while remember-me and OAuth2 login are refused, so all three
+operations stay on Java until remember-me is implemented and the OIDC
+branch is decided (a decision that the branch is dead when
+`reitti.security.oidc.enabled=false`, for instance). The parts of the
+three operations that are this pack's, once that is lifted, are
+implemented and recorded: operations 1 and 2 (form login, CSRF in the
+cookie, the form field and the header, `hasAnyRole` on
+`/settings/**`), operation 3 (an unauthenticated `GET /api/v1/visits`
+answered 401 by the application's entry point).
+
+## The petclinic configuration
 
 `pilot` is spring-petclinic-rest's `BasicAuthenticationConfig` with a
 profile in place of its property condition and nothing else changed,
@@ -170,9 +206,23 @@ statements, identical on all three lines.
   `headers` (content type options, XSS protection, cache control, HSTS,
   frame options, CSP and report-only, referrer policy, permissions
   policy, the three cross-origin policies, static headers,
-  `defaultsDisabled`, `disable`); `requestCache` disabled;
-  `authenticationProvider`, `userDetailsService`,
-  `authenticationManager`.
+  `defaultsDisabled`, `disable`, `addHeaderWriter` with a
+  `StaticHeadersWriter` or the application's `HeaderWriter`);
+  `requestCache(c -> c.disable())`; `authenticationProvider`,
+  `userDetailsService`, `authenticationManager`.
+- **Form login** (S25): `formLogin` with `loginPage`,
+  `loginProcessingUrl`, `usernameParameter`, `passwordParameter`,
+  `defaultSuccessUrl` (and always), `successHandler`, `failureUrl`,
+  `failureHandler`, `permitAll`; the saved request; the login-page entry
+  point registered for browsers; at login the session-fixation
+  protection (a new session id) and the CSRF token's rotation; the logout
+  success URL it implies. `logout().permitAll()` and `deleteCookies(...)`.
+- **Authentication events** (S26) to `ConfigurationArgs.EventPublisher`.
+- **The environment** (S20): `spring.security.user.*` and
+  `spring.security.filter.dispatcher-types` honoured; the rest refused.
+- `PathPatternRequestMatcher.withDefaults().matcher(...)`,
+  `CsrfTokenRepository` (`generateToken`, `saveToken`, `loadToken`, as an
+  application filter calls them), `HttpMethod`'s constants.
 - **Global authentication.** `AuthenticationManagerBuilder` in an
   `@Autowired` configuration method: `jdbcAuthentication()` with
   `dataSource`, `usersByUsernameQuery`, `authoritiesByUsernameQuery`,
@@ -180,7 +230,9 @@ statements, identical on all three lines.
   `userDetailsService`; `authenticationProvider`. Once it is
   configured the bean lookups back off, as Spring's do.
   `JdbcUserDetailsManager` (the read side) over `rt/jdbc`.
-- **Path matching.** Spring MVC's `PathPattern` and `AntPathMatcher`.
+- **Path matching.** Spring MVC's `PathPattern` (a port of its parser
+  and elements, `/**` and `/{*x}` at the start or the end) and
+  `AntPathMatcher`, with their regexes on java.util.regex (S16).
 - **Authentication.** `AuthenticationManager`, `ProviderManager`,
   `DaoAuthenticationProvider`, `UserDetailsService`, the in-memory
   manager, `User` and its builder, tokens, the `SecurityContextHolder`
@@ -200,23 +252,27 @@ statements, identical on all three lines.
 
 Asking for any of these stops the build of the chain or of the rule:
 
-- Any Spring Security line but 6.5, 7.0 and 7.2. Nothing is recorded
+- Any Spring Security line but 6.5, 7.0, 7.1 and 7.2. Nothing is recorded
   for Spring Security 5 (Spring Boot 2): `WebSecurityConfigurerAdapter`,
   `antMatchers` and `mvcMatchers` do not exist here.
-- `formLogin`, and with it the chain Spring Boot makes when the
-  application declares none.
-- Session options other than the creation policy: `maximumSessions`,
-  `sessionFixation`, `invalidSessionUrl`, `sessionAuthenticationStrategy`.
-- `jdbcAuthentication().withDefaultSchema()` and `.withUser(...)`;
+- `formLogin` without `loginPage` (the page Spring generates), and with
+  it the chain Spring Boot makes when the application declares none.
+- Session options other than the creation policy: `sessionFixation`,
+  `invalidSessionUrl` (at startup); `maximumSessions`,
+  `sessionAuthenticationStrategy` (not modelled: at translation).
+- `jdbcAuthentication().withDefaultSchema()` and `.withUser(...)`,
   `inMemoryAuthentication()` and `ldapAuthentication()` on the global
   builder (not modelled).
-- `logout().deleteCookies`; cookies with a positive `Max-Age`.
+- Cookies with a positive `Max-Age` (`CookieCsrfTokenRepository.setCookieMaxAge`,
+  refused when it is called).
+- The properties S20 lists: OAuth2, SAML and any other
+  `spring.security.*` property, a filter order other than -100,
+  `spring.mvc.pathmatch.matching-strategy=ant_path_matcher`,
+  `spring.mvc.servlet.path`, URL session tracking.
 - `cors()` with no `corsConfigurationSource` bean, unless the generator
   asserts that Spring MVC has no CORS configuration of its own.
-- `RequestAuthorizationContext.getVariables()`; a path pattern with
-  `**` anywhere but at the end; a pattern constraint Go's regular
-  expressions cannot express; a Content-Security-Policy with the
-  `{nonce}` placeholder (7.2).
+- `RequestAuthorizationContext.getVariables()`; a Content-Security-Policy
+  with the `{nonce}` placeholder (7.2); `PathPatternRequestMatcher.Builder.basePath`.
 - In expressions: `hasPermission`, `hasIpAddress`, `request`, `#root`,
   `T(...)`, method calls on values, collection selection and
   projection, arithmetic, `matches`, a bean reference outside method
@@ -224,7 +280,8 @@ Asking for any of these stops the build of the chain or of the rule:
   call when the generated code supplies no reader or dispatcher.
   `@PreFilter` and `@PostFilter`.
 - Not modelled at all, so a configuration that uses them does not
-  convert: `rememberMe`, `oauth2Login`, `oauth2ResourceServer`, `saml2`,
+  convert: `rememberMe` and `TokenBasedRememberMeServices`, `oauth2Login`,
+  `oauth2Client`, `oidcLogout`, `oauth2ResourceServer`, `saml2`,
   `x509`, `jee`, `requiresChannel`, `portMapper`, `passwordManagement`,
   `oneTimeTokenLogin`, `webAuthn`, role hierarchies, subclasses of
   `UsernamePasswordAuthenticationFilter` or `BasicAuthenticationFilter`,
@@ -261,9 +318,18 @@ pack:
 - **The firewall's message** names one forbidden string when several
   apply; Spring picks by `HashSet` order, this by sorted order. The
   message is not observable over HTTP (the status is).
-- **The saved request** is saved and removed as Spring does, but a
-  request that matches it is not re-played with the saved headers and
-  parameters (that matters to form login only).
+- **The saved request** is saved, used for the redirect after a form
+  login and removed as Spring does, but a request that matches it is not
+  re-played with the saved headers and parameters
+  (`SavedRequestAwareWrapper`): a POST saved before a login is not
+  replayed as one.
+- **Error bodies** negotiated from `Accept` (Whitelabel HTML) are the
+  web pack's; such exchanges are marked `@ webbody`.
+- **Unicode versions** (S16): the firewall's notion of an assigned
+  character is JDK 21's; a JDK 25 application would accept characters
+  Unicode 16 added, which are refused here.
+- **Spring Framework 7.1's `MaxAttemptsCharSequence`** is not
+  reproduced (S16).
 - **Servlet API integration** (`request.getUserPrincipal()`,
   `isUserInRole`, `login`, `logout`) is not provided: the web pack must
   not model those members.
@@ -285,18 +351,23 @@ the same function the replay applies to the Go side
 (`sectest.Normalize`). Fixtures are never edited.
 
 ```bash
-GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 3.5.16
-GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 4.2.0
-# one configuration only (RECORDED.txt is left alone):
+# every line (3.5.16, 4.0.2, 4.1.2, 4.2.0), detached:
+cv -d -label security-record security-record
+# one line, or one configuration (RECORDED.txt is left alone):
+GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 4.1.2
 GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 3.5.16 -profiles basic,encoders
-# or, detached:
-cv -d -pool default -label security-record security-record
 ```
 
-It needs JDK 21 and the `gradle` CLI, builds under
-`$(scratch-root)/jago-security-rec`, and takes about two minutes per
-Boot version. Re-recording 3.5.16 changes only `encoders.jsonl` (random
-salts).
+It needs JDK 21, the `gradle` CLI and Docker, builds under
+`$(scratch-root)/jago-security-rec`, and takes a few minutes per Boot
+line. Re-recording changes only `encoders.jsonl` (random salts).
+`testdata/recorder/src/adv` is the reviewer's application (`adv-*`
+profiles). The encoder inputs are `testdata/encoders/`: passwords,
+stored values, pairs, and `go-hashes.txt`, which
+`testdata/recorder/gohashes` writes from this pack's encoders (re-record
+the encoders after regenerating it). `firewall_defined.go` is written
+by `testdata/recorder/unicode/Defined.java` (its header has the
+command).
 
 To add a case: add requests to a list in `testdata/requests/` (the
 format is in `sectest/fixture.go`), or a configuration class with a
@@ -309,9 +380,9 @@ configuration in `configs_test.go` in the shape the translator emits.
 **Startup wiring.**
 
 0. Call `security.UseVersion(v)` first, with the version of
-   `spring-security-core` found among the application's jars
-   (`7.0.2` for the pilot). An error is a refusal to start: the line
-   was not recorded.
+   `spring-security-core` found among the application's jars (7.1.2
+   for reitti, 7.0.2 for petclinic). An error is a refusal to start:
+   the line was not recorded.
 1. Build one `*security.Configuration` with `security.NewConfiguration`
    (the model's bean for `AuthenticationConfiguration`). Its arguments
    are the bean lookups Spring does by type: the single
@@ -335,10 +406,16 @@ configuration in `configs_test.go` in the shape the translator emits.
    `Ignoring`. An error, or a `*security.NotImplementedError` panic
    from any of this, is a refusal to start: print it and exit.
 4. Install the proxy in the web pack's filter hook so that it runs
-   before dispatch for the **request and the error dispatch** (Boot
-   registers it for `REQUEST`, `ERROR`, `ASYNC`, order -100). A
-   translated `Filter` bean is also a servlet filter of its own, after
-   the proxy, as Boot registers it.
+   before dispatch for the dispatcher types of
+   `configuration.FilterRegistration()` (Boot's default is all five;
+   `spring.security.filter.dispatcher-types` narrows them), at order
+   -100. A translated `Filter` bean is also a servlet filter of its own,
+   after the proxy, as Boot registers it (REQUEST only unless it is a
+   `OncePerRequestFilter`, which guards itself by request attribute).
+5. Give `ConfigurationArgs.EventPublisher` the application's event
+   publisher, so the authentication events reach `@EventListener`
+   methods (S26), and `ConfigurationArgs.Env` the environment
+   (`ConfigurationFromBeans` does both from `$env`).
 
 **The servlet seam.** `servlet.go` declares the part of the servlet API
 the pack calls, as Go interfaces with Java's method names. The web
@@ -355,7 +432,16 @@ aliases of them). The container must:
   `ERROR` and the `jakarta.servlet.error.*` attributes; a second
   `sendError` inside it leaves the bare status;
 - provide sessions (`JSESSIONID`): the request cache, CSRF and the
-  session policies create and read them;
+  session policies create and read them; the session cookie with the
+  context path, `Secure` for a secure request, and
+  `server.servlet.session.cookie.*` (reitti sets `same-site=lax`);
+- give header values as Tomcat does, their bytes as ISO-8859-1 (one
+  char per byte), not as UTF-8: the firewall refuses what that makes
+  of a UTF-8 `Ā` (U+0080 is a control character);
+- implement `security.CookieAdder` (`response.addCookie`), rendering as
+  Tomcat 10.1 or 11 does and giving a cookie named like the session
+  cookie its `SameSite`;
+- make the error dispatch a GET under Tomcat 11 (Boot 4);
 - give `getWriter()` the servlet default charset, and make a relative
   `sendRedirect` location absolute, as Tomcat 10 does (the filters pass
   a relative one, as Spring's do);
@@ -449,6 +535,13 @@ dispatcher. A denial panics with `AuthorizationDeniedException`.
 MD4), `rt/jdbc` (JDBC authentication) and `rt/wiring` (the
 auto-configuration condition) beside this package.
 
+**The model probe.** `TestModelProbeEveryMember` (S21) probes every
+member of the model on 6.5 and 7.1; 23 probes are blocked only on the
+servlet API types no pack models yet (`HttpServletRequest`,
+`HttpServletResponse`, `Filter`, `FilterChain`, `ServletRequest`,
+`ServletResponse`): members that take them cannot be used by a
+translated application until the web pack models those types.
+
 **The translator probe.** `TestProbeTranslatesAndBuilds` runs the real
 translator over `testdata/probe` (the pilot's configuration member for
 member, and a configuration, login endpoint and service that use the
@@ -467,11 +560,7 @@ lambdas) are not in the probe: no pack models
   (`DefaultSecurityFilterChain.FilterClassNames()`) must equal the
   `security_chains` the witness boot observed for the same
   configuration.
-- `spring.mvc.pathmatch.matching-strategy` must not be
-  `ant_path_matcher`: the rules are matched with `PathPattern`.
-- `spring.security.filter.dispatcher-types` and `.order` at their
-  defaults; `server.servlet.context-path` empty unless the web pack
-  reports the context path through the seam.
+- The properties are checked by `NewConfiguration` itself (S20).
 - A handler parameter annotated `@AuthenticationPrincipal` is
   `security.AuthenticationPrincipal(th)`, cast to the parameter type
   (null when it is not of that type); a parameter of type

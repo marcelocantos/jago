@@ -186,6 +186,8 @@ type firewalledResponse struct {
 	HttpServletResponse
 }
 
+func (f *firewalledResponse) wrapped() HttpServletResponse { return f.HttpServletResponse }
+
 func checkCRLF(name, value string) {
 	if strings.ContainsAny(value, "\r\n") {
 		panic(illegalArgument("Invalid characters (CR/LF) in header " + name))
@@ -231,6 +233,10 @@ func (f *GenericFilterBean) SetBeanName(name string) { f.beanName = name }
 type OncePerRequestFilter struct {
 	GenericFilterBean
 }
+
+// As_OncePerRequestFilter is the cast of an application filter to
+// OncePerRequestFilter.
+func (f *OncePerRequestFilter) As_OncePerRequestFilter() *OncePerRequestFilter { return f }
 
 // oncePerRequestHooks are the methods the base class calls on the
 // most-derived object.

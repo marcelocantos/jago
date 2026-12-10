@@ -71,6 +71,8 @@ leaves `golang.org/x/text` where the module already had it.
 
 ## S5. The Spring Security line is process-wide, and only recorded lines exist
 
+*7.1 was added (S18); the lines are 6.5, 7.0, 7.1 and 7.2.*
+
 **Question.** Behaviour differs between 6.5, 7.0 and 7.2, in classes
 the application constructs itself (`DaoAuthenticationProvider`,
 `BasicAuthenticationEntryPoint`, `InMemoryUserDetailsManager`).
@@ -108,6 +110,9 @@ This is the largest gap of the pack against the corpus.
 generation-5 differences in the filters.
 
 ## S7. Form login is refused, and so is Boot's default chain
+
+*Superseded by S25 for form login with a login page of the
+application's; the generated page and Boot's default chain stay refused.*
 
 **Question.** `formLogin` brings the login page generator, the saved
 request replay, redirects and session-based authentication.
@@ -226,3 +231,183 @@ where it is thrown from.
 `MissingAlternativeOrUserPropertiesConfigured` is removed from the
 model and the pack: it depends on class-path facts and no recording
 could be put behind it. It becomes an open decision point.
+
+---
+
+The entries below were made by the second maker (Claude Opus 5.5) on
+10 December 2026, taking the pack over after the independent review
+(docs/reviews/rt-security-review.md) rejected it. Same rules: each can
+be reversed; the cost is stated.
+
+## S16. Text is handled as the JVM handles it (the class of C1)
+
+**Question.** C1 was one instance of a class: the pack measured,
+sliced, compared and folded text in Go's terms (UTF-8 bytes, runes,
+Unicode folding) where Spring works in UTF-16 code units, the JDK's
+decoders and java.util.regex. Which sites are in the class, and what
+does each do now?
+
+**Choice.** Every site was audited against Spring's source; where the
+semantics differ the pack now uses Java's. The sites and their state:
+
+| Site | Spring | Now | Pinned by |
+|---|---|---|---|
+| `PathPattern` parsing and every element | `InternalPathPatternParser`, char[] | a port, element for element; `?` is one UTF-16 unit; `/**` and `/{*x}` at the start are now parsed as Spring parses them | text.txt, adv-rules.txt |
+| regex path elements, capture constraints | `java.util.regex` with DOTALL, built by `Pattern.quote` | rt/java's java.util.regex engine, the same string built the same way (a constraint Go's RE2 could not express is no longer refused); a capture group in a constraint throws as Spring does | text.txt (`.` on an emoji, `(?i)` and the Kelvin sign, `\w` on é and ٣, NEL under DOTALL, a lookahead) |
+| Ant patterns (`AntPathMatcher`) | `AntPathStringMatcher`, java.util.regex | the same construction on rt/java's engine | the 6.5 legacy and CORS fixtures |
+| path segment decoding | `StringUtils.uriDecode`, UTF-8 | the JDK's decoder ported (`decodeUTF8`: each malformed sequence its own U+FFFD) | text.txt (malformed escapes are Tomcat's 400) |
+| header values | ISO-8859-1 to Tomcat | `sectest.Container` decodes them so; **rt/web must too** | text.txt (U+0080 and NEL from raw bytes are refused 400 by the firewall) |
+| the firewall's `\p{IsAssigned}` | `Character.isDefined` of the running JDK | a table generated from JDK 21 (`firewall_defined.go`); Go's tables are Unicode 17, the JDK's 15 (21) and 16 (25), so Go would admit characters the JVM refuses | the generator is committed; a JDK 25 application is refused a character Unicode 16 added that its JVM would accept (over-denial, stated) |
+| Basic credentials | `header.trim()`, `startsWithIgnoreCase`, `substring(6)`, `new String(bytes, UTF_8)` | `java.StringTrim`, Java's case-insensitive comparison over UTF-16, `java.StringSubstringFrom`, `decodeUTF8` | text.txt: 19 Basic cases (Latin-1 bytes, every malformed-sequence shape of the JDK decoder, CESU surrogates, NUL, `BASIC`, NBSP after the scheme, a non-ASCII scheme) |
+| password bytes | BCrypt and PBKDF2: `getBytes(UTF_8)` (an unpaired surrogate is `?`); digest, scrypt, LDAP: Spring's `Utf8.encode` (it throws "Encoding failed"); Argon2: Bouncy Castle's `toUTF8ByteArray` (pairs a high surrogate with the next char unchecked; a low one first throws) | three functions, one per behaviour (`utf8GetBytes`, `springUtf8Encode`, `bouncyCastleUTF8`) | encoders.jsonl on four lines (a lone high and low surrogate, NUL, BCrypt's 72 bytes in two-byte characters, combining sequences, and Go-made hashes verified by Spring) |
+| CSRF token comparison and unmasking | `Utf8.encode` both sides; `Utf8.decode` of the unmasked bytes reports malformed input | the same; an unmasked token that is not UTF-8 is a 500 as on Spring, not a 403 | text.txt (a masked token built to unmask to chosen bytes) |
+| cookie values | Tomcat keeps non-ASCII bytes | kept | text.txt |
+| CORS origins | `hasText`, `equalsIgnoreCase`, the `OriginPattern` regex | Java's, on rt/java's engine | adv-cors.txt, cors.txt |
+| user names | `toLowerCase()` (in-memory manager) | rt/java's `StringToLowerCase` (unchanged) | text.txt (`JÜRGEN`, `STRAßE`, `STRASSE`) |
+| roles | compared as strings | unchanged | text.txt (ROLE_ÉDITEUR, ROLE_éditeur) |
+| SpEL keywords, media types, schemes | ASCII or `Locale.ROOT` folding of ASCII text | unchanged (keywords), media types now through Java's `toLowerCase` | — |
+
+**Residue.** The engine is rt/java's: a defect there is a defect here.
+rt/java's own `new String(bytes, UTF_8)` uses Go's run-collapsing
+replacement (reported to the orchestrator); this pack does not call it.
+Spring Framework 7.1's `MaxAttemptsCharSequence` (a guard against
+catastrophic backtracking in path regexes) is not reproduced: a
+pattern and path that exhaust it fail on Spring and are matched here.
+
+**Reversal cost.** Low per site.
+
+## S17. Every fixture family on every line (the class of C2)
+
+**Question.** C2 came through a fixture family recorded on one line:
+the encoders, from 6.5 only. Which families were recorded once?
+
+**Choice.** The driver now records the encoders with every Boot line;
+`make security-record` records all four lines; every configuration
+(the maker's, the reviewer's and the new ones) is recorded on each line
+its request list allows; the encoder replay runs per line under that
+line's `UseVersion`. The families: HTTP exchanges and chains (all
+lines), JDBC SQL (pilot, pilot-plain, adv-jdbc: all lines), method
+security (method, adv-method, adv-method-advice: all lines), encoders
+(all lines), form login and events (form: all lines; adv-reitti: Boot 4
+only, as the reviewer wrote it).
+
+**Finding.** Spring Security 7 changed more than empty passwords:
+`matches(null, null)` is false (6.5: true), `encode(null)` is null,
+and `DelegatingPasswordEncoder.upgradeEncoding` of `{BCRYPT}...` asks
+the encoder of `idForEncode` (6.5: a NullPointerException).
+
+## S18. Spring Security 7.1 is a line of its own
+
+**Choice.** `UseVersion` accepts 7.1. Its behaviour is that of 7.0 but
+for the Basic challenge, which carries `charset="UTF-8"` as 7.2's does;
+redirects stay absolute (Tomcat 11 under Boot 4.1 makes them so) and
+there is no CSP nonce filter. Recorded with this pack's recorder on
+Boot 4.1.2.
+
+## S19. The reviewer's configurations are a second application in the recorder
+
+**Choice.** `testdata/recorder/src/adv` holds the reviewer's Java
+(`adv.AdvApp`, its controllers and the configuration classes) as it was
+written, under a provenance header; the driver boots `adv.AdvApp` for
+the `adv-*` profiles. The request lists are copied into
+`testdata/requests` (two gained an `@ webbody` mark, so their ids moved);
+the answers are this recorder's, on every line. `AdvEncoders.java` was
+not copied: its passwords, pairs and the Go-made hashes it verified are
+inputs of `Encoders.java` now.
+
+## S20. The environment is checked when the configuration is built
+
+**Choice.** `ConfigurationFromBeans` passes the environment to
+`NewConfiguration`, which refuses by name every `spring.security.*`
+property it does not implement (OAuth2, SAML, any other), a filter order
+other than -100, `spring.mvc.pathmatch.matching-strategy` other than
+`path_pattern_parser`, a `spring.mvc.servlet.path`, and URL session
+tracking. `spring.security.filter.dispatcher-types` is honoured: it is
+parsed as Boot binds it and exposed as `Configuration.FilterRegistration()`
+for the web pack, which runs the proxy for those dispatcher types only
+(Boot's default is all five, not three as the README said).
+
+**Reversal cost.** Low.
+
+## S21. The model is probed member by member
+
+**Choice.** `TestModelProbeEveryMember` generates, from the class files
+(javap), a Java method that uses each member the model lists (each
+overload of a bare name, each lambda entry, each constant; a protected
+method through a subclass, an abstract class's constructor through a
+subclass implementing its abstract methods), compiles it against real
+Spring on 6.5 and 7.1, translates it with the real translator and
+builds the Go. A probe whose only diagnostic names a type another pack
+must model (the servlet API) is counted as blocked, not failed; a model
+entry that names a member of no line fails.
+
+**Found and fixed by it.** `HttpSecurity.and()` (no such member),
+`RequestRejectedException(String, Throwable)` (no such constructor),
+the erasures `SecurityBuilder`, `HttpSecurityBuilder` and
+`AbstractDaoAuthenticationConfigurer` (and(), disable(),
+passwordEncoder() could not be used), `AbstractAuthenticationToken`
+and `OncePerRequestFilter` not extendable, the two header enums, the
+gensalt templates, the setter that returned nothing.
+
+## S22. HttpMethod is modelled here, as its name
+
+**Question.** `requestMatchers(HttpMethod.GET, ...)` did not translate:
+no pack models `org.springframework.http.HttpMethod`.
+
+**Choice.** It is in this pack's model as a string (the constants are
+their names), since this pack only ever reads a method's name. If rt/web
+models it, the entry moves there; `packs.LoadModel` refuses a type two
+packs model, so the conflict cannot pass unnoticed.
+
+## S23. The template language has no escape for `$`
+
+**Finding.** `"security.BCryptGensalt(\"$2a\", $0)"` reads `$2` as an
+argument; internal/translate/README.md documents no escape.
+**Choice.** The prefix lives in Go (`BCryptGensaltRounds`,
+`BCryptGensaltDefault`). Reported to the orchestrator.
+
+## S24. Some refusals moved from startup to translation
+
+**Choice.** `maximumSessions`, `sessionAuthenticationStrategy`,
+`requestCache().requestCache(...)`, `jdbcAuthentication().withUser` and
+`withDefaultSchema` are no longer in the model: their signatures carry
+types no pack models, so the model entries (which refused at startup)
+could not be translated at all. They are now unmodelled members, which
+the translator reports by name. `CookieCsrfTokenRepository.setCookieMaxAge`
+with a positive value is refused when it is called (the bean's
+configuration), not when the first token is saved.
+
+## S25. Form login is implemented; the generated login page is not
+
+**Choice.** `formLogin()` with `loginPage(...)`: the processing filter,
+the parameter names, `defaultSuccessUrl` (with and without always), the
+saved request, `failureUrl`, the application's success and failure
+handlers, `permitAll()`, the login-page entry point (absolute under 6.5,
+context-relative under 7, the container making it absolute or not), the
+session-fixation and CSRF strategies at login, and the logout success
+URL it implies. Recorded (`form`, `adv-reitti`). Without `loginPage`
+Spring generates an HTML page; that is refused by name, and with it
+Boot's own default chain.
+
+## S26. Authentication events
+
+**Choice.** `ConfigurationArgs.EventPublisher` receives what Boot's
+`DefaultAuthenticationEventPublisher` and the filters publish:
+`AuthenticationSuccessEvent` and the failure event of the exception's
+exact class from the managers Spring builds (not from one the
+application constructs), `SessionFixationProtectionEvent`,
+`InteractiveAuthenticationSuccessEvent`, `LogoutSuccessEvent`, in
+Spring's order. Recorded through a listener in the recorder (`form`).
+The generated wiring delivers them to the application's
+`@EventListener` methods by type.
+
+## S27. Cookies go through the container
+
+**Finding.** Spring writes the CSRF cookie, and logout's
+`deleteCookies`, with `response.addCookie`; Tomcat 10.1 renders an
+expired cookie `Max-Age=0; Expires=...` and Tomcat 11 `Expires=...`
+alone, and gives a cookie named like the session cookie the session
+cookie's `SameSite`.
+
+**Choice.** `CookieAdder` in the servlet seam: the container renders
+the cookie. Without it the pack renders Tomcat's format for the line.

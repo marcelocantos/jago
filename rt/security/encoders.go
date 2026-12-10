@@ -49,6 +49,15 @@ func rawString(raw any, call, name string) string {
 	return java.CharSequenceToString(raw)
 }
 
+// emptyArguments is the check Spring Security 7's
+// AbstractValidatingPasswordEncoder makes before any encoder compares:
+// a null or empty raw password, or a null or empty stored one, never
+// matches (Spring Security 6 compared them, so an empty password could
+// match an empty or a {noop} stored one).
+func emptyArguments(raw any, encoded string) bool {
+	return raw == nil || java.CharSequenceIsEmpty(raw) || encoded == java.NullString || encoded == ""
+}
+
 func bytesEqual(a, b []byte) bool { return subtle.ConstantTimeCompare(a, b) == 1 }
 
 // hexDecode is org.springframework.security.crypto.codec.Hex.decode.
@@ -106,9 +115,15 @@ var noOpPasswordEncoder = func() *NoOpPasswordEncoder {
 func NoOpPasswordEncoderInstance() *NoOpPasswordEncoder { return noOpPasswordEncoder }
 
 func (e *NoOpPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return rawString(raw, "toString()", "rawPassword")
 }
 func (e *NoOpPasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	s := rawString(raw, "toString()", "rawPassword")
 	return encoded != java.NullString && s == encoded
 }
@@ -180,6 +195,9 @@ func (e *DelegatingPasswordEncoder) SetDefaultPasswordEncoderForMatches(d Passwo
 }
 
 func (e *DelegatingPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return "{" + e.idForEncode + "}" + e.encoders[e.idForEncode].Encode(raw)
 }
 
@@ -200,6 +218,9 @@ func extractEncoded(prefixed string) string {
 }
 
 func (e *DelegatingPasswordEncoder) Matches(raw any, prefixed string) bool {
+	if line().validatingEncoders && emptyArguments(raw, prefixed) {
+		return false
+	}
 	if raw == nil && prefixed == java.NullString {
 		return true
 	}
@@ -237,9 +258,17 @@ func unmappedIDMatches(prefixed string) bool {
 }
 
 func (e *DelegatingPasswordEncoder) UpgradeEncoding(prefixed string) bool {
+	if line().validatingEncoders && (prefixed == java.NullString || prefixed == "") {
+		return false
+	}
 	id, ok := extractID(prefixed)
-	if !ok || !strings.EqualFold(e.idForEncode, id) {
+	if !ok || !equalsIgnoreCase(e.idForEncode, id) {
 		return true
+	}
+	if line().validatingEncoders {
+		// Spring Security 7 asks the encoder of idForEncode, whatever
+		// the case of the stored id.
+		return e.encoders[e.idForEncode].UpgradeEncoding(extractEncoded(prefixed))
 	}
 	delegate := e.encoders[id]
 	if delegate == nil {
@@ -276,7 +305,7 @@ func Pbkdf2DefaultsForSpringSecurity_v5_5() *Pbkdf2PasswordEncoder {
 }
 
 func (e *Pbkdf2PasswordEncoder) derive(raw string, salt []byte) []byte {
-	key, err := pbkdf2.Key(e.newHash, raw, append(append([]byte{}, salt...), e.secret...), e.iterations, e.hashWidth/8)
+	key, err := pbkdf2.Key(e.newHash, string(utf8GetBytes(raw)), append(append([]byte{}, salt...), e.secret...), e.iterations, e.hashWidth/8)
 	if err != nil {
 		panic(illegalState("Could not create hash: " + err.Error()))
 	}
@@ -284,10 +313,16 @@ func (e *Pbkdf2PasswordEncoder) derive(raw string, salt []byte) []byte {
 }
 
 func (e *Pbkdf2PasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return hex.EncodeToString(e.derive(rawString(raw, "toString()", "rawPassword"), randomBytes(e.saltLength)))
 }
 
 func (e *Pbkdf2PasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	digested := hexDecode(encoded)
 	salt := subArray(digested, e.saltLength)
 	return bytesEqual(digested, e.derive(rawString(raw, "toString()", "rawPassword"), salt))
@@ -335,7 +370,7 @@ func scryptGenerate(password string, salt []byte, n, r, p, keyLen int) []byte {
 	if keyLen < 1 {
 		panic(illegalArgument("Generated key length dkLen must be >= 1."))
 	}
-	key, err := scrypt.Key([]byte(password), salt, n, r, p, keyLen)
+	key, err := scrypt.Key(springUtf8Encode(password), salt, n, r, p, keyLen)
 	if err != nil {
 		panic(illegalArgument(err.Error()))
 	}
@@ -343,6 +378,9 @@ func scryptGenerate(password string, salt []byte, n, r, p, keyLen int) []byte {
 }
 
 func (e *SCryptPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	password := rawString(raw, "length()", "csq")
 	salt := randomBytes(e.saltLength)
 	derived := scryptGenerate(password, salt, e.cpuCost, e.memoryCost, e.parallelization, e.keyLength)
@@ -373,7 +411,12 @@ func scryptParams(part string) (cpuCost, memoryCost, parallelization int) {
 }
 
 func (e *SCryptPasswordEncoder) Matches(raw any, encoded string) bool {
-	if raw == nil || encoded == java.NullString || java.StringLength(encoded) < int32(e.keyLength) {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
+	// Spring Security 6 refuses a stored value shorter than the key
+	// length before decoding it; 7 decodes it (and may throw).
+	if raw == nil || encoded == java.NullString || (!line().validatingEncoders && java.StringLength(encoded) < int32(e.keyLength)) {
 		return false
 	}
 	parts := javaSplit(encoded, "$")
@@ -388,6 +431,9 @@ func (e *SCryptPasswordEncoder) Matches(raw any, encoded string) bool {
 }
 
 func (e *SCryptPasswordEncoder) UpgradeEncoding(encoded string) bool {
+	if line().validatingEncoders && (encoded == java.NullString || encoded == "") {
+		return false
+	}
 	if encoded == java.NullString || encoded == "" {
 		return false
 	}
@@ -475,9 +521,12 @@ func Argon2DefaultsForSpringSecurity_v5_2() *Argon2PasswordEncoder {
 }
 
 func (e *Argon2PasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	password := rawString(raw, "toString()", "rawPassword")
 	salt := randomBytes(e.saltLength)
-	h := argon2.IDKey([]byte(password), salt, uint32(e.iterations), uint32(e.memory), uint8(e.parallelism), uint32(e.hashLength))
+	h := argon2.IDKey(bouncyCastleUTF8(password), salt, uint32(e.iterations), uint32(e.memory), uint8(e.parallelism), uint32(e.hashLength))
 	return "$argon2id$v=19$m=" + strconv.Itoa(e.memory) + ",t=" + strconv.Itoa(e.iterations) + ",p=" + strconv.Itoa(e.parallelism) +
 		"$" + base64.RawStdEncoding.EncodeToString(salt) + "$" + base64.RawStdEncoding.EncodeToString(h)
 }
@@ -552,6 +601,9 @@ func argon2Decode(encoded string) (*argon2Hash, string) {
 }
 
 func (e *Argon2PasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	if encoded == java.NullString {
 		return false
 	}
@@ -559,7 +611,7 @@ func (e *Argon2PasswordEncoder) Matches(raw any, encoded string) bool {
 	if msg != "" {
 		return false
 	}
-	password := []byte(rawString(raw, "toString()", "rawPassword"))
+	password := bouncyCastleUTF8(rawString(raw, "toString()", "rawPassword"))
 	var computed []byte
 	switch h.kind {
 	case "argon2id":
@@ -573,6 +625,9 @@ func (e *Argon2PasswordEncoder) Matches(raw any, encoded string) bool {
 }
 
 func (e *Argon2PasswordEncoder) UpgradeEncoding(encoded string) bool {
+	if line().validatingEncoders && (encoded == java.NullString || encoded == "") {
+		return false
+	}
 	if encoded == java.NullString || encoded == "" {
 		return false
 	}
@@ -595,7 +650,7 @@ func NewStandardPasswordEncoder() *StandardPasswordEncoder {
 }
 
 func (e *StandardPasswordEncoder) digest(raw string, salt []byte) []byte {
-	value := append(append([]byte{}, salt...), raw...)
+	value := append(append([]byte{}, salt...), springUtf8Encode(raw)...)
 	for i := 0; i < 1024; i++ {
 		sum := sha256.Sum256(value)
 		value = sum[:]
@@ -604,10 +659,16 @@ func (e *StandardPasswordEncoder) digest(raw string, salt []byte) []byte {
 }
 
 func (e *StandardPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return hex.EncodeToString(e.digest(rawString(raw, "length()", "csq"), randomBytes(8)))
 }
 
 func (e *StandardPasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	digested := hexDecode(encoded)
 	salt := subArray(digested, 8)
 	return bytesEqual(digested, e.digest(rawString(raw, "length()", "csq"), salt))
@@ -649,15 +710,21 @@ func NewMd4PasswordEncoder() *MessageDigestPasswordEncoder {
 func (e *MessageDigestPasswordEncoder) digest(salt string, raw any) string {
 	// rawPassword + salt: a null raw password is the text "null".
 	h := e.newHash()
-	h.Write([]byte(java.Str(raw) + salt))
+	h.Write(springUtf8Encode(java.Str(raw) + salt))
 	return salt + hex.EncodeToString(h.Sum(nil))
 }
 
 func (e *MessageDigestPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return e.digest("{"+base64.StdEncoding.EncodeToString(randomBytes(32))+"}", raw)
 }
 
 func (e *MessageDigestPasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	if encoded == java.NullString {
 		panic(java.NewNullPointerException("Cannot invoke \"String.indexOf(String)\" because \"prefixEncodedPassword\" is null"))
 	}
@@ -667,7 +734,7 @@ func (e *MessageDigestPasswordEncoder) Matches(raw any, encoded string) bool {
 			salt = encoded[:end+1]
 		}
 	}
-	return bytesEqual([]byte(encoded), []byte(e.digest(salt, raw)))
+	return bytesEqual(springUtf8Encode(encoded), springUtf8Encode(e.digest(salt, raw)))
 }
 
 func (e *MessageDigestPasswordEncoder) UpgradeEncoding(string) bool { return false }
@@ -684,7 +751,7 @@ func NewLdapShaPasswordEncoder() *LdapShaPasswordEncoder {
 
 func (e *LdapShaPasswordEncoder) encode(raw string, salt []byte) string {
 	h := sha1.New()
-	h.Write([]byte(raw))
+	h.Write(springUtf8Encode(raw))
 	h.Write(salt)
 	prefix := "{SSHA}"
 	if len(salt) == 0 {
@@ -694,10 +761,16 @@ func (e *LdapShaPasswordEncoder) encode(raw string, salt []byte) string {
 }
 
 func (e *LdapShaPasswordEncoder) Encode(raw any) string {
+	if line().validatingEncoders && raw == nil {
+		return java.NullString
+	}
 	return e.encode(rawString(raw, "length()", "csq"), randomBytes(8))
 }
 
 func (e *LdapShaPasswordEncoder) Matches(raw any, encoded string) bool {
+	if line().validatingEncoders && emptyArguments(raw, encoded) {
+		return false
+	}
 	if encoded == java.NullString {
 		panic(java.NewNullPointerException("Cannot invoke \"String.startsWith(String)\" because \"encPass\" is null"))
 	}
@@ -705,7 +778,7 @@ func (e *LdapShaPasswordEncoder) Matches(raw any, encoded string) bool {
 		if raw == nil {
 			return false
 		}
-		return bytesEqual([]byte(encoded), []byte(java.CharSequenceToString(raw)))
+		return bytesEqual(springUtf8Encode(encoded), springUtf8Encode(java.CharSequenceToString(raw)))
 	}
 	second := strings.LastIndex(encoded, "}")
 	if second < 0 {
@@ -729,7 +802,7 @@ func (e *LdapShaPasswordEncoder) Matches(raw any, encoded string) bool {
 		panic(java.NewNullPointerException("Cannot invoke \"java.lang.CharSequence.length()\" because \"csq\" is null"))
 	}
 	computed := e.encode(java.CharSequenceToString(raw), salt)[len(prefix):]
-	return bytesEqual([]byte(computed), []byte(encoded[len(prefix):]))
+	return bytesEqual(springUtf8Encode(computed), springUtf8Encode(encoded[len(prefix):]))
 }
 
 func (e *LdapShaPasswordEncoder) UpgradeEncoding(string) bool { return false }

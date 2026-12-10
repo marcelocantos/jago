@@ -36,6 +36,7 @@ type HttpSecurity struct {
 	logout         *LogoutConfigurer
 	cors           *CorsConfigurer
 	basic          *HttpBasicConfigurer
+	formLogin      *FormLoginConfigurer
 	authorize      *AuthorizeHttpRequestsConfigurer
 	legacy         *AuthorizeHttpRequestsConfigurer
 	order          []string
@@ -287,11 +288,20 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 	if h.requestCacheOn && !stateless {
 		cache = &requestCache{matcher: h.savedRequestMatcher()}
 	}
+	// init, in the order the configurers were applied.
 	var entryPoints []matchedEntryPoint
 	for _, name := range h.order {
-		if name == "httpBasic" && h.basic != nil {
+		switch {
+		case name == "httpBasic" && h.basic != nil:
 			entryPoints = append(entryPoints, matchedEntryPoint{matcher: basicPreferredMatcher(), entryPoint: h.basic.entryPoint()})
+		case name == "formLogin" && h.formLogin != nil:
+			h.formLogin.init()
+			entryPoints = append(entryPoints, matchedEntryPoint{matcher: formEntryPointMatcher(), entryPoint: h.formLogin.entryPoint()})
 		}
+	}
+
+	if h.logout != nil && h.logout.permitAll {
+		h.logout.grantPermitAll()
 	}
 
 	// beforeConfigure: the chain's AuthenticationManager.
@@ -300,9 +310,9 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 		parent := h.config.GetAuthenticationManager()
 		switch {
 		case len(h.providers) > 0:
-			manager = NewProviderManager(h.providers, parent)
+			manager = h.config.publishing(NewProviderManager(h.providers, parent))
 		case parent != nil:
-			manager = NewProviderManager(nil, parent)
+			manager = h.config.publishing(NewProviderManager(nil, parent))
 		}
 	}
 
@@ -372,6 +382,10 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 		case "cors":
 			if h.cors != nil {
 				add("org.springframework.web.filter.CorsFilter", h.cors.build())
+			}
+		case "formLogin":
+			if h.formLogin != nil {
+				add(securityPackage+"authentication.UsernamePasswordAuthenticationFilter", h.formLogin.build(manager, cache, repository))
 			}
 		case "httpBasic":
 			if h.basic != nil {
@@ -872,7 +886,13 @@ type LogoutConfigurer struct {
 	handlers          []LogoutHandler
 	invalidateSession bool
 	clearAuth         bool
-	refused           string
+	permitAll         bool
+	// customSuccess: the application chose the success URL or handler,
+	// so form login does not set it.
+	customSuccess bool
+	// deleteCookies are the cookies logout clears (CookieClearingLogoutHandler).
+	deleteCookies []string
+	refused       string
 }
 
 func newLogoutConfigurer(h *HttpSecurity) *LogoutConfigurer {
@@ -910,10 +930,28 @@ func (c *LogoutConfigurer) LogoutRequestMatcher(m RequestMatcher) *LogoutConfigu
 }
 func (c *LogoutConfigurer) LogoutSuccessUrl(url string) *LogoutConfigurer {
 	c.successURL = url
+	c.customSuccess = true
 	return c
 }
 func (c *LogoutConfigurer) LogoutSuccessHandler(h LogoutSuccessHandler) *LogoutConfigurer {
 	c.successHandler = h
+	c.customSuccess = true
+	return c
+}
+
+// DeleteCookies is deleteCookies(String...): a CookieClearingLogoutHandler
+// added where the call is, among the application's handlers.
+func (c *LogoutConfigurer) DeleteCookies(names []string) *LogoutConfigurer {
+	cookies := append([]string(nil), names...)
+	c.handlers = append(c.handlers, LogoutHandlerFunc(func(th *java.Thread, request HttpServletRequest, response HttpServletResponse, a Authentication) {
+		path := orEmpty(request.GetContextPath())
+		if path == "" {
+			path = "/"
+		}
+		for _, name := range cookies {
+			addServletCookie(response, &cookieArgs{name: name, value: "", maxAge: 0, path: path, secure: request.IsSecure()})
+		}
+	}))
 	return c
 }
 func (c *LogoutConfigurer) AddLogoutHandler(h LogoutHandler) *LogoutConfigurer {
@@ -926,9 +964,61 @@ func (c *LogoutConfigurer) InvalidateHttpSession(v bool) *LogoutConfigurer {
 }
 func (c *LogoutConfigurer) ClearAuthentication(v bool) *LogoutConfigurer { c.clearAuth = v; return c }
 
-// PermitAll is logout.permitAll(): the logout URL is matched by the
-// LogoutFilter before authorization, so nothing more is needed here.
-func (c *LogoutConfigurer) PermitAll() *LogoutConfigurer { return c }
+// PermitAll is logout.permitAll(): when the chain is built
+// (LogoutConfigurer.init), the logout success URL and the logout
+// request matcher are put first in the authorization rules, permitted
+// to all (PermitAllSupport).
+func (c *LogoutConfigurer) PermitAll() *LogoutConfigurer { c.permitAll = true; return c }
+
+// PermitAllFlag is logout.permitAll(boolean).
+func (c *LogoutConfigurer) PermitAllFlag(v bool) *LogoutConfigurer { c.permitAll = v; return c }
+
+// grantPermitAll is LogoutConfigurer.init with permitAll: PermitAllSupport
+// adds, each first, an exact-URL matcher of the success URL and then
+// the logout request matcher.
+func (c *LogoutConfigurer) grantPermitAll() {
+	registry := c.http.permitAllRegistry()
+	for _, m := range []RequestMatcher{exactURLMatcher(c.successURL), c.requestMatcher()} {
+		registry.rules = append([]requestRule{{matcher: m, manager: permitAllManager}}, registry.rules...)
+	}
+}
+
+// exactURLMatcher is PermitAllSupport.ExactUrlRequestMatcher: the
+// request URI with its query string, against the URL under the context
+// path.
+func exactURLMatcher(url string) RequestMatcher {
+	return RequestMatcherFunc(func(request HttpServletRequest) bool {
+		uri := request.GetRequestURI()
+		if q := request.GetQueryString(); q != java.NullString {
+			uri += "?" + q
+		}
+		cp := orEmpty(request.GetContextPath())
+		return uri == cp+url
+	})
+}
+
+// requestMatcher is getLogoutRequestMatcher(http): the matcher the
+// application gave, else the logout URL by POST when CSRF protection is
+// on, and by GET, POST, PUT or DELETE when it is off.
+func (c *LogoutConfigurer) requestMatcher() RequestMatcher {
+	if c.matcher != nil {
+		return c.matcher
+	}
+	methods := []string{"GET", "POST", "PUT", "DELETE"}
+	if c.http.csrf != nil {
+		methods = []string{"POST"}
+	}
+	var ms []RequestMatcher
+	for _, m := range methods {
+		pm, err := NewPathPatternMatcher(m, c.logoutURL)
+		if err != nil {
+			panic(illegalArgument(err.Error()))
+		}
+		ms = append(ms, pm)
+	}
+	c.matcher = OrMatcher(ms)
+	return c.matcher
+}
 
 // Refuse records a logout option this pack does not implement
 // (deleteCookies, ...): the chain will not build.
@@ -938,22 +1028,7 @@ func (c *LogoutConfigurer) build(repository *contextRepository) Filter {
 	if c.refused != "" {
 		refuse("logout()." + c.refused)
 	}
-	matcher := c.matcher
-	if matcher == nil {
-		methods := []string{"GET", "POST", "PUT", "DELETE"}
-		if c.http.csrf != nil {
-			methods = []string{"POST"}
-		}
-		var ms []RequestMatcher
-		for _, m := range methods {
-			pm, err := NewPathPatternMatcher(m, c.logoutURL)
-			if err != nil {
-				panic(illegalArgument(err.Error()))
-			}
-			ms = append(ms, pm)
-		}
-		matcher = OrMatcher(ms)
-	}
+	matcher := c.requestMatcher()
 	handlers := append([]LogoutHandler{}, c.handlers...)
 	if c.http.csrf != nil {
 		repo := c.http.csrf.repository
@@ -975,6 +1050,13 @@ func (c *LogoutConfigurer) build(repository *contextRepository) Filter {
 			context.SetAuthentication(nil)
 		}
 		repository.save(NewSecurityContext(), request)
+	}))
+	// LogoutSuccessEventPublishingLogoutHandler.
+	config := c.http.config
+	handlers = append(handlers, LogoutHandlerFunc(func(th *java.Thread, request HttpServletRequest, response HttpServletResponse, a Authentication) {
+		if a != nil {
+			config.publishEvent(th, newLogoutSuccessEvent(a))
+		}
 	}))
 	success := c.successHandler
 	if success == nil {
@@ -1001,8 +1083,27 @@ func (c *LogoutConfigurer) build(repository *contextRepository) Filter {
 	return &logoutFilter{matcher: matcher, handlers: handlers, success: success}
 }
 
-// RequestCache is requestCache(Customizer); only disabling is
-// implemented.
+// RequestCacheConfigurer is requestCache()'s configurer: disabling it is
+// implemented; another RequestCache is refused by name.
+type RequestCacheConfigurer struct{ http *HttpSecurity }
+
+// RequestCache is requestCache(Customizer).
+func (h *HttpSecurity) RequestCache(customizer func(*RequestCacheConfigurer)) *HttpSecurity {
+	h.mutable()
+	customizer(&RequestCacheConfigurer{http: h})
+	return h
+}
+
+// Disable is requestCache.disable().
+func (c *RequestCacheConfigurer) Disable() *HttpSecurity { return c.http.RequestCacheDisable() }
+
+// SetRequestCache is requestCache.requestCache(RequestCache): refused.
+func (c *RequestCacheConfigurer) SetRequestCache(any) *RequestCacheConfigurer {
+	refuse("requestCache().requestCache(RequestCache)")
+	return c
+}
+
+// RequestCacheDisable is requestCache(RequestCacheConfigurer::disable).
 func (h *HttpSecurity) RequestCacheDisable() *HttpSecurity {
 	h.mutable()
 	h.requestCacheOn = false
@@ -1010,20 +1111,11 @@ func (h *HttpSecurity) RequestCacheDisable() *HttpSecurity {
 	return h
 }
 
-// FormLoginConfigurer is the formLogin() configurer, which this pack
-// does not implement: asking for it refuses the chain.
-type FormLoginConfigurer struct{}
-
-// FormLogin is formLogin(Customizer): refused by name.
-func (h *HttpSecurity) FormLogin(customizer func(*FormLoginConfigurer)) *HttpSecurity {
-	refuse("formLogin() (form login, the generated login page and the redirect to it)")
-	return h
-}
-
 // BootDefaultSecurityFilterChain is the chain of Spring Boot's
 // SecurityFilterChainConfiguration, used when the application declares
 // no SecurityFilterChain: every request authenticated, form login and
-// HTTP Basic. Form login is not implemented, so this refuses.
+// HTTP Basic. Its form login has the generated login page, which is not
+// implemented, so this refuses.
 func BootDefaultSecurityFilterChain(http *HttpSecurity) (chain *DefaultSecurityFilterChain, err error) {
 	defer func() {
 		if r := recover(); r != nil {

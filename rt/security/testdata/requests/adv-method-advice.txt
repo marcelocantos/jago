@@ -1,0 +1,35 @@
+# Method security WITH @ExceptionHandler(Exception.class) catch-all advice:
+# Confirm against real Spring whether controller-level method-security denials become 500
+# while filter-level denials stay 401/403.
+
+# Anonymous reaching @PreAuthorize on permitAll path -> caught by advice -> 500!
+GET /method/preHasRoleAdmin
+
+# Authenticated user without role reaching @PreAuthorize -> caught by advice -> 500!
+GET /method/preHasRoleAdmin
+Authorization: ${basic:user:password}
+
+# Authenticated admin -> succeeds -> 200!
+GET /method/preHasRoleAdmin
+Authorization: ${basic:admin:adminpw}
+
+# Authenticated user failing @PostAuthorize -> caught by advice -> 500!
+GET /method/postOwner?owner=other
+Authorization: ${basic:user:password}
+
+# Authenticated user failing @RolesAllowed -> caught by advice -> 500!
+GET /method/jsrRolesAllowedBare
+Authorization: ${basic:user:password}
+
+# Authenticated user failing @DenyAll -> caught by advice -> 500!
+GET /method/jsrDeny
+Authorization: ${basic:admin:adminpw}
+
+# Filter-level denial on /guarded/** -> does NOT reach advice -> 401 / 403!
+GET /guarded/item
+
+GET /guarded/item
+Authorization: ${basic:user:password}
+
+GET /guarded/item
+Authorization: ${basic:admin:adminpw}

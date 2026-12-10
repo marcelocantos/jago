@@ -1,0 +1,448 @@
+{
+ "recorded": {
+  "configuration": "adv-headers",
+  "spring-boot": "4.1.2",
+  "spring-security-config": "7.1.2",
+  "spring-security-crypto": "7.1.2",
+  "spring-security-web": "7.1.2",
+  "spring-webmvc": "7.0.10",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-headers.txt:5",
+    "method": "GET",
+    "path": "/hdr/plain"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "132"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "GET /hdr/plain name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:7",
+    "method": "GET",
+    "path": "/hdr/plain",
+    "headers": [
+     [
+      "X-Forwarded-Proto",
+      "https"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "132"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "Strict-Transport-Security": [
+      "max-age=3600 ; preload"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "GET /hdr/plain name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:10",
+    "method": "GET",
+    "path": "/hdr/cached"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "max-age=60"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "cached"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:12",
+    "method": "GET",
+    "path": "/hdr/cached",
+    "headers": [
+     [
+      "X-Forwarded-Proto",
+      "https"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "max-age=60"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "Strict-Transport-Security": [
+      "max-age=3600 ; preload"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "cached"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:15",
+    "method": "GET",
+    "path": "/hdr/notmod"
+   },
+   "response": {
+    "status": 304,
+    "headers": {
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:17",
+    "method": "GET",
+    "path": "/secured/item"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/secured/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:19",
+    "method": "GET",
+    "path": "/secured/item",
+    "headers": [
+     [
+      "X-Forwarded-Proto",
+      "https"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; Secure; HttpOnly"
+     ],
+     "Strict-Transport-Security": [
+      "max-age=3600 ; preload"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/secured/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-headers.txt:22",
+    "method": "GET",
+    "path": "/secured/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-Forwarded-Proto",
+      "https"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "143"
+     ],
+     "Content-Security-Policy-Report-Only": [
+      "default-src 'none'"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Cross-Origin-Embedder-Policy": [
+      "require-corp"
+     ],
+     "Cross-Origin-Opener-Policy": [
+      "same-origin"
+     ],
+     "Cross-Origin-Resource-Policy": [
+      "same-site"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Permissions-Policy": [
+      "geolocation=()"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Referrer-Policy": [
+      "strict-origin-when-cross-origin"
+     ],
+     "Strict-Transport-Security": [
+      "max-age=3600 ; preload"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "SAMEORIGIN"
+     ]
+    },
+    "body": "GET /secured/item name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  }
+ ]
+}

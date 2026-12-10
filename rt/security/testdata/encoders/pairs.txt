@@ -1,0 +1,14 @@
+# Pairs: each encoder hashes the first password and is asked to match the
+# second (rt/security/testdata/recorder Encoders.java). Inputs, not results.
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaZ"
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabZ"
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"éééééééééééééééééééééééééééééééééééé" "ééééééééééééééééééééééééééééééééééééü"
+"abc\u0000def" "abc\u0000xyz"
+"abc\u0000def" "abc"
+"é" "é"
+"a\ud800b" "a?b"
+"a\ud800b" "a\udc00b"
+"päss" "pÄss"
+"" ""
+"x" ""

@@ -22,11 +22,13 @@ repositories {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/shared/java', "src/boot${bootMajor}/java"]
+            srcDirs = ['src/shared/java', "src/boot${bootMajor}/java", 'src/adv/java']
             // Boot 4 (Spring Security 7) shares the Boot 3 sources except
-            // for the files that use what Security 7 removed.
+            // for the files that use what Security 7 removed. src/adv is a
+            // second application (adv.AdvApp, the reviewer's configurations)
+            // in the same build.
             if (bootMajor == '4') {
-                srcDirs = ['src/shared/java', 'src/boot3/java', 'src/boot4/java']
+                srcDirs = ['src/shared/java', 'src/boot3/java', 'src/boot4/java', 'src/adv/java']
                 exclude '**/only3/**'
             }
         }

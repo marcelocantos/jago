@@ -369,9 +369,10 @@ is refused is a reviewed diff.
 these packs do not own.
 
 **Choice.** Reported to the orchestrator, not fixed. The harness masks
-the two class names to one in both sides (`harness/fixture.go`), so the
-packs' own fixtures do not fail on it; the reviewers' tests, which do
-not use that mask, still show it.
+the two class names to one in both sides (`harness/fixture.go`). The
+round-2 reviewers' tests compare through the same harness
+(`harness.Diff`), so the mask hides the defect from them too; it is
+still there in `rt/java`.
 
 ## D24. JpaTransactionManager, for JDBC work only
 

@@ -1,0 +1,157 @@
+petclinic.security.enable=false
+ADVICE org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice
+BEAN clinicServiceImpl org.springframework.samples.petclinic.service.ClinicServiceImpl configuration=false aspect=false candidate=lite
+BEAN disableSecurityConfig org.springframework.samples.petclinic.security.DisableSecurityConfig configuration=true aspect=false candidate=full
+BEAN exceptionControllerAdvice org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice configuration=false aspect=false candidate=lite
+BEAN ownerMapperImpl org.springframework.samples.petclinic.mapper.OwnerMapperImpl configuration=false aspect=false candidate=lite
+BEAN ownerRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN ownerRestControllerV2 org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2 configuration=false aspect=false candidate=lite
+BEAN petClinicApplication org.springframework.samples.petclinic.PetClinicApplication configuration=true aspect=false candidate=lite
+BEAN petMapperImpl org.springframework.samples.petclinic.mapper.PetMapperImpl configuration=false aspect=false candidate=lite
+BEAN petRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN petRestControllerV2 org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2 configuration=false aspect=false candidate=lite
+BEAN petTypeMapperImpl org.springframework.samples.petclinic.mapper.PetTypeMapperImpl configuration=false aspect=false candidate=lite
+BEAN petTypeRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN roles org.springframework.samples.petclinic.security.Roles configuration=false aspect=false candidate=lite
+BEAN rootRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN specialtyMapperImpl org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl configuration=false aspect=false candidate=lite
+BEAN specialtyRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN springDataPetRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataPetTypeRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetTypeRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataSpecialtyRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataSpecialtyRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataVisitRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVisitRepositoryImpl configuration=false aspect=false candidate=null
+BEAN swaggerConfig org.springframework.samples.petclinic.config.SwaggerConfig configuration=true aspect=false candidate=full
+BEAN userMapperImpl org.springframework.samples.petclinic.mapper.UserMapperImpl configuration=false aspect=false candidate=lite
+BEAN userRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN userServiceImpl org.springframework.samples.petclinic.service.UserServiceImpl configuration=false aspect=false candidate=lite
+BEAN vetMapperImpl org.springframework.samples.petclinic.mapper.VetMapperImpl configuration=false aspect=false candidate=lite
+BEAN vetRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN visitMapperImpl org.springframework.samples.petclinic.mapper.VisitMapperImpl configuration=false aspect=false candidate=lite
+BEAN visitRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 configuration=false aspect=false candidate=lite
+FACTORY disableSecurityConfig filterChain filterChain
+FACTORY swaggerConfig customOpenAPI customOpenAPI
+QUERY Franklin 1
+REPOSITORY springDataOwnerRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataOwnerRepository
+REPOSITORY springDataPetRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetRepository
+REPOSITORY springDataPetTypeRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetTypeRepository
+REPOSITORY springDataSpecialtyRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataSpecialtyRepository
+REPOSITORY springDataUserRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataUserRepository
+REPOSITORY springDataVetRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVetRepository
+REPOSITORY springDataVisitRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVisitRepository
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addPetToOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addVisitToOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 deleteOwner [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 getOwner [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 getOwnersPet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 listOwners [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 updateOwner [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 updateOwnersPet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 deletePet [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 getPet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 listPets [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 updatePet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 addPetType [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 deletePetType [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 getPetType [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 listPetTypes [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 updatePetType [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1 redirectToSwagger []
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 addSpecialty [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 deleteSpecialty [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 getSpecialty [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 listSpecialties [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 updateSpecialty [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1 addUser [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 addVet [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 deleteVet [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 getVet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 listVets [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 updateVet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 addVisit [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 deleteVisit [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 getVisit [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 listVisits [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 updateVisit [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2 listOwnersPage [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2 listPetsPage [GET]
+WITNESS_READY [h2, spring-data-jpa]
+petclinic.security.enable=true
+ADVICE org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice
+BEAN basicAuthenticationConfig org.springframework.samples.petclinic.security.BasicAuthenticationConfig configuration=true aspect=false candidate=full
+BEAN clinicServiceImpl org.springframework.samples.petclinic.service.ClinicServiceImpl configuration=false aspect=false candidate=lite
+BEAN exceptionControllerAdvice org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice configuration=false aspect=false candidate=lite
+BEAN ownerMapperImpl org.springframework.samples.petclinic.mapper.OwnerMapperImpl configuration=false aspect=false candidate=lite
+BEAN ownerRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN ownerRestControllerV2 org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2 configuration=false aspect=false candidate=lite
+BEAN petClinicApplication org.springframework.samples.petclinic.PetClinicApplication configuration=true aspect=false candidate=lite
+BEAN petMapperImpl org.springframework.samples.petclinic.mapper.PetMapperImpl configuration=false aspect=false candidate=lite
+BEAN petRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN petRestControllerV2 org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2 configuration=false aspect=false candidate=lite
+BEAN petTypeMapperImpl org.springframework.samples.petclinic.mapper.PetTypeMapperImpl configuration=false aspect=false candidate=lite
+BEAN petTypeRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN roles org.springframework.samples.petclinic.security.Roles configuration=false aspect=false candidate=lite
+BEAN rootRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN specialtyMapperImpl org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl configuration=false aspect=false candidate=lite
+BEAN specialtyRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN springDataPetRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataPetTypeRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetTypeRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataSpecialtyRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataSpecialtyRepositoryImpl configuration=false aspect=false candidate=null
+BEAN springDataVisitRepositoryImpl org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVisitRepositoryImpl configuration=false aspect=false candidate=null
+BEAN swaggerConfig org.springframework.samples.petclinic.config.SwaggerConfig configuration=true aspect=false candidate=full
+BEAN userMapperImpl org.springframework.samples.petclinic.mapper.UserMapperImpl configuration=false aspect=false candidate=lite
+BEAN userRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN userServiceImpl org.springframework.samples.petclinic.service.UserServiceImpl configuration=false aspect=false candidate=lite
+BEAN vetMapperImpl org.springframework.samples.petclinic.mapper.VetMapperImpl configuration=false aspect=false candidate=lite
+BEAN vetRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 configuration=false aspect=false candidate=lite
+BEAN visitMapperImpl org.springframework.samples.petclinic.mapper.VisitMapperImpl configuration=false aspect=false candidate=lite
+BEAN visitRestControllerV1 org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 configuration=false aspect=false candidate=lite
+FACTORY basicAuthenticationConfig filterChain filterChain
+FACTORY basicAuthenticationConfig passwordEncoder passwordEncoder
+FACTORY swaggerConfig customOpenAPI customOpenAPI
+QUERY Franklin 1
+REPOSITORY springDataOwnerRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataOwnerRepository
+REPOSITORY springDataPetRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetRepository
+REPOSITORY springDataPetTypeRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetTypeRepository
+REPOSITORY springDataSpecialtyRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataSpecialtyRepository
+REPOSITORY springDataUserRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataUserRepository
+REPOSITORY springDataVetRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVetRepository
+REPOSITORY springDataVisitRepository org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVisitRepository
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addPetToOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 addVisitToOwner [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 deleteOwner [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 getOwner [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 getOwnersPet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 listOwners [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 updateOwner [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1 updateOwnersPet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 deletePet [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 getPet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 listPets [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1 updatePet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 addPetType [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 deletePetType [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 getPetType [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 listPetTypes [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1 updatePetType [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1 redirectToSwagger []
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 addSpecialty [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 deleteSpecialty [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 getSpecialty [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 listSpecialties [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1 updateSpecialty [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1 addUser [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 addVet [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 deleteVet [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 getVet [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 listVets [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1 updateVet [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 addVisit [POST]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 deleteVisit [DELETE]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 getVisit [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 listVisits [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1 updateVisit [PUT]
+ROUTE org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2 listOwnersPage [GET]
+ROUTE org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2 listPetsPage [GET]
+WITNESS_READY [h2, spring-data-jpa]

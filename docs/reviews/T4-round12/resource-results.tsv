@@ -1,0 +1,15 @@
+case	selection bytes	JVM	marker kept	load status	XML handoff
+plain	17	TYPE menu.Menu	True	open	open
+split	0	TYPE menu.Menu	False	open	open
+utf16	20	TYPE menu.Menu	False	open	open
+gzip	27	TYPE menu.Menu	False	open	open
+base64	12	TYPE menu.Menu	False	open	open
+serialized	16	TYPE menu.Menu	False	open	open
+escaped	21	TYPE menu.Menu	False	open	open
+yaml	33	TYPE menu.Menu	True	open	open
+entity	67	TYPE menu.Menu	False	open	open
+at-bound	8388608	TYPE menu.Menu	True	open	open
+above-bound	8388609	TYPE menu.Menu	False	open	open
+dependency-xml	0	BEAN menu.Menu	False	open	open
+nested	17	MISSING menu.Menu	False	open	open
+renamed	17	MISSING menu.Menu	True	open	open

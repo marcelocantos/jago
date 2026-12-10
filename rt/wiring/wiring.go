@@ -219,7 +219,9 @@ func (c *Context) RegisteredCandidates() []*Candidate {
 // instantiated by its constructor.
 func (c *Candidate) Factory() string {
 	class, method, ok := strings.Cut(c.Source, "#")
-	if !ok || c.Type == class {
+	if !ok || c.Type == class || strings.HasPrefix(class, "jago/") {
+		// A class, or a bean jago's build added (synthetic, or observed
+		// by the witness), whose factory is unknown.
 		return ""
 	}
 	return strings.ReplaceAll(class, "/", ".") + "#" + method

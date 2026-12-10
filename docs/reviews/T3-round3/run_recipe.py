@@ -182,7 +182,7 @@ def run(name, reference=None):
             lines = log.read_text(errors="replace").splitlines() if log.exists() else []
             errors = [l for l in lines if not re.search(r"\b(?:INFO|WARN)\b|^Download(?:ing|ed)", l) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
             error = (errors[0] if errors else (lines[-1] if lines and stage in ("build","clone") else str(exc)))[:500].replace(str(task),"<scratch>")
-            if stage in ("jar", "ready") or isinstance(exc, (RuntimeError, sp.TimeoutExpired)):
+            if stage in ("jar", "ready") or (stage == "dependencies" and isinstance(exc, RuntimeError)) or isinstance(exc, sp.TimeoutExpired):
                 error = str(exc) if not isinstance(exc, sp.TimeoutExpired) else f"{stage} timed out after {exc.timeout}s"
             if service["held_out"]:
                 # Keep the operation, runtime logs, credentials, and paths sealed.

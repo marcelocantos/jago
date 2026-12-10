@@ -668,9 +668,11 @@ func IsObjectArray(x any) bool {
 	return true
 }
 
-// CastObjectArray is checkcast to Object[]. An array of a narrower
-// reference type is copied into a []any: writes through the result do
-// not reach the original.
+// CastObjectArray is checkcast to Object[]. An array of Objects is
+// itself; an array of a narrower type (a String[] that reached an
+// Object) cannot be seen as an Object[] here, where slices are not
+// covariant, and a copy would lose the write-through and the
+// ArrayStoreException, so it is an UnsupportedOperationException.
 func CastObjectArray(x any) []any {
 	if x == nil {
 		return nil
@@ -681,22 +683,7 @@ func CastObjectArray(x any) []any {
 	if !IsObjectArray(x) {
 		panic(classCast(x, JDKClass("[Ljava.lang.Object;")))
 	}
-	v := reflect.ValueOf(x)
-	out := make([]any, v.Len())
-	for i := range out {
-		e := v.Index(i)
-		switch e.Kind() {
-		case reflect.String:
-			out[i] = SAny(e.String())
-		case reflect.Slice, reflect.Pointer, reflect.Interface, reflect.Func, reflect.Map:
-			if !e.IsNil() {
-				out[i] = e.Interface()
-			}
-		default:
-			out[i] = e.Interface()
-		}
-	}
-	return out
+	panic(NewUnsupportedOperationException("array covariance: a " + GetClass(x).GetTypeName() + " cannot be seen as an Object[] by this runtime"))
 }
 
 // ObjectsCompare is Objects.compare.

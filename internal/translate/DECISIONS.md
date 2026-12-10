@@ -774,3 +774,34 @@ amended by D27.
   `aslist_writethrough_reviewer`, `treemap_nav_reviewer`,
   `iterators_views_reviewer`.
 - **Reversal.** Medium: `viewlist.go`, `treemap.go`.
+
+## D37. A narrower array is never copied into an Object[] where it can be observed (K3; amends D2 and D23)
+
+- **Question.** Passing a `String[]` where an `Object[]` is expected
+  copied it in a varargs call, and a cast or pattern binding to
+  `Object[]` of a value that was a `String[]` copied it too: a write
+  through the copy did not reach the original, and a store of an
+  `Integer` into it did not throw `ArrayStoreException`.
+- **Choice.** The copy stays only where it cannot be seen: the varargs
+  parameter of a JDK member that reads its array (`String.format`,
+  `String.join`, `Objects.hash`, ...), which does not write it or keep
+  it. A varargs call of an *application* method with a narrower array is
+  an `array-covariance` diagnostic at the call, as an assignment is.
+  A cast (or `instanceof` binding) to `Object[]` of a value whose static
+  type is `Object` is allowed for an `Object[]`, which keeps its
+  identity, and fails with `UnsupportedOperationException: array
+  covariance` when the value is an array of another element type; it
+  does not copy. Exact casts (`(String[]) o`, `(int[]) o`, `Object[][]`)
+  keep identity and the JVM's `ClassCastException`.
+- **Alternatives.** Reference arrays as `[]any` plus an element class
+  (faithful, a very large change, rejected in D2); read-only analysis of
+  the binding (copy when the variable is only read) which still shows a
+  later write to the original.
+- **Residue.** The run-time failure is loud, not silent, but a program
+  that does this fails where the JVM runs. `Arrays.asList`'s varargs
+  literal and a generic `T...` of a JDK member that is given a narrower
+  array use the converted element type. Named in the README.
+- **Evidence.** Measured: case `array_identity`; the reviewer's
+  `arr_covariance_leak` under `testdata/refusals/covariance_reviewer`
+  (its varargs call refused); `TestCastObjectArrayRefusesNarrowerArrays`.
+- **Reversal.** Medium.

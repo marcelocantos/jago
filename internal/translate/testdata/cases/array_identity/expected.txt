@@ -1,0 +1,8 @@
+[a, 1, set] true true false
+[changed, y] true true true false
+CCE class [Ljava.lang.String; cannot be cast to class [Ljava.lang.Integer; ([Ljava.lang.String; and [Ljava.lang.Integer; are in module java.base of loader 'bootstrap')
+true false 2
+[[1, 2], [30]] true true
+[z, z, z]
+p+q r+s  true
+u-v u/v [u, v] [u, v] 4706

@@ -411,7 +411,10 @@ func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 		}
 		to := params[i]
 		saved := f.allowArrayCopy
-		f.allowArrayCopy = c.sym.Varargs && i == len(params)-1
+		// A JDK member that only reads its varargs array can be given a
+		// copy of a narrower array; an application method could write to
+		// it, or keep it, and see the difference (D2).
+		f.allowArrayCopy = c.sym.Varargs && i == len(params)-1 && f.tr.classes[c.sym.Owner] == nil
 		if pt := f.coerceTo(inst, i, to); pt != nil && !(c.sym.Varargs && i == len(params)-1) {
 			codes = append(codes, f.argAsVia(a, pt, to))
 		} else {

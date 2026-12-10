@@ -49,7 +49,7 @@ public class Main {
         int[] grown = Arrays.copyOf(a, 5);
         int[] slice = Arrays.copyOfRange(a, 1, 3);
         System.out.println(Arrays.toString(longs) + Arrays.toString(chars) + Arrays.toString(copy) + Arrays.toString(grown) + Arrays.toString(slice) + Arrays.toString(strs) + Arrays.toString(flags) + Arrays.toString(doubles));
-        System.out.println(sum() + " " + sum(1) + " " + sum(1, 2, 3) + " " + sum(a) + " " + join("-") + " " + join("-", "x") + " " + join("-", 1, 'c', 2.5, null, "s") + " " + join("-", (Object[]) new String[] {"p", "q"}) + " " + join("-", (Object) new String[] {"p", "q"}).endsWith("#1"));
+        System.out.println(sum() + " " + sum(1) + " " + sum(1, 2, 3) + " " + sum(a) + " " + join("-") + " " + join("-", "x") + " " + join("-", 1, 'c', 2.5, null, "s") + " " + join("-", (Object[]) new Object[] {"p", "q"}) + " " + join("-", (Object) new String[] {"p", "q"}).endsWith("#1"));
         try {
             a[3] = 1;
         } catch (ArrayIndexOutOfBoundsException e) {

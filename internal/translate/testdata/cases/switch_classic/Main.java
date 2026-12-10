@@ -174,7 +174,7 @@ public class Main {
         } catch (NullPointerException e) {
             System.out.println("switch on null enum");
         }
-        Object[] samples = {null, -5, 5, 5L, "", "abc", Color.BLUE, new int[2], new String[3], 1.5, 'c'};
+        Object[] samples = {null, -5, 5, 5L, "", "abc", Color.BLUE, new int[2], new Object[3], 1.5, 'c'};
         StringBuilder m = new StringBuilder();
         for (Object o : samples) {
             m.append(modern(o)).append(", ");

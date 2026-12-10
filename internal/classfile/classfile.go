@@ -26,6 +26,7 @@ const (
 	AccEnum       = 0x4000
 	AccModule     = 0x8000
 	AccBridge     = 0x0040 // methods
+	AccNative     = 0x0100 // methods
 )
 
 // Class is one parsed class file. Names are internal names

@@ -311,6 +311,18 @@ The versioned copies of a Boot archive's own `BOOT-INF/classes` are
 not read: the review measured that Boot's launcher does not load them
 either.
 
+While fixing round 9 I added three entry points no review had named,
+because they are the same kind of thing: a `native` method in kept
+code (its body is bound by name outside the class files; reitti's
+kept dependency classes declare 1,180 of them); the archive
+manifest's `Class-Path` and agent attributes (`Launcher-Agent-Class`,
+`Premain-Class`, `Agent-Class`), whose classes are also kept; and
+Boot's `PropertiesLauncher`, which takes its class path at launch.
+Each is an open primitive. The manifests of dependency jars are not
+read: many carry a `Class-Path` naming files that do not exist beside
+a nested jar, and whether Boot's loader honours one there is not
+measured. That is a named limit.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

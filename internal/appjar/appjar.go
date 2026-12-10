@@ -275,16 +275,42 @@ const versionsPrefix = "META-INF/versions/"
 // version (JEP 238).
 const firstVersionedRelease = 9
 
+// MainAttributes parses the main section of a jar manifest into its
+// attributes, joining continuation lines. Names keep the manifest's
+// spelling; look them up with ManifestAttribute.
+func MainAttributes(manifest []byte) map[string]string {
+	out := map[string]string{}
+	text := strings.ReplaceAll(string(manifest), "\r\n", "\n")
+	main, _, _ := strings.Cut(text, "\n\n")
+	last := ""
+	for _, line := range strings.Split(main, "\n") {
+		if rest, ok := strings.CutPrefix(line, " "); ok && last != "" {
+			out[last] += rest
+			continue
+		}
+		if k, v, ok := strings.Cut(line, ":"); ok {
+			last = strings.TrimSpace(k)
+			out[last] = strings.TrimSpace(v)
+		}
+	}
+	return out
+}
+
+// ManifestAttribute returns the value of a main attribute, matching
+// the name without regard to case as the JDK does.
+func ManifestAttribute(attrs map[string]string, name string) string {
+	for k, v := range attrs {
+		if strings.EqualFold(k, name) {
+			return v
+		}
+	}
+	return ""
+}
+
 // manifestMultiRelease reports whether a manifest's main section sets
 // Multi-Release to true.
 func manifestMultiRelease(manifest []byte) bool {
-	main, _, _ := strings.Cut(strings.ReplaceAll(string(manifest), "\r\n", "\n"), "\n\n")
-	for _, line := range strings.Split(main, "\n") {
-		if k, v, ok := strings.Cut(line, ":"); ok && strings.EqualFold(strings.TrimSpace(k), "Multi-Release") {
-			return strings.EqualFold(strings.TrimSpace(v), "true")
-		}
-	}
-	return false
+	return strings.EqualFold(ManifestAttribute(MainAttributes(manifest), "Multi-Release"), "true")
 }
 
 func readZip(f *zip.File) ([]byte, error) {

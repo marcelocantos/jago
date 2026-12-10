@@ -208,6 +208,13 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 				noteType(name, t, "signature")
 			}
 		}
+		// A native method's body is machine code bound by name outside
+		// the class files.
+		for _, m := range c.Methods {
+			if m.Access&classfile.AccNative != 0 {
+				rep.Primitives = append(rep.Primitives, Primitive{Where: Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, Primitive: "native method", Category: "native", Status: StatusOpen})
+			}
+		}
 		for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {
 			for _, m := range list {
 				for _, t := range classfile.DescriptorClasses(m.Descriptor) {
@@ -259,6 +266,7 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		}
 	}
 	s.registered(rep)
+	s.manifest(rep)
 
 	for name, t := range types {
 		if _, ok := model.Types[name]; ok {
@@ -769,6 +777,62 @@ func (s *sweeper) registered(rep *Report) {
 	}
 }
 
+// manifestPath is where an archive keeps its manifest.
+const manifestPath = "META-INF/MANIFEST.MF"
+
+// propertiesLaunchers are Spring Boot's launchers that take the class
+// path from loader.path and loader.home at launch.
+var propertiesLaunchers = map[string]bool{
+	"org.springframework.boot.loader.launch.PropertiesLauncher": true,
+	"org.springframework.boot.loader.PropertiesLauncher":        true,
+}
+
+// agentAttributes are the manifest attributes that name a class the
+// JVM runs as an agent.
+var agentAttributes = []string{"Launcher-Agent-Class", "Premain-Class", "Agent-Class"}
+
+// manifest reports what the archive's own manifest says about code
+// from outside it or run by name: a Class-Path the JVM adds to the
+// application class loader, an agent class, and a launcher whose
+// class path is decided at launch. The manifests of dependency jars
+// are not read.
+func (s *sweeper) manifest(rep *Report) {
+	data, ok := s.app.Resources[manifestPath]
+	if !ok {
+		return
+	}
+	attrs := appjar.MainAttributes(data)
+	at := Where{Class: manifestPath}
+	if cp := appjar.ManifestAttribute(attrs, "Class-Path"); cp != "" {
+		rep.Primitives = append(rep.Primitives, Primitive{Where: at, Primitive: "manifest Class-Path: " + cp, Category: "class-path", Status: StatusOpen})
+	}
+	for _, name := range agentAttributes {
+		if class := appjar.ManifestAttribute(attrs, name); class != "" {
+			rep.Primitives = append(rep.Primitives, Primitive{Where: at, Primitive: "manifest " + name + ": " + class, Category: "agent", Status: StatusOpen})
+		}
+	}
+	if main := appjar.ManifestAttribute(attrs, "Main-Class"); propertiesLaunchers[main] {
+		rep.Primitives = append(rep.Primitives, Primitive{Where: at, Primitive: "launcher " + main + ": the class path is set at launch", Category: "class-path", Status: StatusOpen})
+	}
+}
+
+// manifestClasses are the classes the archive's manifest names to be
+// run: the main class, Boot's start class and agents.
+func (s *sweeper) manifestClasses() []string {
+	data, ok := s.app.Resources[manifestPath]
+	if !ok {
+		return nil
+	}
+	attrs := appjar.MainAttributes(data)
+	var out []string
+	for _, name := range append([]string{"Main-Class", "Start-Class"}, agentAttributes...) {
+		if class := appjar.ManifestAttribute(attrs, name); class != "" {
+			out = append(out, strings.ReplaceAll(class, ".", "/"))
+		}
+	}
+	return out
+}
+
 // registrationNames parses a spring.factories, *.imports or
 // META-INF/services file into the class names it lists.
 func registrationNames(data []byte) []string {
@@ -841,6 +905,14 @@ func (s *sweeper) closeKept() {
 	// with Spring or the service loader run without being referred to.
 	for _, name := range s.libRegistered() {
 		if !s.kept[name] {
+			s.kept[name] = true
+			work = append(work, name)
+		}
+	}
+	// Classes the manifest names to be run, when a dependency supplies
+	// them. Framework classes (Boot's launcher) are the seam, not kept.
+	for _, name := range s.manifestClasses() {
+		if e, ok := s.app.Classes[name]; ok && !s.kept[name] && e.Origin != appjar.OriginApp && s.cat.FrameworkOf(name) == "" && !jdkPackage(name) {
 			s.kept[name] = true
 			work = append(work, name)
 		}

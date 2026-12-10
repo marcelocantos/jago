@@ -261,3 +261,52 @@ func TestFrameworkTypeNamedOnlyByDynamicConstantIsASeamType(t *testing.T) {
 		}
 	}
 }
+
+// Code that enters from outside the class files or is run by name in
+// the manifest: a native method, a Class-Path, an agent, and Boot's
+// launcher that takes its class path at launch.
+func TestNativeMethodsAndManifestEntryPointsAreReported(t *testing.T) {
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { static native int probe(long handle); public static void main(String[] a) {} }`,
+	}, "")
+	agent := compiled(t, map[string]string{
+		"agent/Agent.java": `package agent; public class Agent { public static void premain(String a) throws Exception { Class.forName(a); } }`,
+	}, "")
+	manifest := "Manifest-Version: 1.0\r\n" +
+		"Main-Class: org.springframework.boot.loader.launch.PropertiesLauncher\r\n" +
+		"Start-Class: app.Main\r\n" +
+		"Class-Path: ext/one.jar ext/a-rather-long-name-that-the-jar-tool-would-wrap-onto-a-s\r\n" +
+		" econd-line.jar\r\n" +
+		"Launcher-Agent-Class: agent.Agent\r\n\r\n"
+	entries := []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte(manifest)},
+		{"BOOT-INF/classes/app/Main.class", app["app/Main.class"]},
+		{"BOOT-INF/lib/agent.jar", zipOf(t, []zipEntry{{"agent/Agent.class", agent["agent/Agent.class"]}})},
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	var got []string
+	for _, p := range rep.Primitives {
+		got = append(got, p.Class+": "+p.Primitive+" ["+p.Status+"]")
+	}
+	t.Logf("primitives: %q; kept library classes %v", got, rep.KeptLibrary)
+	for _, want := range []string{
+		"app/Main: native method [open]",
+		"META-INF/MANIFEST.MF: manifest Class-Path: ext/one.jar ext/a-rather-long-name-that-the-jar-tool-would-wrap-onto-a-second-line.jar [open]",
+		"META-INF/MANIFEST.MF: manifest Launcher-Agent-Class: agent.Agent [open]",
+		"META-INF/MANIFEST.MF: launcher org.springframework.boot.loader.launch.PropertiesLauncher: the class path is set at launch [open]",
+	} {
+		if !contains(got, want) {
+			t.Errorf("not reported: %s", want)
+		}
+	}
+	if !contains(rep.KeptLibrary, "agent/Agent") {
+		t.Errorf("the agent class the manifest names is not kept: %v", rep.KeptLibrary)
+	}
+	if !contains(forNameSites(rep), "agent/Agent") {
+		t.Errorf("the agent's own call is not reported")
+	}
+}

@@ -1232,3 +1232,37 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   the programs `zone_regions` and the reviewer's `zone_conversions_reviewer`
   were updated in their own commit with the reason (the programs are
   unchanged).
+
+# Third round (after the second review, J29)
+
+## D53. A class's initialisation initialises its superinterfaces that declare concrete methods (round 2, `r2_clinit_order`)
+
+- **Question.** Initialising `C implements IB extends IA`, where `IA`
+  declares a default method, ran `C`'s static initialiser and not
+  `IA`'s. Which interfaces does a class's initialisation initialise,
+  and in which order?
+- **Choice.** HotSpot's order, which is JLS 12.4.2 step 7: the
+  superclass first; then, for each interface the class directly
+  implements, left to right, that interface's superinterfaces first
+  (depth first, only when one of them declares a concrete method), then
+  the interface itself if it declares a concrete instance method. A
+  "concrete instance method" is a default method or a private instance
+  method: the JLS says "default method"; HotSpot counts private
+  instance methods too (`declares_nonstatic_concrete_methods`), and
+  the JVM printed `P7 A7` for an interface whose only concrete method is
+  private. The interfaces of the superclass are the superclass's
+  initialisation's business. A class with no static initialiser of its
+  own gets an initialiser when its superclass or such an interface has
+  one, so that `new C()` and `C.m()` trigger them.
+- **Evidence.** Measured: the case `clinit_matrix` (15 scenarios: a
+  plain interface, a default, a sub-interface with and without its own
+  default, several interfaces left to right with one reached twice, a
+  static-only interface, a private instance method, an abstract-only
+  interface, a three-level superclass chain with an interface at each
+  level, classes with no initialiser between the class and the
+  interface, an interface through the superclass and directly, a
+  static method as the trigger, an interface's own static method,
+  field read and sub-interface field read, constants that trigger
+  nothing, an interface initialised before its class) and the
+  reviewer's `r2_clinit_order`, both recorded on JDK 21. On the commit
+  before this one the matrix differs on six scenarios.

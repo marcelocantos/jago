@@ -372,6 +372,7 @@ func (tr *translator) build() error {
 			tr.walkClass(c, nil, true, nil, visited)
 		}
 	}
+	tr.settleClinit()
 	tr.nameClasses()
 	// Request sets.
 	tr.emit = map[string]bool{}
@@ -494,6 +495,108 @@ func (tr *translator) walkClass(c *classInfo, outer *classInfo, staticCtx bool, 
 		}
 	}
 	c.hasClinit = len(c.statics) > 0 || c.isEnum
+}
+
+// declaresConcrete reports whether an interface declares an instance
+// method with a body: a default method or a private instance method.
+// HotSpot initialises such an interface with a class that implements
+// it (its declares_nonstatic_concrete_methods; JLS 12.4.2 step 7 says
+// "default method", and the JVM counts private instance methods too:
+// case clinit_matrix, scenario 7).
+func declaresConcrete(c *classInfo) bool {
+	if !c.isInterface {
+		return false
+	}
+	for _, m := range c.methods {
+		if !m.static && !m.abstract && !m.isCtor && m.name != "<clinit>" {
+			return true
+		}
+	}
+	return false
+}
+
+// hasConcrete reports whether an interface or one of its application
+// superinterfaces declares a concrete instance method.
+func (tr *translator) hasConcrete(c *classInfo, seen map[*classInfo]bool) bool {
+	if seen[c] {
+		return false
+	}
+	seen[c] = true
+	if declaresConcrete(c) {
+		return true
+	}
+	for _, n := range c.interfaces {
+		if ic := tr.classes[n]; ic != nil && tr.hasConcrete(ic, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// initInterfaces lists, in the JVM's order, the superinterfaces whose
+// initialisation a class's initialisation triggers (JLS 12.4.2 step 7,
+// as HotSpot's InstanceKlass::initialize_super_interfaces enumerates
+// them): for each interface the class directly implements, left to
+// right, first that interface's own superinterfaces when any of them
+// declares a concrete method, depth first, then the interface itself
+// if it declares one. The interfaces of the superclass are not listed:
+// the superclass's initialisation, which comes first, triggers them.
+// Only interfaces with a static initialiser are returned; the others
+// have nothing to run.
+func (tr *translator) initInterfaces(c *classInfo) []*classInfo {
+	var out []*classInfo
+	listed := map[*classInfo]bool{}
+	var walk func(names []string)
+	walk = func(names []string) {
+		for _, n := range names {
+			ic := tr.classes[n]
+			if ic == nil || !ic.isInterface {
+				continue
+			}
+			if tr.hasConcrete(ic, map[*classInfo]bool{}) {
+				walk(ic.interfaces)
+			}
+			if declaresConcrete(ic) && ic.hasClinit && !listed[ic] {
+				listed[ic] = true
+				out = append(out, ic)
+			}
+		}
+	}
+	if !c.isInterface {
+		walk(c.interfaces)
+	}
+	return out
+}
+
+// settleClinit gives a class an initialiser when it has no static
+// initialiser of its own but its initialisation must initialise a
+// superclass or a superinterface that has one: the class's _clinit is
+// then the trigger for them.
+func (tr *translator) settleClinit() {
+	done := map[*classInfo]bool{}
+	var settle func(c *classInfo)
+	settle = func(c *classInfo) {
+		if done[c] {
+			return
+		}
+		done[c] = true
+		if c.isInterface || c.hasClinit {
+			return
+		}
+		if c.super != nil {
+			settle(c.super)
+			if c.super.hasClinit {
+				c.hasClinit = true
+				return
+			}
+		}
+		if len(tr.initInterfaces(c)) > 0 {
+			c.hasClinit = true
+		}
+	}
+	for _, name := range tr.order {
+		settle(tr.classes[name])
+	}
 }
 
 func (tr *translator) classOfNode(n *frontend.Node) *classInfo {

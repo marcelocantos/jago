@@ -204,6 +204,15 @@ func (tr *translator) emitStatics(c *classInfo) string {
 			break
 		}
 	}
+	// Then the superinterfaces that declare default methods (JLS
+	// 12.4.2 step 7).
+	for _, ic := range tr.initInterfaces(c) {
+		b.WriteString(ic.goName + "_clinit()\n")
+		if tr.calls[key] == nil {
+			tr.calls[key] = map[string]bool{}
+		}
+		tr.calls[key][methodKey(ic.name, "<clinit>", "()V")] = true
+	}
 	b.WriteString(f.frameDecls(fr) + text + "})\n}\n\n")
 	return b.String()
 }

@@ -1,0 +1,29 @@
+consts 4s 7ks
+14 consts: 
+1
+14 not-const: NotConst 
+1 plain: A1 
+d
+2 default: D2 A2 
+2
+3 sub-of-default, by a static read: D3 A3 
+4 sub-default: D4 S4 A4 
+5 several: R5 L5 O5 A5 
+6 static only: A6 
+7 private instance: P7 A7 
+8 abstract only: A8 
+9 chain: D9a Base9 D9b Mid9 D9c Leaf9 
+10 quiet classes: D10 Child10 
+10 again: 
+11 superclass then interface: Base11 D11 Sub11 
+12
+12 static method: D12 A12 
+3
+13 interface static method: T13 
+1
+13 interface field read: W13 
+3
+13 sub-interface field read: U13 
+3
+15 interface first: D15 
+15 then the class: A15 

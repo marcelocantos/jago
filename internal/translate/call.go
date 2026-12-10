@@ -1539,7 +1539,7 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 		if m == nil {
 			break
 		}
-		if !tr.emit[c.name] {
+		if !tr.converted(c.name) {
 			f.diagAt(n, "outside-closure", "a lambda for "+dotted(c.name)+", which is not being converted")
 		}
 		f.noteCall(m)

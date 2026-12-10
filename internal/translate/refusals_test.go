@@ -40,9 +40,25 @@ func TestRefusals(t *testing.T) {
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
-			res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, "cases/"+name)})
+			classes := classesOf(m, "cases/"+name)
+			// requested.txt, when present, lists the classes to request
+			// (nested ones as Main$Inner); the others become shells.
+			if data, err := os.ReadFile(filepath.Join("testdata", "refusals", name, "requested.txt")); err == nil {
+				classes = nil
+				for _, c := range strings.Fields(string(data)) {
+					classes = append(classes, "cases/"+name+"/"+c)
+				}
+			}
+			args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classes}
+			res, err := Translate(args)
 			if err != nil {
 				t.Fatal(err)
+			}
+			// Whatever is refused, what is emitted must still build.
+			if diags, err := CheckBuild(args, res, repoRoot(t), t.TempDir()); err != nil {
+				t.Fatal(err)
+			} else if len(diags) > 0 {
+				t.Errorf("the emitted Go does not build: %v", diags)
 			}
 			want, err := os.ReadFile(filepath.Join("testdata", "refusals", name, "diagnostics.txt"))
 			if err != nil {

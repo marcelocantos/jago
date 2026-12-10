@@ -30,7 +30,7 @@ func (tr *translator) emitClass(c *classInfo) string {
 	switch {
 	case c.super != nil:
 		embed = c.super.goName
-		if !tr.emit[c.super.name] {
+		if !tr.converted(c.super.name) {
 			classDiag("superclass " + dotted(c.super.name) + " is not being converted")
 		}
 	default:

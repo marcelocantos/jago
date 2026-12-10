@@ -454,7 +454,7 @@ func (f *fn) classLiteral(t *jtype, n *frontend.Node) string {
 	switch t.k {
 	case 'L':
 		if c := f.tr.classes[t.name]; c != nil {
-			if !f.tr.emit[c.name] {
+			if !f.tr.converted(c.name) {
 				f.diagAt(n, "outside-closure", "class literal of "+dotted(t.name)+", which is not being converted")
 			}
 			return c.goName + "_class"
@@ -953,6 +953,9 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 		}
 		if fi == nil {
 			break
+		}
+		if !tr.converted(owner.name) {
+			f.diagAt(n, "outside-closure", "field "+dotted(s.Owner)+"."+s.Name+" belongs to a class that is not being converted")
 		}
 		code, from := f.exprTyped(qual)
 		ownerT := &jtype{k: 'L', name: s.Owner}

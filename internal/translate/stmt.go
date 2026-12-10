@@ -570,6 +570,9 @@ func (f *fn) switchSelector(n *frontend.Node) (code string, t *jtype, enum *clas
 
 func (f *fn) caseLabel(e *frontend.Node, t *jtype, enum *classInfo) string {
 	if enum != nil {
+		if !f.tr.converted(enum.name) {
+			f.diagAt(e, "outside-closure", "enum constant "+dotted(enum.name)+"."+e.Str("name")+" of an enum that is not being converted")
+		}
 		if e.Sym != nil {
 			for _, fi := range enum.fields {
 				if fi.name == e.Sym.Name {

@@ -523,9 +523,30 @@ amended by D27.
   whose interface is a JDK functional interface missing from
   `samGenerics` take their arguments uncast. Both are in the README's
   list of known differences.
-- **Evidence.** Measured: cases `erasure_casts` (about 160 contexts, on
+- **Evidence.** Measured: cases `erasure_casts` (119 contexts, on
   a list, a map, a generic class, a wildcard, boxes, lambdas, method
   references and varargs, each with the JVM's message),
-  `erasure_bridges` (bridges, bounded type variables, wildcards,
+  `erasure_bridges` (35 contexts: bridges, bounded type variables, wildcards,
   `Optional`) and the reviewer's `erasure_reviewer_d1`.
 - **Reversal.** Medium: `adapt`, `convertArgs`, `samBinding`.
+
+## D29. Every use of a shell is diagnosed, and every type a body names compiles (F4; amends D16)
+
+- **Question.** D16's invariant is that using a shell's member from
+  translated code is an `outside-closure` diagnostic. Class literals and
+  lambdas tested `emit` (true for a shell) and not `converted`; a
+  requested class whose superclass is a shell, a write to a shell's
+  field through an expression, and a `switch` on a shell enum were also
+  silent; and a body naming a class no declaration mentions (a `catch`
+  parameter, say) emitted Go that did not build.
+- **Choice.** Each of those tests `converted`. A shell's own method
+  bodies are not scanned for the thread token. Shells are also declared
+  for every class whose type any expression or declaration in a
+  requested body names, so the package always compiles; the uses that
+  matter (members, construction, constants) stay diagnosed where they
+  occur. A type test or a catch of a shell is not a use of its members
+  and stays allowed.
+- **Evidence.** Measured: the reviewer's `shell_probe`, extended with
+  the cases above, under `testdata/refusals/shell_probe_reviewer`
+  (diagnostics checked, and the emitted Go built with `CheckBuild`).
+- **Reversal.** Low.

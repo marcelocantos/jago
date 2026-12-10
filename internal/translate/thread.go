@@ -144,7 +144,7 @@ func (tr *translator) threads() {
 	var methods []*methodInfo
 	for _, name := range tr.order {
 		c := tr.classes[name]
-		if !tr.emit[name] {
+		if !tr.converted(name) {
 			continue
 		}
 		for _, m := range c.methods {

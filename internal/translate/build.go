@@ -1154,6 +1154,34 @@ func (tr *translator) declareShells() {
 			visit(a)
 		}
 	}
+	// A body can name a class the declarations do not: a catch
+	// parameter, a cast, an instanceof, a local variable. Its type must
+	// compile; using its members is diagnosed where it happens.
+	for _, c := range queue {
+		visitBody := func(n *frontend.Node) {
+			if n == nil {
+				return
+			}
+			n.Walk(func(x *frontend.Node) bool {
+				if x.Type != "" {
+					visit(parseType(x.Type))
+				}
+				return true
+			})
+		}
+		for _, m := range c.methods {
+			visitBody(m.tree)
+		}
+		for _, fi := range c.fields {
+			visitBody(fi.tree)
+		}
+		for _, n := range c.inits {
+			visitBody(n)
+		}
+		for _, n := range c.statics {
+			visitBody(n)
+		}
+	}
 	for len(queue) > 0 {
 		c := queue[0]
 		queue = queue[1:]

@@ -1,0 +1,13 @@
+40: unsupported-construct: superclass cases.shell_probe_reviewer.Main$ShellBase is not being converted
+45: outside-closure: call to cases.shell_probe_reviewer.Main$ShellBase.baseMethod()I, whose class is not being converted
+54: outside-closure: class literal of cases.shell_probe_reviewer.Main$ShellOther, which is not being converted
+58: outside-closure: a lambda for cases.shell_probe_reviewer.Main$ShellSam, which is not being converted
+62: outside-closure: call to cases.shell_probe_reviewer.Main$ShellOther.staticMethod()I, whose class is not being converted
+65: outside-closure: field cases.shell_probe_reviewer.Main$ShellFields.COUNT belongs to a class that is not being converted
+67: outside-closure: field cases.shell_probe_reviewer.Main$ShellFields.value belongs to a class that is not being converted
+68: outside-closure: field cases.shell_probe_reviewer.Main$ShellFields.value belongs to a class that is not being converted
+69: outside-closure: construction of cases.shell_probe_reviewer.Main$ShellOther, which is not being converted
+70: outside-closure: construction of cases.shell_probe_reviewer.Main$ShellExc, which is not being converted
+72: outside-closure: enum constant cases.shell_probe_reviewer.Main$ShellEnum.A of an enum that is not being converted
+73: outside-closure: field cases.shell_probe_reviewer.Main$ShellEnum.A belongs to a class that is not being converted
+74: outside-closure: call to cases.shell_probe_reviewer.Main$ShellDefault.twice(I)I, whose class is not being converted

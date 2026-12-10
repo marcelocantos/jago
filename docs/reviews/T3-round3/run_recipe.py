@@ -66,7 +66,7 @@ def run(name, reference=None):
         def port_for(original):
             with socket.socket() as sock:
                 try:
-                    sock.bind(("127.0.0.1", original))
+                    sock.bind(("127.0.0.1", ports.get(original, original)))
                 except OSError:
                     sock.bind(("127.0.0.1", 0))
                     ports[original] = sock.getsockname()[1]
@@ -100,6 +100,11 @@ def run(name, reference=None):
                 raise RuntimeError(f"jar field matched {len(jars)} files")
             stages[stage] = "PASS"
             stage = "dependencies"
+            for port in desired:
+                old = ports.get(port, port)
+                new = port_for(port)
+                if old != new and re.search(rf"\b{port}\b", recipe["build"]):
+                    raise RuntimeError("Port taken during build after configuration generation")
             for dep in recipe["dependencies"]:
                 host, guest = dep["port"].split(":")
                 args = ["run","-d","--rm","--label","jago-review","--label",f"run={token}",

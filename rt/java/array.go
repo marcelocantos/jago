@@ -416,18 +416,19 @@ func storeElem[E any](e any, arrayCopy bool) E {
 // immutable lists of more than two elements.
 func arrayCopyStore(c Collection, n int) bool {
 	switch v := c.(type) {
-	case *ArrayList, *ArrayDeque, *subList:
+	case *ArrayList, *ArrayDeque, *arraySubList, *arraysList:
 		return true
-	case *viewList:
-		return v.arrayCopy
-	case *ImmutableList:
-		return n > 2
+	case *immList:
+		return !v.twelve
 	case *unmodifiableCollection:
 		return arrayCopyStore(v.Collection, n)
+	case *unmodList:
+		return arrayCopyStore(v.list, n)
+	case *unmodRAList:
+		return arrayCopyStore(v.list, n)
 	}
 	return false
 }
-
 // CollectionToArrayFrom is Collection.toArray(T[]): the given array is
 // filled and returned when it is long enough, with a null after the
 // last element when it is longer; otherwise a new array of the same

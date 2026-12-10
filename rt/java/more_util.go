@@ -59,66 +59,9 @@ func DequeRemoveLastOccurrence(d Deque, o any) bool {
 	return false
 }
 
-// CollectionsBinarySearch is Collections.binarySearch(list, key) and,
-// with a comparator, binarySearch(list, key, comparator).
-func CollectionsBinarySearch(l List, key any, c Comparator) int32 {
-	if c == nil {
-		c = ComparatorNaturalOrder()
-	}
-	low, high := int32(0), l.Size()-1
-	for low <= high {
-		mid := int32(uint32(low+high) >> 1)
-		cmp := c(l.Get(mid), key)
-		switch {
-		case cmp < 0:
-			low = mid + 1
-		case cmp > 0:
-			high = mid - 1
-		default:
-			return mid
-		}
-	}
-	return -(low + 1)
-}
 
-// CollectionsRotate is Collections.rotate.
-func CollectionsRotate(l List, distance int32) {
-	n := l.Size()
-	if n == 0 {
-		return
-	}
-	d := distance % n
-	if d < 0 {
-		d += n
-	}
-	if d == 0 {
-		return
-	}
-	old := l.ToArray()
-	for i, v := range old {
-		l.Set((int32(i)+d)%n, v)
-	}
-}
 
-// CollectionsFill is Collections.fill.
-func CollectionsFill(l List, v any) {
-	for i, n := int32(0), l.Size(); i < n; i++ {
-		l.Set(i, v)
-	}
-}
 
-// CollectionsDisjoint is Collections.disjoint.
-func CollectionsDisjoint(a, b Collection) bool {
-	if a == nil || b == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	for it := a.Iterator(); it.HasNext(); {
-		if b.Contains(it.Next()) {
-			return false
-		}
-	}
-	return true
-}
 
 // StringContentEquals is String.contentEquals(CharSequence).
 func StringContentEquals(s string, cs any) bool {

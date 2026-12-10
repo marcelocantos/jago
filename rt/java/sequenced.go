@@ -253,7 +253,7 @@ func (m *LinkedHashMap) SequencedEntrySet() Collection { return m.seqView(viewEn
 // depend on the order are the base map's.
 type reverseMap struct{ *LinkedHashMap }
 
-var reverseMapClass = jdkClass("java.util.ReverseOrderLinkedHashMapView", KindClass)
+var reverseMapClass = jdkClass("java.util.LinkedHashMap$ReversedLinkedHashMapView", KindClass)
 
 // Reversed is SequencedMap.reversed of a LinkedHashMap.
 func (m *LinkedHashMap) Reversed() Map { return &reverseMap{m} }

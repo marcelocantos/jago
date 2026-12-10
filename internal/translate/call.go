@@ -94,12 +94,22 @@ func (tr *translator) lookupCovariant(owner, name, desc string) (packs.ModelMemb
 			}
 			if len(keys) > 0 {
 				sort.Strings(keys)
+				tr.noteUse(t, keys[0])
 				return mt.Members[keys[0]], t, keys[0][len(name):], true
 			}
 		}
 		queue = append(queue, tr.supersOf(t)...)
 	}
 	return packs.ModelMember{}, "", "", false
+}
+
+// noteUse records that the method being translated resolved a model
+// entry: Result.Uses, which the generators' coverage check reads.
+func (tr *translator) noteUse(typ, key string) {
+	if tr.useSink == nil {
+		return
+	}
+	tr.useSink[typ+"."+key] = true
 }
 
 // lookupMember finds the model entry for a member, on the owner or a
@@ -116,9 +126,11 @@ func (tr *translator) lookupMember(owner, name, desc string) (packs.ModelMember,
 		seen[t] = true
 		if mt, ok := tr.packs.Types[t]; ok {
 			if mm, ok := mt.Members[name+desc]; ok {
+				tr.noteUse(t, name+desc)
 				return mm, t, true
 			}
 			if mm, ok := mt.Members[name]; ok {
+				tr.noteUse(t, name)
 				return mm, t, true
 			}
 		}
@@ -996,13 +1008,29 @@ func (f *fn) rawArgs(c *call, params []*jtype) []rawArg {
 		last := params[len(params)-1]
 		var elems []string
 		inst := f.instParams(c)
+		// The array javac creates for the arguments has the erasure of
+		// the parameter's instantiated type, not of its declaration:
+		// Arrays.asList("p", "q") makes a String[], whose stores of
+		// another type throw ArrayStoreException (round 2,
+		// r2_col_aslist_mut). A template that takes the array raw sees
+		// that type.
+		arr := last
+		if len(inst) > 0 {
+			if lt := inst[len(inst)-1]; lt != nil && lt.k == '[' && lt.elem != nil && lt.elem.k == 'L' {
+				arr = lt
+			}
+		}
 		for _, a := range rest {
-			elems = append(elems, f.packedElem(a, inst, last))
+			if arr != last {
+				elems = append(elems, f.argAs(a, arr.elem))
+			} else {
+				elems = append(elems, f.packedElem(a, inst, last))
+			}
 		}
 		x := f.temp("x")
 		out = append(out, rawArg{
-			code: tr.goType(last) + "{" + strings.Join(elems, ", ") + "}",
-			conv: "func(" + x + " " + tr.goType(last.elem) + ") any { return " + f.toAnyExpr(x, last.elem) + " }",
+			code: tr.goType(arr) + "{" + strings.Join(elems, ", ") + "}",
+			conv: "func(" + x + " " + tr.goType(arr.elem) + ") any { return " + f.toAnyExpr(x, arr.elem) + " }",
 		})
 	}
 	return out

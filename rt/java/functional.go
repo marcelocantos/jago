@@ -62,13 +62,13 @@ func needFn(nilFn bool) {
 
 // ComparatorNaturalOrder is Comparator.naturalOrder.
 func ComparatorNaturalOrder() Comparator {
-	return func(a, b any) int32 { return CompareTo(nonNullArg(a), nonNullArg(b)) }
+	return func(a, b any) int32 { return naturalCompare(a, b, "c1") }
 }
 
 // ComparatorReverseOrder is Comparator.reverseOrder and
 // Collections.reverseOrder().
 func ComparatorReverseOrder() Comparator {
-	return func(a, b any) int32 { return CompareTo(nonNullArg(b), nonNullArg(a)) }
+	return func(a, b any) int32 { return naturalCompare(b, a, "c2") }
 }
 
 // ComparatorReversed is Comparator.reversed and

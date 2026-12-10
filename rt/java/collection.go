@@ -4,7 +4,6 @@
 package java
 
 import (
-	"sort"
 	"strings"
 )
 
@@ -28,8 +27,13 @@ func IteratorRemove(it Iterator) {
 	panic(NewUnsupportedOperationException("remove"))
 }
 
-// IteratorForEachRemaining is Iterator.forEachRemaining.
+// IteratorForEachRemaining is Iterator.forEachRemaining: the
+// iterator's own, when its class overrides the default.
 func IteratorForEachRemaining(it Iterator, f Consumer) {
+	if o, ok := it.(interface{ ForEachRemaining(Consumer) }); ok {
+		o.ForEachRemaining(f)
+		return
+	}
 	if f == nil {
 		panic(NewNullPointerException(NullString))
 	}
@@ -86,7 +90,9 @@ type List interface {
 	AddFirst(e any)
 	AddLast(e any)
 	Reversed() List
-	ListIterator() *ListIterator
+	ListIterator() ListIterator
+	// ListIteratorAt is listIterator(int).
+	ListIteratorAt(index int32) ListIterator
 }
 
 // Set is java.util.Set.
@@ -379,14 +385,10 @@ func MapEntryComparingByValueWith(c Comparator) Comparator {
 	return func(a, b any) int32 { return c(a.(MapEntry).GetValue(), b.(MapEntry).GetValue()) }
 }
 
-// sortStable is the stable sort List.sort and Collections.sort use; a
-// nil comparator is natural order.
-func sortStable(a []any, c Comparator) {
-	if c == nil {
-		c = func(x, y any) int32 { return CompareTo(nonNullArg(x), nonNullArg(y)) }
-	}
-	sort.SliceStable(a, func(i, j int) bool { return c(a[i], a[j]) < 0 })
-}
+// sortStable is the stable sort of Stream.sorted: Arrays.sort's
+// TimSort, so that the comparisons are the JDK's; a nil comparator is
+// natural ordering.
+func sortStable(a []any, c Comparator) { sortObjects(a, 0, len(a), c) }
 
 // sliceIterator iterates a snapshot; Remove is delegated.
 type sliceIterator struct {
@@ -413,79 +415,7 @@ func (it *sliceIterator) Remove() {
 	it.remove(it.i-1, it.elems[it.i-1])
 }
 
-// CollectionsSort is Collections.sort(List).
-func CollectionsSort(l List) { l.Sort(nil) }
 
-// CollectionsReverse is Collections.reverse.
-func CollectionsReverse(l List) {
-	n := l.Size()
-	for i := int32(0); i < n/2; i++ {
-		a := l.Get(i)
-		l.Set(i, l.Set(n-1-i, a))
-	}
-}
-
-// CollectionsMax is Collections.max(Collection).
-func CollectionsMax(c Collection, cmp Comparator) any {
-	return extreme(c, cmp, 1)
-}
-
-// CollectionsMin is Collections.min(Collection).
-func CollectionsMin(c Collection, cmp Comparator) any {
-	return extreme(c, cmp, -1)
-}
-
-func extreme(c Collection, cmp Comparator, sign int32) any {
-	if cmp == nil {
-		cmp = func(a, b any) int32 { return CompareTo(nonNullArg(a), b) }
-	}
-	it := c.Iterator()
-	best := it.Next()
-	for it.HasNext() {
-		e := it.Next()
-		if cmp(e, best)*sign > 0 {
-			best = e
-		}
-	}
-	return best
-}
-
-// CollectionsFrequency is Collections.frequency.
-func CollectionsFrequency(c Collection, o any) int32 {
-	n := int32(0)
-	for it := c.Iterator(); it.HasNext(); {
-		if ObjectsEquals(o, it.Next()) {
-			n++
-		}
-	}
-	return n
-}
-
-// CollectionsAddAll is Collections.addAll(Collection, T...).
-func CollectionsAddAll(c Collection, elems []any) bool {
-	changed := false
-	for _, e := range elems {
-		if c.Add(e) {
-			changed = true
-		}
-	}
-	return changed
-}
-
-// CollectionsSwap is Collections.swap.
-func CollectionsSwap(l List, i, j int32) { l.Set(i, l.Set(j, l.Get(i))) }
-
-// CollectionsNCopies is Collections.nCopies: an immutable list.
-func CollectionsNCopies(n int32, o any) List {
-	if n < 0 {
-		panic(NewIllegalArgumentException("List length = " + IntToString(n)))
-	}
-	elems := make([]any, n)
-	for i := range elems {
-		elems[i] = o
-	}
-	return immutableList(elems, copiesListClass)
-}
 
 // IterableFn is a lambda for java.lang.Iterable: a func that makes the
 // iterator.

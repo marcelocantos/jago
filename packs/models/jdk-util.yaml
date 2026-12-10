@@ -25,7 +25,7 @@ types:
       "forEachRemaining(Ljava/util/function/Consumer;)V": {go: "java.IteratorForEachRemaining($recv, $0)"}
 
   java/util/ListIterator:
-    go: "*java.ListIterator"
+    go: java.ListIterator
     supers: [java/util/Iterator]
     members:
       "hasNext()Z": {go: HasNext}
@@ -148,9 +148,11 @@ types:
       "<init>(Ljava/util/Collection;)V": {go: "java.NewArrayListOf($0)"}
 
   java/util/LinkedList:
-    go: "*java.LinkedList"
+    go: java.LinkedListType
+    is: java.LinkedListType
     supers: [java/util/List, java/util/Deque]
     members:
+      "reversed()Ljava/util/LinkedList;": {go: "java.LinkedListReversed($recv)"}
       "<init>()V": {go: "java.NewLinkedList()"}
       "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedListOf($0)"}
 

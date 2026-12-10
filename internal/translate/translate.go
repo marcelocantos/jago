@@ -78,6 +78,11 @@ type Result struct {
 	Tainted []string
 	// Symbols says how the generators find what was emitted.
 	Symbols *Symbols
+	// Uses lists, for each translated method ("owner.name+descriptor"),
+	// the model entries its body resolved, as "type.member" with the
+	// type's internal name and the entry's key, sorted. The JDK
+	// generators' coverage check reads it.
+	Uses map[string][]string
 }
 
 // Diagnostic is one construct the translator could not encode.
@@ -201,6 +206,7 @@ func Translate(args *Args) (*Result, error) {
 			pkg:       args.Package,
 			imports:   map[string]string{"java": "rt/java"},
 			forced:    forced,
+			uses:      map[string]map[string]bool{},
 		}
 		if tr.pkg == "" {
 			tr.pkg = "app"
@@ -213,6 +219,18 @@ func Translate(args *Args) (*Result, error) {
 		}
 		tr.applyForced()
 		res := tr.emitAll()
+		res.Uses = map[string][]string{}
+		for k, set := range tr.uses {
+			if len(set) == 0 {
+				continue
+			}
+			var l []string
+			for u := range set {
+				l = append(l, u)
+			}
+			sort.Strings(l)
+			res.Uses[k] = l
+		}
 		progress := false
 		for _, b := range tr.bad {
 			if _, isMethod := tr.methodOf(b.key); isMethod && forced[b.key] == "" {
@@ -267,6 +285,11 @@ type translator struct {
 	calls    map[string]map[string]bool
 	samCache map[string]*samInfo
 	supCache map[string][]string
+
+	// uses are the model entries each translated method resolved
+	// (method key to "type.member"); useSink is the current method's.
+	uses    map[string]map[string]bool
+	useSink map[string]bool
 }
 
 // diag records a diagnostic.

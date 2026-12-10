@@ -1295,3 +1295,101 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   application classes; an anonymous class and an enum constant body;
   `getClass()` of arrays; `isInstance`/`cast` across array and class
   pairs) and `r2_model_lang`.
+
+## D55. The JDK library is held to generated traces, not to cases somebody thought of (J29)
+
+- **Question.** Each review that wrote sixty programs found a dozen new
+  differences in `rt/java`. How is the library's behaviour shown to be
+  the JVM's?
+- **Choice.** For each family of the library (lists, maps and sets, the
+  concurrent collections, queues, `Formatter`, `java.time`,
+  `BigDecimal`, strings, `Math`, the utilities, streams, regex) a
+  **generator**: a Java program under `testdata/gen/<family>` that, from
+  a seed (SplitMix64 in plain `long` arithmetic, `gen/common/Rng.java`),
+  performs a long sequence of operations on the real JDK classes and
+  prints a trace: each operation with its arguments, what it returned
+  or the class and message of what it threw, and the state after it
+  (`gen/common/Out.java`). `record -gen` runs it on JDK 21 with the
+  seeds of `seeds.txt` and commits the traces gzipped with their SHA-256
+  in `DIGESTS`; with `JAGO_JAVA25_HOME` it also runs the same classes on
+  JDK 25, records that digest, and keeps the JDK 25 trace where it
+  differs. `record -gen-check` regenerates into a temporary directory
+  and compares digests, so a reviewer can show the committed traces are
+  what the JVM prints. `TestGenerators` **translates the same program**
+  with the translator, builds it and compares its trace line by line,
+  reporting the first divergence and the operation it belongs to.
+  Translating the generator (rather than replaying the trace through a
+  hand-written Go driver) means the runtime is reached through exactly
+  the model templates translated code uses, and that a member the model
+  lacks or a construct the translator refuses fails the test.
+- **Why not a replay driver.** A Go driver written by hand would be a
+  second implementation of the model's templates, and agreement between
+  it and the runtime would be agreement between two things this piece
+  wrote.
+- **The JVM's own nondeterminism is kept out of traces.** Identity hash
+  codes are never printed (an `unmodifiableCollection`'s `hashCode`
+  prints whether it is stable); the recorder runs with
+  `-XX:-OmitStackTraceInFastThrow`, because HotSpot otherwise throws a
+  preallocated exception with a null message once a site has thrown
+  often enough in compiled code (measured: `List.copyOf(...).get(1)`
+  printed `ArrayIndexOutOfBoundsException: null` after warm-up). That
+  HotSpot behaviour is a Known difference a program cannot rely on.
+
+## D56. The lists follow the JDK's class structure (round 2, `r2_col_sublist_nest`, `r2_col_failfast`, `r2_col_listof_copyof`)
+
+- **Question.** The list runtime was one slice-backed `listBase` shared
+  by `ArrayList`, `LinkedList` and the immutable lists, a sub-list that
+  copied its window and wrote it back, and a `viewList` of closures. The
+  lists generator, on the runtime before this change, diverged within
+  the first 120 operations of each seed: `List.copyOf(null)`'s message
+  (the reviewer's `r2_col_listof_copyof`), an iterator of a `LinkedList`
+  failing where the JVM's does not, a list iterator of an unmodifiable
+  list, `removeFirst` of an empty immutable list. Patch each, or change
+  the structure?
+- **Choice.** The structure, because what a program observes (which
+  exception with which message, whether an iterator fails fast, what a
+  view writes through, how many comparisons a sort makes) is decided by
+  which JDK class implements which method. `absList` is
+  `AbstractCollection` and `AbstractList` with the `Collection`, `List`
+  and `Iterable` defaults, calling the other methods through `self` so a
+  subclass's override runs, as in Java; `ArrayList` (with its `SubList`,
+  `Itr` and `ListItr`), `LinkedList` (nodes, its `ListItr`, the deque
+  methods and `ReverseOrderLinkedListView`), `AbstractList.SubList` and
+  `RandomAccessSubList`, `Arrays$ArrayList` and `ArrayItr`,
+  `ImmutableCollections.List12`, `ListN` and `SubList`, the
+  `Collections` lists (`EmptyList`, `SingletonList`, `CopiesList`,
+  `UnmodifiableList` and its random-access form) and
+  `ReverseOrderListView` each override what their JDK class overrides,
+  with the JDK's messages. Sorting is the JDK's `TimSort` and
+  `ComparableTimSort` (`timsort.go`), comparison for comparison, with the
+  receiver expression of each comparison site so that a null element
+  gives the JVM's message (`"a[runHi]"`, `"pivot"`, `"midVal"`, `"next"`,
+  `"c2"`), measured. `ListIterator` is an interface now; `LinkedList`'s
+  static Go type is `LinkedListType` (a `LinkedList` or the reversed view
+  that extends it in Java). `ArrayDeque` keeps the old storage until the
+  queues' generator reaches it.
+- **Found by the generator and fixed, beyond the reviewer's:**
+  `List.of(x).reversed()` is a non-modifiable view whose
+  `removeFirst`/`removeLast` delegate without checking (an empty base
+  throws `NoSuchElementException`); `ReverseOrderListView`'s add-range
+  message has a comma; `Collections.unmodifiableList(x).iterator()` is
+  `x.iterator()` wrapped, not a list iterator; the null messages of
+  `unmodifiableList` and `unmodifiableCollection` name
+  `java.util.List.getClass()` and `java.util.Collection.getClass()`;
+  `unmodifiableCollection` keeps the identity hash and returns an
+  existing wrapper unchanged; `nCopies(n).get` is `Objects.checkIndex`.
+- **Also fixed:** `Collections.reverse`, `rotate`, `fill`,
+  `binarySearch`, `disjoint`, `max`, `min` follow the JDK's algorithms
+  (random-access thresholds included).
+
+## D57. The array javac makes for varargs has the instantiated element type (round 2, `r2_col_aslist_mut`)
+
+- **Question.** `Arrays.asList("p", "q")` got an `Object[]` here and a
+  `String[]` on the JVM, so `set` of an `Integer` succeeded here and threw
+  `ArrayStoreException` there.
+- **Choice.** When a template takes the varargs array raw (`$Nraw`), the
+  array is created with the erasure of the parameter's instantiated type
+  (javac's `T` for `asList`), as javac creates it. A type variable of the
+  caller is erased to its bound, as javac erases it.
+- **Evidence.** The reviewer's case and the lists generator (`Arrays.asList(literals)`
+  then a raw `set` of an `Integer`), which found it unaided.

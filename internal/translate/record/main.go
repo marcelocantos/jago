@@ -120,17 +120,26 @@ func home25() (jdkHome, bool, error) {
 
 func run(args []string) error {
 	on25 := false
+	gen, genCheck := false, false
 	var only []string
 	for _, a := range args {
-		if a == "-on25" {
+		switch a {
+		case "-on25":
 			on25 = true
-		} else {
+		case "-gen":
+			gen = true
+		case "-gen-check":
+			gen, genCheck = true, true
+		default:
 			only = append(only, a)
 		}
 	}
 	dir, err := testdata()
 	if err != nil {
 		return err
+	}
+	if gen {
+		return recordGenerators(dir, only, genCheck)
 	}
 	casesDir := filepath.Join(dir, "cases")
 	entries, err := os.ReadDir(casesDir)

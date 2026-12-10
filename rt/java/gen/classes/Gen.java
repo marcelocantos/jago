@@ -18,6 +18,7 @@ import java.util.TreeSet;
  * isInstance and isAssignableFrom for JDK classes from this table and
  * from nothing else.
  *
+ *   rt/java/gen/classes/names.sh > rt/java/gen/classes/names.txt
  *   JAVA_HOME=$(/usr/libexec/java_home -v 21)
  *   $JAVA_HOME/bin/java rt/java/gen/classes/Gen.java rt/java/gen/classes/names.txt rt/java/jdk_classes.go
  */

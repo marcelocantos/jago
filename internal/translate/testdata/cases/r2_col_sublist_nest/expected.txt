@@ -1,0 +1,4 @@
+[c, d]
+after-set [a, b, C, d, e] | [b, C, d] | [C, d]
+after-add [a, b, C, d, X, e] | [b, C, d, X] | [C, d, X]
+remove java.util.ConcurrentModificationException root=[a, C, d, X, e]

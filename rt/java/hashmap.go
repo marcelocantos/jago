@@ -1124,6 +1124,15 @@ func (u *unmodifiableCollection) Stream() *Stream {
 	}
 	return streamOfIterable(u)
 }
+// HashCode is Object's identity hash for an UnmodifiableCollection (it
+// does not override hashCode) and the set's for an UnmodifiableSet.
+func (u *unmodifiableCollection) HashCode() int32 {
+	if u.class == unmodifiableColClass {
+		return IdentityHashCode(u)
+	}
+	return u.Collection.HashCode()
+}
+
 func (u *unmodifiableCollection) Equals(o any) bool {
 	if u.class == unmodifiableColClass {
 		return o == any(u)
@@ -1143,7 +1152,10 @@ func CollectionsUnmodifiableSet(s Set) Set {
 // Collections.unmodifiableCollection.
 func CollectionsUnmodifiableCollection(c Collection) Collection {
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException(`Cannot invoke "java.util.Collection.getClass()" because "c" is null`))
+	}
+	if u, ok := c.(*unmodifiableCollection); ok && u.class == unmodifiableColClass {
+		return u
 	}
 	return &unmodifiableCollection{Collection: c, class: unmodifiableColClass}
 }

@@ -91,6 +91,11 @@ type flowOut struct {
 
 func (tr *translator) newFn(cls *classInfo, m *methodInfo, static bool, env *typeEnv) *fn {
 	f := &fn{tr: tr, cls: cls, m: m, static: static, env: env, locals: map[int]*local{}, callees: map[string]bool{}}
+	key := methodKey(cls.name, m.name, m.desc)
+	if tr.uses[key] == nil {
+		tr.uses[key] = map[string]bool{}
+	}
+	tr.useSink = tr.uses[key]
 	f.scopes = []map[string]bool{{}}
 	return f
 }

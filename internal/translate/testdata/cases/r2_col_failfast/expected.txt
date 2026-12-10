@@ -1,0 +1,4 @@
+root java.util.ConcurrentModificationException
+view java.util.ConcurrentModificationException
+fresh b
+removed [c, d, e]

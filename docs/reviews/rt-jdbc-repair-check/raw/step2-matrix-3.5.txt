@@ -1,0 +1,26 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/r3-binary-matrix-audit-array2
+--- PASS: TestFixtures/r3-binary-matrix-audit-array2 (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-bit
+--- PASS: TestFixtures/r3-binary-matrix-audit-bit (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-domain
+--- PASS: TestFixtures/r3-binary-matrix-audit-domain (0.28s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-enum
+--- PASS: TestFixtures/r3-binary-matrix-audit-enum (0.31s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-hstore
+--- PASS: TestFixtures/r3-binary-matrix-audit-hstore (0.18s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-interval
+--- PASS: TestFixtures/r3-binary-matrix-audit-interval (0.08s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-json
+--- PASS: TestFixtures/r3-binary-matrix-audit-json (0.14s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-jsonb
+--- PASS: TestFixtures/r3-binary-matrix-audit-jsonb (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-money
+--- PASS: TestFixtures/r3-binary-matrix-audit-money (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-numeric
+--- PASS: TestFixtures/r3-binary-matrix-audit-numeric (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-audit-range
+--- PASS: TestFixtures/r3-binary-matrix-audit-range (0.12s)
+--- PASS: TestFixtures (6.64s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/jdbc	7.017s

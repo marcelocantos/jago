@@ -1,0 +1,52 @@
+{"Time":"2026-12-11T04:51:21.942207+11:00","Action":"start","Package":"github.com/marcelocantos/jago/rt/jdbc"}
+{"Time":"2026-12-11T04:51:22.313177+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures"}
+{"Time":"2026-12-11T04:51:22.31325+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures","Output":"=== RUN   TestFixtures\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.290997+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-array2"}
+{"Time":"2026-12-11T04:51:27.291045+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-array2","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-array2\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.357715+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-array2","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-array2 (0.07s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.357773+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-array2","Elapsed":0.07}
+{"Time":"2026-12-11T04:51:27.357814+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-bit"}
+{"Time":"2026-12-11T04:51:27.357821+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-bit","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-bit\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.428333+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-bit","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-bit (0.07s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.4284+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-bit","Elapsed":0.07}
+{"Time":"2026-12-11T04:51:27.428418+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-domain"}
+{"Time":"2026-12-11T04:51:27.428433+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-domain","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-domain\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.713231+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-domain","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-domain (0.28s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:27.715093+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-domain","Elapsed":0.28}
+{"Time":"2026-12-11T04:51:27.715163+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-enum"}
+{"Time":"2026-12-11T04:51:27.715182+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-enum","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-enum\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.025314+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-enum","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-enum (0.31s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.025398+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-enum","Elapsed":0.31}
+{"Time":"2026-12-11T04:51:28.025421+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-hstore"}
+{"Time":"2026-12-11T04:51:28.025439+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-hstore","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-hstore\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.203413+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-hstore","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-hstore (0.18s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.203452+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-hstore","Elapsed":0.18}
+{"Time":"2026-12-11T04:51:28.203463+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-interval"}
+{"Time":"2026-12-11T04:51:28.203469+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-interval","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-interval\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.281829+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-interval","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-interval (0.08s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.281862+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-interval","Elapsed":0.08}
+{"Time":"2026-12-11T04:51:28.281871+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-json"}
+{"Time":"2026-12-11T04:51:28.281877+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-json","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-json\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.422668+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-json","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-json (0.14s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.422723+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-json","Elapsed":0.14}
+{"Time":"2026-12-11T04:51:28.422742+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-jsonb"}
+{"Time":"2026-12-11T04:51:28.422756+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-jsonb","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-jsonb\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.517121+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-jsonb","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-jsonb (0.09s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.517156+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-jsonb","Elapsed":0.09}
+{"Time":"2026-12-11T04:51:28.517168+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-money"}
+{"Time":"2026-12-11T04:51:28.517175+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-money","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-money\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.581149+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-money","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-money (0.06s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.581189+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-money","Elapsed":0.06}
+{"Time":"2026-12-11T04:51:28.581199+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-numeric"}
+{"Time":"2026-12-11T04:51:28.581205+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-numeric","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-numeric\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.644687+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-numeric","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-numeric (0.06s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.644729+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-numeric","Elapsed":0.06}
+{"Time":"2026-12-11T04:51:28.644742+11:00","Action":"run","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-range"}
+{"Time":"2026-12-11T04:51:28.644748+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-range","Output":"=== RUN   TestFixtures/r3-binary-matrix-audit-range\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.763518+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-range","Output":"--- PASS: TestFixtures/r3-binary-matrix-audit-range (0.12s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.763547+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures/r3-binary-matrix-audit-range","Elapsed":0.12}
+{"Time":"2026-12-11T04:51:28.957708+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures","Output":"--- PASS: TestFixtures (6.64s)\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.957754+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Test":"TestFixtures","Elapsed":6.64}
+{"Time":"2026-12-11T04:51:28.957763+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-11T04:51:28.959012+11:00","Action":"output","Package":"github.com/marcelocantos/jago/rt/jdbc","Output":"ok  \tgithub.com/marcelocantos/jago/rt/jdbc\t7.017s\n"}
+{"Time":"2026-12-11T04:51:28.959035+11:00","Action":"pass","Package":"github.com/marcelocantos/jago/rt/jdbc","Elapsed":7.017}

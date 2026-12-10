@@ -1,0 +1,29 @@
+=== RUN   TestRoundThree
+=== RUN   TestRoundThree/jdbc/audit-keepalive-broken
+--- PASS: TestRoundThree/jdbc/audit-keepalive-broken (35.15s)
+=== RUN   TestRoundThree/txjpa/audit-sync-checked-rule
+--- PASS: TestRoundThree/txjpa/audit-sync-checked-rule (0.26s)
+=== RUN   TestRoundThree/jdbc/audit-point-projection
+    cases_test.go:45: step 1 "point":
+            spring: {"name":"point","value":{"type":"java.lang.String","value":"(1,2)"}}
+            go:     {"name":"point","exception":{"class":"java.lang.UnsupportedOperationException","message":"rt/jdbc: reading a column of the geometric type point is not implemented"}}
+--- FAIL: TestRoundThree/jdbc/audit-point-projection (0.24s)
+=== RUN   TestRoundThree/jdbc/audit-key-reuse
+--- PASS: TestRoundThree/jdbc/audit-key-reuse (0.35s)
+=== RUN   TestRoundThree/tx/audit-deadline
+--- PASS: TestRoundThree/tx/audit-deadline (1.14s)
+=== RUN   TestRoundThree/txjpa/audit-deadline
+--- PASS: TestRoundThree/txjpa/audit-deadline (1.15s)
+=== RUN   TestRoundThree/txjpa/audit-mixed-0
+--- PASS: TestRoundThree/txjpa/audit-mixed-0 (0.12s)
+=== RUN   TestRoundThree/txjpa/audit-mixed-3
+--- PASS: TestRoundThree/txjpa/audit-mixed-3 (0.08s)
+=== RUN   TestRoundThree/txjpa/audit-mixed-4
+--- PASS: TestRoundThree/txjpa/audit-mixed-4 (0.11s)
+=== RUN   TestRoundThree/txjpa/audit-checked
+--- PASS: TestRoundThree/txjpa/audit-checked (0.19s)
+--- FAIL: TestRoundThree (47.71s)
+=== RUN   TestJpaOpenInViewBoundary
+--- PASS: TestJpaOpenInViewBoundary (0.01s)
+FAIL
+FAIL	github.com/marcelocantos/jago/docs/reviews/rt-jdbc-round3	47.808s

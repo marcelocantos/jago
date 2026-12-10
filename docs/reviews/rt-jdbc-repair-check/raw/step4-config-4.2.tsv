@@ -1,0 +1,29 @@
+minimum-idle	2	2
+keepalive-time	old	old
+max-lifetime	new	new
+baseline	42	42
+control-lifetime	old	old
+control-count	1	1
+datasource-name-timeout	daily	daily
+control-pool-name	HikariPool-1	HikariPool-1
+env-driver	PostgreSQL JDBC Driver	ERROR === RUN   TestConfigProbe
+    config_test.go:37: rt/jdbc: data source URL property "applicationname" is not supported
+--- FAIL: TestConfigProbe (0.00s)
+FAIL
+
+spring.datasource.name	42	42
+idle-timeout	new	new
+control-idle	old	old
+relaxed	2	2
+environment	2	2
+spring.datasource.generate-unique-name	42	42
+spring.datasource.hikari.leak-detection-threshold	42	42
+spring.datasource.hikari.login-timeout	42	42
+spring.sql.init.schema-locations	42	42
+spring.sql.init.data-locations	42	42
+spring.sql.init.encoding	42	42
+spring.sql.init.separator	42	42
+spring.sql.init.continue-on-error	42	42
+spring.datasource.tomcat.max-active	42	42
+spring.datasource.dbcp2.max-total	42	42
+spring.jpa.show-sql	42	42

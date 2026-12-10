@@ -1,0 +1,644 @@
+?   	github.com/marcelocantos/jago/rt/jdbc/jdbctest	[no test files]
+?   	github.com/marcelocantos/jago/rt/jdbc/jdbctest/harness	[no test files]
+?   	github.com/marcelocantos/jago/rt/tx/dao	[no test files]
+=== RUN   TestParseJDBC
+--- PASS: TestParseJDBC (0.00s)
+=== RUN   TestLiteral
+--- PASS: TestLiteral (0.00s)
+=== RUN   TestParseURL
+--- PASS: TestParseURL (0.00s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/jdbc/internal/pgwire	0.271s
+=== RUN   TestJPAFixtures
+=== RUN   TestConfigurationAudit
+    audit_test.go:283: Boot 3.5: 35 honoured, 158 harmless, 126 refused, 8 map-valued
+    audit_test.go:283: Boot 4.2: 35 honoured, 165 harmless, 135 refused, 8 map-valued
+--- PASS: TestConfigurationAudit (0.99s)
+=== RUN   TestDataSourcePropertiesFromEnvironment
+--- PASS: TestDataSourcePropertiesFromEnvironment (0.00s)
+=== RUN   TestDataSourceKeys
+--- PASS: TestDataSourceKeys (0.04s)
+=== RUN   TestURLProperties
+--- PASS: TestURLProperties (0.11s)
+=== RUN   TestTransactionAndTemplateKeys
+--- PASS: TestTransactionAndTemplateKeys (0.02s)
+=== RUN   TestModelTemplates
+--- PASS: TestModelTemplates (0.01s)
+=== RUN   TestFixtures
+=== RUN   TestJPAFixtures/checked-exception-commits
+--- PASS: TestJPAFixtures/checked-exception-commits (0.11s)
+=== RUN   TestJPAFixtures/commit-failure
+--- PASS: TestJPAFixtures/commit-failure (0.09s)
+=== RUN   TestJPAFixtures/connection-reuse
+--- PASS: TestJPAFixtures/connection-reuse (0.13s)
+=== RUN   TestJPAFixtures/default-timeout-edges
+--- PASS: TestJPAFixtures/default-timeout-edges (0.12s)
+=== RUN   TestJPAFixtures/empty-transaction
+--- PASS: TestJPAFixtures/empty-transaction (0.28s)
+=== RUN   TestJPAFixtures/error-rolls-back
+--- PASS: TestJPAFixtures/error-rolls-back (0.08s)
+=== RUN   TestJPAFixtures/inner-checked-caught
+--- PASS: TestJPAFixtures/inner-checked-caught (0.17s)
+=== RUN   TestJPAFixtures/inner-fails-caught
+--- PASS: TestJPAFixtures/inner-fails-caught (0.16s)
+=== RUN   TestJPAFixtures/inner-fails-propagates
+--- PASS: TestJPAFixtures/inner-fails-propagates (0.16s)
+=== RUN   TestJPAFixtures/isolation
+--- PASS: TestJPAFixtures/isolation (0.26s)
+=== RUN   TestJPAFixtures/jpa-synchronizations
+--- PASS: TestJPAFixtures/jpa-synchronizations (0.14s)
+=== RUN   TestJPAFixtures/jpa-wiring
+--- PASS: TestJPAFixtures/jpa-wiring (0.14s)
+=== RUN   TestJPAFixtures/mandatory
+--- PASS: TestJPAFixtures/mandatory (0.23s)
+=== RUN   TestJPAFixtures/nested-commit
+--- PASS: TestJPAFixtures/nested-commit (0.10s)
+=== RUN   TestJPAFixtures/nested-first-statement
+--- PASS: TestJPAFixtures/nested-first-statement (0.28s)
+=== RUN   TestJPAFixtures/nested-inner-required-fails
+--- PASS: TestJPAFixtures/nested-inner-required-fails (0.10s)
+=== RUN   TestJPAFixtures/nested-no-outer
+--- PASS: TestJPAFixtures/nested-no-outer (0.46s)
+=== RUN   TestJPAFixtures/nested-outer-fails
+--- PASS: TestJPAFixtures/nested-outer-fails (0.11s)
+=== RUN   TestJPAFixtures/nested-rollback
+--- PASS: TestJPAFixtures/nested-rollback (0.15s)
+=== RUN   TestJPAFixtures/never
+=== RUN   TestFixtures/batch-boundaries
+--- PASS: TestJPAFixtures/never (0.29s)
+=== RUN   TestJPAFixtures/not-supported
+--- PASS: TestJPAFixtures/not-supported (0.18s)
+=== RUN   TestJPAFixtures/platform-api
+--- PASS: TestJPAFixtures/platform-api (0.17s)
+=== RUN   TestJPAFixtures/pool-exhausted
+--- PASS: TestFixtures/batch-boundaries (0.79s)
+=== RUN   TestFixtures/batch-update
+--- PASS: TestFixtures/batch-update (0.15s)
+=== RUN   TestFixtures/batch-update-failure
+--- PASS: TestFixtures/batch-update-failure (0.08s)
+=== RUN   TestFixtures/bean-parameter-source
+--- PASS: TestFixtures/bean-parameter-source (0.08s)
+=== RUN   TestFixtures/bean-row-mapper
+--- PASS: TestFixtures/bean-row-mapper (0.06s)
+=== RUN   TestFixtures/bind-sql-types
+--- PASS: TestFixtures/bind-sql-types (0.07s)
+=== RUN   TestFixtures/bind-types
+--- PASS: TestFixtures/bind-types (0.07s)
+=== RUN   TestFixtures/callbacks
+--- PASS: TestFixtures/callbacks (0.30s)
+=== RUN   TestFixtures/client-errors
+--- PASS: TestFixtures/client-errors (0.33s)
+=== RUN   TestFixtures/client-keys
+--- PASS: TestFixtures/client-keys (0.13s)
+=== RUN   TestFixtures/client-mapped-class
+--- PASS: TestFixtures/client-mapped-class (0.09s)
+=== RUN   TestFixtures/client-query
+--- PASS: TestFixtures/client-query (0.24s)
+=== RUN   TestFixtures/client-update
+--- PASS: TestFixtures/client-update (0.26s)
+=== RUN   TestFixtures/custom-types
+--- PASS: TestJPAFixtures/pool-exhausted (2.13s)
+=== RUN   TestJPAFixtures/r2-connection-dropped-mid-transaction
+--- PASS: TestFixtures/custom-types (0.08s)
+=== RUN   TestFixtures/datasource-relaxed-keys
+--- PASS: TestJPAFixtures/r2-connection-dropped-mid-transaction (0.42s)
+=== RUN   TestJPAFixtures/r2-propagation-matrix-edges
+--- PASS: TestJPAFixtures/r2-propagation-matrix-edges (0.08s)
+=== RUN   TestJPAFixtures/r2-sync-callback-exceptions-and-deferred-commit
+--- PASS: TestJPAFixtures/r2-sync-callback-exceptions-and-deferred-commit (0.06s)
+=== RUN   TestJPAFixtures/r2-timeout-readonly-isolation
+--- PASS: TestFixtures/datasource-relaxed-keys (1.98s)
+=== RUN   TestFixtures/errors
+--- PASS: TestFixtures/errors (0.07s)
+=== RUN   TestFixtures/exception-accessors
+--- PASS: TestFixtures/exception-accessors (0.33s)
+=== RUN   TestFixtures/execute
+--- PASS: TestFixtures/execute (0.12s)
+=== RUN   TestFixtures/generated-keys
+--- PASS: TestFixtures/generated-keys (0.07s)
+=== RUN   TestFixtures/insert-metadata
+--- PASS: TestFixtures/insert-metadata (0.10s)
+=== RUN   TestFixtures/insert-surface
+--- PASS: TestFixtures/insert-surface (0.08s)
+=== RUN   TestFixtures/label-lookups
+--- PASS: TestFixtures/label-lookups (0.05s)
+=== RUN   TestFixtures/named-batch
+--- PASS: TestFixtures/named-batch (0.05s)
+=== RUN   TestFixtures/named-bean
+--- PASS: TestFixtures/named-bean (0.05s)
+=== RUN   TestFixtures/named-keys
+--- PASS: TestFixtures/named-keys (0.04s)
+=== RUN   TestFixtures/named-parsing
+--- PASS: TestFixtures/named-parsing (0.05s)
+=== RUN   TestFixtures/named-query
+--- PASS: TestFixtures/named-query (0.04s)
+=== RUN   TestFixtures/named-update
+--- PASS: TestFixtures/named-update (0.06s)
+=== RUN   TestFixtures/number-edges
+--- PASS: TestFixtures/number-edges (0.07s)
+=== RUN   TestFixtures/object-retrieval-failure
+--- PASS: TestFixtures/object-retrieval-failure (0.10s)
+=== RUN   TestFixtures/one-to-many-extractor
+--- PASS: TestFixtures/one-to-many-extractor (0.06s)
+=== RUN   TestFixtures/pilot-owner-save
+--- PASS: TestFixtures/pilot-owner-save (0.12s)
+=== RUN   TestFixtures/pilot-visit-rollback
+--- PASS: TestFixtures/pilot-visit-rollback (0.13s)
+=== RUN   TestFixtures/query-callback-handler
+--- PASS: TestFixtures/query-callback-handler (0.05s)
+=== RUN   TestFixtures/query-extractor
+--- PASS: TestFixtures/query-extractor (0.08s)
+=== RUN   TestFixtures/query-for-list
+--- PASS: TestFixtures/query-for-list (0.06s)
+=== RUN   TestFixtures/query-for-map
+--- PASS: TestFixtures/query-for-map (0.07s)
+=== RUN   TestFixtures/query-for-object-mapper
+--- PASS: TestFixtures/query-for-object-mapper (0.07s)
+=== RUN   TestFixtures/query-for-object-type
+--- PASS: TestFixtures/query-for-object-type (0.07s)
+=== RUN   TestFixtures/query-rowmapper
+--- PASS: TestFixtures/query-rowmapper (0.05s)
+=== RUN   TestFixtures/r2-batch-boundaries-deep
+--- PASS: TestJPAFixtures/r2-timeout-readonly-isolation (3.81s)
+=== RUN   TestJPAFixtures/r2-unexpected-rollback-and-rules
+--- PASS: TestJPAFixtures/r2-unexpected-rollback-and-rules (0.05s)
+=== RUN   TestJPAFixtures/read-only
+--- PASS: TestFixtures/r2-batch-boundaries-deep (0.42s)
+=== RUN   TestFixtures/r2-batch-generated-keys
+--- PASS: TestJPAFixtures/read-only (0.24s)
+=== RUN   TestJPAFixtures/read-only-propagation
+--- PASS: TestFixtures/r2-batch-generated-keys (0.21s)
+=== RUN   TestFixtures/r2-batch-returning-and-multi
+--- PASS: TestJPAFixtures/read-only-propagation (0.10s)
+=== RUN   TestJPAFixtures/required-commit
+--- PASS: TestFixtures/r2-batch-returning-and-multi (0.31s)
+=== RUN   TestFixtures/r2-bean-property-row-mapper-edges
+--- PASS: TestJPAFixtures/required-commit (0.31s)
+=== RUN   TestJPAFixtures/required-joins
+--- PASS: TestFixtures/r2-bean-property-row-mapper-edges (0.17s)
+=== RUN   TestFixtures/r2-binary-threshold-bytea-uuid-arrays-bool
+--- PASS: TestJPAFixtures/required-joins (0.23s)
+=== RUN   TestJPAFixtures/required-rollback-runtime
+--- PASS: TestJPAFixtures/required-rollback-runtime (0.14s)
+=== RUN   TestJPAFixtures/requires-new-chain
+--- PASS: TestJPAFixtures/requires-new-chain (0.08s)
+=== RUN   TestJPAFixtures/requires-new-commits-outer-rolls-back
+--- PASS: TestFixtures/r2-binary-threshold-bytea-uuid-arrays-bool (0.37s)
+=== RUN   TestFixtures/r2-binary-threshold-numeric-floats
+--- PASS: TestJPAFixtures/requires-new-commits-outer-rolls-back (0.08s)
+=== RUN   TestJPAFixtures/requires-new-fails-outer-commits
+--- PASS: TestJPAFixtures/requires-new-fails-outer-commits (0.09s)
+=== RUN   TestJPAFixtures/requires-new-no-outer
+--- PASS: TestFixtures/r2-binary-threshold-numeric-floats (0.20s)
+=== RUN   TestFixtures/r2-binary-threshold-temporal
+--- PASS: TestJPAFixtures/requires-new-no-outer (0.08s)
+=== RUN   TestJPAFixtures/review-commit-exception
+--- PASS: TestJPAFixtures/review-commit-exception (0.38s)
+=== RUN   TestJPAFixtures/review-default-timeout-manager
+--- PASS: TestFixtures/r2-binary-threshold-temporal (0.45s)
+=== RUN   TestFixtures/r2-exception-translation-exhaustive
+--- PASS: TestFixtures/r2-exception-translation-exhaustive (0.21s)
+=== RUN   TestFixtures/r2-jdbc-client-edges
+--- PASS: TestFixtures/r2-jdbc-client-edges (0.12s)
+=== RUN   TestFixtures/r2-multi-statement-and-callbacks
+--- PASS: TestFixtures/r2-multi-statement-and-callbacks (0.13s)
+=== RUN   TestFixtures/r2-named-params-parsing-and-expansion
+--- PASS: TestFixtures/r2-named-params-parsing-and-expansion (0.10s)
+=== RUN   TestFixtures/r2-one-to-many-extractor-edges
+--- PASS: TestFixtures/r2-one-to-many-extractor-edges (0.13s)
+=== RUN   TestFixtures/r2-pgobject-interval-money-arrays-enums
+--- PASS: TestFixtures/r2-pgobject-interval-money-arrays-enums (0.12s)
+=== RUN   TestFixtures/r2-pool-session-state-and-thread-bag
+--- PASS: TestFixtures/r2-pool-session-state-and-thread-bag (0.26s)
+=== RUN   TestFixtures/r2-simple-jdbc-insert-edges
+--- PASS: TestFixtures/r2-simple-jdbc-insert-edges (0.15s)
+=== RUN   TestFixtures/r2-single-column-and-query-for-map-edges
+--- PASS: TestFixtures/r2-single-column-and-query-for-map-edges (0.10s)
+=== RUN   TestFixtures/r2-statement-fetchsize-maxrows-cursors
+--- PASS: TestFixtures/r2-statement-fetchsize-maxrows-cursors (0.11s)
+=== RUN   TestFixtures/r3-batch-keys-boundaries
+--- PASS: TestFixtures/r3-batch-keys-boundaries (1.01s)
+=== RUN   TestFixtures/r3-batch-repeated-then-single
+--- PASS: TestJPAFixtures/review-default-timeout-manager (2.61s)
+=== RUN   TestJPAFixtures/review-pool-state-restoration
+--- PASS: TestFixtures/r3-batch-repeated-then-single (0.49s)
+=== RUN   TestFixtures/r3-batch-returning-no-keys
+--- PASS: TestJPAFixtures/review-pool-state-restoration (0.41s)
+=== RUN   TestJPAFixtures/review-requires-new-in-nested-in-required
+--- PASS: TestJPAFixtures/review-requires-new-in-nested-in-required (0.13s)
+=== RUN   TestJPAFixtures/review-rollback-only-unexpected
+--- PASS: TestFixtures/r3-batch-returning-no-keys (0.24s)
+=== RUN   TestFixtures/r3-binary-matrix-bit-array
+--- PASS: TestJPAFixtures/review-rollback-only-unexpected (0.21s)
+=== RUN   TestJPAFixtures/review-rollback-rules-specificity
+--- PASS: TestFixtures/r3-binary-matrix-bit-array (0.30s)
+=== RUN   TestFixtures/r3-binary-matrix-bit1
+--- PASS: TestJPAFixtures/review-rollback-rules-specificity (0.31s)
+=== RUN   TestJPAFixtures/review-savepoint-release-order
+--- PASS: TestFixtures/r3-binary-matrix-bit1 (0.19s)
+=== RUN   TestFixtures/r3-binary-matrix-bit4
+--- PASS: TestJPAFixtures/review-savepoint-release-order (0.22s)
+=== RUN   TestJPAFixtures/review-sync-ordering-and-edge
+--- PASS: TestFixtures/r3-binary-matrix-bit4 (0.20s)
+=== RUN   TestFixtures/r3-binary-matrix-bool
+--- PASS: TestJPAFixtures/review-sync-ordering-and-edge (0.19s)
+=== RUN   TestJPAFixtures/review-template-checked-exception
+--- PASS: TestFixtures/r3-binary-matrix-bool (0.18s)
+=== RUN   TestFixtures/r3-binary-matrix-bool-array
+--- PASS: TestJPAFixtures/review-template-checked-exception (0.30s)
+=== RUN   TestJPAFixtures/review-timeout-between-statements
+--- PASS: TestFixtures/r3-binary-matrix-bool-array (0.29s)
+=== RUN   TestFixtures/r3-binary-matrix-box
+--- PASS: TestFixtures/r3-binary-matrix-box (0.45s)
+=== RUN   TestFixtures/r3-binary-matrix-bpchar
+--- PASS: TestFixtures/r3-binary-matrix-bpchar (0.17s)
+=== RUN   TestFixtures/r3-binary-matrix-bpchar-array
+--- PASS: TestFixtures/r3-binary-matrix-bpchar-array (0.19s)
+=== RUN   TestFixtures/r3-binary-matrix-bytea
+--- PASS: TestFixtures/r3-binary-matrix-bytea (0.23s)
+=== RUN   TestFixtures/r3-binary-matrix-bytea-array
+--- PASS: TestFixtures/r3-binary-matrix-bytea-array (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-char1
+--- PASS: TestFixtures/r3-binary-matrix-char1 (0.16s)
+=== RUN   TestFixtures/r3-binary-matrix-char1-array
+--- PASS: TestFixtures/r3-binary-matrix-char1-array (0.10s)
+=== RUN   TestFixtures/r3-binary-matrix-date
+--- PASS: TestFixtures/r3-binary-matrix-date (0.10s)
+=== RUN   TestFixtures/r3-binary-matrix-date-array
+--- PASS: TestFixtures/r3-binary-matrix-date-array (0.13s)
+=== RUN   TestFixtures/r3-binary-matrix-daterange
+--- PASS: TestFixtures/r3-binary-matrix-daterange (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-domain-int
+--- PASS: TestFixtures/r3-binary-matrix-domain-int (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-domain-text
+--- PASS: TestFixtures/r3-binary-matrix-domain-text (0.08s)
+=== RUN   TestFixtures/r3-binary-matrix-enum
+--- PASS: TestFixtures/r3-binary-matrix-enum (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-enum-array
+--- PASS: TestFixtures/r3-binary-matrix-enum-array (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-float4
+--- PASS: TestFixtures/r3-binary-matrix-float4 (0.08s)
+=== RUN   TestFixtures/r3-binary-matrix-float4-array
+--- PASS: TestFixtures/r3-binary-matrix-float4-array (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-float8
+--- PASS: TestFixtures/r3-binary-matrix-float8 (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-float8-array
+--- PASS: TestFixtures/r3-binary-matrix-float8-array (0.10s)
+=== RUN   TestFixtures/r3-binary-matrix-hstore
+--- PASS: TestFixtures/r3-binary-matrix-hstore (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-hstore-array
+--- PASS: TestFixtures/r3-binary-matrix-hstore-array (0.14s)
+=== RUN   TestFixtures/r3-binary-matrix-int2
+--- PASS: TestFixtures/r3-binary-matrix-int2 (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-int2-array
+--- PASS: TestFixtures/r3-binary-matrix-int2-array (0.10s)
+=== RUN   TestFixtures/r3-binary-matrix-int4
+--- PASS: TestJPAFixtures/review-timeout-between-statements (2.96s)
+=== RUN   TestJPAFixtures/review-two-threads-interleaving
+--- PASS: TestFixtures/r3-binary-matrix-int4 (0.14s)
+=== RUN   TestFixtures/r3-binary-matrix-int4-array
+--- PASS: TestFixtures/r3-binary-matrix-int4-array (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-int8
+--- PASS: TestFixtures/r3-binary-matrix-int8 (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-int8-array
+--- PASS: TestFixtures/r3-binary-matrix-int8-array (0.20s)
+=== RUN   TestFixtures/r3-binary-matrix-int8range
+--- PASS: TestFixtures/r3-binary-matrix-int8range (0.14s)
+=== RUN   TestFixtures/r3-binary-matrix-int8range-array
+--- PASS: TestJPAFixtures/review-two-threads-interleaving (0.64s)
+=== RUN   TestJPAFixtures/rollback-rules
+--- PASS: TestFixtures/r3-binary-matrix-int8range-array (0.18s)
+=== RUN   TestFixtures/r3-binary-matrix-interval
+--- PASS: TestJPAFixtures/rollback-rules (0.19s)
+=== RUN   TestJPAFixtures/savepoint-failures
+--- PASS: TestFixtures/r3-binary-matrix-interval (0.12s)
+=== RUN   TestFixtures/r3-binary-matrix-interval-array
+--- PASS: TestJPAFixtures/savepoint-failures (0.39s)
+=== RUN   TestJPAFixtures/savepoints
+--- PASS: TestFixtures/r3-binary-matrix-interval-array (0.37s)
+=== RUN   TestFixtures/r3-binary-matrix-json
+--- PASS: TestJPAFixtures/savepoints (0.09s)
+=== RUN   TestJPAFixtures/set-rollback-only
+--- PASS: TestFixtures/r3-binary-matrix-json (0.10s)
+=== RUN   TestFixtures/r3-binary-matrix-json-array
+--- PASS: TestJPAFixtures/set-rollback-only (0.09s)
+=== RUN   TestJPAFixtures/state
+--- PASS: TestFixtures/r3-binary-matrix-json-array (0.19s)
+=== RUN   TestFixtures/r3-binary-matrix-jsonb
+--- PASS: TestJPAFixtures/state (0.46s)
+=== RUN   TestJPAFixtures/statement-fails-caught
+--- PASS: TestFixtures/r3-binary-matrix-jsonb (0.38s)
+=== RUN   TestFixtures/r3-binary-matrix-jsonb-array
+--- PASS: TestJPAFixtures/statement-fails-caught (0.27s)
+=== RUN   TestJPAFixtures/supports
+--- PASS: TestFixtures/r3-binary-matrix-jsonb-array (0.25s)
+=== RUN   TestFixtures/r3-binary-matrix-money
+--- PASS: TestJPAFixtures/supports (0.10s)
+=== RUN   TestJPAFixtures/synchronization
+--- PASS: TestFixtures/r3-binary-matrix-money (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-money-array
+--- PASS: TestJPAFixtures/synchronization (0.17s)
+=== RUN   TestJPAFixtures/synchronization-callbacks-use-jdbc
+--- PASS: TestFixtures/r3-binary-matrix-money-array (0.17s)
+=== RUN   TestFixtures/r3-binary-matrix-name
+--- PASS: TestFixtures/r3-binary-matrix-name (0.37s)
+=== RUN   TestFixtures/r3-binary-matrix-name-array
+--- PASS: TestJPAFixtures/synchronization-callbacks-use-jdbc (0.41s)
+=== RUN   TestJPAFixtures/synchronization-scopes
+--- PASS: TestFixtures/r3-binary-matrix-name-array (0.36s)
+=== RUN   TestFixtures/r3-binary-matrix-numeric
+--- PASS: TestJPAFixtures/synchronization-scopes (0.36s)
+=== RUN   TestJPAFixtures/synchronization-throws
+--- PASS: TestFixtures/r3-binary-matrix-numeric (0.16s)
+=== RUN   TestFixtures/r3-binary-matrix-numeric-10-2
+--- PASS: TestJPAFixtures/synchronization-throws (0.14s)
+=== RUN   TestJPAFixtures/template
+--- PASS: TestFixtures/r3-binary-matrix-numeric-10-2 (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-numeric-5-neg2
+--- PASS: TestJPAFixtures/template (0.10s)
+=== RUN   TestJPAFixtures/threads
+--- PASS: TestFixtures/r3-binary-matrix-numeric-5-neg2 (0.11s)
+=== RUN   TestFixtures/r3-binary-matrix-numeric-array
+--- PASS: TestJPAFixtures/threads (0.10s)
+=== RUN   TestJPAFixtures/timeout
+--- PASS: TestFixtures/r3-binary-matrix-numeric-array (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-oid
+--- PASS: TestFixtures/r3-binary-matrix-oid (0.08s)
+=== RUN   TestFixtures/r3-binary-matrix-oid-array
+--- PASS: TestFixtures/r3-binary-matrix-oid-array (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-point
+--- PASS: TestFixtures/r3-binary-matrix-point (0.05s)
+=== RUN   TestFixtures/r3-binary-matrix-point-array
+--- PASS: TestFixtures/r3-binary-matrix-point-array (0.05s)
+=== RUN   TestFixtures/r3-binary-matrix-refcursor
+--- PASS: TestFixtures/r3-binary-matrix-refcursor (0.05s)
+=== RUN   TestFixtures/r3-binary-matrix-text
+--- PASS: TestFixtures/r3-binary-matrix-text (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-text-array
+--- PASS: TestFixtures/r3-binary-matrix-text-array (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-time
+--- PASS: TestFixtures/r3-binary-matrix-time (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-time-array
+--- PASS: TestFixtures/r3-binary-matrix-time-array (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-timestamp
+--- PASS: TestFixtures/r3-binary-matrix-timestamp (0.09s)
+=== RUN   TestFixtures/r3-binary-matrix-timestamp-array
+--- PASS: TestFixtures/r3-binary-matrix-timestamp-array (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-timestamptz
+--- PASS: TestFixtures/r3-binary-matrix-timestamptz (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-timestamptz-array
+--- PASS: TestFixtures/r3-binary-matrix-timestamptz-array (0.12s)
+=== RUN   TestFixtures/r3-binary-matrix-timetz
+--- PASS: TestFixtures/r3-binary-matrix-timetz (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-timetz-array
+--- PASS: TestFixtures/r3-binary-matrix-timetz-array (0.13s)
+=== RUN   TestFixtures/r3-binary-matrix-tstzrange
+--- PASS: TestFixtures/r3-binary-matrix-tstzrange (0.14s)
+=== RUN   TestFixtures/r3-binary-matrix-uuid
+--- PASS: TestFixtures/r3-binary-matrix-uuid (0.08s)
+=== RUN   TestFixtures/r3-binary-matrix-uuid-array
+--- PASS: TestFixtures/r3-binary-matrix-uuid-array (0.16s)
+=== RUN   TestFixtures/r3-binary-matrix-varbit
+--- PASS: TestFixtures/r3-binary-matrix-varbit (0.12s)
+=== RUN   TestFixtures/r3-binary-matrix-varbit-array
+--- PASS: TestFixtures/r3-binary-matrix-varbit-array (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-varchar
+--- PASS: TestFixtures/r3-binary-matrix-varchar (0.07s)
+=== RUN   TestFixtures/r3-binary-matrix-varchar-array
+--- PASS: TestFixtures/r3-binary-matrix-varchar-array (0.06s)
+=== RUN   TestFixtures/r3-binary-matrix-xml
+--- PASS: TestFixtures/r3-binary-matrix-xml (0.40s)
+=== RUN   TestFixtures/r3-binary-matrix-xml-array
+--- PASS: TestFixtures/r3-binary-matrix-xml-array (0.10s)
+=== RUN   TestFixtures/r3-client-stream
+--- PASS: TestFixtures/r3-client-stream (0.09s)
+=== RUN   TestFixtures/r3-config-keys
+--- PASS: TestJPAFixtures/timeout (2.71s)
+=== RUN   TestJPAFixtures/timeout-cancels-statement
+--- PASS: TestFixtures/r3-config-keys (3.23s)
+=== RUN   TestFixtures/r3-named-nested-paths
+--- PASS: TestFixtures/r3-named-nested-paths (0.10s)
+=== RUN   TestFixtures/r3-optional-properties
+--- PASS: TestFixtures/r3-optional-properties (0.11s)
+=== RUN   TestFixtures/r3-pgobject-equality
+--- PASS: TestFixtures/r3-pgobject-equality (0.11s)
+=== RUN   TestFixtures/r3-pool-eviction-replacement
+--- PASS: TestFixtures/r3-pool-eviction-replacement (0.11s)
+=== RUN   TestFixtures/r3-pool-many-threads
+--- PASS: TestFixtures/r3-pool-many-threads (0.20s)
+=== RUN   TestFixtures/r3-pool-size-one
+--- PASS: TestFixtures/r3-pool-size-one (1.19s)
+=== RUN   TestFixtures/r3-pool-two-threads
+--- PASS: TestFixtures/r3-pool-two-threads (0.10s)
+=== RUN   TestFixtures/r3-pool-waiters-fifo
+--- PASS: TestFixtures/r3-pool-waiters-fifo (0.22s)
+=== RUN   TestFixtures/r4-pool-lifetimes
+--- PASS: TestJPAFixtures/timeout-cancels-statement (6.36s)
+=== RUN   TestJPAFixtures/review-sync-writes-after-commit-and-completion
+--- PASS: TestJPAFixtures/review-sync-writes-after-commit-and-completion (0.16s)
+--- PASS: TestJPAFixtures (35.78s)
+=== RUN   TestJPAWiringAgainstWitness
+--- PASS: TestJPAWiringAgainstWitness (0.00s)
+=== RUN   TestFixtures
+=== RUN   TestFixtures/checked-exception-commits
+--- PASS: TestFixtures/checked-exception-commits (0.11s)
+=== RUN   TestFixtures/commit-failure
+--- PASS: TestFixtures/commit-failure (0.08s)
+=== RUN   TestFixtures/connection-reuse
+--- PASS: TestFixtures/connection-reuse (0.10s)
+=== RUN   TestFixtures/default-timeout-edges
+--- PASS: TestFixtures/default-timeout-edges (0.06s)
+=== RUN   TestFixtures/empty-transaction
+--- PASS: TestFixtures/empty-transaction (0.06s)
+=== RUN   TestFixtures/error-rolls-back
+--- PASS: TestFixtures/error-rolls-back (0.07s)
+=== RUN   TestFixtures/inner-checked-caught
+--- PASS: TestFixtures/inner-checked-caught (0.07s)
+=== RUN   TestFixtures/inner-fails-caught
+--- PASS: TestFixtures/inner-fails-caught (0.09s)
+=== RUN   TestFixtures/inner-fails-propagates
+--- PASS: TestFixtures/inner-fails-propagates (0.06s)
+=== RUN   TestFixtures/isolation
+--- PASS: TestFixtures/isolation (0.07s)
+=== RUN   TestFixtures/mandatory
+--- PASS: TestFixtures/mandatory (0.06s)
+=== RUN   TestFixtures/nested-commit
+--- PASS: TestFixtures/nested-commit (0.07s)
+=== RUN   TestFixtures/nested-first-statement
+--- PASS: TestFixtures/nested-first-statement (0.09s)
+=== RUN   TestFixtures/nested-inner-required-fails
+--- PASS: TestFixtures/nested-inner-required-fails (0.09s)
+=== RUN   TestFixtures/nested-no-outer
+--- PASS: TestFixtures/nested-no-outer (0.08s)
+=== RUN   TestFixtures/nested-outer-fails
+--- PASS: TestFixtures/nested-outer-fails (0.07s)
+=== RUN   TestFixtures/nested-rollback
+--- PASS: TestFixtures/nested-rollback (0.07s)
+=== RUN   TestFixtures/never
+--- PASS: TestFixtures/never (0.25s)
+=== RUN   TestFixtures/not-supported
+--- PASS: TestFixtures/not-supported (0.09s)
+=== RUN   TestFixtures/platform-api
+--- PASS: TestFixtures/platform-api (0.08s)
+=== RUN   TestFixtures/pool-exhausted
+--- PASS: TestFixtures/pool-exhausted (2.12s)
+=== RUN   TestFixtures/r2-connection-dropped-mid-transaction
+--- PASS: TestFixtures/r2-connection-dropped-mid-transaction (0.43s)
+=== RUN   TestFixtures/r2-propagation-matrix-edges
+--- PASS: TestFixtures/r2-propagation-matrix-edges (0.13s)
+=== RUN   TestFixtures/r2-sync-callback-exceptions-and-deferred-commit
+--- PASS: TestFixtures/r2-sync-callback-exceptions-and-deferred-commit (0.09s)
+=== RUN   TestFixtures/r2-timeout-readonly-isolation
+--- PASS: TestFixtures/r2-timeout-readonly-isolation (3.85s)
+=== RUN   TestFixtures/r2-unexpected-rollback-and-rules
+--- PASS: TestFixtures/r2-unexpected-rollback-and-rules (0.09s)
+=== RUN   TestFixtures/read-only
+--- PASS: TestFixtures/read-only (0.06s)
+=== RUN   TestFixtures/read-only-propagation
+--- PASS: TestFixtures/read-only-propagation (0.06s)
+=== RUN   TestFixtures/required-commit
+--- PASS: TestFixtures/required-commit (0.06s)
+=== RUN   TestFixtures/required-joins
+--- PASS: TestFixtures/required-joins (0.06s)
+=== RUN   TestFixtures/required-rollback-runtime
+--- PASS: TestFixtures/required-rollback-runtime (0.06s)
+=== RUN   TestFixtures/requires-new-chain
+--- PASS: TestFixtures/requires-new-chain (0.06s)
+=== RUN   TestFixtures/requires-new-commits-outer-rolls-back
+--- PASS: TestFixtures/requires-new-commits-outer-rolls-back (0.06s)
+=== RUN   TestFixtures/requires-new-fails-outer-commits
+--- PASS: TestFixtures/requires-new-fails-outer-commits (0.06s)
+=== RUN   TestFixtures/requires-new-no-outer
+--- PASS: TestFixtures/requires-new-no-outer (0.05s)
+=== RUN   TestFixtures/review-commit-exception
+--- PASS: TestFixtures/review-commit-exception (0.08s)
+=== RUN   TestFixtures/review-default-timeout-manager
+--- PASS: TestFixtures/review-default-timeout-manager (2.55s)
+=== RUN   TestFixtures/review-pool-state-restoration
+--- PASS: TestFixtures/review-pool-state-restoration (0.18s)
+=== RUN   TestFixtures/review-requires-new-in-nested-in-required
+--- PASS: TestFixtures/review-requires-new-in-nested-in-required (0.12s)
+=== RUN   TestFixtures/review-rollback-only-unexpected
+--- PASS: TestFixtures/review-rollback-only-unexpected (0.17s)
+=== RUN   TestFixtures/review-rollback-rules-specificity
+--- PASS: TestFixtures/review-rollback-rules-specificity (0.10s)
+=== RUN   TestFixtures/review-savepoint-release-order
+--- PASS: TestFixtures/review-savepoint-release-order (0.07s)
+=== RUN   TestFixtures/review-sync-ordering-and-edge
+--- PASS: TestFixtures/review-sync-ordering-and-edge (0.09s)
+=== RUN   TestFixtures/review-sync-writes-after-commit-and-completion
+--- PASS: TestFixtures/review-sync-writes-after-commit-and-completion (0.08s)
+=== RUN   TestFixtures/review-template-checked-exception
+--- PASS: TestFixtures/review-template-checked-exception (0.14s)
+=== RUN   TestFixtures/review-timeout-between-statements
+--- PASS: TestFixtures/review-timeout-between-statements (2.65s)
+=== RUN   TestFixtures/review-two-threads-interleaving
+--- PASS: TestFixtures/review-two-threads-interleaving (0.69s)
+=== RUN   TestFixtures/rollback-rules
+--- PASS: TestFixtures/rollback-rules (0.12s)
+=== RUN   TestFixtures/savepoint-failures
+--- PASS: TestFixtures/savepoint-failures (0.13s)
+=== RUN   TestFixtures/savepoints
+--- PASS: TestFixtures/savepoints (0.07s)
+=== RUN   TestFixtures/set-rollback-only
+--- PASS: TestFixtures/set-rollback-only (0.08s)
+=== RUN   TestFixtures/state
+--- PASS: TestFixtures/state (0.09s)
+=== RUN   TestFixtures/statement-fails-caught
+--- PASS: TestFixtures/statement-fails-caught (0.06s)
+=== RUN   TestFixtures/supports
+--- PASS: TestFixtures/supports (0.19s)
+=== RUN   TestFixtures/synchronization
+--- PASS: TestFixtures/synchronization (0.15s)
+=== RUN   TestFixtures/synchronization-callbacks-use-jdbc
+--- PASS: TestFixtures/synchronization-callbacks-use-jdbc (0.11s)
+=== RUN   TestFixtures/synchronization-scopes
+--- PASS: TestFixtures/synchronization-scopes (0.13s)
+=== RUN   TestFixtures/synchronization-throws
+--- PASS: TestFixtures/synchronization-throws (0.13s)
+=== RUN   TestFixtures/template
+--- PASS: TestFixtures/template (0.10s)
+=== RUN   TestFixtures/threads
+--- PASS: TestFixtures/threads (0.14s)
+=== RUN   TestFixtures/timeout
+--- PASS: TestFixtures/timeout (2.76s)
+=== RUN   TestFixtures/timeout-cancels-statement
+--- PASS: TestFixtures/timeout-cancels-statement (6.44s)
+--- PASS: TestFixtures (29.96s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/tx	66.079s
+--- PASS: TestFixtures/r4-pool-lifetimes (45.89s)
+=== RUN   TestFixtures/resultset-get-object-class
+--- PASS: TestFixtures/resultset-get-object-class (0.93s)
+=== RUN   TestFixtures/resultset-getters
+--- PASS: TestFixtures/resultset-getters (0.16s)
+=== RUN   TestFixtures/resultset-navigation
+--- PASS: TestFixtures/resultset-navigation (0.52s)
+=== RUN   TestFixtures/review-batch-failure-tx-and-autocommit
+--- PASS: TestFixtures/review-batch-failure-tx-and-autocommit (0.40s)
+=== RUN   TestFixtures/review-batch-large-260
+--- PASS: TestFixtures/review-batch-large-260 (0.40s)
+=== RUN   TestFixtures/review-bigdecimal-scale
+--- PASS: TestFixtures/review-bigdecimal-scale (0.52s)
+=== RUN   TestFixtures/review-bytea-and-strings
+--- PASS: TestFixtures/review-bytea-and-strings (0.91s)
+=== RUN   TestFixtures/review-client-edge-cases
+--- PASS: TestFixtures/review-client-edge-cases (1.34s)
+=== RUN   TestFixtures/review-datasource-pool-options
+--- PASS: TestFixtures/review-datasource-pool-options (1.22s)
+=== RUN   TestFixtures/review-generated-keys-multi
+--- PASS: TestFixtures/review-generated-keys-multi (0.41s)
+=== RUN   TestFixtures/review-localdate-pre1582
+--- PASS: TestFixtures/review-localdate-pre1582 (0.30s)
+=== RUN   TestFixtures/review-named-and-positional-parsing
+--- PASS: TestFixtures/review-named-and-positional-parsing (0.25s)
+=== RUN   TestFixtures/review-named-in-lists
+--- PASS: TestFixtures/review-named-in-lists (0.23s)
+=== RUN   TestFixtures/review-null-args-every-type
+--- PASS: TestFixtures/review-null-args-every-type (0.25s)
+=== RUN   TestFixtures/review-query-for-object-null-primitives
+--- PASS: TestFixtures/review-query-for-object-null-primitives (0.18s)
+=== RUN   TestFixtures/review-query-list-map-labels
+--- PASS: TestFixtures/review-query-list-map-labels (0.22s)
+=== RUN   TestFixtures/review-real-exceptions
+--- PASS: TestFixtures/review-real-exceptions (1.83s)
+=== RUN   TestFixtures/review-resultset-extra
+--- PASS: TestFixtures/review-resultset-extra (0.39s)
+=== RUN   TestFixtures/review-rowmapper-and-extractor-edge
+--- PASS: TestFixtures/review-rowmapper-and-extractor-edge (0.16s)
+=== RUN   TestFixtures/review-sql-parameter-value-scale
+--- PASS: TestFixtures/review-sql-parameter-value-scale (0.14s)
+=== RUN   TestFixtures/review-statement-settings
+--- PASS: TestFixtures/review-statement-settings (1.21s)
+=== RUN   TestFixtures/review-timestamps-dst-epoch-future
+--- PASS: TestFixtures/review-timestamps-dst-epoch-future (0.23s)
+=== RUN   TestFixtures/session
+--- PASS: TestFixtures/session (0.18s)
+=== RUN   TestFixtures/single-column-types
+--- PASS: TestFixtures/single-column-types (0.25s)
+=== RUN   TestFixtures/statement-timeouts
+--- PASS: TestFixtures/statement-timeouts (6.25s)
+=== RUN   TestFixtures/string-edges
+--- PASS: TestFixtures/string-edges (0.14s)
+=== RUN   TestFixtures/time-edges
+--- PASS: TestFixtures/time-edges (0.12s)
+=== RUN   TestFixtures/typed-insert-read
+--- PASS: TestFixtures/typed-insert-read (0.07s)
+=== RUN   TestFixtures/update-args
+--- PASS: TestFixtures/update-args (0.12s)
+=== RUN   TestFixtures/update-static
+--- PASS: TestFixtures/update-static (0.07s)
+=== RUN   TestFixtures/warm-get-object-class
+--- PASS: TestFixtures/warm-get-object-class (0.08s)
+=== RUN   TestFixtures/warm-getters
+--- PASS: TestFixtures/warm-getters (0.20s)
+=== RUN   TestFixtures/warm-threshold
+--- PASS: TestFixtures/warm-threshold (0.07s)
+    scenarios_test.go:520: 149 steps refused by name (/Volumes/Storage/worktrees/jago-jdbc-check/stock/rt/jdbc/testdata/fixtures/boot-3.5/REFUSED.txt)
+--- PASS: TestFixtures (98.84s)
+=== RUN   TestConditionsAgainstWitness
+--- PASS: TestConditionsAgainstWitness (0.00s)
+=== RUN   TestDiffNoticesDifferences
+--- PASS: TestDiffNoticesDifferences (0.00s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/jdbc	100.361s

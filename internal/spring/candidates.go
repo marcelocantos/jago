@@ -11,6 +11,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/packs"
 	"github.com/marcelocantos/jago/rt/wiring"
 )
 
@@ -63,6 +64,11 @@ type DynamicImport struct {
 	Kind   string // selector, deferred-selector, registrar
 	Source string // the class that imports it
 	Guards []wiring.Guard
+	// Modelled is set when packs/participants.yaml says what it
+	// contributes and the universe holds that contribution; otherwise
+	// Why says why it is not followed.
+	Modelled bool
+	Why      string
 }
 
 type universeBuilder struct {
@@ -71,6 +77,12 @@ type universeBuilder struct {
 	seenCfg  map[string]bool
 	seenName map[string]bool
 	autoSet  map[string]bool
+	// regPriority and regIndex track the names participants register.
+	regPriority map[string]int
+	regIndex    map[string]int
+	// pending are registrars' registrations waiting for the end of the
+	// importing class's own definitions.
+	pending []func()
 }
 
 // Candidates reads the universe of bean candidates.
@@ -89,6 +101,16 @@ func (ix *Index) Candidates() *Universe {
 	}
 	b.u.AutoConfigurations = autos
 
+	// What the application context and Boot's initialisers register
+	// before any configuration class is read.
+	if ix.Participants != nil {
+		for _, r := range ix.Participants.Context {
+			if !b.presentAll(r.IfPresent) || b.presentAny(r.IfAbsent) {
+				continue
+			}
+			b.add(&wiring.Candidate{Name: r.Name, Type: r.Type, Source: contextSource})
+		}
+	}
 	// The main class is registered first, by SpringApplication.
 	b.add(&wiring.Candidate{Name: decapitalize(shortName(main)), Type: main, Source: main})
 	// Component scanning registers scanned classes as it finds them,
@@ -204,33 +226,28 @@ func (b *universeBuilder) config(name, importer string, registerSelf bool, extra
 		return
 	}
 	gated := []wiring.Guard{{Kind: wiring.OnGate, Gate: name, Source: name, Why: "configuration class " + strings.ReplaceAll(name, "/", ".") + " is accepted"}}
-	// Member classes first, as ConfigurationClassParser does.
-	for _, ic := range c.InnerClasses {
-		if ic.Outer != name || ic.Inner == name {
-			continue
+	mark := len(b.pending)
+	// Member classes first, as ConfigurationClassParser does, the
+	// class's own then its superclasses' (it processes a superclass as
+	// part of the class).
+	for cur, ok := e, true; ok; cur, ok = b.ix.App.Classes[cur.Class.Super] {
+		if strings.HasPrefix(cur.Class.Name, "java/") {
+			break
 		}
-		if b.ix.isConfigCandidate(ic.Inner) {
-			b.config(ic.Inner, name, true, nil)
-		}
-	}
-	for _, imp := range b.ix.FindAll(c.Annotations, annImport) {
-		for _, target := range imp.Attrs.Classes("value") {
-			switch {
-			case b.ix.IsA(target, "org/springframework/context/annotation/DeferredImportSelector"):
-				if target != "org/springframework/boot/autoconfigure/AutoConfigurationImportSelector" {
-					b.u.Dynamic = append(b.u.Dynamic, DynamicImport{Class: target, Kind: "deferred-selector", Source: name, Guards: gated})
-				}
-			case b.ix.IsA(target, "org/springframework/context/annotation/ImportSelector"):
-				b.u.Dynamic = append(b.u.Dynamic, DynamicImport{Class: target, Kind: "selector", Source: name, Guards: gated})
-			case b.ix.IsA(target, "org/springframework/context/annotation/ImportBeanDefinitionRegistrar"):
-				b.u.Dynamic = append(b.u.Dynamic, DynamicImport{Class: target, Kind: "registrar", Source: name, Guards: gated})
-			default:
-				b.config(target, name, true, nil)
+		for _, ic := range cur.Class.InnerClasses {
+			if ic.Outer != cur.Class.Name || ic.Inner == cur.Class.Name {
+				continue
+			}
+			if b.ix.isConfigCandidate(ic.Inner) {
+				b.config(ic.Inner, name, true, nil)
 			}
 		}
 	}
+	for _, target := range b.ix.Imports(c.Annotations) {
+		b.importTarget(target, name, c, gated)
+	}
 	if registerSelf {
-		b.add(&wiring.Candidate{Name: strings.ReplaceAll(name, "/", "."), Type: name, Source: name, Guards: append([]wiring.Guard{}, gated...)})
+		b.add(&wiring.Candidate{Name: b.importedName(name), Type: name, Source: name, Guards: append([]wiring.Guard{}, gated...)})
 	}
 	for _, ecp := range b.ix.FindAll(c.Annotations, annEnableConfigProps) {
 		for _, target := range ecp.Attrs.Classes("value") {
@@ -258,6 +275,307 @@ func (b *universeBuilder) config(name, importer string, registerSelf bool, extra
 			})
 		}
 	}
+	// Then the registrars this class imported.
+	pending := b.pending[mark:]
+	b.pending = b.pending[:mark]
+	for _, f := range pending {
+		f()
+	}
+}
+
+// contextSource is the source of the beans the context registers itself.
+const contextSource = "jago/context"
+
+// importedName is the bean name of an imported configuration class: the
+// value of its stereotype, else its binary name.
+func (b *universeBuilder) importedName(class string) string {
+	e, ok := b.ix.App.Classes[class]
+	if ok {
+		for _, a := range e.Class.Annotations {
+			if a.TypeName() != AnnComponent && !b.ix.Has([]*classfile.Annotation{a}, AnnComponent) {
+				continue
+			}
+			for _, el := range a.Elements {
+				if el.Name == "value" {
+					if v, ok := el.Value.Const.(string); ok && v != "" {
+						return v
+					}
+				}
+			}
+		}
+	}
+	return strings.ReplaceAll(class, "/", ".")
+}
+
+func (b *universeBuilder) present(n string) bool {
+	n = strings.ReplaceAll(n, ".", "/")
+	_, ok := b.ix.App.Classes[n]
+	return ok
+}
+
+func (b *universeBuilder) presentAll(ns []string) bool {
+	for _, n := range ns {
+		if !b.present(n) {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *universeBuilder) presentAny(ns []string) bool {
+	for _, n := range ns {
+		if b.present(n) {
+			return true
+		}
+	}
+	return false
+}
+
+// importTarget handles one class an @Import (or a modelled selector)
+// names: a configuration class is read; a selector or registrar is
+// followed when packs/participants.yaml models it, and recorded as
+// unfollowed otherwise.
+//
+// A registrar's bean definitions are registered after the importing
+// class's own bean methods, as ConfigurationClassBeanDefinitionReader
+// does: they are appended to b.pending and config flushes them.
+func (b *universeBuilder) importTarget(target, importer string, importerClass *classfile.Class, gated []wiring.Guard) {
+	kind := ""
+	switch {
+	case b.ix.IsA(target, "org/springframework/context/annotation/DeferredImportSelector"):
+		if target == "org/springframework/boot/autoconfigure/AutoConfigurationImportSelector" {
+			return // the auto-configurations, read from the .imports files
+		}
+		kind = "deferred-selector"
+	case b.ix.IsA(target, "org/springframework/context/annotation/ImportSelector"):
+		kind = "selector"
+	case b.ix.IsA(target, "org/springframework/context/annotation/ImportBeanDefinitionRegistrar"):
+		kind = "registrar"
+	default:
+		b.config(target, importer, true, nil)
+		return
+	}
+	d := DynamicImport{Class: target, Kind: kind, Source: importer, Guards: gated}
+	var p *packs.Participant
+	if b.ix.Participants != nil {
+		p = b.ix.Participants.Imports[target]
+	}
+	if p == nil {
+		d.Why = "not modelled in packs/participants.yaml"
+		b.u.Dynamic = append(b.u.Dynamic, d)
+		return
+	}
+	// The enabling annotation's attributes the model covers.
+	for _, k := range sortedMapKeys(p.When) {
+		ann, attr, _ := strings.Cut(k, ".")
+		want := p.When[k]
+		got := ""
+		if m := b.findAnnotationBySimpleName(importerClass, ann); m != nil {
+			got = attrText(m, attr)
+		}
+		if got == "" {
+			continue // the annotation's default, which the model covers
+		}
+		if got != want {
+			d.Why = fmt.Sprintf("modelled only for %s = %s, and %s says %s", k, want, strings.ReplaceAll(importer, "/", "."), got)
+			b.u.Dynamic = append(b.u.Dynamic, d)
+			return
+		}
+	}
+	d.Modelled = true
+	b.u.Dynamic = append(b.u.Dynamic, d)
+	for _, r := range p.Registers {
+		if !b.presentAll(r.IfPresent) || b.presentAny(r.IfAbsent) || !b.when(r.When, importerClass) {
+			continue
+		}
+		guards := append([]wiring.Guard{}, gated...)
+		if r.IfBean != "" {
+			guards = append(guards, wiring.Guard{Kind: wiring.OnBean, BeanNames: []string{r.IfBean}, Source: target, Why: "registered by " + strings.ReplaceAll(target, "/", ".") + " only when bean " + r.IfBean + " is"})
+		}
+		c, priority := &wiring.Candidate{Name: r.Name, Type: r.Type, Source: target, Guards: guards}, r.Priority
+		b.pending = append(b.pending, func() { b.addRegistration(c, priority) })
+	}
+	var more []string
+	for _, imp := range p.Imports {
+		if b.presentAll(imp.IfPresent) && !b.presentAny(imp.IfAbsent) && b.when(imp.When, importerClass) {
+			more = append(more, imp.Class)
+		}
+	}
+	if p.ImportsFromResource != "" {
+		var lines []byte
+		for _, f := range b.ix.App.LibMeta[p.ImportsFromResource] {
+			lines = append(append(lines, f.Data...), '\n')
+		}
+		if data, ok := b.ix.App.Resources[p.ImportsFromResource]; ok {
+			lines = append(lines, data...)
+		}
+		for _, line := range strings.Split(string(lines), "\n") {
+			if i := strings.IndexByte(line, '#'); i >= 0 {
+				line = line[:i]
+			}
+			if line = strings.TrimSpace(line); line != "" && b.present(line) {
+				more = append(more, strings.ReplaceAll(line, ".", "/"))
+			}
+		}
+	}
+	for _, fi := range p.ImportsFromFactories {
+		if !b.presentAll(fi.IfPresent) {
+			continue
+		}
+		files := append([]appjar.LibFile{}, b.ix.App.LibMeta["META-INF/spring.factories"]...)
+		if data, ok := b.ix.App.Resources["META-INF/spring.factories"]; ok {
+			files = append(files, appjar.LibFile{Data: data})
+		}
+		for _, f := range files {
+			for _, v := range parseFactories(f.Data)[fi.Key] {
+				if b.present(v) {
+					more = append(more, strings.ReplaceAll(v, ".", "/"))
+				}
+			}
+		}
+	}
+	for _, imp := range dedupe(more) {
+		if b.excluded(imp, p.ExcludeAnnotated) {
+			continue
+		}
+		b.importTarget(imp, importer, importerClass, gated)
+	}
+}
+
+// when checks conditions on the enabling annotation's attributes
+// ("EnableAspectJAutoProxy.proxyTargetClass": "true"). "*" stands for
+// any annotation on the class (AutoProxyRegistrar reads every
+// annotation that has the attribute).
+func (b *universeBuilder) when(conds map[string]string, importerClass *classfile.Class) bool {
+	for _, k := range sortedMapKeys(conds) {
+		ann, attr, _ := strings.Cut(k, ".")
+		ok := false
+		if ann == "*" {
+			for _, a := range importerClass.Annotations {
+				if m := b.ix.Find([]*classfile.Annotation{a}, a.TypeName()); m != nil && attrText(m, attr) == conds[k] {
+					ok = true
+				}
+			}
+		} else if m := b.findAnnotationBySimpleName(importerClass, ann); m != nil {
+			ok = attrText(m, attr) == conds[k]
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func attrText(m *Merged, attr string) string {
+	if es := m.Attrs.Enums(attr); len(es) > 0 {
+		return es[0]
+	}
+	if m.Attrs[attr] == nil {
+		return ""
+	}
+	return renderAttr(m.Attrs[attr])
+}
+
+// excluded reports whether a class carries an annotation attribute the
+// participant drops ("ManagementContextConfiguration.value: CHILD").
+func (b *universeBuilder) excluded(class string, rules map[string]string) bool {
+	e, ok := b.ix.App.Classes[class]
+	if !ok {
+		return false
+	}
+	for _, k := range sortedMapKeys(rules) {
+		ann, attr, _ := strings.Cut(k, ".")
+		m := b.findAnnotationBySimpleName(e.Class, ann)
+		if m == nil {
+			continue
+		}
+		if attrText(m, attr) == rules[k] {
+			return true
+		}
+	}
+	return false
+}
+
+// findAnnotationBySimpleName finds an annotation on a class, directly
+// or as a meta-annotation, by its simple name.
+func (b *universeBuilder) findAnnotationBySimpleName(c *classfile.Class, simple string) *Merged {
+	if c == nil {
+		return nil
+	}
+	for _, a := range c.Annotations {
+		var found *Merged
+		visited := map[string]bool{}
+		var visit func(a *classfile.Annotation)
+		visit = func(a *classfile.Annotation) {
+			if found != nil {
+				return
+			}
+			t := a.TypeName()
+			if t[strings.LastIndexByte(t, '/')+1:] == simple {
+				found = b.ix.Find([]*classfile.Annotation{a}, t)
+				return
+			}
+			if visited[t] || strings.HasPrefix(t, "java/") {
+				return
+			}
+			visited[t] = true
+			if e, ok := b.ix.App.Classes[t]; ok {
+				for _, m := range e.Class.Annotations {
+					visit(m)
+				}
+			}
+		}
+		visit(a)
+		if found != nil {
+			// Attributes on the class's own annotation override.
+			return found
+		}
+	}
+	return nil
+}
+
+// addRegistration adds a bean a participant registers. A name already
+// registered by a participant keeps one definition whose type is the
+// highest priority's (AopConfigUtils escalates the auto-proxy creator
+// this way): the higher-priority candidate is placed where the name was
+// first registered, so it wins when its importer is accepted.
+func (b *universeBuilder) addRegistration(c *wiring.Candidate, priority int) {
+	if b.regPriority == nil {
+		b.regPriority = map[string]int{}
+		b.regIndex = map[string]int{}
+	}
+	if i, ok := b.regIndex[c.Name]; ok {
+		if priority > b.regPriority[c.Name] {
+			c.Types = append([]string{c.Type}, b.ix.Supers(c.Type)...)
+			sortGuards(c.Guards)
+			cs := b.u.Candidates
+			b.u.Candidates = append(cs[:i:i], append([]*wiring.Candidate{c}, cs[i:]...)...)
+			for n, j := range b.regIndex {
+				if j >= i {
+					b.regIndex[n] = j + 1
+				}
+			}
+			b.regIndex[c.Name] = i
+			b.regPriority[c.Name] = priority
+			return
+		}
+		// A lower or equal priority still registers the name when its
+		// importer is the only one accepted.
+		b.add(c)
+		return
+	}
+	b.regIndex[c.Name] = len(b.u.Candidates)
+	b.regPriority[c.Name] = priority
+	b.add(c)
+}
+
+func sortedMapKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func (b *universeBuilder) configProps(target, source string, guards []wiring.Guard) {
@@ -477,8 +795,20 @@ func (ix *Index) autoConfigurations(main string, u *Universe) []string {
 			continue
 		}
 		if _, ok := ix.App.Classes[n]; !ok {
-			u.Notes = append(u.Notes, "auto-configuration listed but not on the class path: "+n)
-			continue
+			// A nested class may be listed with a dot before its simple
+			// name, which ClassUtils.forName resolves as $.
+			nested := n
+			for i := strings.LastIndexByte(nested, '/'); i > 0; i = strings.LastIndexByte(nested[:i], '/') {
+				nested = nested[:i] + "$" + nested[i+1:]
+				if _, ok := ix.App.Classes[nested]; ok {
+					break
+				}
+			}
+			if _, ok := ix.App.Classes[nested]; !ok || excluded[nested] {
+				u.Notes = append(u.Notes, "auto-configuration listed but not on the class path: "+n)
+				continue
+			}
+			n = nested
 		}
 		names = append(names, n)
 	}

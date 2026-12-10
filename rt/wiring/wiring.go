@@ -124,6 +124,13 @@ type Context struct {
 	Conditions map[string]CustomCondition
 	// Gates are the configuration-class gates, by class.
 	Gates map[string]*Gate
+	// BeanOracle, when set, is consulted for every guard over beans
+	// (on-bean, on-missing-bean, on-single-candidate) with the answer
+	// the registered candidates give; it returns another answer and
+	// true when it decides instead. The build uses it where beans a
+	// definition-phase participant registers are not in the candidate
+	// list, answering from what the witness observed.
+	BeanOracle func(cand *Candidate, g *Guard, static bool) (bool, bool)
 
 	gateResult map[string]bool
 	gateBusy   map[string]bool
@@ -261,50 +268,14 @@ func (c *Context) eval(cand *Candidate, g *Guard) (bool, error) {
 			}
 		}
 		return true, nil
-	case OnBean:
-		for _, t := range g.Types {
-			if len(c.OfType(t)) == 0 {
-				return false, nil
+	case OnBean, OnMissingBean, OnSingleCandidate:
+		v := c.beanGuard(g)
+		if c.BeanOracle != nil {
+			if w, ok := c.BeanOracle(cand, g, v); ok {
+				return w, nil
 			}
 		}
-		for _, n := range g.BeanNames {
-			if c.byName[n] == nil {
-				return false, nil
-			}
-		}
-		return true, nil
-	case OnMissingBean:
-		for _, t := range g.Types {
-			if len(c.OfType(t)) > 0 {
-				return false, nil
-			}
-		}
-		for _, n := range g.BeanNames {
-			if c.byName[n] != nil {
-				return false, nil
-			}
-		}
-		return true, nil
-	case OnSingleCandidate:
-		for _, t := range g.Types {
-			found := c.OfType(t)
-			if len(found) == 1 {
-				continue
-			}
-			primaries, regular := 0, 0
-			for _, f := range found {
-				if f.Primary {
-					primaries++
-				}
-				if !f.Fallback {
-					regular++
-				}
-			}
-			if primaries != 1 && regular != 1 {
-				return false, nil
-			}
-		}
-		return true, nil
+		return v, nil
 	case OnProfile:
 		for _, p := range g.Profiles {
 			if c.Env.AcceptsProfiles(p) {
@@ -375,4 +346,55 @@ func (c *Context) gate(cand *Candidate, name string) (bool, error) {
 	}
 	c.gateResult[name] = ok
 	return ok, nil
+}
+
+// beanGuard evaluates a guard over the beans registered so far.
+func (c *Context) beanGuard(g *Guard) bool {
+	switch g.Kind {
+	case OnBean:
+		for _, t := range g.Types {
+			if len(c.OfType(t)) == 0 {
+				return false
+			}
+		}
+		for _, n := range g.BeanNames {
+			if c.byName[n] == nil {
+				return false
+			}
+		}
+		return true
+	case OnMissingBean:
+		for _, t := range g.Types {
+			if len(c.OfType(t)) > 0 {
+				return false
+			}
+		}
+		for _, n := range g.BeanNames {
+			if c.byName[n] != nil {
+				return false
+			}
+		}
+		return true
+	case OnSingleCandidate:
+		for _, t := range g.Types {
+			found := c.OfType(t)
+			if len(found) == 1 {
+				continue
+			}
+			primaries, regular := 0, 0
+			for _, f := range found {
+				if f.Primary {
+					primaries++
+				}
+				if !f.Fallback {
+					regular++
+				}
+			}
+			if primaries != 1 && regular != 1 {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }

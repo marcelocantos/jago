@@ -621,3 +621,96 @@ func TestT9DecisionCountsByKind(t *testing.T) {
 		t.Errorf("lanes %v", lanes)
 	}
 }
+
+var registrarSeed struct {
+	once       sync.Once
+	err        error
+	jar, facts string
+}
+
+// registrarApp builds the registrar variant of the seed and records its
+// witness facts.
+func registrarApp(t *testing.T) {
+	t.Helper()
+	seedApp(t)
+	registrarSeed.once.Do(func() {
+		registrarSeed.err = func() error {
+			home, err := java21()
+			if err != nil {
+				return err
+			}
+			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
+			out := filepath.Join(seed.dir, "build-registrar")
+			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=registrar",
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-registrar"), "-g", filepath.Join(seed.dir, "gradle-home"))
+			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
+			if data, err := cmd.CombinedOutput(); err != nil {
+				return fmt.Errorf("gradle registrar: %v\n%s", err, data)
+			}
+			registrarSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			if err != nil {
+				return err
+			}
+			registrarSeed.facts = filepath.Join(seed.dir, "facts-registrar")
+			os.MkdirAll(registrarSeed.facts, 0o755)
+			data, _ := json.MarshalIndent(facts, "", " ")
+			return os.WriteFile(filepath.Join(registrarSeed.facts, "default.json"), data, 0o644)
+		}()
+	})
+	if registrarSeed.err != nil {
+		t.Fatal(registrarSeed.err)
+	}
+}
+
+// A definition-phase participant no pack models is a question, never
+// skipped (finding F-stamp-filter): the registrar variant installs a
+// servlet filter that adds a header to every response, and GET
+// /greeting, which converts, would silently lose it.
+func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
+	registrarApp(t)
+	fingerprints(t)
+	mk := func(extra string) *Manifest {
+		m, _ := manifest(t, registrarSeed.jar, decisionsFile(extra))
+		m.Facts = registrarSeed.facts
+		return m
+	}
+	_, err := Build(mk(""), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("the registrar asked nothing: %v", err)
+	}
+	q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar")
+	if q == nil {
+		t.Fatalf("no question for the registrar among %v", qe.Questions)
+	}
+	obs, _ := json.Marshal(q.Observed)
+	if !strings.Contains(string(obs), "servlet filter") || !strings.Contains(string(obs), `"stampFilter"`) || fmt.Sprint(q.Affects) != "[GET /greeting]" {
+		t.Errorf("the question does not say what the registrar can do, what the witness saw, or what it affects: %s %v", obs, q.Affects)
+	}
+	// keep-on-java: the operation the filter would change stays on Java.
+	keep := fmt.Sprintf("  - id: participant:seed.config.StampRegistrar\n    kind: keep-on-java\n    fingerprint: %s\n    by: build_test\n    reason: it installs a filter\n", q.Fingerprint)
+	res, err := Build(mk(keep), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatalf("keep-on-java for the registrar was not honoured: %v", err)
+	}
+	for _, op := range res.State.Plan.Operations {
+		if op.Name == "GET /greeting" && (op.Lane != "java" || !strings.Contains(op.Reason, "StampRegistrar")) {
+			t.Errorf("GET /greeting: %s %s", op.Lane, op.Reason)
+		}
+	}
+	// An assertion that it changes nothing (provisional here): the bean
+	// the witness saw with no candidate joins the wiring as presence.
+	assert := fmt.Sprintf("  - id: participant:seed.config.StampRegistrar\n    kind: assertion\n    fingerprint: %s\n    answer: {holds: true}\n    by: build_test\n    reason: test\n", q.Fingerprint)
+	res, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, c := range res.Wiring.Included {
+		found = found || (c.Name == "stampFilter" && c.Source == "jago/witness#stampFilter")
+	}
+	if !found {
+		t.Error("the witness's stampFilter is not a presence candidate of the wiring")
+	}
+}

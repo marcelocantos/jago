@@ -129,7 +129,7 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 	}
 	st.contextPaths = contextPaths(refs)
 	universe := st.Analysis.Ix.Candidates()
-	inactive, registered, err := inactiveSources(st, universe, refs)
+	inactive, registered, participants, err := inactiveSources(st, universe, refs)
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +151,7 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 			return nil, fmt.Errorf("build: the stages did not settle on a set of operations")
 		}
 		st.replan(version, later)
-		res, err := st.convert(&convertArgs{refs: refs, universe: universe, inactive: inactive, registered: registered, later: later, frontend: frontendOnce, model: func() *model.Model { return mdl }, opt: opt, out: out, work: work})
+		res, err := st.convert(&convertArgs{refs: refs, universe: universe, inactive: inactive, registered: registered, participants: participants, later: later, frontend: frontendOnce, model: func() *model.Model { return mdl }, opt: opt, out: out, work: work})
 		if errors.Is(err, errReplan) {
 			continue
 		}
@@ -170,15 +170,16 @@ type opWork struct {
 }
 
 type convertArgs struct {
-	refs       []*referenceEnv
-	universe   *spring.Universe
-	inactive   map[string]bool
-	registered map[string]map[string]bool
-	later      map[string]*LaterBlocker
-	frontend   func() error
-	model      func() *model.Model
-	opt        *Options
-	out, work  string
+	refs         []*referenceEnv
+	participants []*activeParticipant
+	universe     *spring.Universe
+	inactive     map[string]bool
+	registered   map[string]map[string]bool
+	later        map[string]*LaterBlocker
+	frontend     func() error
+	model        func() *model.Model
+	opt          *Options
+	out, work    string
 }
 
 // convert runs stages 3 to 6 for the operations the plan converts. It
@@ -305,9 +306,17 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 	wplan := gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: allClasses, Methods: allMethods, NeedTypes: needTypes, NeedNames: needNames, Inactive: inactive, Replacements: replacements})
 
-	// Stage 2's questions: condition classes with no implementation
-	// that guard the wiring, then the constrain decisions, which are
-	// tied to the code that reads their keys.
+	// Stage 2's questions: definition-phase participants the packs do
+	// not model, condition classes with no implementation that guard
+	// the wiring, then the constrain decisions, which are tied to the
+	// code that reads their keys.
+	presence, sendBack := st.participantQuestions(a, opNames)
+	if sendBack {
+		return nil, errReplan
+	}
+	if len(presence) > 0 {
+		wplan.AddPresence(presence)
+	}
 	asserted, assertedKeys, sendBack := st.conditionQuestions(a, ops, opNames, wplan)
 	if sendBack {
 		return nil, errReplan
@@ -805,14 +814,18 @@ func sourceRegistered(f *witness.Facts, source string) (registered, known bool) 
 // inactiveSources evaluates the whole candidate universe under every
 // reference configuration and returns the application bean sources
 // none registers, and what each configuration registers.
-func inactiveSources(st *State, u *spring.Universe, refs []*referenceEnv) (map[string]bool, map[string]map[string]bool, error) {
+func inactiveSources(st *State, u *spring.Universe, refs []*referenceEnv) (map[string]bool, map[string]map[string]bool, []*activeParticipant, error) {
 	registered := map[string]map[string]bool{}
 	active := map[string]bool{}
+	byKey := map[string]*activeParticipant{}
+	var parts []*activeParticipant
 	for _, r := range refs {
-		ctx := &wiring.Context{Env: r.env, WebApplication: u.WebApplication, Conditions: wildcard(u, witnessAnswer(r.facts, nil)), Gates: u.Gates}
-		traces, err := ctx.Evaluate(u.Candidates)
+		// Probe answers guards over beans from the witness when an
+		// unmodelled participant may have registered the bean they look
+		// for (DECISIONS.md G25).
+		traces, ps, undecided, err := Probe(st.Analysis.Ix, u, r.env, r.facts)
 		if err != nil {
-			return nil, nil, fmt.Errorf("stage 2: reference configuration %q: %w", r.rc.Name, err)
+			return nil, nil, nil, fmt.Errorf("stage 2: reference configuration %q: %w", r.rc.Name, err)
 		}
 		reg := map[string]bool{}
 		for _, t := range traces {
@@ -822,6 +835,19 @@ func inactiveSources(st *State, u *spring.Universe, refs []*referenceEnv) (map[s
 			}
 		}
 		registered[r.rc.Name] = reg
+		for name, why := range undecided {
+			st.witnessGuards[r.rc.Name+": "+name] = why
+		}
+		for _, p := range ps {
+			k := p.Class + " " + p.Bean + " " + p.Source
+			ap := byKey[k]
+			if ap == nil {
+				ap = &activeParticipant{Participant: p}
+				byKey[k] = ap
+				parts = append(parts, ap)
+			}
+			ap.activeIn = append(ap.activeIn, r.rc.Name)
+		}
 	}
 	inactive := map[string]bool{}
 	for _, c := range u.Candidates {
@@ -834,7 +860,7 @@ func inactiveSources(st *State, u *spring.Universe, refs []*referenceEnv) (map[s
 			inactive[c.Source] = true
 		}
 	}
-	return inactive, registered, nil
+	return inactive, registered, parts, nil
 }
 
 // wildcard gives every custom condition class the universe names the

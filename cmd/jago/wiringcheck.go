@@ -8,57 +8,26 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"sort"
-	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/build"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
-	"github.com/marcelocantos/jago/rt/wiring"
+	"github.com/marcelocantos/jago/packs"
 )
 
 func init() {
 	commands["candidates"] = command{"compare the statically read bean candidates with what Spring registered in a witness boot", runCandidates}
 }
 
-// factsEnv answers guards from a witness boot's resolved properties.
-type factsEnv struct{ f *witness.Facts }
-
-func canonical(k string) string {
-	return strings.ToLower(strings.NewReplacer("-", "", "_", "").Replace(k))
-}
-
-func (e factsEnv) Get(key string) (string, bool) {
-	if v, ok := e.f.Properties[key]; ok {
-		return v, true
-	}
-	want := canonical(key)
-	for k, v := range e.f.Properties {
-		if canonical(k) == want {
-			return v, true
-		}
-	}
-	return "", false
-}
-
-func (e factsEnv) AcceptsProfiles(expr string) bool {
-	expr = strings.TrimSpace(expr)
-	neg := strings.HasPrefix(expr, "!")
-	name := strings.TrimPrefix(expr, "!")
-	active := false
-	profiles := e.f.Profiles
-	if len(profiles) == 0 {
-		profiles = []string{"default"}
-	}
-	for _, p := range profiles {
-		active = active || p == name
-	}
-	return active != neg
-}
-
 func runCandidates(args []string) error {
 	fs := flag.NewFlagSet("candidates", flag.ContinueOnError)
 	list := fs.Bool("list", false, "print every candidate with its guards and stop")
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "Usage: jago candidates [-list] <app.jar> [facts.json]")
+		fmt.Fprintln(fs.Output(), "Evaluates every statically known bean candidate, with the definition-phase participants packs/participants.yaml models, under a witness boot's configuration and compares the result with the beans Spring registered. Conditions without a Go implementation are answered by the witness; a guard over beans that an active unmodelled participant may satisfy is answered by the witness and listed as such.")
+		fs.PrintDefaults()
+	}
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return nil
@@ -66,16 +35,20 @@ func runCandidates(args []string) error {
 		return err
 	}
 	if fs.NArg() < 1 {
-		return fmt.Errorf("usage: jago candidates [-list] <app.jar> [facts.json]")
+		fs.Usage()
+		return fmt.Errorf("candidates: a jar is required")
 	}
 	app, err := appjar.Load(fs.Arg(0), nil)
 	if err != nil {
 		return err
 	}
-	ix := &spring.Index{App: app}
-	u := ix.Candidates()
+	parts, err := packs.LoadParticipants()
+	if err != nil {
+		return err
+	}
 	if *list || fs.NArg() < 2 {
-		data, _ := json.MarshalIndent(u, "", " ")
+		ix := &spring.Index{App: app, Participants: parts}
+		data, _ := json.MarshalIndent(ix.Candidates(), "", " ")
 		fmt.Println(string(data))
 		return nil
 	}
@@ -87,98 +60,11 @@ func runCandidates(args []string) error {
 	if err := json.Unmarshal(data, facts); err != nil {
 		return err
 	}
-	// Opaque conditions are answered from Spring's own report, so the
-	// comparison isolates what the static reading decides by itself.
-	opaqueUsed := map[string]int{}
-	opaqueUnknown := map[string]int{}
-	ctx := &wiring.Context{Env: factsEnv{facts}, WebApplication: u.WebApplication, Conditions: wiring.Builtin()}
-	ctx.Gates = u.Gates
-	answer := func(c *wiring.Context, g *wiring.Guard) (bool, error) {
-		src := strings.ReplaceAll(g.Source, "/", ".")
-		cls := strings.ReplaceAll(g.Class, "/", ".")
-		if res, ok := facts.Conditions[src]; ok {
-			for _, o := range res.Outcomes {
-				if o.Condition == cls {
-					opaqueUsed[cls]++
-					return o.Match, nil
-				}
-			}
-		}
-		opaqueUnknown[cls+" at "+src]++
-		return false, nil
-	}
-	mark := func(gs []wiring.Guard) {
-		for _, g := range gs {
-			if g.Kind == wiring.Custom && ctx.Conditions[g.Class] == nil {
-				ctx.Conditions[g.Class] = answer
-			}
-		}
-	}
-	for _, cand := range u.Candidates {
-		mark(cand.Guards)
-	}
-	for _, gate := range u.Gates {
-		mark(gate.Guards)
-	}
-	registered := map[string]bool{}
-	traces, err := ctx.Evaluate(u.Candidates)
+	rep, err := build.CompareCandidates(app, parts, facts)
 	if err != nil {
 		return err
 	}
-	denied := map[string]string{}
-	for _, t := range traces {
-		if t.Registered {
-			registered[t.Candidate.Name] = true
-		} else if t.Failed != nil {
-			denied[t.Candidate.Name] = t.Candidate.Source + ": " + t.Failed.Kind + " " + t.Failed.Class + " " + t.Failed.Why
-		} else {
-			denied[t.Candidate.Name] = t.Candidate.Source + ": duplicate name"
-		}
-	}
-	known := map[string]bool{}
-	for _, c := range u.Candidates {
-		known[c.Name] = true
-	}
-	var both, onlyJago, onlySpringKnown, onlySpringUnknown []string
-	for name := range facts.Beans {
-		switch {
-		case registered[name]:
-			both = append(both, name)
-		case known[name]:
-			onlySpringKnown = append(onlySpringKnown, name)
-		default:
-			onlySpringUnknown = append(onlySpringUnknown, name)
-		}
-	}
-	for name := range registered {
-		if _, ok := facts.Beans[name]; !ok {
-			onlyJago = append(onlyJago, name)
-		}
-	}
-	for _, l := range [][]string{both, onlyJago, onlySpringKnown, onlySpringUnknown} {
-		sort.Strings(l)
-	}
-	out := map[string]any{
-		"candidates":                            len(u.Candidates),
-		"auto_configurations":                   len(u.AutoConfigurations),
-		"dynamic_imports":                       len(u.Dynamic),
-		"spring_beans":                          len(facts.Beans),
-		"agree_registered":                      len(both),
-		"jago_registers_spring_does_not":        onlyJago,
-		"spring_registers_jago_guard_denied":    onlySpringKnown,
-		"spring_registers_no_candidate":         onlySpringUnknown,
-		"opaque_conditions_answered_by_witness": opaqueUsed,
-		"opaque_conditions_not_in_report":       opaqueUnknown,
-		"notes":                                 u.Notes,
-		"why_denied": func() map[string]string {
-			out := map[string]string{}
-			for _, n := range onlySpringKnown {
-				out[n] = denied[n]
-			}
-			return out
-		}(),
-	}
-	enc, _ := json.MarshalIndent(out, "", " ")
+	enc, _ := json.MarshalIndent(rep, "", " ")
 	fmt.Println(string(enc))
 	return nil
 }

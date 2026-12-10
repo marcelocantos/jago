@@ -14,11 +14,53 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/packs"
 )
 
 // Index gives annotation lookups over a loaded application.
 type Index struct {
 	App *appjar.App
+	// Participants are the definition-phase participants packs model
+	// (packs/participants.yaml); nil reads none of them: every import
+	// selector and registrar is then recorded as unfollowed.
+	Participants *packs.Participants
+}
+
+// Imports collects every class an @Import on the declared annotations
+// names, through every meta-annotation path, in declaration order and
+// without repeats, as ConfigurationClassParser.collectImports does (an
+// @Enable annotation may import directly and through another
+// meta-annotation, as @EnableWebSecurity does through
+// @EnableGlobalAuthentication).
+func (ix *Index) Imports(declared []*classfile.Annotation) []string {
+	var out []string
+	seenClass := map[string]bool{}
+	visited := map[string]bool{}
+	var visit func(anns []*classfile.Annotation)
+	visit = func(anns []*classfile.Annotation) {
+		for _, a := range anns {
+			name := a.TypeName()
+			if name == "org/springframework/context/annotation/Import" {
+				m := directAttrs(a)
+				for _, c := range m.Attrs.Classes("value") {
+					if !seenClass[c] {
+						seenClass[c] = true
+						out = append(out, c)
+					}
+				}
+				continue
+			}
+			if visited[name] || strings.HasPrefix(name, "java/") {
+				continue
+			}
+			visited[name] = true
+			if e, ok := ix.App.Classes[name]; ok {
+				visit(e.Class.Annotations)
+			}
+		}
+	}
+	visit(declared)
+	return out
 }
 
 // Attrs are an annotation's attribute values after merging: string,

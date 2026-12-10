@@ -421,3 +421,85 @@ names the keys its guards (its configuration classes' gates included)
 consult, the condition as written for each, and the values the region
 allows for that key. Where the guards consult no key (only conditions or
 other beans) the refusal says so.
+
+## G25. Definition-phase participants: modelled as data, or a question
+
+**Question.** The review's registrar installed a filter that adds a
+response header; the build asked nothing and the converted operation
+lost the header (F-stamp-filter). On the pilot, Boot's cache
+auto-configuration was wrongly denied because `@EnableCaching` imports
+through a selector the candidate universe recorded and did not follow
+(docs/pilot/reitti-wiring.md). The contract: a participant active in a
+reference configuration is modelled (its effect is data in a pack,
+checked against the witness) or a question, never skipped; a condition
+on a bean type an unfollowed participant may supply is not "no".
+
+**Choice.**
+
+- `packs/participants.yaml` is the data: bean definitions the context
+  registers itself (`context`), import selectors and registrars by
+  class (`imports`: the classes each imports, under which class-path and
+  annotation-attribute conditions, what it reads from a `.imports` or
+  `spring.factories` file, and the beans it registers, with the
+  auto-proxy creator's priority escalation), and beans that act in the
+  definition phase or on every request (`processors`: post-processors,
+  servlet context initialisers, filters and their registration beans,
+  by the bean method that declares them or by type), each with its
+  effect and which pack covers it or why converted operations do not
+  observe it. Every entry was read from bytecode in the two services'
+  jars and names its source; the ones marked judgement say so.
+- The universe (`internal/spring`) follows a modelled participant: its
+  imports are read as configuration classes, its registrations become
+  candidates gated by the importing class, after that class's own bean
+  methods, as Spring's reader orders them. It also now collects every
+  `@Import` through every meta-annotation path (`Index.Imports`, as
+  `ConfigurationClassParser.collectImports`: `@EnableWebSecurity`
+  imports `AuthenticationConfiguration` through
+  `@EnableGlobalAuthentication`, which G7's synthetic candidate stood
+  in for), reads the member classes of a configuration class's
+  superclasses, names an imported class by its stereotype's value, and
+  resolves an auto-configuration listed with a dot before a nested
+  class's name, as `ClassUtils.forName` does.
+- `TestParticipantsAgainstWitness` checks the data against the witness
+  boots of spring-petclinic-rest and reitti: nothing registered by jago
+  that Spring did not register, nothing Spring registered denied by a
+  jago guard, every modelled contribution of the type Spring gave it,
+  and the beans with no candidate and the unmodelled participants equal
+  to frozen lists, each with its reason (ratchets).
+- Every other active participant is a question, `participant:<class>`
+  for a selector or registrar, `participant:<declaring source>` for a
+  processor bean, naming the class, what its kind can do, the
+  configurations it is active in and the beans the witness saw with no
+  static candidate. It can affect every converted operation, so
+  `keep-on-java` sends them all back to Java, and an `assertion` that it
+  changes nothing they do is risky (G19: a report with a case for every
+  converted operation). An honoured assertion adds the beans the witness
+  saw with no candidate, under every reference configuration, to the
+  wiring as presence-only beans, first, so that guards over beans see
+  them as Spring did. With no operation converted nothing is asked.
+- Stage 2 evaluates the universe with `Probe`: while an unmodelled
+  participant is active, a guard over beans that the static universe
+  denies is answered by the witness when Spring registered the
+  candidate from the same source, and the plan lists each such guard
+  (`guards_answered_by_witness`). In the binary such a guard is
+  evaluated over the wiring, which holds the witness's beans once the
+  participant's assertion is honoured; otherwise the participant's
+  question keeps the operations on Java.
+
+**Measured.** `jago candidates` with the facts committed under
+`pilots/`: reitti 749 Spring beans, 739 registered by both, 0 by jago
+only, 0 denied by a jago guard (the ten cache beans of
+docs/pilot/reitti-wiring.md are registered), 0 answered by the witness,
+10 with no candidate (all registered by `DataRedisRepositoriesRegistrar`,
+unmodelled); spring-petclinic-rest 502, 496, 0, 0, 0, 6 (all from
+`JpaRepositoriesImportSelector`, unmodelled). The seeded application's
+registrar variant (`TestT9UnmodelledParticipantIsAQuestion`) asks
+`participant:seed.config.StampRegistrar`.
+
+**Not modelled**, and so questions where active: repository registrars
+(they scan for interfaces), the OAuth2 client's registrar and selector,
+`ForwardedHeaderFilter` and `ServerHttpObservationFilter` registrations
+(no pack records what they do to a request), and every application
+filter or registrar.
+
+**Reversal cost.** Low: data.

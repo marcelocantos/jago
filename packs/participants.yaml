@@ -2,8 +2,265 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Definition-phase participants jago models (docs/design/generator.md,
-# "Definition-phase participants are decision points"; packs/participants.go
-# says what each field means). Filled in below.
-context: []
-imports: {}
-processors: {}
+# "Definition-phase participants are decision points";
+# internal/gen/DECISIONS.md G25). packs/participants.go says what each
+# field means. Each entry was read from the class's bytecode in the jars
+# of spring-petclinic-rest (Spring Framework 7.1.0, Boot 4.2.0,
+# Security 7.2.0, Data 4.2.0) and reitti (Framework 7.0.10, Boot 4.1.2,
+# Security 7.1.2, Data 4.1.2), and is checked against the beans Spring
+# registered in their witness boots by
+# internal/build's TestParticipantsAgainstWitness. A selector or
+# registrar not listed here, active in a reference configuration, is a
+# question.
+
+# Bean definitions the application context registers before any
+# configuration class is read: AnnotationConfigUtils'
+# registerAnnotationConfigProcessors, and Boot's
+# SharedMetadataReaderFactoryContextInitializer.
+context:
+  - name: org.springframework.context.annotation.internalConfigurationAnnotationProcessor
+    type: org.springframework.context.annotation.ConfigurationClassPostProcessor
+  - name: org.springframework.context.annotation.internalAutowiredAnnotationProcessor
+    type: org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor
+  - name: org.springframework.context.annotation.internalCommonAnnotationProcessor
+    type: org.springframework.context.annotation.CommonAnnotationBeanPostProcessor
+    if_present: [jakarta.annotation.PostConstruct]
+  - name: org.springframework.context.annotation.internalPersistenceAnnotationProcessor
+    type: org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor
+    if_present: [jakarta.persistence.EntityManagerFactory, org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor]
+  - name: org.springframework.context.event.internalEventListenerProcessor
+    type: org.springframework.context.event.EventListenerMethodProcessor
+  - name: org.springframework.context.event.internalEventListenerFactory
+    type: org.springframework.context.event.DefaultEventListenerFactory
+  - name: org.springframework.boot.autoconfigure.internalCachingMetadataReaderFactory
+    type: org.springframework.core.type.classreading.CachingMetadataReaderFactory
+
+imports:
+  org.springframework.boot.autoconfigure.AutoConfigurationPackages$Registrar:
+    source: "AutoConfigurationPackages.register (Boot 4.1, 4.2 bytecode)"
+    registers:
+      - name: org.springframework.boot.autoconfigure.AutoConfigurationPackages
+        type: org.springframework.boot.autoconfigure.AutoConfigurationPackages$BasePackages
+
+  org.springframework.context.annotation.AutoProxyRegistrar:
+    source: "AutoProxyRegistrar.registerBeanDefinitions, AopConfigUtils (Framework 7.0, 7.1)"
+    registers:
+      - name: org.springframework.aop.config.internalAutoProxyCreator
+        type: org.springframework.aop.framework.autoproxy.InfrastructureAdvisorAutoProxyCreator
+        priority: 0
+      - name: org.springframework.aop.framework.autoproxy.defaultProxyConfig
+        type: org.springframework.aop.framework.ProxyConfig
+        when: {EnableTransactionManagement.proxyTargetClass: "true"}
+
+  org.springframework.context.annotation.AspectJAutoProxyRegistrar:
+    source: "AspectJAutoProxyRegistrar.registerBeanDefinitions, AopConfigUtils (Framework 7.0, 7.1)"
+    registers:
+      - name: org.springframework.aop.config.internalAutoProxyCreator
+        type: org.springframework.aop.aspectj.annotation.AnnotationAwareAspectJAutoProxyCreator
+        priority: 2
+      - name: org.springframework.aop.framework.autoproxy.defaultProxyConfig
+        type: org.springframework.aop.framework.ProxyConfig
+        when: {EnableAspectJAutoProxy.proxyTargetClass: "true"}
+
+  org.springframework.cache.annotation.CachingConfigurationSelector:
+    source: "CachingConfigurationSelector.getProxyImports (Framework 7.0, 7.1)"
+    when: {EnableCaching.mode: PROXY}
+    imports:
+      - class: org.springframework.context.annotation.AutoProxyRegistrar
+      - class: org.springframework.cache.annotation.ProxyCachingConfiguration
+      - class: org.springframework.cache.jcache.config.ProxyJCacheConfiguration
+        if_present: [javax.cache.Cache, org.springframework.cache.jcache.config.ProxyJCacheConfiguration]
+
+  org.springframework.transaction.annotation.TransactionManagementConfigurationSelector:
+    source: "TransactionManagementConfigurationSelector.selectImports (Framework 7.0, 7.1)"
+    when: {EnableTransactionManagement.mode: PROXY}
+    imports:
+      - class: org.springframework.context.annotation.AutoProxyRegistrar
+      - class: org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration
+
+  org.springframework.scheduling.annotation.AsyncConfigurationSelector:
+    source: "AsyncConfigurationSelector.selectImports (Framework 7.0, 7.1)"
+    when: {EnableAsync.mode: PROXY}
+    imports:
+      - class: org.springframework.scheduling.annotation.ProxyAsyncConfiguration
+
+  org.springframework.security.config.annotation.web.configuration.SpringWebMvcImportSelector:
+    source: "SpringWebMvcImportSelector (Security 7.1, 7.2)"
+    imports:
+      - class: org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration
+        if_present: [org.springframework.web.servlet.DispatcherServlet]
+
+  org.springframework.security.config.annotation.web.configuration.OAuth2ImportSelector:
+    source: "OAuth2ImportSelector.selectImports (Security 7.1, 7.2)"
+    imports:
+      - class: org.springframework.security.config.annotation.web.configuration.OAuth2ClientConfiguration
+        if_present: [org.springframework.security.oauth2.client.registration.ClientRegistration]
+      - class: org.springframework.security.config.annotation.web.configuration.SecurityReactorContextConfiguration
+        if_present: [org.springframework.web.reactive.function.client.ExchangeFilterFunction, org.springframework.security.oauth2.client.registration.ClientRegistration]
+      - class: org.springframework.security.config.annotation.web.configuration.SecurityReactorContextConfiguration
+        if_present: [org.springframework.web.reactive.function.client.ExchangeFilterFunction, org.springframework.security.oauth2.server.resource.BearerTokenError]
+
+  org.springframework.security.config.annotation.web.configuration.ObservationImportSelector:
+    source: "ObservationImportSelector (Security 7.1, 7.2)"
+    imports:
+      - class: org.springframework.security.config.annotation.web.configuration.ObservationConfiguration
+        if_present: [io.micrometer.observation.ObservationRegistry]
+
+  org.springframework.security.config.annotation.method.configuration.MethodSecuritySelector:
+    source: "MethodSecuritySelector.selectImports and its AutoProxyRegistrarSelector (Security 7.1, 7.2)"
+    when: {EnableMethodSecurity.mode: PROXY}
+    imports:
+      - class: org.springframework.context.annotation.AutoProxyRegistrar
+      - class: org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar
+      - class: org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration
+        when: {EnableMethodSecurity.prePostEnabled: "true"}
+      - class: org.springframework.security.config.annotation.method.configuration.SecuredMethodSecurityConfiguration
+        when: {EnableMethodSecurity.securedEnabled: "true"}
+      - class: org.springframework.security.config.annotation.method.configuration.Jsr250MethodSecurityConfiguration
+        when: {EnableMethodSecurity.jsr250Enabled: "true"}
+      - class: org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration
+      - class: org.springframework.security.config.annotation.method.configuration.AuthorizationProxyDataConfiguration
+        if_present: [org.springframework.security.data.aot.hint.AuthorizeReturnObjectDataHintsRegistrar]
+      - class: org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration
+        if_present: [org.springframework.web.servlet.DispatcherServlet, org.springframework.security.web.util.ThrowableAnalyzer]
+      - class: org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration
+        if_present: [io.micrometer.observation.ObservationRegistry]
+
+  org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar:
+    source: "MethodSecurityAdvisorRegistrar.registerAsAdvisor (Security 7.1, 7.2); each advisor only when its interceptor bean is registered"
+    registers:
+      - {name: preFilterAuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: preFilterAuthorizationMethodInterceptor}
+      - {name: preAuthorizeAuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: preAuthorizeAuthorizationMethodInterceptor}
+      - {name: postFilterAuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: postFilterAuthorizationMethodInterceptor}
+      - {name: postAuthorizeAuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: postAuthorizeAuthorizationMethodInterceptor}
+      - {name: securedAuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: securedAuthorizationMethodInterceptor}
+      - {name: jsr250AuthorizationAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: jsr250AuthorizationMethodInterceptor}
+      - {name: authorizeReturnObjectAdvisor, type: "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper", if_bean: authorizeReturnObjectMethodInterceptor}
+
+  org.springframework.boot.context.properties.EnableConfigurationPropertiesRegistrar:
+    source: "EnableConfigurationPropertiesRegistrar.registerInfrastructureBeans and registerMethodValidationExcludeFilter (Boot 4.1, 4.2); the classes the annotation names are read from the annotation"
+    registers:
+      - name: org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor
+        type: org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor
+      - name: org.springframework.boot.context.internalConfigurationPropertiesBinder
+        type: org.springframework.boot.context.properties.ConfigurationPropertiesBinder
+      - name: org.springframework.boot.context.properties.BoundConfigurationProperties
+        type: org.springframework.boot.context.properties.BoundConfigurationProperties
+      - name: org.springframework.boot.context.properties.EnableConfigurationPropertiesRegistrar.methodValidationExcludeFilter
+        type: org.springframework.boot.validation.beanvalidation.MethodValidationExcludeFilter
+
+  org.springframework.boot.validation.autoconfigure.PrimaryDefaultValidatorPostProcessor:
+    source: "PrimaryDefaultValidatorPostProcessor (Boot 4.1, 4.2): marks the defaultValidator bean primary; registers no bean of its own"
+
+  org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer:
+    source: "DatabaseInitializationDependencyConfigurer.registerBeanDefinitions (Boot 4.1, 4.2)"
+    registers:
+      - name: org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer$DependsOnDatabaseInitializationPostProcessor
+        type: org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer$DependsOnDatabaseInitializationPostProcessor
+
+  org.springframework.boot.web.server.autoconfigure.servlet.ServletWebServerConfiguration$BeanPostProcessorsRegistrar:
+    source: "ServletWebServerConfiguration.BeanPostProcessorsRegistrar.registerBeanDefinitions (Boot 4.1, 4.2)"
+    registers:
+      - name: webServerFactoryCustomizerBeanPostProcessor
+        type: org.springframework.boot.web.server.WebServerFactoryCustomizerBeanPostProcessor
+      - name: errorPageRegistrarBeanPostProcessor
+        type: org.springframework.boot.web.error.ErrorPageRegistrarBeanPostProcessor
+
+  org.springframework.boot.web.server.autoconfigure.reactive.ReactiveWebServerConfiguration$BeanPostProcessorsRegistrar:
+    source: "ReactiveWebServerConfiguration.BeanPostProcessorsRegistrar.registerBeanDefinitions (Boot 4.1, 4.2)"
+    registers:
+      - name: webServerFactoryCustomizerBeanPostProcessor
+        type: org.springframework.boot.web.server.WebServerFactoryCustomizerBeanPostProcessor
+
+  org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration$CacheConfigurationImportSelector:
+    source: "CacheConfigurations' mapping of every CacheType (Boot 4.1, 4.2); each imported class carries its own CacheCondition"
+    imports:
+      - class: org.springframework.boot.cache.autoconfigure.GenericCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.HazelcastCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.InfinispanCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.JCacheCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.CouchbaseCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.RedisCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.CaffeineCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.Cache2kCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.SimpleCacheConfiguration
+      - class: org.springframework.boot.cache.autoconfigure.NoOpCacheConfiguration
+
+  org.springframework.data.web.config.EnableSpringDataWebSupport$SpringDataWebConfigurationImportSelector:
+    source: "SpringDataWebConfigurationImportSelector.selectImports (Data 4.1, 4.2)"
+    imports:
+      - class: org.springframework.data.web.config.HateoasAwareSpringDataWebConfiguration
+        if_present: [org.springframework.hateoas.Link]
+      - class: org.springframework.data.web.config.SpringDataWebConfiguration
+        if_absent: [org.springframework.hateoas.Link]
+      - class: org.springframework.data.web.config.ProjectingArgumentResolverRegistrar
+    imports_from_factories:
+      - key: org.springframework.data.web.config.SpringDataJackson3Modules
+        if_present: [tools.jackson.databind.ObjectMapper]
+      - key: org.springframework.data.web.config.SpringDataJacksonModules
+        if_present: [com.fasterxml.jackson.databind.ObjectMapper]
+
+  org.springframework.data.web.config.EnableSpringDataWebSupport$QuerydslActivator:
+    source: "QuerydslActivator.selectImports (Data 4.1, 4.2)"
+    imports:
+      - class: org.springframework.data.web.config.QuerydslWebConfiguration
+        if_present: [com.querydsl.core.types.Predicate]
+
+  org.springframework.data.web.config.EnableSpringDataWebSupport$SpringDataWebSettingsRegistrar:
+    source: "SpringDataWebSettingsRegistrar.registerBeanDefinitions (Data 4.1, 4.2); registers SpringDataWebSettings only when the annotation sets pageSerializationMode, which Boot's DataWebAutoConfiguration does not"
+
+  org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextConfigurationImportSelector:
+    source: "ManagementContextConfigurationImportSelector.selectImports (Boot 4.1, 4.2); the same-context selector skips CHILD configurations"
+    when: {EnableManagementContext.value: SAME}
+    imports_from_resource: META-INF/spring/org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration.imports
+    exclude_annotated: {ManagementContextConfiguration.value: CHILD}
+
+# Beans that take part in the definition phase or in every request
+# (post-processors, servlet context initialisers, filters), by the bean
+# method that declares them (class#method) or by type. "covered" says
+# which pack implements the effect for converted operations, or why a
+# converted operation does not observe it; it is a judgement where it
+# says so. Every other active one is a question.
+processors:
+  org.springframework.boot.servlet.autoconfigure.HttpEncodingAutoConfiguration#characterEncodingFilter:
+    effect: sets the request and response character encoding (Boot's OrderedCharacterEncodingFilter, UTF-8 by default)
+    covered: "rt/web: its fixtures were recorded from a Spring Boot application with this filter active (rt/web/README.md, Evidence); the encoding properties that change it are refused by name"
+  org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration#formContentFilter:
+    effect: parses form bodies of PUT, PATCH and DELETE requests into parameters
+    covered: "rt/web: recorded with this filter active (the container profile's form bodies)"
+  org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter#requestContextFilter:
+    effect: exposes the request and its locale to RequestContextHolder and LocaleContextHolder for the request's thread
+    covered: "only code that reads RequestContextHolder or LocaleContextHolder observes it; no pack models either, so such code does not convert (judgement on the models, checked by the closure's blockers)"
+  org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration#dispatcherServletRegistration:
+    effect: registers the DispatcherServlet with the servlet container
+    covered: "rt/web is the dispatcher of converted operations; every other request is proxied to the Java service's own"
+  org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration#propertySourcesPlaceholderConfigurer:
+    effect: resolves ${...} placeholders in bean definitions and @Value
+    covered: "rt/config: the generated wiring resolves every @Value placeholder through rt/config's Environment, with Boot's sources and precedence"
+  org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration#preserveErrorControllerTargetClassPostProcessor:
+    effect: keeps the target class of the error controller bean when it is proxied
+    covered: "rt/web implements Boot's error controller and error response itself; no converted bean is the error controller"
+  org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$BootstrapExecutorConfiguration#bootstrapExecutorAliasPostProcessor:
+    effect: aliases applicationTaskExecutor as bootstrapExecutor, for background initialisation of beans
+    covered: "the Go binary initialises beans on one thread in registration order; no candidate is named bootstrapExecutor, so an injection by that name is refused by the generator (judgement)"
+  org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer:
+    effect: makes beans that use a database depend on the database initialisers (schema scripts, Flyway, Liquibase)
+    covered: "the Go binary initialises no database: the initialisers run in the Java service behind it, which jago hybrid starts and waits for before the binary listens (G14)"
+  org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#springSecurityPathPatternParserBeanDefinitionRegistryPostProcessor:
+    effect: gives Spring Security's request matchers MVC's PathPatternParser
+    covered: "rt/security: its matchers are held to fixtures recorded from Spring Boot applications with this processor active (rt/security/README.md)"
+  org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#springSecurityFilterChain:
+    effect: the security filter chain proxy in front of every request
+    covered: "rt/security's FilterChainProxy, built from the application's SecurityFilterChain beans and installed in rt/web's filter hook by the generated code"
+  org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration#securityFilterChainRegistration:
+    effect: registers the security filter chain proxy with the servlet container
+    covered: "rt/security's FilterChainProxy in rt/web's filter hook (the generated jagoSecurityProxy)"
+  org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#conversionServicePostProcessor:
+    effect: adds converters from resources to RSA keys to the bean factory's conversion service
+    covered: "only an injection of an RSA key type observes it, and the generator has no injection of one: it is refused when the wiring is planned (judgement on inject.go)"
+  org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration#servletEndpointRegistrar:
+    effect: registers actuator endpoints implemented as servlets
+    covered: "actuator endpoints are not operations the generator converts; their requests are proxied to the Java service"
+  org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#forceAutoProxyCreatorToUseClassProxying:
+    effect: makes the auto-proxy creator proxy classes (CGLIB subclasses), not interfaces
+    covered: "the generated proxy of an advised method is an m__proxy method on the bean's own Go type (internal/gen, G6), which is the behaviour of class proxying, not of an interface proxy; code that reads a proxied bean's class name would see the CGLIB subclass's name under Spring, a difference this shares with every class proxy (judgement)"

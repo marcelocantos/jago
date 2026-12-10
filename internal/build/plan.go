@@ -32,6 +32,11 @@ type Plan struct {
 	// Questions are the open decision points. A build with any
 	// question produces no Go.
 	Questions []decisions.Question `json:"questions"`
+	// GuardsAnsweredByWitness are guards over beans that the static
+	// universe denied while a definition-phase participant no pack
+	// models was active, answered instead by what the witness saw
+	// (stage 2; DECISIONS.md G25), by configuration and bean.
+	GuardsAnsweredByWitness map[string]string `json:"guards_answered_by_witness,omitempty"`
 }
 
 // PlannedOp is one operation's disposition.
@@ -84,6 +89,8 @@ type State struct {
 	identity     string
 	provisional  bool
 	contextPaths []string
+	// witnessGuards are the guards stage 2 answered from the witness.
+	witnessGuards map[string]string
 }
 
 // MakePlan analyses the application and resolves every open decision
@@ -120,10 +127,16 @@ func newState(m *Manifest, version string) (*State, error) {
 	if err != nil {
 		return nil, err
 	}
+	parts, err := packs.LoadParticipants()
+	if err != nil {
+		return nil, err
+	}
 	st := &State{Manifest: m, App: app, Catalog: cat, Model: model}
 	st.Analysis = closure.New(app, cat, model)
+	st.Analysis.Ix.Participants = parts
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
 	st.identity = Identity(m, version, file)
+	st.witnessGuards = map[string]string{}
 	return st, nil
 }
 
@@ -245,6 +258,9 @@ func (st *State) finishPlan() {
 	}
 	sort.SliceStable(st.Plan.Questions, func(i, j int) bool { return st.Plan.Questions[i].ID < st.Plan.Questions[j].ID })
 	st.Plan.Decisions = summarise(st.Resolver)
+	if len(st.witnessGuards) > 0 {
+		st.Plan.GuardsAnsweredByWitness = st.witnessGuards
+	}
 }
 
 func summarise(r *decisions.Resolver) DecisionSummary {

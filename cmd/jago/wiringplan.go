@@ -34,6 +34,9 @@ func runWiring(args []string) error {
 		return err
 	}
 	an := closure.New(app, cat, model)
+	if an.Ix.Participants, err = packs.LoadParticipants(); err != nil {
+		return err
+	}
 	want := map[string]bool{}
 	for _, n := range args[1:] {
 		want[n] = true

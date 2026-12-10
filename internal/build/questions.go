@@ -396,3 +396,115 @@ func dedupeSorted(in []string) []string {
 	}
 	return out
 }
+
+// activeParticipant is a definition-phase participant active under at
+// least one reference configuration.
+type activeParticipant struct {
+	Participant
+	activeIn []string
+}
+
+// participantQuestions asks one question per definition-phase
+// participant that is active under a reference configuration and that
+// packs/participants.yaml does not model (docs/design/generator.md,
+// "Definition-phase participants are decision points";
+// internal/gen/DECISIONS.md G25). Such code can register any bean or
+// filter, so a decision about it can affect every converted operation.
+// keep-on-java sends them all back to Java; an assertion (risky, with
+// evidence covering every converted operation) states that it changes
+// nothing they do, and then the beans the witness saw registered with
+// no static candidate, under every reference configuration, are added
+// to the wiring as presence-only candidates so that guards over beans
+// see them as Spring did. With no operation converted nothing is
+// asked: the binary only proxies.
+func (st *State) participantQuestions(a *convertArgs, opNames []string) ([]*wiring.Candidate, bool) {
+	if len(opNames) == 0 {
+		return nil, false
+	}
+	sendBack, asserted := false, false
+	for _, ap := range a.participants {
+		if ap.Modelled {
+			continue
+		}
+		id := "participant:" + strings.ReplaceAll(ap.Class, "/", ".")
+		site := fmt.Sprintf("%s %s, imported by %s", ap.Kind, strings.ReplaceAll(ap.Class, "/", "."), strings.ReplaceAll(ap.Source, "/", "."))
+		if ap.Kind == "processor" {
+			id = "participant:" + strings.ReplaceAll(ap.Source, "/", ".")
+			site = fmt.Sprintf("bean %s of type %s, declared by %s", ap.Bean, strings.ReplaceAll(ap.Class, "/", "."), strings.ReplaceAll(ap.Source, "/", "."))
+		}
+		fp := sha256.New()
+		fmt.Fprintf(fp, "%s %s %s %s\n", ap.Kind, ap.Class, ap.Source, ap.Bean)
+		cls, _, _ := strings.Cut(ap.Source, "#")
+		for _, c := range []string{ap.Class, cls} {
+			fmt.Fprintf(fp, "%s %s\n", c, classFingerprint(st, c))
+		}
+		q := decisions.Question{
+			ID:   id,
+			Site: site,
+			Observed: map[string]any{
+				"can":       ap.Can,
+				"active_in": ap.activeIn,
+				"why":       ap.Why,
+				"witness_beans_without_a_static_candidate": witnessOnly(a),
+				"answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+			},
+			Permitted:   []string{decisions.KindKeepOnJava, decisions.KindAssertion},
+			Fingerprint: hex.EncodeToString(fp.Sum(nil)),
+			Affects:     append([]string{}, opNames...),
+		}
+		d := st.Resolver.Ask(q)
+		if d == nil {
+			continue
+		}
+		switch d.Kind {
+		case decisions.KindKeepOnJava:
+			qq := q
+			for _, op := range opNames {
+				a.later[op] = &LaterBlocker{Stage: "decision", What: "definition-phase participant " + strings.TrimPrefix(id, "participant:") + " is active, kept on Java by decision " + id, Count: 1, question: &qq}
+			}
+			sendBack = true
+		case decisions.KindAssertion:
+			if v, ok := d.Answer["holds"].(bool); !ok || !v {
+				st.Resolver.Refuse(q, "an assertion about a participant answers holds: true (it changes nothing the converted operations do); otherwise keep them on Java")
+				continue
+			}
+			asserted = true
+		}
+	}
+	if !asserted || sendBack {
+		return nil, sendBack
+	}
+	var presence []*wiring.Candidate
+	for _, name := range witnessOnly(a) {
+		b := a.refs[0].facts.Beans[name]
+		typ := strings.ReplaceAll(stripCGLIB(b.Type), ".", "/")
+		presence = append(presence, &wiring.Candidate{Name: name, Type: typ, Types: append([]string{typ}, st.Analysis.Ix.Supers(typ)...), Source: "jago/witness#" + name, Presence: true})
+	}
+	return presence, false
+}
+
+// witnessOnly lists the beans Spring registered under every reference
+// configuration that no static candidate accounts for.
+func witnessOnly(a *convertArgs) []string {
+	known := map[string]bool{}
+	for _, c := range a.universe.Candidates {
+		known[c.Name] = true
+	}
+	var out []string
+	for name := range a.refs[0].facts.Beans {
+		if known[name] {
+			continue
+		}
+		all := true
+		for _, r := range a.refs[1:] {
+			if _, ok := r.facts.Beans[name]; !ok {
+				all = false
+			}
+		}
+		if all {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}

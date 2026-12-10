@@ -569,3 +569,12 @@ func (p *WiringPlan) Describe() string {
 	}
 	return sb.String()
 }
+
+// AddPresence puts candidates that only guards see (beans the witness
+// observed that no static candidate accounts for, DECISIONS.md G25)
+// first in the wiring: they were registered by definition-phase code
+// before the configuration classes that test for them.
+func (p *WiringPlan) AddPresence(cands []*wiring.Candidate) {
+	p.Included = append(append([]*wiring.Candidate{}, cands...), p.Included...)
+	p.Universe.Candidates = append(append([]*wiring.Candidate{}, cands...), p.Universe.Candidates...)
+}

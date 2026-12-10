@@ -46,9 +46,9 @@ type Participant struct {
 	// ImportsFromResource names a class-path resource whose lines are
 	// further imports (Boot's .imports files).
 	ImportsFromResource string `yaml:"imports_from_resource"`
-	// ImportsFromFactories names a spring.factories key whose values are
-	// further imports.
-	ImportsFromFactories string `yaml:"imports_from_factories"`
+	// ImportsFromFactories are spring.factories keys whose values are
+	// further imports, each when its IfPresent classes are present.
+	ImportsFromFactories []FactoriesImport `yaml:"imports_from_factories"`
 	// ExcludeAnnotated drops resource or factories imports carrying an
 	// annotation attribute ("ManagementContextConfiguration.value: CHILD").
 	ExcludeAnnotated map[string]string `yaml:"exclude_annotated"`
@@ -61,6 +61,15 @@ type Import struct {
 	Class     string   `yaml:"class"`
 	IfPresent []string `yaml:"if_present"`
 	IfAbsent  []string `yaml:"if_absent"`
+	// When are attribute values of the enabling annotation under which
+	// it is imported ("EnableMethodSecurity.securedEnabled": "true").
+	When map[string]string `yaml:"when"`
+}
+
+// FactoriesImport is one spring.factories key a participant imports.
+type FactoriesImport struct {
+	Key       string   `yaml:"key"`
+	IfPresent []string `yaml:"if_present"`
 }
 
 // Registration is one bean definition a participant registers.
@@ -75,8 +84,12 @@ type Registration struct {
 	Priority int `yaml:"priority"`
 	// When are attribute values of the enabling annotation on the
 	// importing class under which it is registered
-	// ("EnableAspectJAutoProxy.proxyTargetClass": "true").
+	// ("EnableAspectJAutoProxy.proxyTargetClass": "true"; "*" for any
+	// annotation on the class).
 	When map[string]string `yaml:"when"`
+	// IfBean registers it only when a bean of that name is registered
+	// before it.
+	IfBean string `yaml:"if_bean"`
 }
 
 // Processor is one definition-phase or per-request participant type.
@@ -121,6 +134,9 @@ func LoadParticipants() (*Participants, error) {
 	for k, v := range p.Imports {
 		if v == nil {
 			return nil, fmt.Errorf("packs/participants.yaml: %s has no entry", k)
+		}
+		for i := range v.ImportsFromFactories {
+			v.ImportsFromFactories[i].IfPresent = ins(v.ImportsFromFactories[i].IfPresent)
 		}
 		for i := range v.Imports {
 			v.Imports[i].Class = in(v.Imports[i].Class)

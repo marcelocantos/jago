@@ -6,7 +6,8 @@
 // bean behind a condition class of its own. Built by the tests into a
 // scratch directory (gradle -PseedBuildDir=...); -Pvariant=changed
 // replaces one handler with a version whose body differs, for the
-// fingerprint test.
+// fingerprint test; -Pvariant=registrar adds a registrar that installs
+// a servlet filter.
 plugins {
     id 'java'
     id 'org.springframework.boot' version '4.0.2'
@@ -42,6 +43,13 @@ if (project.findProperty('variant') == 'changed') {
     // edited. Its source replaces the original's file.
     sourceSets.main.java.srcDirs = ['src/main/java', 'src/changed/java']
     sourceSets.main.java.exclude { it.file.path.endsWith('src/main/java/seed/web/EnvironmentController.java') }
+}
+
+if (project.findProperty('variant') == 'registrar') {
+    // The registrar variant: the same application with a registrar that
+    // installs a servlet filter in code (a definition-phase participant
+    // no pack models).
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/registrar/java']
 }
 
 // Reproducible archives: no timestamps, a fixed order.

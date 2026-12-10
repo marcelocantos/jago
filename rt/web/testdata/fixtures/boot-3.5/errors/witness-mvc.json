@@ -13,6 +13,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -34,6 +37,9 @@
     "parameters" : [ {
       "name" : "p",
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -55,6 +61,9 @@
     "parameters" : [ {
       "name" : "p",
       "type" : "java.util.Optional<recorder.web.Person>",
+      "qualifiedType" : "java.util.Optional",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.util.Optional<recorder.web.Person>",
+      "nestedTypeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -76,6 +85,9 @@
     "parameters" : [ {
       "name" : "s",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -97,6 +109,9 @@
     "parameters" : [ {
       "name" : "items",
       "type" : "java.util.List<java.lang.String>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.util.List<java.lang.String>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -118,6 +133,9 @@
     "parameters" : [ {
       "name" : "sid",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.CookieValue java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.CookieValue",
         "attributes" : {
@@ -130,6 +148,9 @@
     }, {
       "name" : "n",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.CookieValue int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.CookieValue",
         "attributes" : {
@@ -154,6 +175,9 @@
     "parameters" : [ {
       "name" : "sid",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.CookieValue java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.CookieValue",
         "attributes" : {
@@ -178,6 +202,9 @@
     "parameters" : [ {
       "name" : "level",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -202,6 +229,9 @@
     "parameters" : [ {
       "name" : "accept",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -226,6 +256,9 @@
     "parameters" : [ {
       "name" : "count",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -250,6 +283,9 @@
     "parameters" : [ {
       "name" : "tags",
       "type" : "java.util.List<java.lang.String>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader java.util.List<java.lang.String>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -274,6 +310,9 @@
     "parameters" : [ {
       "name" : "token",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -298,6 +337,9 @@
     "parameters" : [ {
       "name" : "token",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestHeader java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestHeader",
         "attributes" : {
@@ -322,6 +364,9 @@
     "parameters" : [ {
       "name" : "tag",
       "type" : "java.lang.String[]",
+      "qualifiedType" : "java.lang.String[]",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String[]",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -346,6 +391,9 @@
     "parameters" : [ {
       "name" : "flag",
       "type" : "boolean",
+      "qualifiedType" : "boolean",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam boolean",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -370,6 +418,9 @@
     "parameters" : [ {
       "name" : "flag",
       "type" : "java.lang.Boolean",
+      "qualifiedType" : "java.lang.Boolean",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Boolean",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -394,6 +445,9 @@
     "parameters" : [ {
       "name" : "day",
       "type" : "java.time.LocalDate",
+      "qualifiedType" : "java.time.LocalDate",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -426,6 +480,9 @@
     "parameters" : [ {
       "name" : "day",
       "type" : "java.time.LocalDate",
+      "qualifiedType" : "java.time.LocalDate",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -458,6 +515,9 @@
     "parameters" : [ {
       "name" : "day",
       "type" : "java.time.LocalDate",
+      "qualifiedType" : "java.time.LocalDate",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.time.LocalDate",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -482,6 +542,9 @@
     "parameters" : [ {
       "name" : "at",
       "type" : "java.time.LocalDateTime",
+      "qualifiedType" : "java.time.LocalDateTime",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam @org.springframework.format.annotation.DateTimeFormat java.time.LocalDateTime",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -514,6 +577,9 @@
     "parameters" : [ {
       "name" : "amount",
       "type" : "java.math.BigDecimal",
+      "qualifiedType" : "java.math.BigDecimal",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.math.BigDecimal",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -538,6 +604,9 @@
     "parameters" : [ {
       "name" : "size",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -562,6 +631,9 @@
     "parameters" : [ {
       "name" : "name",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -586,6 +658,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "double",
+      "qualifiedType" : "double",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam double",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -610,6 +685,9 @@
     "parameters" : [ {
       "name" : "color",
       "type" : "recorder.web.Color",
+      "qualifiedType" : "recorder.web.Color",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam recorder.web.Color",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -634,6 +712,9 @@
     "parameters" : [ {
       "name" : "color",
       "type" : "recorder.web.Color",
+      "qualifiedType" : "recorder.web.Color",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam recorder.web.Color",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -658,6 +739,9 @@
     "parameters" : [ {
       "name" : "name",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -670,6 +754,9 @@
     }, {
       "name" : "qty",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -694,6 +781,9 @@
     "parameters" : [ {
       "name" : "at",
       "type" : "java.time.Instant",
+      "qualifiedType" : "java.time.Instant",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.time.Instant",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -718,6 +808,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -742,6 +835,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "int[]",
+      "qualifiedType" : "int[]",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int[]",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -766,6 +862,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "java.util.List<java.lang.Integer>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.List<java.lang.Integer>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -790,6 +889,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -814,6 +916,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -838,6 +943,9 @@
     "parameters" : [ {
       "name" : "tag",
       "type" : "java.util.List<java.lang.String>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.List<java.lang.String>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -862,6 +970,9 @@
     "parameters" : [ {
       "name" : "tag",
       "type" : "java.util.List<java.lang.String>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.List<java.lang.String>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -886,6 +997,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "long",
+      "qualifiedType" : "long",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam long",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -910,6 +1024,9 @@
     "parameters" : [ {
       "name" : "all",
       "type" : "java.util.Map<java.lang.String, java.lang.String>",
+      "qualifiedType" : "java.util.Map",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.Map<java.lang.String, java.lang.String>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -934,6 +1051,9 @@
     "parameters" : [ {
       "name" : "q",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -946,6 +1066,9 @@
     }, {
       "name" : "page",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -958,6 +1081,9 @@
     }, {
       "name" : "size",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -970,6 +1096,9 @@
     }, {
       "name" : "desc",
       "type" : "boolean",
+      "qualifiedType" : "boolean",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam boolean",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -994,6 +1123,9 @@
     "parameters" : [ {
       "name" : "query",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1006,6 +1138,9 @@
     }, {
       "name" : "page",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1030,6 +1165,9 @@
     "parameters" : [ {
       "name" : "name",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1054,6 +1192,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "java.util.Optional<java.lang.Integer>",
+      "qualifiedType" : "java.util.Optional",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.Optional<java.lang.Integer>",
+      "nestedTypeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.Integer",
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1078,6 +1219,9 @@
     "parameters" : [ {
       "name" : "n",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1102,6 +1246,9 @@
     "parameters" : [ {
       "name" : "name",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1126,6 +1273,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "java.util.UUID",
+      "qualifiedType" : "java.util.UUID",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.util.UUID",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1150,6 +1300,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "boolean",
+      "qualifiedType" : "boolean",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable boolean",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1173,6 +1326,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.time.LocalDate",
+      "qualifiedType" : "java.time.LocalDate",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1204,6 +1360,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.math.BigDecimal",
+      "qualifiedType" : "java.math.BigDecimal",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.math.BigDecimal",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1227,6 +1386,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "double",
+      "qualifiedType" : "double",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable double",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1250,6 +1412,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "recorder.web.Color",
+      "qualifiedType" : "recorder.web.Color",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable recorder.web.Color",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1273,6 +1438,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1296,6 +1464,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1319,6 +1490,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "long",
+      "qualifiedType" : "long",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable long",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1342,6 +1516,9 @@
     "parameters" : [ {
       "name" : "nope",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1365,6 +1542,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "long",
+      "qualifiedType" : "long",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable long",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1388,6 +1568,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.lang.Integer",
+      "qualifiedType" : "java.lang.Integer",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.Integer",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1411,6 +1594,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "short",
+      "qualifiedType" : "short",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable short",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1434,6 +1620,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1457,6 +1646,9 @@
     "parameters" : [ {
       "name" : "v",
       "type" : "java.util.UUID",
+      "qualifiedType" : "java.util.UUID",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.util.UUID",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1480,6 +1672,9 @@
     "parameters" : [ {
       "name" : "ps",
       "type" : "java.util.List<recorder.web.Person>",
+      "qualifiedType" : "java.util.List",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.util.List<recorder.web.Person>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -1501,6 +1696,9 @@
     "parameters" : [ {
       "name" : "m",
       "type" : "java.util.Map<java.lang.String, java.lang.Object>",
+      "qualifiedType" : "java.util.Map",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.util.Map<java.lang.String, java.lang.Object>",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -1522,6 +1720,9 @@
     "parameters" : [ {
       "name" : "p",
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -1543,6 +1744,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "long",
+      "qualifiedType" : "long",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable long",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -1554,6 +1758,9 @@
     }, {
       "name" : "p",
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -1575,6 +1782,9 @@
     "parameters" : [ {
       "name" : "d",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1671,6 +1881,9 @@
     "parameters" : [ {
       "name" : "code",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -1683,6 +1896,9 @@
     }, {
       "name" : "reason",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -2049,6 +2265,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "boolean",
+      "qualifiedType" : "boolean",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam boolean",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -2157,6 +2376,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "org.springframework.web.util.UriComponentsBuilder",
+      "qualifiedType" : "org.springframework.web.util.UriComponentsBuilder",
+      "typeDescriptor" : "org.springframework.web.util.UriComponentsBuilder",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>"
@@ -2185,6 +2407,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -2209,6 +2434,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -2245,6 +2473,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2353,6 +2584,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2449,6 +2683,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2472,6 +2709,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2507,6 +2747,9 @@
     "parameters" : [ {
       "name" : "body",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2528,6 +2771,9 @@
     "parameters" : [ {
       "name" : "body",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2549,6 +2795,9 @@
     "parameters" : [ {
       "name" : "body",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2570,6 +2819,9 @@
     "parameters" : [ {
       "name" : "body",
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -2591,6 +2843,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2602,6 +2857,9 @@
     }, {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2649,6 +2907,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2732,6 +2993,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2875,6 +3139,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2886,6 +3153,9 @@
     }, {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2933,6 +3203,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2956,6 +3229,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -2979,6 +3255,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -3062,6 +3341,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -3085,6 +3367,9 @@
     "parameters" : [ {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -3096,6 +3381,9 @@
     }, {
       "name" : null,
       "type" : "java.lang.String",
+      "qualifiedType" : "java.lang.String",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable java.lang.String",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -3155,6 +3443,9 @@
     "parameters" : [ {
       "name" : "m",
       "type" : "recorder.web.ValidatedMisc",
+      "qualifiedType" : "recorder.web.ValidatedMisc",
+      "typeDescriptor" : "@jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedMisc",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "jakarta.validation.Valid",
         "attributes" : { }
@@ -3179,6 +3470,9 @@
     "parameters" : [ {
       "name" : "o",
       "type" : "recorder.web.ValidatedOrder",
+      "qualifiedType" : "recorder.web.ValidatedOrder",
+      "typeDescriptor" : "@jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedOrder",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "jakarta.validation.Valid",
         "attributes" : { }
@@ -3203,6 +3497,9 @@
     "parameters" : [ {
       "name" : "o",
       "type" : "recorder.web.ValidatedOrder",
+      "qualifiedType" : "recorder.web.ValidatedOrder",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedOrder",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -3224,6 +3521,9 @@
     "parameters" : [ {
       "name" : "o",
       "type" : "recorder.web.ValidatedOrder",
+      "qualifiedType" : "recorder.web.ValidatedOrder",
+      "typeDescriptor" : "@org.springframework.validation.annotation.Validated @org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedOrder",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.validation.annotation.Validated",
         "attributes" : {
@@ -3250,6 +3550,9 @@
     "parameters" : [ {
       "name" : "l",
       "type" : "recorder.web.ValidatedOrder$Line",
+      "qualifiedType" : "recorder.web.ValidatedOrder$Line",
+      "typeDescriptor" : "@jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedOrder$Line",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "jakarta.validation.Valid",
         "attributes" : { }
@@ -3346,6 +3649,9 @@
     "parameters" : [ {
       "name" : "id",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.PathVariable int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.PathVariable",
         "attributes" : {
@@ -3357,6 +3663,9 @@
     }, {
       "name" : "qty",
       "type" : "int",
+      "qualifiedType" : "int",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestParam int",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestParam",
         "attributes" : {
@@ -3489,6 +3798,9 @@
     "parameters" : [ {
       "name" : "p",
       "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "org.springframework.web.bind.annotation.RequestBody",
         "attributes" : {
@@ -3510,6 +3822,9 @@
     "parameters" : [ {
       "name" : "o",
       "type" : "recorder.web.ValidatedOrder",
+      "qualifiedType" : "recorder.web.ValidatedOrder",
+      "typeDescriptor" : "@jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody recorder.web.ValidatedOrder",
+      "nestedTypeDescriptor" : null,
       "annotations" : [ {
         "type" : "jakarta.validation.Valid",
         "attributes" : { }
@@ -3555,6 +3870,32 @@
       },
       "returns" : "void"
     } ]
+  },
+  "controllerTypes" : {
+    "recorder.web.BindController" : {
+      "assignable" : [ "recorder.web.BindController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    },
+    "recorder.web.ErrorsController" : {
+      "assignable" : [ "recorder.web.ErrorsController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    },
+    "recorder.web.ResponseController" : {
+      "assignable" : [ "recorder.web.ResponseController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    },
+    "recorder.web.RoutingController" : {
+      "assignable" : [ "recorder.web.RoutingController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    },
+    "recorder.web.ValidationController" : {
+      "assignable" : [ "recorder.web.ValidationController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    },
+    "recorder.web.advised.AdvisedController" : {
+      "assignable" : [ "recorder.web.advised.AdvisedController", "java.lang.Object" ],
+      "annotations" : [ "org.springframework.web.bind.annotation.RestController", "org.springframework.web.bind.annotation.RequestMapping", "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.ResponseBody", "org.springframework.web.bind.annotation.Mapping", "org.springframework.aot.hint.annotation.Reflective", "org.springframework.stereotype.Component", "org.springframework.stereotype.Indexed" ]
+    }
   },
   "advice" : [ {
     "class" : "recorder.web.advised.FirstAdvice",
@@ -3630,5 +3971,20 @@
       "responseStatus" : null,
       "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
     } ]
-  } ]
+  } ],
+  "exceptionTypes" : {
+    "java.lang.ArrayIndexOutOfBoundsException" : [ "java.lang.IndexOutOfBoundsException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.ClassCastException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.IllegalArgumentException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.IllegalStateException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.NumberFormatException" : [ "java.lang.IllegalArgumentException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.RuntimeException" : [ "java.lang.Exception", "java.lang.Throwable" ],
+    "java.lang.SecurityException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "org.springframework.http.converter.HttpMessageNotReadableException" : [ "org.springframework.http.converter.HttpMessageConversionException", "org.springframework.core.NestedRuntimeException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "org.springframework.web.bind.MethodArgumentNotValidException" : [ "org.springframework.validation.BindException", "java.lang.Exception", "java.lang.Throwable" ],
+    "org.springframework.web.bind.MissingServletRequestParameterException" : [ "org.springframework.web.bind.MissingRequestValueException", "org.springframework.web.bind.ServletRequestBindingException", "jakarta.servlet.ServletException", "java.lang.Exception", "java.lang.Throwable" ],
+    "org.springframework.web.method.annotation.MethodArgumentTypeMismatchException" : [ "org.springframework.beans.TypeMismatchException", "org.springframework.beans.PropertyAccessException", "org.springframework.beans.BeansException", "org.springframework.core.NestedRuntimeException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "recorder.web.advised.DomainException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
+    "recorder.web.advised.SubDomainException" : [ "recorder.web.advised.DomainException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ]
+  }
 }

@@ -253,7 +253,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.465+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"2147483648\\\"\",\"path\":\"/bind/path/int/2147483648\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.904+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"2147483648\\\"\",\"path\":\"/bind/path/int/2147483648\"}"
    }
   },
   {
@@ -269,7 +269,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.466+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/int/abc\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.910+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/int/abc\"}"
    }
   },
   {
@@ -288,7 +288,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.467+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1.5\\\"\",\"path\":\"/bind/path/int/1.5\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.917+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1.5\\\"\",\"path\":\"/bind/path/int/1.5\"}"
    }
   },
   {
@@ -304,7 +304,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.473+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1e3\\\"\",\"path\":\"/bind/path/int/1e3\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.933+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1e3\\\"\",\"path\":\"/bind/path/int/1e3\"}"
    }
   },
   {
@@ -320,7 +320,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.474+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1_000\\\"\",\"path\":\"/bind/path/int/1_000\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.937+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1_000\\\"\",\"path\":\"/bind/path/int/1_000\"}"
    }
   },
   {
@@ -341,7 +341,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.498+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource bind/path/int.\",\"path\":\"/bind/path/int/\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.940+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource bind/path/int.\",\"path\":\"/bind/path/int/\"}"
    }
   },
   {
@@ -376,7 +376,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.532+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"9223372036854775808\\\"\",\"path\":\"/bind/path/long/9223372036854775808\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.944+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"9223372036854775808\\\"\",\"path\":\"/bind/path/long/9223372036854775808\"}"
    }
   },
   {
@@ -392,7 +392,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.588+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"12L\\\"\",\"path\":\"/bind/path/long/12L\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.945+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"12L\\\"\",\"path\":\"/bind/path/long/12L\"}"
    }
   },
   {
@@ -446,7 +446,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.698+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/integer/x\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.949+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/integer/x\"}"
    }
   },
   {
@@ -481,7 +481,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.721+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'short'; Value out of range. Value:\\\"32768\\\" Radix:10\",\"path\":\"/bind/path/short/32768\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.951+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'short'; Value out of range. Value:\\\"32768\\\" Radix:10\",\"path\":\"/bind/path/short/32768\"}"
    }
   },
   {
@@ -668,7 +668,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.734+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [maybe]\",\"path\":\"/bind/path/bool/maybe\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.973+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [maybe]\",\"path\":\"/bind/path/bool/maybe\"}"
    }
   },
   {
@@ -684,7 +684,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.735+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [2]\",\"path\":\"/bind/path/bool/2\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:03.975+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [2]\",\"path\":\"/bind/path/bool/2\"}"
    }
   },
   {
@@ -905,7 +905,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.744+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"1,5\\\"\",\"path\":\"/bind/path/double/1,5\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.041+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"1,5\\\"\",\"path\":\"/bind/path/double/1,5\"}"
    }
   },
   {
@@ -921,7 +921,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.745+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/double/abc\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.044+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/double/abc\"}"
    }
   },
   {
@@ -1000,7 +1000,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.748+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.math.BigDecimal'; Character a is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\",\"path\":\"/bind/path/decimal/abc\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.049+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.math.BigDecimal'; Character a is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\",\"path\":\"/bind/path/decimal/abc\"}"
    }
   },
   {
@@ -1073,7 +1073,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.751+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid\",\"path\":\"/bind/path/uuid/not-a-uuid\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.055+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid\",\"path\":\"/bind/path/uuid/not-a-uuid\"}"
    }
   },
   {
@@ -1089,7 +1089,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.753+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: 123e4567e89b12d3a456426614174000\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.057+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: 123e4567e89b12d3a456426614174000\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
    }
   },
   {
@@ -1124,7 +1124,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.756+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [red]\",\"path\":\"/bind/path/enum/red\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.060+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [red]\",\"path\":\"/bind/path/enum/red\"}"
    }
   },
   {
@@ -1140,7 +1140,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.757+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [PURPLE]\",\"path\":\"/bind/path/enum/PURPLE\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.062+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [PURPLE]\",\"path\":\"/bind/path/enum/PURPLE\"}"
    }
   },
   {
@@ -1194,7 +1194,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.760+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2023-02-29]\",\"path\":\"/bind/path/date/2023-02-29\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.068+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2023-02-29]\",\"path\":\"/bind/path/date/2023-02-29\"}"
    }
   },
   {
@@ -1210,7 +1210,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.761+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2024-2-9]\",\"path\":\"/bind/path/date/2024-2-9\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.071+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2024-2-9]\",\"path\":\"/bind/path/date/2024-2-9\"}"
    }
   },
   {
@@ -1226,7 +1226,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.762+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [20240229]\",\"path\":\"/bind/path/date/20240229\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.074+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [20240229]\",\"path\":\"/bind/path/date/20240229\"}"
    }
   },
   {
@@ -1242,7 +1242,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.763+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [tomorrow]\",\"path\":\"/bind/path/date/tomorrow\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.076+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [tomorrow]\",\"path\":\"/bind/path/date/tomorrow\"}"
    }
   },
   {
@@ -1277,7 +1277,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.765+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'item-id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/named/x\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.080+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'item-id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/named/x\"}"
    }
   },
   {
@@ -1331,7 +1331,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.792+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/optional/x\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.110+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/optional/x\"}"
    }
   },
   {
@@ -1347,7 +1347,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T23:24:31.799+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.web.bind.MissingPathVariableException\",\"message\":\"Required path variable 'nope' is not present.\",\"path\":\"/bind/path/missing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:01:04.113+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.web.bind.MissingPathVariableException\",\"message\":\"Required path variable 'nope' is not present.\",\"path\":\"/bind/path/missing\"}"
    }
   }
  ]

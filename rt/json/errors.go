@@ -49,6 +49,22 @@ type Error struct {
 	// TargetType is the Java type the failing value was being read as,
 	// when Jackson records one (MismatchedInputException.getTargetType).
 	TargetType string
+	// RootClass and RootMessage are the innermost cause of Jackson's
+	// exception when that is another exception (what Spring's
+	// getMostSpecificCause returns): the java.time exception behind a
+	// failed date, or the parser's exception behind the
+	// JsonMappingException a reference chain wraps it in. Empty when
+	// the exception is its own root, or when Cause is.
+	RootClass, RootMessage string
+}
+
+// MostSpecific is the class and message of the innermost cause this
+// error knows: its root, or itself.
+func (e *Error) MostSpecific() (class, message string) {
+	if e.RootClass != "" {
+		return e.RootClass, e.RootMessage
+	}
+	return e.Class, e.Error()
 }
 
 // Ref is one link of a reference chain: a property of a class, or an
@@ -125,6 +141,9 @@ func (e *Error) Definition() bool { return e.Class == ClassDefinition }
 // JsonMappingException with the same message and location.
 func (e *Error) wrap(r Ref) *Error {
 	if !e.mapping() {
+		if e.RootClass == "" {
+			e.RootClass, e.RootMessage = e.Class, e.Error()
+		}
 		e.Class = ClassMapping
 	}
 	e.Path = append([]Ref{r}, e.Path...)

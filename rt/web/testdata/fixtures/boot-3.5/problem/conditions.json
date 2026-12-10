@@ -98,7 +98,7 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "PUT, PATCH, POST, GET"
+      "GET, PUT, PATCH, POST"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -139,7 +139,7 @@
       ""
      ],
      "Allow": [
-      "PUT,PATCH,POST,GET,HEAD,OPTIONS"
+      "GET,HEAD,PUT,PATCH,POST,OPTIONS"
      ],
      "Content-Length": [
       "0"

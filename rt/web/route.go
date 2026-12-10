@@ -249,18 +249,97 @@ func (r *Route) matchPath(q *request) (*PathPattern, map[string]string) {
 	return best, bestVars
 }
 
-// producesIndex is the position of the first acceptable type the
-// route's produces condition matches; routes without the condition sort
-// by it as if they matched everything.
-func (r *Route) producesIndex(q *request) int {
-	for i, a := range q.accept {
-		for _, e := range r.produces {
+// matchingProduces is the produces condition as it matched the request:
+// the expressions that match, or */* for a mapping without the
+// condition (ProducesRequestCondition.getMatchingCondition and
+// getExpressionsToCompare).
+func (r *Route) matchingProduces(q *request) []MediaType {
+	var out []MediaType
+	for _, e := range r.produces {
+		for _, a := range q.accept {
 			if e.media.CompatibleWith(a) != e.negated {
-				return i
+				out = append(out, e.media)
+				break
 			}
 		}
 	}
-	return len(q.accept)
+	if len(out) == 0 {
+		return []MediaType{MediaAll}
+	}
+	return out
+}
+
+// compareMime is MimeType.compareTo: by type, subtype, then parameters.
+func compareMime(a, b MediaType) int {
+	if d := strings.Compare(strings.ToLower(a.Type), strings.ToLower(b.Type)); d != 0 {
+		return d
+	}
+	if d := strings.Compare(strings.ToLower(a.Subtype), strings.ToLower(b.Subtype)); d != 0 {
+		return d
+	}
+	if d := len(a.Params) - len(b.Params); d != 0 {
+		return d
+	}
+	sorted := func(m MediaType) [][2]string {
+		ps := append([][2]string{}, m.Params...)
+		sort.Slice(ps, func(i, j int) bool { return strings.ToLower(ps[i][0]) < strings.ToLower(ps[j][0]) })
+		return ps
+	}
+	pa, pb := sorted(a), sorted(b)
+	for i := range pa {
+		if d := strings.Compare(strings.ToLower(pa[i][0]), strings.ToLower(pb[i][0])); d != 0 {
+			return d
+		}
+		if d := strings.Compare(pa[i][1], pb[i][1]); d != 0 {
+			return d
+		}
+	}
+	return 0
+}
+
+// compareProduces is ProducesRequestCondition.compareTo, as written:
+// for each acceptable type in order, the conditions are compared by
+// the index of the expression equal to it, then of the one it includes.
+func compareProduces(a, b *Route, q *request) int {
+	if len(a.produces) == 0 && len(b.produces) == 0 {
+		return 0
+	}
+	ea, eb := a.matchingProduces(q), b.matchingProduces(q)
+	index := func(exprs []MediaType, test func(e MediaType) bool) int {
+		for i, e := range exprs {
+			if test(e) {
+				return i
+			}
+		}
+		return -1
+	}
+	compare := func(i1, i2 int) int {
+		if i1 != i2 {
+			return i2 - i1
+		}
+		if i1 == -1 {
+			return 0
+		}
+		m1, m2 := ea[i1], eb[i2]
+		switch {
+		case m1.moreSpecific(m2):
+			return -1
+		case m2.moreSpecific(m1):
+			return 1
+		}
+		return compareMime(m1, m2)
+	}
+	for _, acc := range q.accept {
+		equal := func(e MediaType) bool { return e.EqualsTypeAndSubtype(acc) }
+		if d := compare(index(ea, equal), index(eb, equal)); d != 0 {
+			return d
+		}
+		included := func(e MediaType) bool { return acc.Includes(e) }
+		if d := compare(index(ea, included), index(eb, included)); d != 0 {
+			return d
+		}
+	}
+	return 0
 }
 
 // compareMatches is RequestMappingInfo.compareTo: negative when a is
@@ -295,10 +374,8 @@ func compareMatches(a, b *match, q *request) int {
 			return 1
 		}
 	}
-	if len(a.route.produces) > 0 || len(b.route.produces) > 0 {
-		if d := a.route.producesIndex(q) - b.route.producesIndex(q); d != 0 {
-			return d
-		}
+	if d := compareProduces(a.route, b.route, q); d != 0 {
+		return d
 	}
 	return compareMethods(a.route, b.route)
 }

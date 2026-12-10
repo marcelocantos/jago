@@ -112,6 +112,60 @@ func newNotValid(c *Ctx, b *BodyArg, result *BindingResult) *MethodArgumentNotVa
 	return e
 }
 
+// argument is a constraint attribute as SpringValidatorAdapter passes
+// it on: a String becomes a resolvable message, the rest stay values.
+func argument(jdk *json.JDK, a any) any {
+	switch x := a.(type) {
+	case string:
+		m := jdk.NewMap("java.util.LinkedHashMap")
+		jdk.Put(m, "defaultMessage", x)
+		codes := jdk.NewCollection("java.util.ArrayList")
+		jdk.Add(codes, x)
+		jdk.Put(m, "codes", codes)
+		jdk.Put(m, "arguments", nil)
+		return m
+	case float64:
+		if x == float64(int64(x)) {
+			n := int64(x)
+			return &n
+		}
+		return &x
+	case int64:
+		return &x
+	case bool:
+		return &x
+	case []any:
+		l := jdk.NewCollection("java.util.ArrayList")
+		for _, e := range x {
+			if s, ok := e.(string); ok {
+				// An enum constant (Pattern.Flag) is written by name.
+				jdk.Add(l, s)
+				continue
+			}
+			jdk.Add(l, argument(jdk, e))
+		}
+		return l
+	}
+	return a
+}
+
+// rejected is a rejected value as the error body can carry it: a Java
+// array (a Go slice) is written as a list.
+func rejected(jdk *json.JDK, v any) any {
+	rv := reflect.ValueOf(v)
+	if !rv.IsValid() || rv.Kind() != reflect.Slice {
+		return v
+	}
+	if _, bytes := v.([]int8); bytes {
+		return v
+	}
+	l := jdk.NewCollection("java.util.ArrayList")
+	for i := 0; i < rv.Len(); i++ {
+		jdk.Add(l, rv.Index(i).Interface())
+	}
+	return l
+}
+
 // errorAttributes is the "errors" member of Boot's error body.
 func (r *BindingResult) errorAttributes(jdk *json.JDK) any {
 	list := jdk.NewCollection("java.util.ArrayList")
@@ -126,7 +180,7 @@ func (r *BindingResult) errorAttributes(jdk *json.JDK) any {
 		m := jdk.NewMap("java.util.LinkedHashMap")
 		jdk.Put(m, "objectName", fe.ObjectName)
 		jdk.Put(m, "field", fe.Field)
-		jdk.Put(m, "rejectedValue", fe.RejectedValue)
+		jdk.Put(m, "rejectedValue", rejected(jdk, fe.RejectedValue))
 		jdk.Put(m, "codes", strs(fe.Codes))
 		args := jdk.NewCollection("java.util.ArrayList")
 		res := jdk.NewMap("java.util.LinkedHashMap")
@@ -136,7 +190,7 @@ func (r *BindingResult) errorAttributes(jdk *json.JDK) any {
 		jdk.Put(res, "code", fe.Field)
 		jdk.Add(args, res)
 		for _, a := range fe.Arguments {
-			jdk.Add(args, a)
+			jdk.Add(args, argument(jdk, a))
 		}
 		jdk.Put(m, "arguments", args)
 		jdk.Put(m, "defaultMessage", fe.DefaultMessage)
@@ -671,7 +725,11 @@ type ValidatedClass struct {
 // ValidatedProperty is one PropertyDescriptor.
 type ValidatedProperty struct {
 	// Type is the property's generic type name.
-	Type        string           `json:"type"`
+	Type string `json:"type"`
+	// Readable says whether Spring's BeanWrapper can read the property
+	// (it has a getter); only then do error codes carry its type. Null
+	// in a dump that predates the field means readable.
+	Readable    *bool            `json:"readable"`
 	Cascaded    bool             `json:"cascaded"`
 	Constraints []ConstraintInfo `json:"constraints"`
 	Elements    []ElementInfo    `json:"elements"`
@@ -778,6 +836,7 @@ func BuildValidators(d *ValidationDump, jdk *json.JDK, getter func(class, proper
 				return nil, fmt.Errorf("web: no accessor for %s.%s", class, name)
 			}
 			p := &ValidProp{Name: name, JavaType: rawType(pi.Type), Get: get}
+			readable := pi.Readable == nil || *pi.Readable
 			var err error
 			if p.Constraints, err = convert(class, pi.Constraints); err != nil {
 				return nil, err
@@ -788,7 +847,7 @@ func BuildValidators(d *ValidationDump, jdk *json.JDK, getter func(class, proper
 					return nil, fmt.Errorf("web: not implemented: nested container element constraints on %s.%s", class, name)
 				}
 				args := typeArgs(pi.Type)
-				if el.TypeArgument < len(args) {
+				if el.TypeArgument < len(args) && readable {
 					p.ElementType = rawType(args[el.TypeArgument])
 				}
 				if p.Element, err = convert(class, el.Constraints); err != nil {
@@ -808,6 +867,11 @@ func BuildValidators(d *ValidationDump, jdk *json.JDK, getter func(class, proper
 				if p.Cascade == nil {
 					return nil, fmt.Errorf("web: %s.%s cascades into %s, which the dump does not describe", class, name, cascadeTo)
 				}
+			}
+			if !readable {
+				// No getter: Spring cannot tell the field's type, and the
+				// error codes leave it out.
+				p.JavaType = ""
 			}
 			out[class].Props = append(out[class].Props, p)
 		}

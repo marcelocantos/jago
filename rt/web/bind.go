@@ -20,9 +20,6 @@ type Param struct {
 	// Name is the request-side name: the path variable, request
 	// parameter, header or cookie.
 	Name string
-	// JavaName is the Java parameter's own name when it differs from
-	// Name; type-mismatch messages use it.
-	JavaName string
 	// Required is the annotation's required attribute; Default its
 	// defaultValue (nil when not given), which implies not required.
 	Required bool
@@ -49,7 +46,10 @@ type Converter struct {
 	// editor's message when the type has one.
 	Convert func(text string) (v any, null bool, fail *string)
 	// multi is set for collections, arrays and Optional.
-	multi func(c *Ctx, p *Param, values []string) (any, bool)
+	multi    func(c *Ctx, p *Param, values []string) (any, bool)
+	optional bool
+	// text marks the String converter: several values are joined.
+	text bool
 }
 
 func failure(format string, args ...any) *string {
@@ -186,7 +186,7 @@ func box[T any](v T, primitive bool) any {
 // The converters of the types that need nothing from the Java runtime.
 var (
 	// String leaves the text as it is.
-	String = &Converter{Convert: func(text string) (any, bool, *string) { return text, false, nil }}
+	String = &Converter{text: true, Convert: func(text string) (any, bool, *string) { return text, false, nil }}
 
 	Int       = integer(32, true, func(v int64) any { return int32(v) })
 	IntBox    = integer(32, false, func(v int64) any { x := int32(v); return &x })
@@ -413,13 +413,21 @@ func Temporal(jdk *json.JDK, kind json.Kind, format *DateFormat) *Converter {
 	if err != nil {
 		panic(err)
 	}
+	fallback := map[json.Kind]*json.Formatter{
+		json.KindLocalDate: json.ISOLocalDate, json.KindLocalTime: json.ISOLocalTime,
+		json.KindLocalDateTime: json.ISOLocalDateTime, json.KindInstant: json.ISOInstant,
+	}[kind]
 	return &Converter{Convert: func(text string) (any, bool, *string) {
 		if strings.TrimSpace(text) == "" {
 			return nil, true, nil
 		}
 		res, derr := fm.Parse(text)
 		if derr != nil {
-			return nil, false, new(string)
+			// TemporalAccessorParser falls back to the type's own
+			// parse method: the ISO form.
+			if res, derr = fallback.Parse(text); derr != nil {
+				return nil, false, new(string)
+			}
 		}
 		switch kind {
 		case json.KindLocalDate:
@@ -477,7 +485,11 @@ func ListOf(elem *Converter) *Converter {
 						cause = *whole
 					}
 				}
-				panic(c.mismatch(p, elem, strings.Join(values, ","), source, cause, f))
+				var value any = strings.Join(values, ",")
+				if len(values) > 1 {
+					value = append([]string{}, values...)
+				}
+				panic(c.mismatch(p, elem, value, source, cause, f))
 			}
 			out = append(out, v)
 		}
@@ -497,14 +509,17 @@ func ArrayOf(elem *Converter, make func(elems []any) any) *Converter {
 // Optional is a parameter declared java.util.Optional<T>: its value is
 // the converted T or nil, which the generated adapter wraps.
 func Optional(elem *Converter) *Converter {
-	return &Converter{multi: func(c *Ctx, p *Param, values []string) (any, bool) {
+	return &Converter{optional: true, multi: func(c *Ctx, p *Param, values []string) (any, bool) {
 		if len(values) == 0 {
 			return nil, true
 		}
 		text := strings.Join(values, ",")
 		v, null, fail := elem.Convert(text)
 		if fail != nil {
-			panic(c.mismatch(p, elem, text, "java.lang.String", *fail, text))
+			// The conversion service converts to Optional: no property
+			// editor's message, whatever the element type.
+			panic(newTypeMismatch(p, text, "java.lang.String",
+				"Failed to convert from type [java.lang.String] to type ["+p.Descriptor+"] for value ["+text+"]"))
 		}
 		return v, null
 	}}
@@ -541,14 +556,9 @@ func (c *Ctx) bind(p *Param, conv *Converter, values []string, present bool, src
 		switch {
 		case p.Default != nil:
 			values, present = []string{*p.Default}, true
-		case conv.multi != nil:
-			if v, null := conv.multi(c, p, nil); !null || !p.Required {
-				return v
-			}
-			if _, optional := interface{}(nil), strings.HasSuffix(p.Type, "Optional"); optional {
-				return nil
-			}
-			panic(src.missing(p.Name, p.Type, false))
+		case conv.optional:
+			// An absent Optional<T> is Optional.empty().
+			return nil
 		case p.Required:
 			panic(src.missing(p.Name, p.Type, false))
 		case conv.Primitive:
@@ -560,7 +570,7 @@ func (c *Ctx) bind(p *Param, conv *Converter, values []string, present bool, src
 	}
 	if conv.multi != nil {
 		v, null := conv.multi(c, p, values)
-		if null && p.Required && p.Default == nil && !strings.HasSuffix(p.Type, "Optional") {
+		if null && p.Required && p.Default == nil && !conv.optional {
 			panic(src.missing(p.Name, p.Type, true))
 		}
 		return v
@@ -571,9 +581,16 @@ func (c *Ctx) bind(p *Param, conv *Converter, values []string, present bool, src
 	sourceType := "java.lang.String"
 	var value any = text
 	if len(values) > 1 {
-		sourceType = "java.lang.String[]"
+		sourceType, value = "java.lang.String[]", append([]string{}, values...)
 	}
 	v, null, fail := conv.Convert(text)
+	if len(values) > 1 && !conv.text {
+		// ArrayToObjectConverter converts the first element; when that
+		// fails, the property editor is given the joined text.
+		if first, firstNull, firstFail := conv.Convert(values[0]); firstFail == nil {
+			v, null, fail = first, firstNull, nil
+		}
+	}
 	if fail != nil {
 		panic(c.mismatch(p, conv, value, sourceType, *fail, text))
 	}
@@ -657,9 +674,18 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 	if !noContentType {
 		m, err := ParseMediaType(ctHeader)
 		if err != nil {
-			panic(newMediaTypeNotSupported(err.Error(), true, nil, r.Method))
+			panic(newMediaTypeNotSupported(err.Error(), true, []MediaType{MediaJSON, MediaJSONPlus}, r.Method))
 		}
 		ct = m
+	}
+	if _, has := ct.Param("charset"); !has && !noContentType && !ct.Concrete() {
+		// ServletServerHttpRequest re-sets the Content-Type with the
+		// request's character encoding, and HttpHeaders refuses a wildcard.
+		what := "subtype"
+		if ct.Type == "*" {
+			what = "type"
+		}
+		panic(c.app.javaException("java.lang.IllegalArgumentException", "Content-Type cannot contain wildcard "+what+" '*'"))
 	}
 	var value any
 	read := false
@@ -708,11 +734,17 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 	return value
 }
 
+// ctHeader0 is the request's content type as ServletServerHttpRequest
+// reports it: with the request's character encoding (which Boot's
+// CharacterEncodingFilter sets to UTF-8) when it names none.
 func ctHeader0(header string, ct MediaType) string {
 	if header == "" {
 		return ct.String()
 	}
 	if m, err := ParseMediaType(header); err == nil {
+		if _, has := m.Param("charset"); !has {
+			m = m.WithCharset("UTF-8")
+		}
 		return m.String()
 	}
 	return header

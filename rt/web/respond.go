@@ -210,11 +210,18 @@ func (c *Ctx) selectMediaType(producible []MediaType, fallback []MediaType) Medi
 // write is AbstractMessageConverterMethodProcessor.writeWithMessageConverters
 // for a non-null body: a String, a byte array, or a value for Jackson.
 func (c *Ctx) write(v any, t *json.Type) {
+	if s := c.res.status / 100; c.q.badAccept && (s == 4 || s == 5) {
+		// An Accept header that does not parse: Spring leaves the body
+		// of an error response out rather than fail again.
+		return
+	}
 	switch x := v.(type) {
 	case string:
+		preset := c.res.header.Get("Content-Type") != ""
 		m := c.selectMediaType(stringProducible, nil)
-		// StringHttpMessageConverter adds its charset except for JSON.
-		if _, has := m.Param("charset"); !has && !(MediaJSON.Includes(m) || m.Type == "application" && strings.HasSuffix(m.Subtype, "+json")) {
+		// StringHttpMessageConverter adds its charset to the type it
+		// chose, except for JSON; a Content-Type the handler set stays.
+		if _, has := m.Param("charset"); !has && !preset && !(MediaJSON.Includes(m) || m.Type == "application" && strings.HasSuffix(m.Subtype, "+json")) {
 			m = m.WithCharset("UTF-8")
 		}
 		body := []byte(x)
@@ -223,11 +230,8 @@ func (c *Ctx) write(v any, t *json.Type) {
 		}
 		c.commit(m, body)
 	case []int8:
+		// ByteArrayHttpMessageConverter writes for any media type.
 		m := c.selectMediaType(bytesProducible, nil)
-		if !MediaOctet.Includes(m) && jsonCompatible(m) {
-			c.writeJSON(m, v, t)
-			return
-		}
 		raw := make([]byte, len(x))
 		for i, b := range x {
 			raw[i] = byte(b)
@@ -355,11 +359,13 @@ func (c *Ctx) writeProblem(p *ProblemDetail) {
 	jdk := c.app.cfg.JSON.Config().JDK
 	m := jdk.NewMap("java.util.LinkedHashMap")
 	jdk.Put(m, "type", problemType(p))
-	if t := problemTitle(p); t != NullString {
+	// ProblemDetail is written NON_EMPTY: an empty title or detail is
+	// left out like a null one.
+	if t := problemTitle(p); t != NullString && t != "" {
 		jdk.Put(m, "title", t)
 	}
 	jdk.Put(m, "status", boxInt(p.Status))
-	if p.Detail != NullString {
+	if p.Detail != NullString && p.Detail != "" {
 		jdk.Put(m, "detail", p.Detail)
 	}
 	instance := p.Instance
@@ -390,6 +396,11 @@ func (c *Ctx) include(setting, param string) bool {
 // renderError writes the error response for a sendError or an
 // unresolved exception: what Boot's /error mapping produces.
 func (a *App) renderError(c *Ctx) {
+	if c.Request.Method == http.MethodTrace {
+		// The error dispatch keeps the method, and the DispatcherServlet
+		// does not dispatch TRACE: the response stays empty.
+		return
+	}
 	status := c.res.status
 	direct := c.exception == nil && !c.res.hasMessage && c.q.rawPath == a.cfg.Error.Path && c.route == nil
 	if status == http.StatusNoContent {

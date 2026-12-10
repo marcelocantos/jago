@@ -138,6 +138,10 @@ type EntityBuilder struct {
 
 // EntityStatus is ResponseEntity.status(int).
 func EntityStatus(code int) *EntityBuilder {
+	if code < 100 || code > 999 {
+		// HttpStatusCode.valueOf.
+		panic(newJava("java.lang.IllegalArgumentException", "Status code '"+strconv.Itoa(code)+"' should be a three-digit positive integer"))
+	}
 	return &EntityBuilder{status: code, headers: NewHttpHeaders()}
 }
 

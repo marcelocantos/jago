@@ -304,6 +304,9 @@ type Ctx struct {
 // Servlet returns the container's request and response objects.
 func (c *Ctx) Servlet() (*ServletRequest, *ServletResponse) { return c.req, c.res }
 
+// App returns the application handling the request.
+func (c *Ctx) App() *App { return c.app }
+
 // Context returns the request's context.
 func (c *Ctx) Context() context.Context { return c.Request.Context() }
 
@@ -402,6 +405,21 @@ func rejectedByTomcat(path string) bool {
 	return !ok
 }
 
+// NotConvertedHeader marks the 501 this package answers when the
+// mapping Spring would choose is not converted and no upstream is
+// configured; its value is the handler method.
+const NotConvertedHeader = "X-Jago-Not-Converted"
+
+// tomcatErrorPage is the page Tomcat's error report valve writes, as
+// Boot configures it (no report, no server information).
+func tomcatErrorPage(status int) string {
+	title := fmt.Sprintf("HTTP Status %d \u2013 %s", status, http.StatusText(status))
+	return `<!doctype html><html lang="en"><head><title>` + title + `</title><style type="text/css">` +
+		`body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} ` +
+		`h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} ` +
+		`.line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>` + title + `</h1></body></html>`
+}
+
 // ServeHTTP answers a request, or proxies it to the Java service.
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path, query := splitTarget(r.RequestURI)
@@ -439,8 +457,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		q.path, _ = parsePath(path)
 		lk = a.find(q)
 	}
-	converted := lk != nil && lk.match != nil && lk.match.route.Handler != nil
-	if a.proxy != nil && !converted {
+	// converted is false only when Spring would choose a mapping that
+	// stays on Java; without an upstream, everything else is answered here.
+	converted := lk == nil || lk.match == nil || lk.match.route.Handler != nil
+	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil) {
 		a.proxy.ServeHTTP(w, r)
 		return
 	}
@@ -462,15 +482,23 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.Method == http.MethodTrace:
-		// Tomcat refuses TRACE itself, before any filter runs.
+		// Tomcat refuses TRACE itself, before any filter runs; the error
+		// dispatch follows as for any sendError.
 		c.res.header.Set("Allow", "HEAD, DELETE, POST, GET, OPTIONS, PUT")
 		c.res.SendError(http.StatusMethodNotAllowed, "TRACE method is not allowed")
-		c.res.error = false
 	case container:
-		// Tomcat's own 400 page is not reproduced.
+		// Tomcat refuses the request target itself, with its own page.
 		c.res.status = http.StatusBadRequest
+		c.res.header.Set("Content-Type", "text/html;charset=utf-8")
+		c.res.header.Set("Content-Language", "en")
+		c.res.body = []byte(tomcatErrorPage(http.StatusBadRequest))
+	case !converted:
+		// The mapping Spring would choose stays on Java and there is no
+		// Java service to hand the request to.
+		c.res.status = http.StatusNotImplemented
+		c.res.header.Set(NotConvertedHeader, lk.match.route.Method)
 		c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
-		c.res.body = []byte("jago: not implemented: a request target the servlet container rejects before Spring sees it")
+		c.res.body = []byte("jago: " + lk.match.route.Method + " is not converted and no upstream is configured")
 	default:
 		thrown := a.filtered(c, func() { a.dispatch(c, lk) })
 		if thrown != nil && !c.res.committed {
@@ -531,6 +559,10 @@ func (c *Ctx) flush(w http.ResponseWriter) {
 	for k, v := range c.res.header {
 		h[k] = v
 	}
+	if _, ok := h["Content-Type"]; !ok {
+		// The servlet container sends none; neither may Go's server guess one.
+		h["Content-Type"] = nil
+	}
 	body := c.res.body
 	if !statusAllowsBody(c.res.status) {
 		body = nil
@@ -569,10 +601,7 @@ func (a *App) dispatch(c *Ctx, lk *lookup) {
 	case lk.allowed != nil || (lk.pathMatch && lk.consumed == nil && lk.producible == nil && lk.params == nil && q.method == http.MethodOptions):
 		panic(newMethodNotSupported(q.method, lk.allowed))
 	case lk.consumed != nil:
-		ct := "null"
-		if v := c.Request.Header.Get("Content-Type"); v != "" {
-			ct = v
-		}
+		ct := c.Request.Header.Get("Content-Type")
 		if q.badContent {
 			_, err := ParseMediaType(ct)
 			panic(newMediaTypeNotSupported(err.Error(), true, lk.consumed, q.method))
@@ -591,8 +620,19 @@ func (a *App) dispatch(c *Ctx, lk *lookup) {
 		for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
 			c.res.header.Add("Vary", v)
 		}
-		panic(newNoResource(q.method, strings.TrimPrefix(q.rawPath, "/")))
+		panic(newNoResource(q.method, resourcePath(q.rawPath)))
 	}
+}
+
+// resourcePath is the path the resource handler looks up, as
+// PathPattern.extractPathWithinPattern gives it for "/**": without
+// leading and trailing slashes, and with runs of slashes collapsed.
+func resourcePath(rawPath string) string {
+	path := strings.Trim(rawPath, "/")
+	for strings.Contains(path, "//") {
+		path = strings.ReplaceAll(path, "//", "/")
+	}
+	return path
 }
 
 func (c *Ctx) paramsDesc() string {

@@ -1524,7 +1524,9 @@ func (r *reader) readKey(t *Type, key string) (any, *Error) {
 		}
 		res, derr := ISOLocalDate.Parse(key)
 		if derr != nil {
-			return nil, r.weirdKey(t, key, fmt.Sprintf("Failed to deserialize %s: (%s) %s", t.Class, derr.Class(), derr.Message))
+			err := r.weirdKey(t, key, fmt.Sprintf("Failed to deserialize %s: (%s) %s", t.Class, derr.Class(), derr.Message))
+			err.RootClass, err.RootMessage = derr.Class(), derr.Message
+			return nil, err
 		}
 		return r.m.jdk.LocalDate.Make(res.Date), nil
 	case KindEnum:

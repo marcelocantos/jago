@@ -53,6 +53,10 @@ final class Witness {
             for (PropertyDescriptor pd : bd.getConstrainedProperties()) {
                 Map<String, Object> p = new LinkedHashMap<>();
                 p.put("type", genericType(c, pd.getPropertyName(), pd.getElementClass()));
+                // Whether Spring's BeanWrapper can read the property (it has a getter):
+                // binding errors carry the field's type only then.
+                java.beans.PropertyDescriptor bean = org.springframework.beans.BeanUtils.getPropertyDescriptor(c, pd.getPropertyName());
+                p.put("readable", bean != null && bean.getReadMethod() != null);
                 p.put("cascaded", pd.isCascaded());
                 p.put("constraints", constraints(pd.getConstraintDescriptors()));
                 p.put("elements", elements(pd.getConstrainedContainerElementTypes()));
@@ -162,6 +166,12 @@ final class Witness {
                 Map<String, Object> p = new LinkedHashMap<>();
                 p.put("name", mp.getParameterName());
                 p.put("type", mp.getGenericParameterType().getTypeName());
+                // What Spring's messages quote: the qualified parameter type, and the
+                // TypeDescriptor a failed conversion names (annotations included).
+                p.put("qualifiedType", org.springframework.util.ClassUtils.getQualifiedName(mp.getParameterType()));
+                p.put("typeDescriptor", new org.springframework.core.convert.TypeDescriptor(mp).toString());
+                p.put("nestedTypeDescriptor", mp.getParameterType() == java.util.Optional.class
+                        ? new org.springframework.core.convert.TypeDescriptor(mp.nested()).toString() : null);
                 List<Object> anns = new ArrayList<>();
                 for (Annotation a : mp.getParameterAnnotations()) {
                     Map<String, Object> am = new LinkedHashMap<>();
@@ -180,6 +190,24 @@ final class Witness {
         routes.sort((a, b) -> (a.get("controller") + " " + a.get("method")).compareTo(b.get("controller") + " " + b.get("method")));
         out.put("routes", routes);
         out.put("controllers", controllers);
+        // What advice selectors (assignableTypes, annotations) match a controller by.
+        Map<String, Object> controllerTypes = new TreeMap<>();
+        for (String name : controllers.keySet()) {
+            Class<?> type = org.springframework.util.ClassUtils.resolveClassName(name, Witness.class.getClassLoader());
+            Map<String, Object> t = new LinkedHashMap<>();
+            java.util.Set<String> assignable = new java.util.LinkedHashSet<>();
+            for (Class<?> c = type; c != null; c = c.getSuperclass()) { assignable.add(c.getName()); }
+            for (Class<?> c : org.springframework.util.ClassUtils.getAllInterfacesForClass(type)) { assignable.add(c.getName()); }
+            t.put("assignable", new ArrayList<>(assignable));
+            List<String> annotations = new ArrayList<>();
+            for (MergedAnnotation<?> ma : MergedAnnotations.from(type, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY)) {
+                String an = ma.getType().getName();
+                if (!an.startsWith("java.lang.annotation.") && !annotations.contains(an)) { annotations.add(an); }
+            }
+            t.put("annotations", annotations);
+            controllerTypes.put(name, t);
+        }
+        out.put("controllerTypes", controllerTypes);
         List<Object> advice = new ArrayList<>();
         for (ControllerAdviceBean bean : ControllerAdviceBean.findAnnotatedBeans(ctx)) {
             Class<?> type = bean.getBeanType();
@@ -204,6 +232,26 @@ final class Witness {
             advice.add(a);
         }
         out.put("advice", advice);
+        // The superclasses of every exception type a handler names, nearest first: Spring
+        // picks, among the handlers whose type the thrown exception is an instance of,
+        // the one fewest superclass steps away.
+        Map<String, Object> exceptionTypes = new TreeMap<>();
+        List<Object> all = new ArrayList<>(controllers.values());
+        for (Object a : advice) {
+            Object hs = ((Map<?, ?>) a).get("handlers");
+            if (hs != null) { all.add(hs); }
+        }
+        for (Object hs : all) {
+            for (Object h : (List<?>) hs) {
+                for (Object name : (List<?>) ((Map<?, ?>) h).get("exceptions")) {
+                    Class<?> type = org.springframework.util.ClassUtils.resolveClassName((String) name, Witness.class.getClassLoader());
+                    List<String> supers = new ArrayList<>();
+                    for (Class<?> c = type.getSuperclass(); c != null && c != Object.class; c = c.getSuperclass()) { supers.add(c.getName()); }
+                    exceptionTypes.put((String) name, supers);
+                }
+            }
+        }
+        out.put("exceptionTypes", exceptionTypes);
         return out;
     }
 

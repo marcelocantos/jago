@@ -551,7 +551,9 @@ func formatSimpleDate(f *Formatter, millis int64, loc *time.Location) (string, *
 
 // dateTimeFailure is JSR310DeserializerBase._handleDateTimeException.
 func (r *reader) dateTimeFailure(t *Type, text string, e *DateTimeError) *Error {
-	return r.weirdString(t, text, fmt.Sprintf("Failed to deserialize %s: (%s) %s", t.Class, e.Class(), e.Message))
+	err := r.weirdString(t, text, fmt.Sprintf("Failed to deserialize %s: (%s) %s", t.Class, e.Class(), e.Message))
+	err.RootClass, err.RootMessage = e.Class(), e.Message
+	return err
 }
 
 // wrongToken is DeserializationContext.wrongTokenException.
@@ -587,7 +589,7 @@ func (r *reader) intAccessor() (int32, *Error) {
 // javaTime is a DateTimeException raised outside a formatter (LocalDate.of
 // in an array form): it propagates as is and gains only a path.
 func javaTime(e *DateTimeError) *Error {
-	return &Error{Class: ClassMapping, Original: e.Message}
+	return &Error{Class: ClassMapping, Original: e.Message, RootClass: e.Class(), RootMessage: e.Message}
 }
 
 func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {

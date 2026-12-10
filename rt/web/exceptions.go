@@ -172,7 +172,14 @@ func newMediaTypeNotSupported(contentType string, parseError bool, supported []M
 		e.message = contentType
 		e.detail = "Could not parse Content-Type."
 	} else {
-		e.message = "Content-Type '" + contentType + "' is not supported"
+		// A request without a Content-Type: the message leaves the
+		// type out, the detail says 'null'.
+		e.message = "Content-Type is not supported"
+		if contentType != "" {
+			e.message = "Content-Type '" + contentType + "' is not supported"
+		} else {
+			contentType = "null"
+		}
 		e.detail = "Content-Type '" + contentType + "' is not supported."
 	}
 	if len(supported) > 0 {
@@ -273,12 +280,14 @@ func newTypeMismatch(p *Param, value any, sourceType, cause string) *MethodArgum
 	e.status = http.StatusBadRequest
 	e.plain = true
 	name := p.Name
-	if p.JavaName != "" {
-		name = p.JavaName
-	}
-	e.Name = name
 	e.message = "Method parameter '" + name + "': Failed to convert value of type '" + sourceType + "' to required type '" + p.Type + "'; " + cause
-	e.detail = "Failed to convert '" + name + "' with value: '" + fmt.Sprint(value) + "'"
+	text := fmt.Sprint(value)
+	if arr, ok := value.([]string); ok {
+		// A String[] prints as Object.toString() does: its class and
+		// identity hash, which no two runs share.
+		text = fmt.Sprintf("[Ljava.lang.String;@%x", identityHash(arr))
+	}
+	e.detail = "Failed to convert '" + name + "' with value: '" + text + "'"
 	return e
 }
 
@@ -329,13 +338,24 @@ func newJava(class, message string) *JavaException {
 }
 
 // GetMostSpecificCause is NestedRuntimeException.getMostSpecificCause:
-// the innermost cause, or the exception itself.
+// the innermost cause, or the exception itself. For a Jackson failure
+// it is a *Cause carrying the innermost exception's class and message,
+// unless a creator or factory of the application threw, in which case
+// it is that throwable.
 func (e *HttpMessageNotReadableException) GetMostSpecificCause() any {
-	if e.JSON != nil {
-		return e.JSON
+	if e.JSON == nil {
+		return e
 	}
-	return e
+	if e.JSON.Cause != nil {
+		return e.JSON.Cause
+	}
+	class, message := e.JSON.MostSpecific()
+	return &Cause{base{class: class, message: message}}
 }
+
+// Cause is an exception of a library this package stands in for
+// (Jackson, java.time), known by its class and message only.
+type Cause struct{ base }
 
 // ---- ResponseStatusException and ErrorResponseException
 
@@ -420,6 +440,45 @@ func (p *ProblemDetail) SetProperty(name string, value any) {
 	p.Properties = append(p.Properties, ProblemProperty{name, value})
 }
 
+// propertiesString is the properties map's toString(): "null" when no
+// property was set.
+func (p *ProblemDetail) propertiesString() string {
+	if len(p.Properties) == 0 {
+		return "null"
+	}
+	parts := make([]string, len(p.Properties))
+	for i, prop := range p.Properties {
+		parts[i] = prop.Name + "=" + javaToString(prop.Value)
+	}
+	return "{" + strings.Join(parts, ", ") + "}"
+}
+
+// javaToString is String.valueOf for the values this package can
+// print itself: Strings and boxed primitives.
+func javaToString(v any) string {
+	switch x := v.(type) {
+	case nil:
+		return "null"
+	case string:
+		return javaStr(x)
+	case *int32:
+		return strconv.Itoa(int(*x))
+	case *int64:
+		return strconv.FormatInt(*x, 10)
+	case *bool:
+		return strconv.FormatBool(*x)
+	case *float64:
+		return json.FormatDouble(*x)
+	case int32, int64, bool:
+		return fmt.Sprint(x)
+	case float64:
+		return json.FormatDouble(x)
+	case fmt.Stringer:
+		return x.String()
+	}
+	return fmt.Sprint(v)
+}
+
 // ErrorResponseException is org.springframework.web.ErrorResponseException.
 type ErrorResponseException struct {
 	Status  int
@@ -431,7 +490,7 @@ type ErrorResponseException struct {
 func (e *ErrorResponseException) JavaClass() string { return springWeb + "ErrorResponseException" }
 func (e *ErrorResponseException) GetMessage() string {
 	return StatusString(e.Status) + ", ProblemDetail[type='" + problemType(e.Body) + "', title='" + javaStr(problemTitle(e.Body)) +
-		"', status=" + strconv.Itoa(e.Body.Status) + ", detail='" + javaStr(e.Body.Detail) + "', instance='" + javaStr(e.Body.Instance) + "', properties='" + "null" + "']"
+		"', status=" + strconv.Itoa(e.Body.Status) + ", detail='" + javaStr(e.Body.Detail) + "', instance='" + javaStr(e.Body.Instance) + "', properties='" + e.Body.propertiesString() + "']"
 }
 func (e *ErrorResponseException) GetCause() any                 { return e.Cause }
 func (e *ErrorResponseException) Error() string                 { return e.JavaClass() + ": " + e.GetMessage() }
@@ -477,4 +536,89 @@ func problem(e ErrorResponse) *ProblemDetail {
 		p.Detail = d
 	}
 	return p
+}
+
+// ---- the class hierarchy of the exceptions above
+
+const (
+	servletException  = "jakarta.servlet.ServletException"
+	bindingException  = springWeb + "bind.ServletRequestBindingException"
+	missingValue      = springWeb + "bind.MissingRequestValueException"
+	mediaTypeEx       = springWeb + "HttpMediaTypeException"
+	nestedRuntime     = "org.springframework.core.NestedRuntimeException"
+	conversionEx      = "org.springframework.http.converter.HttpMessageConversionException"
+	errorResponseEx   = springWeb + "ErrorResponseException"
+	responseStatusEx  = springWeb + "server.ResponseStatusException"
+	javaException     = "java.lang.Exception"
+	javaRuntime       = "java.lang.RuntimeException"
+	javaThrowable     = "java.lang.Throwable"
+	errorResponseType = springWeb + "ErrorResponse"
+)
+
+// superclass is the direct superclass of each Spring exception class
+// this package raises, and of the classes between them and the JDK's.
+var superclass = map[string]string{
+	springWeb + "HttpRequestMethodNotSupportedException": servletException,
+	springWeb + "HttpMediaTypeNotSupportedException":     mediaTypeEx,
+	springWeb + "HttpMediaTypeNotAcceptableException":    mediaTypeEx,
+	mediaTypeEx: servletException,
+	springWeb + "bind.MissingServletRequestParameterException": missingValue,
+	springWeb + "bind.MissingRequestHeaderException":           missingValue,
+	springWeb + "bind.MissingRequestCookieException":           missingValue,
+	springWeb + "bind.MissingPathVariableException":            missingValue,
+	missingValue: bindingException,
+	springWeb + "bind.UnsatisfiedServletRequestParameterException": bindingException,
+	bindingException: servletException,
+	springWeb + "servlet.resource.NoResourceFoundException": servletException,
+	servletException: javaException,
+	springWeb + "method.annotation.MethodArgumentTypeMismatchException":  "org.springframework.beans.TypeMismatchException",
+	"org.springframework.beans.TypeMismatchException":                    "org.springframework.beans.PropertyAccessException",
+	"org.springframework.beans.PropertyAccessException":                  "org.springframework.beans.BeansException",
+	"org.springframework.beans.BeansException":                           nestedRuntime,
+	"org.springframework.http.converter.HttpMessageNotReadableException": conversionEx,
+	"org.springframework.http.converter.HttpMessageNotWritableException": conversionEx,
+	conversionEx: nestedRuntime,
+	springWeb + "bind.MethodArgumentNotValidException": "org.springframework.validation.BindException",
+	"org.springframework.validation.BindException":     javaException,
+	responseStatusEx: errorResponseEx,
+	errorResponseEx:  nestedRuntime,
+	nestedRuntime:    javaRuntime,
+	// The JDK exceptions this package raises itself (JavaException).
+	"java.lang.IllegalStateException":    javaRuntime,
+	"java.lang.IllegalArgumentException": javaRuntime,
+	javaRuntime:                          javaException,
+	javaException:                        javaThrowable,
+}
+
+// InstanceOf reports whether ex is one of this package's exceptions and
+// an instance of the named class (or, for ErrorResponse, implements
+// it). The generator's Matches for an @ExceptionHandler type is
+// web.InstanceOf(ex, T) or the Java runtime's own test.
+func InstanceOf(ex any, class string) bool {
+	x, ok := ex.(Exception)
+	if !ok {
+		return false
+	}
+	if class == errorResponseType {
+		_, is := ex.(ErrorResponse)
+		return is
+	}
+	for c := x.JavaClass(); c != ""; c = superclass[c] {
+		if c == class {
+			return true
+		}
+	}
+	return false
+}
+
+// identityHash stands in for System.identityHashCode of an array.
+func identityHash(arr []string) uint32 {
+	h := uint32(2166136261)
+	for _, s := range arr {
+		for i := 0; i < len(s); i++ {
+			h = (h ^ uint32(s[i])) * 16777619
+		}
+		h = (h ^ 0xff) * 16777619
+	}
+	return h & 0x7fffffff
 }

@@ -619,3 +619,43 @@ the reference configuration differs only by `environmentController`
 `--seed.quiet=true` is refused, naming the key and its allowed values.
 
 **Reversal cost.** Low.
+
+## G27. Nested conditions, @ConditionalOnJndi, and conditions no reference configuration reaches
+
+**Question.** Converting spring-petclinic-rest stopped at three
+condition questions that offered only keep-on-java: Boot's
+`DefaultServletWebSecurityCondition` (an `AllNestedConditions`),
+`MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured` (an
+`AnyNestedCondition`) and `OnJndiCondition`. Their reads are not
+derivable from their code (G15), yet each is decidable without an
+assertion.
+
+**Choice.**
+
+- The universe (`internal/spring`) reads a class extending Boot's
+  `AllNestedConditions` as the conjunction of its member classes'
+  condition annotations, read like any other; an `AnyNestedCondition`
+  or `NoneNestedConditions` only where the class path decides it (a
+  member that folds true, or every member folding), or where exactly one
+  member is left (`AnyNestedCondition`). Anything else stays opaque.
+  Sourced from the classes' bytecode; the nesting is Boot's.
+- `@ConditionalOnJndi` folds to false when no `jndi.properties` is on
+  the class path: a JVM has a JNDI provider only through that resource
+  or a JVM system property, and a JVM system property is not
+  configuration the application is given (the Go binary and the Java
+  service behind it receive the same arguments and environment).
+  Judgement on the JVM's launch: a service started with
+  `-Djava.naming.factory.initial` is outside what a build can know.
+- A condition with no Go implementation that no reference
+  configuration's evaluation reaches (earlier guards on the same
+  candidate or configuration class decide first) is not asked: stage 2
+  asks about the conditions it reaches (docs/design/generator.md). The
+  binary refuses any configuration that reaches it (its evaluation has
+  no answer), the region is classified as the binary evaluates, and
+  `REGION.md` lists each such condition among the refusals.
+
+**Measured.** `TestNestedAndJndiConditionsAreRead`: none of the three is
+opaque on spring-petclinic-rest, and `JndiJtaConfiguration`'s gate
+folds false.
+
+**Reversal cost.** Low.

@@ -1070,10 +1070,148 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			}
 		}
 	}
+	// Boot's nested conditions are evaluated from their member classes'
+	// condition annotations, read like any other.
+	var expanded []wiring.Guard
+	for _, g := range out {
+		if g.Kind == wiring.Custom && g.Class == onJndiCondition {
+			// JNDI is available to a JVM only through a provider named
+			// by a jndi.properties resource or a JVM system property
+			// (javax.naming.InitialContext). The class path is fixed,
+			// and a JVM system property is not configuration the
+			// application is given (DECISIONS.md G27).
+			_, inApp := b.ix.App.Resources["jndi.properties"]
+			if !inApp && !b.ix.App.LibResources["jndi.properties"] {
+				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": no JNDI provider (no jndi.properties on the class path; JVM system properties are not part of the configuration)"})
+				continue
+			}
+		}
+		if g.Kind == wiring.Custom {
+			if gs, ok := b.nested(g.Class, source, beanType, 0); ok {
+				expanded = append(expanded, gs...)
+				continue
+			}
+		}
+		expanded = append(expanded, g)
+	}
+	out = expanded
 	for i := range out {
 		out[i].Source = source
 	}
 	return out
+}
+
+const (
+	onJndiCondition = "org/springframework/boot/autoconfigure/condition/OnJndiCondition"
+	nestedAll       = "org/springframework/boot/autoconfigure/condition/AllNestedConditions"
+	nestedAny       = "org/springframework/boot/autoconfigure/condition/AnyNestedCondition"
+	nestedNone      = "org/springframework/boot/autoconfigure/condition/NoneNestedConditions"
+)
+
+// nested turns a condition class extending one of Boot's nested
+// conditions into guards: the conjunction of its member classes'
+// conditions for AllNestedConditions; for AnyNestedCondition and
+// NoneNestedConditions only what the class path decides (a member
+// that folds), since a disjunction of guards that the configuration
+// decides has no guard of its own. It reports false when the class
+// cannot be expressed so, and the condition stays opaque.
+func (b *universeBuilder) nested(class, source, beanType string, depth int) ([]wiring.Guard, bool) {
+	e, ok := b.ix.App.Classes[class]
+	if !ok || depth > 4 {
+		return nil, false
+	}
+	kind := ""
+	switch {
+	case e.Class.Super == nestedAll:
+		kind = nestedAll
+	case e.Class.Super == nestedAny:
+		kind = nestedAny
+	case e.Class.Super == nestedNone:
+		kind = nestedNone
+	default:
+		return nil, false
+	}
+	short := "@Conditional(" + strings.ReplaceAll(class, "/", ".") + ")"
+	// Member classes, in the order the class file lists them (Boot reads
+	// them through the class's metadata; the outcome does not depend on
+	// the order).
+	var members [][]wiring.Guard
+	for _, ic := range e.Class.InnerClasses {
+		if ic.Outer != class || ic.Inner == class {
+			continue
+		}
+		m, ok := b.ix.App.Classes[ic.Inner]
+		if !ok {
+			return nil, false
+		}
+		gs := b.conditions(m.Class.Annotations, source, beanType)
+		if len(gs) == 0 {
+			continue
+		}
+		members = append(members, gs)
+	}
+	if len(members) == 0 {
+		return nil, false
+	}
+	folded := func(gs []wiring.Guard) (value, decided bool) {
+		for _, g := range gs {
+			if g.Kind != wiring.Folded {
+				return false, false
+			}
+			if !g.Value {
+				return false, true
+			}
+		}
+		return true, true
+	}
+	switch kind {
+	case nestedAll:
+		var out []wiring.Guard
+		for _, gs := range members {
+			for _, g := range gs {
+				g.Why = short + ": " + g.Why
+				out = append(out, g)
+			}
+		}
+		return out, true
+	case nestedAny:
+		undecided := 0
+		var last []wiring.Guard
+		for _, gs := range members {
+			v, decided := folded(gs)
+			if decided && v {
+				return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": a member holds on this class path (" + gs[0].Why + ")"}}, true
+			}
+			if !decided {
+				undecided++
+				last = gs
+			}
+		}
+		switch undecided {
+		case 0:
+			return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": no member holds on this class path"}}, true
+		case 1:
+			out := make([]wiring.Guard, len(last))
+			for i, g := range last {
+				g.Why = short + ": " + g.Why
+				out[i] = g
+			}
+			return out, true
+		}
+		return nil, false
+	case nestedNone:
+		for _, gs := range members {
+			v, decided := folded(gs)
+			if !decided {
+				return nil, false
+			}
+			if v {
+				return []wiring.Guard{{Kind: wiring.Folded, Value: false, Why: short + ": a member holds on this class path"}}, true
+			}
+		}
+		return []wiring.Guard{{Kind: wiring.Folded, Value: true, Why: short + ": no member holds on this class path"}}, true
+	}
+	return nil, false
 }
 
 func isJDKJavax(n string) bool {

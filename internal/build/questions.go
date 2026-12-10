@@ -31,7 +31,23 @@ func (st *State) conditionQuestions(a *convertArgs, ops map[string]*opWork, opNa
 	asserted := map[string]bool{}
 	assertedKeys := map[string][]string{}
 	sendBack := false
+	// Stage 2 asks about a condition its evaluation reaches under a
+	// reference configuration (docs/design/generator.md). One that no
+	// reference configuration reaches (earlier guards on the same
+	// candidate or configuration class decide first) is not asked: the
+	// binary refuses, naming it, any configuration that reaches it, and
+	// the region says which values of which keys do (DECISIONS.md G27).
+	reached := reachedConditions(a.refs, wplan)
+	st.unreached = map[string]bool{}
 	for _, o := range wplan.Opaque {
+		if !reached[o.Class] {
+			st.unreached[o.Class] = true
+		}
+	}
+	for _, o := range wplan.Opaque {
+		if st.unreached[o.Class] {
+			continue
+		}
 		dotted := strings.ReplaceAll(o.Class, "/", ".")
 		reads := ConditionReads(ix, o.Class, conditionAttrs(wplan, o.Class))
 		observed := map[string]any{}
@@ -507,4 +523,27 @@ func witnessOnly(a *convertArgs) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// reachedConditions lists the condition classes the wiring's evaluation
+// calls under some reference configuration, Spring's outcome answering
+// each.
+func reachedConditions(refs []*referenceEnv, wplan *gen.WiringPlan) map[string]bool {
+	out := map[string]bool{}
+	for _, r := range refs {
+		answer := witnessAnswer(r.facts, nil)
+		conds := wildcard(wplan.Universe, func(ctx *wiring.Context, g *wiring.Guard) (bool, error) {
+			out[g.Class] = true
+			return answer(ctx, g)
+		})
+		ctx := &wiring.Context{Env: r.env, WebApplication: wplan.Universe.WebApplication, Conditions: conds, Gates: wplan.Gates}
+		ctx.Evaluate(wplan.Included)
+	}
+	return out
+}
+
+// opaqueRefusal answers a condition with no Go implementation as the
+// binary does: it cannot, and the configuration is refused.
+func opaqueRefusal(ctx *wiring.Context, g *wiring.Guard) (bool, error) {
+	return false, &wiring.OpaqueError{Candidate: g.Source, Guard: *g}
 }

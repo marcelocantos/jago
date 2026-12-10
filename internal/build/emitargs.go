@@ -635,6 +635,9 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 	if in.single != nil {
 		d.Refusals = append(d.Refusals, "any consulted key whose value differs from the single reference configuration's.")
 	}
+	for _, c := range sortedKeys(st.unreached) {
+		d.Refusals = append(d.Refusals, fmt.Sprintf("a configuration whose evaluation reaches condition `%s`, which has no Go implementation and which no reference configuration reaches (the keys table says which values do; DECISIONS.md G27).", strings.ReplaceAll(c, "/", ".")))
+	}
 	d.Inactive = sortedKeys(in.inactive)
 	set := map[string]bool{}
 	for _, p := range runtimePacks(a) {

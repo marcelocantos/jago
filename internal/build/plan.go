@@ -94,6 +94,9 @@ type State struct {
 	// jpaProvider names the JPA provider bean a reference configuration
 	// registers (DECISIONS.md G4).
 	jpaProvider string
+	// unreached are condition classes with no Go implementation that
+	// no reference configuration reaches (G27).
+	unreached map[string]bool
 }
 
 // MakePlan analyses the application and resolves every open decision

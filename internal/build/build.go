@@ -368,7 +368,16 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			return nil, fmt.Errorf("stage 3: reference configuration %q is outside the supported region: %w", r.rc.Name, err)
 		}
 	}
-	region, err := wplan.Region(envs, conds[a.refs[0].rc.Name], constrained)
+	// The region is classified as the binary evaluates: a condition no
+	// reference configuration reaches has no answer there.
+	regionConds := map[string]wiring.CustomCondition{}
+	for k, v := range conds[a.refs[0].rc.Name] {
+		regionConds[k] = v
+	}
+	for class := range st.unreached {
+		regionConds[class] = opaqueRefusal
+	}
+	region, err := wplan.Region(envs, regionConds, constrained)
 	if err != nil {
 		return nil, fmt.Errorf("stage 3: %w", err)
 	}

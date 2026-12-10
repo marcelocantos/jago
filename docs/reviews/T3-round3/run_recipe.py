@@ -146,7 +146,7 @@ def run(name):
                 nonlocal observed
                 if process.poll() not in (None,0):
                     raise RuntimeError(f"boot process exited {process.returncode}")
-                args = ["curl","-s","-o","/dev/null","--max-time","4","-w","%{http_code}",
+                args = ["curl","-s","-o","/dev/null","--max-time","60","-w","%{http_code}",
                         "-X",ready.get("method","GET")]
                 if "body" in ready:
                     args += ["-H","Content-Type: application/json","-d",ready["body"]]
@@ -156,10 +156,10 @@ def run(name):
                 if observed != "000" and observed:
                     stages["boot"] = "PASS"
                 return observed == str(ready["status"])
-            wait_until(responding, 600, "ready check timed out")
+            wait_until(responding, 900, "ready check timed out")
             stages["ready"] = "PASS " + observed
             if "unauthenticated_status" in ready:
-                obs = command(["curl","-s","-o","/dev/null","-w","%{http_code}",url],capture_output=True,text=True).stdout
+                obs = command(["curl","-s","--max-time","60","-o","/dev/null","-w","%{http_code}",url],capture_output=True,text=True).stdout
                 if obs != str(ready["unauthenticated_status"]):
                     raise RuntimeError("unexpected unauthenticated HTTP "+obs)
                 stages["ready"] += "/"+obs

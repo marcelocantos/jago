@@ -106,12 +106,66 @@ public class ModelCheck {
 }
 `
 
+// java25Types are the model entries whose classes exist only in
+// JDK 22 or later (Java 22 to 25 API): checked on $JAGO_JAVA25_HOME
+// when it is set, and otherwise reported as not checked.
+var java25Types = map[string]bool{
+	"java/lang/ScopedValue":            true,
+	"java/lang/ScopedValue$Carrier":    true,
+	"java/lang/ScopedValue$CallableOp": true,
+	"java/util/stream/Gatherer":        true,
+	"java/util/stream/Gatherers":       true,
+}
+
+// java25Members are Java 22 to 25 members of classes the base JDK has.
+var java25Members = map[string]bool{
+	"java/util/stream/Stream\tgather(Ljava/util/stream/Gatherer;)Ljava/util/stream/Stream;": true,
+}
+
+// runModelChecker asks a JDK about each "class\tmember" line and returns
+// the lines of the answer that name a missing class or member.
+func runModelChecker(t *testing.T, home string, lines []string) []string {
+	t.Helper()
+	javac, java := filepath.Join(home, "bin", "javac"), filepath.Join(home, "bin", "java")
+	dir := t.TempDir()
+	src := filepath.Join(dir, "ModelCheck.java")
+	if err := os.WriteFile(src, []byte(modelChecker), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command(javac, "-nowarn", "-d", dir, src).CombinedOutput(); err != nil {
+		t.Fatalf("javac: %v\n%s", err, out)
+	}
+	cmd := exec.Command(java, "-cp", dir, "ModelCheck")
+	cmd.Stdin = strings.NewReader(strings.Join(lines, "\n") + "\n")
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("checker: %v\n%s", err, stderr.String())
+	}
+	var out []string
+	for _, l := range strings.Split(strings.TrimSpace(stdout.String()), "\n") {
+		if l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// inputOf maps a checker complaint back to the line that caused it.
+func inputOf(complaint string) string {
+	i := strings.Index(complaint, ": ")
+	cls, rest := complaint[:i], complaint[i+2:]
+	if rest == "no such class" {
+		return cls + "\t"
+	}
+	return cls + "\t" + strings.TrimPrefix(rest, "no member ")
+}
+
 func TestJDKModelNamesRealMembers(t *testing.T) {
-	javac, err := jdk.Tool("javac")
+	home, err := jdk.Home()
 	if err != nil {
 		t.Skipf("needs a JDK: %v", err)
 	}
-	java, _ := jdk.Tool("java")
 	m, err := packs.LoadModel()
 	if err != nil {
 		t.Fatal(err)
@@ -135,23 +189,27 @@ func TestJDKModelNamesRealMembers(t *testing.T) {
 		}
 	}
 	sort.Strings(lines)
-	dir := t.TempDir()
-	src := filepath.Join(dir, "ModelCheck.java")
-	if err := os.WriteFile(src, []byte(modelChecker), 0o644); err != nil {
-		t.Fatal(err)
+	missing := runModelChecker(t, home, lines)
+	// What the base JDK lacks: Java 22 to 25 API, checked on JDK 25.
+	var later, wrong []string
+	for _, c := range missing {
+		if java25Types[strings.SplitN(c, ": ", 2)[0]] || java25Members[inputOf(c)] {
+			later = append(later, inputOf(c))
+		} else {
+			wrong = append(wrong, c)
+		}
 	}
-	if out, err := exec.Command(javac, "-nowarn", "-d", dir, src).CombinedOutput(); err != nil {
-		t.Fatalf("javac: %v\n%s", err, out)
+	if len(later) > 0 {
+		if home25, ok := jdkFor(25); ok && home25 != "" {
+			for _, c := range runModelChecker(t, home25, later) {
+				wrong = append(wrong, c+" (on JDK 25)")
+			}
+		} else {
+			t.Logf("%d model entries for Java 22 to 25 API were not checked: %s", len(later), skipNeedsJDK(25))
+		}
 	}
-	cmd := exec.Command(java, "-cp", dir, "ModelCheck")
-	cmd.Stdin = strings.NewReader(strings.Join(lines, "\n") + "\n")
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatalf("checker: %v\n%s", err, stderr.String())
-	}
-	if stdout.Len() > 0 {
-		t.Errorf("model entries that do not name real JDK members:\n%s", stdout.String())
+	if len(wrong) > 0 {
+		t.Errorf("model entries that do not name real JDK members:\n%s", strings.Join(wrong, "\n"))
 	}
 	t.Logf("%d JDK model entries checked against the JDK", len(lines))
 }

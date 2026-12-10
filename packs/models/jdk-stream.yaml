@@ -186,9 +186,21 @@ types:
 
   java/util/stream/BaseStream:
     go: "*java.Stream"
+  java/util/stream/Gatherer:
+    go: "*java.Gatherer"
+    members:
+      "andThen(Ljava/util/stream/Gatherer;)Ljava/util/stream/Gatherer;": {go: AndThen}
+  java/util/stream/Gatherers:
+    members:
+      "windowFixed(I)Ljava/util/stream/Gatherer;": {go: "java.GatherersWindowFixed($0)"}
+      "windowSliding(I)Ljava/util/stream/Gatherer;": {go: "java.GatherersWindowSliding($0)"}
+      "fold(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)Ljava/util/stream/Gatherer;": {go: "java.GatherersFold($0, $1)"}
+      "scan(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)Ljava/util/stream/Gatherer;": {go: "java.GatherersScan($0, $1)"}
+
   java/util/stream/Stream:
     go: "*java.Stream"
     members:
+      "gather(Ljava/util/stream/Gatherer;)Ljava/util/stream/Stream;": {go: "java.StreamGather($recv, $0)"}
       "reduce(Ljava/lang/Object;Ljava/util/function/BiFunction;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {go: ReduceWith}
       "filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;": {go: Filter}
       "map(Ljava/util/function/Function;)Ljava/util/stream/Stream;": {go: Map}

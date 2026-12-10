@@ -5,13 +5,19 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 
-/** Region time zones are refused where they are written as constants. */
+/**
+ * Region time zones are accepted (their rules were compared with the JDK's);
+ * the ones the JDK has and the runtime does not are refused where they are
+ * written as constants.
+ */
 public class Main {
     static ZoneId paris() { return ZoneId.of("Europe/Paris"); }
 
     static ZoneId newYork() { return ZoneId.of("America/New_York"); }
 
     static ZoneId upperCase() { return ZoneId.of("EST5EDT"); }
+
+    static ZoneId legacy() { return ZoneId.of("SystemV/EST5"); }
 
     // Fixed offsets and the UTC family are fine.
     static ZoneId[] fine() {

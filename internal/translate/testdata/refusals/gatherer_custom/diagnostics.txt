@@ -1,0 +1,2 @@
+20: unmodelled-member: method java.util.stream.Gatherer.ofSequential(Ljava/util/stream/Gatherer$Integrator;)Ljava/util/stream/Gatherer; has no pack model entry
+25: unmodelled-member: method java.util.stream.Gatherers.mapConcurrent(ILjava/util/function/Function;)Ljava/util/stream/Gatherer; has no pack model entry

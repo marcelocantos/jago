@@ -208,6 +208,7 @@ type Thread struct {
 	Object
 	ctx         context.Context
 	slots       map[any]any
+	scoped      *scopedFrame // the ScopedValue bindings in force (scoped.go)
 	interrupted atomic.Bool
 	name        string
 	id          int64

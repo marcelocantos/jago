@@ -673,6 +673,27 @@ types:
       "getSuperclass()Ljava/lang/Class;": {go: GetSuperclass}
       "getClassLoader()Ljava/lang/ClassLoader;": {go: GetClassLoader}
 
+  java/lang/ScopedValue:
+    go: "*java.ScopedValue"
+    members:
+      "newInstance()Ljava/lang/ScopedValue;": {go: "java.ScopedValueNewInstance()"}
+      "where(Ljava/lang/ScopedValue;Ljava/lang/Object;)Ljava/lang/ScopedValue$Carrier;": {go: "java.ScopedValueWhere($0, $1)"}
+      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
+      "isBound()Z": {go: "$recv.IsBound($th)", thread: true}
+      "orElse(Ljava/lang/Object;)Ljava/lang/Object;": {go: "$recv.OrElse($th, $0)", thread: true}
+      "orElseThrow(Ljava/util/function/Supplier;)Ljava/lang/Object;": {go: "$recv.OrElseThrow($th, $0)", thread: true}
+  java/lang/ScopedValue$Carrier:
+    go: "*java.Carrier"
+    members:
+      "where(Ljava/lang/ScopedValue;Ljava/lang/Object;)Ljava/lang/ScopedValue$Carrier;": {go: Where}
+      "get(Ljava/lang/ScopedValue;)Ljava/lang/Object;": {go: Get}
+      "run(Ljava/lang/Runnable;)V": {go: "$recv.Run($th, $0)", thread: true}
+      "call(Ljava/lang/ScopedValue$CallableOp;)Ljava/lang/Object;": {go: "$recv.Call($th, $0)", thread: true}
+  java/lang/ScopedValue$CallableOp:
+    go: java.Callable
+    members:
+      "call()Ljava/lang/Object;": {go: "$recv()"}
+
   java/lang/ClassLoader:
     go: "*java.ClassLoader"
     members:

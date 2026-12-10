@@ -264,3 +264,18 @@ processors:
   org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#forceAutoProxyCreatorToUseClassProxying:
     effect: makes the auto-proxy creator proxy classes (CGLIB subclasses), not interfaces
     covered: "the generated proxy of an advised method is an m__proxy method on the bean's own Go type (internal/gen, G6), which is the behaviour of class proxying, not of an interface proxy; code that reads a proxied bean's class name would see the CGLIB subclass's name under Spring, a difference this shares with every class proxy (judgement)"
+  org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor:
+    effect: binds every @ConfigurationProperties bean to the environment before it is used
+    covered: "the generator builds no @ConfigurationProperties bean of the application's (internal/gen/DECISIONS.md G3: the annotation is unmodelled, so a closure that uses such a bean is blocked), and a pack's framework bean reads the environment through rt/config itself"
+  org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration#methodValidationPostProcessor:
+    effect: proxies beans annotated @Validated so that their methods' parameters and results are validated
+    covered: "it acts only on a class annotated @Validated; with none in the application it changes no application bean (a framework bean it proxies is not one a converted operation calls through the proxy)"
+    unless_app_annotated: [org.springframework.validation.annotation.Validated]
+  org.springframework.boot.web.server.WebServerFactoryCustomizerBeanPostProcessor:
+    effect: applies every WebServerFactoryCustomizer bean to the servlet web server's factory
+    covered: "rt/web serves converted operations itself and implements the server properties it classifies (refusing the rest by name); a customiser of the application's own is not covered"
+    unless_app_implements: [org.springframework.boot.web.server.WebServerFactoryCustomizer]
+  org.springframework.boot.web.error.ErrorPageRegistrarBeanPostProcessor:
+    effect: registers the error pages of every ErrorPageRegistrar bean with the servlet web server
+    covered: "rt/web implements Boot's error dispatch and error response (recorded from Boot); an error page registrar of the application's own is not covered"
+    unless_app_implements: [org.springframework.boot.web.error.ErrorPageRegistrar]

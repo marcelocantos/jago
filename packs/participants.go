@@ -99,6 +99,13 @@ type Processor struct {
 	// Covered says which pack implements that effect for converted
 	// operations, or why converted operations do not observe it.
 	Covered string `yaml:"covered"`
+	// UnlessAppAnnotated and UnlessAppImplements name what in the
+	// application makes the processor act where the covering statement
+	// does not reach: an application class carrying one of these
+	// annotations, or implementing one of these types, makes it
+	// unmodelled (a question).
+	UnlessAppAnnotated  []string `yaml:"unless_app_annotated"`
+	UnlessAppImplements []string `yaml:"unless_app_implements"`
 }
 
 // LoadParticipants returns the embedded participants file, with class
@@ -152,6 +159,8 @@ func LoadParticipants() (*Participants, error) {
 		if v == nil || v.Effect == "" || v.Covered == "" {
 			return nil, fmt.Errorf("packs/participants.yaml: processor %s must say its effect and what covers it", k)
 		}
+		v.UnlessAppAnnotated = ins(v.UnlessAppAnnotated)
+		v.UnlessAppImplements = ins(v.UnlessAppImplements)
 		procs[in(k)] = v
 	}
 	p.Processors = procs

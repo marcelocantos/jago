@@ -769,9 +769,30 @@ func loadReferences(st *State, work string) ([]*referenceEnv, error) {
 		if f.Config != rc.Name {
 			return nil, fmt.Errorf("stage 2: %s records configuration %q, not %q", path, f.Config, rc.Name)
 		}
+		// The facts must have been recorded under this configuration's
+		// arguments (the witness may choose its own port).
+		if f.Args != nil && !sameArgs(f.Args, args) {
+			return nil, fmt.Errorf("stage 2: %s was recorded with arguments %q, and reference configuration %q has %q: run jago witness again", path, f.Args, rc.Name, args)
+		}
 		out = append(out, &referenceEnv{rc: rc, env: env, facts: f})
 	}
 	return out, nil
+}
+
+// sameArgs compares two argument lists as multisets, ignoring the
+// server port.
+func sameArgs(a, b []string) bool {
+	keep := func(xs []string) []string {
+		var out []string
+		for _, x := range xs {
+			if !strings.HasPrefix(x, "--server.port=") {
+				out = append(out, x)
+			}
+		}
+		sort.Strings(out)
+		return out
+	}
+	return strings.Join(keep(a), "\x00") == strings.Join(keep(b), "\x00")
 }
 
 func sortedKeys[V any](m map[string]V) []string {
@@ -909,6 +930,13 @@ func inactiveSources(st *State, u *spring.Universe, refs []*referenceEnv) (map[s
 			}
 			ap.activeIn = append(ap.activeIn, r.rc.Name)
 		}
+	}
+	for _, p := range bootstrapParticipants(st, u, refs) {
+		ap := &activeParticipant{Participant: p}
+		for _, r := range refs {
+			ap.activeIn = append(ap.activeIn, r.rc.Name)
+		}
+		parts = append(parts, ap)
 	}
 	inactive := map[string]bool{}
 	for _, c := range u.Candidates {

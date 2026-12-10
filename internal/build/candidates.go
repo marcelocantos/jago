@@ -59,6 +59,13 @@ var processorTypes = []string{
 	"org/springframework/boot/web/servlet/ServletContextInitializer",
 	"jakarta/servlet/Filter",
 	"javax/servlet/Filter",
+	// A bean post-processor can wrap or replace any bean; a factory
+	// bean registers its product, not itself; a smart initialising
+	// singleton runs code once every singleton exists (second review,
+	// finding 1).
+	"org/springframework/beans/factory/config/BeanPostProcessor",
+	"org/springframework/beans/factory/FactoryBean",
+	"org/springframework/beans/factory/SmartInitializingSingleton",
 }
 
 // Participant is one definition-phase participant active under a
@@ -147,7 +154,11 @@ func Probe(ix *spring.Index, u *spring.Universe, env wiring.Env, f *witness.Fact
 			p := Participant{Class: t.Candidate.Type, Kind: "processor", Bean: t.Candidate.Name, Source: t.Candidate.Source, Can: participantCan("processor")}
 			if ix.Participants != nil {
 				if proc := modelledProcessor(ix, ix.Participants, t.Candidate); proc != nil {
-					p.Modelled, p.Why = true, proc.Effect+"; "+proc.Covered
+					if why := processorReach(ix, proc); why != "" {
+						p.Why = "modelled, but " + why
+					} else {
+						p.Modelled, p.Why = true, proc.Effect+"; "+proc.Covered
+					}
 				}
 			}
 			if !p.Modelled {
@@ -283,4 +294,23 @@ func CompareCandidates(app *appjar.App, parts *packs.Participants, f *witness.Fa
 	sort.Strings(rep.JagoOnly)
 	sort.Strings(rep.NoCandidate)
 	return rep, nil
+}
+
+// processorReach says which application class makes a modelled
+// processor act beyond what its entry covers, or "".
+func processorReach(ix *spring.Index, proc *packs.Processor) string {
+	for _, n := range ix.App.AppClasses() {
+		e := ix.App.Classes[n]
+		for _, a := range proc.UnlessAppAnnotated {
+			if ix.Has(e.Class.Annotations, a) {
+				return strings.ReplaceAll(n, "/", ".") + " is annotated @" + a[strings.LastIndexByte(a, '/')+1:]
+			}
+		}
+		for _, t := range proc.UnlessAppImplements {
+			if n != t && ix.IsA(n, t) {
+				return strings.ReplaceAll(n, "/", ".") + " is a " + strings.ReplaceAll(t, "/", ".")
+			}
+		}
+	}
+	return ""
 }

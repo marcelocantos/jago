@@ -446,6 +446,11 @@ func (st *State) participantQuestions(a *convertArgs, opNames []string) ([]*wiri
 		site := fmt.Sprintf("%s %s, imported by %s", ap.Kind, strings.ReplaceAll(ap.Class, "/", "."), strings.ReplaceAll(ap.Source, "/", "."))
 		if ap.Kind == "processor" {
 			id = "participant:" + strings.ReplaceAll(ap.Source, "/", ".")
+			if !strings.Contains(ap.Source, "#") {
+				// Registered by a registrar or the class itself: the
+				// bean's name tells it from the registrar's question.
+				id += "#" + ap.Bean
+			}
 			site = fmt.Sprintf("bean %s of type %s, declared by %s", ap.Bean, strings.ReplaceAll(ap.Class, "/", "."), strings.ReplaceAll(ap.Source, "/", "."))
 		}
 		fp := sha256.New()

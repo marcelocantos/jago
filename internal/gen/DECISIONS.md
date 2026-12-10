@@ -659,3 +659,44 @@ opaque on spring-petclinic-rest, and `JndiJtaConfiguration`'s gate
 folds false.
 
 **Reversal cost.** Low.
+
+## G28. What can change the environment or the bean factory is modelled, asked about, or named as unseen
+
+**Question.** The second review's initializer, installed from `main`,
+added a property source and enabled a conditional bean; the build
+converted `GET /ping` with no question and Go answered otherwise than
+Spring (finding 1). Which entry points can change the environment or
+the bean factory before or during refresh, and what does the build do
+with each?
+
+**Choice** (`internal/build/bootstrap.go`, `internal/build/candidates.go`).
+Everything below that the build does not model is a participant
+question (G25: keep-on-java for every converted operation, or a risky
+assertion that it changes nothing they do).
+
+| Entry point (Spring Boot 4) | The build | What it relies on |
+|---|---|---|
+| `SpringApplication`/`SpringApplicationBuilder` calls from `main` (and the application's methods it calls, lambdas included): `addInitializers`, `addListeners`, `setDefaultProperties`, `setAdditionalProfiles`, `addBootstrapRegistryInitializer`, `setEnvironment`, `setLazyInitialization`, any builder chain | **asks**, one question per member; only the constructor, `run` and the banner mode (console output, which the oracle does not compare) are harmless | the main class's bytecode |
+| `spring.factories` entries for `EnvironmentPostProcessor`, `ApplicationContextInitializer`, `ApplicationListener`, `PropertySourceLoader`, `ConfigDataLoader`, `ConfigDataLocationResolver`, `SpringApplicationRunListener`, `BootstrapRegistryInitializer`, in the application's own resources, a project module or any jar not Spring Boot's own | **asks**, one question per entry | the jars' `META-INF/spring.factories` |
+| the same entries in Spring Boot's own jars (`spring-boot*`) | **models**: Boot's startup, which rt/config's environment is held to and whose beans `packs/participants.yaml`'s `context` lists | rt/config's recordings; the witness's beans |
+| a property source Spring had at the ready event that the build's environment lacks | **asks** (`property-source:<name>`), except the ones Boot adds at run time: `server.ports`, the servlet init parameters, `Management Server`, `configurationProperties` | the witness's `property_sources` against rt/config's `Sources()` |
+| `@PropertySource` on an application class | **asks** | the class's annotations |
+| `@Import` of a selector or registrar | **models** what `packs/participants.yaml` lists (checked against the witness), **asks** about the rest (G25) | the witness's beans |
+| `BeanFactoryPostProcessor`, `BeanDefinitionRegistryPostProcessor`, `ServletContextInitializer`, filter beans | **models** the listed processors, **asks** about the rest (G25) | processor entries |
+| `BeanPostProcessor`, `FactoryBean`, `SmartInitializingSingleton` beans | **models** the listed ones, each with what in the application would make it act beyond its entry (`unless_app_annotated`, `unless_app_implements`); **asks** about the rest | processor entries; the application's classes |
+| beans the context registers itself (`AnnotationConfigUtils`) | **models** (`context`) | the witness's beans |
+| a JVM system property or a `-javaagent` given to the Java service | **cannot see**: not configuration the application is given; the Go binary and the Java service behind it receive the same arguments and environment | none |
+| code an `ApplicationListener` bean runs on refresh events | **cannot see** as a definition-phase change: it runs after the bean factory is built; its effect on a converted operation is the closure's (the listener's code is reached only if called) | none |
+
+A facts file must also have been recorded under its reference
+configuration's arguments (the server port aside), or the build stops.
+
+**Measured.** `TestT9BootstrapChangesAreQuestions` (a seed variant
+whose `main` sets default properties and whose configuration class adds
+a `@PropertySource`: four questions, including the two property sources
+the witness saw), `TestFactoriesEntriesAreParticipants`, and the
+participants ratchet, which now lists the BeanPostProcessors,
+FactoryBeans and SmartInitializingSingletons of spring-petclinic-rest
+and reitti that no entry models.
+
+**Reversal cost.** Low.

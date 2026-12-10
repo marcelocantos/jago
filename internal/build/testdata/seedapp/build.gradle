@@ -45,6 +45,15 @@ if (project.findProperty('variant') == 'changed') {
     sourceSets.main.java.exclude { it.file.path.endsWith('src/main/java/seed/web/EnvironmentController.java') }
 }
 
+if (project.findProperty('variant') == 'bootstrap') {
+    // The bootstrap variant: main sets default properties, and a
+    // configuration class adds a @PropertySource (changes to the
+    // environment no bean candidate shows).
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/bootstrap/java']
+    sourceSets.main.java.exclude { it.file.path.endsWith('src/main/java/seed/SeedApplication.java') }
+    sourceSets.main.resources.srcDirs = ['src/main/resources', 'src/bootstrap/resources']
+}
+
 if (project.findProperty('variant') == 'registrar') {
     // The registrar variant: the same application with a registrar that
     // installs a servlet filter in code (a definition-phase participant

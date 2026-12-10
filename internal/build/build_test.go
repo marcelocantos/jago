@@ -141,6 +141,7 @@ release: "17"
 external_code: [none]
 reference_configs:
   - name: default
+    args: [--server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/seed
@@ -823,5 +824,72 @@ func TestT9UnhonouredAssertionAnswersNothing(t *testing.T) {
 	res.Asserted = map[string]bool{}
 	if _, refused := InProcessBeans(res, env); !strings.Contains(refused, "ExclaimCondition") {
 		t.Errorf("without the honoured assertion the condition was answered: %q", refused)
+	}
+}
+
+var bootstrapSeed struct {
+	once       sync.Once
+	err        error
+	jar, facts string
+}
+
+// TestT9BootstrapChangesAreQuestions: what changes the environment
+// before the context refreshes, with no bean candidate to show it, is a
+// question (second review, finding 1; DECISIONS.md G28). The bootstrap
+// variant's main sets a default property and a configuration class of
+// its own adds a @PropertySource; the build asks about each, and about
+// each property source the witness saw that the build's environment
+// lacks.
+func TestT9BootstrapChangesAreQuestions(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	bootstrapSeed.once.Do(func() {
+		bootstrapSeed.err = func() error {
+			home, err := java21()
+			if err != nil {
+				return err
+			}
+			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
+			out := filepath.Join(seed.dir, "build-bootstrap")
+			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=bootstrap",
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-bootstrap"), "-g", filepath.Join(seed.dir, "gradle-home"))
+			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
+			if data, err := cmd.CombinedOutput(); err != nil {
+				return fmt.Errorf("gradle bootstrap: %v\n%s", err, data)
+			}
+			bootstrapSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: bootstrapSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-bootstrap"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			if err != nil {
+				return err
+			}
+			bootstrapSeed.facts = filepath.Join(seed.dir, "facts-bootstrap")
+			os.MkdirAll(bootstrapSeed.facts, 0o755)
+			data, _ := json.MarshalIndent(facts, "", " ")
+			return os.WriteFile(filepath.Join(bootstrapSeed.facts, "default.json"), data, 0o644)
+		}()
+	})
+	if bootstrapSeed.err != nil {
+		t.Fatal(bootstrapSeed.err)
+	}
+	m, _ := manifest(t, bootstrapSeed.jar, decisionsFile(""))
+	m.Facts = bootstrapSeed.facts
+	_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("the bootstrap variant asked nothing: %v", err)
+	}
+	for _, id := range []string{
+		"participant:main:org.springframework.boot.SpringApplication.setDefaultProperties",
+		"participant:property-source-annotation:seed.boot.ExtraProperties",
+		"participant:property-source:class path resource [seed-extra.properties]",
+		"participant:property-source:defaultProperties",
+	} {
+		if questionByID(qe.Questions, id) == nil {
+			var ids []string
+			for _, q := range qe.Questions {
+				ids = append(ids, q.ID)
+			}
+			t.Errorf("no question %s among %v", id, ids)
+		}
 	}
 }

@@ -74,6 +74,7 @@ release: "17"
 external_code: [none]
 %sreference_configs:
   - name: default
+    args: [--server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/mm

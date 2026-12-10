@@ -623,7 +623,13 @@ request and its first sighting passes: for a statement that carries it,
 the window is the request's processing time up to that statement
 (milliseconds on a quiet machine, seconds under load; the report gives
 each window's width). A record timestamp the oracle first sees only after
-a later poll is bounded by that poll (50ms). An instant first seen only in
+a later poll is bounded by that poll (50ms). A broker record's own
+timestamp is bounded below only by the service's start: a record carries
+no step, and anchoring it to the step during which it was first seen
+(tried on 11 December) failed same-build replays, because a record
+produced late in one step is often first seen in the next, by a margin
+that varies between runs (cv job 1782; test
+`TestRecordTimestampProducedBeforeItsSighting`). An instant first seen only in
 the final state is bounded by the end of the case. Precision is tested
 across the replay, so one value truncated by three digits is below the
 test's power. Old noise files and recordings (without timings) keep D3's

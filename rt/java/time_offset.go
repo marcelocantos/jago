@@ -150,7 +150,7 @@ func OffsetDateTimeOfFields(y, mo, d, h, mi, s, n int32, off *ZoneOffset) *Offse
 
 // OffsetDateTimeOfInstant is OffsetDateTime.ofInstant(instant, zone).
 func OffsetDateTimeOfInstant(i *Instant, off *ZoneOffset) *OffsetDateTime {
-	return &OffsetDateTime{LocalDateTimeOfInstant(i, off), needOffset(off)}
+	return &OffsetDateTime{LocalDateTimeOfInstant(i, off), needOffset(off).plain()}
 }
 
 // OffsetDateTimeNow is OffsetDateTime.now(): the default zone.

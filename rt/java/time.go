@@ -1146,6 +1146,32 @@ func needOffset(o *ZoneOffset) *ZoneOffset {
 	return o
 }
 
+var (
+	zoneOffsetClass = jdkClass("java.time.ZoneOffset", KindClass)
+	zoneRegionClass = jdkClass("java.time.ZoneRegion", KindClass)
+)
+
+// Class_ is ZoneOffset for an offset and ZoneRegion for a region id
+// with a fixed offset ("UTC", "GMT+02:00").
+func (o *ZoneOffset) Class_() *Class {
+	if o.region != "" {
+		return zoneRegionClass
+	}
+	return zoneOffsetClass
+}
+
+// plain is the offset of a zone as a ZoneOffset: what an
+// OffsetDateTime made at that zone carries.
+func (o *ZoneOffset) plain() *ZoneOffset {
+	if o.region == "" {
+		return o
+	}
+	if o.seconds == 0 {
+		return zoneUTC
+	}
+	return &ZoneOffset{seconds: o.seconds}
+}
+
 func (o *ZoneOffset) GetTotalSeconds() int32 { return o.seconds }
 func (o *ZoneOffset) GetId() string          { return o.ToString() }
 func (o *ZoneOffset) Equals(x any) bool {

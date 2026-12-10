@@ -1007,11 +1007,35 @@ func (f *fn) rawArgs(c *call, params []*jtype) []rawArg {
 	return out
 }
 
+// fixedZoneID reports whether rt/java's ZoneIdOf accepts id: Z, UTC,
+// GMT, UT, those with an offset, and an offset.
+func fixedZoneID(id string) bool {
+	switch id {
+	case "Z", "UTC", "GMT", "UT":
+		return true
+	}
+	for _, p := range []string{"UTC", "GMT", "UT"} {
+		if strings.HasPrefix(id, p) && len(id) > len(p) && (id[len(p)] == '+' || id[len(p)] == '-') {
+			return true
+		}
+	}
+	return id != "" && (id[0] == '+' || id[0] == '-')
+}
+
 // modelCall translates a call to a JDK or framework member through
 // its pack model entry.
 func (f *fn) modelCall(c *call) (string, *jtype) {
 	tr := f.tr
 	sym := c.sym
+	// A constant region id (ZoneId.of("Europe/Paris")) needs the time-zone
+	// database this runtime does not have (D19): refuse it where it is
+	// written. A zone id that is not a constant still fails loudly when
+	// it is evaluated.
+	if sym.Owner == "java/time/ZoneId" && sym.Name == "of" && len(c.args) == 1 && c.args[0].node != nil {
+		if v, ok := f.constOf(c.args[0].node); ok && v.k == 's' && !fixedZoneID(v.s) {
+			f.unsupported(c.n, "time-zone", "ZoneId.of("+strconv.Quote(v.s)+"): region time zones are not supported, only fixed offsets, Z, UTC, GMT and UT")
+		}
+	}
 	// Array members are not in any class.
 	if c.kind == recvExpr && c.recv.node != nil {
 		if rt := f.nodeType(c.recv.node); rt.k == '[' && sym.Name == "clone" {

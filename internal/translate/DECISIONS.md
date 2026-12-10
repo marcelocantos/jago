@@ -805,3 +805,24 @@ amended by D27.
   `arr_covariance_leak` under `testdata/refusals/covariance_reviewer`
   (its varargs call refused); `TestCastObjectArrayRefusesNarrowerArrays`.
 - **Reversal.** Medium.
+
+## D38. Region time zones are refused where written (K4; amends D19)
+
+- **Question.** `ZoneId.of("Europe/Paris")` translated and threw
+  `UnsupportedOperationException` when run, where the JVM returns a zone.
+- **Choice.** Region rules need the zone database and a zone type that
+  is not a fixed offset (`ZoneId` is `*java.ZoneOffset` in the model, and
+  `ZonedDateTime` is unmodelled), which is a larger piece than the
+  review's repair. Not built. A **constant** region id is an
+  `unsupported-construct` (`time-zone`) diagnostic at the call, so the
+  operation containing it stays on Java; an id that is not a constant
+  fails loudly when evaluated, as before. Fixed offsets (`Z`, `+05:30`,
+  `+0100`), `UTC`, `GMT`, `UT` and `UTC+2`-style ids work and are
+  checked against the JVM, including their classes (`ZoneOffset`,
+  `ZoneRegion`), their equality with `ZoneOffset.UTC` and that an
+  `OffsetDateTime` made at a region-with-offset carries the plain
+  offset (it printed the region's name before).
+- **Evidence.** Measured: cases `time_zone_ids`; diagnostics for
+  `testdata/refusals/zone_regions` and the reviewer's
+  `time_conversions_chrono` (`zone_conversions_reviewer`).
+- **Reversal.** Additive: a zone type with rules.

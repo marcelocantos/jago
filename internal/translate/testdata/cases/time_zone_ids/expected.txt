@@ -1,0 +1,17 @@
+Z -> id=Z str=Z cls=ZoneOffset odt=2023-11-14T22:13:20.123Z ldt=2023-11-14T22:13:20.123 eqUtc=true eqSelf=true hash=true
+UTC -> id=UTC str=UTC cls=ZoneRegion odt=2023-11-14T22:13:20.123Z ldt=2023-11-14T22:13:20.123 eqUtc=false eqSelf=true hash=true
+GMT -> id=GMT str=GMT cls=ZoneRegion odt=2023-11-14T22:13:20.123Z ldt=2023-11-14T22:13:20.123 eqUtc=false eqSelf=true hash=true
+UT -> id=UT str=UT cls=ZoneRegion odt=2023-11-14T22:13:20.123Z ldt=2023-11-14T22:13:20.123 eqUtc=false eqSelf=true hash=true
++05:30 -> id=+05:30 str=+05:30 cls=ZoneOffset odt=2023-11-15T03:43:20.123+05:30 ldt=2023-11-15T03:43:20.123 eqUtc=false eqSelf=true hash=true
+-08:00 -> id=-08:00 str=-08:00 cls=ZoneOffset odt=2023-11-14T14:13:20.123-08:00 ldt=2023-11-14T14:13:20.123 eqUtc=false eqSelf=true hash=true
++01 -> id=+01:00 str=+01:00 cls=ZoneOffset odt=2023-11-14T23:13:20.123+01:00 ldt=2023-11-14T23:13:20.123 eqUtc=false eqSelf=true hash=true
++0100 -> id=+01:00 str=+01:00 cls=ZoneOffset odt=2023-11-14T23:13:20.123+01:00 ldt=2023-11-14T23:13:20.123 eqUtc=false eqSelf=true hash=true
+-0830 -> id=-08:30 str=-08:30 cls=ZoneOffset odt=2023-11-14T13:43:20.123-08:30 ldt=2023-11-14T13:43:20.123 eqUtc=false eqSelf=true hash=true
++18:00 -> id=+18:00 str=+18:00 cls=ZoneOffset odt=2023-11-15T16:13:20.123+18:00 ldt=2023-11-15T16:13:20.123 eqUtc=false eqSelf=true hash=true
+UTC+2 -> id=UTC+02:00 str=UTC+02:00 cls=ZoneRegion odt=2023-11-15T00:13:20.123+02:00 ldt=2023-11-15T00:13:20.123 eqUtc=false eqSelf=true hash=true
+UTC-03:30 -> id=UTC-03:30 str=UTC-03:30 cls=ZoneRegion odt=2023-11-14T18:43:20.123-03:30 ldt=2023-11-14T18:43:20.123 eqUtc=false eqSelf=true hash=true
+GMT+01:00 -> id=GMT+01:00 str=GMT+01:00 cls=ZoneRegion odt=2023-11-14T23:13:20.123+01:00 ldt=2023-11-14T23:13:20.123 eqUtc=false eqSelf=true hash=true
+UT+5 -> id=UT+05:00 str=UT+05:00 cls=ZoneRegion odt=2023-11-15T03:13:20.123+05:00 ldt=2023-11-15T03:13:20.123 eqUtc=false eqSelf=true hash=true
+UTC+0 -> id=UTC str=UTC cls=ZoneRegion odt=2023-11-14T22:13:20.123Z ldt=2023-11-14T22:13:20.123 eqUtc=false eqSelf=true hash=true
+Z +02:00 -05:30 +01:01:01 7200
+false true true true

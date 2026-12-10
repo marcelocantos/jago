@@ -489,6 +489,16 @@ types:
       "toString([B)Ljava/lang/String;": {go: "java.ArraysToStringBytes($0)"}
       "toString([S)Ljava/lang/String;": {go: "java.ArraysToStringShorts($0)"}
       "sort([I)V": {go: "java.ArraysSort($0)"}
+      "sort([III)V": {go: "java.ArraysSortRange($0, $1, $2)"}
+      "sort([JII)V": {go: "java.ArraysSortRange($0, $1, $2)"}
+      "sort([CII)V": {go: "java.ArraysSortRange($0, $1, $2)"}
+      "fill([IIII)V": {go: "java.ArraysFillRange($0, $1, $2, $3)"}
+      "fill([JIIJ)V": {go: "java.ArraysFillRange($0, $1, $2, $3)"}
+      "fill([CIIC)V": {go: "java.ArraysFillRange($0, $1, $2, $3)"}
+      "fill([ZIIZ)V": {go: "java.ArraysFillRange($0, $1, $2, $3)"}
+      "fill([DIID)V": {go: "java.ArraysFillRange($0, $1, $2, $3)"}
+      "copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;": {go: "java.ArraysCopyOfRef[$R]($0raw, $1)"}
+      "deepEquals([Ljava/lang/Object;[Ljava/lang/Object;)Z": {go: "java.ArraysDeepEquals($0raw, $1raw)"}
       "sort([J)V": {go: "java.ArraysSort($0)"}
       "sort([C)V": {go: "java.ArraysSort($0)"}
       "sort([D)V": {go: "java.ArraysSortDoubles($0)"}

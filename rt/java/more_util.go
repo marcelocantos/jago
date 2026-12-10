@@ -4,7 +4,9 @@
 package java
 
 import (
+	"cmp"
 	"reflect"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -352,4 +354,99 @@ func ArraysDeepToString(a any) string {
 	}
 	walk(v)
 	return canonical(b.String())
+}
+
+func arrayRangeCheck(length int, from, to int32) {
+	if from > to {
+		panic(NewIllegalArgumentException("fromIndex(" + IntToString(from) + ") > toIndex(" + IntToString(to) + ")"))
+	}
+	if from < 0 {
+		panic(New1((*ArrayIndexOutOfBoundsException).InitM, "Array index out of range: "+IntToString(from)))
+	}
+	if int(to) > length {
+		panic(New1((*ArrayIndexOutOfBoundsException).InitM, "Array index out of range: "+IntToString(to)))
+	}
+}
+
+// ArraysSortRange is Arrays.sort(a, from, to) on a primitive array.
+func ArraysSortRange[T cmp.Ordered](a []T, from, to int32) {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	arrayRangeCheck(len(a), from, to)
+	slices.Sort(a[from:to])
+}
+
+// ArraysFillRange is Arrays.fill(a, from, to, value).
+func ArraysFillRange[T any](a []T, from, to int32, v T) {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	arrayRangeCheck(len(a), from, to)
+	for i := from; i < to; i++ {
+		a[i] = v
+	}
+}
+
+// ArraysCopyOfRef is Arrays.copyOf on an array of references: the new
+// elements are null.
+func ArraysCopyOfRef[S ~[]E, E any](a S, n int32) S {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if n < 0 {
+		panic(NewNegativeArraySizeException(IntToString(n)))
+	}
+	out := S(NewArray[E](n))
+	k := copy(out, a)
+	// A null String is the sentinel, not Go's zero string.
+	if strs, ok := any([]E(out)).([]string); ok {
+		for i := k; i < len(strs); i++ {
+			strs[i] = NullString
+		}
+	}
+	return out
+}
+
+// ArraysDeepEquals is Arrays.deepEquals.
+func ArraysDeepEquals(a, b any) bool {
+	var eq func(x, y reflect.Value) bool
+	eq = func(x, y reflect.Value) bool {
+		for x.Kind() == reflect.Interface && !x.IsNil() {
+			x = x.Elem()
+		}
+		for y.Kind() == reflect.Interface && !y.IsNil() {
+			y = y.Elem()
+		}
+		xs, ys := x.Kind() == reflect.Slice, y.Kind() == reflect.Slice
+		if xs != ys {
+			return false
+		}
+		if !xs {
+			var xv, yv any
+			if x.IsValid() && !(x.Kind() == reflect.Interface && x.IsNil()) {
+				xv = x.Interface()
+			}
+			if y.IsValid() && !(y.Kind() == reflect.Interface && y.IsNil()) {
+				yv = y.Interface()
+			}
+			return Equals(Any(xv), Any(yv))
+		}
+		if x.IsNil() || y.IsNil() {
+			return x.IsNil() && y.IsNil()
+		}
+		if x.Len() != y.Len() {
+			return false
+		}
+		for i := 0; i < x.Len(); i++ {
+			if !eq(x.Index(i), y.Index(i)) {
+				return false
+			}
+		}
+		return true
+	}
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return eq(reflect.ValueOf(a), reflect.ValueOf(b))
 }

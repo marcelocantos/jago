@@ -75,6 +75,7 @@ const (
 // DateTimeFormatterOfPattern is DateTimeFormatter.ofPattern.
 func DateTimeFormatterOfPattern(pattern string) *DateTimeFormatter {
 	argString(pattern)
+	needEnglishDefault("DateTimeFormatter.ofPattern")
 	f := &DateTimeFormatter{pattern: pattern}
 	for i := 0; i < len(pattern); {
 		c := pattern[i]
@@ -1033,4 +1034,21 @@ func LocalDateTimeParseWith(cs any, f *DateTimeFormatter) *LocalDateTime {
 		panic(unableToObtain("LocalDateTime", s, r))
 	}
 	return &LocalDateTime{r.date, r.time}
+}
+
+// DateTimePatternUnsupported says why DateTimeFormatter.ofPattern of a
+// constant pattern would throw UnsupportedOperationException in this
+// runtime (a letter or section it does not implement), or "" when it
+// builds or throws what the JDK throws: the translator refuses such a
+// constant where it is written.
+func DateTimePatternUnsupported(pattern string) (why string) {
+	defer func() {
+		if p := recover(); p != nil {
+			if u, ok := p.(*UnsupportedOperationException); ok {
+				why = u.GetMessage()
+			}
+		}
+	}()
+	DateTimeFormatterOfPattern(pattern)
+	return ""
 }

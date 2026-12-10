@@ -159,8 +159,8 @@ types:
       "strip()Ljava/lang/String;": {go: "java.StringStrip($recv)"}
       "stripLeading()Ljava/lang/String;": {go: "java.StringStripLeading($recv)"}
       "stripTrailing()Ljava/lang/String;": {go: "java.StringStripTrailing($recv)"}
-      "toUpperCase()Ljava/lang/String;": {go: "java.StringToUpperCase($recv)"}
-      "toLowerCase()Ljava/lang/String;": {go: "java.StringToLowerCase($recv)"}
+      "toUpperCase()Ljava/lang/String;": {go: "java.StringToUpperCaseDefault($recv)"}
+      "toLowerCase()Ljava/lang/String;": {go: "java.StringToLowerCaseDefault($recv)"}
       "toUpperCase(Ljava/util/Locale;)Ljava/lang/String;": {go: "java.StringToUpperCaseLocale($recv, $0)"}
       "toLowerCase(Ljava/util/Locale;)Ljava/lang/String;": {go: "java.StringToLowerCaseLocale($recv, $0)"}
       "replace(CC)Ljava/lang/String;": {go: "java.StringReplaceChar($recv, $0, $1)"}
@@ -175,7 +175,7 @@ types:
       "intern()Ljava/lang/String;": {go: "java.StringIntern($recv)"}
       "repeat(I)Ljava/lang/String;": {go: "java.StringRepeat($recv, $0)"}
       "concat(Ljava/lang/String;)Ljava/lang/String;": {go: "java.StringConcatMethod($recv, $0)"}
-      "formatted([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormat($recv, $0)"}
+      "formatted([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormatDefault($recv, $0)"}
       "valueOf(Ljava/lang/Object;)Ljava/lang/String;": {go: "java.Str($0)"}
       "valueOf(I)Ljava/lang/String;": {go: "java.IntToString($0)"}
       "valueOf(J)Ljava/lang/String;": {go: "java.LongToString($0)"}
@@ -186,7 +186,7 @@ types:
       "valueOf([C)Ljava/lang/String;": {go: "java.StringValueOfChars($0)"}
       "valueOf([CII)Ljava/lang/String;": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
       "copyValueOf([C)Ljava/lang/String;": {go: "java.StringValueOfChars($0)"}
-      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormat($0, $1)"}
+      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormatDefault($0, $1)"}
       "join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;": {go: "java.StringJoin($0, $1)"}
       "join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;": {go: "java.StringJoinIterable($0, $1)"}
 

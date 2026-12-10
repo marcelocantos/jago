@@ -1,0 +1,3 @@
+13: unsupported-construct: time-pattern: DateTimeFormatter.ofPattern("yyyy[-MM]"): DateTimeFormatter optional sections are not supported by this runtime
+14: unsupported-construct: time-pattern: DateTimeFormatter.ofPattern("yyyy-MM-dd z"): DateTimeFormatter pattern letter 'z' is not supported by this runtime
+15: unsupported-construct: time-pattern: DateTimeFormatter.ofPattern("YYYY-'W'ww"): DateTimeFormatter pattern letter 'Y' is not supported by this runtime

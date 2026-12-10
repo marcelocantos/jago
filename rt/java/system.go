@@ -142,7 +142,7 @@ func (p *PrintStream) PrintChars(v []uint16) { p.write(StringValueOfChars(v), fa
 
 // Printf is printf(String, Object...) and format(String, Object...).
 func (p *PrintStream) Printf(format string, args []any) *PrintStream {
-	p.write(StringFormat(format, args), false)
+	p.write(StringFormatDefault(format, args), false)
 	return p
 }
 

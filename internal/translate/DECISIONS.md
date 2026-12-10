@@ -1446,3 +1446,50 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `removeIf`/`removeAll` of `nCopies`/`emptyList`/`singletonList`;
   `emptyList().sort`; `removeFirst` of empty unmodifiable lists; index
   messages of `List.of`; iterators failing fast or not.
+
+## D60. Arguments that select a behaviour the runtime lacks are refused when constant (round 2: D39, `r2_time_pattern_opt`)
+
+- **Question.** `new ReentrantLock(true)` dropped the fairness argument;
+  a constant `DateTimeFormatter` pattern with a letter or section the
+  runtime does not implement threw `UnsupportedOperationException` at
+  run time. The reviewer judged both silent or avoidable.
+- **Choice.** `constargs.go` holds the members whose arguments are
+  checked where they are written. The fairness argument of
+  `ReentrantLock(boolean)`, `ReentrantReadWriteLock(boolean)` and
+  `Semaphore(int, boolean)` must be the constant `false`, or the call
+  is an `unsupported-construct: fair-lock` diagnostic (a non-constant
+  argument is refused too: the runtime cannot honour `true` when it
+  comes). A constant `ofPattern` pattern that the runtime's pattern
+  compiler would refuse is an `unsupported-construct: time-pattern`
+  diagnostic naming the letter or section; a pattern computed at run
+  time still throws `UnsupportedOperationException` when it is built,
+  which the translator cannot predict (a Known difference of the loud
+  kind).
+- **Evidence.** Refusal programs `fair_locks` (six refused constructions,
+  seven accepted) and the reviewer's `r2_time_pattern_opt` (three
+  patterns, three diagnostics).
+
+## D61. The default locale is an input of the service (round 2: case mapping is root-locale only)
+
+- **Question.** On the JVM the no-argument `toLowerCase` of `"I"` is `"ı"`
+  under `-Duser.language=tr` (measured by the reviewer); the runtime
+  mapped as the root locale whatever the default.
+- **Choice.** A converted service is given its default locale as
+  `JAGO_USER_LANGUAGE` and `JAGO_USER_COUNTRY` (the counterparts of
+  `-Duser.language` and `-Duser.country`; unset is `en`, the locale the
+  oracle records in). The runtime implements the English behaviour; under
+  another default the members that consult it throw
+  `UnsupportedOperationException` instead of answering in English: the
+  no-argument `toLowerCase`/`toUpperCase` under `tr`, `az` and `lt` (the
+  only languages whose case mapping differs from the root locale's), and
+  `String.format`, `formatted`, `printf`/`format` of `PrintStream` and
+  `PrintWriter` and `DateTimeFormatter.ofPattern(String)` under any
+  language but English. Translated code calls them through
+  `StringToLowerCaseDefault` and friends; the root-locale functions the
+  packs call are unchanged.
+- **Why not implement Turkish.** Nothing in the corpora or the pilots
+  runs under another locale; refusing loudly costs nothing until one
+  does, and implementing it is a table recorded from the JDK as
+  `unicase` is.
+- **Evidence.** `TestDefaultLocaleIsHonoured` (rt/java): unset and `en`
+  answer, `tr` and `lt` throw for both, `de` throws for formatting only.

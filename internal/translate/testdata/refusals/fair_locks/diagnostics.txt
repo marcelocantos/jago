@@ -1,0 +1,6 @@
+13: unsupported-construct: fair-lock: java.util.concurrent.locks.ReentrantLock with a fairness argument that is not the constant false: the runtime does not grant in arrival order
+14: unsupported-construct: fair-lock: java.util.concurrent.locks.ReentrantReadWriteLock with a fairness argument that is not the constant false: the runtime does not grant in arrival order
+15: unsupported-construct: fair-lock: java.util.concurrent.Semaphore with a fairness argument that is not the constant false: the runtime does not grant in arrival order
+16: unsupported-construct: fair-lock: java.util.concurrent.locks.ReentrantLock with a fairness argument that is not the constant false: the runtime does not grant in arrival order
+17: unsupported-construct: fair-lock: java.util.concurrent.locks.ReentrantLock with a fairness argument that is not the constant false: the runtime does not grant in arrival order
+18: unsupported-construct: fair-lock: java.util.concurrent.Semaphore with a fairness argument that is not the constant false: the runtime does not grant in arrival order

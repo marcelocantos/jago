@@ -138,7 +138,7 @@ func (p *PrintWriter) Close()                  { p.out.Close() }
 
 // Printf is printf(String, Object...) and format(String, Object...).
 func (p *PrintWriter) Printf(format string, args []any) *PrintWriter {
-	p.text(StringFormat(format, args))
+	p.text(StringFormatDefault(format, args))
 	return p
 }
 

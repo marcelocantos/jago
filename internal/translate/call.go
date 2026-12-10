@@ -1050,6 +1050,7 @@ func (f *fn) modelCall(c *call) (string, *jtype) {
 			f.unsupported(c.n, "time-zone", "ZoneId.of("+strconv.Quote(v.s)+"): the JDK has this zone and the runtime's time-zone database does not agree with it or lacks it")
 		}
 	}
+	f.checkConstArgs(c)
 	// Array members are not in any class.
 	if c.kind == recvExpr && c.recv.node != nil {
 		if rt := f.nodeType(c.recv.node); rt.k == '[' && sym.Name == "clone" {
@@ -1397,6 +1398,7 @@ func (f *fn) newModel(c *call) (string, *jtype) {
 	tr := f.tr
 	s := c.sym
 	t := c.static
+	f.checkConstArgs(c)
 	mm, _, ok := tr.lookupMember(s.Owner, "<init>", s.Desc)
 	if !ok || mm.Go == "" {
 		f.diagAt(c.n, "unmodelled-member", "constructor "+dotted(s.Owner)+s.Desc+" has no pack model entry")

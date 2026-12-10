@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
@@ -114,6 +115,10 @@ type Operation struct {
 	OwnBlockers []string `json:"own_blockers"`
 }
 
+// OperationWorkers is how many closure analyses Measure runs side by
+// side over one service's operations.
+var OperationWorkers = 6
+
 var stereotypes = map[string]string{
 	"org/springframework/stereotype/Controller":                           "controller",
 	"org/springframework/web/bind/annotation/RestController":              "rest-controller",
@@ -173,26 +178,46 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 	}
 	sort.Strings(s.ExtensionTypes)
 
+	// The closure of each operation is independent of the others, and
+	// a large service has hundreds of them: several analyses, each with
+	// its own state over the same read-only application, share the
+	// operations between them. Results keep the operations' order.
 	an := closure.New(app, cat, model)
 	ix := an.Ix
-	for _, op := range ix.Operations() {
-		res := an.Analyze(op)
-		o := Operation{Name: op.Name, Kind: op.Kind, Closes: res.Closes, First: res.First, BlockerCount: len(res.Blockers), Methods: len(res.Methods), Transactional: res.Transactional}
-		switch op.Kind {
-		case "http":
-			o.Write = op.HTTPMethod == "POST" || op.HTTPMethod == "PUT" || op.HTTPMethod == "PATCH" || op.HTTPMethod == "DELETE"
-		default:
-			o.Write = true
-		}
-		o.Blockers, o.OwnBlockers = []string{}, []string{}
-		for _, b := range res.Blockers {
-			o.Blockers = append(o.Blockers, b.Kind+" "+b.Name)
-			if !b.CrossCutting {
-				o.OwnBlockers = append(o.OwnBlockers, b.Kind+" "+b.Name)
+	ops := ix.Operations()
+	s.Operations = make([]Operation, len(ops))
+	workers := min(OperationWorkers, len(ops))
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			analysis := an
+			if w > 0 {
+				analysis = closure.New(app, cat, model)
 			}
-		}
-		s.Operations = append(s.Operations, o)
+			for i := w; i < len(ops); i += workers {
+				op := ops[i]
+				res := analysis.Analyze(op)
+				o := Operation{Name: op.Name, Kind: op.Kind, Closes: res.Closes, First: res.First, BlockerCount: len(res.Blockers), Methods: len(res.Methods), Transactional: res.Transactional}
+				switch op.Kind {
+				case "http":
+					o.Write = op.HTTPMethod == "POST" || op.HTTPMethod == "PUT" || op.HTTPMethod == "PATCH" || op.HTTPMethod == "DELETE"
+				default:
+					o.Write = true
+				}
+				o.Blockers, o.OwnBlockers = []string{}, []string{}
+				for _, b := range res.Blockers {
+					o.Blockers = append(o.Blockers, b.Kind+" "+b.Name)
+					if !b.CrossCutting {
+						o.OwnBlockers = append(o.OwnBlockers, b.Kind+" "+b.Name)
+					}
+				}
+				s.Operations[i] = o
+			}
+		}()
 	}
+	wg.Wait()
 
 	// Stereotypes and injected framework types.
 	injected := map[string]bool{}

@@ -10,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"sync"
+	"time"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/census"
@@ -26,6 +28,7 @@ func runCensus(args []string) error {
 	work := fs.String("work", "", "directory for checkouts and builds (required; use a directory under scratch-root)")
 	out := fs.String("o", "docs/census", "directory for the report")
 	jarFlag := fs.String("jar", "", "measure this one built jar and print its census (no corpus)")
+	parallel := fs.Int("j", defaultCensusParallel, "how many services to measure at once")
 	projectFlag := fs.String("project", "", "with -jar: the built checkout the jar came from; dependency jars compiled from it count as the application's own modules")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -74,6 +77,13 @@ func runCensus(args []string) error {
 		return err
 	}
 	rep := &census.Report{NotMeasured: map[string]string{}}
+	// Fetching builds services and is done one at a time; measuring is
+	// independent per service and runs several at once.
+	type fetched struct {
+		svc *census.CorpusService
+		jar string
+	}
+	var ready []fetched
 	for i := range corpus.Services {
 		s := &corpus.Services[i]
 		if s.HeldOut {
@@ -84,7 +94,7 @@ func runCensus(args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(os.Stderr, "census: %s\n", s.Name)
+		fmt.Fprintf(os.Stderr, "census: fetch %s\n", s.Name)
 		jar, err := census.Fetch(s, *work, log)
 		log.Close()
 		if err != nil {
@@ -92,25 +102,40 @@ func runCensus(args []string) error {
 			fmt.Fprintf(os.Stderr, "census: %s: not measured: %v\n", s.Name, err)
 			continue
 		}
-		app, err := appjar.Load(jar, nil)
-		if err != nil {
-			rep.NotMeasured[s.Name] = err.Error()
-			continue
-		}
-		project, err := census.ProjectClasses(census.Checkout(*work, s.Name))
-		if err != nil {
-			rep.NotMeasured[s.Name] = err.Error()
-			continue
-		}
-		modules := app.AdoptModules(census.OwnModule(project))
-		m := census.Measure(s.Name, app, cat, model)
-		m.Modules = modules
-		m.BootMajor = s.BootMajor
-		rep.Services = append(rep.Services, m)
-		data, _ := json.MarshalIndent(m, "", " ")
-		if err := os.WriteFile(filepath.Join(*out, "services", s.Name+".json"), append(data, '\n'), 0o644); err != nil {
-			return err
-		}
+		ready = append(ready, fetched{s, jar})
+	}
+	var (
+		mu       sync.Mutex
+		wg       sync.WaitGroup
+		slots    = make(chan struct{}, *parallel)
+		writeErr error
+	)
+	for _, f := range ready {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			started := time.Now()
+			m, err := measureService(f.svc, f.jar, *work)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				rep.NotMeasured[f.svc.Name] = err.Error()
+				fmt.Fprintf(os.Stderr, "census: %s: not measured: %v\n", f.svc.Name, err)
+				return
+			}
+			fmt.Fprintf(os.Stderr, "census: measured %s in %s\n", f.svc.Name, time.Since(started).Round(time.Second))
+			rep.Services = append(rep.Services, m)
+			data, _ := json.MarshalIndent(m, "", " ")
+			if err := os.WriteFile(filepath.Join(*out, "services", f.svc.Name+".json"), append(data, '\n'), 0o644); err != nil && writeErr == nil {
+				writeErr = err
+			}
+		}()
+	}
+	wg.Wait()
+	if writeErr != nil {
+		return writeErr
 	}
 	sort.Slice(rep.Services, func(i, j int) bool { return rep.Services[i].Name < rep.Services[j].Name })
 	sort.Strings(rep.HeldOut)
@@ -130,4 +155,36 @@ func runCensus(args []string) error {
 		return fmt.Errorf("census: %d services could not be measured (listed in the report)", len(rep.NotMeasured))
 	}
 	return nil
+}
+
+// defaultCensusParallel is how many services the census measures at
+// once: each holds a parsed application in memory (several gigabytes
+// for the largest).
+const defaultCensusParallel = 4
+
+// measureService loads one built service and measures it. It loads
+// its own catalogue and model so that services measured at the same
+// time share nothing.
+func measureService(s *census.CorpusService, jar, work string) (*census.Service, error) {
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		return nil, err
+	}
+	model, err := packs.LoadModel()
+	if err != nil {
+		return nil, err
+	}
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		return nil, err
+	}
+	project, err := census.ProjectClasses(census.Checkout(work, s.Name))
+	if err != nil {
+		return nil, err
+	}
+	modules := app.AdoptModules(census.OwnModule(project))
+	m := census.Measure(s.Name, app, cat, model)
+	m.Modules = modules
+	m.BootMajor = s.BootMajor
+	return m, nil
 }

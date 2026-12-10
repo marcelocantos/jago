@@ -125,11 +125,21 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 		}
 	}
 	module := filepath.Join(src, s.Recipe.Subdir)
-	jar := filepath.Join(module, s.Recipe.Jar)
+	cache := filepath.Join(dir, "cache")
+	// A recipe names its jar relative to the module, or under the
+	// cache directory its build step is given as $JAGO_CACHE.
+	jar := os.Expand(s.Recipe.Jar, func(name string) string {
+		if name == "JAGO_CACHE" {
+			return cache
+		}
+		return "$" + name
+	})
+	if !filepath.IsAbs(jar) {
+		jar = filepath.Join(module, jar)
+	}
 	if matches, _ := filepath.Glob(jar); len(matches) > 0 {
 		return bootJar(matches[0])
 	}
-	cache := filepath.Join(dir, "cache")
 	if err := os.MkdirAll(cache, 0o755); err != nil {
 		return "", err
 	}

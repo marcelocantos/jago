@@ -165,3 +165,23 @@ petclinic-rest-reference: pilot-jar oracle-bin
 	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording; \
 	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-3.json; \
 	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording
+
+# The translator's differential generators (internal/translate/README.md,
+# "Generators"). translate-diff replays every family's committed JVM traces
+# through the translated generators and checks the JDK model's coverage
+# table, without a JVM; translate-gen-record rewrites the traces from the
+# committed seeds on JDK 21 (and JDK 25 with JAGO_JAVA25_HOME set);
+# translate-gen-check re-runs the JVM and fails if a trace's digest moved.
+.PHONY: translate-diff translate-gen-record translate-gen-check translate-test
+translate-diff:
+	GOWORK=off go test -count=1 -run 'TestGenerators|TestJDKCoverage' ./internal/translate/
+
+translate-gen-record:
+	GOWORK=off go run ./internal/translate/record -gen
+
+translate-gen-check:
+	GOWORK=off go run ./internal/translate/record -gen-check
+
+translate-test:
+	GOWORK=off go vet ./internal/translate/... ./rt/java/...
+	GOWORK=off go test -count=1 ./internal/translate/... ./rt/java/...

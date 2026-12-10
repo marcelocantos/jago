@@ -138,3 +138,17 @@ jdbcBoot ?= 3.5.16
 
 !petclinic-witness [pool: default]:
     pilots/petclinic-rest/witness-variants.sh
+
+# The translator's generators (owned by the translator). translate-diff
+# replays the committed traces; translate-gen-record needs the JVM.
+!translate-diff [pool: default]:
+    make translate-diff
+
+!translate-gen-record [pool: default]:
+    make translate-gen-record
+
+!translate-gen-check [pool: default]:
+    make translate-gen-check
+
+!translate-test [pool: default]:
+    make translate-test

@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "format",
+  "seed": 347,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 5,
+  "first25": [
+    [
+      86,
+      "#86 String.format(\"%-15S%-12tF\", Thing:Thing7, Instant:1957-12-16T21:43:27.306910492Z)\n  !! java.util.IllegalFormatConversionException: F != java.time.Instant\n",
+      "#86 String.format(\"%-15S%-12tF\", Thing:Thing7, Instant:1957-12-16T21:43:27.306910492Z)\n  !! java.util.IllegalFormatConversionException: Y != java.time.Instant\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "f85d7ddbf412a5face3ca1fc5d15dd275fe522db68d0b0944c833b220ddae1e9",
+    "25": "f1de663c498cefd2abfa52c702d207cc1f3923a8053f0052dd3e1bd442ef613b",
+    "Go": "f85d7ddbf412a5face3ca1fc5d15dd275fe522db68d0b0944c833b220ddae1e9"
+  }
+}

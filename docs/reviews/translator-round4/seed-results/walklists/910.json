@@ -1,0 +1,12 @@
+{
+  "group": "walk",
+  "name": "walklists",
+  "seed": 910,
+  "count": 5000,
+  "outcome": "REFUSED",
+  "diagnostics": "gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:\n        gen/walklists/Main.java:21: unmodelled-member: method java.util.List.listIterator(I)Ljava/util/ListIterator; has no pack model entry",
+  "hash": {
+    "21": "18ac5981e8708d96f2a34cfb0280563e13ed870a16bc0043f333cb68734e27ea",
+    "25": "18ac5981e8708d96f2a34cfb0280563e13ed870a16bc0043f333cb68734e27ea"
+  }
+}

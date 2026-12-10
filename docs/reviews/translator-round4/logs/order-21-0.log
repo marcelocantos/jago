@@ -1,0 +1,19 @@
+=== RUN   TestDifferential
+=== RUN   TestDifferential/close_chain
+=== RUN   TestDifferential/finally_yield
+=== RUN   TestDifferential/generic_bridge
+=== RUN   TestDifferential/init_default
+=== RUN   TestDifferential/inner_capture
+=== RUN   TestDifferential/record_compact
+=== RUN   TestDifferential/ref_default
+=== RUN   TestDifferential/sealed_switch
+--- PASS: TestDifferential (7.87s)
+    --- PASS: TestDifferential/close_chain (0.29s)
+    --- PASS: TestDifferential/finally_yield (0.29s)
+    --- PASS: TestDifferential/generic_bridge (0.27s)
+    --- PASS: TestDifferential/init_default (0.26s)
+    --- PASS: TestDifferential/inner_capture (0.34s)
+    --- PASS: TestDifferential/record_compact (0.28s)
+    --- PASS: TestDifferential/ref_default (0.27s)
+    --- PASS: TestDifferential/sealed_switch (0.27s)
+PASS

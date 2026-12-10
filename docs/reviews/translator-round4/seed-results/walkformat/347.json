@@ -1,0 +1,24 @@
+{
+  "group": "walk",
+  "name": "walkformat",
+  "seed": 347,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 1,
+  "first25": [
+    [
+      2141,
+      "#2141 format 2140 %21tF arg=-0001-01-01\n  ->           -0001-01-01\n",
+      "#2141 format 2140 %21tF arg=-0001-01-01\n  ->            0002-01-01\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "36c9358dd069edae085ce18105140e3abbec9ef9f80869055104d39a9166a1a8",
+    "25": "360ce5ad7ea071d68804a5bd55dce0e78e7a69785bd14e5a3fc88066b4218cef",
+    "Go": "36c9358dd069edae085ce18105140e3abbec9ef9f80869055104d39a9166a1a8"
+  }
+}

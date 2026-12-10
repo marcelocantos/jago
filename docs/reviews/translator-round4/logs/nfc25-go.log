@@ -1,0 +1,26 @@
+=== RUN   TestNFCMatchesJDK
+    nfc_test.go:55: NFC(d801 ddd2 307) = [d801 ddd2 307], the JDK's d801 ddc9
+    nfc_test.go:55: NFC(d801 ddda 307) = [d801 ddda 307], the JDK's d801 dde4
+    nfc_test.go:55: NFC(d804 df82 d804 dfc9) = [d804 df82 d804 dfc9], the JDK's d804 df83
+    nfc_test.go:55: NFC(d804 df84 d804 dfbb) = [d804 df84 d804 dfbb], the JDK's d804 df85
+    nfc_test.go:55: NFC(d804 df8b d804 dfc2) = [d804 df8b d804 dfc2], the JDK's d804 df8e
+    nfc_test.go:55: NFC(d804 df90 d804 dfc9) = [d804 df90 d804 dfc9], the JDK's d804 df91
+    nfc_test.go:55: NFC(d804 dfc2 d804 dfc2) = [d804 dfc2 d804 dfc2], the JDK's d804 dfc5
+    nfc_test.go:55: NFC(d804 dfc2 d804 dfb8) = [d804 dfc2 d804 dfb8], the JDK's d804 dfc7
+    nfc_test.go:55: NFC(d804 dfc2 d804 dfc9) = [d804 dfc2 d804 dfc9], the JDK's d804 dfc8
+    nfc_test.go:55: NFC(d818 dd1e d818 dd1e) = [d818 dd1e d818 dd1e], the JDK's d818 dd21
+    nfc_test.go:55: NFC(d818 dd1e d818 dd29) = [d818 dd1e d818 dd29], the JDK's d818 dd22
+    nfc_test.go:55: NFC(d818 dd1e d818 dd1f) = [d818 dd1e d818 dd1f], the JDK's d818 dd23
+    nfc_test.go:55: NFC(d818 dd29 d818 dd1f) = [d818 dd29 d818 dd1f], the JDK's d818 dd24
+    nfc_test.go:55: NFC(d818 dd1e d818 dd20) = [d818 dd1e d818 dd20], the JDK's d818 dd25
+    nfc_test.go:55: NFC(d818 dd1e d818 dd1e d818 dd1f) = [d818 dd1e d818 dd1e d818 dd1f], the JDK's d818 dd26
+    nfc_test.go:55: NFC(d818 dd1e d818 dd29 d818 dd1f) = [d818 dd1e d818 dd29 d818 dd1f], the JDK's d818 dd27
+    nfc_test.go:55: NFC(d818 dd1e d818 dd1e d818 dd20) = [d818 dd1e d818 dd1e d818 dd20], the JDK's d818 dd28
+    nfc_test.go:55: NFC(d81b dd67 d81b dd67) = [d81b dd67 d81b dd67], the JDK's d81b dd68
+    nfc_test.go:55: NFC(d81b dd63 d81b dd67) = [d81b dd63 d81b dd67], the JDK's d81b dd69
+    nfc_test.go:55: NFC(d81b dd63 d81b dd67 d81b dd67) = [d81b dd63 d81b dd67 d81b dd67], the JDK's d81b dd6a
+    nfc_test.go:63: 248 of 2003502 strings differ
+--- FAIL: TestNFCMatchesJDK (10.60s)
+FAIL
+FAIL	github.com/marcelocantos/jago/rt/java	10.700s
+FAIL

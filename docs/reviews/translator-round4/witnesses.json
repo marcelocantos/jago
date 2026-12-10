@@ -1,0 +1,1238 @@
+[
+  {
+    "ref": "java/io/PrintStream.print(Ljava/lang/String;)V",
+    "program": "case adv_enum_corners",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/adv_enum_corners/Main.java:28 case RED -> System.out.print(\"r\");",
+      "internal/translate/testdata/cases/adv_enum_corners/Main.java:29 default -> System.out.print(\"x\");"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "rxx",
+    "mutant": "",
+    "mutant_stderr": "",
+    "original_lines": 7,
+    "mutant_lines": 7
+  },
+  {
+    "ref": "java/lang/Number.intValue()I",
+    "program": "case boxing",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/boxing/Main.java:103 System.out.println(((Number) dbl).intValue());"
+    ],
+    "first_changed_line": 35,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "1",
+    "mutant": "0",
+    "mutant_stderr": "",
+    "original_lines": 56,
+    "mutant_lines": 56
+  },
+  {
+    "ref": "java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;",
+    "program": "case bigdecimal_more",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/bigdecimal_more/Main.java:15 System.out.println(a.add(b) + \" \" + a.subtract(b) + \" \" + a.multiply(b) + \" \" + a.negate() + \" \" + a.abs() + \" \" + a.scale() + \" \" + a.precision() + \" \" + a.unscaledValue() + \" \" + a.signum() + \" \" + a.stripTrailingZeros() + \" \" + a.stripTrailingZeros().scale() + \" \" + a.toPlainString() + \" \" + a.toEngineeringString() + \" \" + a.setScale(1, RoundingMode.HALF_UP) + \" \" + a.setScale(6) + \" \" + a.movePointLeft(3) + \" \" + a.movePointRight(2) + \" \" + a.scaleByPowerOfTen(2) + \" \" + a.pow(2) + \" \" + a.ulp() + \" \" + a.plus() + \" \" + a.max(b) + \" \" + a.min(b));",
+      "internal/translate/testdata/cases/bigdecimal_more/Main.java:56 System.out.println(x.add(y) + \" \" + x.subtract(y) + \" \" + x.multiply(y) + \" \" + x.divide(y) + \" \" + x.mod(y) + \" \" + x.remainder(y.negate()) + \" \" + x.negate().mod(y) + \" \" + x.pow(3) + \" \" + y.gcd(BigInteger.valueOf(123456789)) + \" \" + x.signum() + \" \" + x.bitLength() + \" \" + x.compareTo(y) + \" \" + x.equals(new BigInteger(\"123456789012345678901234567890\")) + \" \" + x.hashCode() + \" \" + y.intValue() + \" \" + x.longValue() + \" \" + x.toString(16) + \" \" + new BigInteger(\"ff\", 16) + \" \" + BigInteger.TWO.shiftLeft(100) + \" \" + x.shiftRight(64) + \" \" + BigInteger.ONE.negate().shiftRight(3) + \" \" + y.isProbablePrime(10) + \" \" + BigInteger.valueOf(97).modPow(BigInteger.valueOf(5), BigInteger.valueOf(13)) + \" \" + x.max(y).equals(x) + \" \" + x.abs().negate().abs().equals(x) + \" \" + BigInteger.ZERO.signum() + \" \" + y.sqrt() + \" \" + new BigDecimal(x, 5) + \" \" + x.doubleValue());"
+    ],
+    "first_changed_line": 21,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "123456789012345678902222222211 123456789012345678900246913569 121932631124828532112482853211126352690 124999998873437499901 574845669 574845669 412808652 1881676372353657772546716040589641726257477229849409426207693797722198701224860897069000 9 1 97 1 true 1915528825 987654321 -4362896299872285998 18ee90ff6c373e0ee4e3f0ad2 255 2535301200456458802993406410752 6692605942 -1 false 2 true true 0 31426 1234567890123456789012345.67890 1.2345678901234568E29",
+    "mutant": "123456789012345678902222222211 null 121932631124828532112482853211126352690 124999998873437499901 574845669 574845669 412808652 1881676372353657772546716040589641726257477229849409426207693797722198701224860897069000 9 1 97 1 true 1915528825 987654321 -4362896299872285998 18ee90ff6c373e0ee4e3f0ad2 255 2535301200456458802993406410752 6692605942 -1 false 2 true true 0 31426 1234567890123456789012345.67890 1.2345678901234568E29",
+    "mutant_stderr": "",
+    "original_lines": 23,
+    "mutant_lines": 23
+  },
+  {
+    "ref": "java/net/URI.resolve(Ljava/lang/String;)Ljava/net/URI;",
+    "program": "case uri_objects",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/uri_objects/Main.java:65 System.out.println(r + \" => \" + base.resolve(r) + \" | \" + base.resolve(URI.create(r)));"
+    ],
+    "first_changed_line": 30,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "d => http://example.com/a/b/d | http://example.com/a/b/d",
+    "mutant": "d => null | http://example.com/a/b/d",
+    "mutant_stderr": "",
+    "original_lines": 56,
+    "mutant_lines": 56
+  },
+  {
+    "ref": "java/nio/charset/Charset.equals(Ljava/lang/Object;)Z",
+    "program": "case member_evidence",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/member_evidence/Main.java:65 System.out.println(utf8.toString() + \" \" + cs + \" \" + utf8.equals(StandardCharsets.UTF_8) + \" \" + cs.equals(StandardCharsets.ISO_8859_1) + \" \" + utf8.hashCode() + \" \" + cs.hashCode());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:71 System.out.println(d1.equals(new java.util.Date(d1.getTime())) + \" \" + od.equals(d2) + \" \" + d1.hashCode() + \" \" + od.hashCode() + \" \" + d2.toInstant());"
+    ],
+    "first_changed_line": 11,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "UTF-8 UTF-8 true false 81070450 81070450",
+    "mutant": "UTF-8 UTF-8 false false 81070450 81070450",
+    "mutant_stderr": "",
+    "original_lines": 16,
+    "mutant_lines": 16
+  },
+  {
+    "ref": "java/security/SecureRandom.nextBytes([B)V",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:78 r.nextBytes(a);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:79 r.nextBytes(b);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:81 r.nextBytes(new byte[0]);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:83 r.nextBytes(null);"
+    ],
+    "first_changed_line": 32,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "48 false 64",
+    "mutant": "48 true 64",
+    "mutant_stderr": "",
+    "original_lines": 88,
+    "mutant_lines": 88
+  },
+  {
+    "ref": "java/time/Month.plus(J)Ljava/time/Month;",
+    "program": "case time_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_basic/Main.java:59 System.out.println(i.isBefore(i.plusNanos(1)) + \" \" + i.equals(Instant.ofEpochSecond(1_700_000_000L)) + \" \" + i.compareTo(Instant.EPOCH) + \" \" + Duration.between(Instant.EPOCH, i) + \" \" + i.plus(2, ChronoUnit.DAYS) + \" \" + i.truncatedTo(ChronoUnit.DAYS) + \" \" + ChronoUnit.MINUTES.between(Instant.EPOCH, i));",
+      "internal/translate/testdata/cases/time_basic/Main.java:66 System.out.println(DayOfWeek.MONDAY.plus(8) + \" \" + DayOfWeek.SUNDAY.getValue() + \" \" + Month.DECEMBER.plus(2) + \" \" + Month.FEBRUARY.length(true) + \" \" + ChronoUnit.DAYS + \" \" + DayOfWeek.valueOf(\"FRIDAY\").ordinal());"
+    ],
+    "first_changed_line": 22,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "TUESDAY 7 FEBRUARY 29 Days 4",
+    "mutant": "TUESDAY 7 null 29 Days 4",
+    "mutant_stderr": "",
+    "original_lines": 22,
+    "mutant_lines": 22
+  },
+  {
+    "ref": "java/time/format/DateTimeFormatter.ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;",
+    "program": "case behind_refusals_reviewer",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/behind_refusals_reviewer/Main.java:48 DateTimeFormatter df = DateTimeFormatter.ofPattern(\"yyyy-MM-dd\");"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "smart 2023-02-29=2023-02-28",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: formatter\n",
+    "original_lines": 9,
+    "mutant_lines": 6
+  },
+  {
+    "ref": "java/time/temporal/ChronoUnit.YEARS",
+    "program": "case time_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_basic/Main.java:24 System.out.println(ChronoUnit.DAYS.between(eom, d) + \" \" + ChronoUnit.MONTHS.between(eom, d) + \" \" + ChronoUnit.YEARS.between(eom, d) + \" \" + eom.until(d, ChronoUnit.WEEKS) + \" \" + Period.between(eom, d) + \" \" + Period.between(d, eom) + \" \" + Period.between(eom, d).getMonths());"
+    ],
+    "first_changed_line": 5,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "393 12 1 56 P1Y28D P-1Y-28D 0",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.time.temporal.ChronoUnit.between(java.time.temporal.Temporal, java.time.temporal.Temporal)\" because \"java.time.temporal.ChronoUnit.YEARS\" is null\n",
+    "original_lines": 22,
+    "mutant_lines": 4
+  },
+  {
+    "ref": "java/time/zone/ZoneRules.getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;",
+    "program": "case zoned_datetime",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/zoned_datetime/Main.java:55 b.append(' ').append(p.atZone(ZoneId.of(zone)).getOffset());",
+      "internal/translate/testdata/cases/zoned_datetime/Main.java:62 System.out.println(paris.getRules().getOffset(Instant.parse(\"2024-07-01T00:00:00Z\")) + \" \" + paris.getRules().isFixedOffset() + \" \" + ZoneOffset.UTC.getRules().isFixedOffset() + \" \" + ZoneId.of(\"UTC\").getRules().isFixedOffset());",
+      "internal/translate/testdata/cases/zoned_datetime/Main.java:71 System.out.println(winter + \" \" + winter.withZoneSameLocal(ZoneId.of(\"Europe/Paris\")) + \" \" + winter.toLocalDateTime().atZone(paris) + \" \" + winter.plusDays(7).minusDays(7) + \" \" + winter.getOffset());"
+    ],
+    "first_changed_line": 16,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "+02:00 false true true",
+    "mutant": "null false true true",
+    "mutant_stderr": "",
+    "original_lines": 37,
+    "mutant_lines": 37
+  },
+  {
+    "ref": "java/util/Locale.FRANCE",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:48 System.out.println(Locale.ENGLISH + \" \" + Locale.FRANCE + \" \" + Locale.ROOT + \"| \" + Locale.US + \" \" + Locale.UK + \" \" + Locale.GERMANY + \" \" + Locale.CHINA + \" \" + Locale.JAPAN);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:50 System.out.println(Locale.ENGLISH.toLanguageTag() + \" \" + Locale.FRANCE.toLanguageTag() + \" \" + Locale.ROOT.toLanguageTag() + \" \" + Locale.of(\"pt\", \"br\").toLanguageTag() + \" \" + Locale.of(\"\", \"US\").toLanguageTag() + \" \" + Locale.of(\"es\", \"419\").toLanguageTag() + \" \" + Locale.CHINA.toLanguageTag());",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:52 System.out.println(\"TITLE \u0131\u0130\".toLowerCase(Locale.ROOT) + \" \" + \"title \u00df\".toUpperCase(Locale.ENGLISH) + \" \" + \"\u039f\u03a3\".toLowerCase(Locale.GERMAN) + \" \" + \"\u00c0B\".toLowerCase(Locale.FRANCE));"
+    ],
+    "first_changed_line": 1,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "en fr_FR | en_US en_GB de_DE zh_CN ja_JP",
+    "mutant": "en null | en_US en_GB de_DE zh_CN ja_JP",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.util.Locale.toLanguageTag()\" because \"java.util.Locale.FRANCE\" is null\n",
+    "original_lines": 88,
+    "mutant_lines": 2
+  },
+  {
+    "ref": "java/util/concurrent/ScheduledExecutorService.schedule(Ljava/util/concurrent/Callable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:197 ScheduledFuture<?> once = ses.schedule(() -> names.add(\"once on \" + Thread.currentThread().getName()), 20, TimeUnit.MILLISECONDS);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:199 ScheduledFuture<String> value = ses.schedule(() -> \"value\", 10, TimeUnit.MILLISECONDS);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:218 ScheduledFuture<?> neverRuns = ses.schedule(() -> names.add(\"never\"), 10, TimeUnit.SECONDS);",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:223 System.out.println(attempt(() -> ses.schedule(() -> { }, 1, TimeUnit.SECONDS)).startsWith(\"java.util.concurrent.RejectedExecutionException\"));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:225 ScheduledFuture<?> delayed = plain.schedule(() -> names.add(\"delayed after shutdown\"), 30, TimeUnit.MILLISECONDS);"
+    ],
+    "first_changed_line": 65,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "true true false",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.ScheduledFuture.get()\" because \"once\" is null\n",
+    "original_lines": 88,
+    "mutant_lines": 64
+  },
+  {
+    "ref": "java/util/concurrent/atomic/AtomicInteger.toString()Ljava/lang/String;",
+    "program": "case member_evidence",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/member_evidence/Main.java:55 System.out.println(ai.toString() + al.toString() + ab.toString() + ar.toString() + aia.toString() + la.toString());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:58 for (Object o : objs) via.append(o).append(' ').append(String.valueOf(o)).append(' ').append(o.toString()).append(';');",
+      "internal/translate/testdata/cases/member_evidence/Main.java:60 System.out.println(Locale.US.toString() + \" \" + Locale.UK + \" \" + Locale.ROOT.toString().isEmpty());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:62 System.out.println(st.toString() + \" | \" + st);",
+      "internal/translate/testdata/cases/member_evidence/Main.java:65 System.out.println(utf8.toString() + \" \" + cs + \" \" + utf8.equals(StandardCharsets.UTF_8) + \" \" + cs.equals(StandardCharsets.ISO_8859_1) + \" \" + utf8.hashCode() + \" \" + cs.hashCode());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:66 System.out.println(String.class.toString() + \" \" + int[].class + \" \" + Runnable.class.toString());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:70 System.out.println(d1.toString() + \" \" + od + \" \" + d1.getTime() + \" \" + d1.after(d2) + \" \" + d1.before(d2) + \" \" + d1.compareTo(d2) + \" \" + d2.compareTo(d1));",
+      "internal/translate/testdata/cases/member_evidence/Main.java:75 System.out.println(m.toString() + \" \" + m.find() + \" \" + m);"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "56truer[1, 2]9",
+    "mutant": "6truer[1, 2]9",
+    "mutant_stderr": "",
+    "original_lines": 16,
+    "mutant_lines": 16
+  },
+  {
+    "ref": "java/util/concurrent/locks/Lock.lock()V",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:22 private final Lock lock = new ReentrantLock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:23 private final Condition notEmpty = lock.newCondition();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:24 private final Condition notFull = lock.newCondition();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:29 lock.lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:37 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:42 lock.lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:53 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:63 rw.writeLock().lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:72 rw.readLock().lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:101 ReentrantLock lock = new ReentrantLock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:112 lock.lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:116 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:135 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:136 lock.lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:137 lock.lock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:138 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount() + \" \" + lock.tryLock());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:141 other[0] = lock.tryLock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:143 other[1] = lock.tryLock(20, TimeUnit.MILLISECONDS);",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:151 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:152 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:153 lock.unlock();",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:155 lock.unlock();"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "19999 733007791849 20000 60000 20",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"Thread-1\" java.lang.IllegalMonitorStateException\nException in thread \"Thread-2\" java.lang.IllegalMonitorStateException\nException in thread \"Thread-0\" java.lang.IllegalMonitorStateException\nException in thread \"Thread-3\" java.lang.IllegalMonitorStateException\nException in thread \"main\" java.lang.IllegalMonitorStateException: attempt to unlock read lock, not locked by current thread\n",
+    "original_lines": 14,
+    "mutant_lines": 6
+  },
+  {
+    "ref": "java/util/function/BiFunction.apply(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [],
+    "first_changed_line": 3,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "false true true false a true false b z! z!? z!?",
+    "mutant": "false true true false a true false b z! null null",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/regex/Matcher.groupCount()I",
+    "program": "case regex_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/regex_basic/Main.java:26 for (int i = 0; i <= m.groupCount(); i++) {"
+    ],
+    "first_changed_line": 42,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "[2024-03-15@3][2024@3][03@8][15@11]",
+    "mutant": "[2024-03-15@3]",
+    "mutant_stderr": "",
+    "original_lines": 74,
+    "mutant_lines": 74
+  },
+  {
+    "ref": "java/util/stream/Stream.peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;",
+    "program": "case jdk_internal_classes",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:85 p(\"Stream.peek\", Stream.of(1).peek(x->{})); p(\"Stream.flatMap\", Stream.of(1).flatMap(x->Stream.of(x)));"
+    ],
+    "first_changed_line": 99,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "Stream.peek java.util.stream.ReferencePipeline$15",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"Object.getClass()\" because \"o\" is null\n",
+    "original_lines": 122,
+    "mutant_lines": 98
+  },
+  {
+    "ref": "java/io/PrintStream.println(I)V",
+    "program": "case adv_anonymous_capture",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/adv_anonymous_capture/Main.java:25 System.out.println(s.get() + \" \" + s.get());",
+      "internal/translate/testdata/cases/adv_anonymous_capture/Main.java:31 System.out.println(b.seen + \" \" + b.describe());",
+      "internal/translate/testdata/cases/adv_anonymous_capture/Main.java:39 System.out.println(c.n);",
+      "internal/translate/testdata/cases/adv_anonymous_capture/Main.java:41 System.out.println(o + \" \" + o.getClass().getSuperclass().getSimpleName());"
+    ],
+    "first_changed_line": 3,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "14",
+    "mutant": "custom 7 Object",
+    "mutant_stderr": "",
+    "original_lines": 4,
+    "mutant_lines": 3
+  },
+  {
+    "ref": "java/lang/String.repeat(I)Ljava/lang/String;",
+    "program": "case adv_string_ops",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/adv_string_ops/Main.java:5 // array; repeat and strip around unusual whitespace; equality by content.",
+      "internal/translate/testdata/cases/adv_string_ops/Main.java:24 System.out.println(\"ab\".repeat(3) + \" \" + String.join(\"-\", \"a\", \"b\", \"c\"));"
+    ],
+    "first_changed_line": 8,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "ababab a-b-c",
+    "mutant": " a-b-c",
+    "mutant_stderr": "",
+    "original_lines": 9,
+    "mutant_lines": 9
+  },
+  {
+    "ref": "java/math/BigDecimal.floatValue()F",
+    "program": "case bigdecimal_more",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/bigdecimal_more/Main.java:44 System.out.println(BigDecimal.valueOf(0.1) + \" \" + new BigDecimal(0.1) + \" \" + BigDecimal.valueOf(100) + \" \" + BigDecimal.valueOf(12345, 3) + \" \" + BigDecimal.valueOf(1.0) + \" \" + BigDecimal.valueOf(1e10) + \" \" + new BigDecimal(1e10) + \" \" + new BigDecimal(42) + \" \" + new BigDecimal(42L).scale() + \" \" + BigDecimal.TEN.pow(20) + \" \" + BigDecimal.ZERO.equals(new BigDecimal(\"0\")) + \" \" + BigDecimal.valueOf(2.50).doubleValue() + \" \" + new BigDecimal(\"3.999\").intValue() + \" \" + new BigDecimal(\"-3.999\").longValue() + \" \" + new BigDecimal(\"1e3\").intValue() + \" \" + new BigDecimal(\"0.1\").floatValue() + \" \" + new BigDecimal(\"123.456\").round(new MathContext(4)) + \" \" + new BigDecimal(\"123.456\").round(new MathContext(2, RoundingMode.UP)) + \" \" + new BigDecimal(\"0.000123456\").round(new MathContext(3)) + \" \" + new BigDecimal(\"999.99\").toBigInteger() + \" \" + new BigDecimal(\"1.10\").add(new BigDecimal(\"2.205\"), new MathContext(3)));"
+    ],
+    "first_changed_line": 19,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "0.1 0.1000000000000000055511151231257827021181583404541015625 100 12.345 1.0 1.0E+10 10000000000 42 0 100000000000000000000 true 2.5 3 -3 1000 0.1 123.5 1.3E+2 0.000123 999 3.31",
+    "mutant": "0.1 0.1000000000000000055511151231257827021181583404541015625 100 12.345 1.0 1.0E+10 10000000000 42 0 100000000000000000000 true 2.5 3 -3 1000 0.0 123.5 1.3E+2 0.000123 999 3.31",
+    "mutant_stderr": "",
+    "original_lines": 23,
+    "mutant_lines": 23
+  },
+  {
+    "ref": "java/net/URI.compareTo(Ljava/net/URI;)I",
+    "program": "case uri_objects",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/uri_objects/Main.java:14 public int compareTo(Dog o) {",
+      "internal/translate/testdata/cases/uri_objects/Main.java:71 System.out.println(one.equals(two) + \" \" + (one.hashCode() == two.hashCode()) + \" \" + two.equals(three) + \" \" + one.equals(\"http://example.com/x\") + \" \" + two.hashCode() + \" \" + URI.create(\"mailto:a@b\").hashCode() + \" \" + URI.create(\"/p?q#f\").hashCode() + \" \" + two.compareTo(three));"
+    ],
+    "first_changed_line": 42,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true true false false 61067039 79309521 1844534 32",
+    "mutant": "true true false false 61067039 79309521 1844534 0",
+    "mutant_stderr": "",
+    "original_lines": 56,
+    "mutant_lines": 56
+  },
+  {
+    "ref": "java/nio/charset/StandardCharsets.ISO_8859_1",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:65 System.out.println(std + \" \" + url + \" \" + bare + \" \" + bareStd + \" \" + new String(Base64.getEncoder().encode(s), StandardCharsets.ISO_8859_1).equals(std) + \" \" + java.util.Arrays.equals(Base64.getDecoder().decode(std), s) + \" \" + java.util.Arrays.equals(Base64.getUrlDecoder().decode(url), s) + \" \" + java.util.Arrays.equals(Base64.getUrlDecoder().decode(bare), s) + \" \" + java.util.Arrays.equals(Base64.getDecoder().decode(bareStd), s));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:93 p.load(new ByteArrayInputStream(text.getBytes(StandardCharsets.ISO_8859_1)));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:100 new Properties().load(new ByteArrayInputStream(\"bad=\\\\u12G4\".getBytes(StandardCharsets.ISO_8859_1)));"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "    true true true true true",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 88,
+    "mutant_lines": 6
+  },
+  {
+    "ref": "java/security/SecureRandom.<init>()V",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:7 import java.security.SecureRandom;",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:34 // SecureRandom, Properties and the streams that feed them,",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:75 SecureRandom r = new SecureRandom();"
+    ],
+    "first_changed_line": 32,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "48 false 64",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.security.SecureRandom.nextBytes(byte[])\" because \"r\" is null\n",
+    "original_lines": 88,
+    "mutant_lines": 31
+  },
+  {
+    "ref": "java/time/LocalTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;",
+    "program": "case time_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_basic/Main.java:12 import java.time.format.DateTimeFormatter;",
+      "internal/translate/testdata/cases/time_basic/Main.java:13 import java.time.format.DateTimeParseException;",
+      "internal/translate/testdata/cases/time_basic/Main.java:64 System.out.println(dt.format(f) + \" \" + d.format(DateTimeFormatter.ofPattern(\"EEE, d MMM yyyy\")) + \" \" + d.format(DateTimeFormatter.ISO_LOCAL_DATE) + \" \" + dt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME) + \" \" + t.format(DateTimeFormatter.ofPattern(\"h:mm a\")) + \" \" + d.format(DateTimeFormatter.ofPattern(\"EEEE MMMM yy\")) + \" \" + dt.format(DateTimeFormatter.ofPattern(\"yyyyMMdd'T'HHmmss.SSS\")));"
+    ],
+    "first_changed_line": 20,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "31/12/2024 23:59:30 Wed, 28 Feb 2024 2024-02-28 2024-12-31T23:59:30 9:05 AM Wednesday February 24 20241231T235930.000",
+    "mutant": "31/12/2024 23:59:30 Wed, 28 Feb 2024 2024-02-28 2024-12-31T23:59:30  Wednesday February 24 20241231T235930.000",
+    "mutant_stderr": "",
+    "original_lines": 22,
+    "mutant_lines": 22
+  },
+  {
+    "ref": "java/time/format/DateTimeFormatter.toString()Ljava/lang/String;",
+    "program": "gen time seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/time/Main.java:225 return b.toString();",
+      "internal/translate/testdata/gen/time/Main.java:272 String t = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:365 case 40: r(d + \".toString()\", () -> d.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:412 p = f.toString();",
+      "internal/translate/testdata/gen/time/Main.java:434 back = which == 0 ? LocalDate.parse(m, f).toString()",
+      "internal/translate/testdata/gen/time/Main.java:435 : which == 1 ? LocalTime.parse(m, f).toString()",
+      "internal/translate/testdata/gen/time/Main.java:436 : LocalDateTime.parse(m, f).toString();",
+      "internal/translate/testdata/gen/time/Main.java:438 back = sortParsedFields(x.toString());",
+      "internal/translate/testdata/gen/time/Main.java:473 String x = mutate(t.toString());",
+      "internal/translate/testdata/gen/time/Main.java:499 case 23: r(t + \".toString()\", () -> t.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:503 String x = mutate(t.toString());",
+      "internal/translate/testdata/gen/time/Main.java:552 String x = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:557 String x = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:611 default: r(d + \".toString()\", () -> d.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:635 String x = mutate(t.toString());",
+      "internal/translate/testdata/gen/time/Main.java:678 case 23: r(t + \".toString()\", () -> t.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:708 String x = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:749 default: r(d + \".toString() / ZERO\", () -> d.toString() + \" \" + Duration.ZERO); break;",
+      "internal/translate/testdata/gen/time/Main.java:770 String x = mutate(p.toString());",
+      "internal/translate/testdata/gen/time/Main.java:793 case 20: r(p + \".toString() / ZERO\", () -> p.toString() + \" \" + Period.ZERO); break;",
+      "internal/translate/testdata/gen/time/Main.java:836 String x = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:860 case 24: r(d + \".toString()\", () -> d.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:927 String x = mutate(d.toString());",
+      "internal/translate/testdata/gen/time/Main.java:983 case 41: r(d + \".toString()\", () -> d.toString()); break;",
+      "internal/translate/testdata/gen/time/Main.java:1019 r(\"toString of \" + off + \", \" + z + \", clocks\", () -> off.toString() + \" \" + z.toString() + \" \" + Clock.systemUTC().toString()",
+      "internal/translate/testdata/gen/time/Main.java:1020 + \" \" + Clock.fixed(instants[rng.nextInt(4)], z).toString() + \" \" + ZoneId.systemDefault().toString()",
+      "internal/translate/testdata/gen/time/Main.java:1021 + \" \" + Clock.systemDefaultZone().toString() + \" \" + Clock.systemDefaultZone().getZone());",
+      "internal/translate/testdata/gen/time/Main.java:1064 return u + \" \" + u.toString();",
+      "internal/translate/testdata/gen/time/Main.java:1073 return f + \" \" + f.toString();",
+      "internal/translate/testdata/gen/time/Main.java:1088 r(\"DateTimeFormatter.ofPattern(\\\"\" + p + \"\\\")\", () -> DateTimeFormatter.ofPattern(p).toString());"
+    ],
+    "first_changed_line": 220,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> [Value(DayOfMonth)] 17 | parse 17 -> java.time.format.DateTimeParseException: Text '17' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {DayOfMonth=17},ISO of type java.time.format.Parsed",
+    "mutant": "  -> [] 17 | parse 17 -> java.time.format.DateTimeParseException: Text '17' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {DayOfMonth=17},ISO of type java.time.format.Parsed",
+    "mutant_stderr": "",
+    "original_lines": 8000,
+    "mutant_lines": 8000
+  },
+  {
+    "ref": "java/time/temporal/ChronoField.CLOCK_HOUR_OF_DAY",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:257 ChronoField.MINUTE_OF_HOUR, ChronoField.MINUTE_OF_DAY, ChronoField.HOUR_OF_AMPM, ChronoField.CLOCK_HOUR_OF_AMPM, ChronoField.HOUR_OF_DAY, ChronoField.CLOCK_HOUR_OF_DAY, ChronoField.AMPM_OF_DAY, ChronoField.MILLI_OF_DAY}) {",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:261 System.out.println(LocalTime.MIDNIGHT.get(ChronoField.CLOCK_HOUR_OF_DAY) + \" \" + LocalTime.of(0, 5).get(ChronoField.CLOCK_HOUR_OF_AMPM) + \" \" + LocalTime.of(12, 0).get(ChronoField.HOUR_OF_AMPM) + \" \" + t.getLong(ChronoField.NANO_OF_DAY) + \" \" + t.getLong(ChronoField.MICRO_OF_DAY));"
+    ],
+    "first_changed_line": 80,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "NanoOfSecond=123456789/123456789 MicroOfSecond=123456/123456 MilliOfSecond=123/123 SecondOfMinute=30/30 SecondOfDay=49530/49530 MinuteOfHour=45/45 MinuteOfDay=825/825 HourOfAmPm=1/1 ClockHourOfAmPm=1/1 HourOfDay=13/13 ClockHourOfDay=13/13 AmPmOfDay=1/1 MilliOfDay=49530123/49530123 ",
+    "mutant": "NanoOfSecond=123456789/123456789 MicroOfSecond=123456/123456 MilliOfSecond=123/123 SecondOfMinute=30/30 SecondOfDay=49530/49530 MinuteOfHour=45/45 MinuteOfDay=825/825 HourOfAmPm=1/1 ClockHourOfAmPm=1/1 HourOfDay=13/13 ",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: field\n",
+    "original_lines": 88,
+    "mutant_lines": 80
+  },
+  {
+    "ref": "java/time/zone/ZoneRules.isFixedOffset()Z",
+    "program": "case zoned_datetime",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/zoned_datetime/Main.java:62 System.out.println(paris.getRules().getOffset(Instant.parse(\"2024-07-01T00:00:00Z\")) + \" \" + paris.getRules().isFixedOffset() + \" \" + ZoneOffset.UTC.getRules().isFixedOffset() + \" \" + ZoneId.of(\"UTC\").getRules().isFixedOffset());"
+    ],
+    "first_changed_line": 16,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "+02:00 false true true",
+    "mutant": "+02:00 false false false",
+    "mutant_stderr": "",
+    "original_lines": 37,
+    "mutant_lines": 37
+  },
+  {
+    "ref": "java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;",
+    "program": "case collections_list",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/collections_list/Main.java:116 String[] arr = list.toArray(new String[0]);",
+      "internal/translate/testdata/cases/collections_list/Main.java:118 Object[] objs = list.toArray();"
+    ],
+    "first_changed_line": 27,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "2 C [C, live]",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"arr\" is null\n",
+    "original_lines": 35,
+    "mutant_lines": 26
+  },
+  {
+    "ref": "java/util/concurrent/Semaphore.release()V",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:191 permits.release();"
+    ],
+    "first_changed_line": 1,
+    "original_exit": 0,
+    "mutant_exit": 2,
+    "jvm": "1 1 2 7 7 4 true false 80 80 81 81 -1 -1",
+    "mutant": "<end>",
+    "mutant_stderr": "fatal error: all goroutines are asleep - deadlock!\n\ngoroutine 1 [select]:\njagotest/rt/java.(*CountDownLatch).Await(0x533c22aab480, 0x533c22ad6120)\n\t/Volumes/Storage/worktrees/jago-tr4-review.DvUsZC/.review/tmp/TestJDKCoverage1727948124/001/mod/rt/java/concurrent.go:785 +0x70\njagotest/cases/atomics_locks/app.cases_atomics_locks_Main_main.func44.func1()\n\t/Volumes/Storage/worktrees/jago-tr4-review.DvUsZC/.review/tmp/TestJDKCoverage1727948124/001/mod/cases/atomics_locks/app/cases_atomics_locks__Main.go:1059 +0x40\njagotest/rt/java.CoverUseV({0x1050ef760, 0x2c}, 0x533c22ac3b08)\n\t/Volumes/Storage/wor",
+    "original_lines": 14,
+    "mutant_lines": 0
+  },
+  {
+    "ref": "java/util/concurrent/atomic/AtomicBoolean.get()Z",
+    "program": "case atomics_locks",
+    "mode": "perturb",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:88 System.out.println(ai.incrementAndGet() + \" \" + ai.getAndIncrement() + \" \" + ai.get() + \" \" + ai.addAndGet(5) + \" \" + ai.getAndAdd(-2) + \" \" + ai.decrementAndGet() + \" \" + ai.compareAndSet(4, 40) + \" \" + ai.compareAndSet(4, 41) + \" \" + ai.updateAndGet(x -> x * 2) + \" \" + ai.getAndUpdate(x -> x + 1) + \" \" + ai.accumulateAndGet(9, Math::max) + \" \" + ai.getAndSet(-1) + \" \" + ai + \" \" + ai.intValue());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:89 System.out.println(al.incrementAndGet() + \" \" + al.getAndAdd(5) + \" \" + al.get() + \" \" + al.compareAndSet(16, 1L << 40) + \" \" + al + \" \" + al.updateAndGet(x -> x / 3) + \" \" + al.accumulateAndGet(2, (a, b) -> a * b) + \" \" + al.decrementAndGet() + \" \" + al.intValue());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:90 System.out.println(flag.get() + \" \" + flag.compareAndSet(false, true) + \" \" + flag.getAndSet(false) + \" \" + flag + \" \" + ref.get() + \" \" + ref.compareAndSet(\"a\", \"b\") + \" \" + ref.compareAndSet(\"a\", \"c\") + \" \" + ref.getAndSet(\"z\") + \" \" + ref.updateAndGet(s -> s + \"!\") + \" \" + ref.accumulateAndGet(\"?\", String::concat) + \" \" + ref);",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:132 System.out.println(ai.get() + \" \" + al.get() + \" \" + adder.sum() + \" \" + guarded[0] + \" \" + cache.size());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:200 System.out.println((max.get() <= 2) + \" \" + permits.availablePermits() + \" \" + permits.tryAcquire() + \" \" + permits.tryAcquire() + \" \" + permits.tryAcquire() + \" \" + permits.tryAcquire(10, TimeUnit.MILLISECONDS));"
+    ],
+    "first_changed_line": 3,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "false true true false a true false b z! z!? z!?",
+    "mutant": "true true true false a true false b z! z!? z!?",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/concurrent/locks/ReentrantLock.isHeldByCurrentThread()Z",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:135 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:138 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount() + \" \" + lock.tryLock());"
+    ],
+    "first_changed_line": 9,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true true 2 true",
+    "mutant": "true false 2 true",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/function/IntSupplier.getAsInt()I",
+    "program": "case captures",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/captures/Main.java:73 System.out.println(triple.apply(4) + \" \" + c1.getAsInt() + c1.getAsInt() + c2.getAsInt() + c1.getAsInt() + \" \" + nested(\"out\").get().get());"
+    ],
+    "first_changed_line": 2,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "13 1213 out-m-i3",
+    "mutant": "13 0000 out-m-i3",
+    "mutant_stderr": "",
+    "original_lines": 4,
+    "mutant_lines": 4
+  },
+  {
+    "ref": "java/util/regex/Matcher.start()I",
+    "program": "case regex_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/regex_basic/Main.java:15 out.add(m.start() + \"-\" + m.end() + \":\" + m.group());",
+      "internal/translate/testdata/cases/regex_basic/Main.java:27 sb.append('[').append(m.group(i)).append('@').append(m.start(i)).append(']');",
+      "internal/translate/testdata/cases/regex_basic/Main.java:80 System.out.print(named.group(\"key\") + \"->\" + named.group(\"value\") + \"@\" + named.start(\"value\") + \" \");",
+      "internal/translate/testdata/cases/regex_basic/Main.java:100 System.out.println(Pattern.compile(\"a\").matcher(\"xax\").replaceAll(r -> r.group().toUpperCase() + r.start()));"
+    ],
+    "first_changed_line": 1,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "[1-2:1, 3-5:22, 6-9:333]",
+    "mutant": "[0-2:1, 0-5:22, 0-9:333]",
+    "mutant_stderr": "",
+    "original_lines": 74,
+    "mutant_lines": 74
+  },
+  {
+    "ref": "java/util/stream/Collectors.joining()Ljava/util/stream/Collector;",
+    "program": "case streams_more",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/streams_more/Main.java:26 Map<String, String> joined = people.stream().collect(Collectors.groupingBy(Person::city, TreeMap::new, Collectors.mapping(Person::name, Collectors.joining(\"+\", \"[\", \"]\"))));",
+      "internal/translate/testdata/cases/streams_more/Main.java:43 System.out.println(nested.stream().flatMap(List::stream).map(x -> x * x).collect(Collectors.toList()) + \" \" + nested.stream().mapToInt(List::size).boxed().collect(Collectors.toList()) + \" \" + nested.stream().flatMap(l -> l.stream().limit(1)).reduce(0, Integer::sum) + \" \" + Stream.of(\"b\", \"a\", \"c\", \"a\", \"b\").distinct().sorted().collect(Collectors.joining()) + \" \" + Stream.of(5, 3, 8, 1).sorted(Comparator.reverseOrder()).skip(1).limit(2).collect(Collectors.toList()) + \" \" + Stream.iterate(1, x -> x * 2).limit(10).reduce(Integer::sum).get() + \" \" + Stream.iterate(1, x -> x < 50, x -> x * 3).collect(Collectors.toList()) + \" \" + Stream.of(1, 2, 3, 4, 5, 1).takeWhile(x -> x < 4).collect(Collectors.toList()) + Stream.of(1, 2, 3, 4, 5, 1).dropWhile(x -> x < 4).collect(Collectors.toList()));",
+      "internal/translate/testdata/cases/streams_more/Main.java:47 System.out.println(IntStream.range(0, 5).boxed().collect(Collectors.toList()) + \" \" + IntStream.rangeClosed(1, 5).map(x -> x * x).filter(x -> x % 2 == 1).sum() + \" \" + IntStream.of(3, 1, 2).sorted().mapToObj(Integer::toString).collect(Collectors.joining(\",\")) + \" \" + IntStream.range(0, 0).max().isPresent() + \" \" + IntStream.rangeClosed(1, 5).reduce(1, (a, b) -> a * b) + \" \" + IntStream.range(0, 10).skip(3).limit(4).mapToLong(x -> (long) x << 33).sum() + \" \" + IntStream.range(0, 4).mapToDouble(x -> x / 2.0).sum() + \" \" + Arrays.stream(new int[] {4, 2, 9}).min().getAsInt() + \" \" + Arrays.stream(new String[] {\"q\", \"r\"}).map(String::toUpperCase).toList() + \" \" + IntStream.iterate(1, x -> x * 2).limit(5).boxed().collect(Collectors.toList()) + \" \" + \"hello\".chars().distinct().count() + \" \" + IntStream.range(0, 5).anyMatch(x -> x == 4) + \" \" + IntStream.rangeClosed(1, 4).asLongStream().sum());",
+      "internal/translate/testdata/cases/streams_more/Main.java:50 System.out.println(first.isPresent() + \" \" + first.orElse(\"none\") + \" \" + first.map(String::length).orElseGet(() -> -1) + \" \" + first.or(() -> Optional.of(\"alt\")).get() + \" \" + ages + \" \" + people.stream().map(Person::city).collect(Collectors.toSet()).size() + \" \" + people.stream().map(Person::name).collect(Collectors.collectingAndThen(Collectors.toList(), List::size)) + \" \" + people.stream().collect(Collectors.summarizingInt(Person::age)).getMax() + \" \" + people.stream().map(Person::age).reduce(0, (a, b) -> a + b, Integer::sum) + \" \" + Stream.of(\"a\", \"b\").collect(Collectors.toUnmodifiableList()).size() + \" \" + Stream.concat(Stream.of(1), Stream.of(2, 3)).map(String::valueOf).collect(Collectors.joining(\"|\")) + \" \" + Stream.of(1, 2, 3, 4).filter(x -> x > 9).mapToInt(x -> x).max().orElse(-1) + \" \" + Stream.generate(() -> \"z\").limit(3).collect(Collectors.joining()));"
+    ],
+    "first_changed_line": 10,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "[1, 4, 9, 16, 25, 36] [2, 0, 1, 3] 8 abc [5, 3] 1023 [1, 3, 9, 27] [1, 2, 3][4, 5, 1]",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 16,
+    "mutant_lines": 9
+  },
+  {
+    "ref": "java/io/ByteArrayInputStream.<init>([B)V",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:3 import java.io.ByteArrayInputStream;",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:93 p.load(new ByteArrayInputStream(text.getBytes(StandardCharsets.ISO_8859_1)));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:100 new Properties().load(new ByteArrayInputStream(\"bad=\\\\u12G4\".getBytes(StandardCharsets.ISO_8859_1)));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:107 empty.load(new ByteArrayInputStream(new byte[0]));",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:110 // (not closed: closing a ByteArrayInputStream has no effect a",
+      "internal/translate/testdata/cases/jdk_additions/Main.java:113 InputStream in = new ByteArrayInputStream(new byte[] {1, 2, (byte) 200, 4});"
+    ],
+    "first_changed_line": 34,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "key=[overridden] [overridden]",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 88,
+    "mutant_lines": 33
+  },
+  {
+    "ref": "java/lang/Character.isLowerCase(C)Z",
+    "program": "case algorithms",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/algorithms/Main.java:191 } else if (Character.isLowerCase(c)) {"
+    ],
+    "first_changed_line": 4,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]] 6 120 3 3 -1 Khoor, Zruog! Round Trip -2128831035 172661138 865043906",
+    "mutant": "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]] 6 120 3 3 -1 Kello, Zorld! Round Trip -2128831035 172661138 865043906",
+    "mutant_stderr": "",
+    "original_lines": 5,
+    "mutant_lines": 5
+  },
+  {
+    "ref": "java/math/MathContext.equals(Ljava/lang/Object;)Z",
+    "program": "gen bignum seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/bignum/Main.java:172 case 20: r(a + \".compareTo(\" + b + \")\", () -> a.compareTo(b) + \" \" + a.equals(b) + \" \" + a.max(b) + \" \" + a.min(b)); break;",
+      "internal/translate/testdata/gen/bignum/Main.java:242 case 40: r(m + \" context\", () -> m.getPrecision() + \" \" + m.getRoundingMode() + \" \" + m.equals(mc()) + \" \" + m.toString()); break;",
+      "internal/translate/testdata/gen/bignum/Main.java:271 case 48: r(a + \".equals(\" + b + \") hash\", () -> a.equals(b) + \" \" + (a.hashCode() == b.hashCode()) + \" \" + a.equals(\"x\") + \" \" + a.equals(null)); break;",
+      "internal/translate/testdata/gen/bignum/Main.java:290 r(\"extreme \" + x + \" / \" + y + \" by \" + n, () -> x.scale() + \" \" + x.precision() + \" \" + x.signum() + \" \" + x.negate() + \" \" + x.stripTrailingZeros() + \" \" + x.toEngineeringString() + \" \" + x.compareTo(y) + \" \" + x.equals(y) + \" \" + x.scaleByPowerOfTen(n));",
+      "internal/translate/testdata/gen/bignum/Main.java:340 case 9: r(a + \".compareTo(\" + b + \")\", () -> a.compareTo(b) + \" \" + a.equals(b) + \" \" + a.max(b) + \" \" + a.min(b) + \" \" + a.equals(\"1\")); break;",
+      "internal/translate/testdata/gen/bignum/Main.java:397 default: r(a + \".hashCode/equals\", () -> a.hashCode() + \" \" + a.equals(b) + \" \" + a.equals(a.add(BigInteger.ZERO))); break;"
+    ],
+    "first_changed_line": 7092,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> 7 HALF_EVEN true precision=7 roundingMode=HALF_EVEN",
+    "mutant": "  -> 7 HALF_EVEN false precision=7 roundingMode=HALF_EVEN",
+    "mutant_stderr": "",
+    "original_lines": 8000,
+    "mutant_lines": 8000
+  },
+  {
+    "ref": "java/net/URI.toASCIIString()Ljava/lang/String;",
+    "program": "case uri_objects",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/uri_objects/Main.java:74 System.out.println(byUri.get(two) + \" \" + byUri.get(three) + \" \" + two.toASCIIString() + \" \" + URI.create(\"http://x/\u00e9\").toASCIIString());"
+    ],
+    "first_changed_line": 43,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "first null http://example.com/x http://x/%C3%A9",
+    "mutant": "first null  ",
+    "mutant_stderr": "",
+    "original_lines": 56,
+    "mutant_lines": 56
+  },
+  {
+    "ref": "java/nio/charset/StandardCharsets.UTF_8",
+    "program": "case char_counting",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/char_counting/Main.java:117 System.out.println(anagram(\"Listen\", \"Silent\") + \" \" + anagram(\"Dormitory\", \"dirty room\") + \" \" + anagram(\"abc\", \"abd\") + \" \" + rle(\"aaabccddddde\") + \" \" + unrle(rle(\"aaabccddddde\")) + \" \" + rle(\"\") + rle(\"x\") + \" \" + unrle(\"a12b\") .length() + \" \" + hex(new byte[] {0, 15, 16, (byte) 255, (byte) 0x80, 127}) + \" \" + hex(\"Hi\".getBytes(java.nio.charset.StandardCharsets.UTF_8)));"
+    ],
+    "first_changed_line": 2,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "true true false a3bc2d5e aaabccddddde x 13 000f10ff807f 4869",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 3,
+    "mutant_lines": 1
+  },
+  {
+    "ref": "java/time/OffsetDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;",
+    "program": "case time_offset_uuid",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_offset_uuid/Main.java:25 System.out.println(i.atOffset(plus2) + \" \" + OffsetDateTime.ofInstant(i, ZoneOffset.UTC) + \" \" + LocalDateTime.ofInstant(i, minus) + \" \" + LocalDateTime.of(2024, 1, 1, 0, 0).atOffset(plus2).toInstant());"
+    ],
+    "first_changed_line": 5,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "2023-11-15T00:13:20.005+02:00 2023-11-14T22:13:20.005Z 2023-11-14T16:43:20.005 2023-12-31T22:00:00Z",
+    "mutant": "2023-11-15T00:13:20.005+02:00 null 2023-11-14T16:43:20.005 2023-12-31T22:00:00Z",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/time/format/DateTimeFormatter.ISO_LOCAL_DATE_TIME",
+    "program": "case time_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_basic/Main.java:64 System.out.println(dt.format(f) + \" \" + d.format(DateTimeFormatter.ofPattern(\"EEE, d MMM yyyy\")) + \" \" + d.format(DateTimeFormatter.ISO_LOCAL_DATE) + \" \" + dt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME) + \" \" + t.format(DateTimeFormatter.ofPattern(\"h:mm a\")) + \" \" + d.format(DateTimeFormatter.ofPattern(\"EEEE MMMM yy\")) + \" \" + dt.format(DateTimeFormatter.ofPattern(\"yyyyMMdd'T'HHmmss.SSS\")));"
+    ],
+    "first_changed_line": 20,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "31/12/2024 23:59:30 Wed, 28 Feb 2024 2024-02-28 2024-12-31T23:59:30 9:05 AM Wednesday February 24 20241231T235930.000",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: formatter\n",
+    "original_lines": 22,
+    "mutant_lines": 19
+  },
+  {
+    "ref": "java/time/temporal/ChronoField.DAY_OF_YEAR",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:264 for (ChronoField f : new ChronoField[] {ChronoField.DAY_OF_WEEK, ChronoField.DAY_OF_MONTH, ChronoField.DAY_OF_YEAR, ChronoField.MONTH_OF_YEAR, ChronoField.YEAR, ChronoField.YEAR_OF_ERA, ChronoField.ERA, ChronoField.ALIGNED_WEEK_OF_MONTH, ChronoField.ALIGNED_WEEK_OF_YEAR, ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH, ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR}) {"
+    ],
+    "first_changed_line": 83,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "DayOfWeek=4 DayOfMonth=29 DayOfYear=60 MonthOfYear=2 Year=2024 YearOfEra=2024 Era=1 AlignedWeekOfMonth=5 AlignedWeekOfYear=9 AlignedDayOfWeekInMonth=1 AlignedDayOfWeekInYear=4 ",
+    "mutant": "DayOfWeek=4 DayOfMonth=29 ",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: field\n",
+    "original_lines": 88,
+    "mutant_lines": 83
+  },
+  {
+    "ref": "java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V",
+    "program": "gen time seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/time/Main.java:23 import java.time.zone.ZoneRulesException;",
+      "internal/translate/testdata/gen/time/Main.java:1083 + \" | \" + new ZoneRulesException(msg) + \" | \" + new ZoneRulesException(msg, new IllegalStateException(\"c\")).getCause());"
+    ],
+    "first_changed_line": 878,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> java.time.DateTimeException: m6 | java.lang.IllegalStateException: c | java.time.temporal.UnsupportedTemporalTypeException: m6 | java.lang.IllegalStateException: c | java.time.zone.ZoneRulesException: m6 | java.lang.IllegalStateException: c",
+    "mutant": "  !! java.lang.NullPointerException: null",
+    "mutant_stderr": "",
+    "original_lines": 8000,
+    "mutant_lines": 8000
+  },
+  {
+    "ref": "java/util/Map.entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;",
+    "program": "case jdk_internal_classes",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:36 p(\"HashMap.entry\", hm.entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:39 p(\"LinkedHashMap.entry\", lhm.entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:44 p(\"TreeMap.entry\", tm.entrySet().iterator().next()); p(\"TreeMap.firstEntry\", tm.firstEntry());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:55 p(\"EnumMap.entry\", em.entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:62 p(\"Map.of.entry\", Map.of(1,2,3,4).entrySet().iterator().next()); p(\"Map.of1.entry\", Map.of(1,2).entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:63 p(\"Map.entry\", Map.entry(1,2)); p(\"SimpleEntry\", new AbstractMap.SimpleEntry<>(1,2));",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:68 p(\"Collections.unmodifiableMap.entry\", Collections.unmodifiableMap(hm).entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:79 p(\"CHM.entry\", chm.entrySet().iterator().next());",
+      "internal/translate/testdata/cases/jdk_internal_classes/Main.java:97 cce(\"TreeSet(Map.entry)\", () -> new TreeSet<Object>(List.of(Map.entry(1, 2), Map.entry(3, 4))));"
+    ],
+    "first_changed_line": 62,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "Map.entry java.util.KeyValueHolder",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"Object.getClass()\" because \"o\" is null\n",
+    "original_lines": 122,
+    "mutant_lines": 61
+  },
+  {
+    "ref": "java/util/concurrent/Future.isCancelled()Z",
+    "program": "case executors_futures",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/executors_futures/Main.java:42 System.out.println(f1.get() + \" \" + f2.get() + \" \" + f3.get() + \" \" + f4.get() + \" \" + f1.isDone() + \" \" + f1.isCancelled());",
+      "internal/translate/testdata/cases/executors_futures/Main.java:64 System.out.println(queued.cancel(false) + \" \" + queued.isCancelled() + \" \" + queued.isDone() + \" \" + queued.cancel(true));"
+    ],
+    "first_changed_line": 5,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true true true false",
+    "mutant": "true false true false",
+    "mutant_stderr": "",
+    "original_lines": 17,
+    "mutant_lines": 17
+  },
+  {
+    "ref": "java/util/concurrent/atomic/AtomicLong.decrementAndGet()J",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:88 System.out.println(ai.incrementAndGet() + \" \" + ai.getAndIncrement() + \" \" + ai.get() + \" \" + ai.addAndGet(5) + \" \" + ai.getAndAdd(-2) + \" \" + ai.decrementAndGet() + \" \" + ai.compareAndSet(4, 40) + \" \" + ai.compareAndSet(4, 41) + \" \" + ai.updateAndGet(x -> x * 2) + \" \" + ai.getAndUpdate(x -> x + 1) + \" \" + ai.accumulateAndGet(9, Math::max) + \" \" + ai.getAndSet(-1) + \" \" + ai + \" \" + ai.intValue());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:89 System.out.println(al.incrementAndGet() + \" \" + al.getAndAdd(5) + \" \" + al.get() + \" \" + al.compareAndSet(16, 1L << 40) + \" \" + al + \" \" + al.updateAndGet(x -> x / 3) + \" \" + al.accumulateAndGet(2, (a, b) -> a * b) + \" \" + al.decrementAndGet() + \" \" + al.intValue());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:190 inside.decrementAndGet();"
+    ],
+    "first_changed_line": 2,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "11 11 16 true 1099511627776 366503875925 733007751850 733007751849 -1431655767",
+    "mutant": "11 11 16 true 1099511627776 366503875925 733007751850 0 -1431655766",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/concurrent/locks/ReentrantReadWriteLock.<init>()V",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:18 import java.util.concurrent.locks.ReentrantReadWriteLock;",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:59 private final ReadWriteLock rw = new ReentrantReadWriteLock();"
+    ],
+    "first_changed_line": 7,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "19999 733007791849 20000 60000 20",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"Thread-3\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.locks.ReadWriteLock.writeLock()\" because \"this.rw\" is null\nException in thread \"Thread-2\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.locks.ReadWriteLock.writeLock()\" because \"this.rw\" is null\nException in thread \"Thread-0\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.locks.ReadWriteLock.writeLock()\" because \"this.rw\" is null\nException in thread \"Thread-1\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.locks.ReadWriteLock.writeLo",
+    "original_lines": 14,
+    "mutant_lines": 6
+  },
+  {
+    "ref": "java/util/function/IntUnaryOperator.andThen(Ljava/util/function/IntUnaryOperator;)Ljava/util/function/IntUnaryOperator;",
+    "program": "case functional_compose",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/functional_compose/Main.java:24 default <V> TriFunction<A, B, C, V> andThen(Function<? super R, ? extends V> after) {",
+      "internal/translate/testdata/cases/functional_compose/Main.java:40 f = f.andThen(s);",
+      "internal/translate/testdata/cases/functional_compose/Main.java:64 System.out.println(inc.andThen(dbl).apply(5) + \" \" + inc.compose(dbl).apply(5) + \" \" + inc.andThen(dbl).andThen(show).apply(1) + \" \" + show.compose(inc).apply(9) + \" \" + Function.<String>identity().andThen(upper).apply(\"id\") + \" \" + pipeline(List.<UnaryOperator<String>>of(String::trim, upper, s -> s + \"!\")).apply(\"  hey \") + \" \" + maxOp.apply(3, 7) + minOp.apply(3, 7) + \" \" + add.andThen(x -> x * x).apply(2, 3) + \" \" + UnaryOperator.<Integer>identity().apply(4));",
+      "internal/translate/testdata/cases/functional_compose/Main.java:67 a.andThen(b).andThen(a).accept(\"xy\");",
+      "internal/translate/testdata/cases/functional_compose/Main.java:69 pair.andThen((k, v) -> log.add(k.repeat(v))).accept(\"z\", 2);",
+      "internal/translate/testdata/cases/functional_compose/Main.java:81 System.out.println(square.andThen(plusOne).applyAsInt(4) + \" \" + square.compose(plusOne).applyAsInt(4) + \" \" + IntUnaryOperator.identity().applyAsInt(7) + \" \" + even.negate().test(3) + even.and(x -> x > 10).test(12) + even.or(x -> x == 3).test(3) + \" \" + len.applyAsInt(\"four\") + \" \" + apply(Math::max, 3, 9) + apply((x, y) -> x << y, 1, 10) + apply(Integer::sum, 2, 2) + \" \" + vol.andThen(v -> \"v=\" + v).apply(2, 3, 4) + \" \" + curried.apply(1).apply(2).apply(3));"
+    ],
+    "first_changed_line": 4,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "17 25 7 truetruetrue 4 910244 v=24 7",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.util.function.IntUnaryOperator.applyAsInt(int)\" because the return value of \"java.util.function.IntUnaryOperator.andThen(java.util.function.IntUnaryOperator)\" is null\n",
+    "original_lines": 5,
+    "mutant_lines": 3
+  },
+  {
+    "ref": "java/util/regex/Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;",
+    "program": "gen regex seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/regex/Main.java:268 m.reset();",
+      "internal/translate/testdata/gen/regex/Main.java:315 default -> r(\"reset(input) and states\", () -> {",
+      "internal/translate/testdata/gen/regex/Main.java:324 m.reset(other);",
+      "internal/translate/testdata/gen/regex/Main.java:338 b.append(\" reset: \").append(m.reset().find());"
+    ],
+    "first_changed_line": 390,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> \"before: No match found on \"Bsaab}ba\": true  No group 1  IllegalArgumentException No group with name <nope> reset: true\"",
+    "mutant": "  -> \"before: No match found on \"Bsaab}ba\": false  No match found  IllegalStateException No match found reset: false\"",
+    "mutant_stderr": "",
+    "original_lines": 18346,
+    "mutant_lines": 18346
+  },
+  {
+    "ref": "java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;",
+    "program": "case optional_streams",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/optional_streams/Main.java:63 Map<String, List<String>> byCity = people.stream().collect(Collectors.groupingBy(Person::city, Collectors.mapping(Person::name, Collectors.toList())));",
+      "internal/translate/testdata/cases/optional_streams/Main.java:65 Map<String, Long> counts = people.stream().collect(Collectors.groupingBy(Person::city, Collectors.counting()));",
+      "internal/translate/testdata/cases/optional_streams/Main.java:71 Map<String, Double> avg = people.stream().collect(Collectors.groupingBy(Person::city, TreeMap::new, Collectors.averagingInt(Person::age)));"
+    ],
+    "first_changed_line": 15,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "{Oslo=[Ann, Cy, Flo], Rome=[Bob, Ed], Lima=[Di]}",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 38,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/io/PrintStream.println(Z)V",
+    "program": "case adv_boxing_identity",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:9 System.out.println((a == b) + \" \" + (c == d) + \" \" + c.equals(d));",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:11 System.out.println((l1 == l2) + \" \" + (l3 == l4));",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:13 System.out.println((ch1 == ch2) + \" \" + (ch3 == ch4));",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:15 System.out.println(t1 == t2);",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:17 try { int x = n; } catch (NullPointerException e) { System.out.println(\"NPE unbox\"); }",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:21 System.out.println(w + \" \" + dd + \" \" + (i == 5) + \" \" + (i.equals(5L)));",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:24 System.out.println(o + \" \" + p);",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:26 try { Object q = true ? x : 0; System.out.println(q); } catch (NullPointerException e) { System.out.println(\"NPE ternary\"); }",
+      "internal/translate/testdata/cases/adv_boxing_identity/Main.java:27 System.out.println(Integer.valueOf(-129) == Integer.valueOf(-129));"
+    ],
+    "first_changed_line": 4,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true",
+    "mutant": "NPE unbox",
+    "mutant_stderr": "",
+    "original_lines": 9,
+    "mutant_lines": 7
+  },
+  {
+    "ref": "java/lang/Short.toString()Ljava/lang/String;",
+    "program": "gen numbers seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/numbers/Main.java:117 return Integer.toString(i());",
+      "internal/translate/testdata/gen/numbers/Main.java:120 return Long.toString(l());",
+      "internal/translate/testdata/gen/numbers/Main.java:123 return Double.toString(dv());",
+      "internal/translate/testdata/gen/numbers/Main.java:140 case 4: r(\"strings \" + a, () -> Integer.toBinaryString(a) + \" \" + Integer.toHexString(a) + \" \" + Integer.toOctalString(a) + \" \" + Integer.toString(a)); break;",
+      "internal/translate/testdata/gen/numbers/Main.java:143 r(\"Integer.toString(\" + a + \", \" + rd + \")\", () -> Integer.toString(a, rd));",
+      "internal/translate/testdata/gen/numbers/Main.java:176 return x.compareTo(y) + \" \" + x.equals(y) + \" \" + x.equals((long) a) + \" \" + x.hashCode() + \" \" + x.toString() + \" \" + x.byteValue() + \" \" + x.shortValue() + \" \" + x.intValue() + \" \" + x.longValue() + \" \" + x.floatValue() + \" \" + x.doubleValue();",
+      "internal/translate/testdata/gen/numbers/Main.java:193 r(\"short/byte \" + s + \" \" + y, () -> Short.compare(s, (short) b) + \" \" + Short.reverseBytes(s) + \" \" + Short.toUnsignedInt(s) + \" \" + Short.toUnsignedLong(s) + \" \" + Short.valueOf(s).hashCode() + \" \" + Short.valueOf(s).equals(s) + \" \" + Short.toString(s)",
+      "internal/translate/testdata/gen/numbers/Main.java:194 + \" \" + Byte.compare(y, (byte) a) + \" \" + Byte.toUnsignedInt(y) + \" \" + Byte.toUnsignedLong(y) + \" \" + Byte.valueOf(y).hashCode() + \" \" + Byte.valueOf(y).equals(y) + \" \" + Byte.toString(y));",
+      "internal/translate/testdata/gen/numbers/Main.java:200 r(\"Short/Byte boxes \" + s + \" \" + y, () -> s.shortValue() + \" \" + s.intValue() + \" \" + s.longValue() + \" \" + s.doubleValue() + \" \" + s.toString() + \" \" + y.byteValue() + \" \" + y.intValue() + \" \" + y.longValue() + \" \" + y.doubleValue() + \" \" + y.toString());",
+      "internal/translate/testdata/gen/numbers/Main.java:236 + \" \" + Boolean.logicalAnd(p, q) + \" \" + Boolean.logicalOr(p, q) + \" \" + Boolean.logicalXor(p, q) + \" \" + Boolean.parseBoolean(t) + \" \" + Boolean.valueOf(t) + \" \" + Boolean.toString(p)",
+      "internal/translate/testdata/gen/numbers/Main.java:237 + \" \" + Boolean.valueOf(p).toString() + \" \" + Boolean.valueOf(p).booleanValue() + \" \" + Boolean.TRUE + \" \" + Boolean.FALSE);",
+      "internal/translate/testdata/gen/numbers/Main.java:250 case 4: r(\"strings \" + a, () -> Long.toBinaryString(a) + \" \" + Long.toHexString(a) + \" \" + Long.toOctalString(a) + \" \" + Long.toString(a)); break;",
+      "internal/translate/testdata/gen/numbers/Main.java:253 r(\"Long.toString(\" + a + \", \" + rd + \")\", () -> Long.toString(a, rd));",
+      "internal/translate/testdata/gen/numbers/Main.java:281 return x.compareTo(y) + \" \" + x.equals(y) + \" \" + x.equals((int) a) + \" \" + x.hashCode() + \" \" + x.toString() + \" \" + x.intValue() + \" \" + x.longValue() + \" \" + x.floatValue() + \" \" + x.doubleValue();",
+      "internal/translate/testdata/gen/numbers/Main.java:300 case 0: r(\"Double.toString \" + d(x), () -> Double.toString(x) + \" \" + Double.toHexString(x) + \" \" + String.valueOf(x)); break;",
+      "internal/translate/testdata/gen/numbers/Main.java:316 return b.hashCode() + \" \" + b.isNaN() + \" \" + b.isInfinite() + \" \" + b.intValue() + \" \" + b.longValue() + \" \" + f(b.floatValue()) + \" \" + d(b.doubleValue()) + \" \" + b + \" \" + c.toString();",
+      "internal/translate/testdata/gen/numbers/Main.java:346 p = e.toString();",
+      "internal/translate/testdata/gen/numbers/Main.java:348 return Float.toString(a) + \" \" + Float.compare(a, b) + \" \" + Float.valueOf(a).equals(b) + \" \" + Float.floatToIntBits(a) + \" \" + f(Float.intBitsToFloat(Float.floatToIntBits(a))) + \" \" + Float.isNaN(a)",
+      "internal/translate/testdata/gen/numbers/Main.java:349 + \" \" + Float.valueOf(a).hashCode() + \" \" + Float.valueOf(a).intValue() + \" \" + Float.valueOf(a).doubleValue() + \" \" + Float.valueOf(a).floatValue() + \" \" + Float.valueOf(a).toString() + \" \" + p;"
+    ],
+    "first_changed_line": 450,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> 0 0 0 0.0 0 27 27 27 27.0 27",
+    "mutant": "  -> 0 0 0 0.0  27 27 27 27.0 27",
+    "mutant_stderr": "",
+    "original_lines": 8011,
+    "mutant_lines": 8011
+  },
+  {
+    "ref": "java/math/BigInteger.doubleValue()D",
+    "program": "case bigdecimal_more",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/bigdecimal_more/Main.java:44 System.out.println(BigDecimal.valueOf(0.1) + \" \" + new BigDecimal(0.1) + \" \" + BigDecimal.valueOf(100) + \" \" + BigDecimal.valueOf(12345, 3) + \" \" + BigDecimal.valueOf(1.0) + \" \" + BigDecimal.valueOf(1e10) + \" \" + new BigDecimal(1e10) + \" \" + new BigDecimal(42) + \" \" + new BigDecimal(42L).scale() + \" \" + BigDecimal.TEN.pow(20) + \" \" + BigDecimal.ZERO.equals(new BigDecimal(\"0\")) + \" \" + BigDecimal.valueOf(2.50).doubleValue() + \" \" + new BigDecimal(\"3.999\").intValue() + \" \" + new BigDecimal(\"-3.999\").longValue() + \" \" + new BigDecimal(\"1e3\").intValue() + \" \" + new BigDecimal(\"0.1\").floatValue() + \" \" + new BigDecimal(\"123.456\").round(new MathContext(4)) + \" \" + new BigDecimal(\"123.456\").round(new MathContext(2, RoundingMode.UP)) + \" \" + new BigDecimal(\"0.000123456\").round(new MathContext(3)) + \" \" + new BigDecimal(\"999.99\").toBigInteger() + \" \" + new BigDecimal(\"1.10\").add(new BigDecimal(\"2.205\"), new MathContext(3)));",
+      "internal/translate/testdata/cases/bigdecimal_more/Main.java:56 System.out.println(x.add(y) + \" \" + x.subtract(y) + \" \" + x.multiply(y) + \" \" + x.divide(y) + \" \" + x.mod(y) + \" \" + x.remainder(y.negate()) + \" \" + x.negate().mod(y) + \" \" + x.pow(3) + \" \" + y.gcd(BigInteger.valueOf(123456789)) + \" \" + x.signum() + \" \" + x.bitLength() + \" \" + x.compareTo(y) + \" \" + x.equals(new BigInteger(\"123456789012345678901234567890\")) + \" \" + x.hashCode() + \" \" + y.intValue() + \" \" + x.longValue() + \" \" + x.toString(16) + \" \" + new BigInteger(\"ff\", 16) + \" \" + BigInteger.TWO.shiftLeft(100) + \" \" + x.shiftRight(64) + \" \" + BigInteger.ONE.negate().shiftRight(3) + \" \" + y.isProbablePrime(10) + \" \" + BigInteger.valueOf(97).modPow(BigInteger.valueOf(5), BigInteger.valueOf(13)) + \" \" + x.max(y).equals(x) + \" \" + x.abs().negate().abs().equals(x) + \" \" + BigInteger.ZERO.signum() + \" \" + y.sqrt() + \" \" + new BigDecimal(x, 5) + \" \" + x.doubleValue());"
+    ],
+    "first_changed_line": 21,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "123456789012345678902222222211 123456789012345678900246913569 121932631124828532112482853211126352690 124999998873437499901 574845669 574845669 412808652 1881676372353657772546716040589641726257477229849409426207693797722198701224860897069000 9 1 97 1 true 1915528825 987654321 -4362896299872285998 18ee90ff6c373e0ee4e3f0ad2 255 2535301200456458802993406410752 6692605942 -1 false 2 true true 0 31426 1234567890123456789012345.67890 1.2345678901234568E29",
+    "mutant": "123456789012345678902222222211 123456789012345678900246913569 121932631124828532112482853211126352690 124999998873437499901 574845669 574845669 412808652 1881676372353657772546716040589641726257477229849409426207693797722198701224860897069000 9 1 97 1 true 1915528825 987654321 -4362896299872285998 18ee90ff6c373e0ee4e3f0ad2 255 2535301200456458802993406410752 6692605942 -1 false 2 true true 0 31426 1234567890123456789012345.67890 0.0",
+    "mutant_stderr": "",
+    "original_lines": 23,
+    "mutant_lines": 23
+  },
+  {
+    "ref": "java/net/URI.equals(Ljava/lang/Object;)Z",
+    "program": "case uri_objects",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/uri_objects/Main.java:71 System.out.println(one.equals(two) + \" \" + (one.hashCode() == two.hashCode()) + \" \" + two.equals(three) + \" \" + one.equals(\"http://example.com/x\") + \" \" + two.hashCode() + \" \" + URI.create(\"mailto:a@b\").hashCode() + \" \" + URI.create(\"/p?q#f\").hashCode() + \" \" + two.compareTo(three));"
+    ],
+    "first_changed_line": 42,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true true false false 61067039 79309521 1844534 32",
+    "mutant": "false true false false 61067039 79309521 1844534 32",
+    "mutant_stderr": "",
+    "original_lines": 56,
+    "mutant_lines": 56
+  },
+  {
+    "ref": "java/nio/charset/Charset.toString()Ljava/lang/String;",
+    "program": "case member_evidence",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/member_evidence/Main.java:55 System.out.println(ai.toString() + al.toString() + ab.toString() + ar.toString() + aia.toString() + la.toString());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:58 for (Object o : objs) via.append(o).append(' ').append(String.valueOf(o)).append(' ').append(o.toString()).append(';');",
+      "internal/translate/testdata/cases/member_evidence/Main.java:60 System.out.println(Locale.US.toString() + \" \" + Locale.UK + \" \" + Locale.ROOT.toString().isEmpty());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:62 System.out.println(st.toString() + \" | \" + st);",
+      "internal/translate/testdata/cases/member_evidence/Main.java:65 System.out.println(utf8.toString() + \" \" + cs + \" \" + utf8.equals(StandardCharsets.UTF_8) + \" \" + cs.equals(StandardCharsets.ISO_8859_1) + \" \" + utf8.hashCode() + \" \" + cs.hashCode());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:66 System.out.println(String.class.toString() + \" \" + int[].class + \" \" + Runnable.class.toString());",
+      "internal/translate/testdata/cases/member_evidence/Main.java:70 System.out.println(d1.toString() + \" \" + od + \" \" + d1.getTime() + \" \" + d1.after(d2) + \" \" + d1.before(d2) + \" \" + d1.compareTo(d2) + \" \" + d2.compareTo(d1));",
+      "internal/translate/testdata/cases/member_evidence/Main.java:75 System.out.println(m.toString() + \" \" + m.find() + \" \" + m);"
+    ],
+    "first_changed_line": 11,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "UTF-8 UTF-8 true false 81070450 81070450",
+    "mutant": " UTF-8 true false 81070450 81070450",
+    "mutant_stderr": "",
+    "original_lines": 16,
+    "mutant_lines": 16
+  },
+  {
+    "ref": "java/time/LocalDateTime.of(IIIIIII)Ljava/time/LocalDateTime;",
+    "program": "case time_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/time_basic/Main.java:18 LocalDate d = LocalDate.of(2024, 2, 28);",
+      "internal/translate/testdata/cases/time_basic/Main.java:21 LocalDate eom = LocalDate.of(2023, 1, 31);",
+      "internal/translate/testdata/cases/time_basic/Main.java:22 System.out.println(eom.plusMonths(1) + \" \" + eom.plusMonths(13) + \" \" + LocalDate.of(2024, Month.FEBRUARY, 29).plusYears(1) + \" \" + eom.withDayOfMonth(1) + \" \" + eom.withMonth(4));",
+      "internal/translate/testdata/cases/time_basic/Main.java:25 System.out.println(LocalDate.of(1, 1, 1) + \" \" + LocalDate.of(-5, 3, 4) + \" \" + LocalDate.of(12345, 6, 7) + \" \" + LocalDate.of(1970, 1, 1).getDayOfWeek() + \" \" + LocalDate.of(2000, 2, 29).plusYears(100));",
+      "internal/translate/testdata/cases/time_basic/Main.java:27 LocalDate.of(2023, 2, 29);",
+      "internal/translate/testdata/cases/time_basic/Main.java:32 LocalDate.of(2023, 13, 1);",
+      "internal/translate/testdata/cases/time_basic/Main.java:37 LocalDate.of(2023, 4, 31);",
+      "internal/translate/testdata/cases/time_basic/Main.java:51 LocalDateTime dt = LocalDateTime.of(2024, 12, 31, 23, 59, 30);",
+      "internal/translate/testdata/cases/time_basic/Main.java:53 System.out.println(LocalDateTime.of(2024, 1, 1, 0, 0) + \" \" + LocalDateTime.of(2024, 1, 1, 10, 5, 0, 500_000_000) + \" \" + LocalDateTime.of(2024, 1, 1, 10, 5, 7, 123) + \" \" + LocalDateTime.parse(\"2024-03-10T08:15:30.250\") + \" \" + d.atStartOfDay() + \" \" + d.atTime(9, 30));",
+      "internal/translate/testdata/cases/time_basic/Main.java:55 LocalTime t = LocalTime.of(9, 5);",
+      "internal/translate/testdata/cases/time_basic/Main.java:56 System.out.println(t + \" \" + t.plusMinutes(70) + \" \" + t.minusHours(10) + \" \" + LocalTime.of(23, 59, 59).plusSeconds(2) + \" \" + LocalTime.parse(\"10:15:30\").getSecond() + \" \" + t.isBefore(LocalTime.NOON) + \" \" + LocalTime.MIDNIGHT + \" \" + LocalTime.of(1, 2, 3, 4000) + \" \" + t.hashCode());"
+    ],
+    "first_changed_line": 13,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "2024-01-01T00:00 2024-01-01T10:05:00.500 2024-01-01T10:05:07.000000123 2024-03-10T08:15:30.250 2024-02-28T00:00 2024-02-28T09:30",
+    "mutant": "2024-01-01T00:00 null null 2024-03-10T08:15:30.250 2024-02-28T00:00 2024-02-28T09:30",
+    "mutant_stderr": "",
+    "original_lines": 22,
+    "mutant_lines": 22
+  },
+  {
+    "ref": "java/time/format/DateTimeFormatter.ISO_DATE",
+    "program": "case model_probe2_reviewer",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:24 // Check DateTimeFormatter.ISO_DATE.parse with offset isolated",
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:26 LocalDate parsed = LocalDate.parse(\"2024-06-15+02:00\", DateTimeFormatter.ISO_DATE);",
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:27 System.out.println(\"ISO_DATE.parse(offset)=\" + parsed);",
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:29 System.out.println(\"ISO_DATE.parse(offset)=THREW:\" + t.getClass().getSimpleName());",
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:32 // Check concurrent sampled entries (reached after ISO_DATE didn't abort)"
+    ],
+    "first_changed_line": 3,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "ISO_DATE.parse(offset)=2024-06-15",
+    "mutant": "ISO_DATE.parse(offset)=THREW:NullPointerException",
+    "mutant_stderr": "",
+    "original_lines": 21,
+    "mutant_lines": 21
+  },
+  {
+    "ref": "java/time/temporal/ChronoField.MILLI_OF_DAY",
+    "program": "case jdk_additions",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/jdk_additions/Main.java:257 ChronoField.MINUTE_OF_HOUR, ChronoField.MINUTE_OF_DAY, ChronoField.HOUR_OF_AMPM, ChronoField.CLOCK_HOUR_OF_AMPM, ChronoField.HOUR_OF_DAY, ChronoField.CLOCK_HOUR_OF_DAY, ChronoField.AMPM_OF_DAY, ChronoField.MILLI_OF_DAY}) {"
+    ],
+    "first_changed_line": 80,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "NanoOfSecond=123456789/123456789 MicroOfSecond=123456/123456 MilliOfSecond=123/123 SecondOfMinute=30/30 SecondOfDay=49530/49530 MinuteOfHour=45/45 MinuteOfDay=825/825 HourOfAmPm=1/1 ClockHourOfAmPm=1/1 HourOfDay=13/13 ClockHourOfDay=13/13 AmPmOfDay=1/1 MilliOfDay=49530123/49530123 ",
+    "mutant": "NanoOfSecond=123456789/123456789 MicroOfSecond=123456/123456 MilliOfSecond=123/123 SecondOfMinute=30/30 SecondOfDay=49530/49530 MinuteOfHour=45/45 MinuteOfDay=825/825 HourOfAmPm=1/1 ClockHourOfAmPm=1/1 HourOfDay=13/13 ClockHourOfDay=13/13 AmPmOfDay=1/1 ",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: field\n",
+    "original_lines": 88,
+    "mutant_lines": 80
+  },
+  {
+    "ref": "java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;)V",
+    "program": "gen time seed 1",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/gen/time/Main.java:23 import java.time.zone.ZoneRulesException;",
+      "internal/translate/testdata/gen/time/Main.java:1083 + \" | \" + new ZoneRulesException(msg) + \" | \" + new ZoneRulesException(msg, new IllegalStateException(\"c\")).getCause());"
+    ],
+    "first_changed_line": 878,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "  -> java.time.DateTimeException: m6 | java.lang.IllegalStateException: c | java.time.temporal.UnsupportedTemporalTypeException: m6 | java.lang.IllegalStateException: c | java.time.zone.ZoneRulesException: m6 | java.lang.IllegalStateException: c",
+    "mutant": "  -> java.time.DateTimeException: m6 | java.lang.IllegalStateException: c | java.time.temporal.UnsupportedTemporalTypeException: m6 | java.lang.IllegalStateException: c | null | java.lang.IllegalStateException: c",
+    "mutant_stderr": "",
+    "original_lines": 8000,
+    "mutant_lines": 8000
+  },
+  {
+    "ref": "java/util/List.getFirst()Ljava/lang/Object;",
+    "program": "case collections_list",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/collections_list/Main.java:106 System.out.println(ll + \" \" + ll.peek() + \" \" + ll.pop() + \" \" + ll.pollLast() + \" \" + ll.getFirst() + \" \" + ll);"
+    ],
+    "first_changed_line": 25,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "[0, 1, 2, 3] 0 0 3 1 [1, 2]",
+    "mutant": "[0, 1, 2, 3] 0 0 3 null [1, 2]",
+    "mutant_stderr": "",
+    "original_lines": 35,
+    "mutant_lines": 35
+  },
+  {
+    "ref": "java/util/concurrent/Semaphore.<init>(IZ)V",
+    "program": "case model_probe2_reviewer",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/model_probe2_reviewer/Main.java:45 Semaphore sem = new Semaphore(0, false);"
+    ],
+    "first_changed_line": 9,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "sem=1",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.util.concurrent.Semaphore.release()\" because \"sem\" is null\n",
+    "original_lines": 21,
+    "mutant_lines": 8
+  },
+  {
+    "ref": "java/util/concurrent/atomic/LongAdder.sum()J",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:95 System.out.println(adder.sum() + \" \" + adder + \" \" + adder.sumThenReset() + \" \" + adder.sum() + \" \" + arr.incrementAndGet(0) + \" \" + arr.getAndAdd(1, 3) + \" \" + arr.addAndGet(1, 3) + \" \" + arr.compareAndSet(2, 0, 9) + \" \" + arr + \" \" + arr.length());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:132 System.out.println(ai.get() + \" \" + al.get() + \" \" + adder.sum() + \" \" + guarded[0] + \" \" + cache.size());"
+    ],
+    "first_changed_line": 4,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "5 5 5 0 8 0 6 true [8, 6, 9] 3",
+    "mutant": "0 5 5 0 8 0 6 true [8, 6, 9] 3",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/concurrent/locks/ReentrantLock.getHoldCount()I",
+    "program": "case atomics_locks",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/atomics_locks/Main.java:135 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount());",
+      "internal/translate/testdata/cases/atomics_locks/Main.java:138 System.out.println(lock.isLocked() + \" \" + lock.isHeldByCurrentThread() + \" \" + lock.getHoldCount() + \" \" + lock.tryLock());"
+    ],
+    "first_changed_line": 9,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "true true 2 true",
+    "mutant": "true true 0 true",
+    "mutant_stderr": "",
+    "original_lines": 14,
+    "mutant_lines": 14
+  },
+  {
+    "ref": "java/util/function/Function.apply(Ljava/lang/Object;)Ljava/lang/Object;",
+    "program": "case adv_lambda_capture_eval",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/adv_lambda_capture_eval/Main.java:30 System.out.println(add.apply(3).apply(4) + \" \" + add.andThen(f -> f.apply(1)).apply(9));"
+    ],
+    "first_changed_line": 5,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "7 10",
+    "mutant": "null null",
+    "mutant_stderr": "",
+    "original_lines": 5,
+    "mutant_lines": 5
+  },
+  {
+    "ref": "java/util/regex/Matcher.appendReplacement(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/util/regex/Matcher;",
+    "program": "case regex_basic",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/regex_basic/Main.java:93 m.appendReplacement(sb, m.group(2) == null ? \"<$1>\" : \"<$2$1>\");"
+    ],
+    "first_changed_line": 55,
+    "original_exit": 0,
+    "mutant_exit": 0,
+    "jvm": "<1>a<32> true 1 true 23 false",
+    "mutant": "1a23 true 1 true 23 false",
+    "mutant_stderr": "",
+    "original_lines": 74,
+    "mutant_lines": 74
+  },
+  {
+    "ref": "java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;",
+    "program": "case optional_streams",
+    "mode": "skip",
+    "candidate_source_lines": [
+      "internal/translate/testdata/cases/optional_streams/Main.java:67 Map<String, Integer> ages = people.stream().collect(Collectors.toMap(Person::name, Person::age));",
+      "internal/translate/testdata/cases/optional_streams/Main.java:69 Map<Integer, String> byAge = people.stream().collect(Collectors.toMap(Person::age, Person::name, (x, y) -> x + \"&\" + y));",
+      "internal/translate/testdata/cases/optional_streams/Main.java:82 people.stream().collect(Collectors.toMap(Person::city, Person::name));"
+    ],
+    "first_changed_line": 17,
+    "original_exit": 0,
+    "mutant_exit": 1,
+    "jvm": "{Ann=34, Bob=25, Di=25, Cy=41, Flo=60, Ed=19}",
+    "mutant": "<end>",
+    "mutant_stderr": "Exception in thread \"main\" java.lang.NullPointerException\n",
+    "original_lines": 38,
+    "mutant_lines": 16
+  }
+]

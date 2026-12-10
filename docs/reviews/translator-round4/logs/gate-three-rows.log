@@ -1,0 +1,10 @@
+=== RUN   TestJDKCoverage
+    coverage_test.go:489: 3 rows of ../../packs/models/jdk-coverage.tsv are no longer evidence (D82); run with JAGO_WRITE_COVERAGE=1:
+        java/lang/String.isBlank()Z: case boxing no longer uses it
+        java/math/BigInteger.abs()Ljava/math/BigInteger;: case boxing no longer uses it
+        java/time/Instant.getNano()I: case boxing no longer uses it
+    coverage_test.go:491: 2172 members' evidence checked (one mutated run each), 0 vouched for by the last JDK 25 run
+--- FAIL: TestJDKCoverage (187.25s)
+FAIL
+FAIL	github.com/marcelocantos/jago/internal/translate	187.748s
+FAIL

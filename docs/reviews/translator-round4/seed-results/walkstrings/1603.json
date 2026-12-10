@@ -1,0 +1,30 @@
+{
+  "group": "walk",
+  "name": "walkstrings",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 435,
+  "first21": [
+    [
+      54,
+      "#54 string 53 op=6 idx=4 len=12\n  -> -1648760100\n  = 158694331\n",
+      "#54 string 53 op=6 idx=4 len=12\n  !! java.lang.UnsupportedOperationException: String.toLowerCase of a string with both a capital sigma and a supplementary character is not supported by this runtime: the JDK's word-break rules for it are not reproduced\n"
+    ]
+  ],
+  "d25": 435,
+  "first25": [
+    [
+      54,
+      "#54 string 53 op=6 idx=4 len=12\n  -> -1648760100\n  = 158694331\n",
+      "#54 string 53 op=6 idx=4 len=12\n  !! java.lang.UnsupportedOperationException: String.toLowerCase of a string with both a capital sigma and a supplementary character is not supported by this runtime: the JDK's word-break rules for it are not reproduced\n"
+    ]
+  ],
+  "outcome": "MISMATCH",
+  "hash": {
+    "21": "f8b7761fdc7660f59267799b6be5998701e328a4bf9675fcdd90e410da4967a8",
+    "25": "f8b7761fdc7660f59267799b6be5998701e328a4bf9675fcdd90e410da4967a8",
+    "Go": "56ea39cbc062593ed758c63d218a9aba9a954cd40a86605eb8f1ca2e8ee27e7f"
+  }
+}

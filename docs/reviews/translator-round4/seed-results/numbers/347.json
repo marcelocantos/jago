@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "numbers",
+  "seed": 347,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 3,
+  "first25": [
+    [
+      243,
+      "#243 Integer.parseUnsignedInt(\"18446744073709551615\")\n  !! java.lang.NumberFormatException: String value 18446744073709551615 exceeds range of unsigned int.\n",
+      "#243 Integer.parseUnsignedInt(\"18446744073709551615\")\n  !! java.lang.NumberFormatException: For input string: \"18446744073709551615\"\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "f0fb4e37d2b64adc0a67c98f155ce961cb4e732d84f3f9a7e0781684a9df087c",
+    "25": "58aced334fd598f5f4328d5996f65ed712e6c6705897899e644acd341ce5231c",
+    "Go": "f0fb4e37d2b64adc0a67c98f155ce961cb4e732d84f3f9a7e0781684a9df087c"
+  }
+}

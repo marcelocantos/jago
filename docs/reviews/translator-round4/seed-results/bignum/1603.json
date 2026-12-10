@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "bignum",
+  "seed": 1603,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 3,
+  "first25": [
+    [
+      177,
+      "#177 BigDecimal.valueOf(Infinity) -> 3\n  !! java.lang.NumberFormatException: Infinite or NaN\n",
+      "#177 BigDecimal.valueOf(Infinity) -> 3\n  !! java.lang.NumberFormatException: Character I is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "3c332391498543ee5fda6b7c4fe7410eac586eb4936ef634e0a80f139b2a3082",
+    "25": "e704d9ff0f6320d138ceebad30fda8128e7fc57ff4b5d9510d5c3ef1e8a6d48b",
+    "Go": "3c332391498543ee5fda6b7c4fe7410eac586eb4936ef634e0a80f139b2a3082"
+  }
+}

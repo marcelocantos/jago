@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "numbers",
+  "seed": 1603,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 3,
+  "first25": [
+    [
+      789,
+      "#789 Long.parseUnsignedLong(\"3.1894883895979244E137\")\n  !! java.lang.NumberFormatException: For input string: \"3.1894883895979244E137\"\n",
+      "#789 Long.parseUnsignedLong(\"3.1894883895979244E137\")\n  !! java.lang.NumberFormatException: Error at index 1 in: \"3.1894883895979244E13\"\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "028d1182a4da10ae5679871db13c96be732465a3cacb4fdbfed3a0763fbec009",
+    "25": "d8a13859000d7b1e4fac6ebeede364809bceab0358c054273d7c1f1ea3b28c7a",
+    "Go": "028d1182a4da10ae5679871db13c96be732465a3cacb4fdbfed3a0763fbec009"
+  }
+}

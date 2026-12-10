@@ -1,0 +1,18 @@
+{
+  "group": "audit",
+  "name": "audittime",
+  "seed": 910,
+  "count": 128,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "860a8858771b2d0c35b417bbe9adefe9f99862d2f3f30c2dbc7d851ccb0088ff",
+    "25": "860a8858771b2d0c35b417bbe9adefe9f99862d2f3f30c2dbc7d851ccb0088ff",
+    "Go": "860a8858771b2d0c35b417bbe9adefe9f99862d2f3f30c2dbc7d851ccb0088ff"
+  }
+}

@@ -1,0 +1,12 @@
+	// Reviewer addition in a disposable copy only. Preserve binaries and JVM bytes
+	// before the original comparison loop, without changing the gate inputs.
+	dir := os.Getenv("REVIEW_WITNESSES")
+	needed, err := os.ReadFile(filepath.Join(dir, "needed"))
+	if err != nil { t.Fatal(err) }
+	for _, r := range runs {
+		if !strings.Contains("\n"+string(needed), "\n"+r.source+"\n") { continue }
+		stem := filepath.Join(dir, strings.ReplaceAll(r.source, " ", "_"))
+		if err := os.Link(r.bin, stem); err != nil { t.Fatal(err) }
+		if err := os.WriteFile(stem+".out", r.want, 0600); err != nil { t.Fatal(err) }
+		if err := os.WriteFile(stem+".args", []byte(strings.Join(r.args," ")), 0600); err != nil { t.Fatal(err) }
+	}

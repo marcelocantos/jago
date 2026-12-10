@@ -1,0 +1,18 @@
+{
+  "group": "more",
+  "name": "deeplists",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "fce1f89a56ad40f9d2695d27c0150d818e2d58be6aac02b5800f653ece831350",
+    "25": "fce1f89a56ad40f9d2695d27c0150d818e2d58be6aac02b5800f653ece831350",
+    "Go": "fce1f89a56ad40f9d2695d27c0150d818e2d58be6aac02b5800f653ece831350"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "group": "audit",
+  "name": "auditstrings",
+  "seed": 347,
+  "count": 128,
+  "outcome": "REFUSED",
+  "diagnostics": "gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:\n        gen/auditstrings/Main.java:17: unmodelled-member: method java.lang.StringBuilder.insert(ILjava/lang/CharSequence;)Ljava/lang/StringBuilder; has no pack model entry",
+  "hash": {
+    "21": "98e62eb31aee0f04f59f9274923f38ef4592012986aff09c1a289211bbf84a6a",
+    "25": "98e62eb31aee0f04f59f9274923f38ef4592012986aff09c1a289211bbf84a6a"
+  }
+}

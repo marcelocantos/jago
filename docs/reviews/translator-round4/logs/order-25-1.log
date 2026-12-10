@@ -1,0 +1,29 @@
+=== RUN   TestDifferential
+=== RUN   TestDifferential/unnamed_variables
+=== RUN   TestDifferential/unnamed_patterns
+=== RUN   TestDifferential/sequenced_collections
+=== RUN   TestDifferential/record_patterns
+=== RUN   TestDifferential/recent_windows
+=== RUN   TestDifferential/recent_unnamed
+=== RUN   TestDifferential/recent_scope
+=== RUN   TestDifferential/recent_match
+=== RUN   TestDifferential/recent_fold
+=== RUN   TestDifferential/recent_flex
+=== RUN   TestDifferential/gatherers_scoped_values
+=== RUN   TestDifferential/flexible_constructors
+=== RUN   TestDifferential/compact_main
+--- PASS: TestDifferential (10.30s)
+    --- PASS: TestDifferential/unnamed_variables (0.28s)
+    --- PASS: TestDifferential/unnamed_patterns (0.26s)
+    --- PASS: TestDifferential/sequenced_collections (0.26s)
+    --- PASS: TestDifferential/record_patterns (0.27s)
+    --- PASS: TestDifferential/recent_windows (0.25s)
+    --- PASS: TestDifferential/recent_unnamed (0.26s)
+    --- PASS: TestDifferential/recent_scope (0.24s)
+    --- PASS: TestDifferential/recent_match (0.26s)
+    --- PASS: TestDifferential/recent_fold (0.26s)
+    --- PASS: TestDifferential/recent_flex (0.26s)
+    --- PASS: TestDifferential/gatherers_scoped_values (0.27s)
+    --- PASS: TestDifferential/flexible_constructors (0.27s)
+    --- PASS: TestDifferential/compact_main (0.26s)
+PASS

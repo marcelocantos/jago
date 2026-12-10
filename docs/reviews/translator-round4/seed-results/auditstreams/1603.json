@@ -1,0 +1,12 @@
+{
+  "group": "audit",
+  "name": "auditstreams",
+  "seed": 1603,
+  "count": 128,
+  "outcome": "REFUSED",
+  "diagnostics": "gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:\n        gen/auditstreams/Main.java:17: unmodelled-member: method java.util.stream.LongStream.findFirst()Ljava/util/OptionalLong; has no pack model entry\n        gen/auditstreams/Main.java:20: unmodelled-member: method java.util.stream.Stream.onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream; has no pack model entry\n        gen/auditstreams/Main.java:21: unmodelled-member: method java.util.stream.DoubleStream.limit(J)Ljava/util/stream/DoubleStream; has no pack model entry",
+  "hash": {
+    "21": "333c559487277f8f7538c8c752124932fbbe5773fa8664779d4b211190b5a7cc",
+    "25": "333c559487277f8f7538c8c752124932fbbe5773fa8664779d4b211190b5a7cc"
+  }
+}

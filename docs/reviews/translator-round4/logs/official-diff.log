@@ -1,0 +1,2 @@
+GOWORK=off go test -count=1 -run 'TestGenerators|TestJDKCoverage' ./internal/translate/
+ok  	github.com/marcelocantos/jago/internal/translate	187.106s

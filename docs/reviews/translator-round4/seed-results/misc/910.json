@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "misc",
+  "seed": 910,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 8,
+  "first25": [
+    [
+      707,
+      "#707 UUID.fromString(\"-1-1-1-1\")\n  !! java.lang.NumberFormatException: For input string: \"\" under radix 16\n",
+      "#707 UUID.fromString(\"-1-1-1-1\")\n  !! java.lang.NumberFormatException: \n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "14380c922ece0937b9fa838d969adbd6612b88ee131e67a1a3838a09eeb7c29c",
+    "25": "68d35822644d9dda148d7afeaefe3561ca672eddc887d28f16d1b8c24ca6ff99",
+    "Go": "14380c922ece0937b9fa838d969adbd6612b88ee131e67a1a3838a09eeb7c29c"
+  }
+}

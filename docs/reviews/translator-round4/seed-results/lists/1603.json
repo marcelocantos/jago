@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "lists",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 6,
+  "first25": [
+    [
+      479,
+      "#479 of101.removeFirst()\n  !! java.lang.UnsupportedOperationException: null\n  = of101 []\n",
+      "#479 of101.removeFirst()\n  !! java.util.NoSuchElementException: null\n  = of101 []\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "5ea4e7fed9ab88d1324a99dd5949a6dea47a7e6ebb5a7c0ece82b6e02e6ed93a",
+    "25": "c218dcaeb8404d3aa0a7836d04de99d4af1b8f0b315a0daa92b30238621768e9",
+    "Go": "5ea4e7fed9ab88d1324a99dd5949a6dea47a7e6ebb5a7c0ece82b6e02e6ed93a"
+  }
+}

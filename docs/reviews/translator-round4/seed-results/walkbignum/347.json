@@ -1,0 +1,12 @@
+{
+  "group": "walk",
+  "name": "walkbignum",
+  "seed": 347,
+  "count": 5000,
+  "outcome": "REFUSED",
+  "diagnostics": "gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:\n        gen/walkbignum/Main.java:15: unmodelled-member: method java.math.BigDecimal.remainder(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal; has no pack model entry",
+  "hash": {
+    "21": "d0d67cbdf045d57ba4d4c1b8f18afb70f8229eb261a68ec1c401f625a186037b",
+    "25": "d0d67cbdf045d57ba4d4c1b8f18afb70f8229eb261a68ec1c401f625a186037b"
+  }
+}

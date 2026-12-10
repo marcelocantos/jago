@@ -1,0 +1,18 @@
+{
+  "group": "maker",
+  "name": "queues",
+  "seed": 347,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "4c2957ed0626c7fccaf04ed59b0fc027ec7b3337756746d2fcb1d1490a7888a8",
+    "25": "4c2957ed0626c7fccaf04ed59b0fc027ec7b3337756746d2fcb1d1490a7888a8",
+    "Go": "4c2957ed0626c7fccaf04ed59b0fc027ec7b3337756746d2fcb1d1490a7888a8"
+  }
+}

@@ -1,0 +1,66 @@
+Prints strings from enum branches. Removing the write changes bytes. An output-stream failure is outside this case.
+Reads a Number through its base type and prints the narrowed value. One receiver does not test all numeric classes or boundaries.
+Prints integer subtraction alongside other arithmetic. Non-null operands distinguish the value. Null and magnitude extremes are separate.
+Prints resolution of relative URI strings alongside URI-argument resolution. Malformed relative strings and null are not established by that loop.
+Compares UTF-8 with itself and another charset. This is a semantic equality check on those operands.
+Compares two filled buffers and their encoded length, and tries a null buffer. The evidence sees no-op and some errors, but cannot establish randomness or distribution quality.
+Prints December plus two months. This distinguishes wrap-around; extreme positive and negative amounts remain open.
+Formats with a concrete date pattern. A working formatter matters; a substituted parser that agrees on this one pattern can survive.
+Uses YEARS in a between call. Distinguishes the unit on the chosen dates; no broad chronology or overflow check.
+Reads an actual regional offset at a specific instant. Other transitions, historic rules and null are separate.
+Prints the constant's locale text and language tag. This distinguishes the value independently of object presence.
+Waits for a callable and checks its value/future. A scheduler could run it immediately and still satisfy much of this witness. Delivery deadlines under load remain open.
+Prints the atomic integer's contents directly and through object conversions. Readable value tested without concurrent writes.
+Uses lock in guards and conditions. A missing lock changes later operations or progress. The transcript does not establish ordering or fairness.
+The AtomicReference.accumulateAndGet call passes String::concat. Its callback result and the stored reference are printed. An exceptional callback is outside this path.
+Controls how many capture entries are appended. It measures successful group accounting for these patterns.
+Only inspects the generated stage's runtime class. The callback has an empty body and the stream is never consumed. This witness cannot detect silently dropping a real callback.
+Losing the integer println removes a line. Stream failure, alternate encodings and concurrency are separate.
+Prints repetition of a concrete string; the transcript distinguishes a changed result. It cannot prove allocation or count limits.
+Prints the float conversion in a longer numeric transcript. Subnormals, halfway ties and overflows need additional operands.
+Compares URIs with differing path case. The sign/value for those URIs is tested, independently of other comparison components.
+Feeds the constant to decoding and property loading. ASCII/Base64 bytes are compatible with multiple encodings; the specific charset identity is weakly discriminated on those bytes.
+Constructs the generator whose effects and null-input failure are used. Different implementations of randomness can satisfy the same relational checks.
+Prints a formatted time. This tests a supported formatter for one time; incompatible temporal fields are separate.
+Generator serializes formatter descriptions. A text change is observable; matching descriptions do not imply equivalent parsing.
+Reads CLOCK_HOUR_OF_DAY at midnight. The constant selects a distinct field and value on this boundary.
+Prints both a regional and UTC fixed-offset predicate. This witnesses true and false without exhausting all ZoneRules constructions.
+Obtains typed array contents from a list. Wrong element, dynamic array type and ArrayStoreException need their own inputs.
+Release makes permits observable and allows workers to finish. A skipped release can prevent completion. Permit overflow and fairness are unmeasured.
+The boolean get is perturbed, important when zero is the correct original value. This case tests visibility of the flag in the sampled execution.
+Prints ownership inside/outside locking. Discriminates these states; competing owner schedules are not exhausted.
+Repeated calls to captured counters affect a printed sequence. The actual callback matters; no claim for arbitrary exceptions from suppliers.
+Start positions are included in a match transcript. Illegal state before a match and after reset require specific checks.
+The collector produces concrete joined strings. Another implementation of the same results on the given stream passes; parallel combining is untested.
+Constructed streams feed property loading and reads. Exact cursor and buffer behavior are only observed as later operations demand them.
+Character classification selects a branch of the algorithm. Values outside the algorithm's input alphabet are untested.
+Generator prints context equality. Precision and mode combinations in the seed are evidence; arbitrary operand classes remain open.
+Tests ASCII conversion of a URI containing é as well as ASCII URIs. The sample leaves most compositions to the independent NFC oracle.
+The program encodes Hi, which produces the same bytes under many charsets. A null constant can break it while an incorrect non-null ASCII-compatible charset survives.
+Prints a real instant converted with UTC. Other offsets, range boundaries and invalid inputs are outside this example.
+Prints a local date-time using the named formatter. It witnesses expected text for that date-time and leaves invalid parse cases open.
+Used among many ChronoFields; substitutions that change names/field results affect the transcript. Calendar edge cases need separate testing.
+The constructor's cause is explicitly printed in the generator. That witnesses cause preservation but need not constrain the message to the same degree.
+The case asks mainly for the constructed entry's runtime class and the exception when non-comparable entries enter a TreeSet. It does not read back key 1 or value 2 to establish payload preservation.
+Observes cancelled state on futures with different lifecycles. No guarantee for every concurrent cancellation/completion race.
+Prints the returned decrement and the atomic value in a sequence. Wraparound and all thread interleavings are outside the row.
+Later guarded reads/writes require a usable lock. Returning null invalidates the program, but correct scheduling and fairness do not follow.
+Composed integer functions feed a printed result. Tests application order on the sample; null composition and throwing functions are separate.
+Resets a matcher to generated input and observes subsequent state. A reset is meaningful beyond non-nullness. Unselected invalid-state combinations remain open.
+Grouping plus downstream mapping/counting is printed. This constrains keys and groups for those people. Null classifiers and parallel merge paths need separate cases.
+Boolean line emission is directly visible. This witnesses the write for these values, independently of the surrounding boxing logic.
+Prints a boxed short in generated numerical operations. Formatting on the reached values is observable; other locales/overloads are separate.
+Prints BigInteger converted to double. Matching this operand does not establish rounding across exponent boundaries.
+Tests URI equality under scheme/host case, path case and a different object type. This has positive and negative value evidence.
+Prints the charset's name on a real charset. Other providers and alias resolution are outside the row.
+Constructs a date-time down to nanoseconds and subsequently observes its fields/text. Invalid component combinations require separate cases.
+Parses a date plus offset. The choice of formatter changes whether the input is accepted; it gives limited evidence on optional sections.
+Read among a table of temporal fields. This observes identity/name and downstream access where used, with bounded dates.
+The generator includes the exception in concatenated output, observing its class/message. It does not establish stack or cause behavior.
+Observes the populated list's first element after mutations. An empty list's version-dependent exception is a separate path.
+Creates a non-fair semaphore with zero permits, releases and reads its count. It supplies no evidence for fair construction.
+Reports accumulated and reset sums. This witnesses basic arithmetic and some concurrent increments; it does not exhaust overflow or visibility behavior.
+Reports hold counts while acquiring reentrantly and releasing. Different threads and failure paths need separate coverage.
+Applies nested captured functions with values affecting the emitted result. Direct value evidence, lacking an exception-path oracle for this row.
+The updated builder is printed, including captures and replacement text, so the mutation changes observable buffer state. Malformed replacements and matcher state are separate.
+Prints a collected map and also attempts duplicate keys. This case exercises success and an exceptional path. It does not cover arbitrary key equality or parallel merge scheduling.

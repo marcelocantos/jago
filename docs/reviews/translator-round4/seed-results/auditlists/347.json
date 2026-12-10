@@ -1,0 +1,18 @@
+{
+  "group": "audit",
+  "name": "auditlists",
+  "seed": 347,
+  "count": 128,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "c767f395430ef5fdf116e51cffa7945ab5804d00252b2915972bfbb84d5feda3",
+    "25": "c767f395430ef5fdf116e51cffa7945ab5804d00252b2915972bfbb84d5feda3",
+    "Go": "c767f395430ef5fdf116e51cffa7945ab5804d00252b2915972bfbb84d5feda3"
+  }
+}

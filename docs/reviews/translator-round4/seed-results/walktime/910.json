@@ -1,0 +1,30 @@
+{
+  "group": "walk",
+  "name": "walktime",
+  "seed": 910,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 3254,
+  "first21": [
+    [
+      2,
+      "#2 time 1 G at -0001-05-27T08:16:15.091305305\n  -> BC\n  !! java.time.format.DateTimeParseException: Text 'BC' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {Era=0},ISO of type java.time.format.Parsed\n",
+      "#2 time 1 G at -0001-05-27T08:16:15.091305305\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'G' is not supported by this runtime\n"
+    ]
+  ],
+  "d25": 3208,
+  "first25": [
+    [
+      2,
+      "#2 time 1 G at -0001-05-27T08:16:15.091305305\n  -> BC\n  !! java.time.format.DateTimeParseException: Text 'BC' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {Era=0},ISO of type java.time.format.Parsed\n",
+      "#2 time 1 G at -0001-05-27T08:16:15.091305305\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'G' is not supported by this runtime\n"
+    ]
+  ],
+  "outcome": "MISMATCH",
+  "hash": {
+    "21": "38da50315972336b21a80c1d816b1c480c2502c24e88864b99c1d699889e7004",
+    "25": "f997842c9bdf675bcb4a643c05888dc231e26ed8c3deae18935a79405ca4911a",
+    "Go": "8c14bf7491104948ef8c6d1bd0c80c5e128a55313f4c6f341220deec9ae8525b"
+  }
+}

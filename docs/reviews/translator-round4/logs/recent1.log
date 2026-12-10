@@ -1,0 +1,19 @@
+=== RUN   TestDifferential
+=== RUN   TestDifferential/compact_main
+=== RUN   TestDifferential/flex_ctor_field
+=== RUN   TestDifferential/flex_ctor_order
+=== RUN   TestDifferential/instance_main
+=== RUN   TestDifferential/unnamed_catch
+=== RUN   TestDifferential/unnamed_lambda
+=== RUN   TestDifferential/unnamed_record
+=== RUN   TestDifferential/unnamed_switch
+--- PASS: TestDifferential (6.33s)
+    --- PASS: TestDifferential/compact_main (0.26s)
+    --- PASS: TestDifferential/flex_ctor_field (0.26s)
+    --- PASS: TestDifferential/flex_ctor_order (0.27s)
+    --- PASS: TestDifferential/instance_main (0.26s)
+    --- PASS: TestDifferential/unnamed_catch (0.28s)
+    --- PASS: TestDifferential/unnamed_lambda (0.26s)
+    --- PASS: TestDifferential/unnamed_record (0.27s)
+    --- PASS: TestDifferential/unnamed_switch (0.26s)
+PASS

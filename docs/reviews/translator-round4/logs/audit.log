@@ -1,0 +1,49 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/auditformat
+    gen_test.go:340: seed 0: 256 lines agree
+    gen_test.go:340: seed 1: 256 lines agree
+    gen_test.go:340: seed 2: 256 lines agree
+    gen_test.go:340: seed 3: 256 lines agree
+    gen_test.go:340: seed 4: 256 lines agree
+    gen_test.go:340: seed 5: 256 lines agree
+=== RUN   TestGenerators/auditlists
+    gen_test.go:340: seed 0: 384 lines agree
+    gen_test.go:340: seed 1: 384 lines agree
+    gen_test.go:340: seed 2: 256 lines agree
+    gen_test.go:340: seed 3: 384 lines agree
+    gen_test.go:340: seed 4: 384 lines agree
+    gen_test.go:340: seed 5: 384 lines agree
+=== RUN   TestGenerators/auditmaps
+    gen_test.go:340: seed 0: 512 lines agree
+    gen_test.go:340: seed 1: 512 lines agree
+    gen_test.go:340: seed 2: 512 lines agree
+    gen_test.go:340: seed 3: 512 lines agree
+    gen_test.go:340: seed 4: 512 lines agree
+    gen_test.go:340: seed 5: 512 lines agree
+=== RUN   TestGenerators/auditstreams
+    gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:
+        gen/auditstreams/Main.java:17: unmodelled-member: method java.util.stream.LongStream.findFirst()Ljava/util/OptionalLong; has no pack model entry
+        gen/auditstreams/Main.java:20: unmodelled-member: method java.util.stream.Stream.onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream; has no pack model entry
+        gen/auditstreams/Main.java:21: unmodelled-member: method java.util.stream.DoubleStream.limit(J)Ljava/util/stream/DoubleStream; has no pack model entry
+=== RUN   TestGenerators/auditstrings
+    gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:
+        gen/auditstrings/Main.java:17: unmodelled-member: method java.lang.StringBuilder.insert(ILjava/lang/CharSequence;)Ljava/lang/StringBuilder; has no pack model entry
+=== RUN   TestGenerators/audittime
+    gen_test.go:340: seed 0: 384 lines agree
+    gen_test.go:340: seed 1: 384 lines agree
+    gen_test.go:340: seed 2: 384 lines agree
+    gen_test.go:340: seed 3: 384 lines agree
+    gen_test.go:340: seed 4: 384 lines agree
+    gen_test.go:334: seed 5: the trace leaves the JVM's at line 3, in operation
+          #1 time mode=5 input=0
+          jvm: "  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {QuarterOfYear=1, Year=0},ISO of type java.time.format.Parsed"
+          go:  "  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {Year=0, QuarterOfYear=1},ISO of type java.time.format.Parsed"
+        stderr:
+--- FAIL: TestGenerators (7.92s)
+    --- PASS: TestGenerators/auditformat (0.31s)
+    --- PASS: TestGenerators/auditlists (0.34s)
+    --- PASS: TestGenerators/auditmaps (0.35s)
+    --- FAIL: TestGenerators/auditstreams (0.00s)
+    --- FAIL: TestGenerators/auditstrings (0.00s)
+    --- FAIL: TestGenerators/audittime (0.32s)
+FAIL

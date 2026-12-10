@@ -1,0 +1,18 @@
+{
+  "group": "maker",
+  "name": "streams",
+  "seed": 347,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "e7d48dc6daa836c5f9584e9d62f352f5914cc39a62cd0ebc485fee1917c683f8",
+    "25": "e7d48dc6daa836c5f9584e9d62f352f5914cc39a62cd0ebc485fee1917c683f8",
+    "Go": "e7d48dc6daa836c5f9584e9d62f352f5914cc39a62cd0ebc485fee1917c683f8"
+  }
+}

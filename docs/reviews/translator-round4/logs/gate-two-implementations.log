@@ -1,0 +1,97 @@
+=== RUN   TestJDKCoverage
+    coverage_test.go:264: gen bignum seed 3: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 8: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 6: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 5: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 4: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 7: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 2: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen bignum seed 1: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 3: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 7: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 5: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 2: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 1: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 4: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 6: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen format seed 8: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 2: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 6: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 5: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 7: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 3: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 4: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 1: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 8: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen streams seed 220: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 6: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 7: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 3: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 242: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 2: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 4: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 5: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: gen strings seed 8: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case arrays_sorting: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case bigdecimal: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case bigdecimal_more: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case exceptions_basic: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case functional_compose: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case inner_classes_more: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case lambdas: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case member_evidence: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case patterns: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case parser: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case r2_fmt_flags: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case recursion: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case string_api: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case switch_classic: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case strings_utf16: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case text_blocks: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:264: case text_processing: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: <nil>
+    coverage_test.go:489: 292 rows of ../../packs/models/jdk-coverage.tsv are no longer evidence (D82); run with JAGO_WRITE_COVERAGE=1:
+        java/io/PrintStream.print(C)V: case member_evidence no longer uses it
+        java/io/PrintStream.print(Ljava/lang/Object;)V: case member_evidence no longer uses it
+        java/lang/CharSequence.length()I: case patterns no longer uses it
+        java/lang/Character.isLetter(I)Z: case string_api no longer uses it
+        java/lang/Class.toString()Ljava/lang/String;: case member_evidence no longer uses it
+        java/lang/Enum.hashCode()I: case member_evidence no longer uses it
+        java/lang/IllegalStateException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V: case exceptions_basic no longer uses it
+        java/lang/IllegalStateException.<init>(Ljava/lang/Throwable;)V: case member_evidence no longer uses it
+        java/lang/Long.toString(J)Ljava/lang/String;: gen format seed 1 no longer uses it
+        java/lang/RuntimeException.<init>()V: case exceptions_basic no longer uses it
+        java/lang/RuntimeException.<init>(Ljava/lang/Throwable;)V: case exceptions_basic no longer uses it
+        java/lang/String.<init>()V: case string_api no longer uses it
+        java/lang/String.<init>([C)V: case arrays_sorting no longer uses it
+        java/lang/String.CASE_INSENSITIVE_ORDER: case arrays_sorting no longer uses it
+        java/lang/String.codePointCount(II)I: case string_api no longer uses it
+        java/lang/String.codePoints()Ljava/util/stream/IntStream;: case string_api no longer uses it
+        java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I: case string_api no longer uses it
+        java/lang/String.copyValueOf([CII)Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.indent(I)Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.indexOf(Ljava/lang/String;)I: case string_api no longer uses it
+        java/lang/String.isEmpty()Z: case arrays_sorting no longer uses it
+        java/lang/String.lastIndexOf(I)I: case string_api no longer uses it
+        java/lang/String.lastIndexOf(Ljava/lang/String;)I: case string_api no longer uses it
+        java/lang/String.lastIndexOf(Ljava/lang/String;I)I: case string_api no longer uses it
+        java/lang/String.lines()Ljava/util/stream/Stream;: case string_api no longer uses it
+        java/lang/String.offsetByCodePoints(II)I: case string_api no longer uses it
+        java/lang/String.regionMatches(ILjava/lang/String;II)Z: case string_api no longer uses it
+        java/lang/String.regionMatches(ZILjava/lang/String;II)Z: case string_api no longer uses it
+        java/lang/String.startsWith(Ljava/lang/String;I)Z: case string_api no longer uses it
+        java/lang/String.stripIndent()Ljava/lang/String;: case text_blocks no longer uses it
+        java/lang/String.stripLeading()Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.stripTrailing()Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.subSequence(II)Ljava/lang/CharSequence;: case string_api no longer uses it
+        java/lang/String.translateEscapes()Ljava/lang/String;: case text_blocks no longer uses it
+        java/lang/String.valueOf(D)Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.valueOf(J)Ljava/lang/String;: case parser no longer uses it
+        java/lang/String.valueOf(Z)Ljava/lang/String;: case string_api no longer uses it
+        java/lang/String.valueOf([C)Ljava/lang/String;: case string_api no longer uses it
+        java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;: case string_api no longer uses it
+        java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;: case string_api no longer uses it
+    coverage_test.go:491: 2172 members' evidence checked (one mutated run each), 0 vouched for by the last JDK 25 run
+--- FAIL: TestJDKCoverage (202.80s)
+FAIL
+FAIL	github.com/marcelocantos/jago/internal/translate	203.128s
+FAIL

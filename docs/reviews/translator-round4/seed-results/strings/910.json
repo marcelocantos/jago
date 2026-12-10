@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "strings",
+  "seed": 910,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 2,
+  "first25": [
+    [
+      402,
+      "#402 411 code point conversions\n  -> 42972 411 1\n",
+      "#402 411 code point conversions\n  -> 411 411 1\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "48c445b4b3006c3f55926d0405a8d81614795cc50aa97b560ca2c7acecfe951e",
+    "25": "654f879baf3d7460ad1904a115747eae70516d1eaca33c007c56f20a80c953da",
+    "Go": "48c445b4b3006c3f55926d0405a8d81614795cc50aa97b560ca2c7acecfe951e"
+  }
+}

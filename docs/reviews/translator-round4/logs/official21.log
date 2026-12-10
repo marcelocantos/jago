@@ -1,0 +1,14 @@
+GOWORK=off go vet ./internal/translate/... ./rt/java/...
+GOWORK=off go test -count=1 ./internal/translate/... ./rt/java/...
+--- FAIL: TestJDKCoverage (100.11s)
+    coverage_test.go:489: 1 rows of ../../packs/models/jdk-coverage.tsv are no longer evidence (D82); run with JAGO_WRITE_COVERAGE=1:
+        java/lang/Thread.join()V: case atomics_locks still agrees with the JVM when it is skipped
+    coverage_test.go:491: 2155 members' evidence checked (one mutated run each), 17 vouched for by the last JDK 25 run
+FAIL
+FAIL	github.com/marcelocantos/jago/internal/translate	370.299s
+?   	github.com/marcelocantos/jago/internal/translate/pilot	[no test files]
+?   	github.com/marcelocantos/jago/internal/translate/record	[no test files]
+ok  	github.com/marcelocantos/jago/rt/java	5.942s
+?   	github.com/marcelocantos/jago/rt/java/gen/zones/verify	[no test files]
+FAIL
+make: *** [translate-test] Error 1

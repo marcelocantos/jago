@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "concurrent",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 3045,
+  "first25": [
+    [
+      25,
+      "#25 new ConcurrentHashMap({BB=2, Aa=3, b=7, k41=v2, k66=1, k34=2, k12=v0, 15=v2, k16=9, k38=4, 25=1, y=6, z=7, AaAa=9})\n  made {BB=2, Aa=3, b=7, 7=v3, k75=2, k3=8, k41=v2, k66=1, k46=v1, k34=2, k12=v0, 15=v2, k16=9, k38=4, 25=1, y=3, z=1, AaAa=9}\n",
+      "#25 new ConcurrentHashMap({BB=2, Aa=3, b=7, k41=v2, k66=1, k34=2, k12=v0, 15=v2, k16=9, k38=4, 25=1, y=6, z=7, AaAa=9})\n  made {BB=2, Aa=3, 7=v3, k75=2, k34=2, k12=v0, 15=v2, k16=9, k38=4, 25=1, AaAa=9, b=7, k3=8, k41=v2, k66=1, k46=v1, y=3, z=1}\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "62ac256504c76db08337db63bb3237bb5ab0a33258d8a59877fc8bb1df9793d3",
+    "25": "5f39b00b59aa52b4c07a3162c8a8b8008d775315c3af3ed4803d971d20ea36b1",
+    "Go": "62ac256504c76db08337db63bb3237bb5ab0a33258d8a59877fc8bb1df9793d3"
+  }
+}

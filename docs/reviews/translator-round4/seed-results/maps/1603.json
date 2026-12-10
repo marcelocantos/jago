@@ -1,0 +1,18 @@
+{
+  "group": "maker",
+  "name": "maps",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "42abdfae43095b1aa38e278cceb7f8d3eec21bf64e66202661c2dce410ec94bf",
+    "25": "42abdfae43095b1aa38e278cceb7f8d3eec21bf64e66202661c2dce410ec94bf",
+    "Go": "42abdfae43095b1aa38e278cceb7f8d3eec21bf64e66202661c2dce410ec94bf"
+  }
+}

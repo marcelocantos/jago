@@ -1,0 +1,18 @@
+{
+  "group": "more",
+  "name": "rounddecimal",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "e9335f6785872c7b4379b61c6e0aae55f658ac81bfd6bf1054e37535158e5df0",
+    "25": "e9335f6785872c7b4379b61c6e0aae55f658ac81bfd6bf1054e37535158e5df0",
+    "Go": "e9335f6785872c7b4379b61c6e0aae55f658ac81bfd6bf1054e37535158e5df0"
+  }
+}

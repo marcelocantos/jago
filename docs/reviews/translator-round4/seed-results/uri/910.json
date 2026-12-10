@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "uri",
+  "seed": 910,
+  "count": 3000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 8,
+  "first25": [
+    [
+      1186,
+      "#1186 parse 378 \"https://Example.com?ZaB \"\n  !! URISyntaxException reason=\"Illegal character in query\" index=23 input=\"https://Example.com?ZaB\" message=\"Illegal character in query at index 23: https://Example.com?ZaB\"\n",
+      "#1186 parse 378 \"https://Example.com?ZaB \"\n  !! URISyntaxException reason=\"Illegal character in query\" index=23 input=\"https://Example.com?ZaB \" message=\"Illegal character in query at index 23: https://Example.com?ZaB \"\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "2a94ecc5e031bf62babb99b14bfbe0e0a224fe49ec8f31dc80eed63b728ff655",
+    "25": "1acd30031b31f567c87b92d58c1653d5abd5585aa014ff4ce09d3bc7d15d0a71",
+    "Go": "2a94ecc5e031bf62babb99b14bfbe0e0a224fe49ec8f31dc80eed63b728ff655"
+  }
+}

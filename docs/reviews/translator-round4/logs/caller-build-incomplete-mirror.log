@@ -1,0 +1,2 @@
+internal/gen/output.go:17:2: no required module provides package github.com/marcelocantos/jago; to add it:
+	go get github.com/marcelocantos/jago

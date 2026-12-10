@@ -1,0 +1,28 @@
+recording 26 case(s) for Java 21 with openjdk version "21.0.13.1" 2026-11-17 LTS
+26 cases recorded, 0 changed
+adv_anonymous_capture equal
+adv_boxing_identity equal
+adv_enum_corners equal
+adv_lambda_capture_eval equal
+adv_string_ops equal
+algorithms equal
+atomics_locks equal
+behind_refusals_reviewer equal
+bigdecimal_more equal
+boxing equal
+captures equal
+char_counting equal
+collections_list equal
+executors_futures equal
+functional_compose equal
+jdk_additions equal
+jdk_internal_classes equal
+member_evidence equal
+model_probe2_reviewer equal
+optional_streams equal
+regex_basic equal
+streams_more equal
+time_basic equal
+time_offset_uuid equal
+uri_objects equal
+zoned_datetime equal

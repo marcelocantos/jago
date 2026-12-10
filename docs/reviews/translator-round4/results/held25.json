@@ -1,0 +1,50 @@
+[
+  {
+    "case": "compact_main",
+    "jvm_stdout": "6:7\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "flex_ctor_field",
+    "jvm_stdout": "7\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "flex_ctor_order",
+    "jvm_stdout": "76",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "instance_main",
+    "jvm_stdout": "9:0\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "unnamed_catch",
+    "jvm_stdout": "3\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "unnamed_lambda",
+    "jvm_stdout": "13\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "unnamed_record",
+    "jvm_stdout": "4\n",
+    "comparison1": true,
+    "comparison2": true
+  },
+  {
+    "case": "unnamed_switch",
+    "jvm_stdout": "3\n",
+    "comparison1": true,
+    "comparison2": true
+  }
+]

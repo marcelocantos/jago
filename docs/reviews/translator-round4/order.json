@@ -1,0 +1,35 @@
+{
+  "21": {
+    "results": {
+      "close_chain": "+a+b-b-ajava.lang.IllegalArgumentException: body [java.lang.IllegalStateException: b, java.lang.IllegalStateException: a]\n",
+      "record_compact": "R[x=x, y=5]\n",
+      "sealed_switch": "2\n4\n",
+      "init_default": "axb",
+      "inner_capture": "14\n",
+      "ref_default": "17\n",
+      "finally_yield": "F1\n",
+      "generic_bridge": "class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')\n"
+    },
+    "files": 92,
+    "changed": []
+  },
+  "25": {
+    "results": {
+      "compact_main": "24\n",
+      "recent_flex": "-33\n",
+      "recent_fold": "[[1, 3], [6]]\n",
+      "recent_match": "5\n-1\n2\n",
+      "recent_scope": "yxend\n",
+      "recent_unnamed": "123354",
+      "recent_windows": "[[1, 2, 3], [2, 3, 4]]\n",
+      "unnamed_variables": "7 a b 99 42 5\nhi! #3 42\n5\nblock\nlambda block: [in lambda]\n{a=2, bb=2, ccc=1}\nlocals: [side:local, side:typed local, side:third]\nscopes: [side:loop0, side:loop1, side:inner, side:loop2]\ncount=123\npairs=6\ncaught ISE\ncaught multi\nfinally\nrethrown outer\ntwr one: [open:r1, body1, close:r1]\ntwr three: [open:a, open:b, open:c, body2 c, close:c, close:b, close:a]\ntwr throw: [open:x, close:x, caught fail]\ntwr typed: [open:typed, typed body, close:typed]\ninteger\nstring\ndouble\ntrue\nfalse\n",
+      "unnamed_patterns": "round angular angular\nx=3 first=p from.y=2 other\ny=4 second string two no no\na point, a pair, a line, something\nright up origin side elsewhere\na=1 d=4 inner=r none\ntrue true false\nfalse\ntrue true true\nboth 2\n111\npoint x 1\n",
+      "gatherers_scoped_values": "[[1, 2, 3], [4, 5, 6], [7]]\n[[1, 2, 3], [4, 5, 6]] [[1, 2]] [] [[1], [2], [3]]\n[[1, 2], [2, 3], [3, 4], [4, 5]] [[1, 2, 3, 4, 5]] [[1, 2]] [] [[1], [2], [3]]\n[[a, null], [c, d]] true false java.lang.UnsupportedOperationException java.lang.UnsupportedOperationException\n[10] [init] abc\n[1, 3, 6, 10] [] [a, ab, abc]\n[44] [[1, 3], [3, 6], [6, 10]]\n[[1, 2], [3, 4]] [p1, p2, p3, p4]\nOptional[3] [p1, p2]\njava.lang.IllegalArgumentException: 'windowSize' must be greater than zero | java.lang.IllegalArgumentException: 'windowSize' must be greater than zero | java.lang.NullPointerException: Cannot invoke \"java.util.stream.Gatherer.integrator()\" because \"gatherer\" is null | java.lang.IllegalStateException: stream has already been operated upon or closed\n[2, 1] [[5, 6], [7, 8]]\nnobody@0 false dflt java.util.NoSuchElementException: ScopedValue not bound java.lang.IllegalStateException: no user\nann@0 ann true false ann ann\nbob@2\nbob@3\nbob@2\nann@0\nnobody@0\ncalled carol@0\njava.lang.IllegalArgumentException: boom dave nobody@0\njava.lang.IllegalStateException: from call nobody@0\nfrank2 7 java.util.NoSuchElementException: No mapping present false\nfrank2@7\ntrue null null\njava.lang.NullPointerException | java.lang.NullPointerException | java.lang.NullPointerException: Cannot invoke \"java.lang.ScopedValue.bitmask()\" because \"key\" is null\n[nobody@0, nobody@0, gina@0]\nnobody@0\nu1o1 false\n",
+      "flexible_constructors": "Derived(int): [prologue: doubled=10, Base(derived-10), Derived.describe value=10 label=null counter=0, Derived initialiser block, label=init, body: value=10 label=init]\nDerived(String): [prologue: doubled=42, Base(derived-42), Derived.describe value=42 label=null counter=0, Derived initialiser block, label=init, body: value=42 label=init, Derived(String) body]\nDerived(): [computeDefault, prologue: doubled=14, Base(derived-14), Derived.describe value=14 label=null counter=0, Derived initialiser block, label=init, body: value=14 label=init, Derived() body]\nrejected: negative: -1\nafter rejection: []\nrejected: For input string: \"x1\"\nafter bad string: []\nABC01? NULL01?\nChecked: [Base(ABC01?), Base.describe, Base(NULL01?), Base.describe]\nt4 12\nInner: [Base(t4), Inner.describe n=12, Inner body n=12 tag=t]\n9 b\nGeneric: [Base(max=9), Base.describe, Base(max=b), Base.describe]\n",
+      "record_patterns": "(3 * 4 + --5) = 17\n3 0 -7\nnull\ndiagonal point 1\npoint 1,2\nvertical line at 3\nline from Point[x=0, y=0] to 4,5\ntriangle 6\nbox of string hi\nbox of big int 42\nbox of int 7\nbox of box of 1.5\nbox of null\nbox of int 0\nstrings ab\npair with int 2 after 1\npair with int 3 after x\npair null y\nstring str\nother 99\nother [1]\n24.0\nclubs hearts joker 2\nvar:null var:v no no\nobject:null string:s object:5\nstring:null string:s\nfar 500\nnear 5 1\nn at 89\nm with other\nnothing\nold point 7\nold box b\nold default\nrising 10\nline Point[x=1, y=2] Point[x=3, y=4]\nw <none>\nreal\nMatchException: java.lang.IllegalStateException: negative -3 / java.lang.IllegalStateException: negative -3\nMatchException in switch: java.lang.IllegalStateException: negative -4\nboom ok 2\n[a, a, b, matched2]\n20\n",
+      "sequenced_collections": "ac [c, b, a] [a, b, c]\n[z, a, b, c, y] zy [a, b, c]\n[end, a, b, c, last] [last, c, b, a, end] lastend\n[3, 2, 1] 13\nNoSuchElementException | NoSuchElementException | NoSuchElementException\nUnsupportedOperationException | 2\n[3, 2, 1] 31 31\n[0, 1, 2, 3, 9, 7] [7, 9, 3, 2, 1, 0] 7 0 [1, 2, 3, 9] 4true\n[1, 3, 9] [1, 3, 9] true\n931 99\nbc [c, a, b] [b, a, c]\n[z, c, a, b, q] [q, b, a, c, z]\n[back, z, c, a, b, q, front] [front, q, b, a, c, z, back] frontback true\nbackfront qz [c, a, b] 3true\n[c, b, new] [new, b, c] true 109157 109157\n[new, b, c][new, b, c]\ncnew[new, b, c]\nNoSuchElementException | NoSuchElementException | NoSuchElementException\na=1 c=3 {c=3, b=2, a=1} {a=1, b=2, c=3}\n3 {c=30, a=1, b=2} 30 {a=1, b=2, c=31} null {z=0, a=1, b=2, c=31} null {z=0, a=1, b=2, c=31, y=9}\nUnsupportedOperationException: not supported\nz=0 y=9 {a=1, b=2, c=31}\n[a, b, c] [1, 2, 31] [a=1, b=2, c=31]\n{v=7, a=1, b=2, c=31, w=8, u=6} {u=6, w=8, c=31, b=2, a=1, v=7} u=6 v=7 [u, w, c, b, a, v][6, 8, 31, 2, 1, 7][u=6, w=8, c=31, b=2, a=1, v=7]\nvu [u, w, c, b, a, v] [6, 8, 31, 2, 1, 7] [u=6, w=8, c=31, b=2, a=1, v=7]\nv 6 {a=1, b=2, c=31, w=8}\nw=8 a=1 {b=2, c=31} 2false31\nUnsupportedOperationException | UnsupportedOperationException\nnull | null | NoSuchElementException | NoSuchElementException\nc31b2\nb=2 {c=31, b=2}\n{c=31, b=2}\n1 5 [5, 3, 1] 5\n1 5 [3]\nUnsupportedOperationException | UnsupportedOperationException | NoSuchElementException | NoSuchElementException\n[10, 3] [3, 10]\n{c=3, b=2, a=1} a=1 c=3\na=1 c=3 {c=3, b=2, a=1} a=1 c=3 {b=2}\nUnsupportedOperationException | UnsupportedOperationException\n"
+    },
+    "files": 107,
+    "changed": []
+  }
+}

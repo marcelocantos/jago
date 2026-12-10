@@ -1,0 +1,30 @@
+{
+  "group": "audit",
+  "name": "audittime",
+  "seed": 347,
+  "count": 128,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 128,
+  "first21": [
+    [
+      1,
+      "#1 time mode=5 input=0\n  -> 0000-Q1\n  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {QuarterOfYear=1, Year=0},ISO of type java.time.format.Parsed\n",
+      "#1 time mode=5 input=0\n  -> 0000-Q1\n  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {Year=0, QuarterOfYear=1},ISO of type java.time.format.Parsed\n"
+    ]
+  ],
+  "d25": 128,
+  "first25": [
+    [
+      1,
+      "#1 time mode=5 input=0\n  -> 0000-Q1\n  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {QuarterOfYear=1, Year=0},ISO of type java.time.format.Parsed\n",
+      "#1 time mode=5 input=0\n  -> 0000-Q1\n  !! java.time.format.DateTimeParseException: Text '0000-Q1' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {Year=0, QuarterOfYear=1},ISO of type java.time.format.Parsed\n"
+    ]
+  ],
+  "outcome": "MISMATCH",
+  "hash": {
+    "21": "1f26ece8b54a94f743263d0692130ed38cb7de78be2ad254a579710b77535cd9",
+    "25": "1f26ece8b54a94f743263d0692130ed38cb7de78be2ad254a579710b77535cd9",
+    "Go": "7212ad97c321700841736038bbd060f5171add97658ce28e3ddb01278313acc2"
+  }
+}

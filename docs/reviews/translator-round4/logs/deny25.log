@@ -1,0 +1,8 @@
+jvm: openjdk version "25.0.5.1" 2026-11-17 LTS
+cases: 4
+work: <scratch>/.review/deny25-work
+MISMATCH scopedvalue_hashcode_collection diags=0
+REFUSED scopedvalue_hashcode_direct diags=1
+MISMATCH scopedvalue_hashcode_object diags=0
+MISMATCH scopedvalue_hashcode_reference diags=0
+counts: [{MISMATCH %!s(int=3)} {REFUSED %!s(int=1)}]

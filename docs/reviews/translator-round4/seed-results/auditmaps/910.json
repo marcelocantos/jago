@@ -1,0 +1,18 @@
+{
+  "group": "audit",
+  "name": "auditmaps",
+  "seed": 910,
+  "count": 128,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "59799413812ff9b3d6fc8f9880d53a6d01cab4ce435fc22924e9aad5d8827c8d",
+    "25": "59799413812ff9b3d6fc8f9880d53a6d01cab4ce435fc22924e9aad5d8827c8d",
+    "Go": "59799413812ff9b3d6fc8f9880d53a6d01cab4ce435fc22924e9aad5d8827c8d"
+  }
+}

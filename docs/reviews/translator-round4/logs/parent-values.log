@@ -1,0 +1,9 @@
+jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
+cases: 5
+work: <scratch>/.review/parent-values-work
+MATCH atomic_int_double diags=0
+MATCH atomic_int_long diags=0
+MATCH atomic_long_double diags=0
+MISMATCH atomic_long_long diags=0
+REFUSED stats_stream diags=1
+counts: [{MATCH %!s(int=3)} {MISMATCH %!s(int=1)} {REFUSED %!s(int=1)}]

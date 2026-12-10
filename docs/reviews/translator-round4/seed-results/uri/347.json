@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "uri",
+  "seed": 347,
+  "count": 3000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 9,
+  "first25": [
+    [
+      441,
+      "#441 resolve \"/./a_ \"\n  !! java.lang.IllegalArgumentException: \"Illegal character in path at index 5: /./a_\"\n",
+      "#441 resolve \"/./a_ \"\n  !! java.lang.IllegalArgumentException: \"Illegal character in path at index 5: /./a_ \"\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "c1763fa5c397cb6dff4812ac9b686dd4da996d4a1572e0c4e9ed9b4e626381b1",
+    "25": "1b5e5fcbde3ced819a668e664eae69e4e2d6bc909a521b4ca3341cde936f64e7",
+    "Go": "c1763fa5c397cb6dff4812ac9b686dd4da996d4a1572e0c4e9ed9b4e626381b1"
+  }
+}

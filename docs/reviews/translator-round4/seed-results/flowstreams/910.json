@@ -1,0 +1,18 @@
+{
+  "group": "flow",
+  "name": "flowstreams",
+  "seed": 910,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "553e052937956a1ad7eaea9b9b3b123a990af95eb588cf35447b63fafedae7cc",
+    "25": "553e052937956a1ad7eaea9b9b3b123a990af95eb588cf35447b63fafedae7cc",
+    "Go": "553e052937956a1ad7eaea9b9b3b123a990af95eb588cf35447b63fafedae7cc"
+  }
+}

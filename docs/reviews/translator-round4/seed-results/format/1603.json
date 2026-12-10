@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "format",
+  "seed": 1603,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 2,
+  "first25": [
+    [
+      1701,
+      "#1713 String.format(\"%-#T[b]%+,-T%.7TM%\", Instant:1983-11-09T05:38:55.267478741Z, Long:287311949, Double:48332.11535093235, BigInteger:86)\n  !! java.util.UnknownFormatConversionException: Conversion = '\u0000'\n",
+      "#1713 String.format(\"%-#T[b]%+,-T%.7TM%\", Instant:1983-11-09T05:38:55.267478741Z, Long:287311949, Double:48332.11535093235, BigInteger:86)\n  !! java.util.UnknownFormatConversionException: Conversion = 'T'\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "e262af60c260fcf5c1f949dd3615bd35183a46de8398af46b1bae31a7030f0f9",
+    "25": "aa03ca075f977111822d0af4c04d22ebec353bc7e4c959cf8cfcfdb28b0b79f9",
+    "Go": "e262af60c260fcf5c1f949dd3615bd35183a46de8398af46b1bae31a7030f0f9"
+  }
+}

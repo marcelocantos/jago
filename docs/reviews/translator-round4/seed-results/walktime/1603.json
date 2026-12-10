@@ -1,0 +1,30 @@
+{
+  "group": "walk",
+  "name": "walktime",
+  "seed": 1603,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 3057,
+  "first21": [
+    [
+      1,
+      "#1 time 0 YYYY at -457517-07-01T19:38:11.319241098\n  -> -457517\n  !! java.time.format.DateTimeParseException: Text '-457517' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {WeekBasedYear[WeekFields[SUNDAY,1]]=-457517},ISO of type java.time.format.Parsed\n",
+      "#1 time 0 YYYY at -457517-07-01T19:38:11.319241098\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'Y' is not supported by this runtime\n"
+    ]
+  ],
+  "d25": 3196,
+  "first25": [
+    [
+      1,
+      "#1 time 0 YYYY at -457517-07-01T19:38:11.319241098\n  -> -457517\n  !! java.time.format.DateTimeParseException: Text '-457517' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {WeekBasedYear[WeekFields[SUNDAY,1]]=-457517},ISO of type java.time.format.Parsed\n",
+      "#1 time 0 YYYY at -457517-07-01T19:38:11.319241098\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'Y' is not supported by this runtime\n"
+    ]
+  ],
+  "outcome": "MISMATCH",
+  "hash": {
+    "21": "5cfb758b09542c502bcab3adaeba1e74a4fdf19949c3006cc93995b2f1bb4048",
+    "25": "22d6bc5b2b9fa2c2d6bcaf731c20d7e7513b26a5354c9eba1d50d016219fb2de",
+    "Go": "f11429d5ee7ed393e922ec85f0762132f37c8fa54c45a8adce452171d993ab45"
+  }
+}

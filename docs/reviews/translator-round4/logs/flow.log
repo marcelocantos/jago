@@ -1,0 +1,7 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/flowstreams
+    gen_test.go:340: seed 7717: 15000 lines agree
+    gen_test.go:340: seed 7733: 15000 lines agree
+--- PASS: TestGenerators (8.78s)
+    --- PASS: TestGenerators/flowstreams (0.63s)
+PASS

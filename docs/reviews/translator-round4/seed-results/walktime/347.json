@@ -1,0 +1,30 @@
+{
+  "group": "walk",
+  "name": "walktime",
+  "seed": 347,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 2960,
+  "first21": [
+    [
+      1,
+      "#1 time 0 ['x'''DDD'x'dddd at -0001-05-25T07:13:17.042210381\n  !! java.lang.IllegalArgumentException: Too many pattern letters: d\n",
+      "#1 time 0 ['x'''DDD'x'dddd at -0001-05-25T07:13:17.042210381\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter optional sections are not supported by this runtime\n"
+    ]
+  ],
+  "d25": 3082,
+  "first25": [
+    [
+      1,
+      "#1 time 0 ['x'''DDD'x'dddd at -0001-05-25T07:13:17.042210381\n  !! java.lang.IllegalArgumentException: Too many pattern letters: d\n",
+      "#1 time 0 ['x'''DDD'x'dddd at -0001-05-25T07:13:17.042210381\n  !! java.lang.UnsupportedOperationException: DateTimeFormatter optional sections are not supported by this runtime\n"
+    ]
+  ],
+  "outcome": "MISMATCH",
+  "hash": {
+    "21": "2ec5867d2ee673d6edff4d79eef4e0d55504f6202b7df0ba41e73f84ae184f44",
+    "25": "918a540ad243272d9d2164e29e40434009df9cd9d2205aa9b6d5442039566b59",
+    "Go": "89fa5085de8a222b78fef28706e5aabd55b89c5f5a231268b7c0b8e1deaf336c"
+  }
+}

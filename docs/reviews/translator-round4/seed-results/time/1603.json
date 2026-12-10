@@ -1,0 +1,18 @@
+{
+  "group": "maker",
+  "name": "time",
+  "seed": 1603,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "6da35a84d88e80e2d28ac05e0883d0c969b0b102faa82dc2caf701df6cb47509",
+    "25": "6da35a84d88e80e2d28ac05e0883d0c969b0b102faa82dc2caf701df6cb47509",
+    "Go": "6da35a84d88e80e2d28ac05e0883d0c969b0b102faa82dc2caf701df6cb47509"
+  }
+}

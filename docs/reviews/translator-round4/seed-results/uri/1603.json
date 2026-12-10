@@ -1,0 +1,24 @@
+{
+  "group": "maker",
+  "name": "uri",
+  "seed": 1603,
+  "count": 3000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 14,
+  "first25": [
+    [
+      1449,
+      "#1449 parse 469 \"ht%74p://255.255.255.255/../..?x-y~# \"\n  !! URISyntaxException reason=\"Illegal character in scheme name\" index=2 input=\"ht%74p://255.255.255.255/../..?x-y~#\" message=\"Illegal character in scheme name at index 2: ht%74p://255.255.255.255/../..?x-y~#\"\n",
+      "#1449 parse 469 \"ht%74p://255.255.255.255/../..?x-y~# \"\n  !! URISyntaxException reason=\"Illegal character in scheme name\" index=2 input=\"ht%74p://255.255.255.255/../..?x-y~# \" message=\"Illegal character in scheme name at index 2: ht%74p://255.255.255.255/../..?x-y~# \"\n"
+    ]
+  ],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "d784b46567031c27687af1e836d7392edb98ac79792d6423a3c606fe41b0b5be",
+    "25": "6eab75f6eafc4197837f9a4fe6ff3e2b9ded03df7cae5e62835111f7756d1256",
+    "Go": "d784b46567031c27687af1e836d7392edb98ac79792d6423a3c606fe41b0b5be"
+  }
+}

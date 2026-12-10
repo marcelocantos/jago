@@ -1,0 +1,27 @@
+jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
+cases: 23
+work: <scratch>/.review/r4reductions-work
+MISMATCH dimensions diags=0
+MISMATCH equal_skip diags=0
+MATCH fixedmapentries diags=0
+MISMATCH raw_empty_identity diags=0
+MATCH raw_optional diags=0
+MISMATCH readlock_bridge diags=0
+REFUSED regex_canon diags=1
+REFUSED regex_gbound diags=1
+REFUSED regex_literal diags=1
+REFUSED regex_x diags=1
+REFUSED rules_direct diags=1
+MISMATCH rules_generic diags=0
+MISMATCH rules_hash diags=0
+MISMATCH rules_lambda diags=0
+MISMATCH rules_map diags=0
+MISMATCH rules_ref diags=0
+MISMATCH simple_new diags=0
+MISMATCH simple_store diags=0
+MISMATCH typed_generator diags=0
+MISMATCH typed_generator_error diags=0
+REFUSED unicode_replacement diags=1
+MISMATCH window_class diags=0
+MISMATCH writelock_bridge diags=0
+counts: [{MATCH %!s(int=2)} {MISMATCH %!s(int=15)} {REFUSED %!s(int=6)}]

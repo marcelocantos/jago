@@ -1,0 +1,18 @@
+{
+  "group": "walk",
+  "name": "walkmaps",
+  "seed": 910,
+  "count": 5000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "9b669269fc476824c7ac746902fb8bfda62bdece8670ebd49db111677c01b331",
+    "25": "9b669269fc476824c7ac746902fb8bfda62bdece8670ebd49db111677c01b331",
+    "Go": "9b669269fc476824c7ac746902fb8bfda62bdece8670ebd49db111677c01b331"
+  }
+}

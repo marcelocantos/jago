@@ -1,0 +1,5 @@
+=== RUN   TestNFCMatchesJDK
+    nfc_test.go:65: 43482 strings agree
+--- PASS: TestNFCMatchesJDK (0.31s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/java	0.598s

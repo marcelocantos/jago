@@ -1,0 +1,12 @@
+{
+  "group": "walk",
+  "name": "walkstreams",
+  "seed": 1603,
+  "count": 5000,
+  "outcome": "REFUSED",
+  "diagnostics": "gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:\n        gen/walkstreams/Main.java:21: unmodelled-member: method java.util.stream.Stream.onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream; has no pack model entry",
+  "hash": {
+    "21": "338f7e03ada306eed2cd4d12f41020354fa6314151207400eadd54c469c037b0",
+    "25": "338f7e03ada306eed2cd4d12f41020354fa6314151207400eadd54c469c037b0"
+  }
+}

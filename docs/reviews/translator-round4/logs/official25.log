@@ -1,0 +1,7 @@
+GOWORK=off go vet ./internal/translate/... ./rt/java/...
+GOWORK=off go test -count=1 ./internal/translate/... ./rt/java/...
+ok  	github.com/marcelocantos/jago/internal/translate	473.874s
+?   	github.com/marcelocantos/jago/internal/translate/pilot	[no test files]
+?   	github.com/marcelocantos/jago/internal/translate/record	[no test files]
+ok  	github.com/marcelocantos/jago/rt/java	19.563s
+?   	github.com/marcelocantos/jago/rt/java/gen/zones/verify	[no test files]

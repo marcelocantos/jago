@@ -1,0 +1,317 @@
+[
+  {
+    "seed": 101,
+    "original": {
+      "name": "misc",
+      "seed": 101,
+      "operations": "4000",
+      "jvm21": "651e58c07a2b4cdb5edfbb130cef872b314c5b0ad5c5c604210bd92341f56c84",
+      "jvm25": "10ec1bfebd5abe686daf273d43ce8b1f7ba55c060505403f811488032e53c3ab",
+      "go": "651e58c07a2b4cdb5edfbb130cef872b314c5b0ad5c5c604210bd92341f56c84",
+      "exit": 0,
+      "diff25": [
+        1346,
+        "#673 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 101,
+      "operations": "4000",
+      "jvm21": "651e58c07a2b4cdb5edfbb130cef872b314c5b0ad5c5c604210bd92341f56c84",
+      "jvm25": "c76601bc0a411b227708864470f3ea05bb4d2f2853c67034aeb390da988acdf8",
+      "go": "651e58c07a2b4cdb5edfbb130cef872b314c5b0ad5c5c604210bd92341f56c84",
+      "exit": 0,
+      "diff25": [
+        1346,
+        "#673 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  },
+  {
+    "seed": 102,
+    "original": {
+      "name": "misc",
+      "seed": 102,
+      "operations": "4000",
+      "jvm21": "44c75fdb601454ad43f656e328e20d8b011953c359ca9b38e2763b472f9b314c",
+      "jvm25": "4d654780fe236854eee84ff2a1aeed984eea88fc6f4205aa6fe8ba5eaf38ae13",
+      "go": "44c75fdb601454ad43f656e328e20d8b011953c359ca9b38e2763b472f9b314c",
+      "exit": 0,
+      "diff25": [
+        770,
+        "#385 copyOfRange [-1, -3] 2 -2147483648",
+        "  !! java.lang.OutOfMemoryError: Requested array size exceeds VM limit",
+        "  !! java.lang.IllegalArgumentException: 2 > -2147483648"
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 102,
+      "operations": "4000",
+      "jvm21": "44c75fdb601454ad43f656e328e20d8b011953c359ca9b38e2763b472f9b314c",
+      "jvm25": "4d654780fe236854eee84ff2a1aeed984eea88fc6f4205aa6fe8ba5eaf38ae13",
+      "go": "44c75fdb601454ad43f656e328e20d8b011953c359ca9b38e2763b472f9b314c",
+      "exit": 0,
+      "diff25": [
+        770,
+        "#385 copyOfRange [-1, -3] 2 -2147483648",
+        "  !! java.lang.OutOfMemoryError: Requested array size exceeds VM limit",
+        "  !! java.lang.IllegalArgumentException: 2 > -2147483648"
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": true
+  },
+  {
+    "seed": 103,
+    "original": {
+      "name": "misc",
+      "seed": 103,
+      "operations": "4000",
+      "jvm21": "0049349a88745e631cbf6db4c07fb836967307c3d5a78ea7060c4246bb8f15ac",
+      "jvm25": "2c8248a60dff799606fb85a7cdb18e97f201dd70594075cbb97f9e615f033e34",
+      "go": "0049349a88745e631cbf6db4c07fb836967307c3d5a78ea7060c4246bb8f15ac",
+      "exit": 0,
+      "diff25": [
+        120,
+        "#60 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 103,
+      "operations": "4000",
+      "jvm21": "0049349a88745e631cbf6db4c07fb836967307c3d5a78ea7060c4246bb8f15ac",
+      "jvm25": "2c8248a60dff799606fb85a7cdb18e97f201dd70594075cbb97f9e615f033e34",
+      "go": "0049349a88745e631cbf6db4c07fb836967307c3d5a78ea7060c4246bb8f15ac",
+      "exit": 0,
+      "diff25": [
+        120,
+        "#60 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": true
+  },
+  {
+    "seed": 104,
+    "original": {
+      "name": "misc",
+      "seed": 104,
+      "operations": "4000",
+      "jvm21": "1f84dee23b2ca19c17ef99aff82a541087f70ff23f887fb9b643ecf7359e901d",
+      "jvm25": "2c6309f1900f1319cd6d4b18c44fe396397706b411b98d4df9b24b2cf4834f64",
+      "go": "1f84dee23b2ca19c17ef99aff82a541087f70ff23f887fb9b643ecf7359e901d",
+      "exit": 0,
+      "diff25": [
+        554,
+        "#277 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 104,
+      "operations": "4000",
+      "jvm21": "1f84dee23b2ca19c17ef99aff82a541087f70ff23f887fb9b643ecf7359e901d",
+      "jvm25": "2c6309f1900f1319cd6d4b18c44fe396397706b411b98d4df9b24b2cf4834f64",
+      "go": "1f84dee23b2ca19c17ef99aff82a541087f70ff23f887fb9b643ecf7359e901d",
+      "exit": 0,
+      "diff25": [
+        554,
+        "#277 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": true
+  },
+  {
+    "seed": 105,
+    "original": {
+      "name": "misc",
+      "seed": 105,
+      "operations": "4000",
+      "jvm21": "026f9dfa42913a0d67b43eaf1da3d8621bbe710e047f0332c7d8e57108e48995",
+      "jvm25": "cc131f01397603a9190f5dbe7aef5fb193c0501b0788158074299a571ee31009",
+      "go": "026f9dfa42913a0d67b43eaf1da3d8621bbe710e047f0332c7d8e57108e48995",
+      "exit": 0,
+      "diff25": [
+        102,
+        "#51 copyOfRange [4, -1, 3] -2147483648 3",
+        "  !! java.lang.IllegalArgumentException: -2147483648 > 3",
+        "  !! java.lang.NegativeArraySizeException: -2147483645"
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 105,
+      "operations": "4000",
+      "jvm21": "026f9dfa42913a0d67b43eaf1da3d8621bbe710e047f0332c7d8e57108e48995",
+      "jvm25": "8a33cb9292392361ef1c1b4735c40c1d5b1003cd356c93ce9ad4cf494d27890d",
+      "go": "026f9dfa42913a0d67b43eaf1da3d8621bbe710e047f0332c7d8e57108e48995",
+      "exit": 0,
+      "diff25": [
+        102,
+        "#51 copyOfRange [4, -1, 3] -2147483648 3",
+        "  !! java.lang.IllegalArgumentException: -2147483648 > 3",
+        "  !! java.lang.NegativeArraySizeException: -2147483645"
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  },
+  {
+    "seed": 106,
+    "original": {
+      "name": "misc",
+      "seed": 106,
+      "operations": "4000",
+      "jvm21": "d23dd486b5fd8ef688d9623379872d89d22a022b5ef560ab8e817b49f181eb59",
+      "jvm25": "3224d3f0087897db07316a115a734010b95a1b6a15f1302a92c89e6ce969dc6f",
+      "go": "d23dd486b5fd8ef688d9623379872d89d22a022b5ef560ab8e817b49f181eb59",
+      "exit": 0,
+      "diff25": [
+        998,
+        "#499 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 106,
+      "operations": "4000",
+      "jvm21": "d23dd486b5fd8ef688d9623379872d89d22a022b5ef560ab8e817b49f181eb59",
+      "jvm25": "5a8659f621ced2229c5961389912a8bf16ac389daee18e172fe116b717b49fa9",
+      "go": "d23dd486b5fd8ef688d9623379872d89d22a022b5ef560ab8e817b49f181eb59",
+      "exit": 0,
+      "diff25": [
+        998,
+        "#499 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  },
+  {
+    "seed": 107,
+    "original": {
+      "name": "misc",
+      "seed": 107,
+      "operations": "4000",
+      "jvm21": "eded2a5e0765a6bdc88a342f81880a96eac2f178a78e82c6757450a281507136",
+      "jvm25": "45f8e88b196759c8c0a27861b5f564f2e2bb012577e2e7a9cc2868c9034a8ad2",
+      "go": "eded2a5e0765a6bdc88a342f81880a96eac2f178a78e82c6757450a281507136",
+      "exit": 0,
+      "diff25": [
+        154,
+        "#77 copyOfRange [-5, -2, -3, 2] 1 -2147483648",
+        "  !! java.lang.OutOfMemoryError: Requested array size exceeds VM limit",
+        "  !! java.lang.IllegalArgumentException: 1 > -2147483648"
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 107,
+      "operations": "4000",
+      "jvm21": "eded2a5e0765a6bdc88a342f81880a96eac2f178a78e82c6757450a281507136",
+      "jvm25": "0625a8bf45a07f02a224f18d8d4158eda5dcfa6ba678bdf402a781055c9345e1",
+      "go": "eded2a5e0765a6bdc88a342f81880a96eac2f178a78e82c6757450a281507136",
+      "exit": 0,
+      "diff25": [
+        154,
+        "#77 copyOfRange [-5, -2, -3, 2] 1 -2147483648",
+        "  !! java.lang.OutOfMemoryError: Requested array size exceeds VM limit",
+        "  !! java.lang.IllegalArgumentException: 1 > -2147483648"
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  },
+  {
+    "seed": 108,
+    "original": {
+      "name": "misc",
+      "seed": 108,
+      "operations": "4000",
+      "jvm21": "ed5415a47b233e6a8d39d4098a32a5ec0c5ca471e3e958e312c1ad2d48024fae",
+      "jvm25": "8d6382938021e7ebe0aed06f456e77b66f410cf5d555d84c1d357a9a98b4263b",
+      "go": "ed5415a47b233e6a8d39d4098a32a5ec0c5ca471e3e958e312c1ad2d48024fae",
+      "exit": 0,
+      "diff25": [
+        2224,
+        "#1112 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 108,
+      "operations": "4000",
+      "jvm21": "ed5415a47b233e6a8d39d4098a32a5ec0c5ca471e3e958e312c1ad2d48024fae",
+      "jvm25": "7aa71ae2b666332881babc91eb51864160dcd14446062d9570b599dfd1e4a153",
+      "go": "ed5415a47b233e6a8d39d4098a32a5ec0c5ca471e3e958e312c1ad2d48024fae",
+      "exit": 0,
+      "diff25": [
+        2224,
+        "#1112 UUID.fromString(\"-1-1-1-1\")",
+        "  !! java.lang.NumberFormatException: For input string: \"\" under radix 16",
+        "  !! java.lang.NumberFormatException: "
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  },
+  {
+    "seed": 109,
+    "original": {
+      "name": "misc",
+      "seed": 109,
+      "operations": "4000",
+      "jvm21": "c2b9798ebff1cdae587943d7a1eb51061a9a0e7028be2e1c1ae0d666b92a71fa",
+      "jvm25": "77af2a7729c0a163408edbd92d574bcb3d93021ee8b2bc4830c28bfe8bf3a66a",
+      "go": "c2b9798ebff1cdae587943d7a1eb51061a9a0e7028be2e1c1ae0d666b92a71fa",
+      "exit": 0,
+      "diff25": [
+        154,
+        "#77 copyOfRange [-2] -2147483648 0",
+        "  !! java.lang.IllegalArgumentException: -2147483648 > 0",
+        "  !! java.lang.NegativeArraySizeException: -2147483648"
+      ]
+    },
+    "bounded": {
+      "name": "misc",
+      "seed": 109,
+      "operations": "4000",
+      "jvm21": "c2b9798ebff1cdae587943d7a1eb51061a9a0e7028be2e1c1ae0d666b92a71fa",
+      "jvm25": "e85e39132b4700a45f8c405d8824c0470e2a6d3b891c4369cb72991810c833d1",
+      "go": "c2b9798ebff1cdae587943d7a1eb51061a9a0e7028be2e1c1ae0d666b92a71fa",
+      "exit": 0,
+      "diff25": [
+        154,
+        "#77 copyOfRange [-2] -2147483648 0",
+        "  !! java.lang.IllegalArgumentException: -2147483648 > 0",
+        "  !! java.lang.NegativeArraySizeException: -2147483648"
+      ],
+      "jdk25_heap": "512 MiB"
+    },
+    "same": false
+  }
+]

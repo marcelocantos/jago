@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<scratch>/docs/reviews/translator-round3/witnesses.py", line 10, in <module>
+    assert len(sample) == len(rules) == 60
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

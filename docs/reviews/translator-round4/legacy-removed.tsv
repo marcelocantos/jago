@@ -1,0 +1,41 @@
+case	member	direct	method reference	lambda	program
+drop_01	java/net/URI.getRawAuthority()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_02	java/net/URI.getRawFragment()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_03	java/net/URI.getRawSchemeSpecificPart()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_04	java/net/URI.getRawUserInfo()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_05	java/net/URI.toString()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_06	java/nio/charset/Charset.name()Ljava/lang/String;	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_07	java/nio/charset/Charset.displayName()Ljava/lang/String;	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_08	java/nio/charset/Charset.toString()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_09	java/util/concurrent/atomic/AtomicInteger.doubleValue()D	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_10	java/util/concurrent/atomic/AtomicInteger.longValue()J	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_11	java/util/concurrent/atomic/AtomicInteger.getAcquire()I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_12	java/util/concurrent/atomic/AtomicInteger.getAndDecrement()I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_13	java/util/concurrent/atomic/AtomicInteger.getPlain()I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_14	java/util/concurrent/atomic/AtomicInteger.lazySet(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_15	java/util/concurrent/atomic/AtomicInteger.set(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_16	java/util/concurrent/atomic/AtomicInteger.setPlain(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_17	java/util/concurrent/atomic/AtomicInteger.setRelease(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_18	java/util/concurrent/atomic/AtomicInteger.toString()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_19	java/util/concurrent/atomic/AtomicInteger.weakCompareAndSetPlain(II)Z	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_20	java/util/concurrent/atomic/AtomicIntegerArray.decrementAndGet(I)I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_21	java/util/concurrent/atomic/AtomicIntegerArray.get(I)I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_22	java/util/concurrent/atomic/AtomicIntegerArray.getAndDecrement(I)I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_23	java/util/concurrent/atomic/AtomicIntegerArray.getAndIncrement(I)I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_24	java/util/concurrent/atomic/AtomicIntegerArray.getAndSet(II)I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_25	java/util/concurrent/atomic/AtomicIntegerArray.toString()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_26	java/util/regex/Matcher.end(I)I	emitted	emitted	emitted	MATCH
+drop_27	java/util/regex/Matcher.end(Ljava/lang/String;)I	emitted	emitted	emitted	MATCH
+drop_28	java/util/regex/Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_29	java/util/regex/Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_30	java/util/regex/Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;	emitted	emitted	emitted	MATCH
+drop_31	java/util/regex/Pattern.asMatchPredicate()Ljava/util/function/Predicate;	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_32	java/util/regex/Pattern.asPredicate()Ljava/util/function/Predicate;	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_33	java/util/regex/Pattern.toString()Ljava/lang/String;	emitted	emitted	emitted	MATCH
+drop_34	java/util/concurrent/Semaphore.acquire(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_35	java/util/concurrent/Semaphore.acquireUninterruptibly()V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_36	java/util/concurrent/Semaphore.drainPermits()I	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_37	java/util/concurrent/Semaphore.release(I)V	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_38	java/util/concurrent/Semaphore.tryAcquire(I)Z	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_39	java/util/concurrent/TimeUnit.toDays(J)J	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED
+drop_40	java/util/concurrent/TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit;	diagnosed 13 unmodelled-member	diagnosed 14 unmodelled-member	diagnosed 15 unmodelled-member	REFUSED

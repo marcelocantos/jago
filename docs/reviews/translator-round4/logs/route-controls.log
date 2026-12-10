@@ -1,0 +1,15 @@
+jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
+cases: 11
+work: <scratch>/.review/route-controls-work
+MISMATCH array_key diags=0
+MISMATCH array_key_get diags=0
+MISMATCH atomic_parent diags=0
+MATCH formatter_date_menu diags=0
+MATCH formatter_menu diags=0
+MISMATCH future_collection diags=0
+MISMATCH future_object diags=0
+MISMATCH future_reference diags=0
+MISMATCH read_state diags=0
+REFUSED stats_consumer diags=2
+MISMATCH write_state diags=0
+counts: [{MATCH %!s(int=2)} {MISMATCH %!s(int=8)} {REFUSED %!s(int=1)}]

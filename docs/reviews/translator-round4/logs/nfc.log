@@ -1,0 +1,6 @@
+=== RUN   TestNFCMatchesJDK
+    nfc_test.go:65: 2003482 strings agree
+--- PASS: TestNFCMatchesJDK (3.33s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/java	3.771s
+JDK21 input lines 2003482 JDK25 input lines 2003502 different normalized random inputs 228 shared prefix inputs with different NFC 0

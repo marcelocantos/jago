@@ -1,0 +1,18 @@
+{
+  "group": "audit",
+  "name": "auditformat",
+  "seed": 347,
+  "count": 128,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "609d9ac389c655210055aef639b5e0d4a7614587327e86f12dffcef17786bac5",
+    "25": "609d9ac389c655210055aef639b5e0d4a7614587327e86f12dffcef17786bac5",
+    "Go": "609d9ac389c655210055aef639b5e0d4a7614587327e86f12dffcef17786bac5"
+  }
+}

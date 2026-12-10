@@ -1,0 +1,294 @@
+descriptor	current status	current evidence
+java/io/PrintStream.flush()V	absent	—
+java/io/PrintStream.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	absent	—
+java/io/PrintStream.print(D)V	absent	—
+java/io/PrintStream.print(F)V	absent	—
+java/io/PrintStream.print(J)V	absent	—
+java/io/PrintStream.print(Z)V	absent	—
+java/io/PrintStream.print([C)V	absent	—
+java/io/PrintStream.println([C)V	absent	—
+java/io/PrintWriter.<init>(Ljava/io/Writer;)V	absent	—
+java/io/PrintWriter.append(Ljava/lang/CharSequence;)Ljava/io/PrintWriter;	absent	—
+java/io/PrintWriter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;	absent	—
+java/io/PrintWriter.print(C)V	absent	—
+java/io/PrintWriter.print(D)V	absent	—
+java/io/PrintWriter.print(I)V	absent	—
+java/io/PrintWriter.print(J)V	absent	—
+java/io/PrintWriter.print(Ljava/lang/Object;)V	absent	—
+java/io/PrintWriter.print(Ljava/lang/String;)V	absent	—
+java/io/PrintWriter.print(Z)V	absent	—
+java/io/PrintWriter.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;	absent	—
+java/io/PrintWriter.println()V	absent	—
+java/io/PrintWriter.println(C)V	absent	—
+java/io/PrintWriter.println(D)V	absent	—
+java/io/PrintWriter.println(I)V	absent	—
+java/io/PrintWriter.println(J)V	absent	—
+java/io/PrintWriter.println(Ljava/lang/Object;)V	absent	—
+java/io/PrintWriter.println(Ljava/lang/String;)V	absent	—
+java/io/PrintWriter.println(Z)V	absent	—
+java/io/PrintWriter.write(I)V	absent	—
+java/io/StringWriter.<init>()V	absent	—
+java/io/StringWriter.append(Ljava/lang/CharSequence;)Ljava/io/StringWriter;	absent	—
+java/io/StringWriter.toString()Ljava/lang/String;	absent	—
+java/io/StringWriter.write(I)V	absent	—
+java/io/UncheckedIOException.<init>(Ljava/io/IOException;)V	absent	—
+java/io/UncheckedIOException.<init>(Ljava/lang/String;Ljava/io/IOException;)V	absent	—
+java/io/Writer.close()V	absent	—
+java/io/Writer.flush()V	absent	—
+java/io/Writer.write(Ljava/lang/String;)V	absent	—
+java/lang/ArithmeticException.<init>()V	restored	case exception_noarg skip
+java/lang/ArrayIndexOutOfBoundsException.<init>()V	restored	case exception_noarg skip
+java/lang/ArrayIndexOutOfBoundsException.<init>(I)V	absent	—
+java/lang/ArrayIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/ArrayStoreException.<init>()V	restored	case exception_noarg skip
+java/lang/ArrayStoreException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/AssertionError.<init>()V	restored	case exception_noarg skip
+java/lang/AssertionError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/Class.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/lang/ClassCastException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/CloneNotSupportedException.<init>()V	restored	case exception_noarg skip
+java/lang/CloneNotSupportedException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;	absent	—
+java/lang/Error.<init>()V	restored	case exception_noarg skip
+java/lang/Error.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/Error.<init>(Ljava/lang/Throwable;)V	absent	—
+java/lang/Exception.<init>(Ljava/lang/Throwable;)V	absent	—
+java/lang/IllegalArgumentException.<init>()V	restored	case exception_noarg skip
+java/lang/IllegalArgumentException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/IllegalArgumentException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/lang/IllegalMonitorStateException.<init>()V	restored	case exception_noarg skip
+java/lang/IllegalMonitorStateException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/IllegalStateException.<init>()V	restored	case exception_noarg skip
+java/lang/IllegalThreadStateException.<init>()V	restored	case exception_noarg skip
+java/lang/IllegalThreadStateException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/IndexOutOfBoundsException.<init>()V	restored	case exception_noarg skip
+java/lang/IndexOutOfBoundsException.<init>(I)V	absent	—
+java/lang/IndexOutOfBoundsException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/InterruptedException.<init>()V	restored	case exception_noarg skip
+java/lang/InterruptedException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/LinkageError.<init>()V	restored	case exception_noarg skip
+java/lang/LinkageError.<init>(Ljava/lang/String;)V	absent	—
+java/lang/LinkageError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/NegativeArraySizeException.<init>()V	restored	case exception_noarg skip
+java/lang/NegativeArraySizeException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/NoClassDefFoundError.<init>()V	restored	case exception_noarg skip
+java/lang/NoClassDefFoundError.<init>(Ljava/lang/String;)V	absent	—
+java/lang/NullPointerException.<init>()V	restored	case exception_noarg skip
+java/lang/NullPointerException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/NumberFormatException.<init>()V	restored	case exception_noarg skip
+java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/StackOverflowError.<init>()V	restored	case exception_noarg skip
+java/lang/StackOverflowError.<init>(Ljava/lang/String;)V	absent	—
+java/lang/StringIndexOutOfBoundsException.<init>()V	restored	case exception_noarg skip
+java/lang/StringIndexOutOfBoundsException.<init>(I)V	absent	—
+java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	absent	—
+java/lang/System.currentTimeMillis()J	absent	—
+java/lang/System.err	absent	—
+java/lang/System.exit(I)V	absent	—
+java/lang/System.getProperty(Ljava/lang/String;)Ljava/lang/String;	absent	—
+java/lang/System.getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	absent	—
+java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	absent	—
+java/lang/System.lineSeparator()Ljava/lang/String;	absent	—
+java/lang/System.nanoTime()J	absent	—
+java/lang/Thread.<init>()V	absent	—
+java/lang/Thread.getId()J	absent	—
+java/lang/Thread.join(J)V	absent	—
+java/lang/Thread.threadId()J	absent	—
+java/lang/Thread.yield()V	absent	—
+java/lang/ThreadLocal.<init>()V	absent	—
+java/lang/ThreadLocal.get()Ljava/lang/Object;	absent	—
+java/lang/ThreadLocal.remove()V	absent	—
+java/lang/ThreadLocal.set(Ljava/lang/Object;)V	absent	—
+java/lang/ThreadLocal.withInitial(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;	absent	—
+java/lang/Throwable.<init>()V	restored	case exception_noarg skip
+java/lang/Throwable.<init>(Ljava/lang/String;)V	absent	—
+java/lang/Throwable.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/Throwable.<init>(Ljava/lang/Throwable;)V	absent	—
+java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	absent	—
+java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	absent	—
+java/lang/Throwable.printStackTrace()V	absent	—
+java/lang/Throwable.setStackTrace([Ljava/lang/StackTraceElement;)V	absent	—
+java/lang/UnsupportedOperationException.<init>()V	restored	case exception_noarg skip
+java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/lang/UnsupportedOperationException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/math/MathContext.hashCode()I	absent	—
+java/net/URI.getRawAuthority()Ljava/lang/String;	restored	gen uri seed 1 skip
+java/net/URI.getRawFragment()Ljava/lang/String;	restored	gen uri seed 1 skip
+java/net/URI.getRawSchemeSpecificPart()Ljava/lang/String;	restored	gen uri seed 1 skip
+java/net/URI.getRawUserInfo()Ljava/lang/String;	restored	gen uri seed 1 skip
+java/net/URI.toString()Ljava/lang/String;	restored	gen uri seed 1 skip
+java/net/URISyntaxException.<init>(Ljava/lang/String;Ljava/lang/String;)V	absent	—
+java/net/URISyntaxException.<init>(Ljava/lang/String;Ljava/lang/String;I)V	absent	—
+java/nio/charset/Charset.defaultCharset()Ljava/nio/charset/Charset;	absent	—
+java/nio/charset/Charset.displayName()Ljava/lang/String;	absent	—
+java/nio/charset/Charset.name()Ljava/lang/String;	absent	—
+java/nio/charset/Charset.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/nio/charset/StandardCharsets.US_ASCII	absent	—
+java/nio/charset/StandardCharsets.UTF_16	absent	—
+java/nio/charset/StandardCharsets.UTF_16BE	absent	—
+java/nio/charset/StandardCharsets.UTF_16LE	absent	—
+java/util/Comparator.comparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;	absent	—
+java/util/Comparator.comparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;	absent	—
+java/util/Comparator.thenComparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;	absent	—
+java/util/Comparator.thenComparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;	absent	—
+java/util/Comparator.thenComparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;	absent	—
+java/util/ConcurrentModificationException.<init>(Ljava/lang/String;)V	absent	—
+java/util/ConcurrentModificationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/util/ConcurrentModificationException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/util/Date.<init>()V	absent	—
+java/util/Date.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/EmptyStackException.<init>()V	restored	case exception_noarg skip
+java/util/IntSummaryStatistics.<init>()V	absent	—
+java/util/IntSummaryStatistics.accept(I)V	absent	—
+java/util/IntSummaryStatistics.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/Locale.CANADA	absent	—
+java/util/Locale.CANADA_FRENCH	absent	—
+java/util/Locale.CHINESE	absent	—
+java/util/Locale.ITALIAN	absent	—
+java/util/Locale.ITALY	absent	—
+java/util/Locale.JAPANESE	absent	—
+java/util/Locale.KOREA	absent	—
+java/util/Locale.KOREAN	absent	—
+java/util/Locale.PRC	absent	—
+java/util/Locale.SIMPLIFIED_CHINESE	absent	—
+java/util/Locale.TAIWAN	absent	—
+java/util/Locale.TRADITIONAL_CHINESE	absent	—
+java/util/Locale.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/NoSuchElementException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/util/NoSuchElementException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/CancellationException.<init>()V	restored	case exception_noarg skip
+java/util/concurrent/CancellationException.<init>(Ljava/lang/String;)V	absent	—
+java/util/concurrent/CompletableFuture.handleAsync(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.runAfterBoth(Ljava/util/concurrent/CompletionStage;Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.runAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.thenAcceptAsync(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.thenAcceptBoth(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.thenApplyAsync(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletableFuture.thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;	absent	—
+java/util/concurrent/CompletionException.<init>(Ljava/lang/String;)V	absent	—
+java/util/concurrent/CompletionException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/CompletionException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/CompletionStage.exceptionally(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.handle(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.handleAsync(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.runAfterBoth(Ljava/util/concurrent/CompletionStage;Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenAcceptAsync(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenAcceptBoth(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenApplyAsync(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenApplyAsync(Ljava/util/function/Function;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenCombine(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenCompose(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenRun(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CompletionStage.whenComplete(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;	absent	—
+java/util/concurrent/CyclicBarrier.<init>(I)V	absent	—
+java/util/concurrent/CyclicBarrier.<init>(ILjava/lang/Runnable;)V	absent	—
+java/util/concurrent/CyclicBarrier.await()I	absent	—
+java/util/concurrent/CyclicBarrier.getParties()I	absent	—
+java/util/concurrent/ExecutionException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/ExecutionException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/Executor.lambda:execute(Ljava/lang/Runnable;)V	absent	—
+java/util/concurrent/Executors.newVirtualThreadPerTaskExecutor()Ljava/util/concurrent/ExecutorService;	absent	—
+java/util/concurrent/ForkJoinPool.commonPool()Ljava/util/concurrent/ForkJoinPool;	absent	—
+java/util/concurrent/FutureTask.<init>(Ljava/lang/Runnable;Ljava/lang/Object;)V	absent	—
+java/util/concurrent/FutureTask.<init>(Ljava/util/concurrent/Callable;)V	absent	—
+java/util/concurrent/FutureTask.run()V	absent	—
+java/util/concurrent/RejectedExecutionException.<init>()V	restored	case exception_noarg skip
+java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;)V	absent	—
+java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/Throwable;)V	absent	—
+java/util/concurrent/Semaphore.acquire(I)V	absent	—
+java/util/concurrent/Semaphore.acquireUninterruptibly()V	absent	—
+java/util/concurrent/Semaphore.drainPermits()I	absent	—
+java/util/concurrent/Semaphore.release(I)V	absent	—
+java/util/concurrent/Semaphore.tryAcquire(I)Z	absent	—
+java/util/concurrent/TimeUnit.MICROSECONDS	absent	—
+java/util/concurrent/TimeUnit.sleep(J)V	absent	—
+java/util/concurrent/TimeUnit.toChronoUnit()Ljava/time/temporal/ChronoUnit;	absent	—
+java/util/concurrent/TimeUnit.toDays(J)J	absent	—
+java/util/concurrent/TimeoutException.<init>()V	restored	case exception_noarg skip
+java/util/concurrent/TimeoutException.<init>(Ljava/lang/String;)V	absent	—
+java/util/concurrent/atomic/AtomicBoolean.<init>(Z)V	absent	—
+java/util/concurrent/atomic/AtomicBoolean.getPlain()Z	absent	—
+java/util/concurrent/atomic/AtomicBoolean.lazySet(Z)V	absent	—
+java/util/concurrent/atomic/AtomicBoolean.set(Z)V	absent	—
+java/util/concurrent/atomic/AtomicBoolean.setPlain(Z)V	absent	—
+java/util/concurrent/atomic/AtomicBoolean.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/atomic/AtomicInteger.doubleValue()D	absent	—
+java/util/concurrent/atomic/AtomicInteger.getAcquire()I	absent	—
+java/util/concurrent/atomic/AtomicInteger.getAndAccumulate(ILjava/util/function/IntBinaryOperator;)I	absent	—
+java/util/concurrent/atomic/AtomicInteger.getAndDecrement()I	absent	—
+java/util/concurrent/atomic/AtomicInteger.getPlain()I	absent	—
+java/util/concurrent/atomic/AtomicInteger.lazySet(I)V	absent	—
+java/util/concurrent/atomic/AtomicInteger.longValue()J	absent	—
+java/util/concurrent/atomic/AtomicInteger.set(I)V	absent	—
+java/util/concurrent/atomic/AtomicInteger.setPlain(I)V	absent	—
+java/util/concurrent/atomic/AtomicInteger.setRelease(I)V	absent	—
+java/util/concurrent/atomic/AtomicInteger.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/atomic/AtomicInteger.weakCompareAndSetPlain(II)Z	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.<init>([I)V	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.decrementAndGet(I)I	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.get(I)I	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.getAndDecrement(I)I	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.getAndIncrement(I)I	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.getAndSet(II)I	absent	—
+java/util/concurrent/atomic/AtomicIntegerArray.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/atomic/AtomicLong.doubleValue()D	absent	—
+java/util/concurrent/atomic/AtomicLong.getAndDecrement()J	absent	—
+java/util/concurrent/atomic/AtomicLong.getAndIncrement()J	absent	—
+java/util/concurrent/atomic/AtomicLong.getAndSet(J)J	absent	—
+java/util/concurrent/atomic/AtomicLong.getAndUpdate(Ljava/util/function/LongUnaryOperator;)J	absent	—
+java/util/concurrent/atomic/AtomicLong.getPlain()J	absent	—
+java/util/concurrent/atomic/AtomicLong.lazySet(J)V	absent	—
+java/util/concurrent/atomic/AtomicLong.longValue()J	absent	—
+java/util/concurrent/atomic/AtomicLong.set(J)V	absent	—
+java/util/concurrent/atomic/AtomicLong.setPlain(J)V	absent	—
+java/util/concurrent/atomic/AtomicLong.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/atomic/AtomicLongArray.<init>(I)V	absent	—
+java/util/concurrent/atomic/AtomicLongArray.addAndGet(IJ)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.compareAndSet(IJJ)Z	absent	—
+java/util/concurrent/atomic/AtomicLongArray.decrementAndGet(I)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.get(I)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.getAndAdd(IJ)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.getAndDecrement(I)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.getAndIncrement(I)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.getAndSet(IJ)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.incrementAndGet(I)J	absent	—
+java/util/concurrent/atomic/AtomicLongArray.length()I	absent	—
+java/util/concurrent/atomic/AtomicLongArray.set(IJ)V	absent	—
+java/util/concurrent/atomic/AtomicLongArray.toString()Ljava/lang/String;	absent	—
+java/util/concurrent/atomic/AtomicReference.<init>()V	absent	—
+java/util/concurrent/atomic/AtomicReference.getAndAccumulate(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;	absent	—
+java/util/concurrent/atomic/AtomicReference.getAndUpdate(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;	absent	—
+java/util/concurrent/atomic/AtomicReference.getPlain()Ljava/lang/Object;	absent	—
+java/util/concurrent/atomic/AtomicReference.lazySet(Ljava/lang/Object;)V	absent	—
+java/util/concurrent/atomic/AtomicReference.set(Ljava/lang/Object;)V	absent	—
+java/util/concurrent/atomic/AtomicReference.setPlain(Ljava/lang/Object;)V	absent	—
+java/util/concurrent/atomic/AtomicReference.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/atomic/LongAdder.doubleValue()D	absent	—
+java/util/concurrent/atomic/LongAdder.intValue()I	absent	—
+java/util/concurrent/atomic/LongAdder.reset()V	absent	—
+java/util/concurrent/atomic/LongAdder.toString()Ljava/lang/String;	restored	case member_evidence skip
+java/util/concurrent/locks/Condition.await(JLjava/util/concurrent/TimeUnit;)Z	absent	—
+java/util/concurrent/locks/Condition.awaitUninterruptibly()V	absent	—
+java/util/concurrent/locks/Condition.signalAll()V	absent	—
+java/util/concurrent/locks/Lock.lockInterruptibly()V	absent	—
+java/util/concurrent/locks/ReentrantReadWriteLock.<init>(Z)V	absent	—
+java/util/concurrent/locks/ReentrantReadWriteLock.readLock()Ljava/util/concurrent/locks/ReentrantReadWriteLock$ReadLock;	absent	—
+java/util/concurrent/locks/ReentrantReadWriteLock.writeLock()Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;	absent	—
+java/util/regex/MatchResult.end()I	restored	gen regex seed 1 skip
+java/util/regex/MatchResult.end(I)I	absent	—
+java/util/regex/MatchResult.group(I)Ljava/lang/String;	absent	—
+java/util/regex/MatchResult.groupCount()I	absent	—
+java/util/regex/MatchResult.start(I)I	absent	—
+java/util/regex/Matcher.end(I)I	restored	gen regex seed 1 skip
+java/util/regex/Matcher.end(Ljava/lang/String;)I	restored	gen regex seed 1 skip
+java/util/regex/Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String;	restored	gen regex seed 1 skip
+java/util/regex/Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String;	restored	gen regex seed 1 skip
+java/util/regex/Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;	restored	gen regex seed 1 skip
+java/util/regex/Pattern.asMatchPredicate()Ljava/util/function/Predicate;	absent	—
+java/util/regex/Pattern.asPredicate()Ljava/util/function/Predicate;	absent	—
+java/util/regex/Pattern.toString()Ljava/lang/String;	restored	gen regex seed 1 skip
+java/util/regex/PatternSyntaxException.getPattern()Ljava/lang/String;	absent	—

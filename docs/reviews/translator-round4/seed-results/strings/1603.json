@@ -1,0 +1,18 @@
+{
+  "group": "maker",
+  "name": "strings",
+  "seed": 1603,
+  "count": 4000,
+  "go_exit": 0,
+  "stderr": "",
+  "d21": 0,
+  "first21": [],
+  "d25": 0,
+  "first25": [],
+  "outcome": "MATCH",
+  "hash": {
+    "21": "891eb93b1152fad4c9cb5fb2dcad4452a6778259ffff4c0abdda6d172ce34176",
+    "25": "891eb93b1152fad4c9cb5fb2dcad4452a6778259ffff4c0abdda6d172ce34176",
+    "Go": "891eb93b1152fad4c9cb5fb2dcad4452a6778259ffff4c0abdda6d172ce34176"
+  }
+}

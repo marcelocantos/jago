@@ -1,0 +1,5 @@
+=== RUN   TestJDKCoverage
+    coverage_test.go:491: 2172 members' evidence checked (one mutated run each), 0 vouched for by the last JDK 25 run
+--- PASS: TestJDKCoverage (219.18s)
+PASS
+ok  	github.com/marcelocantos/jago/internal/translate	219.517s

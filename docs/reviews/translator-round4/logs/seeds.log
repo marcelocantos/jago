@@ -1,0 +1,101 @@
+<scratch>/internal/translate/testdata/gen/numbers/Main.java:175: warning: [removal] Integer(int) in Integer has been deprecated and marked for removal
+                Integer y = new Integer(b);
+                            ^
+<scratch>/internal/translate/testdata/gen/numbers/Main.java:280: warning: [removal] Long(long) in Long has been deprecated and marked for removal
+                Long y = new Long(b);
+                         ^
+<scratch>/internal/translate/testdata/gen/numbers/Main.java:315: warning: [removal] Double(double) in Double has been deprecated and marked for removal
+                Double c = new Double(y);
+                           ^
+Note: <scratch>/internal/translate/testdata/gen/bignum/Main.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+3 warnings
+maker bignum 347 MATCH 0 7
+maker bignum 910 MATCH 0 4
+maker bignum 1603 MATCH 0 3
+maker concurrent 347 MATCH 0 754
+maker concurrent 910 MATCH 0 4410
+maker concurrent 1603 MATCH 0 3045
+maker format 347 MATCH 0 5
+maker format 910 MATCH 0 3
+maker format 1603 MATCH 0 2
+maker lists 347 MATCH 0 10
+maker lists 910 MATCH 0 11
+maker lists 1603 MATCH 0 6
+maker maps 347 MATCH 0 0
+maker maps 910 MATCH 0 0
+maker maps 1603 MATCH 0 0
+maker misc 347 MATCH 0 8
+maker misc 910 MATCH 0 8
+maker misc 1603 MATCH 0 6
+maker numbers 347 MATCH 0 3
+maker numbers 910 MATCH 0 1
+maker numbers 1603 MATCH 0 3
+maker queues 347 MATCH 0 0
+maker queues 910 MATCH 0 0
+maker queues 1603 MATCH 0 0
+maker regex 347 MATCH 0 0
+maker regex 910 MATCH 0 0
+maker regex 1603 MATCH 0 0
+maker streams 347 MATCH 0 0
+maker streams 910 MATCH 0 0
+maker streams 1603 MATCH 0 0
+maker strings 347 MATCH 0 1
+maker strings 910 MATCH 0 2
+maker strings 1603 MATCH 0 0
+maker time 347 MATCH 0 0
+maker time 910 MATCH 0 0
+maker time 1603 MATCH 0 0
+maker uri 347 MATCH 0 9
+maker uri 910 MATCH 0 8
+maker uri 1603 MATCH 0 14
+audit auditformat 347 MATCH 0 0
+audit auditformat 910 MATCH 0 0
+audit auditformat 1603 MATCH 0 0
+audit auditlists 347 MATCH 0 0
+audit auditlists 910 MATCH 0 0
+audit auditlists 1603 MATCH 0 0
+audit auditmaps 347 MATCH 0 0
+audit auditmaps 910 MATCH 0 0
+audit auditmaps 1603 MATCH 0 0
+audit auditstreams 347 REFUSED None None
+audit auditstreams 910 REFUSED None None
+audit auditstreams 1603 REFUSED None None
+audit auditstrings 347 REFUSED None None
+audit auditstrings 910 REFUSED None None
+audit auditstrings 1603 REFUSED None None
+audit audittime 347 MISMATCH 128 128
+audit audittime 910 MATCH 0 0
+audit audittime 1603 MATCH 0 0
+walk walkbignum 347 REFUSED None None
+walk walkbignum 910 REFUSED None None
+walk walkbignum 1603 REFUSED None None
+walk walkformat 347 MATCH 0 1
+walk walkformat 910 MATCH 0 3
+walk walkformat 1603 MATCH 0 4
+walk walklists 347 REFUSED None None
+walk walklists 910 REFUSED None None
+walk walklists 1603 REFUSED None None
+walk walkmaps 347 MATCH 0 0
+walk walkmaps 910 MATCH 0 0
+walk walkmaps 1603 MATCH 0 0
+walk walkstreams 347 REFUSED None None
+walk walkstreams 910 REFUSED None None
+walk walkstreams 1603 REFUSED None None
+walk walkstrings 347 MISMATCH 416 416
+walk walkstrings 910 MISMATCH 403 403
+walk walkstrings 1603 MISMATCH 435 435
+walk walktime 347 MISMATCH 2960 3082
+walk walktime 910 MISMATCH 3254 3208
+walk walktime 1603 MISMATCH 3057 3196
+flow flowstreams 347 MATCH 0 0
+flow flowstreams 910 MATCH 0 0
+flow flowstreams 1603 MATCH 0 0
+more deeplists 347 MATCH 0 0
+more deeplists 910 MATCH 0 0
+more deeplists 1603 MATCH 0 0
+more rounddecimal 347 MATCH 0 0
+more rounddecimal 910 MATCH 0 0
+more rounddecimal 1603 MATCH 0 0

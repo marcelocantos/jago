@@ -1,0 +1,4 @@
+const==: true
+CharSeq==: true !=: false
+Str==Obj: true Obj==Str: true
+Comparable==: true

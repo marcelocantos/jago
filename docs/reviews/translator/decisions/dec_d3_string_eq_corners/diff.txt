@@ -1,0 +1,9 @@
+line 2:
+  jvm: "CharSeq==: false !=: true"
+  go:  "CharSeq==: true !=: false"
+line 3:
+  jvm: "Str==Obj: false Obj==Str: false"
+  go:  "Str==Obj: true Obj==Str: true"
+line 4:
+  jvm: "Comparable==: false"
+  go:  "Comparable==: true"

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "dec_behind_refusals",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 1,
+    "detail": "line 7:\n  jvm: \"smart 2023-02-29=2023-02-28\"\n  go:  \"\"\nline 8:\n  jvm: \"iso 2023-02-29: DateTimeParseException\"\n  go:  \"\"\nline 9:\n  jvm: \"bd: eq=false cmp=0 hs=2 dbl=0.1000000000000000055511151231257827021181583404541015625 val=0.1\"\n  go:  \"\"\nexit status: jvm=0 go=1\ngo stderr:\nException in thread \"main\" java.time.format.DateTimeParseException: Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year\nCaused by: java.time.DateTimeException: Invalid date 'February 29' as '2023' is not a leap year\n",
+    "jvm_duration": "51ms",
+    "go_duration": "291ms"
+  },
+  {
+    "name": "dec_d12_chm_edge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "37ms",
+    "go_duration": "315ms"
+  },
+  {
+    "name": "dec_d13_cf_edge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "54ms",
+    "go_duration": "378ms"
+  },
+  {
+    "name": "dec_d1_generics_cce",
+    "outcome": "MISMATCH",
+    "jvm_exit": 1,
+    "go_exit": 0,
+    "detail": "line 7:\n  jvm: \"\"\n  go:  \"identity-\u003eObject ok: 123\"\nline 8:\n  jvm: \"\"\n  go:  \"identity-\u003eString CCE: ClassCastException\"\nline 9:\n  jvm: \"\"\n  go:  \"lambda-raw CCE: ClassCastException\"\nline 10:\n  jvm: \"\"\n  go:  \"2\"\nline 11:\n  jvm: \"\"\n  go:  \"stream CCE: ClassCastException\"\nexit status: jvm=1 go=0\n",
+    "jvm_duration": "28ms",
+    "go_duration": "291ms"
+  },
+  {
+    "name": "dec_d25_math_ulps",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 8:\n  jvm: \"pow[7]=3.1622776601683794E-4\"\n  go:  \"pow[7]=3.162277660168379E-4\"\nline 10:\n  jvm: \"pow[9]=12.182493960703471\"\n  go:  \"pow[9]=12.182493960703473\"\nline 11:\n  jvm: \"pow[10]=5.272678253310595\"\n  go:  \"pow[10]=5.272678253310593\"\nline 15:\n  jvm: \"log10[0]=-1.0\"\n  go:  \"log10[0]=-0.9999999999999999\"\nline 26:\n  jvm: \"cbrt[1]=0.7937005259840998\"\n  go:  \"cbrt[1]=0.7937005259840997\"\nline 27:\n  jvm: \"exp[2]=2.7182818284590455\"\n  go:  \"exp[2]=2.718281828459045\"\nline 32:\n  jvm: \"tan[2]=1.5574077246549023\"\n  go:  \"tan[2]=1.557407724654902\"\nline 37:\n  jvm: \"sin[3]=0.9974949866040543\"\n  go:  \"sin[3]=0.9974949866040544\"\nline 44:\n  jvm: \"sin[4]=0.9092974268256817\"\n  go:  \"sin[4]=0.9092974268256816\"\nline 50:\n  jvm: \"log10[5]=0.47712125471966244\"\n  go:  \"log10[5]=0.4771212547196624\"\nline 58:\n  jvm: \"sin[6]=-0.5440211108893698\"\n  go:  \"sin[6]=-0.5440211108893699\"\nline 60:\n  jvm: \"tan[6]=0.6483608274590866\"\n  go:  \"tan[6]=0.6483608274590867\"\nline 65:\n  jvm: \"tan[7]=-1.5574077246549023\"\n  go:  \"tan[7]=-1.557407724654902\"\nline 79:\n  jvm: \"tan[9]=-0.5872139151569291\"\n  go:  \"tan[9]=-0.587213915156929\"\nline 80:\n  jvm: \"cbrt[9]=4.641588833612779\"\n  go:  \"cbrt[9]=4.641588833612778\"\n  ...\n",
+    "jvm_duration": "37ms",
+    "go_duration": "393ms"
+  },
+  {
+    "name": "dec_d3_string_eq_corners",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 2:\n  jvm: \"CharSeq==: false !=: true\"\n  go:  \"CharSeq==: true !=: false\"\nline 3:\n  jvm: \"Str==Obj: false Obj==Str: false\"\n  go:  \"Str==Obj: true Obj==Str: true\"\nline 4:\n  jvm: \"Comparable==: false\"\n  go:  \"Comparable==: true\"\n",
+    "jvm_duration": "44ms",
+    "go_duration": "300ms"
+  },
+  {
+    "name": "dec_d7_lambda_thread",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "111ms",
+    "go_duration": "330ms"
+  }
+]

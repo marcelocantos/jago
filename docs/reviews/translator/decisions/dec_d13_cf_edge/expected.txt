@@ -1,0 +1,4 @@
+nestedOrder=[B, B1, A, A1, A2]
+wc-both: cause=IllegalStateException:orig sup=1
+no-double-wrap: msg=outer cause=IllegalStateException
+thenCompose-fail: cause=IllegalArgumentException:composed-fail

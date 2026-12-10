@@ -67,6 +67,8 @@ func main() {
 		runDeterminism(*casesDir, *scratchDir)
 	case "threadtoken":
 		runThreadToken(*casesDir, *scratchDir)
+	case "shells":
+		runShells(*casesDir, *scratchDir)
 	default:
 		fatal(fmt.Errorf("unknown mode: %s", *mode))
 	}
@@ -632,6 +634,58 @@ func runThreadToken(casesDir, scratchDir string) {
 			s := res.Symbols.Methods[k]
 			fmt.Printf("  %-65s thread=%-5v stub=%-5v go=%s\n", strings.TrimPrefix(k, pkg+"/"), s.Thread, s.Stub, s.GoName)
 		}
+	}
+}
+
+func runShells(casesDir, scratchDir string) {
+	m, err := exportCases(filepath.Join(scratchDir, "export-shells"), casesDir, []string{"shell_probe"})
+	if err != nil {
+		fatal(err)
+	}
+	pm, err := packs.LoadModel()
+	if err != nil {
+		fatal(err)
+	}
+	args := &translate.Args{
+		Model:   m,
+		Packs:   pm,
+		Module:  testModule,
+		Classes: []string{"cases/shell_probe/Main$RequestedSub", "cases/shell_probe/Main$RequestedCaller"},
+	}
+	res, err := translate.Translate(args)
+	if err != nil {
+		fatal(err)
+	}
+	fmt.Println("=== Classes ===")
+	var ckeys []string
+	for k := range res.Symbols.Classes {
+		ckeys = append(ckeys, k)
+	}
+	sort.Strings(ckeys)
+	for _, k := range ckeys {
+		cs := res.Symbols.Classes[k]
+		fmt.Printf("  %-45s go=%-30s shell=%v iface=%v\n", k, cs.GoType, cs.Shell, cs.Interface)
+	}
+	fmt.Println("=== Diagnostics ===")
+	for _, d := range res.Diagnostics {
+		fmt.Printf("  %s (method=%s)\n", d, d.Method)
+	}
+	fmt.Println("=== NotEmitted ===")
+	for _, k := range res.NotEmitted {
+		fmt.Printf("  %s\n", k)
+	}
+	fmt.Println("=== Tainted ===")
+	for _, k := range res.Tainted {
+		fmt.Printf("  %s\n", k)
+	}
+	// CheckBuild
+	wd, _ := os.Getwd()
+	cbDir := filepath.Join(scratchDir, "checkbuild")
+	_ = os.MkdirAll(cbDir, 0o755)
+	bdiags, err := translate.CheckBuild(args, res, wd, cbDir)
+	fmt.Printf("=== CheckBuild (err=%v, diags=%d) ===\n", err, len(bdiags))
+	for _, d := range bdiags {
+		fmt.Printf("  %s (method=%s)\n", d, d.Method)
 	}
 }
 

@@ -1,0 +1,5 @@
+m1=[Aa, BB, k1, k2, k3, k4, k5, k11, k6, k10, k7, k13, k8, k12, k9, AaAa, BBBB, AaBB, BBAa]
+copy=[Aa, BB, k11, k10, k13, k12, AaAa, BBBB, AaBB, BBAa, k1, k2, k3, k4, k5, k6, k7, k8, k9]
+cap4+putAll=[Aa, BB, k11, k10, k13, k12, AaAa, BBBB, AaBB, BBAa, k1, k2, k3, k4, k5, k6, k7, k8, k9]
+ints=[0, 578, 323, 68, 646, 391, 136, 459, 204, 527, 272, 17, 595, 340, 85, 663, 408, 153, 476, 221, 544, 289, 34, 612, 357, 102, 425, 170, 493, 238, 561, 306, 51, 629, 374, 119, 442, 187, 510, 255]
+after mut: hasK1=false hasK2=false k3=108

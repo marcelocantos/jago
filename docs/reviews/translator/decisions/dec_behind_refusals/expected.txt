@@ -1,0 +1,9 @@
+nz: eq=false cmp=-1 hash=-2147483648/0 min=-0.0 max=0.0
+nz map=2 neg pos
+surr: len=4 cp1=1f600 cp2=de00 rejoin=true idx=1
+sbRev: c𝄞b😀a cp1=1d11e cp4=1f600
+EnumMap: {ADD=a, SUB=s, MUL=m}
+dur: PT-1.5S | PT-0.5S | PT-1.999S | PT-1H-30M | PT-0.000000001S | PT-1H-1M-0.5S
+smart 2023-02-29=2023-02-28
+iso 2023-02-29: DateTimeParseException
+bd: eq=false cmp=0 hs=2 dbl=0.1000000000000000055511151231257827021181583404541015625 val=0.1

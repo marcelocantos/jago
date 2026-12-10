@@ -1,0 +1,306 @@
+[
+  {
+    "name": "ref01_string_eq",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref01_string_eq/Main.java:3: [unsupported-construct] string-identity: == on two String values compares references, which Go strings do not have (method=cases/ref01_string_eq/Main.cmp(Ljava/lang/String;Ljava/lang/String;)Z)"
+    ],
+    "not_emitted": [
+      "cases/ref01_string_eq/Main.cmp(Ljava/lang/String;Ljava/lang/String;)Z"
+    ],
+    "tainted": [
+      "cases/ref01_string_eq/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref02_string_ne",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref02_string_ne/Main.java:3: [unsupported-construct] string-identity: == on two String values compares references, which Go strings do not have (method=cases/ref02_string_ne/Main.cmp(Ljava/lang/String;Ljava/lang/String;)Z)"
+    ],
+    "not_emitted": [
+      "cases/ref02_string_ne/Main.cmp(Ljava/lang/String;Ljava/lang/String;)Z"
+    ],
+    "tainted": [
+      "cases/ref02_string_ne/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref03_string_ternary_eq",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref03_string_ternary_eq/Main.java:3: [unsupported-construct] string-identity: == on two String values compares references, which Go strings do not have (method=cases/ref03_string_ternary_eq/Main.cmp(ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z)"
+    ],
+    "not_emitted": [
+      "cases/ref03_string_ternary_eq/Main.cmp(ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z"
+    ],
+    "tainted": [
+      "cases/ref03_string_ternary_eq/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref04_array_cov_assign",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref04_array_cov_assign/Main.java:3: [unsupported-construct] array-covariance: an array of String used as an array of Object (method=cases/ref04_array_cov_assign/Main.widen([Ljava/lang/String;)[Ljava/lang/Object;)"
+    ],
+    "not_emitted": [
+      "cases/ref04_array_cov_assign/Main.widen([Ljava/lang/String;)[Ljava/lang/Object;"
+    ],
+    "tainted": [
+      "cases/ref04_array_cov_assign/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref05_array_cov_generic",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref05_array_cov_generic/Main.java:4: [unsupported-construct] array-covariance: an array of String used as an array of Object (method=cases/ref05_array_cov_generic/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref05_array_cov_generic/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref06_record_deconstruct",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref06_record_deconstruct/Main.java:5: [unsupported-construct] pattern: DECONSTRUCTION_PATTERN in instanceof (method=cases/ref06_record_deconstruct/Main.sum(Ljava/lang/Object;)I)"
+    ],
+    "not_emitted": [
+      "cases/ref06_record_deconstruct/Main.sum(Ljava/lang/Object;)I"
+    ],
+    "tainted": [
+      "cases/ref06_record_deconstruct/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref07_switch_deconstruct",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref07_switch_deconstruct/Main.java:6: [unsupported-construct] expression: local variable x is not in scope here (method=cases/ref07_switch_deconstruct/Main.sum(Ljava/lang/Object;)I)",
+      "cases/ref07_switch_deconstruct/Main.java:6: [unsupported-construct] expression: local variable y is not in scope here (method=cases/ref07_switch_deconstruct/Main.sum(Ljava/lang/Object;)I)",
+      "cases/ref07_switch_deconstruct/Main.java:6: [unsupported-construct] pattern: DECONSTRUCTION_PATTERN in a switch (method=cases/ref07_switch_deconstruct/Main.sum(Ljava/lang/Object;)I)"
+    ],
+    "not_emitted": [
+      "cases/ref07_switch_deconstruct/Main.sum(Ljava/lang/Object;)I"
+    ],
+    "tainted": [
+      "cases/ref07_switch_deconstruct/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref08_unmodelled_type_random",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref08_unmodelled_type_random/Main.java:5: [unmodelled-member] constructor java.util.Random(J)V has no pack model entry (method=cases/ref08_unmodelled_type_random/Main.main([Ljava/lang/String;)V)",
+      "cases/ref08_unmodelled_type_random/Main.java:5: [unmodelled-type] type java.util.Random has no pack model entry with a Go type (method=cases/ref08_unmodelled_type_random/Main.main([Ljava/lang/String;)V)",
+      "cases/ref08_unmodelled_type_random/Main.java:6: [unmodelled-member] method java.util.Random.nextInt(I)I has no pack model entry (method=cases/ref08_unmodelled_type_random/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref08_unmodelled_type_random/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref09_unmodelled_reflection",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref09_unmodelled_reflection/Main.java:4: [unmodelled-member] method java.lang.Class.getDeclaredMethods()[Ljava/lang/reflect/Method; has no pack model entry (method=cases/ref09_unmodelled_reflection/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref09_unmodelled_reflection/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref10_unmodelled_runtime",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref10_unmodelled_runtime/Main.java:4: [unmodelled-member] method java.lang.Runtime.availableProcessors()I has no pack model entry (method=cases/ref10_unmodelled_runtime/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref10_unmodelled_runtime/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref11_unmodelled_io_file",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref11_unmodelled_io_file/Main.java:5: [unmodelled-member] constructor java.io.File(Ljava/lang/String;)V has no pack model entry (method=cases/ref11_unmodelled_io_file/Main.main([Ljava/lang/String;)V)",
+      "cases/ref11_unmodelled_io_file/Main.java:5: [unmodelled-type] type java.io.File has no pack model entry with a Go type (method=cases/ref11_unmodelled_io_file/Main.main([Ljava/lang/String;)V)",
+      "cases/ref11_unmodelled_io_file/Main.java:6: [unmodelled-member] method java.io.File.getName()Ljava/lang/String; has no pack model entry (method=cases/ref11_unmodelled_io_file/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref11_unmodelled_io_file/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref12_unmodelled_nio_path",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref12_unmodelled_nio_path/Main.java:5: [unmodelled-member] method java.nio.file.Path.getFileName()Ljava/nio/file/Path; has no pack model entry (method=cases/ref12_unmodelled_nio_path/Main.main([Ljava/lang/String;)V)",
+      "cases/ref12_unmodelled_nio_path/Main.java:5: [unmodelled-type] type java.nio.file.Path has no pack model entry with a Go type (method=cases/ref12_unmodelled_nio_path/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref12_unmodelled_nio_path/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref13_unmodelled_parallel_stream",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref13_unmodelled_parallel_stream/Main.java:5: [unmodelled-member] method java.util.List.parallelStream()Ljava/util/stream/Stream; has no pack model entry (method=cases/ref13_unmodelled_parallel_stream/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref13_unmodelled_parallel_stream/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref14_unmodelled_bitset",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref14_unmodelled_bitset/Main.java:5: [unmodelled-member] constructor java.util.BitSet()V has no pack model entry (method=cases/ref14_unmodelled_bitset/Main.main([Ljava/lang/String;)V)",
+      "cases/ref14_unmodelled_bitset/Main.java:5: [unmodelled-type] type java.util.BitSet has no pack model entry with a Go type (method=cases/ref14_unmodelled_bitset/Main.main([Ljava/lang/String;)V)",
+      "cases/ref14_unmodelled_bitset/Main.java:6: [unmodelled-member] method java.util.BitSet.set(I)V has no pack model entry (method=cases/ref14_unmodelled_bitset/Main.main([Ljava/lang/String;)V)",
+      "cases/ref14_unmodelled_bitset/Main.java:7: [unmodelled-member] method java.util.BitSet.cardinality()I has no pack model entry (method=cases/ref14_unmodelled_bitset/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref14_unmodelled_bitset/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref15_unmodelled_scanner",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref15_unmodelled_scanner/Main.java:5: [unmodelled-member] constructor java.util.Scanner(Ljava/lang/String;)V has no pack model entry (method=cases/ref15_unmodelled_scanner/Main.main([Ljava/lang/String;)V)",
+      "cases/ref15_unmodelled_scanner/Main.java:5: [unmodelled-type] type java.util.Scanner has no pack model entry with a Go type (method=cases/ref15_unmodelled_scanner/Main.main([Ljava/lang/String;)V)",
+      "cases/ref15_unmodelled_scanner/Main.java:6: [unmodelled-member] method java.util.Scanner.next()Ljava/lang/String; has no pack model entry (method=cases/ref15_unmodelled_scanner/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref15_unmodelled_scanner/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref16_unmodelled_decimalformat",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref16_unmodelled_decimalformat/Main.java:5: [unmodelled-member] method java.text.DecimalFormat.format(D)Ljava/lang/String; has no pack model entry (method=cases/ref16_unmodelled_decimalformat/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref16_unmodelled_decimalformat/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref17_unmodelled_conc_cowal",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref17_unmodelled_conc_cowal/Main.java:5: [unmodelled-member] constructor java.util.concurrent.CopyOnWriteArrayList()V has no pack model entry (method=cases/ref17_unmodelled_conc_cowal/Main.main([Ljava/lang/String;)V)",
+      "cases/ref17_unmodelled_conc_cowal/Main.java:5: [unmodelled-type] type java.util.concurrent.CopyOnWriteArrayList has no pack model entry with a Go type (method=cases/ref17_unmodelled_conc_cowal/Main.main([Ljava/lang/String;)V)",
+      "cases/ref17_unmodelled_conc_cowal/Main.java:6: [unmodelled-member] method java.util.concurrent.CopyOnWriteArrayList.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/ref17_unmodelled_conc_cowal/Main.main([Ljava/lang/String;)V)",
+      "cases/ref17_unmodelled_conc_cowal/Main.java:7: [unmodelled-member] method java.util.concurrent.CopyOnWriteArrayList.size()I has no pack model entry (method=cases/ref17_unmodelled_conc_cowal/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref17_unmodelled_conc_cowal/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref18_native_method",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref18_native_method/Main.java:0: [unsupported-construct] native method (method=cases/ref18_native_method/Main.nat()I)"
+    ],
+    "not_emitted": [
+      "cases/ref18_native_method/Main.nat()I"
+    ]
+  },
+  {
+    "name": "ref19_extend_unextendable",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref19_extend_unextendable/Main.java:4: [unsupported-construct] class extends java.util.ArrayList, which no pack models as extendable (method=)"
+    ],
+    "not_emitted": [
+      "cases/ref19_extend_unextendable/Main$MyList.\u003cinit\u003e()V"
+    ],
+    "tainted": [
+      "cases/ref19_extend_unextendable/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref20_thread_token_in_clinit",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref20_thread_token_in_clinit/Main.java:6: [thread-token] a call needs the thread token here, where none is in scope (method=cases/ref20_thread_token_in_clinit/Main.\u003cclinit\u003e()V)"
+    ],
+    "tainted": [
+      "cases/ref20_thread_token_in_clinit/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref21_qualified_outer_super",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref21_qualified_outer_super/Main.java:9: [unsupported-construct] call: a qualified super call on an enclosing class (method=cases/ref21_qualified_outer_super/Main$Outer$Inner.callOuterSuper()Ljava/lang/String;)",
+      "cases/ref21_qualified_outer_super/Main.java:9: [unsupported-construct] call: an interface super call to a method that is not a default (method=cases/ref21_qualified_outer_super/Main$Outer$Inner.callOuterSuper()Ljava/lang/String;)"
+    ],
+    "not_emitted": [
+      "cases/ref21_qualified_outer_super/Main$Outer$Inner.callOuterSuper()Ljava/lang/String;"
+    ],
+    "tainted": [
+      "cases/ref21_qualified_outer_super/Main.main([Ljava/lang/String;)V"
+    ]
+  },
+  {
+    "name": "ref22_static_field_side_effect",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/ref22_static_field_side_effect/Main.java:10: [unsupported-construct] expression: a static field read through an expression with side effects (method=cases/ref22_static_field_side_effect/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/ref22_static_field_side_effect/Main.main([Ljava/lang/String;)V"
+    ]
+  }
+]

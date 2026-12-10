@@ -1,0 +1,51 @@
+obj.class=java.lang.Object
+toCharArray=[a, ?, ?]
+sbuf=buf
+Long.intValue=42
+Number.shortValue=4464
+logicalAnd=false/true
+isPrim=true/false
+cce=ClassCastException
+nextDown(0.0)=-4.9E-324 nextUp(0.0)=4.9E-324
+nextDown(-0.0)=-4.9E-324 nextUp(-0.0)=4.9E-324
+nextDown(4.9E-324)=0.0 nextUp(4.9E-324)=9.9E-324
+nextDown(-4.9E-324)=-9.9E-324 nextUp(-4.9E-324)=-0.0
+nextDown(1.0)=0.9999999999999999 nextUp(1.0)=1.0000000000000002
+nextDown(-1.0)=-1.0000000000000002 nextUp(-1.0)=-0.9999999999999999
+nextDown(Infinity)=1.7976931348623157E308 nextUp(Infinity)=Infinity
+nextDown(-Infinity)=-Infinity nextUp(-Infinity)=-1.7976931348623157E308
+nextDown(NaN)=NaN nextUp(NaN)=NaN
+scalb=1024.0 0.0 Infinity 1.0
+copySign=-1.0 1.0 1.0
+IEEErem=1.0 -1.0 -1.0
+fma=4.0 1.7976931348623157E308
+transform=hi!
+transform(null)=NPE
+l10=10 hasNext=true first=a
+ns.floor=20 null
+entry=k=1 prev=1 now=k=2
+opt.or=Optional[fallback]
+longs=[1, -2, 9223372036854775807]
+addAll=true [x, y]
+matcher=true word=abc num=42
+toArrayInto: same=true [0]=a [1]=b [2]==null:false [3]=x3
+colToArrayFn: [p, q] genCalls=0
+streamToArrayFn: [r, s, t] genCalls=0
+streamToArray(null)=NO_THROW
+reverseOrder(null)=[3, 2, 1]
+fn=4 tlf=20 ds=3.5
+distinct=[b, a, c]
+ofOne=[only]
+intCount=4
+dblOf=4.0
+groupingBy3={1=[a], 2=[bb, cc], 3=[ddd]}
+rm=UP mc=precision=34 roundingMode=HALF_EVEN
+bdMulMC=2.469 scale=5 eq=false
+biShift=-136 biShiftNeg=-5 biRem=-2
+dte=bad
+oct=OCTOBER val=10
+leap=true/false
+period=P1Y2M3D
+ltCmp=-1
+withNano=2024-01-01T12:00:00.000000500
+durH=PT3H

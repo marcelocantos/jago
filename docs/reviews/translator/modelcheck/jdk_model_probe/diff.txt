@@ -1,0 +1,39 @@
+line 31:
+  jvm: "toArrayInto: same=true [0]=a [1]=b [2]==null:true [3]=x3"
+  go:  "toArrayInto: same=true [0]=a [1]=b [2]==null:false [3]=x3"
+line 33:
+  jvm: "streamToArrayFn: [r, s, t] genCalls=3"
+  go:  "streamToArrayFn: [r, s, t] genCalls=0"
+line 34:
+  jvm: "streamToArray(null)=NPE"
+  go:  "streamToArray(null)=NO_THROW"
+line 52:
+  jvm: "ISO_DATE.format(odt)=2024-06-15+02:00"
+  go:  ""
+line 53:
+  jvm: "ISO_DATE.parse(offset)=2024-06-15"
+  go:  ""
+line 54:
+  jvm: "tu=5"
+  go:  ""
+line 55:
+  jvm: "ai=9"
+  go:  ""
+line 56:
+  jvm: "al=5->15"
+  go:  ""
+line 57:
+  jvm: "la=15"
+  go:  ""
+line 58:
+  jvm: "tryLock=true"
+  go:  ""
+line 59:
+  jvm: "sem=1"
+  go:  ""
+line 60:
+  jvm: "cf=42 exc=false"
+  go:  ""
+exit status: jvm=0 go=1
+go stderr:
+Exception in thread "main" java.time.DateTimeException: Unsupported temporal

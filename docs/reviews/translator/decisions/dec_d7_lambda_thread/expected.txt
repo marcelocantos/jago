@@ -1,0 +1,3 @@
+lambda: worker-lam:default:false | ACQUIRED_AFTER_MAIN:true
+anon: worker-anon:default:false | ACQUIRED_AFTER_MAIN:true
+methodRef: worker-mr:default:false

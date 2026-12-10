@@ -1,0 +1,11 @@
+foreach:ok
+foreach CCE: ClassCastException
+direct-call CCE: ClassCastException
+arg CCE: ClassCastException
+field-read CCE: ClassCastException
+method-read CCE: ClassCastException
+identity->Object ok: 123
+identity->String CCE: ClassCastException
+lambda-raw CCE: ClassCastException
+2
+stream CCE: ClassCastException

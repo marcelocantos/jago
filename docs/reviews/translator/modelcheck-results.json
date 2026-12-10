@@ -1,0 +1,20 @@
+[
+  {
+    "name": "jdk_model_probe",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 1,
+    "detail": "line 31:\n  jvm: \"toArrayInto: same=true [0]=a [1]=b [2]==null:true [3]=x3\"\n  go:  \"toArrayInto: same=true [0]=a [1]=b [2]==null:false [3]=x3\"\nline 33:\n  jvm: \"streamToArrayFn: [r, s, t] genCalls=3\"\n  go:  \"streamToArrayFn: [r, s, t] genCalls=0\"\nline 34:\n  jvm: \"streamToArray(null)=NPE\"\n  go:  \"streamToArray(null)=NO_THROW\"\nline 52:\n  jvm: \"ISO_DATE.format(odt)=2024-06-15+02:00\"\n  go:  \"\"\nline 53:\n  jvm: \"ISO_DATE.parse(offset)=2024-06-15\"\n  go:  \"\"\nline 54:\n  jvm: \"tu=5\"\n  go:  \"\"\nline 55:\n  jvm: \"ai=9\"\n  go:  \"\"\nline 56:\n  jvm: \"al=5-\u003e15\"\n  go:  \"\"\nline 57:\n  jvm: \"la=15\"\n  go:  \"\"\nline 58:\n  jvm: \"tryLock=true\"\n  go:  \"\"\nline 59:\n  jvm: \"sem=1\"\n  go:  \"\"\nline 60:\n  jvm: \"cf=42 exc=false\"\n  go:  \"\"\nexit status: jvm=0 go=1\ngo stderr:\nException in thread \"main\" java.time.DateTimeException: Unsupported temporal\n",
+    "jvm_duration": "67ms",
+    "go_duration": "162ms"
+  },
+  {
+    "name": "jdk_model_probe_part2",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 1:\n  jvm: \"colToArrayFnCalled=1 arr=[p, q]\"\n  go:  \"colToArrayFnCalled=0 arr=[p, q]\"\nline 2:\n  jvm: \"colToArray(null)=NPE\"\n  go:  \"colToArray(null)=NO_THROW\"\nline 3:\n  jvm: \"ISO_DATE.parse(offset)=2024-06-15\"\n  go:  \"ISO_DATE.parse(offset)=THREW:DateTimeParseException\"\n",
+    "jvm_duration": "48ms",
+    "go_duration": "272ms"
+  }
+]

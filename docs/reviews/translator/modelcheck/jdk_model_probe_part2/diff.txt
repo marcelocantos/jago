@@ -1,0 +1,9 @@
+line 1:
+  jvm: "colToArrayFnCalled=1 arr=[p, q]"
+  go:  "colToArrayFnCalled=0 arr=[p, q]"
+line 2:
+  jvm: "colToArray(null)=NPE"
+  go:  "colToArray(null)=NO_THROW"
+line 3:
+  jvm: "ISO_DATE.parse(offset)=2024-06-15"
+  go:  "ISO_DATE.parse(offset)=THREW:DateTimeParseException"

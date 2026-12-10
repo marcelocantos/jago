@@ -1,0 +1,16 @@
+line 7:
+  jvm: ""
+  go:  "identity->Object ok: 123"
+line 8:
+  jvm: ""
+  go:  "identity->String CCE: ClassCastException"
+line 9:
+  jvm: ""
+  go:  "lambda-raw CCE: ClassCastException"
+line 10:
+  jvm: ""
+  go:  "2"
+line 11:
+  jvm: ""
+  go:  "stream CCE: ClassCastException"
+exit status: jvm=1 go=0

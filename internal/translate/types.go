@@ -557,3 +557,21 @@ func primOf(t *jtype) byte {
 	}
 	return 0
 }
+
+// descriptor is the type in JVM descriptor form ("I", "Ljava/lang/String;",
+// "[J"). A type variable, wildcard or other generic form is its erasure's
+// ("Ljava/lang/Object;").
+func (t *jtype) descriptor() string {
+	switch t.k {
+	case 'L':
+		return "L" + t.name + ";"
+	case '[':
+		if t.elem == nil {
+			return "[Ljava/lang/Object;"
+		}
+		return "[" + t.elem.descriptor()
+	case 'Z', 'B', 'S', 'C', 'I', 'J', 'F', 'D', 'V':
+		return string(t.k)
+	}
+	return "Ljava/lang/Object;"
+}

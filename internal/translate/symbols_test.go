@@ -4,6 +4,10 @@
 package translate
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/printer"
+	"go/token"
 	"sort"
 	"strings"
 	"testing"
@@ -158,5 +162,100 @@ func TestGoCheckStubs(t *testing.T) {
 	}
 	if len(res.Diagnostics) != len(wantStubs) {
 		t.Errorf("%d diagnostics, want %d: %v", len(res.Diagnostics), len(wantStubs), res.Diagnostics)
+	}
+}
+
+// TestSymbolsFields checks Symbols.Classes[...].Fields and Embed against
+// the Go the translator emitted: the struct's declared fields in order,
+// their Go types, the embedded type, and the package variables of the
+// static fields.
+func TestSymbolsFields(t *testing.T) {
+	cases := []string{"basics_classes", "inheritance", "static_init", "records", "enums", "generics", "inner_classes_more", "nested_classes", "init_order", "iface_members", "strings_utf16"}
+	results := translateCases(t, cases...)
+	for _, name := range cases {
+		res := results[name]
+		for class, cs := range res.Symbols.Classes {
+			if cs.Interface {
+				if cs.Embed != "" {
+					t.Errorf("%s: interface with Embed %q", class, cs.Embed)
+				}
+				continue
+			}
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, cs.File, res.Files[cs.File], 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			typeName := strings.TrimPrefix(cs.GoType, "*")
+			var st *ast.StructType
+			for _, d := range f.Decls {
+				if g, ok := d.(*ast.GenDecl); ok && g.Tok == token.TYPE {
+					for _, sp := range g.Specs {
+						if ts := sp.(*ast.TypeSpec); ts.Name.Name == typeName {
+							st, _ = ts.Type.(*ast.StructType)
+						}
+					}
+				}
+			}
+			if st == nil {
+				t.Errorf("%s: no struct %s in %s", class, typeName, cs.File)
+				continue
+			}
+			var embedded string
+			var declared []string
+			hidden := func(n string) bool {
+				return n == "outer_" || n == "th_" || strings.HasPrefix(n, "cap_")
+			}
+			for _, fl := range st.Fields.List {
+				var tb strings.Builder
+				printer.Fprint(&tb, fset, fl.Type)
+				if len(fl.Names) == 0 {
+					if embedded == "" {
+						embedded = tb.String()
+					}
+					continue
+				}
+				for _, n := range fl.Names {
+					if !hidden(n.Name) {
+						declared = append(declared, n.Name+" "+tb.String())
+					}
+				}
+			}
+			if cs.Embed != embedded {
+				t.Errorf("%s: Embed %q, struct embeds %q", class, cs.Embed, embedded)
+			}
+			var want []string
+			for _, fs := range cs.Fields {
+				if !fs.Static {
+					want = append(want, fs.GoName+" "+fs.GoType)
+				}
+			}
+			if strings.Join(want, ";") != strings.Join(declared, ";") {
+				t.Errorf("%s: instance fields %v, struct has %v", class, want, declared)
+			}
+			for _, fs := range cs.Fields {
+				if !fs.Static {
+					continue
+				}
+				found := false
+				for _, d := range f.Decls {
+					if g, ok := d.(*ast.GenDecl); ok && g.Tok == token.VAR {
+						for _, sp := range g.Specs {
+							for _, n := range sp.(*ast.ValueSpec).Names {
+								if n.Name == fs.GoName {
+									found = true
+								}
+							}
+						}
+					}
+				}
+				if !found {
+					t.Errorf("%s: static field %s: no package variable %s", class, fs.Name, fs.GoName)
+				}
+				if fs.Ref != "" && !strings.Contains(string(res.Files[cs.File]), "func "+fs.Ref+"()") {
+					t.Errorf("%s: static field %s: no function %s", class, fs.Name, fs.Ref)
+				}
+			}
+		}
 	}
 }

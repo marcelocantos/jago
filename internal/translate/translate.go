@@ -117,6 +117,40 @@ type ClassSymbol struct {
 	// only because a requested class's declarations mention its type:
 	// every method is a stub.
 	Shell bool
+	// Embed is the Go type the struct embeds at its root: the Go name of
+	// the superclass struct, or "java.Object" (or a pack's struct for a
+	// class that extends one). Empty for an interface.
+	Embed string
+	// Fields are the class's declared fields: the instance fields in
+	// declaration order (the struct's own fields, not the embedded
+	// ones), then the static fields in declaration order. This is the
+	// translator's account of the names it chose, which a generator reads
+	// instead of parsing the emitted Go.
+	Fields []FieldSymbol
+}
+
+// FieldSymbol describes one field of a translated class.
+type FieldSymbol struct {
+	// Name is the Java field name.
+	Name string
+	// GoName is the struct field of an instance field, or the package
+	// variable of a static one (Owner_name).
+	GoName string
+	// GoType is the Go type of the field (java.NullString is its null
+	// when GoType is "string").
+	GoType string
+	// Descriptor is the field's erased Java type in descriptor form.
+	Descriptor string
+	// Static is set for a static field. Its value is read through Ref
+	// when the class has a static initialiser, which makes the read run
+	// it.
+	Static bool
+	// Ref is the Go function that returns a pointer to a static field
+	// after running the class's static initialiser; empty when the class
+	// has none (then GoName is read directly) and for an instance field.
+	Ref string
+	// Final is set for a final field.
+	Final bool
 }
 
 // MethodSymbol describes one emitted method or constructor.
@@ -283,7 +317,9 @@ func (tr *translator) emitAll() *Result {
 		var body strings.Builder
 		for _, c := range byTop[top] {
 			body.WriteString(tr.emitClass(c))
-			res.Symbols.Classes[c.name] = ClassSymbol{GoType: tr.goType(&jtype{k: 'L', name: c.name}), File: tc.fileName(), Interface: c.isInterface, Shell: tr.shell[c.name]}
+			cs := ClassSymbol{GoType: tr.goType(&jtype{k: 'L', name: c.name}), File: tc.fileName(), Interface: c.isInterface, Shell: tr.shell[c.name]}
+			cs.Embed, cs.Fields = tr.classFieldSymbols(c)
+			res.Symbols.Classes[c.name] = cs
 		}
 		src, marked := tr.finishFile(tc, body.String())
 		res.Files[tc.fileName()] = src
@@ -470,4 +506,36 @@ func (tr *translator) badDiag(b badChunk, lead string) Diagnostic {
 		}
 	}
 	return d
+}
+
+// classFieldSymbols is the Symbols account of a class's struct: what it
+// embeds and its declared fields, instance fields first.
+func (tr *translator) classFieldSymbols(c *classInfo) (embed string, fields []FieldSymbol) {
+	if !c.isInterface {
+		switch {
+		case c.super != nil:
+			embed = c.super.goName
+		default:
+			embed = tr.rootEmbed(c)
+			if embed == "" {
+				embed = "java.Object"
+			}
+		}
+	}
+	for _, static := range []bool{false, true} {
+		for _, f := range c.fields {
+			if f.static != static {
+				continue
+			}
+			fs := FieldSymbol{Name: f.name, GoName: f.goName, GoType: tr.goType(f.typ), Descriptor: f.typ.descriptor(), Static: f.static, Final: f.final}
+			if f.static {
+				fs.GoName = c.goName + "_" + f.goName
+				if c.hasClinit {
+					fs.Ref = fs.GoName + "_ref"
+				}
+			}
+			fields = append(fields, fs)
+		}
+	}
+	return embed, fields
 }

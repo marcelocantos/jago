@@ -1,0 +1,12 @@
+42 0 7 2147483647 [For input string: "2147483648"] -2147483648 [For input string: "-2147483649"] [For input string: ""] [For input string: " 1"] [For input string: "1 "] [For input string: "1_000"] [For input string: "0x10"] [For input string: "12a"] [For input string: "--1"] [For input string: "+"] 3 [Cannot parse null string] 
+1295 -2147483648 [For input string: "9223372036854775808"] [radix 1 less than Character.MIN_RADIX] [radix 37 greater than Character.MAX_RADIX] [For input string: "102" under radix 2] [For input string: ""] 
+1.5 1000.0 0.5 5.0 3.0 NaN Infinity -Infinity 1.5 1.5 2.0 [For input string: "1,5"] [empty String] [For input string: "abc"] [For input string: "1e"] 0.001 [npe] 
+ff -11111111 z 5 ffffffff 10 10110000 4294967295 -1 4294967295 77 31 -8 255
+128 16 24 4 3 218103808 -1342177280 11 11 -1 -1 1 2147483647 3 7 3 10 99 2147483647-2147483648 324
+7gu3of1s7g f0f0f0f0f0f0 101 1777777777777777777777 140737488355328 16 4 24 1085102592571146240 67818912035696640 1 6148914691236517205 5 18446744073709551615 -1 -16 9223372036854775807 -9223372036854775808 12
+-32768 127 32767-32768 127-128 65535 255 -1 5 -5 true
+Value out of range. Value:"128" Radix:10
+Value out of range. Value:"40000" Radix:10
+100.0 1.0E-5 1.7976931348623157E308 4.9E-324 2.2250738585072014E-308 true false -1 2.0 0.30000000000000004 0x1.0p0 -0x1.0p-1 0 3.4028235E38 1.4E-45 1.0E10 1 3.1415927 true 3.4028235E38 0.0
+true true 3 true false true false Ÿ 105 true 2 2 true 1 36 q 㐒 false true true false
+true false false true true false 1 1231 1237 false 1

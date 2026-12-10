@@ -103,6 +103,9 @@ types:
     go: string
     supers: [java/lang/CharSequence, java/lang/Comparable]
     members:
+      "lines()Ljava/util/stream/Stream;": {go: "java.StringLines($recv)"}
+      "stripIndent()Ljava/lang/String;": {go: "java.StringStripIndent($recv)"}
+      "translateEscapes()Ljava/lang/String;": {go: "java.StringTranslateEscapes($recv)"}
       "<init>()V": {go: '""'}
       "<init>(Ljava/lang/String;)V": {go: "java.StringNew($0)"}
       "<init>([C)V": {go: "java.StringValueOfChars($0)"}
@@ -260,6 +263,21 @@ types:
     go: "*int32"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "decode(Ljava/lang/String;)Ljava/lang/Integer;": {go: "java.IntegerDecode($0)"}
+      "parseUnsignedInt(Ljava/lang/String;)I": {go: "java.ParseUnsignedInt($0)"}
+      "toUnsignedLong(I)J": {go: "java.IntToUnsignedLong($0)"}
+      "toUnsignedString(I)Ljava/lang/String;": {go: "java.IntToUnsignedString($0)"}
+      "compareUnsigned(II)I": {go: "java.IntCompareUnsigned($0, $1)"}
+      "divideUnsigned(II)I": {go: "java.IntDivideUnsigned($0, $1)"}
+      "remainderUnsigned(II)I": {go: "java.IntRemainderUnsigned($0, $1)"}
+      "highestOneBit(I)I": {go: "java.IntHighestOneBit($0)"}
+      "lowestOneBit(I)I": {go: "java.IntLowestOneBit($0)"}
+      "numberOfLeadingZeros(I)I": {go: "java.IntNumberOfLeadingZeros($0)"}
+      "numberOfTrailingZeros(I)I": {go: "java.IntNumberOfTrailingZeros($0)"}
+      "reverse(I)I": {go: "java.IntReverse($0)"}
+      "reverseBytes(I)I": {go: "java.IntReverseBytes($0)"}
+      "rotateLeft(II)I": {go: "java.IntRotateLeft($0, $1)"}
+      "rotateRight(II)I": {go: "java.IntRotateRight($0, $1)"}
       "<init>(I)V": {go: "java.NewBox($0)"}
       "valueOf(I)Ljava/lang/Integer;": {go: "java.BoxInt($0)"}
       "valueOf(Ljava/lang/String;)Ljava/lang/Integer;": {go: "java.IntegerValueOf($0)"}
@@ -292,6 +310,21 @@ types:
     go: "*int64"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "decode(Ljava/lang/String;)Ljava/lang/Long;": {go: "java.LongDecode($0)"}
+      "parseUnsignedLong(Ljava/lang/String;)J": {go: "java.ParseUnsignedLong($0)"}
+      "toUnsignedString(J)Ljava/lang/String;": {go: "java.LongToUnsignedString($0)"}
+      "toOctalString(J)Ljava/lang/String;": {go: "java.LongToOctalString($0)"}
+      "compareUnsigned(JJ)I": {go: "java.LongCompareUnsigned($0, $1)"}
+      "divideUnsigned(JJ)J": {go: "java.LongDivideUnsigned($0, $1)"}
+      "remainderUnsigned(JJ)J": {go: "java.LongRemainderUnsigned($0, $1)"}
+      "highestOneBit(J)J": {go: "java.LongHighestOneBit($0)"}
+      "lowestOneBit(J)J": {go: "java.LongLowestOneBit($0)"}
+      "numberOfLeadingZeros(J)I": {go: "java.LongNumberOfLeadingZeros($0)"}
+      "numberOfTrailingZeros(J)I": {go: "java.LongNumberOfTrailingZeros($0)"}
+      "reverse(J)J": {go: "java.LongReverse($0)"}
+      "reverseBytes(J)J": {go: "java.LongReverseBytes($0)"}
+      "rotateLeft(JI)J": {go: "java.LongRotateLeft($0, $1)"}
+      "rotateRight(JI)J": {go: "java.LongRotateRight($0, $1)"}
       "<init>(J)V": {go: "java.NewBox($0)"}
       "valueOf(J)Ljava/lang/Long;": {go: "java.BoxLong($0)"}
       "valueOf(Ljava/lang/String;)Ljava/lang/Long;": {go: "java.LongValueOf($0)"}
@@ -321,6 +354,11 @@ types:
     go: "*int16"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "parseShort(Ljava/lang/String;I)S": {go: "java.ParseShortRadix($0, $1)"}
+      "compare(SS)I": {go: "java.ShortCompare($0, $1)"}
+      "reverseBytes(S)S": {go: "java.ShortReverseBytes($0)"}
+      "toUnsignedInt(S)I": {go: "java.ShortToUnsignedInt($0)"}
+      "toUnsignedLong(S)J": {go: "java.ShortToUnsignedLong($0)"}
       "valueOf(S)Ljava/lang/Short;": {go: "java.BoxShort($0)"}
       "parseShort(Ljava/lang/String;)S": {go: "java.ParseShort($0)"}
       "toString(S)Ljava/lang/String;": {go: "java.IntToString(int32($0))"}
@@ -336,6 +374,10 @@ types:
     go: "*int8"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "parseByte(Ljava/lang/String;I)B": {go: "java.ParseByteRadix($0, $1)"}
+      "compare(BB)I": {go: "java.ByteCompare($0, $1)"}
+      "toUnsignedInt(B)I": {go: "java.ByteToUnsignedInt($0)"}
+      "toUnsignedLong(B)J": {go: "java.ByteToUnsignedLong($0)"}
       "valueOf(B)Ljava/lang/Byte;": {go: "java.BoxByte($0)"}
       "parseByte(Ljava/lang/String;)B": {go: "java.ParseByte($0)"}
       "toString(B)Ljava/lang/String;": {go: "java.IntToString(int32($0))"}
@@ -351,6 +393,7 @@ types:
     go: "*float64"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "toHexString(D)Ljava/lang/String;": {go: "java.DoubleToHexString($0)"}
       "<init>(D)V": {go: "java.NewBox($0)"}
       "valueOf(D)Ljava/lang/Double;": {go: "java.BoxDouble($0)"}
       "valueOf(Ljava/lang/String;)Ljava/lang/Double;": {go: "java.DoubleValueOf($0)"}
@@ -382,6 +425,7 @@ types:
     go: "*float32"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "valueOf(Ljava/lang/String;)Ljava/lang/Float;": {go: "java.FloatValueOf($0)"}
       "valueOf(F)Ljava/lang/Float;": {go: "java.BoxFloat($0)"}
       "parseFloat(Ljava/lang/String;)F": {go: "java.ParseFloat($0)"}
       "toString(F)Ljava/lang/String;": {go: "java.FloatToString($0)"}
@@ -400,6 +444,8 @@ types:
     go: "*bool"
     supers: [java/lang/Comparable]
     members:
+      "compareTo(Ljava/lang/Boolean;)I": {go: "java.CompareTo($recv, java.Ref($0))"}
+      "logicalXor(ZZ)Z": {go: "($0 != $1)"}
       "valueOf(Z)Ljava/lang/Boolean;": {go: "java.BoxBool($0)"}
       "valueOf(Ljava/lang/String;)Ljava/lang/Boolean;": {go: "java.BooleanValueOf($0)"}
       "parseBoolean(Ljava/lang/String;)Z": {go: "java.ParseBoolean($0)"}
@@ -419,6 +465,21 @@ types:
     go: "*uint16"
     supers: [java/lang/Comparable]
     members:
+      "charCount(I)I": {go: "java.CharacterCharCount($0)"}
+      "getType(C)I": {go: "java.CharacterGetType(int32($0))"}
+      "getType(I)I": {go: "java.CharacterGetType($0)"}
+      "isDefined(I)Z": {go: "java.CharacterIsDefined($0)"}
+      "isDefined(C)Z": {go: "java.CharacterIsDefined(int32($0))"}
+      "isISOControl(C)Z": {go: "java.CharacterIsISOControl(int32($0))"}
+      "isISOControl(I)Z": {go: "java.CharacterIsISOControl($0)"}
+      "isJavaIdentifierPart(C)Z": {go: "java.CharacterIsJavaIdentifierPart(int32($0))"}
+      "isJavaIdentifierStart(C)Z": {go: "java.CharacterIsJavaIdentifierStart(int32($0))"}
+      "isSurrogate(C)Z": {go: "java.CharacterIsSurrogate($0)"}
+      "isHighSurrogate(C)Z": {go: "java.CharacterIsHighSurrogate($0)"}
+      "isLowSurrogate(C)Z": {go: "java.CharacterIsLowSurrogate($0)"}
+      "isTitleCase(C)Z": {go: "java.CharacterIsTitleCase(int32($0))"}
+      "reverseBytes(C)C": {go: "java.CharReverseBytes($0)"}
+      "toChars(I)[C": {go: "java.CharacterToChars($0)"}
       "valueOf(C)Ljava/lang/Character;": {go: "java.BoxChar($0)"}
       "toString(C)Ljava/lang/String;": {go: "java.CharToString($0)"}
       "toString(I)Ljava/lang/String;": {go: "java.CodePointToString($0)"}

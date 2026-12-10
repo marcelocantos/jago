@@ -1,0 +1,21 @@
+{
+  "name": "jago",
+  "tags": ["a", "b"]
+}
+43 4 true
+first second third|18
+keep..
+trailing>tab
+quote:.""".and."plain".and.\.backslash
+
+  deeper
+base
+    deepest
+SELECT id, name
+  FROM owners
+ WHERE last_name LIKE 'Fr%'
+ x
+  y
+z| a	b
+|true true
+tab	here é 中 😀 <NUL> <BEL> S <BS><FF><CR> 42

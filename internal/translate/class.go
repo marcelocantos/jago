@@ -418,7 +418,9 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 		switch {
 		case m.static:
 			b.WriteString("func " + c.goName + "_" + m.goName + sig + " {\n" + tr.clinitCall(c) + body + "}\n\n")
-		case m.isDefault:
+		case m.isDefault || m.private:
+			// A default method, or a private instance method (which is
+			// not in the Go interface: it is called directly).
 			self := append([]string{"this " + c.goName}, decl...)
 			b.WriteString("func " + c.goName + "_" + m.goName + "__default(" + strings.Join(self, ", ") + ")" + tr.resultGo(m) + " {\n" + body + "}\n\n")
 		}
@@ -884,11 +886,8 @@ func (tr *translator) emitInterface(c *classInfo) string {
 	b.WriteString("var " + c.goName + "_class *java.Class\n\nfunc init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", java.KindInterface).Describe(func(x any) bool { _, ok := x.(" + c.goName + "); return ok }, nil)\n}\n\n")
 	b.WriteString(tr.emitStatics(c))
 	for _, m := range c.methods {
-		if m.static || m.isDefault {
+		if m.static || m.isDefault || m.private {
 			b.WriteString(tr.emitMethod(m))
-		} else if m.private {
-			tr.diag(Diagnostic{File: c.javaPath(), Line: lineOf(m), Class: c.name, Method: m.key(), Kind: "unsupported-construct", Message: "a private interface method"})
-			tr.failed[m.key()] = true
 		}
 	}
 	// The adapter a lambda for this interface becomes.

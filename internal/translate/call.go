@@ -434,6 +434,20 @@ func (f *fn) appCall(c *call, owner *classInfo) (string, *jtype) {
 	}
 	ownerT := &jtype{k: 'L', name: owner.name}
 	id := m.name + m.desc
+	if owner.isInterface && m.private {
+		// A private interface method is a function of the interface
+		// value, not a member of the Go interface.
+		var recv string
+		if c.kind == recvThis {
+			recv, _ = f.thisFor(owner.name, c.n)
+		} else if c.recv.node != nil {
+			code, st := f.exprTyped(c.recv.node)
+			recv = f.nonNull(f.conv(code, st, ownerT, false, c.recv.node), ownerT, c.recv.node, f.invokeMessage(ownerT, c.sym))
+		} else {
+			recv = f.conv(c.recv.code, c.recv.typ, ownerT, false, c.n)
+		}
+		return owner.goName + "_" + m.goName + "__default(" + list(append([]string{recv}, args...)) + ")", m.result
+	}
 	switch c.kind {
 	case recvSuper:
 		sup := f.cls.super

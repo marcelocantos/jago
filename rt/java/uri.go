@@ -14,10 +14,10 @@ type URI struct {
 	Object
 	input string // as given; toString returns it
 
-	scheme, ssp, authority, userInfo, host, path, query, fragment string
+	scheme, ssp, authority, userInfo, host, path, query, fragment        string
 	hasScheme, hasAuthority, hasUserInfo, hasHost, hasQuery, hasFragment bool
-	port   int32
-	opaque bool
+	port                                                                 int32
+	opaque                                                               bool
 }
 
 var (

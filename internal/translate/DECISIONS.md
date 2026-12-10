@@ -1701,3 +1701,78 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   conversions in messages, the first bad flag instead of all, check
   order, `BigDecimal` `%e`/`%g`, `BigInteger` `%o`/`%x`, `%c` code
   points, `%t` of a long, partial `printf` output.
+
+## D68. java.time (family 6): the JDK's classes ported; the default zone is an input
+
+- **Question.** `java.time` ran on a hand approximation: arithmetic
+  without the JDK's range checks and overflow rules, units and fields
+  the JDK supports answered as unsupported, `until`/`between` across
+  types with made-up messages, and `DateTimeFormatter` as an ad-hoc
+  pattern walker (its `toString` the pattern, its parsing a regex-like
+  reader, its resolution a sketch of `Parsed`). The generator diverged
+  on every seed within its first operations.
+- **Choice.** `rt/java` follows JDK 21's sources (read in
+  `lib/src.zip`, as D66): `LocalDate`, `LocalTime`, `LocalDateTime`,
+  `Instant`, `Duration`, `Period`, `OffsetDateTime`, `ZonedDateTime`,
+  `ZoneOffset`, `ZoneId.of`, `ChronoUnit` (with its durations, every
+  unit including `CENTURIES` to `FOREVER`) and `ChronoField` (with its
+  `ValueRange`s and `checkValidValue`/`checkValidIntValue` messages):
+  `plusDays`' fast path then `Math.addExact` and `ofEpochDay`'s range
+  check, `plusMonths`' unchecked long arithmetic, `plusWithOverflow`,
+  the `minusX(Long.MIN_VALUE)` forms, `Instant.create`'s limits, the
+  `Duration` constructors and `toString`, `Period`'s exact arithmetic,
+  `until` per unit with `from(TemporalAccessor)` and its messages,
+  `Duration.between`'s fallback, `TemporalAmount.addTo`, the
+  `TemporalQueries`. `Duration.parse` and `Period.parse` match the
+  classes' `PATTERN`s and number parsing (`time_parse.go`).
+  `DateTimeFormatter` is a port of `DateTimeFormatterBuilder`'s
+  pattern parsing (adjacent value parsing included), the
+  printer-parsers jago needs (numbers with sign styles, reduced values,
+  `NanosPrinterParser`, English text, literals, settings,
+  `OffsetIdPrinterParser`, `InstantPrinterParser`, the zone-region
+  prefix tree over the JDK's zone ids), the print and parse contexts
+  with optional sections, and `Parsed` with `IsoChronology`'s
+  resolution, `resolveTimeLenient`, the cross-checks and
+  `DateTimeFormatter.parse`'s error wrapping. The ISO formatters,
+  `Instant.toString` (ISO_INSTANT) and the `parse(CharSequence)`
+  methods are built from the same builder.
+- **Refused, named.** Pattern letters outside `uyDMLdQqEahKkHmsSn` and
+  optional sections in `ofPattern` (constant ones at translation, D60);
+  resolving aligned weeks; lenient text parsing; `Temporal`s other than
+  the modelled ones; `Date.toString` in a default zone with rules.
+- **The default zone.** `ZoneId.systemDefault`, `Clock.systemDefaultZone`
+  and the no-argument `now()` methods use `DefaultZone`, which is now
+  an input like the default locale (D61): `JAGO_USER_TIMEZONE`, unset
+  the region `UTC` (what the JVM answers when started with
+  `-Duser.timezone=UTC`; it was the offset `Z`, which printed `Z` where
+  the JVM prints `UTC`).
+- **Not matched, named.** `Parsed.toString` lists its fields in the
+  order of a `HashMap` keyed by `ChronoField`, which follows identity
+  hashes; jago lists them in `ChronoField` order, and the generator
+  sorts them before printing (`sortParsedFields`). Where several parsed
+  fields conflict, which one the JDK reports first follows the same
+  order.
+- **Evidence.** The generator `time` (8 seeds × 4,000 operations;
+  27,549 results and 4,451 exceptions: `DateTimeException`,
+  `UnsupportedTemporalTypeException`, `DateTimeParseException`,
+  `ArithmeticException`, `IllegalArgumentException`,
+  `ZoneRulesException`) agrees with JDK 21, and so do 50 exploratory
+  seeds (101 to 150, 200,000 operations). It covers 470 of the 492
+  modelled `java.time` members; the other 22 are constants. JDK 25's
+  traces are identical to JDK 21's on all 8 seeds. Before the port (the
+  tree at ed23e96a) all 20 seeds tried diverged within their first
+  hundred operations; the first divergences were missing range and
+  overflow checks (`plusDays`, `plusWeeks`, `minusMinutes`,
+  `ZonedDateTime` and `OffsetDateTime` arithmetic, `now(Clock)` at the
+  limits), `DateTimeFormatter.toString`, `Instant.parse` reporting a
+  resolution error where the JDK reports a parse index, `until` on an
+  incompatible temporal (message and the order of the unit check),
+  `ChronoUnit.between` on `OffsetDateTime`, `ZoneOffset.ofTotalSeconds`'
+  range, `Period.ofWeeks` overflow, the units above `DECADES`, and
+  formatting an unsupported field (`Unsupported temporal` instead of
+  `Unsupported field: X`). No round-2 reviewer finding about
+  `java.time` was open at that tree (F6 and F7 of round 1,
+  `r2_time_iso`, `r2_time_smart`, `r2_time_pattern_opt` were fixed in
+  round 2); the hand cases `time_*`, `zoned_datetime`, `date_business`
+  and the refusals `zone_regions`, `zone_conversions_reviewer`,
+  `r2_time_pattern_opt` still pass.

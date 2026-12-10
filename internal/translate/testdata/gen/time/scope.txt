@@ -1,0 +1,21 @@
+# The model types the time generator answers for.
+java/time/LocalDate
+java/time/LocalTime
+java/time/LocalDateTime
+java/time/Instant
+java/time/Duration
+java/time/Period
+java/time/OffsetDateTime
+java/time/ZonedDateTime
+java/time/ZoneOffset
+java/time/ZoneId
+java/time/DayOfWeek
+java/time/Month
+java/time/Clock
+java/time/DateTimeException
+java/time/temporal/ChronoUnit
+java/time/temporal/ChronoField
+java/time/temporal/UnsupportedTemporalTypeException
+java/time/format/DateTimeFormatter
+java/time/zone/ZoneRules
+java/time/zone/ZoneRulesException

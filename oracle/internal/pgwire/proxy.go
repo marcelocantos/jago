@@ -682,6 +682,10 @@ func (c *conn) onClient(typ byte, body []byte) (clientAction, *Trigger) {
 	case 'S':
 		c.pending = append(c.pending, pendItem{kind: pendSync})
 	case 'F':
+		// A function call (pgjdbc's large-object API, fastpath) carries
+		// its own arguments and result outside any statement: it cannot be
+		// compared, so the case cannot be judged (as for COPY).
+		p.anomaly(c, "the function-call protocol is not recorded")
 		c.pending = append(c.pending, pendItem{kind: pendFunction})
 	}
 	if m.err != nil {

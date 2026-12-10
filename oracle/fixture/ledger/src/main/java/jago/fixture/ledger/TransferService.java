@@ -4,6 +4,8 @@
 package jago.fixture.ledger;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,14 @@ import jago.fixture.ledger.Model.TransferRequest;
  * Moves money between two accounts of one tenant. Writes the transfer, both balances and two
  * journal entries, then refuses to leave the debited account negative, which rolls all of it back.
  * After commit it evicts both cached accounts and publishes an event.
+ *
+ * <p>Four properties exist only for the oracle's negative controls, each a deliberately wrong
+ * implementation the oracle must report: {@code ledger.clock-skew} (added to every generated
+ * instant), {@code ledger.clock-truncate} (the unit generated instants are truncated to; MICROS by
+ * default), {@code ledger.id-generator} ({@code random} by default; {@code fixed} is one constant
+ * version-4 UUID, {@code derived} a version-4-shaped UUID computed from the request) and
+ * {@code ledger.entry-order} ({@code debit-first} by default; {@code credit-first} writes the two
+ * journal entries the other way round).
  */
 @Service
 public class TransferService {
@@ -35,12 +46,39 @@ public class TransferService {
     private final RiskClient risk;
     private final TransferEvents events;
     private final CacheManager caches;
+    private final Duration clockSkew;
+    private final ChronoUnit clockUnit;
+    private final String idGenerator;
+    private final boolean creditFirst;
 
-    public TransferService(LedgerStore store, RiskClient risk, TransferEvents events, CacheManager caches) {
+    public TransferService(LedgerStore store, RiskClient risk, TransferEvents events, CacheManager caches,
+            @Value("${ledger.clock-skew:0ms}") Duration clockSkew,
+            @Value("${ledger.clock-truncate:MICROS}") ChronoUnit clockUnit,
+            @Value("${ledger.id-generator:random}") String idGenerator,
+            @Value("${ledger.entry-order:debit-first}") String entryOrder) {
         this.store = store;
         this.risk = risk;
         this.events = events;
         this.caches = caches;
+        this.clockSkew = clockSkew;
+        this.clockUnit = clockUnit;
+        this.idGenerator = idGenerator;
+        this.creditFirst = "credit-first".equals(entryOrder);
+    }
+
+    private UUID newId(String tenant, TransferRequest req) {
+        switch (idGenerator) {
+            case "fixed":
+                return UUID.fromString("0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f");
+            case "derived": {
+                UUID u = UUID.nameUUIDFromBytes((tenant + "|" + req.from() + "|" + req.to() + "|" + req.amount())
+                    .getBytes(StandardCharsets.UTF_8));
+                long msb = (u.getMostSignificantBits() & ~0xF000L) | 0x4000L;
+                return new UUID(msb, u.getLeastSignificantBits());
+            }
+            default:
+                return UUID.randomUUID();
+        }
     }
 
     @Transactional
@@ -59,15 +97,20 @@ public class TransferService {
             throw new LedgerException.AccountNotFound(req.to());
         }
 
-        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        Transfer t = new Transfer(UUID.randomUUID(), tenant, from.id(), to.id(), amount, "COMPLETED", now);
+        Instant now = Instant.now().plus(clockSkew).truncatedTo(clockUnit);
+        Transfer t = new Transfer(newId(tenant, req), tenant, from.id(), to.id(), amount, "COMPLETED", now);
         store.insertTransfer(t);
 
         BigDecimal fromBalance = from.balance().subtract(amount);
         store.updateBalance(tenant, from.id(), fromBalance, now);
         store.updateBalance(tenant, to.id(), to.balance().add(amount), now);
-        store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
-        store.insertEntry(tenant, t.id(), to.id(), amount, now);
+        if (creditFirst) {
+            store.insertEntry(tenant, t.id(), to.id(), amount, now);
+            store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+        } else {
+            store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+            store.insertEntry(tenant, t.id(), to.id(), amount, now);
+        }
 
         if (fromBalance.signum() < 0) {
             throw new LedgerException.InsufficientFunds(from.id());

@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/project"
@@ -107,6 +108,30 @@ func semantic(name string, c *model.Case, n *model.CaseNoise, o project.Options)
 	}
 	mutant, ok := constantClock(c, n)
 	try("every generated instant replaced by 2020-01-01T00:00:00Z", mutant, n, ok)
+	mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Add(time.Second).UTC().Format(time.RFC3339Nano) })
+	try("every generated instant one second later", mutant, n, ok)
+	// Truncation is judged by the replay-wide precision test.
+	if mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Truncate(time.Second).UTC().Format(time.RFC3339) }); ok && hasDigits(n) {
+		rep := Compare(&CompareArgs{Ref: map[string]*model.Case{name: c}, RefOrder: []string{name},
+			Cand: map[string]*model.Case{name: mutant}, Noise: &model.Noise{Cases: map[string]*model.CaseNoise{name: n}}, Options: o})
+		m := Mutation{Case: name, Channel: "semantic", What: "every generated instant truncated to a whole second", Noticed: rep.Result != model.ResultPass}
+		if m.Noticed && len(rep.Cases[0].Differences) > 0 {
+			m.On = rep.Cases[0].Differences[0].Channel
+		}
+		out = append(out, m)
+	} else {
+		out = append(out, Mutation{Case: name, Channel: "semantic", What: "every generated instant truncated to a whole second: not applicable to this case", NA: true})
+	}
+	if RepeatCases(&model.Noise{Cases: map[string]*model.CaseNoise{name: n}}, []string{name}) != nil {
+		rep := CompareCaseRepeat(c, c, c, n, o)
+		m := Mutation{Case: name, Channel: "semantic", What: "a second candidate run that repeats every generated value", Noticed: rep.Result != model.ResultPass}
+		if len(rep.Differences) > 0 {
+			m.On = rep.Differences[0].Channel
+		}
+		out = append(out, m)
+	} else {
+		out = append(out, Mutation{Case: name, Channel: "semantic", What: "a second candidate run that repeats every generated value: not applicable to this case", NA: true})
+	}
 	mutant, ok = dropPredicate(c)
 	try("a predicate removed from a read", mutant, n, ok)
 	mutant, ok = changeScale(c)
@@ -154,6 +179,82 @@ func constantClock(c *model.Case, n *model.CaseNoise) (*model.Case, bool) {
 		return nil, false
 	}
 	return &cp, true
+}
+
+// rewriteClock rewrites every instant the noise says was generated,
+// wherever it appears in the recording.
+func rewriteClock(c *model.Case, n *model.CaseNoise, f func(time.Time) string) (*model.Case, bool) {
+	generated := map[string]bool{}
+	for _, e := range n.Entries {
+		if e.Class == project.ClassTime {
+			generated[e.Sample] = true
+		}
+	}
+	if len(generated) == 0 {
+		return nil, false
+	}
+	b, _ := json.Marshal(c)
+	out := instantRE.ReplaceAllStringFunc(string(b), func(m string) string {
+		norm := project.NormalizeLeaf(m)
+		if !generated[norm] {
+			return m
+		}
+		t, ok := InstantOf(norm)
+		if !ok {
+			return m
+		}
+		return f(t)
+	})
+	if out == string(b) {
+		return nil, false
+	}
+	var cp model.Case
+	dec := json.NewDecoder(strings.NewReader(out))
+	dec.UseNumber()
+	if err := dec.Decode(&cp); err != nil {
+		return nil, false
+	}
+	// The oracle's own timings are not the service's clock.
+	cp.Steps, cp.HTTP, cp.Started, cp.Dumped = c.Steps, rehttp(cp.HTTP, c.HTTP), c.Started, c.Dumped
+	for i := range cp.SQL {
+		if i < len(c.SQL) {
+			cp.SQL[i].At = c.SQL[i].At
+		}
+	}
+	for i := range cp.Messages {
+		if i < len(c.Messages) {
+			cp.Messages[i].Seen = c.Messages[i].Seen
+		}
+	}
+	for i := range cp.Outbound {
+		if i < len(c.Outbound) {
+			cp.Outbound[i].At = c.Outbound[i].At
+		}
+	}
+	for i := range cp.Peer {
+		if i < len(c.Peer) {
+			cp.Peer[i].Time = c.Peer[i].Time
+		}
+	}
+	return &cp, true
+}
+
+func rehttp(mut, orig []model.Exchange) []model.Exchange {
+	for i := range mut {
+		if i < len(orig) {
+			mut[i].Sent, mut[i].Received = orig[i].Sent, orig[i].Received
+		}
+	}
+	return mut
+}
+
+func hasDigits(n *model.CaseNoise) bool {
+	for _, e := range n.Entries {
+		if e.Class == project.ClassTime && e.Digits >= 3 {
+			return true
+		}
+	}
+	return false
 }
 
 var andRE = regexp.MustCompile(`(?i)\s+AND\s+[A-Za-z_."]+\s*=\s*\$\d+`)

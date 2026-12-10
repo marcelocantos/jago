@@ -60,6 +60,32 @@ passed before may fail now. That is intended.
 - **Values that cannot be canonicalised are errors** naming their type,
   never compared raw.
 
+## Changed after the second review (10 December 2026)
+
+After the second T2 review ([../docs/reviews/T2-review-round2.md](../docs/reviews/T2-review-round2.md)),
+D21 to D26 in [DECISIONS.md](DECISIONS.md):
+
+- **An induced outage is timed from the answer.** `brokerDown` needs
+  `downAfter` (longer than the service's own delivery timeout); the old
+  `downFor` timed it from the request's start, so whether the event was
+  lost depended on how long the request took (D21).
+- **A held schedule waits for the lock, not the clock**: `awaitLockWait: N`
+  instead of a fixed `settle` (D22).
+- **A generated instant must lie between its step's request and the
+  moment the oracle first saw it**, on the candidate's own run, widened
+  only by the measured database clock offset and the value's resolution;
+  it must keep the reference's sub-second precision (a replay-wide test,
+  false alarm at most 10^-5) and every fixed separation the reference
+  showed (D23).
+- **Generated values must be fresh**: `replay` runs the cases with
+  generated UUIDs or instants a second time and requires different values
+  where every reference run had them (`--repeat=false` skips it, and the
+  report says so) (D24).
+- **The report lists what it did not compare**, per case and per varying
+  position, with the check applied instead and how loose it was, and what
+  the oracle never observes (D25).
+- The function-call protocol makes a case an error, as COPY does (D25).
+
 ## Running
 
 Requirements: Go 1.27, Docker, and for the fixture Java 21 and Gradle 9.
@@ -75,7 +101,9 @@ make oracle-vet              # go vet ./oracle/...
 make oracle-test             # go test ./oracle/... (starts PostgreSQL in Docker, runs pgjdbc)
 make oracle-selftest         # acceptance items 1 and 3, end to end (about 8 minutes)
 make oracle-selftest-full    # the same plus four more negative controls and a late-event control
+make oracle-selftest-single  # generated values on a one-case reference (wrong clocks, wrong ids)
 make oracle-selftest-concurrent  # two complete self-tests at once; both must pass
+make oracle-selftest-concurrent-loaded  # the same beside a deliberate CPU and disk load
 ```
 
 The self-tests are long: run them detached with
@@ -86,8 +114,8 @@ The commands:
 ```sh
 jago-oracle record  --suite S --stand J --out DIR [--case NAME]...
 jago-oracle noise   --suite S --stand J --ref DIR --out FILE [--controls N]
-jago-oracle replay  --suite S --stand C --ref DIR --noise FILE --report R
-jago-oracle compare --suite S --ref DIR --cand DIR --noise FILE --report R
+jago-oracle replay  --suite S --stand C --ref DIR --noise FILE --report R [--repeat=false]
+jago-oracle compare --suite S --ref DIR --cand DIR --noise FILE --report R [--repeat DIR]
 jago-oracle selfcheck --suite S --ref DIR --noise FILE
 jago-oracle expect  --report R --case C --channel CH
 jago-oracle show PATH
@@ -100,8 +128,10 @@ jago-oracle clean
   when a reference answer does not meet the case's `expect`.
 - `noise` runs `N` control recordings (default 2, so 3 runs in all) into
   `FILE.controls/` and writes what differed between identical runs.
-- `replay` records the candidate into `R.recording/`, compares it with the
-  reference under the noise, writes the report `R` and prints it.
+- `replay` records the candidate into `R.recording/`, records the cases
+  with generated values a second time into `R.recording.repeat/` (unless
+  `--repeat=false`), compares with the reference under the noise, writes
+  the report `R` and prints it, including what each case did not compare.
 - `compare` does the comparison of two existing recordings.
 - `selfcheck` mutates the reference on every channel (a changed value
   outside the noise, a dropped item, a duplicated item) and fails unless
@@ -144,8 +174,8 @@ timeouts:                       # every wait; each expiry is an error naming wha
   peerQuery: 10s
   databaseStart: 120s           # also the wait for PostgreSQL to recover after a crash
   brokerStart: 120s
-  clockTolerance: 2s            # slack on a generated instant's window
-requestTimeout: 30s
+  clockTolerance: 2s            # added to an instant's window only when the implementation's clock is not shown to be the host's
+requestTimeout: 120s
 
 postgres:
   image: postgres:16
@@ -185,7 +215,10 @@ cases:
             - {name: before, at: before-commit, sql: "SELECT count(*) FROM transfers"}
             - {name: after, at: after-end, table: transfers, sql: "SELECT …"}
           fail: {commit: drop-before-commit}      # or drop-commit-ack, stubDown: risk, brokerDown: true
-                                                  # (stubDown and brokerDown take downFor: 10s)
+                                                  # stubDown and brokerDown take downAfter: 10s (down until
+                                                  # 10s after the answer; required for brokerDown, longer
+                                                  # than the service's delivery timeout) and downFor (from
+                                                  # the request's start)
       - request: {name: read-back, method: GET, path: "/transfers/${transferId}"}
       - peer: {name: afterwards, sql: "SELECT id, balance FROM accounts ORDER BY id"}   # runs now
       - pause: 100ms
@@ -201,7 +234,7 @@ cases:
             - start: first
             - awaitHeld: h1
             - start: second
-            - settle: 500ms
+            - awaitLockWait: 1                    # until a session of this database waits for a lock
             - release: h1
             - await: first
             - await: second
@@ -299,10 +332,15 @@ separate, uncompared list and counted in the report. Work that happens
 after a step's answer and before the next step (or the settle period)
 belongs to that step; SQL before the first step is the `startup` step.
 
-Each case in a report lists under `lenient` what it did not check, or
-checked loosely: masked positions by class, opt-outs in force,
-housekeeping not compared. `info` lists header and session-setting
-differences that are recorded but not compared.
+Each case in a report lists under `lenient` a summary of what it did not
+check, or checked loosely, and under `leniencies` one entry per varying
+position and per relaxed channel: what it is, the check applied instead
+of equality on this run, and the residual (an instant's window and its
+width; "any fresh UUID of this version passes"). They are generated from
+what the comparator did. `info` lists header and session-setting
+differences that are recorded but not compared. The report as a whole
+names the candidate's second run, the precision test's result, and
+`limits`, what the oracle never observes.
 
 ### Noise
 
@@ -319,16 +357,32 @@ a value of the same class (UUID, timestamp, number, word) there.
 
 Masked and correlated values are checked for plausibility:
 
-- an instant must fall in the window its step occupied in the
-  candidate's own run, offset as in every reference run (a value read
-  back in a later step is anchored to the step that generated it), ±
-  `timeouts.clockTolerance`;
-- a UUID keeps the version every reference run used, and may not repeat
-  in another case where the reference generated a different one;
+- an instant must fall between the moment its step's request was sent
+  (a value read back in a later step is anchored to the step that
+  generated it) and the moment the oracle first saw it on any channel,
+  on the candidate's own run, offset as far as every reference run's
+  was; the window is widened only by the database's measured clock
+  offset and the value's own resolution (and by
+  `timeouts.clockTolerance` when the implementation's clock is not shown
+  to be the host's);
+- an instant keeps the reference's sub-second precision: the digits all
+  the candidate's instants lost are tested across the replay, and
+  reported when a candidate with the reference's precision would lose
+  that many with probability at most 10^-5;
+- a UUID keeps the version every reference run used, may not repeat in
+  another case where the reference generated a different one, and must
+  differ in the candidate's second run where every reference run's
+  differed (instants too);
 - two generated values that differed in the reference (UUIDs, or instants
   at least a second apart) may not collapse into one;
 - between neighbouring varying instants, and between varying numbers
-  (sequence ids), the order every reference run agreed on must hold.
+  (sequence ids), the order every reference run agreed on must hold, and
+  two instants separated by the same amount in every run (at least a
+  second, or both with microseconds) keep that separation exactly.
+
+The report lists, for every case, each varying position with the check
+applied and its residual (for an instant, its window and the window's
+width), and everything else the case did not compare exactly.
 
 Only leaf values may vary. If identical runs differ in structure (an item
 present in one and absent in another, a different count) or in a field
@@ -360,7 +414,20 @@ service) and derive the noise again.
   different risk path (outbound); and a positive control,
   [stand-late-event.yaml](fixture/ledger/stand-late-event.yaml), which
   publishes each event 600ms after its commit and must replay clean.
-- `make oracle-selftest-concurrent` runs two complete self-tests at once.
+- `make oracle-selftest-full` also replays: a producer that keeps its
+  event past the outage (`broker-down`, message); a clock a second late,
+  whole-second instants and millisecond instants (`transfer-ok`, http); a
+  constant id and an id derived from the request (`transfer-ok`, http);
+  journal entries written in the other order (`transfer-ok` and the
+  parallel step of `concurrent-parallel`, sql); a reversed account list
+  with unchanged SQL (`list-accounts`, http). Each must be reported.
+- `make oracle-selftest-single` records `transfer-ok` alone and replays a
+  fresh JVM (must pass) and the clock and id controls (each must be
+  reported): the reference the second review found too small to catch
+  them.
+- `make oracle-selftest-concurrent` runs two complete self-tests at once;
+  `make oracle-selftest-concurrent-loaded` does so beside 8 spinning
+  processes and 2 loops writing, syncing and reading 512 MiB.
 - `go test ./oracle/...` includes the proxy tests that run scripts
   through pgjdbc and through pgx and require the same record (every type
   and protocol shape listed above), a test of each induced failure
@@ -420,9 +487,14 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   are shown in `info`, not compared; driver housekeeping `SET`s are not
   compared.
 - **Masked values are checked for plausibility, not value.** An instant
-  generated within its step's time but wrong by less than the step's
-  length plus the tolerance passes; a varying word or a number with no
-  agreed order is checked only for its kind (counted under `lenient`).
+  wrong by less than the time between its request and its first sighting
+  passes (the report gives each window's width); one instant truncated to
+  milliseconds is below the precision test's power; a varying word or a
+  number with no agreed order is checked only for its kind. The report
+  lists each under `leniencies`.
+- **Work the service schedules more than `settleQuiet` after its last
+  observed activity** is not waited for: the service is stopped, and the
+  work is lost from the record.
 - **Two control runs can miss rare noise.** A value that happens not to
   vary in three runs is compared exactly; if it varies in the candidate's
   run the report shows a false difference. More `--controls` reduce this.

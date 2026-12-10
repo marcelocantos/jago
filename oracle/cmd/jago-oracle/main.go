@@ -47,8 +47,8 @@ second implementation.
 Usage:
   jago-oracle record --suite S --stand J --out DIR [--case NAME]...
   jago-oracle noise  --suite S --stand J --ref DIR --out FILE [--controls N]
-  jago-oracle replay --suite S --stand C --ref DIR --noise FILE --report R
-  jago-oracle compare --suite S --ref DIR --cand DIR --noise FILE --report R
+  jago-oracle replay --suite S --stand C --ref DIR --noise FILE --report R [--repeat=false]
+  jago-oracle compare --suite S --ref DIR --cand DIR --noise FILE --report R [--repeat DIR]
   jago-oracle selfcheck --suite S --ref DIR --noise FILE
   jago-oracle expect --report R --case C --channel CH
   jago-oracle show PATH          (a recording directory, case file, noise file or report)
@@ -303,6 +303,7 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 	noisePath := fs.String("noise", "", "noise file")
 	reportPath := fs.String("report", "", "report file")
 	recDir := fs.String("recording", "", "where the candidate's recording goes (default: <report>.recording)")
+	repeat := fs.Bool("repeat", true, "run the cases with generated values a second time and require fresh values (D24)")
 	if err := fs.Parse(args); err != nil {
 		return exitError, usageError(err.Error())
 	}
@@ -330,7 +331,20 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 		return exitError, err
 	}
 	fmt.Fprintf(stderr, "jago-oracle: candidate recorded in %.0fs → %s\n", time.Since(start).Seconds(), dir)
-	return compareDirs(s, *ref, dir, &noise, *reportPath, stdout)
+	repeatDir := ""
+	if *repeat {
+		cases := compare.RepeatCases(&noise, refMan.Cases)
+		if len(cases) > 0 {
+			repeatDir = dir + ".repeat"
+			start := time.Now()
+			fmt.Fprintf(stderr, "jago-oracle: second candidate run of %d cases with generated values → %s\n", len(cases), repeatDir)
+			if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: repeatDir, Cases: cases, Log: stderr}); err != nil {
+				return exitError, err
+			}
+			fmt.Fprintf(stderr, "jago-oracle: second run recorded in %.0fs\n", time.Since(start).Seconds())
+		}
+	}
+	return compareDirs(s, *ref, dir, repeatDir, &noise, *reportPath, stdout)
 }
 
 func cmdCompare(args []string, stdout io.Writer) (int, error) {
@@ -340,6 +354,7 @@ func cmdCompare(args []string, stdout io.Writer) (int, error) {
 	cand := fs.String("cand", "", "candidate recording")
 	noisePath := fs.String("noise", "", "noise file")
 	reportPath := fs.String("report", "", "report file")
+	repeatDir := fs.String("repeat", "", "the candidate's second recording of the cases with generated values (optional)")
 	if err := fs.Parse(args); err != nil {
 		return exitError, usageError(err.Error())
 	}
@@ -354,10 +369,10 @@ func cmdCompare(args []string, stdout io.Writer) (int, error) {
 	if err := model.ReadJSON(*noisePath, &noise); err != nil {
 		return exitError, err
 	}
-	return compareDirs(s, *ref, *cand, &noise, *reportPath, stdout)
+	return compareDirs(s, *ref, *cand, *repeatDir, &noise, *reportPath, stdout)
 }
 
-func compareDirs(s *suite.Suite, refDir, candDir string, noise *model.Noise, reportPath string, stdout io.Writer) (int, error) {
+func compareDirs(s *suite.Suite, refDir, candDir, repeatDir string, noise *model.Noise, reportPath string, stdout io.Writer) (int, error) {
 	refMan, refCases, err := model.LoadRecording(refDir)
 	if err != nil {
 		return exitError, err
@@ -372,9 +387,21 @@ func compareDirs(s *suite.Suite, refDir, candDir string, noise *model.Noise, rep
 	if noise.Stand != refMan.Stand {
 		return exitError, fmt.Errorf("the noise file was derived from stand %q but the reference was recorded from %q", noise.Stand, refMan.Stand)
 	}
+	var repeat map[string]*model.Case
+	if repeatDir != "" {
+		repMan, rc, err := model.LoadRecording(repeatDir)
+		if err != nil {
+			return exitError, err
+		}
+		if repMan.Stand != candMan.Stand {
+			return exitError, fmt.Errorf("the second run was recorded from stand %q, the candidate from %q", repMan.Stand, candMan.Stand)
+		}
+		repeat = rc
+	}
 	rep := compare.Compare(&compare.CompareArgs{
 		Suite: s.Name, Reference: refMan.Stand + " (" + refDir + ")", Candidate: candMan.Stand + " (" + candDir + ")",
-		Ref: refCases, RefOrder: refMan.Cases, Cand: candCases, Noise: noise, Options: project.OptionsFor(s),
+		Ref: refCases, RefOrder: refMan.Cases, Cand: candCases, Repeat: repeat, RepeatDir: repeatDir,
+		Noise: noise, Options: project.OptionsFor(s),
 	})
 	rep.Tool = runner.Tool
 	if err := model.WriteJSON(reportPath, rep); err != nil {

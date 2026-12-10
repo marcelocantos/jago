@@ -28,7 +28,7 @@ ORACLE_FIXTURE := oracle/fixture/ledger
 ORACLE_SCRATCH ?= $(shell scratch-root 2>/dev/null || echo "$${TMPDIR:-/tmp}")
 ORACLE_JAVA_HOME ?= $(or $(JAVA_HOME),$(shell /usr/libexec/java_home -v 21 2>/dev/null))
 
-.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest oracle-selftest-full oracle-selftest-concurrent
+.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest oracle-selftest-full oracle-selftest-single oracle-selftest-concurrent oracle-selftest-concurrent-loaded
 
 oracle-bin:
 	go build -o $(ORACLE_BIN) ./oracle/cmd/jago-oracle
@@ -48,14 +48,30 @@ oracle-test: oracle-fixture
 oracle-selftest: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest.sh "$(ORACLE_SCRATCH)"
 
-# The self-test plus one real negative control per further channel
-# (SQL, transaction, message, outbound); about twice as long.
+# The self-test plus real negative controls (one per further channel, a
+# producer that outlives the broker outage, wrong clocks, wrong id
+# generators, row order), the late-event positive control, and the
+# single-case checks of oracle-selftest-single; several times as long.
 oracle-selftest-full: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" ORACLE_EXTRA_NEGATIVES=1 oracle/selftest.sh "$(ORACLE_SCRATCH)"
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest-single.sh "$(ORACLE_SCRATCH)"
+
+# Generated values on a reference of one case: a fresh JVM passes; a clock
+# a second late, whole-second instants, a constant id and an id derived
+# from the request are each reported.
+oracle-selftest-single: oracle-fixture oracle-bin
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest-single.sh "$(ORACLE_SCRATCH)"
 
 # Two self-tests at once: runs on one machine must not disturb each other.
 oracle-selftest-concurrent: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest-concurrent.sh "$(ORACLE_SCRATCH)"
+
+# The same with a deliberate CPU and disk load beside it (see
+# oracle/selftest-concurrent.sh: ORACLE_LOAD_CPU spinning processes, 8 by
+# default, and ORACLE_LOAD_IO loops writing, syncing and reading 512 MiB,
+# 2 by default).
+oracle-selftest-concurrent-loaded: oracle-fixture oracle-bin
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" ORACLE_LOAD=1 oracle/selftest-concurrent.sh "$(ORACLE_SCRATCH)"
 
 # Lombok and MapStruct for the front end's annotation-processor test.
 # They are fetched into a scratch directory, never into the repository.

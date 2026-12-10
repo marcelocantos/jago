@@ -20,6 +20,6 @@ command:
   - --ledger.insufficient-funds-code=funds_insufficient
 ready:
   http: /
-  timeout: 120s
+  timeout: 300s
 stop:
-  timeout: 20s
+  timeout: 60s

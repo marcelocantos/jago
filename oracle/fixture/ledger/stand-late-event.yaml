@@ -1,10 +1,13 @@
 # Copyright 2026 Marcelo Cantos
 # SPDX-License-Identifier: Apache-2.0
 #
-# Positive control: the same build, publishing each event 600ms after its
+# Positive control: the same build, publishing each event 300ms after its
 # commit on another thread. The oracle must wait for it (settle on broker
 # activity) and record it, so a replay against the normal reference
-# passes.
+# passes. 300ms, not 600ms as before: the delay must stay well inside
+# timeouts.settleQuiet (1s) on a loaded machine, or the service is stopped
+# before it publishes and the control fails for the oracle's stated limit,
+# not for a defect (D22).
 name: ledger-jvm-late-event
 command:
   - ${env:JAVA_HOME}/bin/java
@@ -18,9 +21,9 @@ command:
   - --spring.datasource.password=${DB_PASSWORD}
   - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
   - --ledger.risk-url=${STUB_RISK_URL}
-  - --ledger.event-delay=600ms
+  - --ledger.event-delay=300ms
 ready:
   http: /
-  timeout: 120s
+  timeout: 300s
 stop:
-  timeout: 20s
+  timeout: 60s

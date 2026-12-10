@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Presence says which side of a walk has a value.
@@ -39,10 +40,14 @@ func Walk(path []string, ref, other any, fn Visit) {
 		}
 		keys := map[string]bool{}
 		for k := range a {
-			keys[k] = true
+			if !Hidden(k) {
+				keys[k] = true
+			}
 		}
 		for k := range b {
-			keys[k] = true
+			if !Hidden(k) {
+				keys[k] = true
+			}
 		}
 		names := make([]string, 0, len(keys))
 		for k := range keys {
@@ -88,6 +93,27 @@ func Walk(path []string, ref, other any, fn Visit) {
 		}
 		fn(path, ref, other, Both, false)
 	}
+}
+
+// Seen is the key under which an item carries when the oracle first saw
+// it. Keys that start with "~" are never compared, walked or sorted on.
+const Seen = "~seen"
+
+// Hidden reports whether a key is information the comparison ignores.
+func Hidden(k string) bool { return strings.HasPrefix(k, "~") }
+
+// SeenAt reads an item's first-sighting time.
+func SeenAt(item any) (time.Time, bool) {
+	m, ok := item.(map[string]any)
+	if !ok {
+		return time.Time{}, false
+	}
+	s, _ := m[Seen].(string)
+	if s == "" {
+		return time.Time{}, false
+	}
+	t, err := time.Parse(time.RFC3339Nano, s)
+	return t, err == nil
 }
 
 // LeafEqual compares two scalars exactly: a JSON number by its text, so
@@ -163,6 +189,9 @@ func ItemStep(item any) int {
 		return -1
 	}
 	s, _ := m["step"].(string)
+	if s == "" {
+		s, _ = m[HiddenStep].(string)
+	}
 	head, _, _ := strings.Cut(s, ":")
 	n, err := strconv.Atoi(head)
 	if err != nil {

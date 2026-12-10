@@ -202,9 +202,6 @@ func Report(w io.Writer, r *model.Report) {
 		if c.Error != "" {
 			fmt.Fprintf(w, "      %s\n", firstLines(c.Error, 6))
 		}
-		for _, l := range c.Lenient {
-			fmt.Fprintf(w, "      not checked: %s\n", l)
-		}
 		for _, d := range c.Differences {
 			more := ""
 			if d.More > 0 {
@@ -218,6 +215,33 @@ func Report(w io.Writer, r *model.Report) {
 			if d.Detail != nil {
 				fmt.Fprintf(w, "        detail:   %s\n", compact(d.Detail))
 			}
+		}
+		if len(c.Lenient) > 0 || len(c.Leniencies) > 0 {
+			fmt.Fprintf(w, "      not compared exactly in this case:\n")
+		}
+		for _, l := range c.Lenient {
+			fmt.Fprintf(w, "        - %s\n", l)
+		}
+		for _, l := range c.Leniencies {
+			at := l.Channel + l.Path
+			fmt.Fprintf(w, "        - %s %s: %s\n", at, l.What, l.Check)
+			if l.Residual != "" {
+				fmt.Fprintf(w, "            residual: %s\n", l.Residual)
+			}
+		}
+	}
+	if r.Repeat != "" {
+		fmt.Fprintf(w, "second candidate run (generated values must vary): %s\n", r.Repeat)
+	} else {
+		fmt.Fprintf(w, "second candidate run: none; generated values were not checked to vary between candidate runs\n")
+	}
+	if r.Precision != "" {
+		fmt.Fprintf(w, "precision of generated instants: %s\n", r.Precision)
+	}
+	if len(r.Limits) > 0 {
+		fmt.Fprintf(w, "never observed, in any case:\n")
+		for _, l := range r.Limits {
+			fmt.Fprintf(w, "  - %s\n", l)
 		}
 	}
 	fmt.Fprintf(w, "result: %s (%d passed, %d failed, %d errors)\n", strings.ToUpper(r.Result), r.Passed, r.Failed, r.Errors)

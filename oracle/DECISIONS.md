@@ -426,3 +426,289 @@ Each of these is shown in the report (`lenient` per case, or `info`):
   or extended protocol (a statement with its values written into its
   text already differs by text), and the kind of a transport failure
   beyond refused, closed or timed out.
+
+## D21. An induced outage is timed from the answer (10 December 2026)
+
+Prompted by the second T2 review
+([../docs/reviews/T2-review-round2.md](../docs/reviews/T2-review-round2.md),
+new finding 1).
+
+**Question.** `broker-down` lost its event in the reference and both
+control runs and delivered it in the replay, when several oracle runs
+shared the machine. What made the induced failure depend on load, and
+how is every induced failure made deterministic in what the service
+observes?
+
+**Cause.** The outage ran from the request's start for `downFor: 10s`.
+The service hands the event to its producer after the commit, before it
+answers; the producer gives up `delivery.timeout.ms` (5s) after that
+send. On a quiet machine the send happened about a second into the
+outage and expired at about six seconds: lost. On a loaded machine the
+request took eight seconds before it sent, so the send would expire at
+thirteen, three seconds after the broker came back: delivered. The
+outcome depended on how long the request took, which is the machine's
+load, not the service's behaviour.
+
+**Choice.** A stub or broker outage now lasts until `downAfter` after the
+answer has arrived (and at least `downFor` after the start, which is
+kept). Everything the service does on the request's thread happens
+before its answer, so a producer's record is created before the outage's
+end minus `downAfter`; with `downAfter` longer than the service's own
+delivery timeout it expires before the broker returns, however long the
+request took. `brokerDown` without `downAfter` is refused when the suite
+loads, with the reason. The ledger's `broker-down` uses `downAfter: 10s`
+against a 5s delivery timeout (a send that waits on metadata gives up
+after `max.block.ms`, 10s, also before the answer). The alternative the
+review offered, failing the send on the request thread, would change the
+fixture's behaviour (the event would no longer be after commit and
+fire-and-forget) to suit the oracle; the outage timing is the oracle's
+own mistake, so it is fixed there.
+
+**Measured.** At a load average of 160 to 200 (other agents' builds), the
+reference's first request in `broker-down` took 22s; the fixture's log
+shows `Expiring 1 record(s) … 5184 ms has passed since batch creation`,
+and the broker came back ten seconds after the answer. The case recorded
+one message, key `a2`, in the reference and in every control and replay
+run listed in the final report of this round (see the run log in the
+oracle maker's final message). Negative control
+`stand-negative-retry.yaml` keeps the record for 60s, so it outlives the
+outage: reported on `broker-down`'s message channel.
+
+**Other induced failures and timing-dependent steps, examined for the
+same weakness** (a window that races the service's own retry or
+timeout):
+
+- `stubDown` (`transfer-risk-unreachable`): the risk call is made on the
+  request thread before the answer, the stub refuses connections from
+  before the request is sent until after its answer, and the fixture's
+  client does not retry. Deterministic as it was; `downAfter` is
+  available for a service that calls a stub after answering.
+- `drop-before-commit`, `drop-commit-ack`, `during` observations and
+  holds: triggered by the protocol message itself in the proxy, not by
+  time. Deterministic.
+- `concurrent-held` released the held commit after `settle: 500ms`,
+  assuming the second transfer had reached the row lock by then. On a
+  loaded machine it may not have: the recording is the same for the
+  fixture, but a candidate without the lock (a lost update) would then
+  not be caught, because the interleaving the case claims did not happen.
+  Replaced by `awaitLockWait: 1` (D22).
+- The settle period (`timeouts.settleQuiet`, 1s): work the service starts
+  more than that after its last observed activity is not waited for. The
+  late-event positive control published 600ms after commit, leaving
+  400ms of margin on a loaded machine; it now publishes after 300ms. The
+  limit itself stays (README, Known limits): the oracle cannot know that
+  a service has work scheduled.
+- Bounds that expire under load make a run an error, never a pass, but a
+  gate that errors under load is no gate. The fixture's stands now allow
+  300s to start and 60s to stop, and the suite 120s per request,
+  `settleMax` 180s and `messagesMax` 120s. Measured on 10 December 2026:
+  a JVM took 108s to start and a GET five seconds.
+
+**Cost.** `broker-down` takes ten seconds longer, plus the request.
+Suites that used `brokerDown` with `downFor` alone must add `downAfter`
+(none outside `oracle/` did).
+
+## D22. Interleavings wait for the database, not the clock (10 December 2026)
+
+**Question.** How does a held schedule know the second request is waiting
+for the first's lock before it releases the first's commit?
+
+**Choice.** A schedule operation `awaitLockWait: N` polls
+`pg_stat_activity` on the oracle's own connection until at least N
+sessions of the case's database wait for a lock, bounded by
+`timeouts.holdWait`. Whether it saw them is recorded as an induced item
+(`lock-wait:N`, fired true or false) and compared on the transaction
+channel like a hold; a reference or control run that did not see the wait
+is an error (the case does not exercise what it says). A candidate that
+does not lock, and does not block on the first transfer's row update
+either, shows `fired: false`: reported.
+
+**Why.** Both a correct implementation (waiting in `SELECT … FOR UPDATE`)
+and a lost-update one (waiting in its `UPDATE` on the row the first
+transfer changed) block on a lock; the poll sees either, on any machine.
+
+**Cost.** One query every 10ms during the wait.
+
+## D23. Generated instants: request to first sighting, precision, relations (10 December 2026)
+
+Prompted by the second T2 review, new finding 2: an instant one second
+late and an instant truncated to a whole second both passed (D3's window
+was the step's start and end ± 2s).
+
+**Choice.**
+
+1. *Window.* The recording now keeps when the oracle sent each request and
+   read its answer, when the proxy received each statement, when each stub
+   call arrived, when each peer observation answered, when each broker
+   record first appeared in the log (the oracle polls the end offsets
+   every 50ms while the service runs), and when the state was read. An
+   instant generated by the service cannot precede the request that made
+   it, and cannot follow the first moment the oracle saw it anywhere. So
+   noise records, across all runs, how far each value lay from those two
+   bounds (`rule: seen`, `loNs`, `hiNs`, nanoseconds; normally a value lies
+   inside both, and a value read back from an earlier step lies before its
+   anchor, which is then allowed). On replay the window is computed on the
+   candidate's own run: [its anchor step's start + min(loNs,0), its first
+   sighting + max(hiNs,0)].
+2. *Clocks measured.* The window is widened only by what was measured:
+   the database's clock offset (ten readings of `clock_timestamp()`
+   between two readings of the oracle's clock, five at the start and five
+   at the end; offset from the shortest round trip, uncertainty half that
+   round trip plus half the drift between start and end), and the value's
+   own resolution below (a reading truncated to microseconds may be up to
+   one microsecond before the moment it was taken). The implementation's
+   clock is the host's when its HTTP listener belongs to the process group
+   the oracle started (checked with `lsof` since D18), which is the case
+   for every stand the oracle can run; when that is not shown,
+   `timeouts.clockTolerance` is added on both sides and the report says
+   so. On the loaded machine of 10 December the database's offset was
+   -0.2ms to -0.7ms with an uncertainty of 0.2ms to 2.2ms.
+3. *Precision is form.* Noise keeps the most significant fractional
+   digits any run gave each instant (`digits`). Under the hypothesis that
+   a candidate has the reference's precision, the trailing digits of its
+   values are uniform, so a value loses j trailing digits with probability
+   0.9·0.1^j. The replay adds up the digits all the candidate's generated
+   instants lost and computes, exactly by convolution, the probability of
+   losing that many or more; at or below 10^-5 every case with a coarser
+   value is reported. False alarm: at most 10^-5 per replay. One value
+   truncated to whole seconds beside one millisecond Kafka timestamp gives
+   about 2·10^-6 (reported); ten values truncated to milliseconds, far
+   below 10^-5 (reported); a single value truncated to milliseconds, 10^-3
+   (not reported by precision: a named limit).
+4. *Relations.* Orderings every run agreed on are kept (D3). New: two
+   instants whose difference was the same in every run (an expiry an hour
+   after a creation) must keep exactly that difference, when the
+   difference is at least a second or both carry at least five fractional
+   digits (coarse clocks read close together can coincide in their
+   difference by chance). Equal instants are one correlated group and
+   must hold one value (D3).
+5. *Report.* Every masked instant is listed with the window it was given
+   on this run, its width, and the slack and its causes.
+
+**Measured on the review's stands** (`stand-plus1s.yaml`,
+`stand-truncate.yaml`, on a reference of `transfer-ok` alone): see the
+oracle maker's final message of this round and the README.
+
+**Alternatives.** A fixed tolerance smaller than 2s (still arbitrary, and
+wrong on a loaded machine where a request takes seconds); comparing
+instants to the reference's values (they differ by the time between
+runs).
+
+**What remains.** An instant wrong by less than the time between its
+request and its first sighting passes: for a statement that carries it,
+the window is the request's processing time up to that statement
+(milliseconds on a quiet machine, seconds under load; the report gives
+each window's width). A record timestamp the oracle first sees only after
+a later poll is bounded by that poll (50ms). An instant first seen only in
+the final state is bounded by the end of the case. Precision is tested
+across the replay, so one value truncated by three digits is below the
+test's power. Old noise files and recordings (without timings) keep D3's
+rule and say so in the report.
+
+**Cost.** Recordings and noise files carry more fields; old ones still
+load.
+
+## D24. Generated identifiers must be fresh in a second candidate run (10 December 2026)
+
+Prompted by the second T2 review, new finding 3: one constant version-4
+UUID passed a reference holding only `transfer-ok`.
+
+**Question.** Check the candidate's value against every value the
+reference and control runs produced for any case, or run the candidate's
+generating cases twice?
+
+**Choice.** Twice. A constant that never appeared in the reference (the
+review's `11111111-…`) is not caught by comparing with the reference's
+values at all, and an id computed from the request differs between cases
+but repeats between runs. Noise now marks each position where every run
+produced a different value (`distinct`). `replay` records the cases that
+have a distinct UUID or instant a second time (`R.recording.repeat/`,
+named in the report) and requires each such value to differ between the
+candidate's two runs. `--repeat=false` skips it, and every UUID position
+in the report then says it was not checked against a second run.
+`compare --repeat DIR` takes a second recording. The cross-case check
+(D3) stays.
+
+**False alarm.** None for a correct candidate unless its generator
+repeats a value between runs (for random UUIDs about 2^-122).
+
+**Cost.** A replay runs those cases twice (12 of the ledger's 24). The
+self-test's negative controls other than the id generators replay with
+`--repeat=false`, since they test other channels; the positive controls
+replay with it.
+
+**Negative controls.** `stand-negative-uuid-fixed.yaml` (one constant
+version-4 id) and `stand-negative-uuid-derived.yaml` (a version-4-shaped
+id from a hash of the request), each reported on `transfer-ok` with a
+reference of that case alone (`make oracle-selftest-single`) and with
+the whole suite (`make oracle-selftest-full`).
+
+## D25. The report says what it did not compare (10 December 2026)
+
+Prompted by the second T2 review ("What has to change").
+
+**Choice.** Every case in a report carries `leniencies`, generated from
+what the comparator did on that run, not written by hand: each varying
+position with the check applied instead of equality (an instant's window
+and its width, a UUID's version and freshness checks, an ordering, or
+"kind only") and its residual; order within parallel steps; row order
+within tables; driver housekeeping set aside, with the statements;
+response and outbound headers outside the compared sets, by name;
+start-up parameters; database error messages (SQLSTATE compared);
+opt-outs in force; the clocks of the run. The report as a whole carries
+the second run's directory (or says there was none), the precision
+test's result, and `limits`: what the oracle never observes in any case.
+`jago-oracle show` and `replay` print all of it.
+
+**Row order and parallel order, tested.** Insertion order is compared on
+the SQL channel (statements in order per transaction):
+`stand-negative-entry-order.yaml` writes the two journal entries the
+other way round and is reported on `transfer-ok` and, inside a parallel
+step, on `concurrent-parallel`. Order a client sees is compared on the
+HTTP channel (arrays by index): `stand-negative-list-order.yaml` reverses
+a tenant's account list with the SQL unchanged and is reported on
+`list-accounts`. What stays uncompared is the physical order of rows in a
+table (no client sees it without a query, and that query's answer is
+compared) and the order in which a parallel step's requests reached the
+database (not a property of either implementation, D9).
+
+**Function calls.** The function-call protocol (pgjdbc's large objects,
+fastpath) was passed through unrecorded. It is now an anomaly, so a case
+that uses it is an error, as for COPY.
+
+## D26. What remains lenient after the second review (10 December 2026)
+
+Each entry of the review's "Ways a wrong implementation passes" and of
+D20, closed or kept as a named limit:
+
+- One second late, whole seconds: closed (D23).
+- A constant UUID on a one-case reference: closed (D24).
+- `broker-down` varying with load: closed (D21).
+- Driver housekeeping and start-up parameters that differ from pgjdbc:
+  kept; drivers differ by design, the statements and values they could
+  change are compared in canonical form, and the report names each.
+- An in-process cache, a log line, a metric, a timing change: kept; the
+  oracle observes only what crosses the HTTP, SQL, broker and stub
+  boundaries.
+- A response header outside the contract set: kept, named in the report;
+  a suite that cares adds it with `extraContractHeaders`.
+- Row order inside a table: closed where it is observable (D25);
+  physical order kept, because nothing outside the database sees it.
+- Opt-outs (`sqlMode: writes`, `numbers: value`, `compareStartup:
+  false`): kept; a suite's choice, named on every case.
+- `COPY` and the function-call protocol: errors, never passes (D25).
+- An outbound call to anything but a declared HTTP stub: kept; the oracle
+  sees only what is routed to it.
+- SQL after the service stops: kept; there is no service left to observe
+  (SQL during its shutdown is recorded).
+- A parallel group's other interleavings: kept; one interleaving is
+  sampled per run, and held schedules fix the ones a suite names.
+- Error text, connection numbers, prepared-statement names, simple versus
+  extended protocol, transport failures beyond refused, closed or timed
+  out: kept; none is visible to a client or another service (a
+  statement's SQLSTATE and its text are compared, and the text decides
+  the server's message).
+- An instant wrong by less than its window, or one value truncated to
+  milliseconds: kept, with each window's width in the report (D23).
+- Work scheduled later than `settleQuiet` after the last activity: kept
+  (D21).

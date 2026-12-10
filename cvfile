@@ -24,6 +24,12 @@ GOWORK = off
 !oracle-selftest-concurrent:
     make oracle-selftest-concurrent
 
+!oracle-selftest-concurrent-loaded:
+    make oracle-selftest-concurrent-loaded
+
+!oracle-selftest-single:
+    make oracle-selftest-single
+
 # Web and JSON packs (rt/web, rt/json). web-record rebuilds the recorder
 # (a real Spring Boot application) and re-records every fixture from it;
 # pass bootVersion=<version> to record another Boot line.

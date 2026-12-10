@@ -62,7 +62,10 @@ cases. A case names the **operation** it exercises (for example
   after its end);
 - an induced failure at a named moment: connection dropped before the
   commit reaches the database; commit applied but its acknowledgement
-  dropped; broker or stub unavailable.
+  dropped; broker or stub unavailable (until a stated time after the
+  request's answer, so that work the service does after answering, such
+  as a producer's delivery, meets the outage however long the request
+  took: D21).
 
 **Stand** (YAML, one per implementation): the command and environment
 that start it, with placeholders the oracle fills in (HTTP port,
@@ -117,6 +120,34 @@ The reasons are in `oracle/DECISIONS.md` (D4, D5, D17).
   plausibility: a generated instant must lie in its step's own time
   window, a generated identifier must keep its form and differ where the
   reference's differed, and orderings every run agreed on must hold.
+
+Changed again on 10 December 2026, after the second T2 review
+([../reviews/T2-review-round2.md](../reviews/T2-review-round2.md)), which
+showed an instant one second late, an instant truncated to a whole
+second and a constant UUID (on a one-case reference) passing. Reasons in
+`oracle/DECISIONS.md` D23 to D25.
+
+- A generated instant's window is measured on the candidate's own run:
+  from the moment the request of the step that generated it was sent to
+  the moment the oracle first saw the value on any channel (the answer
+  read, the statement received by the proxy, the stub call, the record in
+  the broker's log, the state read). It is widened only by what was
+  measured: the database's clock offset and its uncertainty, and the
+  value's own resolution; a fixed tolerance applies only when the
+  implementation's clock is not shown to be the host's. The report gives
+  each window's width.
+- Precision is part of a generated instant's form: the candidate's
+  instants must not be coarser than the reference's, by a replay-wide
+  test whose false-alarm probability is stated (10^-5).
+- Generated instants that every reference run kept equal, ordered, or
+  separated by a fixed amount keep that relation.
+- A value that differed in every reference run (a generated identifier
+  or instant) must differ between two runs of the candidate: a replay
+  runs those cases twice unless told not to, and the report says which.
+- Every case in a report lists what it did not compare exactly: each
+  varying position with the check applied instead and how loose it was,
+  channels compared without order, what was set aside, and the opt-outs
+  in force; the report lists what the oracle never observes.
 
 A recording, a noise file and a report are deterministic, readable
 files (JSON or YAML) with stable ordering.

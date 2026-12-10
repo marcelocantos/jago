@@ -5,6 +5,7 @@ package compare
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -31,23 +32,28 @@ func fixture(id, ts string) *model.Case {
 		},
 		HTTP: []model.Exchange{
 			{Step: 0, Name: "create", Method: "POST", Path: "/things", RequestBody: model.Body{Kind: "empty"}, Status: 201,
+				Sent: stamp(-49 * time.Millisecond), Received: stamp(90 * time.Millisecond),
 				Headers: map[string]string{"Location": "/things/" + id, "Content-Type": "application/json", "Date": ts},
 				Body:    model.Body{Kind: "json", Value: map[string]any{"id": id, "createdAt": ts, "amount": json.Number("30.00")}}},
 			{Step: 1, Name: "read", Method: "GET", Path: "/things/" + id, RequestBody: model.Body{Kind: "empty"}, Status: 200,
+				Sent: stamp(101 * time.Millisecond), Received: stamp(390 * time.Millisecond),
 				Body: model.Body{Kind: "json", Value: map[string]any{"id": id}}},
 		},
 		SQL: []model.Statement{
 			{Seq: 1, Step: 0, Tx: 1, Kind: "tx", SQL: "BEGIN", Tags: []string{"BEGIN"}},
 			{Seq: 2, Step: 0, Tx: 1, Kind: "write", SQL: "INSERT INTO things VALUES ($1, $2, $3)",
-				Params: []string{"uuid:" + id, "num:30", "tstz:" + ts}, Tags: []string{"INSERT 0 1"}},
+				Params: []string{"uuid:" + id, "num:30", "tstz:" + ts}, Tags: []string{"INSERT 0 1"}, At: stamp(2 * time.Millisecond)},
 			{Seq: 3, Step: 0, Tx: 1, Kind: "tx", SQL: "COMMIT", Tags: []string{"COMMIT"}},
-			{Seq: 4, Step: 1, Tx: 2, Kind: "read", SQL: "SELECT * FROM things WHERE id = $1", Params: []string{"uuid:" + id}, Tags: []string{"SELECT 1"}},
+			{Seq: 4, Step: 1, Tx: 2, Kind: "read", SQL: "SELECT * FROM things WHERE id = $1", Params: []string{"uuid:" + id}, Tags: []string{"SELECT 1"},
+				At: stamp(150 * time.Millisecond)},
 		},
 		Tx: []model.Tx{
 			{ID: 1, Step: 0, Outcome: "commit", Isolation: "read committed", Statements: []int{1, 2, 3}},
 			{ID: 2, Step: 1, Implicit: true, Outcome: "commit", Isolation: "read committed", Statements: []int{4}},
 		},
-		Messages: []model.Message{{Topic: "things", Partition: 1, Key: ptr(id),
+		Started: stamp(-3 * time.Second), Dumped: stamp(900 * time.Millisecond),
+		Clock: &model.Clock{Service: "host: test", DBOffsetNs: 0, DBUncertaintyNs: 100000, DBSamples: 10},
+		Messages: []model.Message{{Topic: "things", Partition: 1, Key: ptr(id), Seen: stamp(300 * time.Millisecond),
 			Value: model.Body{Kind: "json", Value: map[string]any{"id": id, "amount": json.Number("30")}}}},
 		Outbound: []model.OutboundCall{{Stub: "risk", Step: 0, Method: "POST", Path: "/check",
 			Headers: map[string]string{"Content-Type": "application/json", "User-Agent": "x"},
@@ -386,5 +392,244 @@ func TestStartupSQLIsCompared(t *testing.T) {
 	c.Tx = append(c.Tx, model.Tx{ID: 9, Step: -1, Implicit: true, Outcome: "commit", Statements: []int{99}})
 	if rep := CompareCase(fixture(id1, ts1), c, n, opts); rep.Result != model.ResultFail {
 		t.Fatal("a write at start-up must be compared")
+	}
+}
+
+// legacy strips the timings a recording made before 10 December 2026
+// (second review) lacked.
+func legacy(c *model.Case) *model.Case {
+	for i := range c.HTTP {
+		c.HTTP[i].Sent, c.HTTP[i].Received = "", ""
+	}
+	for i := range c.SQL {
+		c.SQL[i].At = ""
+	}
+	for i := range c.Messages {
+		c.Messages[i].Seen = ""
+	}
+	c.Started, c.Dumped, c.Clock = "", "", nil
+	return c
+}
+
+// shift moves every generated instant of a recording by d (the review's
+// one-second-late clock), or truncates them when trunc is set.
+func rewriteInstants(t *testing.T, c *model.Case, ts string, to string) *model.Case {
+	t.Helper()
+	b, _ := json.Marshal(c)
+	b = []byte(strings.ReplaceAll(string(b), ts, to))
+	var out model.Case
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.UseNumber()
+	if err := dec.Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	out.Steps, out.HTTP[0].Sent, out.HTTP[0].Received = c.Steps, c.HTTP[0].Sent, c.HTTP[0].Received
+	return &out
+}
+
+const (
+	us1, us2, us3, us4 = "2026-12-10T01:00:00.123456Z", "2026-12-10T01:00:05.234567Z", "2026-12-10T01:00:09.345678Z", "2026-12-11T07:00:00.456789Z"
+)
+
+func noiseUs(t *testing.T) *model.CaseNoise {
+	t.Helper()
+	n, errs := DeriveNoise(fixture(id1, us1), []*model.Case{fixture(id2, us2), fixture(id3, us3)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	return n
+}
+
+// TestInstantWindowIsRequestToFirstSighting: the window is the
+// candidate's own request-to-first-sighting interval, not seconds of
+// tolerance. One second late fails; a faithful clock passes; the report
+// states the window's width.
+func TestInstantWindowIsRequestToFirstSighting(t *testing.T) {
+	n := noiseUs(t)
+	var e model.NoiseEntry
+	for _, x := range n.Entries {
+		if x.Class == project.ClassTime {
+			e = x
+		}
+	}
+	if e.Rule != RuleSeen || e.Digits != 6 {
+		t.Fatalf("instant entry not bounded by sightings: %+v", e)
+	}
+	rep := CompareCase(fixture(id1, us1), fixture(id4, us4), n, opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("a faithful candidate fails: %+v", rep.Differences)
+	}
+	found := false
+	for _, l := range rep.Leniencies {
+		if strings.Contains(l.What, "instant") && strings.Contains(l.Residual, "window") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("the report must state each instant's window: %+v", rep.Leniencies)
+	}
+	late := rewriteInstants(t, fixture(id4, us4), us4, "2026-12-11T07:00:01.456789Z")
+	if rep := CompareCase(fixture(id1, us1), late, n, opts); rep.Result != model.ResultFail || !strings.Contains(rep.Differences[0].Note, "first saw") {
+		t.Fatalf("an instant one second late must fail: %s %+v", rep.Result, rep.Differences)
+	}
+	// 30ms late is still after the statement that carried it arrived.
+	late = rewriteInstants(t, fixture(id4, us4), us4, "2026-12-11T07:00:00.486789Z")
+	if rep := CompareCase(fixture(id1, us1), late, n, opts); rep.Result != model.ResultFail {
+		t.Fatalf("an instant later than the statement that carried it must fail: %+v", rep.Differences)
+	}
+	// Legacy recordings keep the old rule (step window ± tolerance).
+	ln, errs := DeriveNoise(legacy(fixture(id1, us1)), []*model.Case{legacy(fixture(id2, us2)), legacy(fixture(id3, us3))}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	for _, x := range ln.Entries {
+		if x.Class == project.ClassTime && (x.Rule != "" || x.Lo == nil) {
+			t.Fatalf("legacy entry: %+v", x)
+		}
+	}
+}
+
+// TestTruncatedInstants: whole seconds lose six digits each; the
+// replay-wide precision test reports them, a faithful candidate does not.
+func TestTruncatedInstants(t *testing.T) {
+	n := noiseUs(t)
+	refA, refB := fixture(id1, us1), fixture(id2, us2)
+	refA.Case, refB.Case = "a", "b"
+	mk := func(id, ts, to string, name string) *model.Case {
+		c := rewriteInstants(t, fixture(id, ts), ts, to)
+		c.Case = name
+		return c
+	}
+	// The candidate's own steps ran around a whole second, so the window
+	// alone cannot tell.
+	candA := mk(id4, "2026-12-11T07:00:00.000001Z", "2026-12-11T07:00:00Z", "a")
+	candB := mk(id5, "2026-12-11T07:00:00.000001Z", "2026-12-11T07:00:00Z", "b")
+	rep := Compare(&CompareArgs{Ref: map[string]*model.Case{"a": refA, "b": refB}, RefOrder: []string{"a", "b"},
+		Cand:  map[string]*model.Case{"a": candA, "b": candB},
+		Noise: &model.Noise{Cases: map[string]*model.CaseNoise{"a": n, "b": n}}, Options: opts})
+	if rep.Result != model.ResultFail || !strings.Contains(rep.Cases[0].Differences[0].Note, "coarser") {
+		t.Fatalf("whole-second instants must fail the precision test: %s %+v (%s)", rep.Result, rep.Cases, rep.Precision)
+	}
+	good := Compare(&CompareArgs{Ref: map[string]*model.Case{"a": refA, "b": refB}, RefOrder: []string{"a", "b"},
+		Cand:  map[string]*model.Case{"a": mk(id4, us4, us4, "a"), "b": mk(id5, "2026-12-11T07:00:00.456780Z", "2026-12-11T07:00:00.456780Z", "b")},
+		Noise: &model.Noise{Cases: map[string]*model.CaseNoise{"a": n, "b": n}}, Options: opts})
+	if good.Result != model.ResultPass {
+		t.Fatalf("a faithful candidate (one trailing zero) fails: %+v (%s)", good.Cases, good.Precision)
+	}
+}
+
+func TestPrecisionTestProbabilities(t *testing.T) {
+	p, loss, n := precisionTest([]precisionObs{{refDigits: 6, digits: 0}})
+	if loss != 6 || n != 1 || p < 0.9e-6 || p > 1.1e-6 {
+		t.Fatalf("one whole-second value: p=%g loss=%d n=%d", p, loss, n)
+	}
+	p, _, _ = precisionTest([]precisionObs{{refDigits: 6, digits: 0}, {refDigits: 3, digits: 3}})
+	if p > PrecisionAlpha {
+		t.Fatalf("one whole-second value beside a millisecond one must be reported: p=%g", p)
+	}
+	p, _, _ = precisionTest([]precisionObs{{refDigits: 6, digits: 5}, {refDigits: 6, digits: 6}})
+	if p < 0.1 {
+		t.Fatalf("one trailing zero is ordinary: p=%g", p)
+	}
+	p, _, _ = precisionTest([]precisionObs{{refDigits: 6, digits: 3}})
+	if p < 0.9e-3 || p > 1.1e-3 {
+		t.Fatalf("one value truncated to milliseconds: p=%g, want 1e-3 (below the test's power)", p)
+	}
+	var many []precisionObs
+	for i := 0; i < 10; i++ {
+		many = append(many, precisionObs{refDigits: 6, digits: 3})
+	}
+	if p, _, _ = precisionTest(many); p > PrecisionAlpha {
+		t.Fatalf("ten values truncated to milliseconds must be reported: p=%g", p)
+	}
+}
+
+// TestFixedSeparationKept: an expiry an hour after a creation in every
+// reference run must stay an hour after it.
+func TestFixedSeparationKept(t *testing.T) {
+	two := func(id, ts string, gap time.Duration) *model.Case {
+		c := fixture(id, ts)
+		at, _ := time.Parse(time.RFC3339Nano, ts)
+		c.HTTP[0].Body.Value.(map[string]any)["expiresAt"] = at.Add(gap).UTC().Format(time.RFC3339Nano)
+		return c
+	}
+	n, errs := DeriveNoise(two(id1, us1, time.Hour), []*model.Case{two(id2, us2, time.Hour), two(id3, us3, time.Hour)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	fixed := false
+	for _, r := range n.Order {
+		if r.Rel == "+" && (r.DeltaNs == int64(time.Hour) || r.DeltaNs == -int64(time.Hour)) {
+			fixed = true
+		}
+	}
+	if !fixed {
+		t.Fatalf("no fixed separation recorded: %+v", n.Order)
+	}
+	// The expiry is outside every window (an hour ahead), so judge the
+	// relation alone: drop the window bound of the expiry entry.
+	for i := range n.Entries {
+		if strings.HasSuffix(n.Entries[i].Path, "expiresAt") {
+			n.Entries[i].HiNs = ptr64(int64(2 * time.Hour))
+		}
+	}
+	if rep := CompareCase(two(id1, us1, time.Hour), two(id4, us4, time.Hour), n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("a faithful candidate fails: %+v", rep.Differences)
+	}
+	rep := CompareCase(two(id1, us1, time.Hour), two(id4, us4, 59*time.Minute), n, opts)
+	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Differences), "same amount") {
+		t.Fatalf("a separation of 59 minutes must fail: %+v", rep.Differences)
+	}
+}
+
+func ptr64(v int64) *int64 { return &v }
+
+// TestRepeatRunMustGenerateFreshValues: one constant UUID passes a single
+// case (the review's finding 3); a second run of the candidate shows it.
+func TestRepeatRunMustGenerateFreshValues(t *testing.T) {
+	n := noiseUs(t)
+	ref := fixture(id1, us1)
+	fixedA, fixedB := fixture(id4, us4), fixture(id4, "2026-12-11T07:00:30.456789Z")
+	fixedB.Steps[0].Start = "2026-12-11T07:00:30.406789Z"
+	fixedB.Steps[1].Start = "2026-12-11T07:00:30.556789Z"
+	if rep := CompareCase(ref, fixedA, n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("one run alone: %+v", rep.Differences)
+	}
+	rep := CompareCaseRepeat(ref, fixedA, fixedB, n, opts)
+	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Differences), "two runs of the candidate generated the same one") {
+		t.Fatalf("a UUID repeated between two candidate runs must fail: %+v", rep.Differences)
+	}
+	fresh := fixture(id5, "2026-12-11T07:00:30.456789Z")
+	if rep := CompareCaseRepeat(ref, fixedA, fresh, n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("fresh values in the second run: %+v", rep.Differences)
+	}
+	for _, l := range CompareCase(ref, fixedA, n, opts).Leniencies {
+		if strings.HasPrefix(l.Check, "a UUID") && !strings.Contains(l.Check, "NOT checked against a second candidate run") {
+			t.Fatalf("without a second run the report must say so: %+v", l)
+		}
+	}
+}
+
+// TestLeniencesListEveryVaryingPosition: the report lists every masked or
+// correlated position and the case-wide leniencies.
+func TestLeniencesListEveryVaryingPosition(t *testing.T) {
+	n := noiseUs(t)
+	rep := CompareCase(fixture(id1, us1), fixture(id4, us4), n, opts)
+	at := map[string]bool{}
+	for _, l := range rep.Leniencies {
+		at[l.Channel+l.Path] = true
+		if l.Check == "" {
+			t.Errorf("leniency without its check: %+v", l)
+		}
+	}
+	for _, e := range n.Entries {
+		if !at[e.Channel+e.Path] {
+			t.Errorf("varying position %s%s missing from the report's leniencies", e.Channel, e.Path)
+		}
+	}
+	for _, want := range []string{"state", "*"} {
+		if !at[want] {
+			t.Errorf("no case-wide leniency on %s: %+v", want, rep.Leniencies)
+		}
 	}
 }

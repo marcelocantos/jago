@@ -239,13 +239,16 @@ func (d *driver) do(ctx context.Context, r *suite.Request, step int, group strin
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
+	ex.Sent = stamp(time.Now())
 	resp, err := d.client.Do(req)
 	if err != nil {
+		ex.Received = stamp(time.Now())
 		ex.TransportError = transportError(err)
 		return ex, nil
 	}
 	rb, err := io.ReadAll(resp.Body)
 	resp.Body.Close()
+	ex.Received = stamp(time.Now())
 	if err != nil {
 		ex.TransportError = transportError(err)
 	}

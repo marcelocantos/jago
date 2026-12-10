@@ -327,6 +327,12 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 
 	logPath := filepath.Join(e.args.Out, "logs", c.Name+".log")
 	r.rec.Log = filepath.Join("logs", c.Name+".log")
+	r.rec.Clock = &model.Clock{}
+	var dbClock []clockSample
+	if r.direct != nil {
+		dbClock = append(dbClock, r.direct.clockSamples(ctx, clockSamplesEach)...)
+	}
+	r.rec.Started = stamp(time.Now())
 	p, err := startProc(e.args.Stand, vars, logPath)
 	if err != nil {
 		return err
@@ -349,6 +355,15 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		return fmt.Errorf("port %d answers, but its listener (pid %v) is not the implementation's process", port, owners)
 	} else if !known {
 		r.rec.Notes = append(r.rec.Notes, "the listener of the HTTP port could not be checked (no lsof)")
+	} else {
+		// The process answering runs on this machine, in the process group
+		// the oracle started: it reads the same kernel clock.
+		r.rec.Clock.Service = fmt.Sprintf("host: listener pid %v is in the implementation's process group", owners)
+	}
+	var watch *offsetWatch
+	if e.kafka != nil {
+		watch = startOffsetWatch(ctx, e.kafka)
+		defer watch.stop()
 	}
 	r.drv = newDriver(vars["HTTP_BASE"], s.Defaults, time.Duration(s.RequestTimeout))
 	defer r.drv.close()
@@ -395,6 +410,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	}
 	r.firstSeq = firstSeq
 	stopProc()
+	if watch != nil {
+		watch.stop()
+	}
 	if settleErr != nil {
 		return settleErr
 	}
@@ -422,9 +440,16 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		if err != nil {
 			return fmt.Errorf("kafka: %w", err)
 		}
+		read := time.Now()
 		for _, k := range recs {
+			seen := read
+			if watch != nil {
+				if t, ok := watch.seen(k.Topic, k.Partition, kStart[k.Topic][k.Partition]+k.Index); ok {
+					seen = t
+				}
+			}
 			msg := model.Message{Topic: k.Topic, Partition: k.Partition, Index: k.Index, Value: bodyOf(k.Value, ""),
-				Timestamp: stamp(k.Timestamp)}
+				Timestamp: stamp(k.Timestamp), Seen: stamp(seen)}
 			if k.Key != nil {
 				ks := string(k.Key)
 				msg.Key = &ks
@@ -441,6 +466,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			return e.pg.failure("state", err)
 		}
 		r.rec.State = st
+		r.rec.Dumped = stamp(time.Now())
+		dbClock = append(dbClock, r.direct.clockSamples(ctx, clockSamplesEach)...)
+		r.rec.Clock.DBOffsetNs, r.rec.Clock.DBUncertaintyNs, r.rec.Clock.DBSamples = clockOffset(dbClock)
 	}
 	r.mu.Lock()
 	r.rec.Induced = append(r.rec.Induced, r.induced...)
@@ -584,6 +612,7 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 				qctx, cancel := context.WithTimeout(cctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
 				defer cancel()
 				cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
+				obs.Time = stamp(time.Now())
 				obs.Fired = true
 				obs.Outcome = outcome
 				obs.Columns = cols
@@ -622,7 +651,7 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 			}
 			downUntil := time.Now().Add(time.Duration(f.DownFor))
 			defer func() {
-				time.Sleep(time.Until(downUntil))
+				time.Sleep(time.Until(outageEnd(downUntil, f)))
 				r.stubs[f.StubDown].SetDown(false)
 			}()
 		case f.BrokerDown:
@@ -631,7 +660,7 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 			r.e.kfwd.SetDown(true)
 			downUntil := time.Now().Add(time.Duration(f.DownFor))
 			defer func() {
-				time.Sleep(time.Until(downUntil))
+				time.Sleep(time.Until(outageEnd(downUntil, f)))
 				r.e.kfwd.SetDown(false)
 			}()
 		}
@@ -674,6 +703,18 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 	return err
 }
 
+// outageEnd is when an induced outage ends: downFor after the request
+// started, or downAfter after its answer arrived (this is called once it
+// has), whichever is later. Timed from the answer, an outage outlasts
+// work the service does after answering, such as a producer's delivery,
+// however slowly the request ran (D21).
+func outageEnd(fromStart time.Time, f *suite.Fail) time.Time {
+	if after := time.Now().Add(time.Duration(f.DownAfter)); after.After(fromStart) {
+		return after
+	}
+	return fromStart
+}
+
 func describeBody(ex model.Exchange) string {
 	if ex.TransportError != "" {
 		return ex.TransportError
@@ -694,6 +735,7 @@ func (r *caseRun) observe(ctx context.Context, step int, pd *suite.Peer, at stri
 		qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
 		cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
 		cancel()
+		obs.Time = stamp(time.Now())
 		obs.Columns = cols
 		if rows != nil {
 			obs.Rows = rows
@@ -793,6 +835,11 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 				}
 			case op.Settle != 0:
 				time.Sleep(time.Duration(op.Settle))
+			case op.AwaitLockWait != 0:
+				seen := r.awaitLockWait(ctx, op.AwaitLockWait)
+				r.mu.Lock()
+				r.induced = append(r.induced, model.Induced{Step: step, Kind: fmt.Sprintf("lock-wait:%d", op.AwaitLockWait), Fired: seen})
+				r.mu.Unlock()
 			}
 		}
 	}
@@ -854,6 +901,7 @@ func (r *caseRun) collectSQL(ctx context.Context) error {
 			Tags: st.Tags, Rows: st.Rows, Error: st.ErrCode, ErrorMessage: st.ErrMessage,
 			Skipped: st.Skipped, Incomplete: st.Incomplete, Simple: st.Simple, Name: st.Name,
 			Interference: st.Interference, Params: params, Fetches: st.Fetches, Partial: st.Partial,
+			At: stamp(st.Sent),
 		}
 		if ms.Kind == string(pgwire.KindHousekeeping) {
 			r.rec.Housekeeping = append(r.rec.Housekeeping, ms)
@@ -890,7 +938,7 @@ func (r *caseRun) collectOutbound() {
 		r.rec.Outbound = append(r.rec.Outbound, model.OutboundCall{
 			Stub: c.Stub, Step: c.Step, Method: c.Method, Path: c.Path, Query: c.Query,
 			Headers: flatHeaders(c.Headers), Body: bodyOf(c.Body, c.Headers.Get("Content-Type")),
-			Status: c.Status, Unmatched: c.Unmatched,
+			Status: c.Status, Unmatched: c.Unmatched, At: stamp(c.At),
 		})
 	}
 }

@@ -77,6 +77,11 @@ type Exchange struct {
 	// CaptureError says why a capture failed. Not compared: the body it
 	// came from is.
 	CaptureError string `json:"captureError,omitempty"`
+	// Sent and Received are when the oracle sent the request and had
+	// read the whole answer (RFC 3339, UTC). Not compared: they bound the
+	// instants the service generated while answering.
+	Sent     string `json:"sent,omitempty"`
+	Received string `json:"received,omitempty"`
 }
 
 // Statement is one SQL statement the service ran.
@@ -101,6 +106,9 @@ type Statement struct {
 	// fetch size). Information only: the chunks are one statement.
 	Fetches int  `json:"fetches,omitempty"`
 	Partial bool `json:"partial,omitempty"`
+	// At is when the proxy received the statement (RFC 3339, UTC). Not
+	// compared: an instant bound into it was generated before it.
+	At string `json:"at,omitempty"`
 }
 
 // Tx is one transaction.
@@ -131,6 +139,9 @@ type Message struct {
 	Timestamp string   `json:"timestamp,omitempty"`
 	Value     Body     `json:"value"`
 	Headers   []Header `json:"headers,omitempty"`
+	// Seen is when the oracle read the record (RFC 3339, UTC). Not
+	// compared.
+	Seen string `json:"seen,omitempty"`
 }
 
 // OutboundCall is one request the service made to a stub.
@@ -144,6 +155,8 @@ type OutboundCall struct {
 	Body      Body              `json:"body"`
 	Status    int               `json:"status"`
 	Unmatched bool              `json:"unmatched,omitempty"`
+	// At is when the stub received the call (RFC 3339, UTC). Not compared.
+	At string `json:"at,omitempty"`
 }
 
 // Table is a dump of one table.
@@ -164,6 +177,9 @@ type PeerObservation struct {
 	Columns []string   `json:"columns,omitempty"`
 	Rows    [][]string `json:"rows"`
 	Error   string     `json:"error,omitempty"`
+	// Time is when the observation's answer arrived (RFC 3339, UTC). Not
+	// compared.
+	Time string `json:"time,omitempty"`
 }
 
 // Induced is one failure or hold the oracle armed during a step.
@@ -199,6 +215,29 @@ type Case struct {
 	// Notes record what the run noticed but did not judge.
 	Notes []string `json:"notes,omitempty"`
 	Log   string   `json:"log,omitempty"`
+	// Started is when the implementation's process was started, and
+	// Dumped when the final state was read (RFC 3339, UTC). Not compared.
+	Started string `json:"started,omitempty"`
+	Dumped  string `json:"dumped,omitempty"`
+	// Clock says how the clocks that could have generated an instant
+	// relate to the oracle's own. Not compared.
+	Clock *Clock `json:"clock,omitempty"`
+}
+
+// Clock is what the oracle measured about the clocks of a case: the
+// implementation's (by where its listener runs) and the database's (by
+// asking it the time between two readings of the oracle's own clock).
+type Clock struct {
+	// Service says why the implementation's clock is taken to be the
+	// oracle's: "host" when its listener belongs to the process group
+	// the oracle started on this machine (one kernel clock, offset 0).
+	// Empty when that could not be established.
+	Service string `json:"service,omitempty"`
+	// DBOffsetNs is the database server's clock minus the oracle's, and
+	// DBUncertaintyNs half the round trip of the best of the samples.
+	DBOffsetNs      int64 `json:"dbOffsetNs"`
+	DBUncertaintyNs int64 `json:"dbUncertaintyNs"`
+	DBSamples       int   `json:"dbSamples,omitempty"`
 }
 
 // StepName gives a readable name for a step index.
@@ -299,6 +338,24 @@ type NoiseEntry struct {
 	Hi     *int64 `json:"hi,omitempty"`
 	// Version is a UUID's version digit when every run agreed on it.
 	Version string `json:"version,omitempty"`
+	// Rule names how Lo and Hi bound an instant. "" (files written before
+	// 10 December 2026, second review): Lo/Hi in milliseconds against the
+	// anchor step's start and end, widened by timeouts.clockTolerance.
+	// "seen": LoNs is the least (value − the moment the anchor step's
+	// request was sent) and HiNs the greatest (value − the moment the
+	// oracle first saw the value on any channel), in nanoseconds, across
+	// all runs; the candidate's window is [sent + min(LoNs,0), seen +
+	// max(HiNs,0)] widened only by the measured clock offsets and the
+	// value's own resolution.
+	Rule string `json:"rule,omitempty"`
+	LoNs *int64 `json:"loNs,omitempty"`
+	HiNs *int64 `json:"hiNs,omitempty"`
+	// Digits is the most significant fractional-second digits an instant
+	// had in any run (6 for microseconds): its precision, part of its form.
+	Digits int `json:"digits,omitempty"`
+	// Distinct is true when every run produced a different value here:
+	// a candidate must too, between two runs of its own.
+	Distinct bool `json:"distinct,omitempty"`
 }
 
 // OrderRel is an ordering every run agreed on between two noisy values
@@ -306,7 +363,9 @@ type NoiseEntry struct {
 type OrderRel struct {
 	A   int    `json:"a"`
 	B   int    `json:"b"`
-	Rel string `json:"rel"` // "<" or "="
+	Rel string `json:"rel"` // "<", "=", or "+": B − A was DeltaNs in every run
+	// DeltaNs is the fixed separation for Rel "+", in nanoseconds.
+	DeltaNs int64 `json:"deltaNs,omitempty"`
 }
 
 // Noise kinds.
@@ -367,8 +426,27 @@ type CaseReport struct {
 	// Info lists differences on recorded but uncompared fields.
 	Info []Difference `json:"info,omitempty"`
 	// Lenient lists what was not compared, or compared loosely, in this
-	// case: a reader must know what a pass did not check.
+	// case: a reader must know what a pass did not check. Generated from
+	// what the comparator did.
 	Lenient []string `json:"lenient,omitempty"`
+	// Leniencies is the same, one entry per position or channel, with the
+	// check that was applied instead of equality and how loose it was.
+	Leniencies []Leniency `json:"leniencies,omitempty"`
+}
+
+// Leniency is one thing a case's comparison did not compare exactly.
+type Leniency struct {
+	// Channel and Path locate it ("" path: the whole channel; channel
+	// "*": the whole case).
+	Channel string `json:"channel"`
+	Path    string `json:"path,omitempty"`
+	// What it is, for example "generated instant (correlated group 2)".
+	What string `json:"what"`
+	// Check is what was checked instead of equality, as applied on this
+	// run; Residual is how loose that was (for an instant, the width of
+	// the window it was allowed).
+	Check    string `json:"check"`
+	Residual string `json:"residual,omitempty"`
 }
 
 // Report is the file `jago-oracle replay` writes.
@@ -382,6 +460,15 @@ type Report struct {
 	Failed    int          `json:"failed"`
 	Errors    int          `json:"errors"`
 	Cases     []CaseReport `json:"cases"`
+	// Repeat is the candidate's second recording of the cases with
+	// generated values, used to check they vary as the reference's did;
+	// empty when the replay did not make one.
+	Repeat string `json:"repeat,omitempty"`
+	// Precision is the suite-wide test that the candidate's generated
+	// instants keep the reference's sub-second precision.
+	Precision string `json:"precision,omitempty"`
+	// Limits lists what the oracle cannot observe at all, for every case.
+	Limits []string `json:"limits,omitempty"`
 }
 
 // SortedKeys returns a map's keys in order.

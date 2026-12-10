@@ -17,6 +17,6 @@ command:
   - --ledger.risk-url=${STUB_RISK_URL}/v2
 ready:
   http: /
-  timeout: 120s
+  timeout: 300s
 stop:
-  timeout: 20s
+  timeout: 60s

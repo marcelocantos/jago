@@ -111,6 +111,7 @@ func httpView(c *model.Case, o Options) []any {
 			"headers":     h,
 			"body":        body(ex.Body),
 			"transport":   ex.TransportError,
+			Seen:          ex.Received,
 		})
 	}
 	return items
@@ -151,6 +152,7 @@ func stmtItem(c *model.Case, st model.Statement, tx string) map[string]any {
 		"sql":    st.SQL,
 		"params": params,
 		"result": result(st),
+		Seen:     st.At,
 	}
 	if st.Interference != "" {
 		m["interference"] = st.Interference
@@ -312,12 +314,17 @@ func messageView(c *model.Case) []any {
 			hs = append(hs, []any{h.Key, h.Value})
 		}
 		items = append(items, map[string]any{
+			// The step running when the record first appeared in the log:
+			// not compared (the step a record belongs to depends on when
+			// the producer delivered it), only used to anchor its instants.
+			HiddenStep:  seenStep(c, m.Seen),
 			"topic":     m.Topic,
 			"partition": json.Number(fmt.Sprint(m.Partition)),
 			"key":       key,
 			"timestamp": m.Timestamp,
 			"value":     body(m.Value),
 			"headers":   hs,
+			Seen:        m.Seen,
 		})
 	}
 	if c.Parallel() {
@@ -337,6 +344,27 @@ func messageView(c *model.Case) []any {
 		})
 	}
 	return items
+}
+
+// HiddenStep carries, for an item that has no step of its own, the step
+// that was running when the oracle first saw it.
+const HiddenStep = "~step"
+
+// seenStep names the last step that had begun when t was seen.
+func seenStep(c *model.Case, seen string) string {
+	t, err := time.Parse(time.RFC3339Nano, seen)
+	if err != nil {
+		return ""
+	}
+	name := ""
+	for i, st := range c.Steps {
+		s, err := time.Parse(time.RFC3339Nano, st.Start)
+		if err != nil || s.After(t) {
+			break
+		}
+		name = c.StepName(i)
+	}
+	return name
 }
 
 func outboundView(c *model.Case, o Options) []any {
@@ -362,6 +390,7 @@ func outboundView(c *model.Case, o Options) []any {
 			"body":      body(call.Body),
 			"answered":  json.Number(fmt.Sprint(call.Status)),
 			"unmatched": call.Unmatched,
+			Seen:        call.At,
 		})
 	}
 	// Calls made during a parallel step have no fixed order. Calls are
@@ -404,7 +433,7 @@ func stateView(c *model.Case) []any {
 			for k, v := range r {
 				row[k] = v
 			}
-			rows = append(rows, map[string]any{"table": name, "row": row})
+			rows = append(rows, map[string]any{"table": name, "row": row, Seen: c.Dumped})
 		}
 		// Row order is not part of the contract, and a generated key
 		// would make primary-key order vary; sort by content with
@@ -446,6 +475,7 @@ func peerView(c *model.Case) []any {
 			"columns": cols,
 			"rows":    rows,
 			"error":   o.Error,
+			Seen:      o.Time,
 		})
 	}
 	return items
@@ -462,6 +492,15 @@ func Blank(s string) string { return generatedRE.ReplaceAllString(s, "~") }
 // fixed: their JSON with generated-looking values blanked, then the
 // full JSON to break ties.
 func SortKey(v any) string {
+	if m, ok := v.(map[string]any); ok {
+		cp := make(map[string]any, len(m))
+		for k, x := range m {
+			if !Hidden(k) {
+				cp[k] = x
+			}
+		}
+		v = cp
+	}
 	b, _ := json.Marshal(v)
 	return Blank(string(b)) + "\x00" + string(b)
 }

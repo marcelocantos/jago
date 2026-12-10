@@ -268,6 +268,13 @@ type Fail struct {
 	// DownFor keeps a stub or the broker down at least this long from the
 	// start of the request, past its answer if need be.
 	DownFor Duration `yaml:"downFor"`
+	// DownAfter keeps a stub or the broker down at least this long after
+	// the request's answer has arrived. A broker outage must use it, and
+	// longer than the service's own delivery timeout: a producer sends
+	// after the answer is decided, so an outage timed from the request's
+	// start races the producer's timeout and loses the event only when
+	// the request was fast (D21).
+	DownAfter Duration `yaml:"downAfter"`
 }
 
 // Group is several requests under a schedule.
@@ -312,8 +319,14 @@ type ScheduleOp struct {
 	Release string `yaml:"release"`
 	// Await waits for the named request's answer.
 	Await string `yaml:"await"`
-	// Settle waits this long.
+	// Settle waits this long. Prefer AwaitLockWait: a fixed wait races
+	// the service on a loaded machine.
 	Settle Duration `yaml:"settle"`
+	// AwaitLockWait waits until at least this many sessions of the
+	// case's database are waiting for a lock (pg_stat_activity), bounded
+	// by timeouts.holdWait. Whether the wait was seen is recorded and
+	// compared, like a hold.
+	AwaitLockWait int `yaml:"awaitLockWait"`
 }
 
 // Hold names a commit to hold.
@@ -552,6 +565,16 @@ func (s *Suite) checkRequest(c *Case, r *Request, names map[string]bool) error {
 			if s.Kafka == nil {
 				return fmt.Errorf("request %s: brokerDown without kafka", r.Name)
 			}
+			if f.DownAfter <= 0 {
+				return fmt.Errorf("request %s: brokerDown needs downAfter, longer than the service's delivery timeout: "+
+					"a producer sends once the answer is decided, so an outage timed from the request's start loses the event only when the request was fast", r.Name)
+			}
+		}
+		if f.DownAfter < 0 || f.DownFor < 0 {
+			return fmt.Errorf("request %s: negative downFor or downAfter", r.Name)
+		}
+		if (f.DownAfter != 0 || f.DownFor != 0) && f.Commit != "" {
+			return fmt.Errorf("request %s: downFor and downAfter apply to stubDown and brokerDown", r.Name)
 		}
 		if n != 1 {
 			return fmt.Errorf("request %s: fail names exactly one failure", r.Name)
@@ -587,7 +610,7 @@ func (s *Suite) checkStep(c *Case, j int, st *Step, names map[string]bool) error
 		started := map[string]bool{}
 		for k, op := range g.Schedule.Ops {
 			set := 0
-			for _, b := range []bool{op.Start != "", op.Hold != nil, op.AwaitHeld != "", op.Release != "", op.Await != "", op.Settle != 0} {
+			for _, b := range []bool{op.Start != "", op.Hold != nil, op.AwaitHeld != "", op.Release != "", op.Await != "", op.Settle != 0, op.AwaitLockWait != 0} {
 				if b {
 					set++
 				}
@@ -613,6 +636,10 @@ func (s *Suite) checkStep(c *Case, j int, st *Step, names map[string]bool) error
 			case op.AwaitHeld != "":
 				if !holds[op.AwaitHeld] {
 					return fmt.Errorf("group %s op %d: unknown hold %q", g.Name, k, op.AwaitHeld)
+				}
+			case op.AwaitLockWait != 0:
+				if op.AwaitLockWait < 0 || s.Postgres == nil {
+					return fmt.Errorf("group %s op %d: awaitLockWait needs a database and a positive count", g.Name, k)
 				}
 			case op.Release != "":
 				if !holds[op.Release] {

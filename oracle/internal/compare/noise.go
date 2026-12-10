@@ -187,15 +187,22 @@ func DeriveNoise(ref *model.Case, controls []*model.Case, o project.Options) (*m
 			e.Kind = model.NoiseCorrelate
 			e.Group = g
 		}
+		e.Distinct = pairwiseDistinct(vals)
 		switch e.Class {
 		case project.ClassTime:
 			e.Anchor = anchorOf(rv[pos.channel], pos.path)
+			together := []position{pos}
 			if e.Group > 0 {
 				// A value is generated once and may be read back in a
-				// later step: anchor it to the earliest step it appears in.
+				// later step: anchor it to the earliest step it appears in,
+				// and bound it by the first place any run showed it.
 				e.Anchor = groupAnchor[tuples[pos]]
+				together = members[tuples[pos]]
 			}
-			windows(&e, runs, vals)
+			e.Digits = maxDigits(vals)
+			if !seenWindows(&e, runs, views, together, vals) {
+				windows(&e, runs, vals)
+			}
 		case project.ClassUUID:
 			e.Version = uuidVersion(vals)
 		}
@@ -204,6 +211,134 @@ func DeriveNoise(ref *model.Case, controls []*model.Case, o project.Options) (*m
 	out.Order = orderings(out.Entries, values, positions)
 	return out, nil
 }
+
+func pairwiseDistinct(vals []string) bool {
+	if len(vals) < 2 {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, v := range vals {
+		if seen[v] {
+			return false
+		}
+		seen[v] = true
+	}
+	return true
+}
+
+// Digits counts the significant fractional-second digits of a normalised
+// instant (trailing zeros do not count): 6 for .986539, 0 for a whole
+// second.
+func Digits(s string) int {
+	t, ok := InstantOf(s)
+	if !ok {
+		return -1
+	}
+	ns := t.Nanosecond()
+	if ns == 0 {
+		return 0
+	}
+	d := 9
+	for ns%10 == 0 {
+		ns /= 10
+		d--
+	}
+	return d
+}
+
+func maxDigits(vals []string) int {
+	m := 0
+	for _, v := range vals {
+		if d := Digits(v); d > m {
+			m = d
+		}
+	}
+	return m
+}
+
+// AnchorStart is when a run's anchor step began (its request was sent
+// just after); for the whole case (-1), when the implementation was
+// started.
+func AnchorStart(c *model.Case, anchor int) (time.Time, bool) {
+	if anchor >= 0 && anchor < len(c.Steps) {
+		t, err := time.Parse(time.RFC3339Nano, c.Steps[anchor].Start)
+		return t, err == nil
+	}
+	if c.Started != "" {
+		t, err := time.Parse(time.RFC3339Nano, c.Started)
+		return t, err == nil
+	}
+	if len(c.Steps) > 0 {
+		t, err := time.Parse(time.RFC3339Nano, c.Steps[0].Start)
+		return t, err == nil
+	}
+	return time.Time{}, false
+}
+
+// FirstSeen is the earliest moment the oracle saw any of the positions on
+// its channel (an HTTP answer read, a statement received, a stub called,
+// a record in the log, a peer's answer, the state read), and where.
+func FirstSeen(v project.Views, members []NoisePos) (time.Time, string, bool) {
+	var best time.Time
+	where := ""
+	for _, m := range members {
+		items := v[m.Channel]
+		segs := strings.SplitN(strings.TrimPrefix(m.Path, "/"), "/", 2)
+		i, err := strconv.Atoi(segs[0])
+		if err != nil || i >= len(items) {
+			continue
+		}
+		t, ok := project.SeenAt(items[i])
+		if !ok {
+			continue
+		}
+		if where == "" || t.Before(best) {
+			best, where = t, m.Channel+"/"+segs[0]
+		}
+	}
+	return best, where, where != ""
+}
+
+// NoisePos names a position by channel and path.
+type NoisePos struct{ Channel, Path string }
+
+// seenWindows bounds an instant by its own run's evidence: after the
+// request of its anchor step was sent, and no later than the oracle first
+// saw it. It records, across runs, how far each value lay from those
+// bounds (normally inside both; a value read back from an earlier step
+// lies before its anchor, and that is kept). False when a run lacks the
+// timings (a recording made before they were kept).
+func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views, members []position, vals []string) bool {
+	if len(vals) != len(runs) {
+		return false
+	}
+	ms := make([]NoisePos, len(members))
+	for i, m := range members {
+		ms[i] = NoisePos{m.channel, m.path}
+	}
+	var lo, hi *int64
+	for i, c := range runs {
+		start, ok1 := AnchorStart(c, e.Anchor)
+		seen, _, ok2 := FirstSeen(views[i], ms)
+		v, ok3 := InstantOf(vals[i])
+		if !ok1 || !ok2 || !ok3 {
+			return false
+		}
+		l, h := v.Sub(start).Nanoseconds(), v.Sub(seen).Nanoseconds()
+		if lo == nil || l < *lo {
+			lo = &l
+		}
+		if hi == nil || h > *hi {
+			hi = &h
+		}
+	}
+	e.Rule, e.LoNs, e.HiNs = RuleSeen, lo, hi
+	return true
+}
+
+// RuleSeen is the noise rule that bounds an instant by its step's request
+// and its first sighting (model.NoiseEntry.Rule).
+const RuleSeen = "seen"
 
 func show(v any) string {
 	s, ok := project.LeafString(v)
@@ -383,6 +518,9 @@ func orderings(entries []model.NoiseEntry, values map[position][]string, positio
 			}
 		}
 		sort.SliceStable(reps, func(a, b int) bool { return reps[a].vals[0].Cmp(reps[b].vals[0]) < 0 })
+		if class == project.ClassTime {
+			out = append(out, fixedSeparations(entries, reps2(reps, func(r rep) (int, []*big.Rat) { return r.entry, r.vals }))...)
+		}
 		for k := 0; k+1 < len(reps); k++ {
 			a, b := reps[k], reps[k+1]
 			rel := a.vals[0].Cmp(b.vals[0])
@@ -400,6 +538,61 @@ func orderings(entries []model.NoiseEntry, values map[position][]string, positio
 				s = "="
 			}
 			out = append(out, model.OrderRel{A: a.entry, B: b.entry, Rel: s})
+		}
+	}
+	return out
+}
+
+type ratRep struct {
+	entry int
+	vals  []*big.Rat
+}
+
+func reps2[T any](xs []T, f func(T) (int, []*big.Rat)) []ratRep {
+	out := make([]ratRep, len(xs))
+	for i, x := range xs {
+		out[i].entry, out[i].vals = f(x)
+	}
+	return out
+}
+
+// fixedSeparations finds pairs of generated instants whose difference was
+// the same in every run (an expiry an hour after a creation): the
+// candidate must keep it exactly. Two readings of a clock taken close
+// together can coincide in their difference by chance when the clock is
+// coarse, so a pair is kept only when the separation is at least a second
+// or both values carry at least five fractional digits in some run.
+func fixedSeparations(entries []model.NoiseEntry, reps []ratRep) []model.OrderRel {
+	var out []model.OrderRel
+	for i := 0; i < len(reps); i++ {
+		for j := i + 1; j < len(reps); j++ {
+			a, b := reps[i], reps[j]
+			if len(a.vals) < 2 || len(a.vals) != len(b.vals) {
+				continue
+			}
+			d := new(big.Rat).Sub(b.vals[0], a.vals[0])
+			if d.Sign() == 0 {
+				continue
+			}
+			same := true
+			for r := 1; r < len(a.vals); r++ {
+				if new(big.Rat).Sub(b.vals[r], a.vals[r]).Cmp(d) != 0 {
+					same = false
+					break
+				}
+			}
+			if !same || !d.IsInt() {
+				continue
+			}
+			ns := d.Num().Int64()
+			abs := ns
+			if abs < 0 {
+				abs = -abs
+			}
+			if abs < int64(time.Second) && (entries[a.entry].Digits < 5 || entries[b.entry].Digits < 5) {
+				continue
+			}
+			out = append(out, model.OrderRel{A: a.entry, B: b.entry, Rel: "+", DeltaNs: ns})
 		}
 	}
 	return out

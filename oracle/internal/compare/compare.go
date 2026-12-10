@@ -5,6 +5,7 @@ package compare
 
 import (
 	"fmt"
+	"math/big"
 	"net/http"
 	"sort"
 	"strconv"
@@ -101,55 +102,71 @@ type caseCheck struct {
 	o     project.Options
 	b     *binder
 	idx   *noiseIndex
+	ref   *model.Case
 	cand  *model.Case
+	cv    project.Views
 	seen  map[int]string // entry index → candidate value (normalised)
 	where map[int]string
 	gen   []Generated
+	// applied records, per noise entry, the check made instead of
+	// equality and how loose it was, for the report's leniencies.
+	applied map[int]*model.Leniency
+	// precision lists the generated instants and their digits, for the
+	// replay-wide precision test.
+	precision []precisionObs
 }
 
 // CompareCase compares one case of a candidate with the reference.
 func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Options) model.CaseReport {
-	rep, _ := compareCase(ref, cand, noise, o)
+	rep, _, _ := compareCase(ref, cand, nil, noise, o)
 	return rep
 }
 
-func compareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Options) (model.CaseReport, []Generated) {
+// CompareCaseRepeat is CompareCase with the candidate's second run of
+// the case, which must generate fresh values where the reference did.
+func CompareCaseRepeat(ref, cand, repeat *model.Case, noise *model.CaseNoise, o project.Options) model.CaseReport {
+	rep, _, _ := compareCase(ref, cand, repeat, noise, o)
+	return rep
+}
+
+func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o project.Options) (model.CaseReport, []Generated, []precisionObs) {
 	rep := model.CaseReport{Case: ref.Case, Operation: ref.Operation}
 	idx := indexNoise(noise)
 	switch {
 	case ref.Error != "":
 		rep.Result = model.ResultError
 		rep.Error = "the reference recording of this case is an error: " + ref.Error
-		return rep, nil
+		return rep, nil, nil
 	case cand == nil:
 		rep.Result = model.ResultError
 		rep.Error = "the candidate has no recording of this case"
-		return rep, nil
+		return rep, nil, nil
 	case cand.Error != "":
 		rep.Result = model.ResultError
 		rep.Error = "the candidate run could not be judged: " + cand.Error
-		return rep, nil
+		return rep, nil, nil
 	case len(ref.Anomalies) > 0:
 		rep.Result = model.ResultError
 		rep.Error = "the reference SQL record has anomalies: " + strings.Join(ref.Anomalies, "; ")
-		return rep, nil
+		return rep, nil, nil
 	case len(cand.Anomalies) > 0:
 		rep.Result = model.ResultError
 		rep.Error = "the candidate SQL record has anomalies: " + strings.Join(cand.Anomalies, "; ")
-		return rep, nil
+		return rep, nil, nil
 	case len(idx.unstable) > 0:
 		// An old noise file switched these subtrees off. That is how a
 		// missing message once passed; it is not accepted any more.
 		rep.Result = model.ResultError
 		rep.Error = "the noise file marks " + strings.Join(idx.unstable, ", ") +
 			" unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
-		return rep, nil
+		return rep, nil, nil
 	}
-	cc := &caseCheck{o: o, b: newBinder(), idx: idx, cand: cand, seen: map[int]string{}, where: map[int]string{}}
+	rv, cv := project.Project(ref, o), project.Project(cand, o)
+	cc := &caseCheck{o: o, b: newBinder(), idx: idx, ref: ref, cand: cand, cv: cv, seen: map[int]string{}, where: map[int]string{},
+		applied: map[int]*model.Leniency{}}
 	if noise != nil {
 		cc.order = noise.Order
 	}
-	rv, cv := project.Project(ref, o), project.Project(cand, o)
 	for _, ch := range model.Channels {
 		var diffs []diff
 		project.Walk(nil, any(rv[ch]), any(cv[ch]), func(path []string, a, c any, p project.Presence, shape bool) {
@@ -170,6 +187,9 @@ func compareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 			}
 		})
 		diffs = append(diffs, cc.plausibility(ch)...)
+		if repeat != nil {
+			diffs = append(diffs, cc.repeatCheck(ch, repeat)...)
+		}
 		if len(diffs) == 0 {
 			continue
 		}
@@ -198,11 +218,12 @@ func compareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 	}
 	rep.Info = append(headerInfo(ref, cand, o), sessionInfo(ref, cand)...)
 	rep.Lenient = lenient(ref, idx, o)
+	rep.Leniencies = cc.leniencies(repeat != nil)
 	rep.Result = model.ResultPass
 	if len(rep.Differences) > 0 {
 		rep.Result = model.ResultFail
 	}
-	return rep, cc.gen
+	return rep, cc.gen, cc.precision
 }
 
 // leaf compares one leaf under the noise entries for its path.
@@ -290,31 +311,23 @@ func (cc *caseCheck) noisy(ie indexedEntry, ref, cand, where string) (string, bo
 }
 
 // plausibility checks a channel's generated instants against the
-// candidate's own clock, and the orderings every reference run agreed on.
+// candidate's own clock, and the relations every reference run agreed on.
 func (cc *caseCheck) plausibility(ch string) []diff {
 	var out []diff
-	tol := cc.o.ClockToleranceMs
 	pathOf := func(i int) []string {
 		return strings.Split(strings.TrimPrefix(cc.idx.entries[i].Path, "/"), "/")
 	}
 	for i, e := range cc.idx.entries {
-		if e.Channel != ch || e.Class != project.ClassTime || e.Lo == nil || e.Hi == nil {
+		if e.Channel != ch || e.Class != project.ClassTime {
 			continue
 		}
 		v, ok := cc.seen[i]
 		if !ok {
 			continue
 		}
-		t, ok := InstantOf(v)
-		start, end, ok2 := window(cc.cand, e.Anchor)
-		if !ok || !ok2 {
-			continue
-		}
-		lo := start.Add(time.Duration(*e.Lo-tol) * time.Millisecond)
-		hi := end.Add(time.Duration(*e.Hi+tol) * time.Millisecond)
-		if t.Before(lo) || t.After(hi) {
-			out = append(out, diff{path: pathOf(i), expected: fmt.Sprintf("an instant in [%s, %s]", lo.Format(time.RFC3339Nano), hi.Format(time.RFC3339Nano)),
-				actual: v, note: "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)"})
+		if d, bad := cc.instant(i, v); bad {
+			d.path = pathOf(i)
+			out = append(out, d)
 		}
 	}
 	for _, r := range cc.order {
@@ -333,7 +346,25 @@ func (cc *caseCheck) plausibility(ch string) []diff {
 			continue
 		}
 		cmp := x.Cmp(y)
-		if (r.Rel == "<" && cmp < 0) || (r.Rel == "=" && cmp == 0) {
+		switch r.Rel {
+		case "<":
+			if cmp < 0 {
+				continue
+			}
+		case "=":
+			if cmp == 0 {
+				continue
+			}
+		case "+":
+			if new(big.Rat).Sub(y, x).Cmp(new(big.Rat).SetInt64(r.DeltaNs)) == 0 {
+				continue
+			}
+			out = append(out, diff{path: pathOf(r.A),
+				expected: fmt.Sprintf("the value at %s%s exactly %s later than this one", eb.Channel, eb.Path, time.Duration(r.DeltaNs)),
+				actual:   fmt.Sprintf("%s vs %s", va, vb),
+				note:     "every reference run separated these generated instants by the same amount"})
+			continue
+		default:
 			continue
 		}
 		out = append(out, diff{path: pathOf(r.A), expected: fmt.Sprintf("a value %s the value at %s%s", r.Rel, eb.Channel, eb.Path),
@@ -553,14 +584,31 @@ type CompareArgs struct {
 	Ref       map[string]*model.Case
 	RefOrder  []string
 	Cand      map[string]*model.Case
+	// Repeat holds the candidate's second run of the cases with generated
+	// values (nil: none was made, and the report says so).
+	Repeat    map[string]*model.Case
+	RepeatDir string
 	Noise     *model.Noise
 	Options   project.Options
 }
 
+// Limits are what the oracle cannot observe in any case; every report
+// carries them, so a pass is read against them.
+var Limits = []string{
+	"in-process state (caches, sessions, pools), logs, metrics, timing and latency: seen only through what they change on a compared channel",
+	"database work after the service stops, outbound calls to anything but a declared HTTP stub, non-HTTP protocols, HTTPS, other brokers",
+	"connection numbers, prepared-statement names, and whether a statement used the simple or extended protocol (a statement with its values written into its text differs by text)",
+	"the kind of a transport failure beyond refused, closed without an answer, or timed out",
+	"interleavings other than the one each parallel group took and the ones held schedules fix",
+	"work the service schedules more than timeouts.settleQuiet after its last observed activity (the service is stopped)",
+}
+
 // Compare compares every reference case.
 func Compare(a *CompareArgs) *model.Report {
-	rep := &model.Report{Tool: "jago-oracle", Suite: a.Suite, Reference: a.Reference, Candidate: a.Candidate}
+	rep := &model.Report{Tool: "jago-oracle", Suite: a.Suite, Reference: a.Reference, Candidate: a.Candidate,
+		Repeat: a.RepeatDir, Limits: Limits}
 	seen := map[string]crossSeen{}
+	precision := map[string][]precisionObs{}
 	for _, name := range a.RefOrder {
 		var n *model.CaseNoise
 		if a.Noise != nil {
@@ -575,11 +623,33 @@ func Compare(a *CompareArgs) *model.Report {
 				Error: "the noise file has no entry for this case"}
 		} else {
 			var gen []Generated
-			cr, gen = compareCase(a.Ref[name], a.Cand[name], n, a.Options)
+			var prec []precisionObs
+			var repeat *model.Case
+			if a.Repeat != nil {
+				repeat = a.Repeat[name]
+			}
+			cr, gen, prec = compareCase(a.Ref[name], a.Cand[name], repeat, n, a.Options)
+			precision[name] = prec
 			if d := crossCase(seen, name, gen); d != nil && cr.Result == model.ResultPass {
 				cr.Differences = append(cr.Differences, *d)
 				cr.Result = model.ResultFail
 			}
+		}
+		rep.Cases = append(rep.Cases, cr)
+	}
+	diffs, summary := precisionDiffs(precision, a.RefOrder)
+	rep.Precision = summary
+	for i := range rep.Cases {
+		cr := &rep.Cases[i]
+		if d, ok := diffs[cr.Case]; ok && cr.Result != model.ResultError {
+			segs := strings.SplitN(strings.TrimPrefix(d.Path, "/"), "/", 2)
+			d.Index, _ = strconv.Atoi(segs[0])
+			d.Path = ""
+			if len(segs) == 2 {
+				d.Path = "/" + segs[1]
+			}
+			cr.Differences = append(cr.Differences, d)
+			cr.Result = model.ResultFail
 		}
 		switch cr.Result {
 		case model.ResultPass:
@@ -589,7 +659,6 @@ func Compare(a *CompareArgs) *model.Report {
 		default:
 			rep.Errors++
 		}
-		rep.Cases = append(rep.Cases, cr)
 	}
 	switch {
 	case rep.Errors > 0:

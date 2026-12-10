@@ -9,10 +9,17 @@ name: ledger
 # Spring Security's protective headers are part of the service's contract.
 extraContractHeaders: [X-Content-Type-Options, X-Frame-Options, X-XSS-Protection]
 outboundHeaders: [Content-Type, Authorization, Accept]
-requestTimeout: 30s
+# Generous bounds: the oracle must judge on a machine shared with other
+# work (a load average over 150 was measured on 10 December 2026, when one
+# GET took five seconds and a JVM over a minute and a half to start). A
+# bound that expires is an error, never a pass, so a larger bound costs
+# only time.
+requestTimeout: 120s
 timeouts:
   settleQuiet: 1s
   messagesQuiet: 1s
+  settleMax: 180s
+  messagesMax: 120s
 
 postgres:
   image: postgres:16
@@ -314,16 +321,21 @@ cases:
   - name: broker-down
     operation: POST /transfers
     note: >
-      The broker is unreachable while a transfer commits and for ten
-      seconds after. The transfer stands; the event is lost (the producer
-      gives up after delivery.timeout.ms, five seconds).
+      The broker is unreachable from before the transfer is sent until ten
+      seconds after its answer arrives. The service hands the event to its
+      producer before it answers, and the producer gives up after
+      delivery.timeout.ms (five seconds) or, for a send that waits on
+      metadata, max.block.ms (ten seconds, before the answer). Either way
+      the event is lost however long the request took: the outage is timed
+      from the answer, not from the request's start (D21). The transfer
+      stands.
     steps:
       - request:
           name: transfer
           method: POST
           path: /transfers
           json: {from: a1, to: a2, amount: 30}
-          fail: {brokerDown: true, downFor: 10s}
+          fail: {brokerDown: true, downAfter: 10s}
           expect: {status: 201}
       - request: {name: after, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 5}, expect: {status: 201}}
 
@@ -364,7 +376,10 @@ cases:
             - start: first
             - awaitHeld: h1
             - start: second
-            - settle: 500ms
+            # The second transfer must be waiting for the first's row lock
+            # before the first commits; a fixed pause raced a loaded
+            # machine (D22).
+            - awaitLockWait: 1
             - release: h1
             - await: first
             - await: second

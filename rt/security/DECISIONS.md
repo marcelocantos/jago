@@ -69,18 +69,26 @@ leaves `golang.org/x/text` where the module already had it.
 
 **Reversal cost.** Low: three encoders become refusals.
 
-## S5. Spring Security 7 is recorded and refused
+## S5. The Spring Security line is process-wide, and only recorded lines exist
 
-**Question.** The recorder builds and runs under Boot 4.2. Should the
-pack accept generation 7 on the strength of generation 6's tests?
+**Question.** Behaviour differs between 6.5, 7.0 and 7.2, in classes
+the application constructs itself (`DaoAuthenticationProvider`,
+`BasicAuthenticationEntryPoint`, `InMemoryUserDetailsManager`).
 
-**Choice.** No. The 910 recorded exchanges differ from 6.5 in the Basic
-challenge, in the authorities of a password login, in a CORS preflight
-case and in the request cache. `NewConfiguration` refuses generation 7
-and says why. The fixtures are committed for whoever implements it.
+**Choice.** `security.UseVersion` selects the line once for the
+process, from the `spring-security-core` version on the application's
+class path. The lines are 6.5, 7.0 and 7.2; any patch release of a
+recorded line is accepted, anything else refused.
 
-**Reversal cost.** The work of implementing the differences; the
-recordings exist.
+**Why.** The line is a property of the library the application was
+compiled against; a per-configuration setting could not reach objects
+built with `new`.
+
+**Risk.** A patch release may change behaviour. The recordings are of
+6.5.11, 7.0.2 and 7.2.0; the Boot version is a parameter of the
+recorder, so another patch is a re-recording away.
+
+**Reversal cost.** Low.
 
 ## S6. Spring Boot 2.7 is not recorded
 
@@ -88,7 +96,7 @@ recordings exist.
 `WebSecurityConfigurerAdapter`, `antMatchers`, the session-based
 context repository, non-deferred CSRF tokens).
 
-**Choice.** Not done in this pass. The recorder's build takes the Boot
+**Choice.** Still not done. The recorder's build takes the Boot
 version as a property and picks its sources by major version
 (`src/boot2/java` would hold the `javax` configurations), so recording
 is a matter of writing those configurations. Generation 5 is refused.
@@ -179,3 +187,42 @@ it in the test container would test the test container.
 compares their status and the other headers only, and says how many.
 
 **Reversal cost.** None: the marks go when the replay runs on `rt/web`.
+
+## S13. JDBC authentication imports rt/jdbc; its PostgreSQL comes from the JDBC pack's harness
+
+**Question.** The pilot authenticates with `jdbcAuthentication()`, and
+the SQL it sends is observable.
+
+**Choice.** `JdbcUserDetailsManager` runs its queries through
+`jdbc.Template`, so the connection, the bind and the wire behaviour
+are the JDBC pack's, whatever that pack is held to. The recorder and
+the replay start PostgreSQL through `rt/jdbc/jdbctest/harness` and
+read its statement log with that harness's transcript, so the SQL is
+captured the same way for both packs. The harness gained `ExtraLabels`
+(an additive change in another maker's package) so these containers
+carry `jago-security` beside its own label.
+
+**Consequence.** Every generated service that uses this pack links
+`rt/jdbc`.
+
+**Reversal cost.** Low: an interface in this pack for the two queries.
+
+## S14. The pilot's catch-all advice is part of the recorded configuration
+
+**Question.** The pilot has `@ExceptionHandler(Exception.class)`. Does
+a denial by method security reach Spring Security's 403?
+
+**Finding (measured).** No: under the pilot's advice the response is a
+500 problem document titled `AuthorizationDeniedException`.
+`pilot-plain` records the same configuration without the advice: 403.
+
+**Choice.** Both are recorded. The advice's body is the application's
+and the web pack's; this pack owns the exception that is thrown and
+where it is thrown from.
+
+## S15. One auto-configuration condition is modelled, one is not
+
+**Choice.** `DefaultWebSecurityCondition` stays (Boot 3's name);
+`MissingAlternativeOrUserPropertiesConfigured` is removed from the
+model and the pack: it depends on class-path facts and no recording
+could be put behind it. It becomes an open decision point.

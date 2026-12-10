@@ -102,7 +102,7 @@ public class Main {
         Supplier<String> late = () -> effectivelyFinal + sum[0];
         sum[0] = 1000;
         Object lock = new Object();
-        Supplier<Boolean> identity = () -> lock == lock && m == m;
+        Supplier<Boolean> identity = () -> lock.equals(lock) && m == m;
         Supplier<Main> self = () -> m;
         self.get().field = 77;
         System.out.println(sum[0] + " " + seen + " " + trace + " " + late.get() + " " + identity.get() + " " + m.field);

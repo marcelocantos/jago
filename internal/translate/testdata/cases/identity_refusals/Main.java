@@ -67,5 +67,10 @@ public class Main {
         final String lit = "lit";
         System.out.println(lit == "lit");
         System.out.println("a" + "b" == "ab");
+        // Casts and conditionals are looked through: these operands are
+        // boxes or application objects whatever their static type says.
+        boolean flag = args.length == 0;
+        System.out.println(((Object) 5 == (Object) 5) + " " + ((Object) 500 == (Object) 500) + " " + ((Object) 'a' == (Object) 'a')
+                + " " + ((Object) n1 == o1) + " " + ((flag ? n1 : n2) == o1) + " " + ((flag ? n2 : n1) != o1));
     }
 }

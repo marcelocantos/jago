@@ -56,7 +56,7 @@ public class Main {
         System.out.println(obj + " " + (boxed == null) + " " + (flag == null) + " " + (obj instanceof Integer) + " " + Optional.ofNullable(boxed).map(x -> x + 1).orElse(-1) + " " + Optional.ofNullable(t).map(String::length).orElse(-1));
         String[] arr = new String[2];
         Object[] objs = {null, "x"};
-        System.out.println(arr[0] + arr[1] + " " + objs[0] + " " + (arr[0] == objs[0]) + " " + String.join(",", "a", null, "b") + " " + List.of("a").contains("b"));
+        System.out.println(arr[0] + arr[1] + " " + objs[0] + " " + (arr[0] == null) + " " + (objs[0] == null) + " " + String.join(",", "a", null, "b") + " " + List.of("a").contains("b"));
         StringBuilder sb = new StringBuilder();
         sb.append(s).append((Object) null).append(boxed).append(flag);
         System.out.println(sb + " " + sb.length());

@@ -765,7 +765,7 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 			f.unsupported(n, "string-identity", "== on two String values compares references, which Go strings do not have")
 		}
 		return "(" + a + " " + op + " " + b + ")"
-	case tr.mayHoldString(at) && tr.mayHoldString(bt):
+	case f.mayHoldString(l, at) && f.mayHoldString(r, bt):
 		// D3: a String can arrive through Object, CharSequence,
 		// Comparable, Serializable, a type variable or a ternary of
 		// them, and a Go string has no identity.
@@ -795,11 +795,28 @@ var stringTypes = map[string]bool{
 	"java/lang/constant/ConstantDesc": true,
 }
 
-// mayHoldString reports whether a value of the erased static type t
-// can be a String at run time. A type variable has been erased to its
-// bound by now, so `T` is Object and `T extends Foo` is Foo.
-func (tr *translator) mayHoldString(t *jtype) bool {
-	return t.k == 'L' && stringTypes[t.name]
+// mayHoldString reports whether the value of operand n, whose erased
+// static type is t, can be a String at run time. A type variable has
+// been erased to its bound by now, so `T` is Object and `T extends Foo`
+// is Foo. Parentheses, casts and the branches of a conditional are
+// looked through: `(Object) 5` is a box whatever the cast says.
+func (f *fn) mayHoldString(n *frontend.Node, t *jtype) bool {
+	if t.k != 'L' || !stringTypes[t.name] {
+		return false
+	}
+	switch n.Kind {
+	case "PARENTHESIZED":
+		return f.mayHoldString(n.Child("expression"), t)
+	case "TYPE_CAST":
+		inner := n.Child("expression")
+		return f.mayHoldString(inner, f.nodeType(inner))
+	case "CONDITIONAL_EXPRESSION":
+		a, b := n.Child("trueExpression"), n.Child("falseExpression")
+		if a != nil && b != nil {
+			return f.mayHoldString(a, f.nodeType(a)) || f.mayHoldString(b, f.nodeType(b))
+		}
+	}
+	return true
 }
 
 // toAnyValue is toAny, with an interface value passed through.

@@ -4,8 +4,8 @@
 package java
 
 import (
+	"math"
 	"sort"
-	"strings"
 	"time"
 	_ "time/tzdata" // the zone rules region ZoneIds use
 )
@@ -196,13 +196,16 @@ func needZone(z *ZoneOffset) *ZoneOffset {
 
 // ofLocal is ZonedDateTime.ofLocal(ldt, zone, preferredOffset).
 func ofLocal(ldt *LocalDateTime, zone, preferred *ZoneOffset) *ZonedDateTime {
+	if zone.isOffset() {
+		return &ZonedDateTime{ldt, zone, zone}
+	}
 	if zone.loc == nil {
 		return &ZonedDateTime{ldt, zone.plain(), zone}
 	}
 	info := zone.localInfo(ldt)
 	switch {
 	case info.gap != nil:
-		shifted := ldt.plusSeconds(int64(info.gap.after - info.gap.before))
+		shifted := ldt.PlusSeconds(int64(info.gap.after - info.gap.before))
 		return &ZonedDateTime{shifted, ZoneOffsetOfTotalSeconds(info.gap.after), zone}
 	case len(info.valid) == 1:
 		return &ZonedDateTime{ldt, ZoneOffsetOfTotalSeconds(info.valid[0]), zone}
@@ -241,9 +244,37 @@ func ZonedDateTimeOfInstant(i *Instant, zone *ZoneOffset) *ZonedDateTime {
 	if i == nil {
 		panic(NewNullPointerException("instant"))
 	}
-	needZone(zone)
-	off := zone.offsetAt(i.seconds)
-	return &ZonedDateTime{LocalDateTimeOfEpochSecond(i.seconds, i.nanos, off), off, zone}
+	return zonedCreate(i.seconds, i.nanos, needZone(zone))
+}
+
+// zonedCreate is ZonedDateTime.create(epochSecond, nano, zone).
+func zonedCreate(sec int64, nano int32, zone *ZoneOffset) *ZonedDateTime {
+	off := zone.offsetAt(sec)
+	if zone.isOffset() {
+		off = zone
+	}
+	return &ZonedDateTime{LocalDateTimeOfEpochSecond(sec, nano, off), off, zone}
+}
+
+// zonedOfInstantLocal is ZonedDateTime.ofInstant(ldt, offset, zone).
+func zonedOfInstantLocal(ldt *LocalDateTime, off, zone *ZoneOffset) *ZonedDateTime {
+	if zone.isValidOffset(ldt, off) {
+		return &ZonedDateTime{ldt, off, zone}
+	}
+	return zonedCreate(ldt.ToEpochSecond(off), ldt.time.nano, zone)
+}
+
+// isValidOffset is ZoneRules.isValidOffset(ldt, offset).
+func (o *ZoneOffset) isValidOffset(ldt *LocalDateTime, off *ZoneOffset) bool {
+	if o.loc == nil {
+		return o.seconds == off.seconds
+	}
+	for _, v := range o.localInfo(ldt).valid {
+		if v == off.seconds {
+			return true
+		}
+	}
+	return false
 }
 
 // ZonedDateTimeNowZone is ZonedDateTime.now(ZoneId).
@@ -301,17 +332,7 @@ func (z *ZonedDateTime) resolveLocal(ldt *LocalDateTime) *ZonedDateTime {
 // resolveInstant is ZonedDateTime.resolveInstant: ldt read at the
 // current offset is an instant, shown in the zone.
 func (z *ZonedDateTime) resolveInstant(ldt *LocalDateTime) *ZonedDateTime {
-	if z.zone.loc == nil {
-		return &ZonedDateTime{ldt, z.off, z.zone}
-	}
-	for _, v := range z.zone.localInfo(ldt).valid {
-		if v == z.off.seconds {
-			return &ZonedDateTime{ldt, z.off, z.zone}
-		}
-	}
-	sec := ldt.ToEpochSecond(z.off)
-	off := z.zone.offsetAt(sec)
-	return &ZonedDateTime{LocalDateTimeOfEpochSecond(sec, ldt.time.nano, off), off, z.zone}
+	return zonedOfInstantLocal(ldt, z.off, z.zone)
 }
 
 // WithZoneSameInstant is ZonedDateTime.withZoneSameInstant.
@@ -320,7 +341,7 @@ func (z *ZonedDateTime) WithZoneSameInstant(zone *ZoneOffset) *ZonedDateTime {
 	if z.zone.Equals(zone) {
 		return z
 	}
-	return ZonedDateTimeOfInstant(z.ToInstant(), zone)
+	return zonedCreate(z.ldt.ToEpochSecond(z.off), z.ldt.time.nano, zone)
 }
 
 // WithZoneSameLocal is ZonedDateTime.withZoneSameLocal.
@@ -350,37 +371,80 @@ func (z *ZonedDateTime) PlusSeconds(n int64) *ZonedDateTime {
 func (z *ZonedDateTime) PlusNanos(n int64) *ZonedDateTime {
 	return z.resolveInstant(z.ldt.PlusNanos(n))
 }
-func (z *ZonedDateTime) MinusYears(n int64) *ZonedDateTime  { return z.PlusYears(-n) }
-func (z *ZonedDateTime) MinusMonths(n int64) *ZonedDateTime { return z.PlusMonths(-n) }
-func (z *ZonedDateTime) MinusWeeks(n int64) *ZonedDateTime  { return z.PlusWeeks(-n) }
-func (z *ZonedDateTime) MinusDays(n int64) *ZonedDateTime   { return z.PlusDays(-n) }
-func (z *ZonedDateTime) MinusHours(n int64) *ZonedDateTime  { return z.PlusHours(-n) }
+func (z *ZonedDateTime) MinusYears(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusYears(math.MaxInt64).PlusYears(1)
+	}
+	return z.PlusYears(-n)
+}
+func (z *ZonedDateTime) MinusMonths(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusMonths(math.MaxInt64).PlusMonths(1)
+	}
+	return z.PlusMonths(-n)
+}
+func (z *ZonedDateTime) MinusWeeks(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusWeeks(math.MaxInt64).PlusWeeks(1)
+	}
+	return z.PlusWeeks(-n)
+}
+func (z *ZonedDateTime) MinusDays(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusDays(math.MaxInt64).PlusDays(1)
+	}
+	return z.PlusDays(-n)
+}
+func (z *ZonedDateTime) MinusHours(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusHours(math.MaxInt64).PlusHours(1)
+	}
+	return z.PlusHours(-n)
+}
 func (z *ZonedDateTime) MinusMinutes(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusMinutes(math.MaxInt64).PlusMinutes(1)
+	}
 	return z.PlusMinutes(-n)
 }
-func (z *ZonedDateTime) MinusSeconds(n int64) *ZonedDateTime { return z.PlusSeconds(-n) }
-func (z *ZonedDateTime) MinusNanos(n int64) *ZonedDateTime   { return z.PlusNanos(-n) }
+func (z *ZonedDateTime) MinusSeconds(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusSeconds(math.MaxInt64).PlusSeconds(1)
+	}
+	return z.PlusSeconds(-n)
+}
+func (z *ZonedDateTime) MinusNanos(n int64) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.PlusNanos(math.MaxInt64).PlusNanos(1)
+	}
+	return z.PlusNanos(-n)
+}
 
 // Plus is plus(long, TemporalUnit): a date-based unit moves the local
 // date-time, a time-based one moves the instant.
 func (z *ZonedDateTime) Plus(n int64, u *ChronoUnit) *ZonedDateTime {
-	if u.ordinal >= ChronoUnitDays.ordinal {
+	if needUnit(u).isDateBased() {
 		return z.resolveLocal(z.ldt.Plus(n, u))
 	}
 	return z.resolveInstant(z.ldt.Plus(n, u))
 }
 
 // Minus is minus(long, TemporalUnit).
-func (z *ZonedDateTime) Minus(n int64, u *ChronoUnit) *ZonedDateTime { return z.Plus(-n, u) }
+func (z *ZonedDateTime) Minus(n int64, u *ChronoUnit) *ZonedDateTime {
+	if n == math.MinInt64 {
+		return z.Plus(math.MaxInt64, u).Plus(1, u)
+	}
+	return z.Plus(-n, u)
+}
 
-// PlusDuration is plus(Duration): the instant moves.
+// PlusDuration is plus(Duration): Duration.addTo.
 func (z *ZonedDateTime) PlusDuration(d *Duration) *ZonedDateTime {
-	return z.resolveInstant(z.ldt.PlusDuration(d))
+	return amountAddTo(d, z).(*ZonedDateTime)
 }
 
 // MinusDuration is minus(Duration).
 func (z *ZonedDateTime) MinusDuration(d *Duration) *ZonedDateTime {
-	return z.resolveInstant(z.ldt.MinusDuration(d))
+	return amountSubtractFrom(d, z).(*ZonedDateTime)
 }
 
 func (z *ZonedDateTime) TruncatedTo(u *ChronoUnit) *ZonedDateTime {
@@ -427,7 +491,7 @@ func (z *ZonedDateTime) CompareTo(other any) int32 {
 	if c := z.ldt.compare(o.ldt); c != 0 {
 		return c
 	}
-	return StringCompareTo(z.zone.ToString(), o.zone.ToString())
+	return StringCompareTo(z.zone.GetId(), o.zone.GetId())
 }
 
 func (z *ZonedDateTime) Equals(other any) bool {
@@ -450,67 +514,7 @@ func (z *ZonedDateTime) ToString() string {
 	return s
 }
 
-func (z *ZonedDateTime) Format(f *DateTimeFormatter) string {
-	return needFormatter(f).formatOff(z.ldt.date, z.ldt.time, z.off)
-}
-
-// ZonedDateTimeParse is ZonedDateTime.parse(CharSequence): ISO-8601 with
-// an offset and an optional zone in brackets. The instant is the one
-// the offset names; the zone says how it is shown.
-func ZonedDateTimeParse(cs any) *ZonedDateTime {
-	s := CharSequenceToString(nonNullArg(cs))
-	d, next, ok := parseISODate(s)
-	if !ok {
-		panic(parseFail(s, next))
-	}
-	if next >= len(s) || s[next] != 'T' {
-		panic(parseFail(s, next))
-	}
-	t, end, ok := parseISOTime(s, next+1)
-	if !ok || end >= len(s) {
-		panic(parseFail(s, end))
-	}
-	rest := s[end:]
-	zoneText := ""
-	if i := strings.IndexByte(rest, '['); i >= 0 {
-		if !strings.HasSuffix(rest, "]") {
-			panic(parseFail(s, len(s)))
-		}
-		zoneText = rest[i+1 : len(rest)-1]
-		rest = rest[:i]
-	}
-	var off *ZoneOffset
-	func() {
-		defer func() {
-			if r := recover(); r != nil {
-				if Caught(r) != nil {
-					panic(parseFail(s, end).Self())
-				}
-				panic(r)
-			}
-		}()
-		off = ZoneOffsetOf(rest)
-	}()
-	ldt := &LocalDateTime{d.validated(s), t.validated(s)}
-	if zoneText == "" {
-		return &ZonedDateTime{ldt, off, off}
-	}
-	var zone *ZoneOffset
-	func() {
-		defer func() {
-			if r := recover(); r != nil {
-				if Caught(r) != nil {
-					// The optional zone section fails to parse: the text from
-					// its bracket is left over.
-					panic(New1((*DateTimeParseException).InitM, "Text '"+s+"' could not be parsed, unparsed text found at index "+IntToString(int32(end+len(rest)))).Self())
-				}
-				panic(r)
-			}
-		}()
-		zone = ZoneIdOf(zoneText)
-	}()
-	return ZonedDateTimeOfInstant(ldt.ToInstant(off), zone)
-}
+func (z *ZonedDateTime) Format(f *DateTimeFormatter) string { return needFormatter(f).Format(z) }
 
 // Clock is java.time.Clock: the system clock in UTC, a fixed one, or one
 // in another zone.
@@ -572,27 +576,26 @@ func (c *Clock) ToString() string {
 	return "SystemClock[" + c.zone.ToString() + "]"
 }
 
-// ZonedDateTimePlusAmount is plus(TemporalAmount) for a Duration (the
-// instant moves) or a Period (the local date-time moves).
+// ZonedDateTimePlusAmount is ZonedDateTime.plus(TemporalAmount).
 func ZonedDateTimePlusAmount(z *ZonedDateTime, a any) *ZonedDateTime {
-	switch x := nonNullArg(a).(type) {
-	case *Duration:
-		return z.PlusDuration(x)
-	case *Period:
-		return z.resolveLocal(z.ldt.PlusMonths(int64(x.years)*12 + int64(x.months)).PlusDays(int64(x.days)))
+	if p, ok := a.(*Period); ok {
+		return z.resolveLocal(z.ldt.with(z.ldt.date.PlusPeriod(p), z.ldt.time))
 	}
-	panic(NewUnsupportedOperationException("jago: ZonedDateTime.plus of a TemporalAmount other than Duration and Period"))
+	if a == nil {
+		panic(NewNullPointerException("amountToAdd"))
+	}
+	return amountAddTo(a, z).(*ZonedDateTime)
 }
 
-// ZonedDateTimeMinusAmount is minus(TemporalAmount).
+// ZonedDateTimeMinusAmount is ZonedDateTime.minus(TemporalAmount).
 func ZonedDateTimeMinusAmount(z *ZonedDateTime, a any) *ZonedDateTime {
-	switch x := nonNullArg(a).(type) {
-	case *Duration:
-		return z.MinusDuration(x)
-	case *Period:
-		return z.resolveLocal(z.ldt.PlusMonths(-(int64(x.years)*12 + int64(x.months))).PlusDays(-int64(x.days)))
+	if p, ok := a.(*Period); ok {
+		return z.resolveLocal(z.ldt.with(z.ldt.date.MinusPeriod(p), z.ldt.time))
 	}
-	panic(NewUnsupportedOperationException("jago: ZonedDateTime.minus of a TemporalAmount other than Duration and Period"))
+	if a == nil {
+		panic(NewNullPointerException("amountToSubtract"))
+	}
+	return amountSubtractFrom(a, z).(*ZonedDateTime)
 }
 
 // InstantNowClock is Instant.now(Clock).
@@ -624,20 +627,16 @@ var ChronoFields = chronoFields
 // translator refuses a constant such id where it is written.
 func ZoneIdNotSupported(id string) bool { return zoneIDsJDKOnly[id] }
 
-func temporalZoned(b any) *ZonedDateTime {
-	if y, ok := nonNullArg(b).(*ZonedDateTime); ok {
-		return y
+// UntilTemporal is ZonedDateTime.until(Temporal, TemporalUnit).
+func (z *ZonedDateTime) UntilTemporal(endAny any, u *ChronoUnit) int64 {
+	end := zonedDateTimeFrom(endAny)
+	needUnit(u)
+	start := z
+	if tryDateTime(func() { end = end.WithZoneSameInstant(z.zone) }) != nil {
+		start = z.WithZoneSameInstant(end.zone)
 	}
-	panic(NewDateTimeException("Unable to obtain ZonedDateTime from TemporalAccessor"))
-}
-
-// Until is ZonedDateTime.until(end, unit): a date-based unit is
-// measured on the local date-times, with the end shown in this zone; a
-// time-based one on the instants.
-func (z *ZonedDateTime) Until(end *ZonedDateTime, u *ChronoUnit) int64 {
-	if u.ordinal >= ChronoUnitDays.ordinal {
-		return z.ldt.Until(end.WithZoneSameInstant(z.zone).ldt, u)
+	if u.isDateBased() {
+		return start.ldt.Until(end.ldt, u)
 	}
-	e := &OffsetDateTime{end.ldt, end.off}
-	return z.ldt.Until(e.WithOffsetSameInstant(z.off).ldt, u)
+	return start.ToOffsetDateTime().UntilTemporal(end.ToOffsetDateTime(), u)
 }

@@ -176,6 +176,12 @@ each injection point calls `Configuration.HttpSecurity()`;
 `AuthenticationManagerBuilder` is `Configuration.AuthenticationManagerBuilder()`.
 Sourced from rt/security's README, "For the generator".
 
+Since the first review's repair the universe collects every `@Import`
+through every meta-annotation path (G25), so `@EnableWebSecurity`'s
+import of `AuthenticationConfiguration` through
+`@EnableGlobalAuthentication` is read as Spring reads it, and the
+synthetic candidate is added only where that reading still finds none.
+
 ## G8. A configuration class's @Autowired methods run after it is registered
 
 **Question.** spring-petclinic-rest's `BasicAuthenticationConfig` has

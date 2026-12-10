@@ -4,7 +4,7 @@
 #
 # The witness boot of reitti's reference configuration "default"
 # (jago.yaml): the census jar booted under jago witness with JDK 25
-# against PostGIS 17-3.5 and Redis 7 in containers labelled jago-gen,
+# against PostGIS 17-3.5 (imresamu/postgis:17-3.5-alpine, an arm64 build) and Redis 7 (redis:7-alpine) in containers labelled jago-gen,
 # on the ports jago.yaml names, removed at the end. Usage, from the
 # repository root:
 #
@@ -29,15 +29,15 @@ pg="jago-gen-reitti-pg-$$"
 redis="jago-gen-reitti-redis-$$"
 trap 'docker rm -f "$pg" "$redis" >/dev/null 2>&1 || true' EXIT
 docker run -d --rm --name "$pg" --label jago-gen=1 -e POSTGRES_DB=reittidb -e POSTGRES_USER=reitti \
-    -e POSTGRES_PASSWORD=reitti -p 127.0.0.1:25432:5432 postgis/postgis:17-3.5 >/dev/null
-docker run -d --rm --name "$redis" --label jago-gen=1 -p 127.0.0.1:25479:6379 redis:7 >/dev/null
+    -e POSTGRES_PASSWORD=reitti -p 127.0.0.1:25432:5432 imresamu/postgis:17-3.5-alpine >/dev/null
+docker run -d --rm --name "$redis" --label jago-gen=1 -p 127.0.0.1:25479:6379 redis:7-alpine >/dev/null
 for _ in $(seq 90); do
     docker exec "$pg" pg_isready -U reitti -d reittidb >/dev/null 2>&1 && break
     sleep 1
 done
 sleep 3
 
-JAVA_HOME="$JAGO_JDK25" JAGO_JAVA_HOME="$JAGO_JDK25" "$jago" witness -work "$work/boot" -config default -timeout 12m \
+JAVA_HOME="$JAGO_JDK25" JAGO_JAVA_HOME="$JAGO_JDK25" "$jago" witness -work "$work/boot" -config default -timeout 45m \
     -o "$here/facts/default.json" "$jar" \
     --spring.datasource.url=jdbc:postgresql://127.0.0.1:25432/reittidb \
     --spring.datasource.username=reitti --spring.datasource.password=reitti \

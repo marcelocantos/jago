@@ -46,7 +46,7 @@ witness() {
     local config="$1"
     shift
     echo "witness $config"
-    "$jago" witness -work "$work/$config" -config "$config" -timeout 12m \
+    "$jago" witness -work "$work/$config" -config "$config" -timeout 45m \
         -o "$here/facts/variants/$config.json" "$jar" \
         --spring.profiles.active=postgres,jdbc --spring.docker.compose.enabled=false \
         --spring.sql.init.mode=never --server.port=0 "$@"

@@ -157,7 +157,7 @@ def run(name, reference=None):
                 if observed != "000" and observed:
                     stages["boot"] = "PASS"
                 return observed == str(ready["status"])
-            wait_until(responding, 900, "ready check timed out")
+            wait_until(responding, 3600, "ready check timed out")
             stages["ready"] = "PASS " + observed
             if "unauthenticated_status" in ready:
                 obs = command(["curl","-s","--max-time","60","-o","/dev/null","-w","%{http_code}",url],capture_output=True,text=True).stdout

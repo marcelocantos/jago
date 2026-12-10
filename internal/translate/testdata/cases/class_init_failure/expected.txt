@@ -1,0 +1,23 @@
+runtime-1: java.lang.ExceptionInInitializerError(null) <- java.lang.IllegalStateException(clinit boom)
+runtime-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+runtime-static-call: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+runtime-new: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+runtime-other-field: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+error-1: java.lang.AssertionError(an error)
+error-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadError) <- java.lang.ExceptionInInitializerError(Exception java.lang.AssertionError: an error [in thread "main"])
+checked-1: java.lang.ExceptionInInitializerError(null) <- java.lang.RuntimeException(wrapped) <- java.lang.Exception(checked)
+checked-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadChecked) <- java.lang.ExceptionInInitializerError(Exception java.lang.RuntimeException: wrapped [in thread "main"])
+npe-1: java.lang.ExceptionInInitializerError(null) <- java.lang.NullPointerException(Cannot invoke "String.length()" because "cases.class_init_failure.Main$BadNpe.s" is null)
+npe-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadNpe) <- java.lang.ExceptionInInitializerError(Exception java.lang.NullPointerException [in thread "main"])
+dependent-1: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+dependent-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$Dependent) <- java.lang.ExceptionInInitializerError(Exception java.lang.NoClassDefFoundError: Could not initialize class cases.class_init_failure.Main$BadRuntime [in thread "main"])
+1
+fine: ok
+enum-1: java.lang.ExceptionInInitializerError(null) <- java.lang.NumberFormatException(For input string: "not a number")
+enum-2: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadEnum) <- java.lang.ExceptionInInitializerError(Exception java.lang.NumberFormatException: For input string: "not a number" [in thread "main"])
+enum-values: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadEnum) <- java.lang.ExceptionInInitializerError(Exception java.lang.NumberFormatException: For input string: "not a number" [in thread "main"])
+other-thread: java.lang.NoClassDefFoundError(Could not initialize class cases.class_init_failure.Main$BadRuntime) <- java.lang.ExceptionInInitializerError(Exception java.lang.IllegalStateException: clinit boom [in thread "main"])
+main-again: java.lang.NoClassDefFoundError hasCause=true
+cause class=java.lang.ExceptionInInitializerError
+cause msg=Exception java.lang.IllegalStateException: clinit boom [in thread "main"]
+cause cause=null

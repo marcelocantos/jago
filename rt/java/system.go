@@ -348,6 +348,11 @@ type ClassInit struct {
 	state atomic.Int32 // 0 not started, 1 running, 2 done, 3 failed
 	mu    sync.Mutex
 	owner atomic.Int64
+	// failure is what a later use of a class whose initialiser failed
+	// sees as the cause of its NoClassDefFoundError: an
+	// ExceptionInInitializerError made once, when the initialiser
+	// failed, with the message HotSpot gives it.
+	failure *ExceptionInInitializerError
 }
 
 const (
@@ -378,7 +383,11 @@ func (c *ClassInit) Run(class string, init func()) {
 	case initDone:
 		return
 	case initFailed:
-		panic(New1((*NoClassDefFoundError).InitM, "Could not initialize class "+class).Self())
+		e := New1((*NoClassDefFoundError).InitM, "Could not initialize class "+class)
+		if c.failure != nil {
+			e.cause, e.causeSet = c.failure, true
+		}
+		panic(e.Self())
 	}
 	c.owner.Store(goroutineID())
 	c.state.Store(initRunning)
@@ -390,6 +399,7 @@ func (c *ClassInit) Run(class string, init func()) {
 			if t == nil {
 				panic(r)
 			}
+			c.failure = initFailure(t)
 			if _, isError := t.Self().(interface{ As_Error() *Error }); isError {
 				panic(r)
 			}
@@ -399,6 +409,26 @@ func (c *ClassInit) Run(class string, init func()) {
 	init()
 	c.state.Store(initDone)
 	c.owner.Store(0)
+}
+
+// initFailure is the ExceptionInInitializerError a later use of the
+// class gets as the cause of its NoClassDefFoundError. HotSpot builds
+// it from the failure's class and its stored message, not
+// getMessage(): `Exception java.lang.IllegalStateException: boom [in
+// thread "main"]`. A NullPointerException with a helpful message has
+// none stored (the JVM computes that text on demand), so it names
+// only its class.
+func initFailure(t Throwable) *ExceptionInInitializerError {
+	var b strings.Builder
+	b.WriteString("Exception " + GetClass(t.Self()).name)
+	msg := t.GetMessage()
+	_, isNPE := t.Self().(interface{ As_NullPointerException() *NullPointerException })
+	if msg != NullString && !(isNPE && strings.HasPrefix(msg, "Cannot ")) {
+		b.WriteString(": " + msg)
+	}
+	b.WriteString(` [in thread "` + CurrentThread().GetName() + `"]`)
+	e := New1((*ExceptionInInitializerError).InitM, b.String())
+	return e
 }
 
 // goroutineID identifies the running goroutine. Go hides it on

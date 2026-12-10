@@ -599,3 +599,18 @@ amended by D27.
   `format_hex_float` (about 600 formatted values, including the carry
   into the exponent and the subnormals).
 - **Reversal.** Low.
+
+## D32. A failed class initialiser is remembered as the JVM remembers it (F11)
+
+- **Choice.** When a static initialiser fails, the class keeps one
+  `ExceptionInInitializerError` whose message is what HotSpot writes,
+  `Exception <class>: <stored message> [in thread "<name>"]` (no colon
+  and message for a null one, and none for a helpful
+  `NullPointerException`, whose text the JVM computes on demand), and
+  every later use throws a new `NoClassDefFoundError: Could not
+  initialize class <name>` whose cause is that error. The thread name
+  is the failing thread's, whichever thread asks later.
+- **Evidence.** Measured: `class_init_failure` (a runtime exception, an
+  Error, a checked one wrapped, an NPE, a dependent class, an enum, and
+  a use from another thread) and the reviewer's `class_init_reviewer`.
+- **Reversal.** Low.

@@ -21,6 +21,7 @@ import java.util.TreeSet;
  *   rt/java/gen/classes/names.sh > rt/java/gen/classes/names.txt
  *   JAVA_HOME=$(/usr/libexec/java_home -v 21)
  *   $JAVA_HOME/bin/java rt/java/gen/classes/Gen.java rt/java/gen/classes/names.txt rt/java/jdk_classes.go
+ *   gofmt -w rt/java/jdk_classes.go
  */
 public class Gen {
     public static void main(String[] args) throws Exception {

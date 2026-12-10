@@ -1,0 +1,9 @@
+{
+ "description": "Binding the random prefix: the random source cannot be listed, so nothing is bound.",
+ "queries": [
+  "k"
+ ],
+ "subs": [
+  "random"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} in an indexed properties element.",
+ "unsupported": "${random.*}",
+ "queries": [
+  "a[0]"
+ ]
+}

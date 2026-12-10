@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} in a YAML list element.",
+ "unsupported": "${random.*}",
+ "queries": [
+  "a[0]"
+ ]
+}

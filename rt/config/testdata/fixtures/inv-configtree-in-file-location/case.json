@@ -1,0 +1,6 @@
+{
+ "description": "spring.config.location in a config file is not read, so a configtree: there is never resolved.",
+ "queries": [
+  "k"
+ ]
+}

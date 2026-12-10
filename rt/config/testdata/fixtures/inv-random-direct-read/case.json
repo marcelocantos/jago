@@ -1,0 +1,11 @@
+{
+ "description": "Reading random.int when nothing above the random source has it.",
+ "unsupported": "${random.*}",
+ "unsupported_reads": [
+  "random.int"
+ ],
+ "queries": [
+  "k",
+  "random.int"
+ ]
+}

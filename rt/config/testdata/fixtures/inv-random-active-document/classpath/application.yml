@@ -1,0 +1,4 @@
+k: 1
+---
+spring.config.activate.on-profile: dev
+r: ${random.long}

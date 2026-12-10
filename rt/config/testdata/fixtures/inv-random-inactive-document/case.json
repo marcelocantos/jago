@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} in an on-profile document that does not apply: not a property source, accepted.",
+ "queries": [
+  "k",
+  "r"
+ ]
+}

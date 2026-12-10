@@ -1266,3 +1266,32 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   nothing, an interface initialised before its class) and the
   reviewer's `r2_clinit_order`, both recorded on JDK 21. On the commit
   before this one the matrix differs on six scenarios.
+
+## D54. Array classes are classes; JDK classes answer from a table the JDK wrote (round 2, `r2_model_lang`)
+
+- **Question.** `String[].class` was registered as a plain class named
+  `[Ljava.lang.String;` with the simple name `String;`, so `isArray`
+  was false. Looking for the other members of `Class` on other shapes
+  found more: `List.class.isInterface()` was false (every JDK class
+  literal was a `KindClass`), `String.class.getSuperclass()` was null,
+  and `getEnumConstants` handed out the enum's base struct for a
+  constant with a body, so its `toString` override was lost.
+- **Choice.** An array class has its component class: name, simple
+  name, type name, canonical name, `isArray`, `getSuperclass`
+  (`Object`), `isInstance` and `cast` by the components (a reference
+  array is an `Object[]`; primitive arrays only themselves). What a JDK
+  class is (interface, enum, record, class), its superclass and all its
+  interfaces come from `jdk_classes.go`, written by
+  `rt/java/gen/classes/Gen.java` on JDK 21 from the classes the model
+  and the runtime name (`names.txt`) and their supertypes. A question
+  the table cannot answer (`isInstance` of a JDK interface on an
+  application object, whose interfaces the runtime does not record, or
+  a class missing from the table) throws `UnsupportedOperationException`
+  instead of answering false. A local class has no canonical name.
+- **Evidence.** Measured: the case `class_literals` (every modelled
+  `Class` member on 23 classes: arrays of a JDK class, of primitives,
+  two-dimensional, of application classes, records, enums, an
+  interface and a local class; primitives and `void`; JDK and
+  application classes; an anonymous class and an enum constant body;
+  `getClass()` of arrays; `isInstance`/`cast` across array and class
+  pairs) and `r2_model_lang`.

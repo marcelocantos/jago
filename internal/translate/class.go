@@ -80,7 +80,7 @@ func (tr *translator) emitClass(c *classInfo) string {
 	switch {
 	case c.isEnum:
 		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", func() []any {\n" +
-			c.goName + "_clinit()\nout := make([]any, len(" + c.goName + "_values_))\nfor i, v := range " + c.goName + "_values_ {\nout[i] = v\n}\nreturn out\n})" + describe + "\n}\n\n")
+			c.goName + "_clinit()\nout := make([]any, len(" + c.goName + "_values_))\nfor i, v := range " + c.goName + "_values_ {\nout[i] = java.Up(v)\n}\nreturn out\n})" + describe + "\n}\n\n")
 	case c.enumBody != nil:
 		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumBodyClass(" + lit(c.javaDotted()) + ", " + c.enumBody.goName + "_class)" + describe + "\n}\n\n")
 	default:

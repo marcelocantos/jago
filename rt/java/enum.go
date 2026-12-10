@@ -111,8 +111,21 @@ func canonicalName(binary string) string {
 
 // GetCanonicalName is Class.getCanonicalName.
 func (c *Class) GetCanonicalName() string {
+	if c.kind == KindArray {
+		cn := c.component.GetCanonicalName()
+		if cn == NullString {
+			return NullString
+		}
+		return cn + "[]"
+	}
 	if c.simple == "" {
 		return NullString
+	}
+	// A local class (Outer$1Local) has no canonical name.
+	for i := 0; i+1 < len(c.name); i++ {
+		if c.name[i] == '$' && c.name[i+1] >= '0' && c.name[i+1] <= '9' {
+			return NullString
+		}
 	}
 	return canonicalName(c.name)
 }

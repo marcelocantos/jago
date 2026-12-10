@@ -1,0 +1,33 @@
+[Ljava.lang.String; | String[] | java.lang.String[] | java.lang.String[] | arr=true prim=false iface=false enum=false rec=false | class [Ljava.lang.String; | super=java.lang.Object
+[I | int[] | int[] | int[] | arr=true prim=false iface=false enum=false rec=false | class [I | super=java.lang.Object
+[[J | long[][] | long[][] | long[][] | arr=true prim=false iface=false enum=false rec=false | class [[J | super=java.lang.Object
+[[Ljava.lang.String; | String[][] | java.lang.String[][] | java.lang.String[][] | arr=true prim=false iface=false enum=false rec=false | class [[Ljava.lang.String; | super=java.lang.Object
+[Ljava.lang.Object; | Object[] | java.lang.Object[] | java.lang.Object[] | arr=true prim=false iface=false enum=false rec=false | class [Ljava.lang.Object; | super=java.lang.Object
+[Lcases.class_literals.Main; | Main[] | cases.class_literals.Main[] | cases.class_literals.Main[] | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main; | super=java.lang.Object
+[Lcases.class_literals.Main$Point; | Point[] | cases.class_literals.Main$Point[] | cases.class_literals.Main.Point[] | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main$Point; | super=java.lang.Object
+[Lcases.class_literals.Main$Color; | Color[] | cases.class_literals.Main$Color[] | cases.class_literals.Main.Color[] | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main$Color; | super=java.lang.Object
+[Lcases.class_literals.Main$Shape; | Shape[] | cases.class_literals.Main$Shape[] | cases.class_literals.Main.Shape[] | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main$Shape; | super=java.lang.Object
+[Lcases.class_literals.Main$1Local; | Local[] | cases.class_literals.Main$1Local[] | null | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main$1Local; | super=java.lang.Object
+int | int | int | int | arr=false prim=true iface=false enum=false rec=false | int | super=null
+boolean | boolean | boolean | boolean | arr=false prim=true iface=false enum=false rec=false | boolean | super=null
+void | void | void | void | arr=false prim=true iface=false enum=false rec=false | void | super=null
+java.lang.String | String | java.lang.String | java.lang.String | arr=false prim=false iface=false enum=false rec=false | class java.lang.String | super=java.lang.Object
+java.lang.Integer | Integer | java.lang.Integer | java.lang.Integer | arr=false prim=false iface=false enum=false rec=false | class java.lang.Integer | super=java.lang.Number
+cases.class_literals.Main | Main | cases.class_literals.Main | cases.class_literals.Main | arr=false prim=false iface=false enum=false rec=false | class cases.class_literals.Main | super=java.lang.Object
+cases.class_literals.Main$Shape | Shape | cases.class_literals.Main$Shape | cases.class_literals.Main.Shape | arr=false prim=false iface=true enum=false rec=false | interface cases.class_literals.Main$Shape | super=null
+cases.class_literals.Main$Color | Color | cases.class_literals.Main$Color | cases.class_literals.Main.Color | arr=false prim=false iface=false enum=true rec=false | class cases.class_literals.Main$Color | super=java.lang.Enum
+cases.class_literals.Main$Point | Point | cases.class_literals.Main$Point | cases.class_literals.Main.Point | arr=false prim=false iface=false enum=false rec=true | class cases.class_literals.Main$Point | super=java.lang.Record
+cases.class_literals.Main$Derived | Derived | cases.class_literals.Main$Derived | cases.class_literals.Main.Derived | arr=false prim=false iface=false enum=false rec=false | class cases.class_literals.Main$Derived | super=cases.class_literals.Main$Base
+cases.class_literals.Main$1Local | Local | cases.class_literals.Main$1Local | null | arr=false prim=false iface=false enum=false rec=false | class cases.class_literals.Main$1Local | super=java.lang.Object
+cases.class_literals.Main$1 |  | cases.class_literals.Main$1 | null | arr=false prim=false iface=false enum=false rec=false | class cases.class_literals.Main$1 | super=java.lang.Object
+cases.class_literals.Main$Color$1 |  | cases.class_literals.Main$Color$1 | null | arr=false prim=false iface=false enum=false rec=false | class cases.class_literals.Main$Color$1 | super=cases.class_literals.Main$Color
+getClass true true true true true
+[Lcases.class_literals.Main$Point; | Point[] | cases.class_literals.Main$Point[] | cases.class_literals.Main.Point[] | arr=true prim=false iface=false enum=false rec=false | class [Lcases.class_literals.Main$Point; | super=java.lang.Object
+inst String[] true/ok false/CCE:Cannot cast [Ljava.lang.Object; to [Ljava.lang.String; false/CCE:Cannot cast java.lang.String to [Ljava.lang.String; false/null
+inst Object[] true/ok true/ok false/CCE:Cannot cast [I to [Ljava.lang.Object; true/ok
+inst Base[] true/ok true/ok false/CCE:Cannot cast [Ljava.lang.Object; to [Lcases.class_literals.Main$Base;
+inst int[] true/ok false/CCE:Cannot cast [Ljava.lang.String; to [I false/CCE:Cannot cast [I to [J
+inst Object true/ok true/ok true/ok false/CCE:Cannot cast cases.class_literals.Main$Base to cases.class_literals.Main$Derived
+inst String true/ok false/CCE:Cannot cast java.lang.Integer to java.lang.String true/ok false/CCE:Cannot cast java.lang.Long to java.lang.Integer
+enum true false Color
+enum constants 2 g true

@@ -25,6 +25,8 @@ type Class struct {
 	// metadata table would attach (fields, methods, annotations).
 	isInstance func(any) bool
 	super      func() *Class
+	// component is the element class of an array class.
+	component *Class
 }
 
 // ClassKind says what a Class describes.
@@ -62,8 +64,19 @@ func register(name, simple string, kind ClassKind, jdk bool) *Class {
 	return c
 }
 
+// jdkClassFacts is what the JDK says of one of its classes
+// (jdk_classes.go, written by gen/classes/Gen.java).
+type jdkClassFacts struct {
+	kind   ClassKind
+	super  string   // "" for an interface and for Object
+	ifaces []string // every interface, direct or inherited
+}
+
 func jdkClass(name string, kind ClassKind) *Class {
 	simple := name[strings.LastIndexAny(name, ".$")+1:]
+	if f, ok := jdkClassTable[name]; ok {
+		kind = f.kind
+	}
 	return register(name, simple, kind, true)
 }
 
@@ -71,11 +84,62 @@ func jdkClass(name string, kind ClassKind) *Class {
 // ("java.lang.String"); a `T.class` literal for a type that is not an
 // application class is this.
 func JDKClass(name string) *Class {
+	if strings.HasPrefix(name, "[") {
+		return ArrayClass(name)
+	}
 	switch name {
 	case "int", "long", "boolean", "double", "float", "char", "byte", "short", "void":
 		return register(name, name, KindPrimitive, true)
 	}
 	return jdkClass(name, KindClass)
+}
+
+// jdkFacts is the table's entry for a JDK class, or nil.
+func (c *Class) jdkFacts() *jdkClassFacts {
+	if !c.jdk {
+		return nil
+	}
+	if f, ok := jdkClassTable[c.name]; ok {
+		return &f
+	}
+	return nil
+}
+
+// ArrayClass is the class of an array type, by its binary name as
+// Class.getName gives it ("[Ljava.lang.String;", "[[I"): the class of a
+// `T[].class` literal and of an array's getClass(). Its component is
+// the class of the element type; an application class is found by the
+// name it registered.
+func ArrayClass(name string) *Class {
+	classMu.Lock()
+	c, ok := classNames[name]
+	classMu.Unlock()
+	if ok {
+		return c
+	}
+	var comp *Class
+	elem := name[1:]
+	switch {
+	case strings.HasPrefix(elem, "["):
+		comp = ArrayClass(elem)
+	case strings.HasPrefix(elem, "L") && strings.HasSuffix(elem, ";"):
+		cn := elem[1 : len(elem)-1]
+		classMu.Lock()
+		comp = classNames[cn]
+		classMu.Unlock()
+		if comp == nil {
+			comp = JDKClass(cn)
+		}
+	default:
+		comp = JDKClass(arrayTypeName("[" + elem)[:len(arrayTypeName("["+elem))-2])
+	}
+	simple := comp.simple + "[]"
+	if comp.simple == "" {
+		simple = "[]"
+	}
+	c = register(name, simple, KindArray, true)
+	c.component = comp
+	return c
 }
 
 // JDKInterface is JDKClass for an interface.
@@ -212,8 +276,7 @@ func GetClass(x any) *Class {
 func classOfGoType(t reflect.Type) *Class {
 	switch t.Kind() {
 	case reflect.Slice:
-		name := arrayClassName(t)
-		return register(name, arrayTypeName(name)[strings.LastIndex(arrayTypeName(name), ".")+1:], KindArray, true)
+		return ArrayClass(arrayClassName(t))
 	case reflect.Func:
 		return lambdaClass
 	case reflect.String:
@@ -305,6 +368,9 @@ func (c *Class) IsInstance(x any) bool {
 	if c.isInstance != nil {
 		return c.isInstance(x)
 	}
+	if c.kind == KindArray {
+		return c.IsAssignableFrom(GetClass(x))
+	}
 	switch c {
 	case objectClass:
 		return true
@@ -334,12 +400,89 @@ func (c *Class) IsInstance(x any) bool {
 		_, ok := x.(Throwable)
 		return ok
 	}
-	for k := GetClass(x); k != nil; k = k.GetSuperclass() {
-		if k == c {
-			return true
+	return c.IsAssignableFrom(GetClass(x))
+}
+
+// IsAssignableFrom is Class.isAssignableFrom where the runtime knows
+// the answer: identical classes, Object for any reference type, the
+// superclass chains of application classes, and arrays by their
+// components (a reference array is an Object[], a String[] is not an
+// Integer[]). Between two JDK classes it knows only identity and the
+// types IsInstance tests specially; anything else throws, so that an
+// answer is never guessed.
+func (c *Class) IsAssignableFrom(o *Class) bool {
+	if o == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if c == o {
+		return true
+	}
+	if c.kind == KindPrimitive || o.kind == KindPrimitive {
+		return false
+	}
+	if c == objectClass {
+		return true
+	}
+	if c.kind == KindArray {
+		if o.kind != KindArray {
+			return false
+		}
+		if c.component.kind == KindPrimitive || o.component.kind == KindPrimitive {
+			return c.component == o.component
+		}
+		return c.component.IsAssignableFrom(o.component)
+	}
+	if o.kind == KindArray {
+		// Arrays are Object, Cloneable and Serializable only.
+		return c.name == "java.lang.Cloneable" || c.name == "java.io.Serializable"
+	}
+	if !c.jdk && c.kind != KindInterface {
+		// An application class is assignable only from itself and its
+		// subclasses, and every application class's superclass chain
+		// is known.
+		for k := o; k != nil && !k.jdk; k = k.GetSuperclass() {
+			if k == c {
+				return true
+			}
+		}
+		return false
+	}
+	// A JDK class or interface: o's superclasses up to the first JDK
+	// one, then the JDK's own account of that one.
+	k := o
+	for k != nil && !k.jdk {
+		if k.isInstance == nil {
+			break
+		}
+		k = k.GetSuperclass()
+	}
+	if k != nil && k.jdk {
+		if f := k.jdkFacts(); f != nil {
+			if c.kind == KindInterface {
+				for _, i := range f.ifaces {
+					if i == c.name {
+						return true
+					}
+				}
+				if o == k {
+					return false
+				}
+			} else {
+				for n := k.name; n != ""; {
+					if n == c.name {
+						return true
+					}
+					g, ok := jdkClassTable[n]
+					if !ok {
+						break
+					}
+					n = g.super
+				}
+				return false
+			}
 		}
 	}
-	return false
+	panic(NewUnsupportedOperationException("Class.isAssignableFrom: whether " + o.name + " is a " + c.name + " is not known to this runtime"))
 }
 
 // GetSuperclass is Class.getSuperclass, known for application classes.
@@ -347,11 +490,20 @@ func (c *Class) GetSuperclass() *Class {
 	if c.super != nil {
 		return c.super()
 	}
+	if c.kind == KindArray {
+		return objectClass
+	}
 	if c == objectClass || c.kind == KindInterface || c.kind == KindPrimitive {
 		return nil
 	}
 	if c.jdk {
-		return nil
+		if f := c.jdkFacts(); f != nil {
+			if f.super == "" {
+				return nil
+			}
+			return JDKClass(f.super)
+		}
+		panic(NewUnsupportedOperationException("Class.getSuperclass of " + c.name + " is not known to this runtime"))
 	}
 	return objectClass
 }

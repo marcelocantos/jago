@@ -31,8 +31,8 @@ GOWORK = off
     make oracle-selftest-single
 
 # The gate series as one job (one notice): five concurrent self-tests,
-# two of them beside a deliberate load, and the full self-test, in waves
-# of two (oracle/gate-series.sh).
+# two of them beside a deliberate load, and the full self-test, one after
+# another (oracle/gate-series.sh).
 !oracle-gate-series:
     make oracle-gate-series
 

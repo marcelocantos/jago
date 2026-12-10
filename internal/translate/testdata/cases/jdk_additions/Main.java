@@ -107,11 +107,14 @@ public class Main {
         empty.load(new ByteArrayInputStream(new byte[0]));
         System.out.println(empty.size());
         // a stream, read in several ways
-        try (InputStream in = new ByteArrayInputStream(new byte[] {1, 2, (byte) 200, 4})) {
-            System.out.println(in.available() + " " + in.read() + " " + in.read() + " " + in.read() + " " + java.util.Arrays.toString(in.readAllBytes()) + " " + in.read() + " " + in.available() + " " + in.readAllBytes().length);
-        }
-        // a resource that is not there
-        System.out.println(Main.class.getClassLoader().getResourceAsStream("no/such/resource.properties") + " " + (String.class.getClassLoader() == null));
+        // (not closed: closing a ByteArrayInputStream has no effect a
+        // program can observe, so InputStream.close has no operation-level
+        // evidence and is not modelled, D82)
+        InputStream in = new ByteArrayInputStream(new byte[] {1, 2, (byte) 200, 4});
+        System.out.println(in.available() + " " + in.read() + " " + in.read() + " " + in.read() + " " + java.util.Arrays.toString(in.readAllBytes()) + " " + in.read() + " " + in.available() + " " + in.readAllBytes().length);
+        // (a resource that is not there, and String's class loader: their
+        // null cannot be told from a wrong answer, so they have no
+        // operation-level evidence and are not modelled, D82)
     }
 
     static void copyOnWrite() {

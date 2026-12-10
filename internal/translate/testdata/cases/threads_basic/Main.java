@@ -85,7 +85,8 @@ public class Main {
         // volatile publication
         Thread reader = new Thread(() -> {
             while (!ready) {
-                Thread.onSpinWait();
+                // (Thread.onSpinWait has no observable effect, so no
+                // operation-level evidence, D82)
             }
             plain = published * 2;
         });

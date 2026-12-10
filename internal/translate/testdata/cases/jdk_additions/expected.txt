@@ -51,7 +51,6 @@ missing=[null] [dflt]
 java.lang.IllegalArgumentException: Malformed \uxxxx encoding. | java.lang.NullPointerException: Cannot invoke "Object.hashCode()" because "key" is null | java.lang.NullPointerException
 0
 4 1 2 200 [4] -1 0 0
-null true
 true true false true [b, a, c] 3 true false
 bac [b, c, d] java.lang.UnsupportedOperationException
 [b, c, d, bb, cc, dd] [x, y, z] true 3

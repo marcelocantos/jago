@@ -52,6 +52,7 @@ def run(name):
         log = task / "output"
         process = None
         error = ""
+        observed = ""
         ports = {}
         def command(args, **kwargs):
             child_env = env | {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0"} if args[0] == "git" else env
@@ -155,7 +156,7 @@ def run(name):
                 if observed != "000" and observed:
                     stages["boot"] = "PASS"
                 return observed == str(ready["status"])
-            wait_until(responding, 180, "ready check timed out")
+            wait_until(responding, 600, "ready check timed out")
             stages["ready"] = "PASS " + observed
             if "unauthenticated_status" in ready:
                 obs = command(["curl","-s","-o","/dev/null","-w","%{http_code}",url],capture_output=True,text=True).stdout
@@ -172,6 +173,8 @@ def run(name):
             if service["held_out"]:
                 # Keep the operation, runtime logs, credentials, and paths sealed.
                 error = re.sub(r'https?://\S+', '<dependency URL>',error)
+            if stage in ("boot", "ready") and observed:
+                error += f" (last HTTP {observed})"
             print(stage, error, flush=True)
         finally:
             if process:

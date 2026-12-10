@@ -6,6 +6,7 @@
 | kkfileview | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | litemall | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | mall-admin | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| mall-portal | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | metersphere | PASS | PASS | PASS | PASS | PASS | PASS 302 | — |
 | nacos | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | piggymetrics | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |

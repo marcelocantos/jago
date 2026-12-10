@@ -1,0 +1,31 @@
+service	index	operation	full	own	named_at_reported_member	already_modelled	strict_methods	reported_symbols_in_slice
+eladmin	20	GET /	398	2	341	0	1	2
+eladmin	90	POST /api/database/upload	739	393	391	0	26	12
+kkfileview	1	GET /	31	0	30	0	1	0
+kkfileview	7	GET /onlinePreview	359	351	339	0	56	7
+litemall	219	scheduled org/linlinjava/litemall/admin/job/CouponJob.checkCouponExpired	26	4	26	0	43	2
+litemall	161	POST /admin/order/refund	186	141	166	0	80	9
+mall-admin	2	GET /admin/refreshToken	137	71	123	0	14	0
+mall-admin	52	GET /returnApply/list	524	402	223	0	15	1
+mall-portal	65	scheduled com/macro/mall/portal/component/OrderTimeOutCancelTask.cancelTimeOutOrder	129	6	115	0	47	4
+mall-portal	28	GET /order/list	527	452	225	0	52	0
+metersphere	1057	scheduled io/metersphere/system/manager/ExportTaskManager.checkStop	776	3	656	0	2	1
+metersphere	948	POST /test-plan/api/scenario/batch/run	1322	1254	1185	0	83	13
+metersphere	92	GET /base-display/get/login-image	792	652	673	0	14	4
+nacos	432	scheduled com/alibaba/nacos/config/server/monitor/ConfigDynamicMeterRefreshService.resetTopnConfigChangeCount	16	4	15	0	3	1
+nacos	354	POST /v3/console/copilot/skill/optimize	549	503	491	0	69	9
+nacos	239	POST /v3/admin/ai/agentspecs/draft	424	378	406	0	444	13
+reitti	284	scheduled com/dedicatedcode/reitti/service/DatabaseJanitorService.runJanitor	44	1	43	0	1	1
+reitti	230	POST /settings/integrations/mqtt-integration	187	108	178	0	42	4
+ruoyi	355	kafka ${yudao.sse.sender-kafka.topic} cn/iocoder/yudao/framework/sse/core/sender/kafka/KafkaSseMessageConsumer.onMessage	934	524	567	0	34	8
+ruoyi	43	DELETE /infra/job/delete-list	1859	601	1333	0	12	0
+ruoyi	26	DELETE /infra/demo01-contact/delete-list	1696	38	1281	0	12	0
+shenyu	2	DELETE /alert/receiver/batch	936	11	890	0	11	2
+shenyu	181	POST /swagger/import/mcp	948	91	901	0	30	9
+spring-petclinic	0	GET /	13	0	13	0	1	0
+spring-petclinic	2	GET /owners	21	9	21	0	6	7
+spring-petclinic-rest	0	* /	1	1	1	0	1	1
+spring-petclinic-rest	17	GET /api/v2/pets	7	7	7	0	45	4
+wvp-gb28181-pro	424	scheduled com/genersoft/iot/vmp/conf/CloudRecordTimer.execute	471	191	408	0	30	14
+wvp-gb28181-pro	371	POST /api/push/upload	538	142	475	0	26	7
+wvp-gb28181-pro	231	GET /api/record/plan/query	481	62	416	0	4	4

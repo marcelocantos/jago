@@ -1,0 +1,16 @@
+reported	default application path
+DELETE /system/user/delete	/admin-api/system/user/delete
+GET /infra/demo03-student-inner/demo03-course/list-by-student-id	/admin-api/infra/demo03-student-inner/demo03-course/list-by-student-id
+GET /infra/job/get_next_times	/admin-api/infra/job/get_next_times
+GET /system/dict-type/get	/admin-api/system/dict-type/get
+GET /system/operate-log/page	/admin-api/system/operate-log/page
+GET /system/tenant/get-id-by-name	/admin-api/system/tenant/get-id-by-name
+GET /system/user/list	/admin-api/system/user/list
+POST /system/auth/register	/admin-api/system/auth/register
+POST /system/notice/create	/admin-api/system/notice/create
+POST /system/notify-template/create	/admin-api/system/notify-template/create
+POST /system/social-client/send-subscribe-message	/admin-api/system/social-client/send-subscribe-message
+PUT /infra/codegen/sync-from-db	/admin-api/infra/codegen/sync-from-db
+PUT /infra/demo03-student-erp/update	/admin-api/infra/demo03-student-erp/update
+PUT /infra/job/update	/admin-api/infra/job/update
+PUT /system/user/update-status	/admin-api/system/user/update-status

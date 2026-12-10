@@ -1,0 +1,14 @@
+service	unique methods	JVM mappings	reported	only JVM	only report
+eladmin	143	143	143	—	—
+kkfileview	15	15	15	—	—
+litemall	219	219	219	—	—
+mall-admin	160	160	160	—	—
+mall-portal	65	65	65	—	—
+metersphere	1052	1052	1052	—	—
+nacos	427	436	431	GET /v1/auth/oidc/callback | GET /v1/auth/oidc/config | GET /v1/auth/oidc/login | GET /v1/auth/oidc/logout | POST /v1/auth/oidc/logout	—
+reitti	284	284	284	—	—
+ruoyi	339	355	355	—	—
+shenyu	223	224	208	POST /appAuth/list/search | POST /appAuth/list/search/adaptor | POST /instance/list/search | POST /instance/list/search/adaptor | POST /namespace-plugin/list/search | POST /namespace-plugin/list/search/adaptor | POST /operation-record/log/list/search | POST /operation-record/log/list/search/adaptor | POST /plugin-template/list/search | POST /plugin-template/list/search/adaptor | POST /rule/list/search | POST /rule/list/search/adaptor | POST /selector/list/search | POST /selector/list/search/adaptor | POST /selector/{selectorId}/ai-proxy-apikey/list/search | POST /selector/{selectorId}/ai-proxy-apikey/list/search/adaptor	—
+spring-petclinic	17	17	17	—	—
+spring-petclinic-rest	37	37	37	—	—
+wvp-gb28181-pro	421	421	424	—	POST /api/play/broadcast/stop/{deviceId}/{channelId} | POST /api/play/broadcast/{deviceId}/{channelId} | POST /api/user/login

@@ -1,0 +1,5 @@
+1085 primitive labels; 667 name no such member on either JDK
+most frequent owners [('javax/naming/Referenceable', 218), ('javax/management/NotificationBroadcasterSupport', 104), ('java/rmi/Remote', 96), ('javax/management/MBeanRegistration', 76), ('java/lang/reflect/Type', 48), ('java/lang/reflect/InvocationHandler', 43), ('java/lang/reflect/AnnotatedElement', 19), ('javax/management/StandardMBean', 14), ('java/lang/ClassLoader', 12), ('javax/management/DynamicMBean', 6)]
+distinct in common 17
+occurrences 295248
+correcting names by granting all these labels for free (1, 0) (231, 119)

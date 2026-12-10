@@ -1,0 +1,31 @@
+service	operation	full	own	methods	independent_explicit	overlap_with_full	only_independent_examples
+spring-petclinic-rest	* /	1	1	1	1	1	—
+spring-petclinic-rest	GET /api/v2/pets	7	7	45	4	4	—
+mall-admin	GET /admin/refreshToken	137	71	14	0	0	—
+mall-admin	GET /returnApply/list	524	402	15	0	0	—
+mall-portal	scheduled com/macro/mall/portal/component/OrderTimeOutCancelTask.cancelTimeOutOrder	129	6	47	3	3	—
+mall-portal	GET /order/list	527	452	52	0	0	—
+spring-petclinic	GET /	13	0	1	0	0	—
+spring-petclinic	GET /owners	21	9	6	6	6	—
+ruoyi	kafka ${yudao.sse.sender-kafka.topic} cn/iocoder/yudao/framework/sse/core/sender/kafka/KafkaSseMessageConsumer.onMessage	934	524	34	4	4	—
+ruoyi	DELETE /infra/job/delete-list	1859	601	12	0	0	—
+ruoyi	DELETE /infra/demo01-contact/delete-list	1696	38	12	0	0	—
+nacos	scheduled com/alibaba/nacos/config/server/monitor/ConfigDynamicMeterRefreshService.resetTopnConfigChangeCount	16	4	3	1	1	—
+nacos	POST /v3/console/copilot/skill/optimize	549	503	69	8	8	—
+nacos	POST /v3/admin/ai/agentspecs/draft	424	378	444	10	10	—
+litemall	scheduled org/linlinjava/litemall/admin/job/CouponJob.checkCouponExpired	26	4	43	2	2	—
+litemall	POST /admin/order/refund	186	141	80	9	8	framework-type org/springframework/web/context/request/RequestAttributes
+kkfileview	GET /	31	0	1	0	0	—
+kkfileview	GET /onlinePreview	359	351	56	6	6	—
+eladmin	GET /	398	2	1	2	2	—
+eladmin	POST /api/database/upload	739	393	26	10	10	—
+reitti	scheduled com/dedicatedcode/reitti/service/DatabaseJanitorService.runJanitor	44	1	1	1	1	—
+reitti	POST /settings/integrations/mqtt-integration	187	108	42	4	4	—
+metersphere	scheduled io/metersphere/system/manager/ExportTaskManager.checkStop	776	3	2	1	1	—
+metersphere	POST /test-plan/api/scenario/batch/run	1322	1254	83	7	7	—
+metersphere	GET /base-display/get/login-image	792	652	14	4	4	—
+shenyu	DELETE /alert/receiver/batch	936	11	11	1	1	—
+shenyu	POST /swagger/import/mcp	948	91	30	9	8	framework-type io/swagger/v3/parser/core/models/ParseOptions
+wvp-gb28181-pro	scheduled com/genersoft/iot/vmp/conf/CloudRecordTimer.execute	471	191	30	8	8	—
+wvp-gb28181-pro	POST /api/push/upload	538	142	26	5	5	—
+wvp-gb28181-pro	GET /api/record/plan/query	481	62	4	2	2	—

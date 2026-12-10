@@ -1,0 +1,16 @@
+{
+  "operation": "* /",
+  "closes": false,
+  "blockers": [
+    {
+      "kind": "framework-member",
+      "name": "jakarta/servlet/http/HttpServletResponse.sendRedirect(Ljava/lang/String;)V",
+      "where": {
+        "class": "org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1",
+        "member": "redirectToSwagger(Ljakarta/servlet/http/HttpServletResponse;)V",
+        "line": 43,
+        "pc": 10
+      }
+    }
+  ]
+}

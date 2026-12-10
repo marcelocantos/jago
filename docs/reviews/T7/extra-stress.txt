@@ -1,0 +1,9 @@
+Generously granting declared bean factories and primitive name matches 1 (0, 0) (1, 0) (229, 119)
+jvm-primitive java/lang/ClassLoader.getResourceAsStream
+all full 2239393 own 928778 cross only 1310615 median full and own 482 77
+writes only full 1218109 own 538840 cross only 679269 median full and own 789 136
+without absent names head 605 of 3220
+declared zero blockers across common for [('spring-petclinic-rest', '* /')]
+prevalence by 11 distinct project families 507 (1, 0) (367, 196)
+minimum extra for whole-service guarantee 1/10 137 ('litemall', 'mall-admin') writes closed 205
+minimum extra for whole-service guarantee 1/2 1376 ('mall-admin', 'mall-portal', 'metersphere', 'reitti', 'spring-petclinic', 'spring-petclinic-rest') writes closed 933

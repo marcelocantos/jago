@@ -1,0 +1,16 @@
+operation	full	own	route-specific	still uncommon	filter roots
+* /deleteFile/captcha	36	7	12	5	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /	31	0	9	3	AttributeSetFilter BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /addTask	273	253	8	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy TrustDirFilter TrustHostFilter UrlCheckFilter
+GET /contact	31	0	7	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /getCorsFile	43	28	16	7	BaseUrlFilter ChinesePathFilter SecurityFilterProxy TrustDirFilter TrustHostFilter UrlCheckFilter
+GET /index	31	0	9	3	AttributeSetFilter BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /integrated	31	0	7	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /onlinePreview	359	351	13	4	AttributeSetFilter BaseUrlFilter ChinesePathFilter SecurityFilterProxy TrustDirFilter TrustHostFilter UrlCheckFilter
+GET /picturesPreview	34	6	11	4	AttributeSetFilter BaseUrlFilter ChinesePathFilter SecurityFilterProxy TrustDirFilter TrustHostFilter UrlCheckFilter
+GET /record	31	0	7	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+GET /sponsor	31	0	7	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+POST /createFolder	31	1	8	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+POST /deleteFile	33	4	11	4	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+POST /fileUpload	33	4	11	4	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter
+POST /listFiles	31	1	8	2	BaseUrlFilter ChinesePathFilter SecurityFilterProxy UrlCheckFilter

@@ -1,0 +1,14 @@
+service	module artifacts	listed in an aggregator	census adopted	extra contents
+spring-petclinic-rest	0	0	0	—
+mall-admin	3	3	3	—
+mall-portal	3	3	3	—
+spring-petclinic	0	0	0	—
+ruoyi	16	16	16	—
+nacos	48	48	46	nacos-default-plugin-all-3.3.1.jar: 0 compiled here / 0 packaged classes; nacos-oidc-auth-plugin-3.3.1.jar: 25 compiled here / 1903 packaged classes
+litemall	4	4	4	—
+kkfileview	0	0	0	—
+eladmin	4	4	4	—
+reitti	0	0	0	—
+metersphere	14	14	14	—
+shenyu	22	22	22	—
+wvp-gb28181-pro	0	0	0	—

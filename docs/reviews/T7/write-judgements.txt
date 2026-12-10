@@ -1,0 +1,40 @@
+R	Verifies the payment signature and returns the result.
+R	Returns the landing view.
+R	Queries matching issues and paginates them.
+R	Looks up the flash promotion session.
+W	Generates a code and calls memberCacheService.setAuthCode.
+R	Reads the count of running tasks.
+R	Looks up an environment configuration.
+R	Reads the current version.
+W	BaseTaskHubService.enable toggles the schedule and calls editSchedule.
+R	Validates the form and lists pipelines.
+R	Lists loaded plugins and filters the result.
+R	Reads visits belonging to a memory block.
+R	Returns a placeholder error for an unavailable module.
+R	Queries and projects a page of SMS logs.
+R	Reads metadata groups.
+R	Returns the welcome view.
+R	Reads and maps a page of pets.
+R	The touch handler returns null.
+R	Reads the network identification types.
+W	Sends a pan, tilt or zoom control command to a channel.
+W	Updates a database connection definition.
+W	Clears the cache and deletes its file directory.
+W	Cancels the customer's after-sale request.
+W	Updates the product.
+W	Adds a member attention record.
+W	Updates the organization template.
+W	Disables matching schedules in a batch.
+R	Checks share authorization and pages scenario cases.
+R	Pages references to an API case.
+W	The import listener saves batches of spreadsheet cases.
+R	Downloads an attachment preview.
+R	Returns attachment bytes from the file library or local storage.
+W	Submits an MCP server version.
+W	Deletes a skill draft.
+W	Dismisses a sharing grant for the user.
+W	Deletes the student record and dependent records.
+W	Deletes the selected dashboard users.
+W	Persists a new pet on successful validation.
+W	Saves updated owner details.
+W	Deletes the configuration profile.

@@ -1,0 +1,24 @@
+13 3499 1863 3887 half uses 733
+2 1765 (1, 0) (908, 395)
+3 1134 (1, 0) (580, 254)
+4 821 (1, 0) (367, 196)
+5 366 (1, 0) (229, 119)
+6 265 (1, 0) (226, 117)
+whole families in 5+ services, including all JVM primitives 3734 (1147, 569) (2073, 1013)
+whole common framework families; only common JVM primitives 2844 (71, 34) (1304, 598)
+every framework family; only common JVM primitives 2997 (570, 257) (1443, 672)
+every framework family; all JVM primitives remain open 2802 (185, 97) (1028, 496)
+family tie order alphabetic 16 26
+family tie order reverse alphabetic 18 26
+blockers tenth and half 2198 2456
+own_blockers tenth and half 428 2325
+declared model types, extra tokens 958 [] (0, 0) (1, 0)
+zero supported (0, 0) (127, 56)
+blocker occurrences 2239393 own 928778
+excluding ['metersphere', 'wvp-gb28181-pro', 'nacos']
+10 1524 778 2936 half uses 851
+2 1274 (1, 0) (462, 223)
+3 836 (1, 0) (337, 178)
+4 603 (1, 0) (282, 152)
+5 183 (1, 0) (181, 91)
+6 92 (1, 0) (136, 62)

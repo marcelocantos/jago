@@ -1,0 +1,41 @@
+service	operation	reported_write	semantic_write	stratum_weight	own_closes	reason
+eladmin	GET /api/aliPay/return	False	False	64.0	False	Verifies the payment signature and returns the result.
+kkfileview	GET /	False	False	11.0	True	Returns the landing view.
+litemall	GET /admin/issue/list	False	False	115.0	False	Queries matching issues and paginates them.
+mall-admin	GET /flashSession/{id}	False	False	63.0	True	Looks up the flash promotion session.
+mall-portal	GET /sso/getAuthCode	False	True	35.0	True	Generates a code and calls memberCacheService.setAuthCode.
+metersphere	GET /task/center/system/real/total	False	False	103.5	False	Reads the count of running tasks.
+metersphere	GET /api/test/environment/{environmentId}	False	False	103.5	False	Looks up an environment configuration.
+metersphere	GET /system/version/current	False	False	103.5	False	Reads the current version.
+metersphere	GET /project/task-center/schedule/switch/{id}	False	True	103.5	False	BaseTaskHubService.enable toggles the schedule and calls editSchedule.
+nacos	GET /v3/console/ai/pipelines/list	False	False	92.5	False	Validates the form and lists pipelines.
+nacos	GET /v3/admin/core/plugin/list	False	False	92.5	False	Lists loaded plugins and filters the result.
+reitti	GET /api/v2/memories/visits/{memoryId}/{blockId}	False	False	161.0	False	Reads visits belonging to a memory block.
+ruoyi	* /admin-api/mp/**	False	False	92.5	True	Returns a placeholder error for an unavailable module.
+ruoyi	GET /system/sms-log/page	False	False	92.5	False	Queries and projects a page of SMS logs.
+shenyu	GET /meta-data/findAllGroup	False	False	84.0	False	Reads metadata groups.
+spring-petclinic	GET /	False	False	12.0	True	Returns the welcome view.
+spring-petclinic-rest	GET /api/v2/pets	False	False	16.0	False	Reads and maps a page of pets.
+wvp-gb28181-pro	GET /api/v1/stream/touch	False	False	97.0	False	The touch handler returns null.
+wvp-gb28181-pro	GET /api/common/channel/network/identification/list	False	False	97.0	False	Reads the network identification types.
+wvp-gb28181-pro	GET /api/common/channel/front-end/ptz	False	True	97.0	False	Sends a pan, tilt or zoom control command to a channel.
+eladmin	PUT /api/database	True	True	79.0	False	Updates a database connection definition.
+kkfileview	scheduled cn/keking/config/SchedulerCleanConfig.clean	True	True	5.0	False	Clears the cache and deletes its file directory.
+litemall	POST /wx/aftersale/cancel	True	True	108.0	False	Cancels the customer's after-sale request.
+mall-admin	POST /product/update/{id}	True	True	97.0	True	Updates the product.
+mall-portal	POST /member/attention/add	True	True	31.0	False	Adds a member attention record.
+metersphere	POST /organization/template/update	True	True	92.143	False	Updates the organization template.
+metersphere	POST /project/task-center/schedule/batch-disable	True	True	92.143	False	Disables matching schedules in a batch.
+metersphere	POST /test-plan/report/share/detail/scenario/case/page	True	False	92.143	False	Checks share authorization and pages scenario cases.
+metersphere	POST /api/case/get-reference	True	False	92.143	False	Pages references to an API case.
+metersphere	POST /functional/case/import/excel	True	True	92.143	False	The import listener saves batches of spreadsheet cases.
+metersphere	POST /review/functional/case/download	True	False	92.143	False	Downloads an attachment preview.
+metersphere	POST /bug/attachment/preview	True	False	92.143	False	Returns attachment bytes from the file library or local storage.
+nacos	POST /v3/console/ai/mcp/submit	True	True	131.5	False	Submits an MCP server version.
+nacos	DELETE /v3/admin/ai/skills/draft	True	True	131.5	False	Deletes a skill draft.
+reitti	POST /settings/share-access/shared-with-me/{id}/dismiss	True	True	134.0	False	Dismisses a sharing grant for the user.
+ruoyi	DELETE /infra/demo03-student-erp/delete	True	True	174.0	False	Deletes the student record and dependent records.
+shenyu	DELETE /dashboardUser/batch	True	True	124.0	False	Deletes the selected dashboard users.
+spring-petclinic	POST /owners/{ownerId}/pets/new	True	True	5.0	False	Persists a new pet on successful validation.
+spring-petclinic-rest	PUT /api/owners/{ownerId}	True	True	21.0	False	Saves updated owner details.
+wvp-gb28181-pro	POST /api/setting/profile/delete	True	True	177.0	False	Deletes the configuration profile.

@@ -1,0 +1,14 @@
+service	HTTP methods	HTTP paths	reported HTTP	non-HTTP	reported non-HTTP	only independent	only reported	other callback candidates
+eladmin	143	143	143	0	0	0	0	{"OnOpen": 1, "OnClose": 1, "OnMessage": 1, "OnError": 1, "ServerEndpoint": 1}
+kkfileview	15	15	15	1	1	0	0	{}
+litemall	219	219	219	4	4	0	0	{}
+mall-admin	160	160	160	0	0	0	0	{}
+mall-portal	65	65	65	1	1	0	0	{"RabbitHandler": 1}
+metersphere	1052	1052	1052	7	7	0	0	{"OnOpen": 2, "OnMessage": 2, "OnClose": 2, "OnError": 2, "ServerEndpoint": 2}
+nacos	427	436	431	17	17	5	0	{"EventListener": 2}
+reitti	284	284	284	11	11	0	0	{"EventListener": 3}
+ruoyi	339	355	355	4	4	0	0	{"RabbitHandler": 2, "EventListener": 2}
+shenyu	223	224	208	0	0	16	0	{"OnOpen": 1, "OnMessage": 1, "OnClose": 1, "OnError": 1, "ServerEndpoint": 1, "EventListener": 17}
+spring-petclinic	17	17	17	0	0	0	0	{}
+spring-petclinic-rest	37	37	37	0	0	0	0	{}
+wvp-gb28181-pro	421	421	424	44	44	0	3	{"OnOpen": 2, "OnClose": 2, "OnError": 2, "OnMessage": 2, "ServerEndpoint": 2, "EventListener": 62}

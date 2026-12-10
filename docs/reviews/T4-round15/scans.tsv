@@ -1,0 +1,14 @@
+case	Spring factory returning PineApple	kept	participant	formatter status/line	open scan
+scan-composite	pantry/Pan	True	definition-phase	[('open', 6)]	component scan of packages named by configuration: pan${review.tail:try}
+scan-default	pantry/Pan	True	definition-phase	[('open', 6)]	component scan of packages named by configuration: ${review.scan:pantry}
+scan-delimited	pantry/Pan	True	definition-phase	[('open', 6)]	-
+scan-empty	entry/Pan	True	definition-phase	[('open', 6)]	-
+scan-many-values	pantry/Pan	False	absent	[]	component scan of packages named by configuration: pan${review.tail}
+scan-marker	pantry/Pan	True	definition-phase	[('open', 6)]	-
+scan-nested-default	pantry/Pan	False	absent	[]	component scan of packages named by configuration: pan${review.outer:${review.tail:try}}
+scan-pattern	shelf/pantry/Pan	False	absent	[]	-
+scan-placeholder	pantry/Pan	False	absent	[]	component scan of packages named by configuration: ${review.scan}
+scan-property	pantry/Pan	True	definition-phase	[('open', 6)]	component scan of packages named by configuration: ${review.scan}
+scan-repeated	pantry/Pan	False	absent	[]	-
+scan-split	pantry/Pan	True	definition-phase	[('open', 6)]	-
+scan-subonly	pantry/deep/Pan	True	definition-phase	[('open', 6)]	-

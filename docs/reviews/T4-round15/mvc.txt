@@ -1,0 +1,6 @@
+MVC_RESULT model true
+MVC_RESULT handled
+review/web/CallbackApp	definition-phase	org/springframework/context/annotation/Bean,org/springframework/context/annotation/Configuration,org/springframework/context/annotation/Import
+org/springframework/web/bind/annotation/ExceptionHandler	pack	review/web/LocalController
+org/springframework/web/bind/annotation/InitBinder	open	review/web/LocalController
+org/springframework/web/bind/annotation/ModelAttribute	open	review/web/LocalController

@@ -1,0 +1,56 @@
+observation	class	detail	all kinds
+advice	com/macro/mall/common/exception/GlobalExceptionHandler	-	runtime-extension
+aspect	com/macro/mall/common/log/WebLogAspect	doAfterReturning	runtime-extension
+aspect	com/macro/mall/common/log/WebLogAspect	doAround	runtime-extension
+aspect	com/macro/mall/common/log/WebLogAspect	doBefore	runtime-extension
+aspect	com/macro/mall/security/aspect/RedisCacheAspect	doAround	runtime-extension
+configuration-properties	com/macro/mall/portal/config/AlipayConfig	alipayConfig alipay	definition-phase
+configuration-properties	com/macro/mall/security/config/IgnoreUrlsConfig	ignoreUrlsConfig secure.ignored	definition-phase
+factory	com/macro/mall/portal/config/AlipayClientConfig	alipayClient alipayClient	definition-phase
+factory	com/macro/mall/portal/config/GlobalCorsConfig	corsFilter corsFilter	definition-phase
+factory	com/macro/mall/portal/config/JacksonConfig	jacksonObjectMapper jacksonObjectMapper	definition-phase
+factory	com/macro/mall/portal/config/MallSecurityConfig	userDetailsService userDetailsService	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderBinding orderBinding	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderDirect orderDirect	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderQueue orderQueue	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderTtlBinding orderTtlBinding	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderTtlDirect orderTtlDirect	definition-phase
+factory	com/macro/mall/portal/config/RabbitMqConfig	orderTtlQueue orderTtlQueue	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	ignoreUrlsConfig ignoreUrlsConfig	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	jwtAuthenticationTokenFilter jwtAuthenticationTokenFilter	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	jwtTokenUtil jwtTokenUtil	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	passwordEncoder passwordEncoder	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	restAuthenticationEntryPoint restAuthenticationEntryPoint	definition-phase
+factory	com/macro/mall/security/config/CommonSecurityConfig	restfulAccessDeniedHandler restfulAccessDeniedHandler	definition-phase
+factory	com/macro/mall/security/config/RedisConfig	redisCacheManager redisCacheManager	definition-phase
+factory	com/macro/mall/security/config/RedisConfig	redisSerializer redisSerializer	definition-phase
+factory	com/macro/mall/security/config/RedisConfig	redisService redisService	definition-phase
+factory	com/macro/mall/security/config/RedisConfig	redisTemplate redisTemplate	definition-phase
+factory	com/macro/mall/security/config/SecurityConfig	filterChain filterChain	definition-phase
+interface	com/macro/mall/common/service/impl/RedisServiceImpl	com.macro.mall.common.service.RedisService	absent
+interface	com/macro/mall/portal/config/SpringDocConfig	org.springframework.web.servlet.config.annotation.WebMvcConfigurer	definition-phase,runtime-extension
+interface	com/macro/mall/portal/service/impl/AlipayServiceImpl	com.macro.mall.portal.service.AlipayService	absent
+interface	com/macro/mall/portal/service/impl/HomeServiceImpl	com.macro.mall.portal.service.HomeService	absent
+interface	com/macro/mall/portal/service/impl/MemberAttentionServiceImpl	com.macro.mall.portal.service.MemberAttentionService	absent
+interface	com/macro/mall/portal/service/impl/MemberCollectionServiceImpl	com.macro.mall.portal.service.MemberCollectionService	absent
+interface	com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl	com.macro.mall.portal.service.MemberReadHistoryService	absent
+interface	com/macro/mall/portal/service/impl/OmsCartItemServiceImpl	com.macro.mall.portal.service.OmsCartItemService	annotated-callback
+interface	com/macro/mall/portal/service/impl/OmsPortalOrderReturnApplyServiceImpl	com.macro.mall.portal.service.OmsPortalOrderReturnApplyService	absent
+interface	com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl	com.macro.mall.portal.service.OmsPortalOrderService	annotated-callback
+interface	com/macro/mall/portal/service/impl/OmsPromotionServiceImpl	com.macro.mall.portal.service.OmsPromotionService	absent
+interface	com/macro/mall/portal/service/impl/PmsPortalBrandServiceImpl	com.macro.mall.portal.service.PmsPortalBrandService	absent
+interface	com/macro/mall/portal/service/impl/PmsPortalProductServiceImpl	com.macro.mall.portal.service.PmsPortalProductService	absent
+interface	com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl	com.macro.mall.portal.service.UmsMemberCacheService	absent
+interface	com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl	com.macro.mall.portal.service.UmsMemberCouponService	annotated-callback
+interface	com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl	com.macro.mall.portal.service.UmsMemberReceiveAddressService	annotated-callback
+interface	com/macro/mall/portal/service/impl/UmsMemberServiceImpl	com.macro.mall.portal.service.UmsMemberService	annotated-callback
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	jakarta.servlet.Filter	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.beans.factory.BeanNameAware	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.beans.factory.DisposableBean	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.beans.factory.InitializingBean	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.context.EnvironmentAware	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.core.env.EnvironmentCapable	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/JwtAuthenticationTokenFilter	org.springframework.web.context.ServletContextAware	container-access,runtime-extension,lifecycle
+interface	com/macro/mall/security/component/RestAuthenticationEntryPoint	org.springframework.security.web.AuthenticationEntryPoint	runtime-extension
+interface	com/macro/mall/security/component/RestfulAccessDeniedHandler	org.springframework.security.web.access.AccessDeniedHandler	runtime-extension
+interface	com/macro/mall/security/util/SpringUtil	org.springframework.context.ApplicationContextAware	container-access

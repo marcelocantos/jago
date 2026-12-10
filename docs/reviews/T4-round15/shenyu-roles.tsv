@@ -1,0 +1,199 @@
+observation	class	detail	all kinds
+advice	org/apache/shenyu/admin/exception/ExceptionHandlers	-	runtime-extension
+advice	org/apache/shenyu/admin/security/password/PasswordEncryptionAdvice	-	runtime-extension
+aspect	org/apache/shenyu/admin/aspect/PageableAspect	mapperAround	runtime-extension
+aspect	org/apache/shenyu/admin/aspect/controller/RestControllerAspect	logAround	runtime-extension
+configuration-properties	org/apache/shenyu/admin/config/AppAuthLifecycleProperties	appAuthLifecycleProperties shenyu.app-auth.lifecycle	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/MatchingConditionProperties	matchingConditionProperties shenyu.matching-condition	definition-phase,lifecycle
+configuration-properties	org/apache/shenyu/admin/config/properties/ClusterProperties	shenyu.cluster-org.apache.shenyu.admin.config.properties.ClusterProperties shenyu.cluster	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/ClusterZookeeperProperties	shenyu.cluster.zookeeper-org.apache.shenyu.admin.config.properties.ClusterZookeeperProperties shenyu.cluster.zookeeper	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/DashboardProperties	dashboardProperties shenyu.dashboard.core	definition-phase,lifecycle
+configuration-properties	org/apache/shenyu/admin/config/properties/DataBaseProperties	dataBaseProperties shenyu.database	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/DeploymentProperties	deploymentProperties shenyu.k8s.deployment	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/InstanceRetentionProperties	shenyu.instance-retention-org.apache.shenyu.admin.config.properties.InstanceRetentionProperties shenyu.instance-retention	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/JwtProperties	jwtProperties shenyu.jwt	definition-phase,annotated-callback
+configuration-properties	org/apache/shenyu/admin/config/properties/MachineAuthProperties	machineAuthProperties shenyu.admin.machine-auth	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/ObservabilityProperties	shenyu.observability-org.apache.shenyu.admin.config.properties.ObservabilityProperties shenyu.observability	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/RegistrationFencingProperties	registrationFencingProperties shenyu.register.fencing	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/SecretProperties	secretProperties shenyu.aes.secret	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/ShiroProperties	shiroProperties shenyu.shiro	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/SwaggerImportProperties	shenyu.swagger-org.apache.shenyu.admin.config.properties.SwaggerImportProperties shenyu.swagger	definition-phase
+configuration-properties	org/apache/shenyu/admin/config/properties/WebsocketSyncProperties	shenyu.sync.websocket-org.apache.shenyu.admin.config.properties.WebsocketSyncProperties shenyu.sync.websocket	definition-phase
+configuration-properties	org/apache/shenyu/admin/scale/config/PrometheusProperties	prometheusProperties shenyu.k8s.prometheus	definition-phase
+configuration-properties	org/apache/shenyu/admin/scale/config/ScaleProperties	scaleProperties shenyu.k8s.scale	definition-phase
+configuration-properties	org/apache/shenyu/admin/security/password/PasswordEncryptionProperties	passwordEncryptionProperties shenyu.password-encryption	definition-phase
+factory	org/apache/shenyu/admin/config/ClusterJdbcConfiguration	clusterSelectMasterJdbcService clusterSelectMasterJdbcService	definition-phase
+factory	org/apache/shenyu/admin/config/ClusterJdbcConfiguration	defaultLockRepository defaultLockRepository	definition-phase
+factory	org/apache/shenyu/admin/config/ClusterJdbcConfiguration	jdbcLockRegistry jdbcLockRegistry	definition-phase
+factory	org/apache/shenyu/admin/config/DataBaseConfiguration	databaseIdProvider databaseIdProvider	definition-phase
+factory	org/apache/shenyu/admin/config/DiscoveryConfiguration	discoveryAPProcessor APDiscoveryProcessor	definition-phase
+factory	org/apache/shenyu/admin/config/DiscoveryConfiguration	discoveryDefaultProcessor DefaultDiscoveryProcessor	definition-phase
+factory	org/apache/shenyu/admin/config/DiscoveryConfiguration	discoveryLocalProcessor LocalDiscoveryProcessor	definition-phase
+factory	org/apache/shenyu/admin/config/DiscoveryConfiguration	discoveryProcessorHolder discoveryProcessorHolder	definition-phase
+factory	org/apache/shenyu/admin/config/HttpUtilsConfiguration	httpUtils httpUtils	definition-phase
+factory	org/apache/shenyu/admin/config/KubernetesConfiguration	deploymentProperties deploymentProperties	definition-phase
+factory	org/apache/shenyu/admin/config/RegisterCenterConfiguration	registerClientServerDisruptorPublisher registerClientServerDisruptorPublisher	definition-phase
+factory	org/apache/shenyu/admin/config/RegisterCenterConfiguration	shenyuRegisterCenterConfig shenyuRegisterCenterConfig	definition-phase
+factory	org/apache/shenyu/admin/config/ShenyuAdminConfiguration	instanceInfoReportEventPublisher instanceInfoReportEventPublisher	definition-phase
+factory	org/apache/shenyu/admin/config/ShenyuAdminConfiguration	localeResolver localeResolver	definition-phase
+factory	org/apache/shenyu/admin/config/ShenyuAdminConfiguration	selectorHandleConverterFactor selectorHandleConverterFactor	definition-phase
+factory	org/apache/shenyu/admin/config/StandaloneConfiguration	shenyuRunningModeService shenyuRunningModeService	definition-phase
+factory	org/apache/shenyu/admin/config/SwaggerConfiguration	apiInfo apiInfo	definition-phase
+factory	org/apache/shenyu/admin/config/WebSocketSyncConfiguration	serverEndpointExporter serverEndpointExporter	definition-phase
+factory	org/apache/shenyu/admin/config/WebSocketSyncConfiguration	websocketCollector websocketCollector	definition-phase
+factory	org/apache/shenyu/admin/config/WebSocketSyncConfiguration	websocketDataChangedListener websocketDataChangedListener	definition-phase
+factory	org/apache/shenyu/admin/config/WebSocketSyncConfiguration	websocketDataReconciler websocketDataReconciler	definition-phase
+factory	org/apache/shenyu/admin/shiro/config/ShiroConfiguration	authorizationAttributeSourceAdvisor authorizationAttributeSourceAdvisor	definition-phase
+factory	org/apache/shenyu/admin/shiro/config/ShiroConfiguration	lifecycleBeanPostProcessor lifecycleBeanPostProcessor	definition-phase
+factory	org/apache/shenyu/admin/shiro/config/ShiroConfiguration	securityManager shiroSecurityManager	definition-phase
+factory	org/apache/shenyu/admin/shiro/config/ShiroConfiguration	shiroFilterFactoryBean shiroFilterFactoryBean	definition-phase
+factory	org/apache/shenyu/alert/config/RestTemplateConfig	restTemplate alterRestTemplate	definition-phase
+factory	org/apache/shenyu/alert/config/RestTemplateConfig	simpleClientHttpRequestFactory simpleClientHttpRequestFactory	definition-phase
+factory	org/apache/shenyu/alert/config/ThymeleafConfig	templateResolver templateResolver	definition-phase
+interface	org/apache/shenyu/admin/aspect/controller/PrintLogControllerMethodAdviceImpl	org.apache.shenyu.admin.aspect.controller.ControllerMethodAdvice	absent
+interface	org/apache/shenyu/admin/aspect/controller/SuperAdminPasswordSafeAdvice	org.apache.shenyu.admin.aspect.controller.ControllerMethodAdvice	absent
+interface	org/apache/shenyu/admin/config/DataBaseConfiguration$DialectDatabaseIdProvider	org.apache.ibatis.mapping.DatabaseIdProvider	unclassified
+interface	org/apache/shenyu/admin/config/MatchingConditionProperties	org.springframework.beans.factory.DisposableBean	definition-phase,lifecycle
+interface	org/apache/shenyu/admin/config/MatchingConditionProperties	org.springframework.beans.factory.InitializingBean	definition-phase,lifecycle
+interface	org/apache/shenyu/admin/config/WebConfiguration	org.springframework.web.servlet.config.annotation.WebMvcConfigurer	definition-phase,runtime-extension
+interface	org/apache/shenyu/admin/config/properties/DashboardProperties	org.springframework.beans.factory.InitializingBean	definition-phase,lifecycle
+interface	org/apache/shenyu/admin/controller/AiProxyApiKeyController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/AppAuthController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/InstanceController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/NamespacePluginController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/OperationRecordLogController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/PluginController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/RuleController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/controller/SelectorController	org.apache.shenyu.admin.controller.PagedController	annotated-callback
+interface	org/apache/shenyu/admin/discovery/APDiscoveryProcessor	org.apache.shenyu.admin.discovery.DiscoveryProcessor	container-access
+interface	org/apache/shenyu/admin/discovery/APDiscoveryProcessor	org.springframework.context.ApplicationEventPublisherAware	container-access
+interface	org/apache/shenyu/admin/discovery/DefaultDiscoveryProcessor	org.apache.shenyu.admin.discovery.DiscoveryProcessor	container-access
+interface	org/apache/shenyu/admin/discovery/DefaultDiscoveryProcessor	org.springframework.context.ApplicationEventPublisherAware	container-access
+interface	org/apache/shenyu/admin/discovery/LocalDiscoveryProcessor	org.apache.shenyu.admin.discovery.DiscoveryProcessor	container-access
+interface	org/apache/shenyu/admin/discovery/LocalDiscoveryProcessor	org.springframework.context.ApplicationEventPublisherAware	container-access
+interface	org/apache/shenyu/admin/disruptor/RegisterClientServerDisruptorPublisher	org.apache.shenyu.admin.register.ShenyuClientServerRegisterPublisher	absent
+interface	org/apache/shenyu/admin/listener/AiProxySelectorResolverInvalidator	org.apache.shenyu.admin.listener.DataChangedListener	absent
+interface	org/apache/shenyu/admin/listener/ApplicationStartListener	org.springframework.context.ApplicationListener	lifecycle
+interface	org/apache/shenyu/admin/listener/DataChangedEventDispatcher	org.springframework.beans.factory.InitializingBean	lifecycle
+interface	org/apache/shenyu/admin/listener/DataChangedEventDispatcher	org.springframework.context.ApplicationListener	lifecycle
+interface	org/apache/shenyu/admin/listener/RecordLogDataChangedAdapterListener	org.apache.shenyu.admin.listener.DataChangedListener	lifecycle
+interface	org/apache/shenyu/admin/listener/RecordLogDataChangedAdapterListener	org.springframework.context.ApplicationListener	lifecycle
+interface	org/apache/shenyu/admin/listener/websocket/WebsocketConfigurator	org.springframework.boot.web.servlet.ServletContextInitializer	definition-phase,unclassified
+interface	org/apache/shenyu/admin/listener/websocket/WebsocketDataChangedListener	org.apache.shenyu.admin.listener.DataChangedListener	absent
+interface	org/apache/shenyu/admin/listener/websocket/WebsocketDataReconciler	org.springframework.beans.factory.DisposableBean	lifecycle
+interface	org/apache/shenyu/admin/listener/websocket/WebsocketDataReconciler	org.springframework.beans.factory.InitializingBean	lifecycle
+interface	org/apache/shenyu/admin/listener/websocket/WebsocketListener	jakarta.servlet.ServletRequestListener	definition-phase,runtime-extension,unclassified
+interface	org/apache/shenyu/admin/mode/cluster/impl/jdbc/ClusterSelectMasterServiceJdbcImpl	org.apache.shenyu.admin.mode.cluster.service.ClusterSelectMasterService	absent
+interface	org/apache/shenyu/admin/mode/standalone/ShenyuStandaloneService	org.apache.shenyu.admin.mode.ShenyuRunningModeService	absent
+interface	org/apache/shenyu/admin/scale/collector/PrometheusMetricsProvider	org.apache.shenyu.admin.scale.collector.provider.MetricsProvider	absent
+interface	org/apache/shenyu/admin/scale/monitor/observer/ScaleObserver	org.apache.shenyu.admin.scale.monitor.observer.Observer	absent
+interface	org/apache/shenyu/admin/scale/monitor/subject/MetricsMonitor	org.apache.shenyu.admin.scale.monitor.subject.Subject	absent
+interface	org/apache/shenyu/admin/security/password/PasswordEncryptionAdvice	org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdvice	runtime-extension
+interface	org/apache/shenyu/admin/security/password/PasswordEncryptionAdvice	org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice	runtime-extension
+interface	org/apache/shenyu/admin/security/password/PasswordEncryptionWebConfiguration	org.springframework.web.servlet.config.annotation.WebMvcConfigurer	definition-phase,runtime-extension
+interface	org/apache/shenyu/admin/service/configs/AuthConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/DictDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/DiscoveryDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/DiscoveryUpstreamDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/MetadataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/NamespacePluginDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/PluginHandleDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/PluginTemplateDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/ProxySelectorDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/RuleDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/configs/SelectorDataConfigsExportImportHandler	org.apache.shenyu.admin.service.configs.ConfigsExportImportHandler	absent
+interface	org/apache/shenyu/admin/service/converter/DivideSelectorHandleConverter	org.apache.shenyu.admin.service.converter.SelectorHandleConverter	absent
+interface	org/apache/shenyu/admin/service/converter/DubboSelectorHandleConverter	org.apache.shenyu.admin.service.converter.SelectorHandleConverter	absent
+interface	org/apache/shenyu/admin/service/converter/GrpcSelectorHandleConverter	org.apache.shenyu.admin.service.converter.SelectorHandleConverter	absent
+interface	org/apache/shenyu/admin/service/converter/TarsSelectorHandleConverter	org.apache.shenyu.admin.service.converter.SelectorHandleConverter	absent
+interface	org/apache/shenyu/admin/service/fencing/RegistrationFencingServiceImpl	org.apache.shenyu.admin.service.fencing.RegistrationFencingService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/AiProxyApiKeyServiceImpl	org.apache.shenyu.admin.service.AiProxyApiKeyService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/AiProxyConnectionServiceImpl	org.apache.shenyu.admin.service.AiProxyConnectionService	absent
+interface	org/apache/shenyu/admin/service/impl/AlertDispatchServiceImpl	org.apache.shenyu.admin.service.AlertDispatchService	lifecycle
+interface	org/apache/shenyu/admin/service/impl/AlertDispatchServiceImpl	org.springframework.beans.factory.DisposableBean	lifecycle
+interface	org/apache/shenyu/admin/service/impl/AlertReceiverServiceImpl	org.apache.shenyu.admin.service.AlertReceiverService	absent
+interface	org/apache/shenyu/admin/service/impl/ApiServiceImpl	org.apache.shenyu.admin.service.ApiService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/AppAuthAccessPolicyImpl	org.apache.shenyu.admin.service.AppAuthAccessPolicy	absent
+interface	org/apache/shenyu/admin/service/impl/AppAuthLifecycleServiceImpl	org.apache.shenyu.admin.service.AppAuthLifecycleService	absent
+interface	org/apache/shenyu/admin/service/impl/AppAuthServiceImpl	org.apache.shenyu.admin.service.AppAuthService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/ConfigsServiceImpl	org.apache.shenyu.admin.service.ConfigsService	absent
+interface	org/apache/shenyu/admin/service/impl/DashboardUserServiceImpl	org.apache.shenyu.admin.service.DashboardUserService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/DataPermissionCheckerImpl	org.apache.shenyu.admin.service.DataPermissionChecker	absent
+interface	org/apache/shenyu/admin/service/impl/DataPermissionServiceImpl	org.apache.shenyu.admin.service.DataPermissionService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/DetailServiceImpl	org.apache.shenyu.admin.service.DetailService	absent
+interface	org/apache/shenyu/admin/service/impl/DiscoveryServiceImpl	org.apache.shenyu.admin.service.DiscoveryService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/DiscoveryUpstreamServiceImpl	org.apache.shenyu.admin.service.DiscoveryUpstreamService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/EnumServiceImpl	org.apache.shenyu.admin.service.EnumService	absent
+interface	org/apache/shenyu/admin/service/impl/FieldServiceImpl	org.apache.shenyu.admin.service.FieldService	absent
+interface	org/apache/shenyu/admin/service/impl/InstanceInfoServiceImpl	org.apache.shenyu.admin.service.InstanceInfoService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/MachineAccessPolicyImpl	org.apache.shenyu.admin.service.MachineAccessPolicy	absent
+interface	org/apache/shenyu/admin/service/impl/MatchingConditionMetadataServiceImpl	org.apache.shenyu.admin.service.MatchingConditionMetadataService	absent
+interface	org/apache/shenyu/admin/service/impl/MetaDataServiceImpl	org.apache.shenyu.admin.service.MetaDataService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/MockRequestRecordServiceImpl	org.apache.shenyu.admin.service.MockRequestRecordService	absent
+interface	org/apache/shenyu/admin/service/impl/NamespacePluginServiceImpl	org.apache.shenyu.admin.service.NamespacePluginService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/NamespaceServiceImpl	org.apache.shenyu.admin.service.NamespaceService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/NamespaceUserServiceImpl	org.apache.shenyu.admin.service.NamespaceUserService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/OperationRecordLogServiceImpl	org.apache.shenyu.admin.service.OperationRecordLogService	absent
+interface	org/apache/shenyu/admin/service/impl/PermissionServiceImpl	org.apache.shenyu.admin.service.PermissionService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/PluginHandleServiceImpl	org.apache.shenyu.admin.service.PluginHandleService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/PluginServiceImpl	org.apache.shenyu.admin.service.PluginService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/ProxySelectorServiceImpl	org.apache.shenyu.admin.service.ProxySelectorService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/RegistryServiceImpl	org.apache.shenyu.admin.service.RegistryService	absent
+interface	org/apache/shenyu/admin/service/impl/ResourceServiceImpl	org.apache.shenyu.admin.service.ResourceService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/RoleServiceImpl	org.apache.shenyu.admin.service.RoleService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/RuleServiceImpl	org.apache.shenyu.admin.service.RuleService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/SandboxServiceImpl	org.apache.shenyu.admin.service.SandboxService	absent
+interface	org/apache/shenyu/admin/service/impl/ScalePolicyServiceImpl	org.apache.shenyu.admin.service.ScalePolicyService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/ScaleRuleServiceImpl	org.apache.shenyu.admin.service.ScaleRuleService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/SecretServiceImpl	org.apache.shenyu.admin.service.SecretService	absent
+interface	org/apache/shenyu/admin/service/impl/SelectorServiceImpl	org.apache.shenyu.admin.service.SelectorService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/ShenyuDictServiceImpl	org.apache.shenyu.admin.service.ShenyuDictService	annotated-callback
+interface	org/apache/shenyu/admin/service/impl/SwaggerImportServiceImpl	org.apache.shenyu.admin.service.SwaggerImportService	absent
+interface	org/apache/shenyu/admin/service/impl/SyncDataServiceImpl	org.apache.shenyu.admin.service.SyncDataService	absent
+interface	org/apache/shenyu/admin/service/impl/TagRelationServiceImpl	org.apache.shenyu.admin.service.TagRelationService	absent
+interface	org/apache/shenyu/admin/service/impl/TagServiceImpl	org.apache.shenyu.admin.service.TagService	annotated-callback
+interface	org/apache/shenyu/admin/service/manager/impl/DocManagerImpl	org.apache.shenyu.admin.service.manager.DocManager	absent
+interface	org/apache/shenyu/admin/service/manager/impl/LoadServiceDocEntryImpl	org.apache.shenyu.admin.service.manager.LoadServiceDocEntry	absent
+interface	org/apache/shenyu/admin/service/manager/impl/PullSwaggerDocServiceImpl	org.apache.shenyu.admin.service.manager.PullSwaggerDocService	absent
+interface	org/apache/shenyu/admin/service/manager/impl/RegisterApiDocServiceImpl	org.apache.shenyu.admin.service.manager.RegisterApiDocService	absent
+interface	org/apache/shenyu/admin/service/openapi/impl/AgentGatewayOpenApiServiceImpl	org.apache.shenyu.admin.service.openapi.AgentGatewayOpenApiService	annotated-callback
+interface	org/apache/shenyu/admin/service/provider/AppKeyProvider	org.apache.shenyu.admin.validation.ExistProvider	absent
+interface	org/apache/shenyu/admin/service/provider/PluginNameProvider	org.apache.shenyu.admin.validation.ExistProvider	absent
+interface	org/apache/shenyu/admin/service/publish/DictEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/MetaDataEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/NamespaceEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/NamespacePluginEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/PluginEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/PluginHandleEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/ResourceEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/RoleEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/RuleEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/SelectorEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/publish/UserEventPublisher	org.apache.shenyu.admin.service.publish.AdminDataModelChangedEventPublisher	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterDivideServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterDivideServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterDubboServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterDubboServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterGrpcServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterGrpcServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterMcpServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterMcpServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterSofaServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterSofaServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterTarsServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterTarsServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterWebSocketServiceImpl	org.apache.shenyu.admin.service.register.FencedRegisterService	absent
+interface	org/apache/shenyu/admin/service/register/ShenyuClientRegisterWebSocketServiceImpl	org.apache.shenyu.admin.service.register.ShenyuClientRegisterService	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.authc.LogoutAware	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.authz.Authorizer	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.authz.permission.PermissionResolverAware	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.authz.permission.RolePermissionResolverAware	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.cache.CacheManagerAware	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.lang.util.Initializable	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.lang.util.Nameable	absent
+interface	org/apache/shenyu/admin/shiro/config/ShiroRealm	org.apache.shiro.realm.Realm	absent
+interface	org/apache/shenyu/admin/spring/LocalDataSourceLoader	org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessor	definition-phase
+interface	org/apache/shenyu/admin/spring/ResourcePermissionDataSourceLoader	org.springframework.boot.ApplicationRunner	lifecycle,annotated-callback
+interface	org/apache/shenyu/admin/spring/ShenyuApplicationContextAware	org.springframework.context.ApplicationContextAware	container-access
+interface	org/apache/shenyu/alert/strategy/DingTalkRobotAlertNotifyStrategy	org.apache.shenyu.alert.AlertNotifyHandler	absent
+interface	org/apache/shenyu/alert/strategy/EmailAlertNotifyStrategy	org.apache.shenyu.alert.AlertNotifyHandler	absent

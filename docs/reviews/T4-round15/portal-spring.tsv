@@ -1,0 +1,837 @@
+observation	class	detail	archive	kept	participant kind
+advice	com.macro.mall.common.exception.GlobalExceptionHandler		mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+advised-by	com.macro.mall.portal.controller.AlipayController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.AlipayController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.AlipayController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.AlipayController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.HomeController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.HomeController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.HomeController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.HomeController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAfterReturningAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJMethodBeforeAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	BOOT-INF/classes	yes	annotated-callback
+advised-by	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	BOOT-INF/classes	yes	annotated-callback
+advised-by	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	org.springframework.aop.aspectj.annotation.InstantiationModelAwarePointcutAdvisorImpl org.springframework.aop.aspectj.AspectJAroundAdvice	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	org.springframework.aop.interceptor.ExposeInvocationInterceptor$1 org.springframework.aop.interceptor.ExposeInvocationInterceptor	BOOT-INF/classes	yes	absent
+advised-by	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	BOOT-INF/classes	yes	annotated-callback
+advised-by	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	BOOT-INF/classes	yes	annotated-callback
+advised-by	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	BOOT-INF/classes	yes	annotated-callback
+aspect	com.macro.mall.common.log.WebLogAspect	doAfterReturning	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+aspect	com.macro.mall.common.log.WebLogAspect	doAround	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+aspect	com.macro.mall.common.log.WebLogAspect	doBefore	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+aspect	com.macro.mall.security.aspect.RedisCacheAspect	doAround	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	org.springframework.web.bind.annotation.ControllerAdvice	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.common.log.WebLogAspect	org.aspectj.lang.annotation.Aspect	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.common.log.WebLogAspect	org.springframework.core.annotation.Order	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.common.log.WebLogAspect	org.springframework.stereotype.Component	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.portal.MallPortalApplication	org.springframework.boot.autoconfigure.SpringBootApplication	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.component.CancelOrderReceiver	org.springframework.amqp.rabbit.annotation.RabbitListener	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.component.CancelOrderReceiver	org.springframework.stereotype.Component	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.component.CancelOrderSender	org.springframework.stereotype.Component	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.config.AlipayClientConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.AlipayConfig	org.springframework.boot.context.properties.ConfigurationProperties	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.AlipayConfig	org.springframework.stereotype.Component	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.GlobalCorsConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.JacksonConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.MallSecurityConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.MyBatisConfig	org.mybatis.spring.annotation.MapperScan	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.MyBatisConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.MyBatisConfig	org.springframework.transaction.annotation.EnableTransactionManagement	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.RabbitMqConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.SpringDocConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.SpringTaskConfig	org.springframework.context.annotation.Configuration	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.config.SpringTaskConfig	org.springframework.scheduling.annotation.EnableScheduling	BOOT-INF/classes	yes	definition-phase
+class-annotation	com.macro.mall.portal.controller.AlipayController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.AlipayController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.AlipayController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.HomeController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.HomeController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.HomeController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberAttentionController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberAttentionController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsCartItemController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsCartItemController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalProductController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.PmsPortalProductController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	io.swagger.v3.oas.annotations.tags.Tag	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.stereotype.Controller	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.AlipayServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.HomeServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	absent
+class-annotation	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	org.springframework.stereotype.Service	BOOT-INF/classes	yes	annotated-callback
+class-annotation	com.macro.mall.security.aspect.RedisCacheAspect	org.aspectj.lang.annotation.Aspect	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.security.aspect.RedisCacheAspect	org.springframework.core.annotation.Order	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.security.aspect.RedisCacheAspect	org.springframework.stereotype.Component	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+class-annotation	com.macro.mall.security.config.CommonSecurityConfig	org.springframework.context.annotation.Configuration	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.config.IgnoreUrlsConfig	org.springframework.boot.context.properties.ConfigurationProperties	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.config.RedisConfig	org.springframework.cache.annotation.EnableCaching	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.config.RedisConfig	org.springframework.context.annotation.Configuration	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.config.SecurityConfig	org.springframework.context.annotation.Configuration	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.config.SecurityConfig	org.springframework.security.config.annotation.web.configuration.EnableWebSecurity	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+class-annotation	com.macro.mall.security.util.SpringUtil	org.springframework.stereotype.Component	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+configuration-properties	com.macro.mall.portal.config.AlipayConfig	alipayConfig alipay	BOOT-INF/classes	yes	definition-phase
+configuration-properties	com.macro.mall.security.config.IgnoreUrlsConfig	ignoreUrlsConfig secure.ignored	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+definition	com.macro.mall.common.exception.GlobalExceptionHandler	globalExceptionHandler lite	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+definition	com.macro.mall.common.log.WebLogAspect	webLogAspect lite	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+definition	com.macro.mall.portal.MallPortalApplication	mallPortalApplication lite	BOOT-INF/classes	yes	definition-phase
+definition	com.macro.mall.portal.component.CancelOrderReceiver	cancelOrderReceiver lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.portal.component.CancelOrderSender	cancelOrderSender lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.config.AlipayClientConfig$$SpringCGLIB$$0	alipayClientConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.AlipayConfig	alipayConfig lite	BOOT-INF/classes	yes	definition-phase
+definition	com.macro.mall.portal.config.GlobalCorsConfig$$SpringCGLIB$$0	globalCorsConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.JacksonConfig$$SpringCGLIB$$0	jacksonConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.MallSecurityConfig$$SpringCGLIB$$0	mallSecurityConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.MyBatisConfig$$SpringCGLIB$$0	myBatisConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.RabbitMqConfig$$SpringCGLIB$$0	rabbitMqConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.SpringDocConfig$$SpringCGLIB$$0	springDocConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.config.SpringTaskConfig$$SpringCGLIB$$0	springTaskConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.portal.controller.AlipayController	alipayController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.HomeController	homeController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.MemberAttentionController	memberAttentionController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.MemberProductCollectionController	memberProductCollectionController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.MemberReadHistoryController	memberReadHistoryController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.OmsCartItemController	omsCartItemController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.OmsPortalOrderController	omsPortalOrderController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	omsPortalOrderReturnApplyController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.PmsPortalBrandController	pmsPortalBrandController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.PmsPortalProductController	pmsPortalProductController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.UmsMemberController	umsMemberController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.UmsMemberCouponController	umsMemberCouponController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	umsMemberReceiveAddressController lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.AlipayServiceImpl	alipayServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.HomeServiceImpl	homeServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	memberAttentionServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	memberCollectionServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	memberReadHistoryServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	omsCartItemServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	omsPortalOrderReturnApplyServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	omsPortalOrderServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	omsPromotionServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	pmsPortalBrandServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	pmsPortalProductServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	umsMemberCacheServiceImpl lite	BOOT-INF/classes	yes	absent
+definition	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	umsMemberCouponServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	umsMemberReceiveAddressServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	umsMemberServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+definition	com.macro.mall.security.aspect.RedisCacheAspect	redisCacheAspect lite	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+definition	com.macro.mall.security.config.CommonSecurityConfig$$SpringCGLIB$$0	commonSecurityConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.security.config.RedisConfig$$SpringCGLIB$$0	redisConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.security.config.SecurityConfig$$SpringCGLIB$$0	securityConfig full	runtime-generated	n/a	n/a
+definition	com.macro.mall.security.util.SpringUtil	springUtil lite	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+factory	com.macro.mall.portal.config.AlipayClientConfig	alipayClient alipayClient	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.GlobalCorsConfig	corsFilter corsFilter	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.JacksonConfig	jacksonObjectMapper jacksonObjectMapper	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.MallSecurityConfig	userDetailsService userDetailsService	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderBinding orderBinding	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderDirect orderDirect	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderQueue orderQueue	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderTtlBinding orderTtlBinding	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderTtlDirect orderTtlDirect	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.portal.config.RabbitMqConfig	orderTtlQueue orderTtlQueue	BOOT-INF/classes	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	ignoreUrlsConfig ignoreUrlsConfig	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	jwtAuthenticationTokenFilter jwtAuthenticationTokenFilter	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	jwtTokenUtil jwtTokenUtil	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	passwordEncoder passwordEncoder	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	restAuthenticationEntryPoint restAuthenticationEntryPoint	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.CommonSecurityConfig	restfulAccessDeniedHandler restfulAccessDeniedHandler	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.RedisConfig	redisCacheManager redisCacheManager	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.RedisConfig	redisSerializer redisSerializer	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.RedisConfig	redisService redisService	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.RedisConfig	redisTemplate redisTemplate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+factory	com.macro.mall.security.config.SecurityConfig	filterChain filterChain	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+interface	com.macro.mall.common.service.impl.RedisServiceImpl	com.macro.mall.common.service.RedisService	mall-common-1.0-SNAPSHOT.jar	yes	absent
+interface	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	org.springframework.security.core.userdetails.UserDetailsService	runtime-generated	n/a	n/a
+interface	com.macro.mall.portal.config.SpringDocConfig	org.springframework.web.servlet.config.annotation.WebMvcConfigurer	BOOT-INF/classes	yes	definition-phase
+interface	com.macro.mall.portal.service.impl.AlipayServiceImpl	com.macro.mall.portal.service.AlipayService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.HomeServiceImpl	com.macro.mall.portal.service.HomeService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	com.macro.mall.portal.service.MemberAttentionService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	com.macro.mall.portal.service.MemberCollectionService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	com.macro.mall.portal.service.MemberReadHistoryService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	com.macro.mall.portal.service.OmsCartItemService	BOOT-INF/classes	yes	annotated-callback
+interface	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	com.macro.mall.portal.service.OmsPortalOrderReturnApplyService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	com.macro.mall.portal.service.OmsPortalOrderService	BOOT-INF/classes	yes	annotated-callback
+interface	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	com.macro.mall.portal.service.OmsPromotionService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	com.macro.mall.portal.service.PmsPortalBrandService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	com.macro.mall.portal.service.PmsPortalProductService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	com.macro.mall.portal.service.UmsMemberCacheService	BOOT-INF/classes	yes	absent
+interface	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	com.macro.mall.portal.service.UmsMemberCouponService	BOOT-INF/classes	yes	annotated-callback
+interface	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	com.macro.mall.portal.service.UmsMemberReceiveAddressService	BOOT-INF/classes	yes	annotated-callback
+interface	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	com.macro.mall.portal.service.UmsMemberService	BOOT-INF/classes	yes	annotated-callback
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	jakarta.servlet.Filter	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.beans.factory.BeanNameAware	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.beans.factory.DisposableBean	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.beans.factory.InitializingBean	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.context.EnvironmentAware	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.core.env.EnvironmentCapable	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.JwtAuthenticationTokenFilter	org.springframework.web.context.ServletContextAware	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+interface	com.macro.mall.security.component.RestAuthenticationEntryPoint	org.springframework.security.web.AuthenticationEntryPoint	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+interface	com.macro.mall.security.component.RestfulAccessDeniedHandler	org.springframework.security.web.access.AccessDeniedHandler	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+interface	com.macro.mall.security.util.SpringUtil	org.springframework.context.ApplicationContextAware	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+mapper	com.macro.mall.mapper.CmsHelpCategoryMapper	cmsHelpCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsHelpMapper	cmsHelpMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsMemberReportMapper	cmsMemberReportMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsPrefrenceAreaMapper	cmsPrefrenceAreaMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsPrefrenceAreaProductRelationMapper	cmsPrefrenceAreaProductRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsSubjectCategoryMapper	cmsSubjectCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsSubjectCommentMapper	cmsSubjectCommentMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsSubjectMapper	cmsSubjectMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsSubjectProductRelationMapper	cmsSubjectProductRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsTopicCategoryMapper	cmsTopicCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsTopicCommentMapper	cmsTopicCommentMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.CmsTopicMapper	cmsTopicMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsCartItemMapper	omsCartItemMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsCompanyAddressMapper	omsCompanyAddressMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderItemMapper	omsOrderItemMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderMapper	omsOrderMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderOperateHistoryMapper	omsOrderOperateHistoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderReturnApplyMapper	omsOrderReturnApplyMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderReturnReasonMapper	omsOrderReturnReasonMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.OmsOrderSettingMapper	omsOrderSettingMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsAlbumMapper	pmsAlbumMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsAlbumPicMapper	pmsAlbumPicMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsBrandMapper	pmsBrandMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsCommentMapper	pmsCommentMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsCommentReplayMapper	pmsCommentReplayMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsFeightTemplateMapper	pmsFeightTemplateMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsMemberPriceMapper	pmsMemberPriceMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductAttributeCategoryMapper	pmsProductAttributeCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductAttributeMapper	pmsProductAttributeMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductAttributeValueMapper	pmsProductAttributeValueMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductCategoryAttributeRelationMapper	pmsProductCategoryAttributeRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductCategoryMapper	pmsProductCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductFullReductionMapper	pmsProductFullReductionMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductLadderMapper	pmsProductLadderMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductMapper	pmsProductMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductOperateLogMapper	pmsProductOperateLogMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsProductVertifyRecordMapper	pmsProductVertifyRecordMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.PmsSkuStockMapper	pmsSkuStockMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsCouponHistoryMapper	smsCouponHistoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsCouponMapper	smsCouponMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsCouponProductCategoryRelationMapper	smsCouponProductCategoryRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsCouponProductRelationMapper	smsCouponProductRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsFlashPromotionLogMapper	smsFlashPromotionLogMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsFlashPromotionMapper	smsFlashPromotionMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsFlashPromotionProductRelationMapper	smsFlashPromotionProductRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsFlashPromotionSessionMapper	smsFlashPromotionSessionMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsHomeAdvertiseMapper	smsHomeAdvertiseMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsHomeBrandMapper	smsHomeBrandMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsHomeNewProductMapper	smsHomeNewProductMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsHomeRecommendProductMapper	smsHomeRecommendProductMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.SmsHomeRecommendSubjectMapper	smsHomeRecommendSubjectMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsAdminLoginLogMapper	umsAdminLoginLogMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsAdminMapper	umsAdminMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsAdminPermissionRelationMapper	umsAdminPermissionRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsAdminRoleRelationMapper	umsAdminRoleRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsGrowthChangeHistoryMapper	umsGrowthChangeHistoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsIntegrationChangeHistoryMapper	umsIntegrationChangeHistoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsIntegrationConsumeSettingMapper	umsIntegrationConsumeSettingMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberLevelMapper	umsMemberLevelMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberLoginLogMapper	umsMemberLoginLogMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberMapper	umsMemberMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberMemberTagRelationMapper	umsMemberMemberTagRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberProductCategoryRelationMapper	umsMemberProductCategoryRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberReceiveAddressMapper	umsMemberReceiveAddressMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberRuleSettingMapper	umsMemberRuleSettingMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberStatisticsInfoMapper	umsMemberStatisticsInfoMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberTagMapper	umsMemberTagMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMemberTaskMapper	umsMemberTaskMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsMenuMapper	umsMenuMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsPermissionMapper	umsPermissionMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsResourceCategoryMapper	umsResourceCategoryMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsResourceMapper	umsResourceMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsRoleMapper	umsRoleMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsRoleMenuRelationMapper	umsRoleMenuRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsRolePermissionRelationMapper	umsRolePermissionRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.mapper.UmsRoleResourceRelationMapper	umsRoleResourceRelationMapper	mall-mbg-1.0-SNAPSHOT.jar	yes	absent
+mapper	com.macro.mall.portal.dao.HomeDao	homeDao	BOOT-INF/classes	yes	absent
+mapper	com.macro.mall.portal.dao.PortalOrderDao	portalOrderDao	BOOT-INF/classes	yes	absent
+mapper	com.macro.mall.portal.dao.PortalOrderItemDao	portalOrderItemDao	BOOT-INF/classes	yes	absent
+mapper	com.macro.mall.portal.dao.PortalProductDao	portalProductDao	BOOT-INF/classes	yes	absent
+mapper	com.macro.mall.portal.dao.SmsCouponHistoryDao	smsCouponHistoryDao	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handle org.springframework.web.bind.annotation.ExceptionHandler	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handle org.springframework.web.bind.annotation.ResponseBody	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handleSQLSyntaxErrorException org.springframework.web.bind.annotation.ExceptionHandler	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handleSQLSyntaxErrorException org.springframework.web.bind.annotation.ResponseBody	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handleValidException org.springframework.web.bind.annotation.ExceptionHandler	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	handleValidException org.springframework.web.bind.annotation.ResponseBody	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.exception.GlobalExceptionHandler	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	doAfterReturning org.aspectj.lang.annotation.AfterReturning	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	doAround org.aspectj.lang.annotation.Around	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	doBefore org.aspectj.lang.annotation.Before	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.log.WebLogAspect	webLog org.aspectj.lang.annotation.Pointcut	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.common.service.impl.RedisServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.common.service.impl.RedisServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.common.service.impl.RedisServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.common.service.impl.RedisServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-common-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.portal.MallPortalApplication	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.MallPortalApplication	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.MallPortalApplication	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.MallPortalApplication	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.component.CancelOrderReceiver	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.component.CancelOrderReceiver	handle org.springframework.amqp.rabbit.annotation.RabbitHandler	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.component.CancelOrderReceiver	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.component.CancelOrderReceiver	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.component.CancelOrderReceiver	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.component.CancelOrderSender	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.component.CancelOrderSender	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.component.CancelOrderSender	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.component.CancelOrderSender	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.config.AlipayClientConfig	alipayClient org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayClientConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayClientConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayClientConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayClientConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.AlipayConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.GlobalCorsConfig	corsFilter org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.GlobalCorsConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.GlobalCorsConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.GlobalCorsConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.GlobalCorsConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	jacksonObjectMapper org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	jacksonObjectMapper org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	jacksonObjectMapper org.springframework.context.annotation.Primary	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.JacksonConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig	userDetailsService org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	getClass jdk.internal.vm.annotation.IntrinsicCandidate	runtime-generated	n/a	n/a
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	runtime-generated	n/a	n/a
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	notify jdk.internal.vm.annotation.IntrinsicCandidate	runtime-generated	n/a	n/a
+method-annotation	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	runtime-generated	n/a	n/a
+method-annotation	com.macro.mall.portal.config.MyBatisConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MyBatisConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MyBatisConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.MyBatisConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	orderQueue org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.RabbitMqConfig	orderTtlQueue org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	getMessageCodesResolver org.springframework.lang.Nullable	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	getValidator org.springframework.lang.Nullable	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	mallAdminOpenAPI org.springframework.context.annotation.Bean	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringDocConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringTaskConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringTaskConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringTaskConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.config.SpringTaskConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	definition-phase
+method-annotation	com.macro.mall.portal.controller.AlipayController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	notify io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	notify org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	pay io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	pay org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	query io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	query org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	query org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	webPay io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.AlipayController	webPay org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	content io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	content org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	content org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getProductCateList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getProductCateList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getProductCateList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getSubjectList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getSubjectList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	getSubjectList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	hotProductList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	hotProductList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	hotProductList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	newProductList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	newProductList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	newProductList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	recommendProductList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	recommendProductList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.HomeController	recommendProductList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	add io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	add org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	add org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	clear io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	clear org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	clear org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	delete io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	delete org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	delete org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	detail io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	detail org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	detail org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberAttentionController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	add io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	add org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	add org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	clear io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	clear org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	clear org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	delete io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	delete org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	delete org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	detail io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	detail org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	detail org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberProductCollectionController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	clear io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	clear org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	clear org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	create io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	create org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	create org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	delete io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	delete org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	delete org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.MemberReadHistoryController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	add io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	add org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	add org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	clear io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	clear org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	clear org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	delete io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	delete org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	delete org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	getCartProduct io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	getCartProduct org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	getCartProduct org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	listPromotion io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	listPromotion org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	listPromotion org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateAttr io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateAttr org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateAttr org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateQuantity io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateQuantity org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsCartItemController	updateQuantity org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelTimeOutOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelTimeOutOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelTimeOutOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelUserOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelUserOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	cancelUserOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	confirmReceiveOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	confirmReceiveOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	confirmReceiveOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	deleteOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	deleteOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	deleteOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	detail io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	detail org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	detail org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateConfirmOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateConfirmOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateConfirmOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateOrder io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateOrder org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	generateOrder org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	list io.swagger.v3.oas.annotations.Parameter	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	paySuccess io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	paySuccess org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderController	paySuccess org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	create io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	create org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	create org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	detail io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	detail org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	detail org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	productList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	productList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	productList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	recommendList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	recommendList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalBrandController	recommendList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	categoryTreeList io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	categoryTreeList org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	categoryTreeList org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	detail io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	detail org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	detail org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	search io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	search io.swagger.v3.oas.annotations.Parameter	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	search org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.PmsPortalProductController	search org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	getAuthCode io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	getAuthCode org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	getAuthCode org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	info io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	info org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	info org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	login io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	login org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	login org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	refreshToken io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	refreshToken org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	refreshToken org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	register io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	register org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	register org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	updatePassword io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	updatePassword org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberController	updatePassword org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	add io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	add org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	add org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	list io.swagger.v3.oas.annotations.Parameter	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listByProduct io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listByProduct org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listByProduct org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listCart io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listCart io.swagger.v3.oas.annotations.Parameter	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listCart org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listCart org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listHistory io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listHistory io.swagger.v3.oas.annotations.Parameter	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listHistory org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	listHistory org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberCouponController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	add io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	add org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	add org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	delete io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	delete org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	delete org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	getItem io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	getItem org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	getItem org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	list io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	list org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	list org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	update io.swagger.v3.oas.annotations.Operation	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	update org.springframework.web.bind.annotation.RequestMapping	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	update org.springframework.web.bind.annotation.ResponseBody	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.AlipayServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.AlipayServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.AlipayServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.AlipayServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.HomeServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.HomeServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.HomeServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.HomeServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	getAuthCode com.macro.mall.security.annotation.CacheException	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	setAuthCode com.macro.mall.security.annotation.CacheException	BOOT-INF/classes	yes	absent
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	getClass jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	notify jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	BOOT-INF/classes	yes	annotated-callback
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	cacheAspect org.aspectj.lang.annotation.Pointcut	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	doAround org.aspectj.lang.annotation.Around	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.aspect.RedisCacheAspect	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.JwtAuthenticationTokenFilter	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.component.JwtAuthenticationTokenFilter	getFilterConfig org.springframework.lang.Nullable	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.component.JwtAuthenticationTokenFilter	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.component.JwtAuthenticationTokenFilter	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.component.JwtAuthenticationTokenFilter	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.component.RestAuthenticationEntryPoint	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestAuthenticationEntryPoint	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestAuthenticationEntryPoint	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestAuthenticationEntryPoint	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestfulAccessDeniedHandler	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestfulAccessDeniedHandler	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestfulAccessDeniedHandler	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.component.RestfulAccessDeniedHandler	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	dynamicAuthorizationManager org.springframework.boot.autoconfigure.condition.ConditionalOnBean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	dynamicAuthorizationManager org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	dynamicSecurityMetadataSource org.springframework.boot.autoconfigure.condition.ConditionalOnBean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	dynamicSecurityMetadataSource org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	ignoreUrlsConfig org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	jwtAuthenticationTokenFilter org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	jwtTokenUtil org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	passwordEncoder org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	restAuthenticationEntryPoint org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.CommonSecurityConfig	restfulAccessDeniedHandler org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.IgnoreUrlsConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.IgnoreUrlsConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.IgnoreUrlsConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.IgnoreUrlsConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	redisCacheManager org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	redisSerializer org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	redisService org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.RedisConfig	redisTemplate org.springframework.context.annotation.Bean	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.SecurityConfig	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.SecurityConfig	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.SecurityConfig	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.config.SecurityConfig	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+method-annotation	com.macro.mall.security.util.JwtTokenUtil	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.security.util.JwtTokenUtil	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.security.util.JwtTokenUtil	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.security.util.JwtTokenUtil	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	absent
+method-annotation	com.macro.mall.security.util.SpringUtil	getClass jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.util.SpringUtil	hashCode jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.util.SpringUtil	notify jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+method-annotation	com.macro.mall.security.util.SpringUtil	notifyAll jdk.internal.vm.annotation.IntrinsicCandidate	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+singleton	com.macro.mall.common.exception.GlobalExceptionHandler	globalExceptionHandler lite	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+singleton	com.macro.mall.common.log.WebLogAspect	webLogAspect lite	mall-common-1.0-SNAPSHOT.jar	yes	runtime-extension
+singleton	com.macro.mall.common.service.impl.RedisServiceImpl	redisService null	mall-common-1.0-SNAPSHOT.jar	yes	absent
+singleton	com.macro.mall.portal.MallPortalApplication	mallPortalApplication lite	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.component.CancelOrderReceiver	cancelOrderReceiver lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.portal.component.CancelOrderSender	cancelOrderSender lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.config.AlipayClientConfig	alipayClientConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.AlipayConfig	alipayConfig lite	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.GlobalCorsConfig	globalCorsConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.JacksonConfig	jacksonConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.MallSecurityConfig	mallSecurityConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.MallSecurityConfig$$Lambda	userDetailsService null	runtime-generated	n/a	n/a
+singleton	com.macro.mall.portal.config.MyBatisConfig	myBatisConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.RabbitMqConfig	rabbitMqConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.SpringDocConfig	springDocConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.config.SpringTaskConfig	springTaskConfig full	BOOT-INF/classes	yes	definition-phase
+singleton	com.macro.mall.portal.controller.AlipayController	alipayController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.HomeController	homeController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.MemberAttentionController	memberAttentionController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.MemberProductCollectionController	memberProductCollectionController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.MemberReadHistoryController	memberReadHistoryController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.OmsCartItemController	omsCartItemController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.OmsPortalOrderController	omsPortalOrderController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.OmsPortalOrderReturnApplyController	omsPortalOrderReturnApplyController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.PmsPortalBrandController	pmsPortalBrandController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.PmsPortalProductController	pmsPortalProductController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.UmsMemberController	umsMemberController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.UmsMemberCouponController	umsMemberCouponController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.controller.UmsMemberReceiveAddressController	umsMemberReceiveAddressController lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.AlipayServiceImpl	alipayServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.HomeServiceImpl	homeServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.MemberAttentionServiceImpl	memberAttentionServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.MemberCollectionServiceImpl	memberCollectionServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.MemberReadHistoryServiceImpl	memberReadHistoryServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.OmsCartItemServiceImpl	omsCartItemServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.portal.service.impl.OmsPortalOrderReturnApplyServiceImpl	omsPortalOrderReturnApplyServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.OmsPortalOrderServiceImpl	omsPortalOrderServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.portal.service.impl.OmsPromotionServiceImpl	omsPromotionServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.PmsPortalBrandServiceImpl	pmsPortalBrandServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.PmsPortalProductServiceImpl	pmsPortalProductServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.UmsMemberCacheServiceImpl	umsMemberCacheServiceImpl lite	BOOT-INF/classes	yes	absent
+singleton	com.macro.mall.portal.service.impl.UmsMemberCouponServiceImpl	umsMemberCouponServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.portal.service.impl.UmsMemberReceiveAddressServiceImpl	umsMemberReceiveAddressServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.portal.service.impl.UmsMemberServiceImpl	umsMemberServiceImpl lite	BOOT-INF/classes	yes	annotated-callback
+singleton	com.macro.mall.security.aspect.RedisCacheAspect	redisCacheAspect lite	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+singleton	com.macro.mall.security.component.JwtAuthenticationTokenFilter	jwtAuthenticationTokenFilter null	mall-security-1.0-SNAPSHOT.jar	yes	container-access
+singleton	com.macro.mall.security.component.RestAuthenticationEntryPoint	restAuthenticationEntryPoint null	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+singleton	com.macro.mall.security.component.RestfulAccessDeniedHandler	restfulAccessDeniedHandler null	mall-security-1.0-SNAPSHOT.jar	yes	runtime-extension
+singleton	com.macro.mall.security.config.CommonSecurityConfig	commonSecurityConfig full	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+singleton	com.macro.mall.security.config.IgnoreUrlsConfig	ignoreUrlsConfig null	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+singleton	com.macro.mall.security.config.RedisConfig	redisConfig full	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+singleton	com.macro.mall.security.config.SecurityConfig	securityConfig full	mall-security-1.0-SNAPSHOT.jar	yes	definition-phase
+singleton	com.macro.mall.security.util.JwtTokenUtil	jwtTokenUtil null	mall-security-1.0-SNAPSHOT.jar	yes	absent
+singleton	com.macro.mall.security.util.SpringUtil	springUtil lite	mall-security-1.0-SNAPSHOT.jar	yes	container-access

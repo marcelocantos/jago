@@ -1,0 +1,14 @@
+{"category": "class-load", "class": "rev/seed/ReflectiveLoads", "line": 28, "member": "concatenated(Ljava/lang/String;)Ljava/lang/Class;", "pc": 6, "primitive": "java/lang/Class.forName", "status": "open"}
+{"class": "rev/seed/PlainCondition", "kind": "definition-phase", "via": ["org/springframework/context/annotation/Condition"]}
+{"framework": "spring-framework", "member": "org/springframework/util/StringUtils.hasText(Ljava/lang/String;)Z", "sites": [{"class": "rev/seed/FrameworkUses", "line": 16, "member": "lambda$textLambda$0(Ljava/lang/String;)Z", "pc": 1}, {"class": "rev/seed/FrameworkUses", "line": 12, "member": "text(Ljava/lang/String;)Z", "pc": 1}], "status": "open"}
+pet/pet.json 2ec2a0df7de6efb4fdab90c80a05d5145f1cbf04418a4c0f76b0a8bf90b833ab
+rest/pet2.json 2ec2a0df7de6efb4fdab90c80a05d5145f1cbf04418a4c0f76b0a8bf90b833ab
+history/round11/reports/det/repo.json 8a107e07c11cd184cfd20f6fa89f37db89f66aaa8af46138daff04544c653c28
+history/round11/reports/det/scratch.json 8a107e07c11cd184cfd20f6fa89f37db89f66aaa8af46138daff04544c653c28
+history/round11/reports/det/tmp.json 8a107e07c11cd184cfd20f6fa89f37db89f66aaa8af46138daff04544c653c28
+static sites audited 78 flagged 0
+DET r1 match
+DET r4 match
+DET r7 match
+DET craft match
+EXTRA order match

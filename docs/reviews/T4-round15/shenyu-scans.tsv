@@ -1,0 +1,7 @@
+scanner	package	nested classes	registered nested classes	registered names	absent nested names	absent registered names
+org.mybatis.spring.mapper.ClassPathMapperScanner	org.apache.shenyu.admin	18	0	-	-	-
+org.springframework.boot.jackson.JsonMixinModuleEntries$JsonMixinComponentScanner	org.apache.shenyu.admin	18	0	-	-	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	org.apache.shenyu.admin	18	0	-	-	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	org.apache.shenyu.alert	13	5	org/apache/shenyu/alert/AlertAutoConfiguration,org/apache/shenyu/alert/config/RestTemplateConfig,org/apache/shenyu/alert/config/ThymeleafConfig,org/apache/shenyu/alert/strategy/DingTalkRobotAlertNotifyStrategy,org/apache/shenyu/alert/strategy/EmailAlertNotifyStrategy	-	-
+org.springframework.data.repository.config.RepositoryComponentProvider	org.apache.shenyu.admin	18	0	-	-	-
+org.springframework.integration.config.IntegrationComponentScanRegistrar$1	org.apache.shenyu.admin	18	0	-	-	-

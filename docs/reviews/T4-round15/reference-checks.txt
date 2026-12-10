@@ -1,0 +1,12 @@
+PetClinic 121 81 40 missing frozen edges [] extra [] missing seam [] extra seam ['jakarta.persistence.CascadeType', 'jakarta.persistence.FetchType', 'jakarta.persistence.GenerationType'] JDK in seam []
+REST explicit references 2268 missing 0 {}
+portal missing ASM {'type': 0, 'element': 0, 'enum': 0}
+jdeps 599 edges 184 types
+classes 575 instructions Counter({'jdk': 4799, 'seam': 351}) framework bootstrap sites 2
+distinct direct members {'seam': 218, 'jdk': 123}
+distinct status Counter({('seam', 'open'): 148, ('jdk', 'pack'): 92, ('seam', 'pack'): 70, ('jdk', 'open'): 31})
+shenyu missing ASM {'type': 62, 'element': 0, 'enum': 0}
+jdeps 1767 edges 346 types
+classes 1381 instructions Counter({'jdk': 14504, 'seam': 1718}) framework bootstrap sites 13
+distinct direct members {'seam': 470, 'jdk': 776}
+distinct status Counter({('jdk', 'pack'): 479, ('seam', 'open'): 390, ('jdk', 'open'): 297, ('seam', 'pack'): 80})

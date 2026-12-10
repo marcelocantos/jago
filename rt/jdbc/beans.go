@@ -247,7 +247,13 @@ func (m *BeanPropertyMapper) MapRow(th *java.Thread, rs *ResultSet, rowNum int32
 // from a column.
 func setBeanProperty(bean any, p *BeanProperty, value any, nullLeavesPrimitive bool) {
 	var converted any
-	thrown := catch(func() { converted = beanConvert(value, p.Type) })
+	thrown := catch(func() {
+		if p.Type.GetName() == "java.util.Optional" {
+			converted = convertForBeanProperty(value, p)
+			return
+		}
+		converted = beanConvert(value, p.Type)
+	})
 	if thrown != nil {
 		failure, ok := java.Caught(thrown).(interface {
 			java.Throwable
@@ -294,32 +300,78 @@ func beanConvert(value any, target *java.Class) any {
 // dots ("pet.id"), as BeanWrapper does. ok is false when a step of the
 // path is not a readable property or passes through null.
 func propertyPath(bean any, path string) (value any, typ *java.Class, ok bool) {
+	value, typ, failure, _ := resolvePath(bean, path)
+	return value, typ, failure == pathOK
+}
+
+// Why a property path could not be read.
+const (
+	pathOK = iota
+	pathNotReadable
+	// pathNullNested: a property before the last is null
+	// (AbstractNestablePropertyAccessor.getNestedPropertyAccessor).
+	pathNullNested
+)
+
+// resolvePath walks a property path as BeanWrapperImpl does. On
+// pathNullNested, at is the path up to the null property ("inner").
+// A nested bean of a class with no descriptors is refused by name.
+func resolvePath(bean any, path string) (value any, typ *java.Class, failure int, at string) {
 	current := bean
 	steps := strings.Split(path, ".")
 	for i, step := range steps {
-		if current == nil {
-			return nil, nil, false
+		if i > 0 && (current == nil || isEmptyOptional(current)) {
+			return nil, nil, pathNullNested, strings.Join(steps[:i], ".")
+		}
+		if o, ok := current.(*java.Optional); ok {
+			current = o.Get()
 		}
 		class := java.GetClass(current)
 		if step == "class" {
 			current, typ = class, java.JDKClass("java.lang.Class")
 			continue
 		}
-		info := beans[class.GetName()]
-		if info == nil {
-			if i == 0 {
-				info = beanInfo(class)
-			} else {
-				return nil, nil, false
-			}
-		}
+		info := beanInfo(class)
 		p := info.property(step)
 		if p == nil || p.Get == nil {
-			return nil, nil, false
+			return nil, nil, pathNotReadable, ""
 		}
 		current, typ = p.Get(current), p.Type
 	}
-	return current, typ, true
+	return current, typ, pathOK, ""
+}
+
+func isEmptyOptional(v any) bool {
+	o, ok := v.(*java.Optional)
+	return ok && !o.IsPresent()
+}
+
+// InvalidPropertyException is
+// org.springframework.beans.InvalidPropertyException, and
+// NullValueInNestedPathException its subclass for a path through a
+// null property.
+type InvalidPropertyException struct{ FatalBeanException }
+
+var invalidPropertyExceptionClass = java.JDKClass("org.springframework.beans.InvalidPropertyException")
+
+func (e *InvalidPropertyException) As_InvalidPropertyException() *InvalidPropertyException { return e }
+func (e *InvalidPropertyException) Class_() *java.Class                                    { return invalidPropertyExceptionClass }
+
+type NullValueInNestedPathException struct{ InvalidPropertyException }
+
+var nullValueInNestedPathExceptionClass = java.JDKClass("org.springframework.beans.NullValueInNestedPathException")
+
+func (e *NullValueInNestedPathException) As_NullValueInNestedPathException() *NullValueInNestedPathException {
+	return e
+}
+func (e *NullValueInNestedPathException) Class_() *java.Class {
+	return nullValueInNestedPathExceptionClass
+}
+
+// throwNullValueInNestedPath is new NullValueInNestedPathException(rootClass, path).
+func throwNullValueInNestedPath(root *java.Class, path string) {
+	throwJava(java.New1((*NullValueInNestedPathException).InitM,
+		"Invalid property '"+path+"' of bean class ["+root.GetName()+"]: Value of nested property '"+path+"' is null"))
 }
 
 // ExpectedResults is OneToManyResultSetExtractor.ExpectedResults.

@@ -51,10 +51,13 @@ type StatementSpec struct {
 	source  SqlParameterSource
 }
 
-// Sql is JdbcClient.sql.
+// Sql is JdbcClient.sql. Spring checks nothing here: empty or blank
+// text reaches the driver, which runs it as an empty query (Fixture:
+// jdbc/r2-jdbc-client-edges). A null text, which fails deep inside
+// the driver, is refused.
 func (c *Client) Sql(sql string) *StatementSpec {
-	if sql == java.NullString || strings.TrimSpace(sql) == "" {
-		illegalArgument("SQL must not be empty")
+	if sql == java.NullString {
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: JdbcClient.sql(null) is not implemented"))
 	}
 	s := &StatementSpec{client: c, sql: sql, named: NewMapSqlParameterSource()}
 	s.SetSelf(s)
@@ -306,9 +309,17 @@ func (q *MappedQuerySpec) Optional(th *java.Thread) *java.Optional {
 	return java.OptionalOfNullable(singleResult(q.List(th)))
 }
 
-// Stream is stream. The rows are read before the stream is returned;
-// Spring keeps the connection until the stream is closed.
-func (q *MappedQuerySpec) Stream(th *java.Thread) *java.Stream { return q.List(th).Stream() }
+// Stream is stream: JdbcTemplate.queryForStream, or
+// NamedParameterJdbcTemplate's, which hold the connection until the
+// stream is closed.
+func (q *MappedQuerySpec) Stream(th *java.Thread) *java.Stream {
+	s := q.spec
+	if s.useNamed() {
+		actual, psc := s.client.named.creator(s.sql, s.namedSource(), nil)
+		return s.client.jdbc.queryForStream(th, actual, psc, noSet, q.mapper)
+	}
+	return s.client.jdbc.queryForStream(th, s.sql, s.indexedCreator(nil), noSet, q.mapper)
+}
 
 // singleResult is DataAccessUtils.singleResult.
 func singleResult(results java.List) any {
@@ -381,7 +392,17 @@ func convertForProperty(value any, target *java.Class) any {
 	}
 	var out any
 	if thrown := catch(func() { out = convertValueToRequiredType(value, want) }); thrown != nil {
-		if _, ok := java.Caught(thrown).(interface {
+		caught := java.Caught(thrown)
+		if nfe, ok := caught.(interface {
+			As_NumberFormatException() *java.NumberFormatException
+		}); ok {
+			// A converter that exists and fails: GenericConversionService
+			// wraps what it threw (ConversionUtils.invokeConverter).
+			throwJava(java.New2((*ConversionFailedException).InitMC, "Failed to convert from type ["+className(value)+
+				"] to type ["+target.GetName()+"] for value ["+objectString(value)+"]", java.Throwable(caught)))
+			_ = nfe
+		}
+		if _, ok := caught.(interface {
 			As_IllegalArgumentException() *java.IllegalArgumentException
 		}); ok {
 			throwJava(java.NewUnsupportedOperationException("rt/jdbc: converting a column value of " + className(value) +
@@ -390,6 +411,30 @@ func convertForProperty(value any, target *java.Class) any {
 		panic(thrown)
 	}
 	return out
+}
+
+// convertForBeanProperty is convertForProperty for a described
+// property. An Optional property is the column value converted to the
+// type argument and wrapped (the conversion service's
+// ObjectToOptionalConverter), and Optional.empty for NULL (a null
+// source converted to Optional, GenericConversionService.convertNullSource,
+// and BeanWrapper's TypeConverterDelegate alike). Fixture:
+// jdbc/r2-bean-property-row-mapper-edges, jdbc/r3-optional-properties.
+func convertForBeanProperty(value any, p *BeanProperty) any {
+	if p.Type.GetName() != "java.util.Optional" {
+		return convertForProperty(value, p.Type)
+	}
+	if p.Element == nil {
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: mapping a column to the java.util.Optional property " + p.Name +
+			" needs the class of its type argument (BeanProperty.Element)"))
+	}
+	if value == nil {
+		return java.OptionalEmpty()
+	}
+	if o, ok := value.(*java.Optional); ok {
+		return o
+	}
+	return java.OptionalOfNullable(convertForProperty(value, p.Element))
 }
 
 // propertyToUnderscore is JdbcUtils.convertPropertyNameToUnderscoreName.
@@ -451,7 +496,7 @@ func SimplePropertyRowMapper(mapped *java.Class) RowMapper {
 				}
 				value := getResultSetValueTyped(rs, index, p.Type)
 				used[index] = true
-				ctorArgs[i] = convertForProperty(value, p.Type)
+				ctorArgs[i] = convertForBeanProperty(value, &p)
 			}
 			bean = info.Construct(ctorArgs)
 		} else if info.New != nil {
@@ -470,7 +515,7 @@ func SimplePropertyRowMapper(mapped *java.Class) RowMapper {
 				continue
 			}
 			value := getResultSetValueTyped(rs, index, p.Type)
-			p.Set(bean, convertForProperty(value, p.Type))
+			p.Set(bean, convertForBeanProperty(value, p))
 		}
 		return bean
 	})

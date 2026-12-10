@@ -143,6 +143,11 @@ type BeanProperty struct {
 	Get func(bean any) any
 	// Set writes it; nil when it is not writable.
 	Set func(bean any, value any)
+	// Element is, for a property of type java.util.Optional, the
+	// class of its type argument (Optional<String>: String). Spring
+	// converts a column value to it before wrapping; without it an
+	// Optional property is refused.
+	Element *java.Class
 }
 
 // BeanInfo describes an application class used as a bean.
@@ -255,9 +260,17 @@ func (s *BeanPropertySqlParameterSource) HasValue(name string) bool {
 	return ok
 }
 
+// GetValue is getValue: BeanWrapper.getPropertyValue, whose
+// NullValueInNestedPathException for a path through a null property
+// propagates (only NotReadablePropertyException becomes the
+// IllegalArgumentException). Fixture:
+// jdbc/r2-named-params-parsing-and-expansion.
 func (s *BeanPropertySqlParameterSource) GetValue(name string) any {
-	value, _, ok := propertyPath(s.bean, name)
-	if !ok {
+	value, _, failure, at := resolvePath(s.bean, name)
+	if failure == pathNullNested {
+		throwNullValueInNestedPath(s.info.Class, at)
+	}
+	if failure != pathOK {
 		illegalArgument("Invalid property '" + name + "' of bean class [" + s.info.Class.GetName() + "]: Bean property '" + name +
 			"' is not readable or has an invalid getter method: Does the return type of the getter match the parameter type of the setter?")
 	}

@@ -376,6 +376,77 @@ func (t *Template) queryPrepared(th *java.Thread, sql string, psc func(*Connecti
 	})
 }
 
+// queryForStream is JdbcTemplate.queryForStream(PreparedStatementCreator,
+// PreparedStatementSetter, RowMapper): the statement runs at once, and
+// the connection, statement and result set stay open until the stream
+// is closed (execute with closeResources false). Rows are mapped as
+// the stream is consumed (ResultSetSpliterator), and an SQLException
+// then is an InvalidResultSetAccessException, not a translated one. A
+// stream that is never closed keeps its connection out of the pool.
+// Fixture: jdbc/r2-jdbc-client-edges, jdbc/r3-client-stream.
+func (t *Template) queryForStream(th *java.Thread, sql string, psc func(*Connection) *PreparedStatement, set func(*PreparedStatement), rm RowMapper) *java.Stream {
+	if rm == nil {
+		illegalArgument("RowMapper must not be null")
+	}
+	con := getConnection(th, t.ds)
+	var ps *PreparedStatement
+	var rs *ResultSet
+	thrown := catch(func() {
+		ps = psc(con)
+		t.applyStatementSettings(th, &ps.Statement)
+		set(ps)
+		rs = ps.ExecuteQuery()
+	})
+	if thrown != nil {
+		if ps != nil {
+			catch(ps.Close)
+		}
+		releaseConnection(th, con, t.ds)
+		if sq := asSQLException(thrown); sq != nil {
+			throwJava(translate("PreparedStatementCallback", sql, sq))
+		}
+		panic(thrown)
+	}
+	end := &struct{}{}
+	done, closed := false, false
+	rowNum := int32(0)
+	next := func() any {
+		if done {
+			return end
+		}
+		var row any
+		more := false
+		failed := catch(func() {
+			if more = rs.Next(); more {
+				row = rm.MapRow(th, rs, rowNum)
+				rowNum++
+			}
+		})
+		if failed != nil {
+			if sq := asSQLException(failed); sq != nil {
+				throwJava(dao.NewCause[InvalidResultSetAccessException](sq.GetMessage(), java.Throwable(sq)))
+			}
+			panic(failed)
+		}
+		if !more {
+			done = true
+			return end
+		}
+		return row
+	}
+	stream := java.StreamGenerate(next).TakeWhile(func(x any) bool { return x != end })
+	return stream.OnClose(func() {
+		// The JDK runs a stream's close action once.
+		if closed {
+			return
+		}
+		closed = true
+		catch(rs.Close)
+		catch(ps.Close)
+		releaseConnection(th, con, t.ds)
+	})
+}
+
 // rows is RowMapperResultSetExtractor.
 func rows(th *java.Thread, rm RowMapper) func(rs *ResultSet) any {
 	if rm == nil {

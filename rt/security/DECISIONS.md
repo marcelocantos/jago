@@ -488,3 +488,40 @@ registration.
 
 **Reversal cost.** None in this pack: the generator sets the flag and
 the publisher once it can honour them.
+
+## S30. Completeness is checked from the real classes, not from the model
+
+**Finding (round 2).** Eight form-login members the README claimed were
+not in the model; the all-member probe iterated over declared entries,
+so it could not see them.
+
+**Choice.** For each configurer and DSL type the pack claims, every
+public member of the real class on each line (javap, own and
+inherited, one per name and parameters, the most specific result) is
+probed with the real translator. It translates and builds, or
+`testdata/members/refused.tsv` lists it with the outcome measured on
+exactly those lines; the test rewrites the table only on request
+(`JAGO_SECURITY_WRITE_REFUSALS=1`) and otherwise fails on any change.
+The probe runs on all four lines, not two.
+
+**Consequence.** The table is long (324 members: object post-processors,
+`init`/`configure`, the features refused by name, members over the
+servlet API). It is the statement of what the pack refuses at
+translation, kept true mechanically.
+
+## S31. HTTP comparisons move to the shipping container where they can
+
+**Choice.** Configurations whose controller is the reviewer's
+application are replayed through rt/web (`webjava.HookRegistered`
+with the security filter's registration) and no longer on
+`sectest.Container`; the translator's output for the two form chains is
+replayed there too. The rest stay on the test container, for the
+reasons README.md tabulates (properties rt/web refuses; a controller
+written against the test container). `adv-logout` gained the review's
+eight requests on its logout destinations; its earlier exchanges
+re-recorded unchanged.
+
+**Risk.** The rt/web replay builds against the working rt/web, which
+another session is changing: its result follows that package's state.
+Differences it tolerates are named by what rt/web's owner is fixing; at
+this commit none occurred.

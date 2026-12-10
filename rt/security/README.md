@@ -51,13 +51,83 @@ The configurations (`testdata/requests/<name>.txt` holds the requests,
 | adv-rules, adv-context, adv-chains, adv-basic, adv-sessions, adv-csrf-session, adv-csrf-cookie, adv-cors, adv-method, adv-method-advice, adv-logout, adv-headers, adv-jdbc | the independent reviewer's configurations (docs/reviews/rt-security), re-recorded by this recorder on every line (S19): C1, C2, O1, O2 and H1 are among them |
 | adv-reitti | the reviewer's configuration in the shape of reitti's SecurityConfig (Boot 4 lines) |
 | encoders | every encoder over the committed passwords, stored values and pairs, and Spring's verdict on hashes this pack made (`encoders/go-hashes.txt`) |
+| review-login | the second review's form-login chain (`docs/reviews/rt-security-round2/ReviewLogin.java`, copied unchanged into the recorder as `probe.ReviewLogin`) and its request list |
+| pilot-form | reitti's form login in its shape (`probe.PilotForm`): `loginPage("/login")`, the application's success handler, CSRF in a cookie, `hasAnyRole`, logout with `deleteCookies` and `permitAll` |
 
-`TestModelProbeEveryMember` translates and builds a probe of every
-member `packs/models/spring-security.yaml` lists, on Spring Security 6.5
-and 7.1 (S21).
+Besides the replays:
+
+- **Every member, from both sides** (`TestModelProbeEveryMember`, S21,
+  on all four lines). It translates and builds a probe of every member
+  `packs/models/spring-security.yaml` lists; and, for each of the 38
+  configurer and DSL types the pack claims (`claimedTypes` in
+  `modelprobe_test.go`), every public member of the real class on that
+  line (javap, own and inherited) is probed with the real translator.
+  Each must translate and build, or be listed in
+  `testdata/members/refused.tsv` with the outcome measured on exactly
+  the lines listed (324 members: the translator's `unmodelled-member`,
+  an `unmodelled-type` naming another pack's type, or "no probe
+  compiles" for a bridge or constructor the model does not have). A row
+  that stops holding fails as well. `TestClaimedTypesCoverModel` keeps
+  every configurer in the model in `claimedTypes`.
+- **The reviews' Java through the real translator**:
+  `TestReviewSourcesTranslate` (the second review's form chain, 25-chain
+  matrix and controller: zero diagnostics on all four lines),
+  `TestRefusedAtTranslation` (its unsupported members, and listeners for
+  authentication events, each refused by name), and
+  `TestTranslatedFormReplay`, which builds the translator's output for
+  `review-login` and `pilot-form` with a harness on rt/web and compares
+  every exchange and the chain's filters with Spring's.
+- **Differential generators**, against Spring itself on each line
+  (`testdata/diff/src/diff/Diff.java` answers on the line's class path;
+  seed `JAGO_SECURITY_DIFF_SEED`, default 20261211):
+  `TestPathPatternDifferential` compares 4,000 generated pattern and
+  path pairs (`JAGO_SECURITY_DIFF_PAIRS`) on PathPattern and
+  AntPathMatcher, and the longest segments the container admits against
+  Spring's regex bound (S28); `TestPasswordEncoderDifferential` compares
+  30,089 `matches` calls per line over 18 encoders (empty, 1000-character,
+  non-ASCII, astral and lone-surrogate passwords; malformed values; every
+  prefix of what the delegating encoder stores for each of its 14 ids;
+  hashes Spring and this pack made). A match on one side only fails
+  either.
+
+### Which container a comparison runs on
+
+| Runs on rt/web (the shipping container: `webjava.HookRegistered` with the security filter's registration, rt/web's sessions, `sendError`, error dispatch and body, cookies, content negotiation) | Runs on `sectest.Container` (the pack's test container), and why |
+|---|---|
+| `adv-basic`, `adv-chains`, `adv-context`, `adv-cors`, `adv-csrf-cookie`, `adv-csrf-session`, `adv-logout` (with the logout destinations by HEAD and media type), `adv-rules`, `adv-sessions` (`TestReplayOnWeb`, every line); `review-login`, `pilot-form` from the translator's output (`TestTranslatedFormReplay`); rt/web's own `TestSecuritySeam` (`basic`, `extra`, Boot 3.5) | `adv-headers`: rt/web refuses `server.forward-headers-strategy=native`. `adv-reitti`, `form`: `server.servlet.session.cookie.same-site=lax`, which rt/web refuses. The recorder's own configurations (`basic` … `options`, `text`) and `adv-method`, `adv-method-advice`, `adv-jdbc`, `pilot`, `pilot-plain`: their controller is written against the test container (`api.handle` emulates Spring MVC's mapping over `sectest.Output`) and is not yet ported to rt/web routes |
+
+`TestReplayOnWeb` names any difference it tolerates by what rt/web's
+owner is fixing (the Boot 4 error timestamp, relative redirects on 7.2,
+the session cookie's `Path` under a context path); at this commit none
+occurred. It builds against the working rt/web, so its result follows
+that package's state.
 
 This is the maker's evidence. It is not acceptance: a reviewer adds
 configurations and requests of their own and re-records.
+
+### What depends on session state
+
+Sessions live in the Go process only: rt/web keeps them in memory, and
+this pack stores Go values in them (`SPRING_SECURITY_CONTEXT`,
+`SPRING_SECURITY_SAVED_REQUEST`, `SPRING_SECURITY_LAST_EXCEPTION`,
+the CSRF token of `HttpSessionCsrfTokenRepository`). There is no
+cross-process mechanism, and none is added here: whether a converted
+operation may share a session with the Java service is the owner's
+question (J28 in docs/judgement-calls.md). Until it is answered, an
+operation that depends on one of these must keep the same session owner
+as the operations it shares the session with:
+
+| Feature | What it keeps in the session |
+|---|---|
+| Form login (`formLogin`) | the security context after login; the last authentication exception (`failureUrl`); the new session id at login (session fixation) |
+| The request cache (on by default with a session policy other than `STATELESS`) | the saved request, for the redirect after login |
+| `HttpSessionCsrfTokenRepository` (CSRF's default repository) | the CSRF token |
+| `sessionManagement(IF_REQUIRED / ALWAYS)` with any login that saves its context in the session (form login) | the security context between requests |
+| `logout` | invalidates the session (unless `invalidateHttpSession(false)`) |
+
+Independent of the session: HTTP Basic on every request,
+`CookieCsrfTokenRepository` (the token is in a cookie), `STATELESS`
+chains, method security, the password encoders.
 
 ## The Spring Security lines
 
@@ -101,12 +171,12 @@ revision, `SecurityConfig` and its filters read member by member:
 | a `Filter` bean that is also in the chain (`SetupFilter`) | the chain's part implemented; the servlet registration Boot adds is the web pack's (`form` records both) |
 | `csrf` with `CookieCsrfTokenRepository.withHttpOnlyFalse()`, `CsrfTokenRequestAttributeHandler`, `ignoringRequestMatchers(lambda, PathPatternRequestMatcher.withDefaults().matcher(...))`, `CsrfTokenRepository.saveToken` from its `CsrfCookieFilter` | implemented, recorded |
 | the token as form field `_csrf` and header `X-XSRF-TOKEN`, its rotation at login | implemented, recorded |
-| `formLogin(loginPage("/login"), successHandler(...))` | implemented, recorded (S25) |
+| `formLogin(loginPage("/login"), successHandler(...))` | implemented, recorded (S25), translated and replayed from Java (`pilot-form`, with the handler as a bean); reitti's handler is a lambda over `HttpServletResponse`, which does not translate until the web pack models it |
 | session fixation at login, `server.servlet.session.cookie.same-site=lax` | fixation implemented; the cookie attribute is the web pack's (`sectest` reproduces it) |
 | `exceptionHandling(authenticationEntryPoint(...))` (`HtmxAuthenticationEntryPoint`) | implemented |
 | `logout(deleteCookies(...), permitAll(), logoutSuccessHandler(...))` | implemented, recorded |
-| `LoginAttemptService`'s `@EventListener` on `AuthenticationFailureBadCredentialsEvent` and `AuthenticationSuccessEvent` | the events are published (S26); delivery to the listener is the generator's |
-| `spring.security.filter.dispatcher-types=request,error,forward,include` | honoured as `FilterRegistration` (S20); applying it is the web pack's |
+| `LoginAttemptService`'s `@EventListener` on `AuthenticationFailureBadCredentialsEvent` and `AuthenticationSuccessEvent` | the events are published (S26) to a publisher no generated service supplies yet: the listener is **refused** at translation (`TestRefusedAtTranslation`), and at startup if listed without a publisher (S29) |
+| `spring.security.filter.dispatcher-types=request,error,forward,include` | **refused** at startup until the generator installs the proxy with its registration and sets `FilterRegistrationApplied` (S29); rt/web's `HookRegistered` can apply it |
 | `BCryptPasswordEncoder`, its `UserDetailsService`, `User` | implemented |
 | `AbstractAuthenticationToken` and `UsernamePasswordAuthenticationToken` subclasses | extendable (`embed`) |
 | `rememberMe(key, rememberMeServices)`, `TokenBasedRememberMeServices` subclassed (`SsoSafeTokenBasedRememberMeServices`), `setCookieCustomizer` | **refused** (not modelled) |
@@ -185,7 +255,10 @@ statements, identical on all three lines.
 - **The chain.** `FilterChainProxy` with `StrictHttpFirewall`'s
   refusals (of the request line, and of header values when they are
   read), per-request selection of the first chain that matches,
-  `securityMatcher` / `securityMatchers`, `web.ignoring()`, the error
+  `securityMatcher` / `securityMatchers`, ignored paths
+  (`FilterChainProxyArgs.Ignoring`; `WebSecurityCustomizer` and
+  `WebSecurity` are not modelled, so `web.ignoring()` in Java is refused
+  at translation), the error
   dispatch, the standard filters in `FilterOrderRegistration`'s order,
   `addFilterBefore` / `addFilterAfter` / `addFilterAt`.
 - **The DSL** (lambda style, method references, and under 6.5 the
@@ -213,13 +286,22 @@ statements, identical on all three lines.
 - **Form login** (S25): `formLogin` with `loginPage`,
   `loginProcessingUrl`, `usernameParameter`, `passwordParameter`,
   `defaultSuccessUrl` (and always), `successHandler`, `failureUrl`,
-  `failureHandler`, `permitAll`; the saved request; the login-page entry
+  `failureHandler`, `permitAll`, `disable`; modelled with their erased
+  descriptors (the inherited ones return
+  `AbstractAuthenticationFilterConfigurer`) and translated from Java
+  (`review-login`, `pilot-form`). An application's success or failure
+  handler written as a lambda or class over the servlet response does
+  not translate yet: `HttpServletResponse` is the web pack's to model. The saved request; the login-page entry
   point registered for browsers; at login the session-fixation
   protection (a new session id) and the CSRF token's rotation; the logout
   success URL it implies. `logout().permitAll()` and `deleteCookies(...)`.
-- **Authentication events** (S26) to `ConfigurationArgs.EventPublisher`.
-- **The environment** (S20): `spring.security.user.*` and
-  `spring.security.filter.dispatcher-types` honoured; the rest refused.
+- **Authentication events** (S26) to `ConfigurationArgs.EventPublisher`,
+  which the generator does not set yet: listeners are refused (S29).
+- **The environment** (S20): `spring.security.user.*` honoured;
+  `spring.security.filter.dispatcher-types` honoured when the wiring
+  applies the registration (S29), refused otherwise unless it names all
+  five; `server.max-http-request-header-size` read (S28); the rest
+  refused.
 - `PathPatternRequestMatcher.withDefaults().matcher(...)`,
   `CsrfTokenRepository` (`generateToken`, `saveToken`, `loadToken`, as an
   application filter calls them), `HttpMethod`'s constants.
@@ -252,6 +334,24 @@ statements, identical on all three lines.
 
 Asking for any of these stops the build of the chain or of the rule:
 
+- Every public member of a claimed configurer or DSL type that
+  `testdata/members/refused.tsv` lists, at translation, by the
+  translator's diagnostic.
+- On a Spring Framework that bounds path-regex work (S28: AntPathMatcher
+  from 6.2.19, 7.0.8, 7.1.0; PathPattern from 7.1.0; any version until
+  `UseFrameworkVersion` says otherwise), a pattern segment whose regex
+  could reach the bound: two runs that can fail (`*x*y`, `{a}-{b}`), a
+  constraint with groups, alternation, flags, properties, `?` or
+  repetition ranges. In `AntPathRequestMatcher`,
+  `UrlBasedCorsConfigurationSource.registerCorsConfiguration` and
+  PathPattern request matchers, when the pattern is built.
+- `spring.security.filter.dispatcher-types` naming fewer than all five
+  types, unless `ConfigurationArgs.FilterRegistrationApplied`; the
+  application's listeners for authentication events
+  (`ConfigurationArgs.AuthenticationEventListeners`) without an
+  `EventPublisher` (S29). At translation, such a listener is already
+  refused: the event types are not modelled and `@EventListener` is a
+  generator blocker.
 - Any Spring Security line but 6.5, 7.0, 7.1 and 7.2. Nothing is recorded
   for Spring Security 5 (Spring Boot 2): `WebSecurityConfigurerAdapter`,
   `antMatchers` and `mvcMatchers` do not exist here.
@@ -328,8 +428,21 @@ pack:
 - **Unicode versions** (S16): the firewall's notion of an assigned
   character is JDK 21's; a JDK 25 application would accept characters
   Unicode 16 added, which are refused here.
-- **Spring Framework 7.1's `MaxAttemptsCharSequence`** is not
-  reproduced (S16).
+- **Spring's regex bound** (`MaxAttemptsCharSequence`) is not
+  reproduced; the shapes that could reach it are refused (S28). The
+  accepted shapes' worst case is measured on Spring's own `charAt`
+  count: 32,399 on an 8,100-character segment, against the bound of
+  1,000,000. A container configured above 8 KB request lines narrows
+  the accepted shapes (`server.max-http-request-header-size` is read).
+- **Argon2d**: a stored `$argon2d$` value throws
+  `UnsupportedOperationException` here (x/crypto has no argon2d), where
+  Spring computes it: a denial where Spring could admit. Spring never
+  writes argon2d itself.
+- **Paths the container or firewall refuses** (malformed escapes,
+  escapes that are not UTF-8, `;`, encoded `/`, `\`, `%`, `.`): the
+  path differential reports where Spring's matcher throws on them and
+  this one answers, and does not count them, since no request carries
+  them to a matcher.
 - **Servlet API integration** (`request.getUserPrincipal()`,
   `isUserInRole`, `login`, `logout`) is not provided: the web pack must
   not model those members.
@@ -382,7 +495,10 @@ configuration in `configs_test.go` in the shape the translator emits.
 0. Call `security.UseVersion(v)` first, with the version of
    `spring-security-core` found among the application's jars (7.1.2
    for reitti, 7.0.2 for petclinic). An error is a refusal to start:
-   the line was not recorded.
+   the line was not recorded. Then `security.UseFrameworkVersion(v)`
+   with the version of `spring-core` (S28); until it is called, the
+   path-regex shapes that could reach Spring's bound are refused on
+   every line.
 1. Build one `*security.Configuration` with `security.NewConfiguration`
    (the model's bean for `AuthenticationConfiguration`). Its arguments
    are the bean lookups Spring does by type: the single
@@ -409,13 +525,24 @@ configuration in `configs_test.go` in the shape the translator emits.
    before dispatch for the dispatcher types of
    `configuration.FilterRegistration()` (Boot's default is all five;
    `spring.security.filter.dispatcher-types` narrows them), at order
-   -100. A translated `Filter` bean is also a servlet filter of its own,
+   -100: `webjava.HookRegistered(webjava.Registered{Filter: proxy,
+   Registration: webjava.RegistrationOf(configuration.FilterRegistration(), "/*")})`,
+   as `TestReplayOnWeb` and `TestTranslatedFormReplay` do. **Today the
+   generator installs `webjava.Hook(proxy)`**, which runs it on every
+   dispatch: so it must not set `ConfigurationArgs.FilterRegistrationApplied`,
+   and a narrower set is refused at startup (S29). To lift the refusal
+   the generator installs the proxy as above and sets the flag. A
+   translated `Filter` bean is also a servlet filter of its own,
    after the proxy, as Boot registers it (REQUEST only unless it is a
    `OncePerRequestFilter`, which guards itself by request attribute).
-5. Give `ConfigurationArgs.EventPublisher` the application's event
-   publisher, so the authentication events reach `@EventListener`
-   methods (S26), and `ConfigurationArgs.Env` the environment
-   (`ConfigurationFromBeans` does both from `$env`).
+5. `ConfigurationArgs.Env` is the environment (`ConfigurationFromBeans`
+   passes `$env`). **Events (S26, S29):** to deliver the authentication
+   events the generator must translate the application's listeners
+   (today `@EventListener` is a generator blocker and the event types
+   are not modelled, so a listener is refused at translation), give
+   `ConfigurationArgs.EventPublisher` a publisher that calls them, and
+   list them in `ConfigurationArgs.AuthenticationEventListeners`; listed
+   without a publisher, they are refused at startup.
 
 **The servlet seam.** `servlet.go` declares the part of the servlet API
 the pack calls, as Go interfaces with Java's method names. The web
@@ -536,11 +663,13 @@ MD4), `rt/jdbc` (JDBC authentication) and `rt/wiring` (the
 auto-configuration condition) beside this package.
 
 **The model probe.** `TestModelProbeEveryMember` (S21) probes every
-member of the model on 6.5 and 7.1; 23 probes are blocked only on the
-servlet API types no pack models yet (`HttpServletRequest`,
-`HttpServletResponse`, `Filter`, `FilterChain`, `ServletRequest`,
-`ServletResponse`): members that take them cannot be used by a
-translated application until the web pack models those types.
+member of the model, and every public member of the claimed types, on
+all four lines; 28 model probes are blocked only on the servlet API
+types no pack models yet (`HttpServletResponse`, `Filter`,
+`FilterChain`, `ServletRequest`, `ServletResponse`): members that take
+them cannot be used by a translated application until the web pack
+models those types. The claimed members that do not translate are
+`testdata/members/refused.tsv`.
 
 **The translator probe.** `TestProbeTranslatesAndBuilds` runs the real
 translator over `testdata/probe` (the pilot's configuration member for
@@ -574,6 +703,10 @@ lambdas) are not in the probe: no pack models
 | `sectest/` | the fixture format, the request runner, the test servlet container (not copied) |
 | `testdata/recorder/` | the Spring Boot recorder and its Go driver |
 | `testdata/requests/`, `testdata/encoders/` | the committed inputs |
-| `testdata/fixtures/boot-<line>/` | what real Spring answered; `RECORDED.txt` says from what |
+| `testdata/fixtures/boot-<line>/` | what real Spring answered; `RECORDED.txt` says from what (`review-login`, `pilot-form` and the eight added `adv-logout` exchanges were recorded by `-profiles` runs, which leave it alone) |
+| `testdata/members/refused.tsv` | the public members of the claimed types that do not translate, with the outcome per line |
+| `testdata/diff/` | the JVM side of the differential generators |
+| `testdata/translated/` | the harness the translated form chains run in |
+| `testdata/refused/` | Java that must be refused at translation (listeners for authentication events) |
 | `DECISIONS.md` | the judgement calls |
 | `packs/models/spring-security.yaml` | the model entries, checked against this source by `TestModelMatchesPack` |

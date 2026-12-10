@@ -41,6 +41,11 @@ type Case struct {
 	Queries          []string          `json:"queries"`
 	Subs             []string          `json:"subs"`
 	ProfileExprs     []string          `json:"profile_exprs"`
+	// ClasspathJar packs classpath/ into a jar and puts that jar on the class
+	// path, as a service packaged by Boot has it, instead of a directory. A
+	// beside-jar/ directory of the case becomes the jar's own directory
+	// (not the working directory, not on the class path).
+	ClasspathJar bool `json:"classpath_jar"`
 }
 
 // Witness-only artefacts: sources and keys that exist because the
@@ -59,18 +64,20 @@ func main() {
 	jago := flag.String("jago", "bin/jago", "built jago binary (for witness cases)")
 	java := flag.String("java", "java", "java launcher (JDK 21 or later)")
 	work := flag.String("work", "", "scratch directory (required; removed by the caller)")
+	lib := flag.String("lib", "", "a directory of Spring jars to use instead of the application jar's BOOT-INF/lib (another Boot line); needs -line")
+	line := flag.String("line", "", "name of the Boot line recorded with -lib (for example 4.1.3): writes expected-<line>.json and records no witness cases")
 	flag.Parse()
-	if *jar == "" || *work == "" {
-		fmt.Fprintln(os.Stderr, "usage: recorder -jar APP.jar -work DIR [-jago bin/jago] [-fixtures DIR] [case ...]")
+	if (*jar == "" && *lib == "") || *work == "" || (*lib != "") != (*line != "") {
+		fmt.Fprintln(os.Stderr, "usage: recorder (-jar APP.jar | -lib JARS -line NAME) -work DIR [-jago bin/jago] [-fixtures DIR] [case ...]")
 		os.Exit(2)
 	}
-	if err := run(*fixtures, *jar, *jago, *java, *work, flag.Args()); err != nil {
+	if err := run(*fixtures, *jar, *jago, *java, *work, *lib, *line, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "recorder:", err)
 		os.Exit(1)
 	}
 }
 
-func run(fixtures, jar, jago, java, work string, only []string) error {
+func run(fixtures, jar, jago, java, work, libDir, line string, only []string) error {
 	fixtures, _ = filepath.Abs(fixtures)
 	jar, _ = filepath.Abs(jar)
 	jago, _ = filepath.Abs(jago)
@@ -79,8 +86,14 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 		return err
 	}
 	lib := filepath.Join(work, "lib")
-	if err := extract(jar, "BOOT-INF/lib/", lib); err != nil {
+	if libDir != "" {
+		lib, _ = filepath.Abs(libDir)
+	} else if err := extract(jar, "BOOT-INF/lib/", lib); err != nil {
 		return err
+	}
+	expectedName, commandName := "expected.json", "command.txt"
+	if line != "" {
+		expectedName, commandName = "expected-"+line+".json", "command-"+line+".txt"
 	}
 	entries, err := os.ReadDir(fixtures)
 	if err != nil {
@@ -105,6 +118,9 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 		case "", "direct":
 			expected, cmdline, err = recordDirect(&c, dir, lib, java, work)
 		case "witness":
+			if line != "" {
+				continue // the witness boots the petclinic jar, which is one Boot line
+			}
 			expected, cmdline, err = recordWitness(&c, dir, jar, jago, work)
 		default:
 			err = fmt.Errorf("unknown kind %q", c.Kind)
@@ -138,18 +154,22 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 			// them: its values can be random (even the profile names) or hold
 			// machine paths.
 			if _, failed := expected["error"]; failed {
-				return fmt.Errorf("%s: marked unsupported, but Spring stops: %v", e.Name(), expected["error"])
+				// Spring stops on these inputs (with no resolver for the kind of
+				// location on its class path, for example) and rt/config must
+				// still refuse them, by name, rather than fail some other way.
+				expected = map[string]any{"spring_accepted": false, "error": expected["error"], "root_error": expected["root_error"]}
+			} else {
+				expected = map[string]any{"spring_accepted": true}
 			}
-			expected = map[string]any{"spring_accepted": true}
 		}
 		out, err := json.MarshalIndent(expected, "", " ")
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(dir, "expected.json"), append(out, '\n'), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, expectedName), append(out, '\n'), 0o644); err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(dir, "command.txt"), []byte(cmdline), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, commandName), []byte(cmdline), 0o644); err != nil {
 			return err
 		}
 		fmt.Println("recorded", e.Name())
@@ -218,6 +238,24 @@ func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string,
 		cp = filepath.Join(scratch, "empty-classpath")
 		os.MkdirAll(cp, 0o755)
 	}
+	if c.ClasspathJar {
+		// The jar's own directory holds the case's beside-jar/ files and is
+		// neither the working directory nor on the class path.
+		jarDir := filepath.Join(scratch, "jardir")
+		if err := os.MkdirAll(jarDir, 0o755); err != nil {
+			return nil, "", err
+		}
+		if _, err := os.Stat(filepath.Join(dir, "beside-jar")); err == nil {
+			if err := exec.Command("cp", "-R", filepath.Join(dir, "beside-jar")+"/.", jarDir).Run(); err != nil {
+				return nil, "", err
+			}
+		}
+		packed := filepath.Join(jarDir, "app.jar")
+		if err := zipDir(cp, packed); err != nil {
+			return nil, "", err
+		}
+		cp = packed
+	}
 	recorderJava, _ := filepath.Abs("rt/config/testdata/recorder/Recorder.java")
 	args := []string{"-cp", cp + string(os.PathListSeparator) + filepath.Join(lib, "*"), recorderJava, inFile, outFile}
 	cmd := exec.Command(java, args...)
@@ -240,7 +278,11 @@ func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string,
 	// fixture directory, Spring is the BOOT-INF/lib of the petclinic jar.
 	var cmdline strings.Builder
 	fmt.Fprintf(&cmdline, "# working directory: <fixture>/work (empty if there is no work/)\n")
-	fmt.Fprintf(&cmdline, "# classpath:         <fixture>/classpath (empty if there is no classpath/)\n")
+	fmt.Fprintf(&cmdline, "# classpath:         <fixture>/classpath (empty if there is no classpath/)")
+	if c.ClasspathJar {
+		fmt.Fprintf(&cmdline, ", packed as a jar (classpath_jar); <fixture>/beside-jar is that jar's directory")
+	}
+	fmt.Fprintf(&cmdline, "\n")
 	fmt.Fprintf(&cmdline, "# process environment is exactly the environ list in case.json\n")
 	fmt.Fprintf(&cmdline, "env -i %s java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>\n", shellList(c.Environ))
 	fmt.Fprintf(&cmdline, "# input.txt, one directive per line:\n%s", in.String())
@@ -331,6 +373,46 @@ func recordWitness(c *Case, dir, jar, jago, work string) (map[string]any, string
 		"env -i %s bin/jago witness -work <copy of work/> -o <facts.json> %s %s\n",
 		shellList(c.Environ), "<spring-petclinic jar>", shellList(c.Args))
 	return expected, cmdline, nil
+}
+
+// zipDir writes the files under dir as a jar, directory entries included
+// (a jar made by the jar tool has them, and a class path directory resource
+// exists only because of them).
+func zipDir(dir, jar string) error {
+	out, err := os.Create(jar)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	zw := zip.NewWriter(out)
+	err = filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		if rel == "." {
+			return nil
+		}
+		rel = filepath.ToSlash(rel)
+		if info.IsDir() {
+			_, err := zw.Create(rel + "/")
+			return err
+		}
+		w, err := zw.Create(rel)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	return zw.Close()
 }
 
 func extract(jar, prefix, dst string) error {

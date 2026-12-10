@@ -22,10 +22,20 @@ import (
 // answer sent operations back to Java (the caller replans).
 func (st *State) conditionQuestions(a *convertArgs, ops map[string]*opWork, opNames []string, wplan *gen.WiringPlan) (map[string]bool, map[string][]string, bool) {
 	ix := st.Analysis.Ix
+	// A condition affects the operations whose own wiring reaches a bean
+	// it governs (second review, finding 7). One that governs only
+	// inactive beans affects every converted operation: the binary must
+	// evaluate it to refuse a configuration that would register them,
+	// and their code was left out of every operation's closure.
 	affects := map[string][]string{}
 	for _, name := range opNames {
-		for _, o := range ops[name].wiring.Opaque {
+		for _, o := range ops[name].reach.Opaque {
 			affects[o.Class] = append(affects[o.Class], name)
+		}
+	}
+	for _, o := range wplan.Opaque {
+		if len(affects[o.Class]) == 0 {
+			affects[o.Class] = append([]string{}, opNames...)
 		}
 	}
 	asserted := map[string]bool{}

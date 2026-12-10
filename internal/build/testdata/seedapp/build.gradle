@@ -62,6 +62,12 @@ if (project.findProperty('variant') == 'registrar') {
 }
 
 // Reproducible archives: no timestamps, a fixed order.
+if (project.findProperty('variant') == 'independent') {
+    // The independent variant: the same application with an operation
+    // that reaches nothing a condition of the application governs.
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/independent/java']
+}
+
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true

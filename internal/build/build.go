@@ -164,8 +164,12 @@ var errReplan = errors.New("replan")
 
 // opWork is one converted operation's closure, wiring and advice.
 type opWork struct {
-	res     *closure.Result
-	wiring  *gen.WiringPlan
+	res    *closure.Result
+	wiring *gen.WiringPlan
+	// reach is the wiring the operation itself needs, without the
+	// inactive beans every wiring carries for the startup refusal: what
+	// a condition is attributed to (second review, finding 7).
+	reach   *gen.WiringPlan
 	roots   *closure.Result
 	advised []gen.AdvisedMethod
 }
@@ -239,6 +243,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			needTypes = append(needTypes, gen.TypeSecurityFilterChain)
 		}
 		w.wiring = gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: classes, Methods: methods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive, Replacements: replacements})
+		w.reach = gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: classes, Methods: methods, NeedTypes: needTypes, NeedNames: needNames, Replacements: replacements})
 		if len(w.wiring.Unsupported) > 0 {
 			a.later[name] = &LaterBlocker{Stage: "wiring", What: w.wiring.Unsupported[0].Error(), Count: len(w.wiring.Unsupported)}
 			return nil, errReplan

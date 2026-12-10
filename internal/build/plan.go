@@ -67,9 +67,6 @@ type DecisionSummary struct {
 	// Provisional are risky decisions honoured only because the build
 	// ran with -provisional, with why their evidence was not enough.
 	Provisional map[string]string `json:"provisional,omitempty"`
-	// StatedIdentity are risky decisions honoured on a report that
-	// records no build identity: the reviewer stated it.
-	StatedIdentity []string `json:"identity_stated_by_reviewer,omitempty"`
 }
 
 // State is everything the later stages of a build share.
@@ -277,8 +274,6 @@ func summarise(r *decisions.Resolver) DecisionSummary {
 	if len(r.ProvisionalHonoured) > 0 {
 		s.Provisional = r.ProvisionalHonoured
 	}
-	s.StatedIdentity = append([]string{}, r.StatedIdentity...)
-	sort.Strings(s.StatedIdentity)
 	for k, n := range s.ByKind {
 		s.Total += n
 		if decisions.RiskFree(k) {

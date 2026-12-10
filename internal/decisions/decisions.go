@@ -212,9 +212,6 @@ type Resolver struct {
 	// ProvisionalHonoured are honoured only because of Provisional,
 	// with the reason the evidence was not enough.
 	ProvisionalHonoured map[string]string
-	// StatedIdentity lists the honoured decisions whose build identity
-	// the reviewer stated because the report records none.
-	StatedIdentity []string
 }
 
 // NewResolver prepares a resolver.
@@ -253,7 +250,7 @@ func (r *Resolver) Ask(q Question) *Decision {
 		return nil
 	}
 	if !RiskFree(d.Kind) {
-		why, stated := r.evidenceProblem(d, q.Affects)
+		why := r.evidenceProblem(d, q.Affects)
 		if why != "" {
 			if r.Provisional {
 				r.ProvisionalHonoured[d.ID] = why
@@ -263,9 +260,6 @@ func (r *Resolver) Ask(q Question) *Decision {
 			q.Refused = why
 			r.Open = append(r.Open, q)
 			return nil
-		}
-		if stated {
-			r.StatedIdentity = append(r.StatedIdentity, d.ID)
 		}
 	}
 	r.Honoured = append(r.Honoured, d)
@@ -297,15 +291,14 @@ func (r *Resolver) Refuse(q Question, why string) {
 }
 
 // evidenceProblem says why a replacement or assertion is not honoured,
-// or returns "". stated is set when the report records no identity and
-// the reviewer's statement of it was relied on.
-func (r *Resolver) evidenceProblem(d *Decision, affects []string) (why string, stated bool) {
+// or returns "".
+func (r *Resolver) evidenceProblem(d *Decision, affects []string) string {
 	e := d.Evidence
 	if e == nil || e.OracleReport == "" {
-		return "a " + d.Kind + " decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded", false
+		return "a " + d.Kind + " decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
 	}
 	if e.Reviewer == "" || strings.EqualFold(strings.TrimSpace(e.Reviewer), strings.TrimSpace(d.By)) {
-		return "a " + d.Kind + " decision must be accepted by a reviewer other than its author (" + d.By + ")", false
+		return "a " + d.Kind + " decision must be accepted by a reviewer other than its author (" + d.By + ")"
 	}
 	path := e.OracleReport
 	if r.Dir != "" && !filepath.IsAbs(path) {
@@ -313,35 +306,37 @@ func (r *Resolver) evidenceProblem(d *Decision, affects []string) (why string, s
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "oracle report not readable: " + err.Error(), false
+		return "oracle report not readable: " + err.Error()
 	}
 	sum := sha256.Sum256(data)
 	if hex.EncodeToString(sum[:]) != strings.ToLower(e.ReportSHA256) {
-		return "oracle report " + e.OracleReport + " does not match the recorded sha256", false
+		return "oracle report " + e.OracleReport + " does not match the recorded sha256"
 	}
 	rep, err := ReadReport(data)
 	if err != nil {
-		return "oracle report " + e.OracleReport + ": " + err.Error(), false
+		return "oracle report " + e.OracleReport + ": " + err.Error()
 	}
 	if !rep.Passed() {
-		return "oracle report " + e.OracleReport + " records differences or errors", false
+		return "oracle report " + e.OracleReport + " records differences or errors"
 	}
 	// (d) the report judged this build.
 	switch {
 	case rep.CandidateIdentity != "" && rep.CandidateIdentity != r.Identity:
-		return fmt.Sprintf("oracle report %s judged build %s, not this build (%s)", e.OracleReport, rep.CandidateIdentity, r.Identity), false
+		return fmt.Sprintf("oracle report %s judged build %s, not this build (%s)", e.OracleReport, rep.CandidateIdentity, r.Identity)
 	case rep.CandidateIdentity != "" && e.BuildIdentity != "" && e.BuildIdentity != rep.CandidateIdentity:
-		return fmt.Sprintf("the evidence states build %s but the report records %s", e.BuildIdentity, rep.CandidateIdentity), false
-	case rep.CandidateIdentity == "" && e.BuildIdentity == "":
-		return "oracle report " + e.OracleReport + " records no candidate identity and the evidence states none (build_identity): nothing ties it to this build (" + r.Identity + ")", false
-	case rep.CandidateIdentity == "" && e.BuildIdentity != r.Identity:
-		return fmt.Sprintf("the evidence states that report %s judged build %s, not this build (%s)", e.OracleReport, e.BuildIdentity, r.Identity), false
+		return fmt.Sprintf("the evidence states build %s but the report records %s", e.BuildIdentity, rep.CandidateIdentity)
+	case rep.CandidateIdentity == "" && e.BuildIdentity != "" && e.BuildIdentity != r.Identity:
+		return fmt.Sprintf("the evidence states that report %s judged build %s, not this build (%s)", e.OracleReport, e.BuildIdentity, r.Identity)
+	case rep.CandidateIdentity == "":
+		// A stated identity is the reviewer's word, not the oracle's
+		// record (second review, finding 5): a report that records no
+		// candidate identity honours nothing outside -provisional.
+		return "oracle report " + e.OracleReport + " records no candidate build identity; the identity a reviewer states (build_identity) is not enough: the oracle must record the identity of the build it judged (this build is " + r.Identity + ")"
 	}
-	stated = rep.CandidateIdentity == ""
 	// (e) the report covers every converted operation the decision can
 	// affect.
 	if len(affects) == 0 {
-		return "a " + d.Kind + " decision here affects no converted operation, so no oracle case can cover it: nothing to honour", false
+		return "a " + d.Kind + " decision here affects no converted operation, so no oracle case can cover it: nothing to honour"
 	}
 	var missing []string
 	for _, op := range affects {
@@ -350,9 +345,9 @@ func (r *Resolver) evidenceProblem(d *Decision, affects []string) (why string, s
 		}
 	}
 	if len(missing) > 0 {
-		return fmt.Sprintf("oracle report %s has no passed case for %s, which this decision can affect: it does not cover the decision", e.OracleReport, strings.Join(missing, ", ")), false
+		return fmt.Sprintf("oracle report %s has no passed case for %s, which this decision can affect: it does not cover the decision", e.OracleReport, strings.Join(missing, ", "))
 	}
-	return "", stated
+	return ""
 }
 
 // Stale returns the decisions that answered no question this build:

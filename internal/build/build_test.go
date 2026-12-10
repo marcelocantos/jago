@@ -449,12 +449,13 @@ func TestT9AssertionNeedsEvidenceThatCoversThisBuild(t *testing.T) {
 		identity string
 		why      string
 	}{
-		{"the author reviews it", oracleReport("", "GET /greeting=pass"), "build_test", id, "reviewer other than its author"},
-		{"a failing report", oracleReport("", "GET /greeting=pass", "GET /env=fail"), "another-reviewer", id, "records differences or errors"},
-		{"a case unrelated to the decision (the review's some-other-application)", oracleReport("", "=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
-		{"a case for another operation only", oracleReport("", "GET /env=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
-		{"another application's path", oracleReport("", "GET /other/greeting=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
-		{"no identity stated or recorded", oracleReport("", "GET /greeting=pass"), "another-reviewer", "", "nothing ties it to this build"},
+		{"the author reviews it", oracleReport(id, "GET /greeting=pass"), "build_test", id, "reviewer other than its author"},
+		{"a failing report", oracleReport(id, "GET /greeting=pass", "GET /env=fail"), "another-reviewer", id, "records differences or errors"},
+		{"a case unrelated to the decision (the review's some-other-application)", oracleReport(id, "=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"a case for another operation only", oracleReport(id, "GET /env=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"another application's path", oracleReport(id, "GET /other/greeting=pass"), "another-reviewer", id, "no passed case for GET /greeting"},
+		{"no identity stated or recorded", oracleReport("", "GET /greeting=pass"), "another-reviewer", "", "records no candidate build identity"},
+		{"the right identity, stated by the reviewer only", oracleReport("", "GET /greeting=pass"), "another-reviewer", id, "is not enough"},
 		{"the identity of another build stated", oracleReport("", "GET /greeting=pass"), "another-reviewer", elsewhere, "not this build"},
 		{"the report records another build", oracleReport(elsewhere, "GET /greeting=pass"), "another-reviewer", id, "not this build"},
 	}
@@ -473,23 +474,22 @@ func TestT9AssertionNeedsEvidenceThatCoversThisBuild(t *testing.T) {
 	}
 	// The report of an earlier build: the same report and identity,
 	// after a change to another decision (a reason) changed the build.
-	m, _ = withEvidence(t, "", oracleReport("", "GET /greeting=pass"), "another-reviewer", id)
+	m, _ = withEvidence(t, "", oracleReport(id, "GET /greeting=pass"), "another-reviewer", "")
 	dec, _ := os.ReadFile(m.Path(m.Decisions))
 	os.WriteFile(m.Path(m.Decisions), []byte(strings.Replace(string(dec), "reads Spring's Environment, which no pack models", "reads the Environment", 1)), 0o644)
 	if _, err := Build(m, &Options{Version: "test", WiringOnly: true}); err == nil {
 		t.Error("a report of an earlier build was honoured")
 	}
 
-	// A covering report of this build, accepted by another reviewer:
-	// honoured without -provisional, and REGION.md says the identity
-	// was stated by the reviewer.
-	m, dir := withEvidence(t, "", oracleReport("", "GET /greeting=pass", "GET /env=pass"), "another-reviewer", id)
+	// A covering report that records this build's identity, accepted by
+	// another reviewer: honoured without -provisional.
+	m, dir := withEvidence(t, "", oracleReport(id, "GET /greeting=pass", "GET /env=pass"), "another-reviewer", "")
 	res, err := Build(m, &Options{Version: "test", NoCheck: true})
 	if err != nil {
 		t.Fatalf("an assertion with covering evidence was not honoured: %v", err)
 	}
 	region, _ := os.ReadFile(filepath.Join(dir, "out", "REGION.md"))
-	for _, want := range []string{"condition `seed.config.ExclaimCondition` holds: true", "Build identity: `" + id + "`", "stated by the reviewer and not recorded by the oracle"} {
+	for _, want := range []string{"condition `seed.config.ExclaimCondition` holds: true", "Build identity: `" + id + "`"} {
 		if !strings.Contains(string(region), want) {
 			t.Errorf("REGION.md lacks %q", want)
 		}
@@ -827,10 +827,48 @@ func TestT9UnhonouredAssertionAnswersNothing(t *testing.T) {
 	}
 }
 
-var bootstrapSeed struct {
+// seedVariant is one gradle variant of the seeded application, built
+// and witnessed once per test binary.
+type seedVariant struct {
 	once       sync.Once
 	err        error
 	jar, facts string
+}
+
+var bootstrapSeed, independentSeed seedVariant
+
+// build builds the variant's jar and records its witness facts under
+// the seeded application's directory.
+func (v *seedVariant) build(t *testing.T, variant string) {
+	t.Helper()
+	v.once.Do(func() {
+		v.err = func() error {
+			home, err := java21()
+			if err != nil {
+				return err
+			}
+			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
+			out := filepath.Join(seed.dir, "build-"+variant)
+			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant="+variant,
+				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-"+variant), "-g", filepath.Join(seed.dir, "gradle-home"))
+			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
+			if data, err := cmd.CombinedOutput(); err != nil {
+				return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
+			}
+			v.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			if err != nil {
+				return err
+			}
+			v.facts = filepath.Join(seed.dir, "facts-"+variant)
+			os.MkdirAll(v.facts, 0o755)
+			data, _ := json.MarshalIndent(facts, "", " ")
+			return os.WriteFile(filepath.Join(v.facts, "default.json"), data, 0o644)
+		}()
+	})
+	if v.err != nil {
+		t.Fatal(v.err)
+	}
 }
 
 // TestT9BootstrapChangesAreQuestions: what changes the environment
@@ -843,34 +881,7 @@ var bootstrapSeed struct {
 func TestT9BootstrapChangesAreQuestions(t *testing.T) {
 	seedApp(t)
 	fingerprints(t)
-	bootstrapSeed.once.Do(func() {
-		bootstrapSeed.err = func() error {
-			home, err := java21()
-			if err != nil {
-				return err
-			}
-			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
-			out := filepath.Join(seed.dir, "build-bootstrap")
-			cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "bootJar", "-PseedBuildDir="+out, "-Pvariant=bootstrap",
-				"--project-cache-dir", filepath.Join(seed.dir, "gradle-project-bootstrap"), "-g", filepath.Join(seed.dir, "gradle-home"))
-			cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
-			if data, err := cmd.CombinedOutput(); err != nil {
-				return fmt.Errorf("gradle bootstrap: %v\n%s", err, data)
-			}
-			bootstrapSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: bootstrapSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-bootstrap"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
-			if err != nil {
-				return err
-			}
-			bootstrapSeed.facts = filepath.Join(seed.dir, "facts-bootstrap")
-			os.MkdirAll(bootstrapSeed.facts, 0o755)
-			data, _ := json.MarshalIndent(facts, "", " ")
-			return os.WriteFile(filepath.Join(bootstrapSeed.facts, "default.json"), data, 0o644)
-		}()
-	})
-	if bootstrapSeed.err != nil {
-		t.Fatal(bootstrapSeed.err)
-	}
+	bootstrapSeed.build(t, "bootstrap")
 	m, _ := manifest(t, bootstrapSeed.jar, decisionsFile(""))
 	m.Facts = bootstrapSeed.facts
 	_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
@@ -930,5 +941,35 @@ func TestT8WiringCheckStartsTheBinaryAsTheWitness(t *testing.T) {
 	}
 	if strings.Contains(failed, "quiet.json") {
 		t.Errorf("a refusal the region expects failed the check: %s", failed)
+	}
+}
+
+// TestT9ConditionAffectsOnlyTheOperationsThatReachIt: a condition is
+// attributed to the operations whose own wiring reaches a bean it
+// governs (second review, finding 7). The independent variant adds GET
+// /status, whose controller depends on a component of its own and
+// nothing ExclaimCondition governs; the condition's question lists GET
+// /greeting alone, and a decision on it voids nothing of GET /status.
+func TestT9ConditionAffectsOnlyTheOperationsThatReachIt(t *testing.T) {
+	seedApp(t)
+	independentSeed.build(t, "independent")
+	m, _ := manifest(t, independentSeed.jar, "")
+	m.Facts = independentSeed.facts
+	root, _ := filepath.Abs(filepath.Join("testdata", "seedapp", "src", "independent", "java"))
+	m.SourceRoots = append(m.SourceRoots, root)
+	_, err := Build(m, &Options{Version: "test", NoCheck: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("want open questions, got %v", err)
+	}
+	q := questionByID(qe.Questions, "condition:seed.config.ExclaimCondition")
+	if q == nil {
+		t.Fatal("no question for ExclaimCondition")
+	}
+	if fmt.Sprint(q.Affects) != "[GET /greeting]" {
+		t.Errorf("the condition is attributed to %v, want [GET /greeting] only", q.Affects)
+	}
+	if questionByID(qe.Questions, "op:GET /status") != nil {
+		t.Errorf("GET /status, which reaches nothing unmodelled, was asked about")
 	}
 }

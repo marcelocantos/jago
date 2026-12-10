@@ -65,16 +65,17 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 		sum := sha256.Sum256([]byte(body))
 		return name, hex.EncodeToString(sum[:])
 	}
-	covering, coveringSum := write("covering.json", `{"tool":"jago-oracle 0.1.0","suite":"x","candidate":"x-go","result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /ctx/x","result":"pass"},{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
+	covering, coveringSum := write("covering.json", `{"tool":"jago-oracle 0.1.0","suite":"x","candidate":"x-go","candidate_identity":"`+identity+`","result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /ctx/x","result":"pass"},{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
 	recorded, recordedSum := write("recorded.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"candidate_identity":"`+identity+`","cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
 	recordedOther, recordedOtherSum := write("recorded-other.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"candidate_identity":"`+other+`","cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
-	unrelated, unrelatedSum := write("unrelated.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"some-other-application","result":"pass"}]}`)
-	otherOp, otherOpSum := write("other-op.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
-	otherApp, otherAppSum := write("other-app.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"y","operation":"POST /elsewhere/x","result":"pass"}]}`)
+	unrelated, unrelatedSum := write("unrelated.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"some-other-application","result":"pass"}]}`)
+	otherOp, otherOpSum := write("other-op.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"x-read","operation":"GET /ctx/x/7","result":"pass"}]}`)
+	otherApp, otherAppSum := write("other-app.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"y","operation":"POST /elsewhere/x","result":"pass"}]}`)
 	fail, failSum := write("fail.json", `{"result":"fail","passed":1,"failed":1,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"},{"case":"c1","operation":"GET /x/1","result":"fail","differences":[{"channel":"http"}]}]}`)
 	empty, emptySum := write("empty.json", `{"result":"pass","passed":0,"failed":0,"errors":0,"cases":[]}`)
 	lying, lyingSum := write("lying.json", `{"result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
 	notJSON, notJSONSum := write("not-json.json", `result: pass`)
+	otherApp0, otherApp0Sum := write("unrecorded.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
 
 	ev := func(report, sum, reviewer, id string) *Evidence {
 		return &Evidence{OracleReport: report, ReportSHA256: sum, Reviewer: reviewer, BuildIdentity: id}
@@ -96,8 +97,10 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 		{"not a report", ev(notJSON, notJSONSum, "reviewer", identity), []string{"POST /x"}, false, "not a jago-oracle report"},
 		{"no cases", ev(empty, emptySum, "reviewer", identity), []string{"POST /x"}, false, "differences or errors"},
 		{"counts disagree with cases", ev(lying, lyingSum, "reviewer", identity), []string{"POST /x"}, false, "differences or errors"},
-		{"no identity anywhere", ev(covering, coveringSum, "reviewer", ""), []string{"POST /x"}, false, "nothing ties it to this build"},
-		{"identity of another build stated", ev(covering, coveringSum, "reviewer", other), []string{"POST /x"}, false, "not this build"},
+		{"no identity anywhere", ev(otherApp0, otherApp0Sum, "reviewer", ""), []string{"POST /x"}, false, "records no candidate build identity"},
+		{"identity only stated by the reviewer", ev(otherApp0, otherApp0Sum, "reviewer", identity), []string{"POST /x"}, false, "is not enough"},
+		{"identity of another build stated", ev(otherApp0, otherApp0Sum, "reviewer", other), []string{"POST /x"}, false, "not this build"},
+		{"report records this build, evidence states another", ev(covering, coveringSum, "reviewer", other), []string{"POST /x"}, false, "the evidence states build"},
 		{"report records another build", ev(recordedOther, recordedOtherSum, "reviewer", ""), []string{"POST /x"}, false, "not this build"},
 		{"report records another build, evidence states this one", ev(recordedOther, recordedOtherSum, "reviewer", identity), []string{"POST /x"}, false, "not this build"},
 		{"report and evidence disagree", ev(recorded, recordedSum, "reviewer", other), []string{"POST /x"}, false, "the evidence states build"},
@@ -106,8 +109,8 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 		{"another application's path", ev(otherApp, otherAppSum, "reviewer", identity), []string{"POST /x"}, false, "no passed case for POST /x"},
 		{"covers one affected operation of two", ev(recorded, recordedSum, "reviewer", ""), []string{"GET /x/{id}", "POST /x"}, false, "no passed case for GET /x/{id}"},
 		{"affects nothing converted", ev(covering, coveringSum, "reviewer", identity), nil, false, "affects no converted operation"},
-		{"covering report, identity stated", ev(covering, coveringSum, "reviewer", identity), []string{"GET /x/{id}", "POST /x"}, true, ""},
 		{"covering report, identity recorded", ev(recorded, recordedSum, "reviewer", ""), []string{"POST /x"}, true, ""},
+		{"covering report of two operations, identity recorded", ev(covering, coveringSum, "reviewer", ""), []string{"GET /x/{id}", "POST /x"}, true, ""},
 	}
 	for _, kind := range []string{KindReplacement, KindAssertion} {
 		for _, c := range cases {
@@ -123,9 +126,6 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 			}
 			if !c.honoured && !strings.Contains(r.Open[0].Refused, c.why) {
 				t.Errorf("%s, %s: refusal %q does not mention %q", kind, c.name, r.Open[0].Refused, c.why)
-			}
-			if c.honoured && c.ev.BuildIdentity != "" && len(r.StatedIdentity) != 1 {
-				t.Errorf("%s, %s: an identity the reviewer stated is not reported as stated", kind, c.name)
 			}
 			// -provisional honours what the evidence does not cover, and
 			// says why; it never honours a voided decision.

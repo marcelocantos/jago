@@ -610,7 +610,6 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 	for _, id := range sortedKeys(st.Plan.Decisions.Provisional) {
 		d.ProvisionalDecisions = append(d.ProvisionalDecisions, fmt.Sprintf("`%s`: %s", id, st.Plan.Decisions.Provisional[id]))
 	}
-	d.StatedIdentity = st.Plan.Decisions.StatedIdentity
 	d.Inputs = append(d.Inputs, gen.Input{Name: "jar", Path: m.Jar, SHA256: fileSum(m.Path(m.Jar))})
 	for _, mod := range st.App.Modules {
 		d.Inputs = append(d.Inputs, gen.Input{Name: "project module (in the jar)", Path: mod, SHA256: "-"})

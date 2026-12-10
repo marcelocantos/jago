@@ -355,9 +355,12 @@ release and options; each reference configuration (arguments and
 environment after expansion, the files of its directory) and its facts
 file; and the decisions file with every `evidence` entry removed, in
 one canonical encoding (decisions sorted by id, comments and layout
-dropped; `decisions.File.Identity`). Not in it: the compile class path
-file, which names jars by machine-specific paths (the jar carries every
-class read); the generators' own Go code beyond the version string.
+dropped; `decisions.File.Identity`); the binary's name and Go module
+path; and the compile class path by each jar's file name, which carries
+its version (second review, finding 6: changing `go_module` alone
+changed the program and kept the identity). Not in it: the class path
+jars' directories, which are a machine's; the generators' own Go code
+beyond the version string. `TestIdentityCoversEveryOutputInput`.
 `jago build` prints it, the plan carries it (`build_identity`),
 `REGION.md` states it, and the binary answers `--jago.identity`.
 
@@ -401,19 +404,29 @@ report that hashes to the recorded value, passed with no failure and no
 error (`result: pass`, counts that agree with the cases, every case
 passed), was accepted by a reviewer other than the author (compared
 without case or surrounding space), judged this build, and covers the
-decision. *Judged this build*: the report's `candidate_identity` when
-the oracle records one, else the evidence's `build_identity`, equal to
-the build identity; when both exist they must agree. The oracle's
-reports do not record a candidate identity yet (sourced: the committed
-reports under `pilots/` and `corpus/suites/` carry `candidate`, a stand
-name and recording path), so today the reviewer states it, and
-`REGION.md` says so. *Covers*: a passed case for every converted
+decision. *Judged this build*: the report's `candidate_identity`,
+equal to the build identity; an evidence `build_identity`, when given,
+must agree with it. A report that records no candidate identity is
+refused, whatever identity the reviewer states (second review, finding
+5: a genuine passing report lacking the identity was accepted on the
+reviewer's word, so the region named the reviewer as the source of the
+build it judged). Until the oracle records the identity of the build it
+judged, no risky decision is honoured without `-provisional`.
+Reviewer identity and the cases' `operation` labels remain what the
+report and the decision say: neither is authenticated, and the label
+is not checked against the requests dispatched (residue, stated in the
+review). *Covers*: a passed case for every converted
 operation the decision can affect, matching the case's `operation`
 (`METHOD /path` as sent) against the operation's template under each
 reference configuration's servlet context path. What a decision can
-affect: for a condition, every converted operation whose wiring
-consults it; for a bean replacement or a participant (G25), every
-converted operation. A decision that affects no converted operation
+affect: for a condition, every converted operation whose own wiring
+(without the inactive beans every wiring carries for the startup
+refusal) reaches a bean it governs; a condition that governs only
+inactive beans affects every converted operation, since the binary
+evaluates it to refuse a configuration that would register them and
+their code is in no operation's closure (second review, finding 7;
+`TestT9ConditionAffectsOnlyTheOperationsThatReachIt`); for a bean
+replacement or a participant (G25), every converted operation. A decision that affects no converted operation
 honours nothing. `-provisional` still honours a fingerprint-matching
 risky decision whose evidence fails, lists each with the reason in the
 plan and `REGION.md`, and marks the binary's banner; it never honours a

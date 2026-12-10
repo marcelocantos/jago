@@ -25,14 +25,30 @@ import (
 // options, the reference configurations (with the files of their
 // working directories), the witness facts and the decisions file with
 // every evidence entry removed. Adding evidence does not change it; any
-// other change to an input does. The compile class path file is not
-// part of it: it names jars by machine-specific paths, and the jar
-// itself carries every class the build reads.
+// other change to an input does. The module path and binary name are
+// part of it, and the compile class path by the jars' file names (not
+// their paths, which are a machine's).
 func Identity(m *Manifest, version string, dec *decisions.File) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "jago %s\n", version)
 	fmt.Fprintf(h, "transpiler %s\n", TranspilerDigest())
 	fmt.Fprintf(h, "jar %s\n", fileSum(m.Path(m.Jar)))
+	// Every manifest field that changes the output (second review,
+	// finding 6): the binary's name and module path, and the compile
+	// class path by the jars' file names (their versions; the paths are
+	// a machine's).
+	fmt.Fprintf(h, "name %q module %q\n", m.Name, m.GoModule)
+	if m.ClasspathFile != "" {
+		if data, err := os.ReadFile(m.Path(m.ClasspathFile)); err == nil {
+			for _, e := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == os.PathListSeparator }) {
+				if e = strings.TrimSpace(e); e != "" {
+					fmt.Fprintf(h, "classpath %s\n", filepath.Base(e))
+				}
+			}
+		} else {
+			fmt.Fprintf(h, "classpath unreadable\n")
+		}
+	}
 	for _, mod := range m.Modules {
 		fmt.Fprintf(h, "module %s\n", mod)
 	}

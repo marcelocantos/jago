@@ -21,9 +21,6 @@ type RegionDoc struct {
 	// Identity is the build identity; Transpiler the digest of what
 	// the transpiler embeds.
 	Identity, Transpiler string
-	// StatedIdentity are risky decisions honoured on a report that
-	// records no build identity, the reviewer having stated it.
-	StatedIdentity []string
 	// Inputs are the build's inputs with their SHA-256.
 	Inputs []Input
 	// Operations are every operation with its lane.
@@ -85,10 +82,7 @@ func (d *RegionDoc) Markdown() string {
 			b.WriteString("\n")
 		}
 	}
-	fmt.Fprintf(&b, "Build identity: `%s` (the binary answers `--jago.identity` with it). It is the SHA-256 of the transpiler version and embedded packs (`%s`), the jar, the project's modules, the source roots, the javac release and options, the reference configurations, the witness facts and the decisions file with its evidence entries removed. An oracle report about a risky decision must have judged a build with this identity.\n\n", d.Identity, d.Transpiler)
-	if len(d.StatedIdentity) > 0 {
-		fmt.Fprintf(&b, "The build identity behind the evidence of %s was stated by the reviewer and not recorded by the oracle: the oracle's report does not yet record the candidate's identity.\n\n", codeList(d.StatedIdentity))
-	}
+	fmt.Fprintf(&b, "Build identity: `%s` (the binary answers `--jago.identity` with it). It is the SHA-256 of the transpiler version and embedded packs (`%s`), the jar, the binary's name and module path, the compile class path's jar names, the project's modules, the source roots, the javac release and options, the reference configurations, the witness facts and the decisions file with its evidence entries removed. An oracle report about a risky decision must record that it judged a build with this identity.\n\n", d.Identity, d.Transpiler)
 	b.WriteString("## Inputs\n\n| Input | Path | SHA-256 |\n|---|---|---|\n")
 	for _, in := range d.Inputs {
 		fmt.Fprintf(&b, "| %s | `%s` | `%s` |\n", in.Name, in.Path, in.SHA256)

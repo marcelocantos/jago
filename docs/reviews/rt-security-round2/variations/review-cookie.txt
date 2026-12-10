@@ -1,0 +1,6 @@
+GET /store/a/session/create
+
+GET /store/b/session/create
+
+GET /store/c/session/create
+Accept: text/plain

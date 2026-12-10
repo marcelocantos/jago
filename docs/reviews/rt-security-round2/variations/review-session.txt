@@ -1,0 +1,38 @@
+== normal-login
+GET /store/a/home
+Accept: text/html
+X-Forwarded-Proto: https
+
+GET /store/a/form
+X-Forwarded-Proto: https
+
+GET /store/a/csrf
+X-Forwarded-Proto: https
+@ capture pre=json:token
+
+POST /store/a/enter
+X-Forwarded-Proto: https
+Content-Type: application/x-www-form-urlencoded
+> account=user&secret=password&_csrf=${pre}
+
+GET /store/a/landing
+X-Forwarded-Proto: https
+
+GET /store/a/form
+X-Forwarded-Proto: https
+
+GET /store/a/csrf
+X-Forwarded-Proto: https
+@ capture post=json:token
+
+POST /store/a/exit
+X-Forwarded-Proto: https
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${post}
+
+GET /store/a/form?finished
+X-Forwarded-Proto: https
+==
+
+GET /store/a/home
+Accept: text/html

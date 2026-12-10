@@ -1,0 +1,17 @@
+GET /method/preArgOwner?owner=reader
+Authorization: ${basic:reader:readpw}
+
+GET /method/preArgOwner?owner=user
+Authorization: ${basic:reader:readpw}
+
+GET /method/postOwner?owner=reader
+Authorization: ${basic:reader:readpw}
+
+GET /method/preNestedProp?owner=reader&level=8
+Authorization: ${basic:reader:readpw}
+
+GET /method/securedPrefixed
+Authorization: ${basic:admin:adminpw}
+
+GET /method/preBeanRoleUser
+Authorization: ${basic:user:password}

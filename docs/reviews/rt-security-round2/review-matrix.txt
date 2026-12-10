@@ -1,0 +1,1099 @@
+GET /api/review/open/defaults/guarded/item
+
+GET /api/review/open/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/defaults/guarded/item
+
+POST /api/review/open/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/defaults/public/item
+
+GET /api/review/open/defaults/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/defaults/public/item
+
+POST /api/review/open/defaults/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/frame/guarded/item
+
+GET /api/review/open/frame/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/frame/guarded/item
+
+POST /api/review/open/frame/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/frame/public/item
+
+GET /api/review/open/frame/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/frame/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/frame/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/frame/public/item
+
+POST /api/review/open/frame/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/frame/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/frame/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/csp/guarded/item
+
+GET /api/review/open/csp/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/csp/guarded/item
+
+POST /api/review/open/csp/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/csp/public/item
+
+GET /api/review/open/csp/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/csp/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/csp/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/csp/public/item
+
+POST /api/review/open/csp/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/csp/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/csp/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/referrer/guarded/item
+
+GET /api/review/open/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/referrer/guarded/item
+
+POST /api/review/open/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/referrer/public/item
+
+GET /api/review/open/referrer/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/referrer/public/item
+
+POST /api/review/open/referrer/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/permissions/guarded/item
+
+GET /api/review/open/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/permissions/guarded/item
+
+POST /api/review/open/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/open/permissions/public/item
+
+GET /api/review/open/permissions/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/open/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/open/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/open/permissions/public/item
+
+POST /api/review/open/permissions/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/open/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/open/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/defaults/guarded/item
+
+GET /api/review/signed/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/defaults/guarded/item
+
+POST /api/review/signed/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/defaults/public/item
+
+GET /api/review/signed/defaults/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/defaults/public/item
+
+POST /api/review/signed/defaults/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/frame/guarded/item
+
+GET /api/review/signed/frame/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/frame/guarded/item
+
+POST /api/review/signed/frame/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/frame/public/item
+
+GET /api/review/signed/frame/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/frame/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/frame/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/frame/public/item
+
+POST /api/review/signed/frame/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/frame/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/frame/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/csp/guarded/item
+
+GET /api/review/signed/csp/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/csp/guarded/item
+
+POST /api/review/signed/csp/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/csp/public/item
+
+GET /api/review/signed/csp/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/csp/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/csp/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/csp/public/item
+
+POST /api/review/signed/csp/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/csp/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/csp/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/referrer/guarded/item
+
+GET /api/review/signed/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/referrer/guarded/item
+
+POST /api/review/signed/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/referrer/public/item
+
+GET /api/review/signed/referrer/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/referrer/public/item
+
+POST /api/review/signed/referrer/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/permissions/guarded/item
+
+GET /api/review/signed/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/permissions/guarded/item
+
+POST /api/review/signed/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/signed/permissions/public/item
+
+GET /api/review/signed/permissions/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/signed/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/signed/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/signed/permissions/public/item
+
+POST /api/review/signed/permissions/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/signed/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/signed/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/defaults/guarded/item
+
+GET /api/review/user/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/defaults/guarded/item
+
+POST /api/review/user/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/defaults/public/item
+
+GET /api/review/user/defaults/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/defaults/public/item
+
+POST /api/review/user/defaults/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/frame/guarded/item
+
+GET /api/review/user/frame/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/frame/guarded/item
+
+POST /api/review/user/frame/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/frame/public/item
+
+GET /api/review/user/frame/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/frame/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/frame/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/frame/public/item
+
+POST /api/review/user/frame/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/frame/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/frame/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/csp/guarded/item
+
+GET /api/review/user/csp/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/csp/guarded/item
+
+POST /api/review/user/csp/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/csp/public/item
+
+GET /api/review/user/csp/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/csp/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/csp/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/csp/public/item
+
+POST /api/review/user/csp/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/csp/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/csp/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/referrer/guarded/item
+
+GET /api/review/user/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/referrer/guarded/item
+
+POST /api/review/user/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/referrer/public/item
+
+GET /api/review/user/referrer/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/referrer/public/item
+
+POST /api/review/user/referrer/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/permissions/guarded/item
+
+GET /api/review/user/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/permissions/guarded/item
+
+POST /api/review/user/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/user/permissions/public/item
+
+GET /api/review/user/permissions/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/user/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/user/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/user/permissions/public/item
+
+POST /api/review/user/permissions/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/user/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/user/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/defaults/guarded/item
+
+GET /api/review/staff/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/defaults/guarded/item
+
+POST /api/review/staff/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/defaults/public/item
+
+GET /api/review/staff/defaults/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/defaults/public/item
+
+POST /api/review/staff/defaults/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/frame/guarded/item
+
+GET /api/review/staff/frame/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/frame/guarded/item
+
+POST /api/review/staff/frame/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/frame/public/item
+
+GET /api/review/staff/frame/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/frame/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/frame/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/frame/public/item
+
+POST /api/review/staff/frame/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/frame/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/frame/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/csp/guarded/item
+
+GET /api/review/staff/csp/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/csp/guarded/item
+
+POST /api/review/staff/csp/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/csp/public/item
+
+GET /api/review/staff/csp/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/csp/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/csp/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/csp/public/item
+
+POST /api/review/staff/csp/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/csp/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/csp/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/referrer/guarded/item
+
+GET /api/review/staff/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/referrer/guarded/item
+
+POST /api/review/staff/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/referrer/public/item
+
+GET /api/review/staff/referrer/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/referrer/public/item
+
+POST /api/review/staff/referrer/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/permissions/guarded/item
+
+GET /api/review/staff/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/permissions/guarded/item
+
+POST /api/review/staff/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/staff/permissions/public/item
+
+GET /api/review/staff/permissions/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/staff/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/staff/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/staff/permissions/public/item
+
+POST /api/review/staff/permissions/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/staff/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/staff/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/defaults/guarded/item
+
+GET /api/review/read/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/defaults/guarded/item
+
+POST /api/review/read/defaults/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/defaults/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/defaults/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/defaults/public/item
+
+GET /api/review/read/defaults/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/defaults/public/item
+
+POST /api/review/read/defaults/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/defaults/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/defaults/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/frame/guarded/item
+
+GET /api/review/read/frame/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/frame/guarded/item
+
+POST /api/review/read/frame/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/frame/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/frame/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/frame/public/item
+
+GET /api/review/read/frame/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/frame/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/frame/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/frame/public/item
+
+POST /api/review/read/frame/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/frame/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/frame/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/csp/guarded/item
+
+GET /api/review/read/csp/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/csp/guarded/item
+
+POST /api/review/read/csp/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/csp/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/csp/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/csp/public/item
+
+GET /api/review/read/csp/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/csp/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/csp/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/csp/public/item
+
+POST /api/review/read/csp/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/csp/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/csp/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/referrer/guarded/item
+
+GET /api/review/read/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/referrer/guarded/item
+
+POST /api/review/read/referrer/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/referrer/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/referrer/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/referrer/public/item
+
+GET /api/review/read/referrer/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/referrer/public/item
+
+POST /api/review/read/referrer/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/referrer/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/referrer/public/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/permissions/guarded/item
+
+GET /api/review/read/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/permissions/guarded/item
+
+POST /api/review/read/permissions/guarded/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/permissions/guarded/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/permissions/guarded/item
+Authorization: ${basic:staff:staff}
+
+GET /api/review/read/permissions/public/item
+
+GET /api/review/read/permissions/public/item
+Authorization: ${basic:user:password}
+
+GET /api/review/read/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+GET /api/review/read/permissions/public/item
+Authorization: ${basic:staff:staff}
+
+POST /api/review/read/permissions/public/item
+
+POST /api/review/read/permissions/public/item
+Authorization: ${basic:user:password}
+
+POST /api/review/read/permissions/public/item
+Authorization: ${basic:admin:admin}
+
+POST /api/review/read/permissions/public/item
+Authorization: ${basic:staff:staff}

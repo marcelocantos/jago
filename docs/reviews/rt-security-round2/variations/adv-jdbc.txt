@@ -1,0 +1,17 @@
+GET /admin/review
+Authorization: ${basic:alice_2a:secret}
+
+GET /api/review
+Authorization: ${basic:bob_2b:secret}
+
+GET /admin/review
+Authorization: ${basic:bob_2b:secret}
+
+GET /admin/review
+Authorization: ${basic:disabled_u:secret}
+
+GET /api/review
+Authorization: ${basic:noauth_u:secret}
+
+GET /admin/review
+Authorization: ${basic:alice_2a:secret}

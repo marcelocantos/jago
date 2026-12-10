@@ -1,0 +1,11 @@
+GET /api/data
+Accept: text/html, application/json
+
+GET /api/data
+Accept: text/html
+
+GET /api/data
+Accept: application/json
+
+GET /api/data
+Accept: text/html;q=0.9, application/json;q=0.5

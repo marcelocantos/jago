@@ -24,3 +24,40 @@ The frozen integration revision is c0cabefcbf032cfbe032ecc329d6c6a91df5b1db. The
 | Pilot version, custom form login, cookie deletion, events and remember-me/OIDC | The pack accepts 7.1.2. Independent form-login Java and Go results differ at translation and are detailed below. Remember-me and OAuth2 login are named translation decisions. |
 
 [Original and reworked fixture provenance](rt-security-round2/round1-provenance.tsv) compares original wire lists and recorded JVM answers. [The shipped-container seam log](rt-security-round2/web-seam.txt) names its two configurations. The original round 1 verifier compiled unchanged. Its standalone adversarial run and a new bypass-reproduction corpus were outside this review's executed checks.
+
+## 3. New JVM comparisons
+
+Each column below gives MATCH / MISMATCH. A match requires the status, body and every recorded header value, including all cookie attributes. The recorder normalizes random identifiers and clock values. It omits volatile connection headers. The comparator also omits Content-Length and Transfer-Encoding. SQL comparisons include connection identity, query order and parameters. No response body was waived. The matrix used the **compiled output of the translator** to build all 25 chains, with actual rt/web dispatch. The configuration's Java bean factories were called explicitly in declared order. The form runtime comparison used the public Go DSL because that Java configuration failed translation.
+
+| Configuration and request class | Security 6.5.11 | 7.0.2 | 7.1.2 | 7.2.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Five authorization policies × five header policies, GET/POST, public/guarded, anonymous/user/admin/staff | 400/0 | 320/80 | 320/80 | 320/80 |
+| Custom form login, saved request, token acquisition, named parameters, login, default target, authenticated login page, logout and cookie clearing | 10/0 | 10/0 | 10/0 | 6/4 |
+| Session creation under an application context path | 0/3 | 0/3 | 0/3 | 0/3 |
+| Basic challenge and negotiated error body, four Accept headers | 4/0 | 3/1 | 3/1 | 3/1 |
+| Application-set X-Frame-Options, HEAD, query and authenticated response | 4/0 | 4/0 | 4/0 | 4/0 |
+| Logout success pages with HEAD and explicit media types | 6/2 | 6/2 | 6/2 | 6/2 |
+| Method authorization, owner, nested property, post-authorization, Secured and bean roles | 6/0 | 6/0 | 6/0 | 6/0 |
+| JDBC, two enabled principals, an authorization denial, disabled user, no authorities, repeat lookup against PostgreSQL | 6/0 | 6/0 | 6/0 | 6/0 |
+| Forwarded HTTPS, context path and SameSite=Lax together | Startup refusal | Startup refusal | Startup refusal | Startup refusal |
+
+The last configuration has 10 JVM exchanges on each line. The Go web configuration refused `server.forward-headers-strategy=native` before serving requests. An isolated probe also refused `server.servlet.session.cookie.same-site=lax` on every line. These are four configuration refusals and 40 unpaired JVM exchanges. The property tests in section 4 are separate.
+
+The 25 chains have [individual results](rt-security-round2/matrix.md). The [per-request ledger](rt-security-round2/outcomes.tsv) gives the input ID, Spring and Go status and both values of each difference. [Recordings](rt-security-round2/recordings.tar.gz) contain the JVM outputs, JVM chains and compared Go responses. The matrix, form, session-cookie and negotiated-error checks used the shipping Go web runtime. Frame headers, logout media types, method security and JDBC used the pack's test servlet container. The fixtures establish no handoff to a live Java session store.
+
+### All measured disagreement classes
+
+| Class | Cases | Spring | Go | Kind |
+| --- | ---: | --- | --- | --- |
+| Session cookie scoped too broadly | 12 | Three session-creating GETs per line issue JSESSIONID with Path=/store | Path=/ on all 12. The service accepted the context path. | OTHER, security-relevant cookie attribute |
+| Basic error-body timestamp | 243 | 80 denied matrix requests plus the explicit JSON error request on each Boot 4 line use the UTC instant representation | Response uses an offset date-time. The recorder distinguishes these as `<instant>` and `<timestamp>`. Status, challenge and security headers match. | OTHER |
+| Form entry, success and logout redirects on 7.2 | 4 | Relative Location header for the initial challenge, successful login, logout and the final new challenge | Absolute URL to the same origin and path | OTHER |
+| Logout destination content negotiation in the test container | 8 | Both public destinations with Accept application/json return application/json on each line | text/plain;charset=UTF-8, same status and body | OTHER |
+
+For H3, the original mixed Accept value now produces the same HTML in the product container on all four lines. HTML alone and the weighted HTML preference also match. The explicit JSON variation found the timestamp difference. For O1, all 32 access decisions match. H2 has a separate product defect even in a deployment that supplies only the supported context-path property.
+
+### Sessions and the Java service
+
+**Sourced.** Each `web.App` constructs its own in-memory session map. It looks up JSESSIONID in that map, rotates an ID by moving the local map entry, and stores Go values for the security context, saved request and last authentication exception. The keys are `SPRING_SECURITY_CONTEXT`, `SPRING_SECURITY_SAVED_REQUEST` and `SPRING_SECURITY_LAST_EXCEPTION`. There is no Tomcat lookup, Java object deserializer, shared store or session import/export on this path. A JVM-issued cookie presented to a new Go instance supplies no authenticated Go session. A Java residual operation likewise cannot recover a Go session from the cookie alone. **Judgement.** Keep session-dependent operations with one session owner until a shared store or explicit handoff passes a two-runtime test.
+
+**Measured.** The normal form flow obtained a CSRF token, submitted the custom account/secret parameters, received a new session cookie at login, accessed its protected destination and logged out. Normalization retains cookie issuance and attributes but hides identifier equality. This independent sequence alone cannot prove that the identifier changed. **Sourced.** The runtime calls ChangeSessionId for an existing valid session. The web request regards direct TLS as secure and, if explicitly enabled in the runtime config, recognizes forwarded HTTPS. The native forwarding property is refused by the web startup path tested here.

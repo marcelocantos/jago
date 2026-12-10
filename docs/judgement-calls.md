@@ -940,3 +940,51 @@ is a second off or loses its fraction is exactly the kind of defect a
 Go port of a Java service produces.
 
 **Reversal cost.** None.
+
+## J28. The pilot after the generator: T10 on reitti is out of reach in this pass; the demonstration goes on
+
+**What was measured.** The build pipeline exists and runs, and with
+it the pilot's distance could be measured
+([../pilots/reitti/READINESS.md](../pilots/reitti/READINESS.md),
+[pilot/reitti-closure.md](pilot/reitti-closure.md)). Each of reitti's
+three operations has about 2,300 methods in its closure and 92 to 95
+blockers. Three of the obstacles are structural, not a matter of
+adding members to a pack:
+
+- The write and the rollback are reached through a form login, and
+  the login session lives in the JVM's memory. A Go binary in front
+  of the Java service cannot see a session the JVM created, so a
+  converted handler would find no authenticated user. Converting the
+  operation means converting the login and the session store with it,
+  or moving sessions to a shared store, which changes the service.
+- Both return Thymeleaf fragments. That needs a Thymeleaf-compatible
+  renderer in Go, held to real Thymeleaf.
+- Spring Security 7.1 with form login, remember-me, CSRF in a cookie,
+  six filters of the application's own and an OIDC configuration.
+
+**Choice.**
+
+- 🎯T10 stays worded as it is and stays on reitti, the service the
+  corpus rule selected. I do not move the pilot to a service that is
+  easier: the rule exists so that the maker does not choose the case
+  that judges it (J20). T10 will be reported as not achieved in this
+  pass, with these reasons, unless the work below changes that.
+- What can be judged on reitti is carried as far as it goes: the
+  front end (🎯T5, achieved there), the wiring (🎯T8, once `rt/config`
+  can read the service's `spring.config.import`), the census.
+- spring-petclinic-rest continues as a labelled demonstration, because
+  an oracle verdict on real converted operations is worth having even
+  though it cannot count for T10. Today none of its three operations
+  converts: its transaction manager is `JpaTransactionManager` (the
+  JDBC profile still starts Hibernate), and the JSON, web and security
+  packs have no record of its Boot 4.2 line. Each is queued behind the
+  rework of the pack concerned.
+
+**What this says about the design.** The pilot rule picked an
+ordinary server-rendered, session-based application, and the
+strangler arrangement of principles.md (Go in front, Java behind,
+one operation at a time) does not have an answer for state the JVM
+holds between requests. That is a finding for the review of this
+pass, beside the census verdict.
+
+**Reversal cost.** None: nothing was changed to fit.

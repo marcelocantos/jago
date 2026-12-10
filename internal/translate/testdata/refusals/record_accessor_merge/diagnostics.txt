@@ -1,0 +1,1 @@
+27: unsupported-construct: pattern: record patterns for cases.record_accessor_merge.Main$Noisy in more than one case of a switch, whose accessor x() is not a plain read: javac merges such cases, and how often it calls an accessor differs between compilers

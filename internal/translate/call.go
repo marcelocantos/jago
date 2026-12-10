@@ -1771,10 +1771,12 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 	var body string
 	b := n.Child("body")
 	if n.Str("bodyKind") == "EXPRESSION" {
+		// The pattern variables of the expression are the lambda's own.
+		pre := f.hoist(b)
 		if tr.repOf(sig.result) == rVoid {
-			body = f.exprStmt(b) + "\n"
+			body = pre + f.exprStmt(b) + "\n"
 		} else {
-			body = "return " + f.returned(b, fr) + "\n"
+			body = pre + "return " + f.returned(b, fr) + "\n"
 		}
 	} else {
 		body = f.blockBody(b)

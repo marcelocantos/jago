@@ -1,0 +1,43 @@
+(3 * 4 + --5) = 17
+3 0 -7
+null
+diagonal point 1
+point 1,2
+vertical line at 3
+line from Point[x=0, y=0] to 4,5
+triangle 6
+box of string hi
+box of big int 42
+box of int 7
+box of box of 1.5
+box of null
+box of int 0
+strings ab
+pair with int 2 after 1
+pair with int 3 after x
+pair null y
+string str
+other 99
+other [1]
+24.0
+clubs hearts joker 2
+var:null var:v no no
+object:null string:s object:5
+string:null string:s
+far 500
+near 5 1
+n at 89
+m with other
+nothing
+old point 7
+old box b
+old default
+rising 10
+line Point[x=1, y=2] Point[x=3, y=4]
+w <none>
+real
+MatchException: java.lang.IllegalStateException: negative -3 / java.lang.IllegalStateException: negative -3
+MatchException in switch: java.lang.IllegalStateException: negative -4
+boom ok 2
+[a, a, b, matched2]
+20

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -31,15 +32,35 @@ func TestRefusals(t *testing.T) {
 		}
 	}
 	work := t.TempDir()
-	m := exportCorpus(t, work, names)
 	pm, err := packs.LoadModel()
 	if err != nil {
 		t.Fatal(err)
 	}
 	loadTestPack(t, pm)
+	// A program that needs a newer Java has release.txt, as a case does.
+	groups, rels := releaseGroups("refusals", names)
+	models := map[string]*model.Model{}
+	skipped := map[string]int{}
+	for _, rel := range rels {
+		home, ok := jdkFor(rel)
+		if !ok {
+			for _, n := range groups[rel] {
+				skipped[n] = rel
+			}
+			continue
+		}
+		m := exportCorpusAt(t, filepath.Join(work, fmt.Sprintf("jdk%d", rel)), groups[rel], home, fmt.Sprint(rel))
+		for _, n := range groups[rel] {
+			models[n] = m
+		}
+	}
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
+			if rel, skip := skipped[name]; skip {
+				t.Skip(skipNeedsJDK(rel))
+			}
+			m := models[name]
 			classes := classesOf(m, "cases/"+name)
 			// requested.txt, when present, lists the classes to request
 			// (nested ones as Main$Inner); the others become shells.

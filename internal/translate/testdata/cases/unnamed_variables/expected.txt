@@ -1,0 +1,23 @@
+7 a b 99 42 5
+hi! #3 42
+5
+block
+lambda block: [in lambda]
+{a=2, bb=2, ccc=1}
+locals: [side:local, side:typed local, side:third]
+scopes: [side:loop0, side:loop1, side:inner, side:loop2]
+count=123
+pairs=6
+caught ISE
+caught multi
+finally
+rethrown outer
+twr one: [open:r1, body1, close:r1]
+twr three: [open:a, open:b, open:c, body2 c, close:c, close:b, close:a]
+twr throw: [open:x, close:x, caught fail]
+twr typed: [open:typed, typed body, close:typed]
+integer
+string
+double
+true
+false

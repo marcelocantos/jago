@@ -769,6 +769,7 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 		return out
 	}
 	var deflt *switchCase
+	f.checkMergedAccessors(n, cases)
 	for _, sc := range cases {
 		if sc.isDeflt && !sc.hasNull && len(sc.consts) == 0 && len(sc.patterns) == 0 {
 			deflt = sc
@@ -777,6 +778,15 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 		var tests []string
 		var bind string
 		f.pushScope()
+		// The variables of a record pattern are assigned while it is
+		// tested, so they are declared before the test, in a block of
+		// their own: two cases may name a variable alike.
+		var predecl strings.Builder
+		for _, p := range sc.patterns {
+			if p.Kind != "BINDING_PATTERN" {
+				predecl.WriteString(f.hoist(p))
+			}
+		}
 		if sc.hasNull {
 			tests = append(tests, v+" == nil")
 		}
@@ -786,10 +796,21 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 				tests = append(tests, "java.Same("+v+", java.Up("+f.caseLabel(c, st, k)+"))")
 				continue
 			}
+			if k := f.tr.classes[ct.name]; ct.k == 'L' && k != nil && k.isEnum && c.Sym != nil && c.Sym.Kind == "ENUM_CONSTANT" {
+				// A qualified enum constant as a label of a switch whose
+				// selector is not the enum (a sealed interface the enum
+				// implements): the same object.
+				tests = append(tests, "java.Same("+v+", java.Up("+f.caseLabel(c, ct, k)+"))")
+				continue
+			}
 			cc, _ := f.exprTyped(c)
 			tests = append(tests, "java.ObjectsEquals("+v+", "+f.toAnyExpr(cc, ct)+")")
 		}
 		for _, p := range sc.patterns {
+			if p.Kind == "DECONSTRUCTION_PATTERN" {
+				tests = append(tests, f.patternTest(p, v))
+				continue
+			}
 			if p.Kind != "BINDING_PATTERN" {
 				f.unsupported(p, "pattern", p.Kind+" in a switch")
 				continue
@@ -807,6 +828,11 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 			default:
 				f.unsupported(p, "pattern", "a type pattern for "+pt.String())
 			}
+			if pv.Sym.Name == "" {
+				// An unnamed pattern variable: nothing can read it, and
+				// a label may list several (`case Circle _, Square _`).
+				continue
+			}
 			l := f.declare(pv.Sym, pt)
 			bind += "var " + l.goName + " " + f.goT(pt, pv) + " = " + f.castFromAny(v, pt, p) + "\n_ = " + l.goName + "\n"
 		}
@@ -817,6 +843,10 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 		if cond == "" {
 			cond = "false"
 		}
+		block := predecl.Len() > 0
+		if block {
+			b.WriteString("{\n" + predecl.String())
+		}
 		b.WriteString("if " + cond + " {\n" + bind)
 		if sc.guard != nil {
 			b.WriteString(f.hoist(sc.guard) + "if " + f.exprAs(sc.guard, tBool) + " {\n" + emitBody(sc) + "}\n")
@@ -824,10 +854,18 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 			b.WriteString(emitBody(sc))
 		}
 		b.WriteString("}\n")
+		if block {
+			b.WriteString("}\n")
+		}
 		f.popScope()
 	}
 	if deflt != nil {
 		b.WriteString(emitBody(deflt))
+	} else if !isExpr {
+		// A switch with patterns is exhaustive (javac insists), so no
+		// case matching means a type the compiler did not see: the JVM
+		// throws MatchException.
+		b.WriteString("panic(java.New0((*java.MatchException).Init0).Self())\n")
 	}
 	f.popTarget()
 	if isExpr {

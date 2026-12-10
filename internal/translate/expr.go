@@ -537,6 +537,14 @@ func (f *fn) instanceOf(n *frontend.Node) string {
 	case pat != nil && pat.Kind == "BINDING_PATTERN":
 		bind = pat.Child("variable")
 		to = f.typ(bind.Type)
+	case pat != nil && pat.Kind == "DECONSTRUCTION_PATTERN":
+		code, from := f.rawOperand(e)
+		v := f.toAny(code, from)
+		if tr.repOf(from) == rIface || tr.repOf(from) == rNamed {
+			v = "any(" + code + ")"
+		}
+		x := f.temp("v")
+		return "func() bool { " + x + " := " + v + "; return " + f.patternTest(pat, x) + " }()"
 	case pat != nil:
 		f.unsupported(n, "pattern", pat.Kind+" in instanceof")
 		return "false"

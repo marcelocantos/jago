@@ -165,7 +165,25 @@ func fakePackJar(t testing.TB, work string) string {
 // exportCorpus runs javac with the export plugin over the cases and
 // builds the model.
 func exportCorpus(t testing.TB, work string, names []string) *model.Model {
+	return exportCorpusAt(t, work, names, "", "")
+}
+
+// exportCorpusAt is exportCorpus with the JDK home javac comes from
+// ("" keeps the one internal/jdk finds) and the --release it compiles
+// for ("" lets javac choose).
+func exportCorpusAt(t testing.TB, work string, names []string, home, release string) *model.Model {
 	t.Helper()
+	if home != "" {
+		old, had := os.LookupEnv("JAGO_JAVA_HOME")
+		os.Setenv("JAGO_JAVA_HOME", home)
+		defer func() {
+			if had {
+				os.Setenv("JAGO_JAVA_HOME", old)
+			} else {
+				os.Unsetenv("JAGO_JAVA_HOME")
+			}
+		}()
+	}
 	if _, err := jdk.Home(); err != nil {
 		t.Skipf("the translator's front end needs a JDK for javac: %v", err)
 	}
@@ -183,12 +201,22 @@ func exportCorpus(t testing.TB, work string, names []string) *model.Model {
 		cp = append(cp, jar)
 	}
 	out := filepath.Join(work, "trees")
-	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{src}, Classpath: cp, OutDir: out, WorkDir: filepath.Join(work, "javac")})
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{src}, Classpath: cp, OutDir: out, WorkDir: filepath.Join(work, "javac"), Release: release})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(sum.Unresolved) > 0 {
-		t.Fatalf("javac left %d expressions unresolved: %v", len(sum.Unresolved), sum.Unresolved)
+	// javac 21 leaves the (absent) type tree of `var` in a nested record
+	// pattern erroneous, at line 0; the pattern variable itself is typed,
+	// and that is what the translator reads. Anything else unresolved is
+	// a front-end failure.
+	var unresolved []string
+	for _, u := range sum.Unresolved {
+		if !strings.HasSuffix(u, ".java:0: no type for ERRONEOUS") {
+			unresolved = append(unresolved, u)
+		}
+	}
+	if len(unresolved) > 0 {
+		t.Fatalf("javac left %d expressions unresolved: %v", len(unresolved), unresolved)
 	}
 	units, err := frontend.Load(out)
 	if err != nil {
@@ -337,6 +365,65 @@ func goCmd(dir string, args ...string) *exec.Cmd {
 	return cmd
 }
 
+// baseRelease is the Java release the corpus was recorded for. A case
+// that needs a newer one has a file release.txt holding the number
+// (testdata/cases/<name>/release.txt): it is recorded on that JDK and
+// compiled with --release.
+const baseRelease = 21
+
+// java25EnvVar names the JDK home the cases that need Java 22 to 25 run
+// on. The tests skip those cases, with a message, when it is not set.
+const java25EnvVar = "JAGO_JAVA25_HOME"
+
+// caseRelease is the Java release a case or refusal program needs.
+func caseRelease(kind, name string) int {
+	data, err := os.ReadFile(filepath.Join("testdata", kind, name, "release.txt"))
+	if err != nil {
+		return baseRelease
+	}
+	var n int
+	if _, err := fmt.Sscan(string(data), &n); err != nil || n < baseRelease {
+		return baseRelease
+	}
+	return n
+}
+
+// releaseGroups splits case names by the release they need.
+func releaseGroups(kind string, names []string) (map[int][]string, []int) {
+	groups := map[int][]string{}
+	var rels []int
+	for _, n := range names {
+		r := caseRelease(kind, n)
+		if _, ok := groups[r]; !ok {
+			rels = append(rels, r)
+		}
+		groups[r] = append(groups[r], n)
+	}
+	sort.Ints(rels)
+	return groups, rels
+}
+
+// jdkFor is the JDK home the group of a release compiles with, and
+// whether it is available. The base release uses the JDK internal/jdk
+// finds; a newer one needs JAGO_JAVA25_HOME.
+func jdkFor(release int) (home string, ok bool) {
+	if release <= baseRelease {
+		return "", true
+	}
+	home = os.Getenv(java25EnvVar)
+	if home == "" {
+		return "", false
+	}
+	if _, err := os.Stat(filepath.Join(home, "bin", "javac")); err != nil {
+		return "", false
+	}
+	return home, true
+}
+
+func skipNeedsJDK(release int) string {
+	return fmt.Sprintf("needs Java %d: set %s to a JDK 25 home to run it (see README, \"Recording and running the Java 22 to 25 cases\")", release, java25EnvVar)
+}
+
 func TestDifferential(t *testing.T) {
 	names := caseNames(t)
 	if len(names) == 0 {
@@ -350,7 +437,6 @@ func TestDifferential(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	m := exportCorpus(t, work, names)
 	pm, err := packs.LoadModel()
 	if err != nil {
 		t.Fatal(err)
@@ -358,10 +444,25 @@ func TestDifferential(t *testing.T) {
 	loadTestPack(t, pm)
 	writeModule(t, root)
 
+	groups, rels := releaseGroups("cases", names)
 	results := map[string]*Result{}
-	for _, name := range names {
-		results[name] = emitCase(t, m, pm, root, name)
+	var runnable []string
+	skipped := map[string]int{}
+	for _, rel := range rels {
+		home, ok := jdkFor(rel)
+		if !ok {
+			for _, n := range groups[rel] {
+				skipped[n] = rel
+			}
+			continue
+		}
+		m := exportCorpusAt(t, filepath.Join(work, fmt.Sprintf("jdk%d", rel)), groups[rel], home, fmt.Sprint(rel))
+		for _, name := range groups[rel] {
+			results[name] = emitCase(t, m, pm, root, name)
+			runnable = append(runnable, name)
+		}
 	}
+	sort.Strings(runnable)
 	// One build for every case; on failure, build case by case to say
 	// which ones do not compile.
 	bin := filepath.Join(work, "bin")
@@ -369,19 +470,24 @@ func TestDifferential(t *testing.T) {
 		t.Fatal(err)
 	}
 	buildErr := map[string]string{}
-	if out, err := goCmd(root, "build", "-o", bin+string(os.PathSeparator), "./cases/...").CombinedOutput(); err != nil {
-		for _, name := range names {
-			if out2, err2 := goCmd(root, "build", "-o", filepath.Join(bin, name), "./cases/"+name).CombinedOutput(); err2 != nil {
-				buildErr[name] = string(out2)
+	if len(runnable) > 0 {
+		if out, err := goCmd(root, "build", "-o", bin+string(os.PathSeparator), "./cases/...").CombinedOutput(); err != nil {
+			for _, name := range runnable {
+				if out2, err2 := goCmd(root, "build", "-o", filepath.Join(bin, name), "./cases/"+name).CombinedOutput(); err2 != nil {
+					buildErr[name] = string(out2)
+				}
 			}
-		}
-		if len(buildErr) == 0 {
-			t.Fatalf("go build failed for the corpus but for no single case: %v\n%s", err, out)
+			if len(buildErr) == 0 {
+				t.Fatalf("go build failed for the corpus but for no single case: %v\n%s", err, out)
+			}
 		}
 	}
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
+			if rel, skip := skipped[name]; skip {
+				t.Skip(skipNeedsJDK(rel))
+			}
 			res := results[name]
 			wantDiags, _ := os.ReadFile(filepath.Join("testdata", "cases", name, "diagnostics.txt"))
 			var got strings.Builder

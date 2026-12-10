@@ -106,8 +106,18 @@ func (f *fn) reservedLocal(name string) bool {
 }
 
 // declare gives a Java local its Go name in the current block.
+//
+// An unnamed variable (`_`, JEP 456) reaches here as a symbol whose
+// name is empty: javac keeps the declaration and gives it no name.
+// Nothing can refer to it, so it gets a fresh Go name; each one is
+// its own variable, so several in one scope do not collide.
 func (f *fn) declare(sym *frontend.Symbol, typ *jtype) *local {
-	name := goIdent(sym.Name)
+	var name string
+	if sym.Name == "" {
+		name = f.temp("unnamed")
+	} else {
+		name = goIdent(sym.Name)
+	}
 	if f.reservedLocal(name) {
 		name += "_"
 	}

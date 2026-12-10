@@ -33,11 +33,24 @@ public class Main {
         return genericArray(new String[] {"a"});
     }
 
-    static int deconstruction(Object o) {
-        if (o instanceof Point(int x, int y)) {
-            return x + y;
+    // Two labels deconstruct a record whose accessor is not a plain read:
+    // javac merges them, and how often it calls the accessor differs
+    // between compilers, so the switch is refused.
+    static int hits;
+
+    record Counted(int n) {
+        public int n() {
+            hits++;
+            return n;
         }
-        return 0;
+    }
+
+    static int deconstruction(Object o) {
+        return switch (o) {
+            case Counted(int n) when n > 5 -> n;
+            case Counted(int n) -> -n;
+            default -> 0;
+        };
     }
 
     static int unmodelledMember() {

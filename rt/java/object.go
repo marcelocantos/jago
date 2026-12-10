@@ -719,3 +719,22 @@ func ObjectsRequireNonNullElseGet(x any, s Supplier) any {
 	}
 	return v
 }
+
+// MatchAccess reads one component of a record for a record pattern. An
+// exception the accessor throws is wrapped in a MatchException whose
+// message is the throwable's toString and whose cause it is, as javac's
+// translation of the pattern does (JLS 14.30.2).
+func MatchAccess[T any](read func() T) T {
+	defer func() {
+		r := recover()
+		if r == nil {
+			return
+		}
+		ex := Caught(r)
+		if ex == nil {
+			panic(r)
+		}
+		panic(New2((*MatchException).InitMC, ex.ToString(), ex).Self())
+	}()
+	return read()
+}

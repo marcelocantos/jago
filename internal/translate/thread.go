@@ -65,6 +65,15 @@ func (tr *translator) scanUse(roots ...*frontend.Node) *bodyUse {
 				visit(s)
 			case "NEW_CLASS", "MEMBER_REFERENCE":
 				visit(n.Sym)
+			case "DECONSTRUCTION_PATTERN":
+				// A record pattern calls the accessors of the record.
+				if c := tr.classes[parseType(n.Type).name]; c != nil && c.isRecord {
+					for _, fi := range c.components() {
+						if acc := tr.accessorOf(c, fi); acc != nil {
+							u.callees = append(u.callees, acc)
+						}
+					}
+				}
 			case "SYNCHRONIZED":
 				// Entering a monitor is by thread identity.
 				u.modelThread = true

@@ -2,8 +2,8 @@
 20: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have
 24: unsupported-construct: array-covariance: an array of String used as an array of Object
 33: unsupported-construct: array-covariance: an array of String used as an array of Object
-37: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in instanceof
-44: unmodelled-member: method java.util.Random.nextInt(I)I has no pack model entry
-48: unmodelled-member: method java.lang.Runtime.availableProcessors()I has no pack model entry
-52: unmodelled-member: method java.lang.reflect.Method.getName()Ljava/lang/String; has no pack model entry
-56: unmodelled-member: method java.util.List.parallelStream()Ljava/util/stream/Stream; has no pack model entry
+49: unsupported-construct: pattern: record patterns for cases.diagnosed.Main$Counted in more than one case of a switch, whose accessor n() is not a plain read: javac merges such cases, and how often it calls an accessor differs between compilers
+57: unmodelled-member: method java.util.Random.nextInt(I)I has no pack model entry
+61: unmodelled-member: method java.lang.Runtime.availableProcessors()I has no pack model entry
+65: unmodelled-member: method java.lang.reflect.Method.getName()Ljava/lang/String; has no pack model entry
+69: unmodelled-member: method java.util.List.parallelStream()Ljava/util/stream/Stream; has no pack model entry

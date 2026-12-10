@@ -51,7 +51,33 @@ transaction in any faithful implementation.
 
 **Reversal cost.** Low: YAML shape and `runner.request`.
 
-## D3. Noise: tokens, correlation by co-variation, two controls
+## D3. Noise: tokens, correlation by co-variation, two controls (revised 10 December 2026)
+
+**Revision.** The T2 review showed two holes. A structural difference
+between control runs (one control without a message) had marked the
+whole message channel `unstable` and switched it off, so a candidate
+that sent nothing passed; and correlated values were checked for
+identity only, so one constant timestamp on every generated instant
+passed. Now: only leaf values may vary. A structural difference, or a
+difference in a field that says what happened (status, transport error,
+statement kind and result, transaction outcome, effects, induced-failure
+firing, stub answer, table shape and row count, peer outcome), fails
+`noise` for that case and names the case, channel and path; the case is
+then an error on every replay until the suite is fixed. `unstable`
+entries are no longer written, and an old noise file that has them makes
+the case an error. Every varying value records what bounds it: an
+instant (class `time`) the window it fell in relative to its step's
+start and end across all runs, checked against the candidate's own step
+times ± `timeouts.clockTolerance`; a UUID its version digit; and, for
+instants and for numbers (sequence ids), the order between neighbouring
+values that every run agreed on. Two different generated values (UUIDs,
+or instants at least a second apart in the reference) may not collapse
+into one candidate value, masked or correlated, and a UUID may not
+repeat across cases where the reference's differed. A correlated
+instant is anchored to the earliest step it appears in, since it is
+generated there and read back later.
+
+**Original text.**
 
 **Question.** How noise is found and how correlated values are compared
 "by identity of position".
@@ -80,7 +106,27 @@ one run is not. Token classes keep a masked field from becoming anything.
 **Reversal cost.** Medium: the noise file format would change; recordings
 would not.
 
-## D4. Canonical values; numbers by value
+## D4. Canonical values; numbers by value (reversed 10 December 2026)
+
+**Reversal.** Scale is compared by default. `pgval` keeps a numeric's
+scale (`num:30.00` is not `num:30`; binary numerics use their display
+scale), and a JSON number compares by its exact text. A Go service that
+prints `30` where Java printed `30.00` differs to its clients; the review
+measured that passing. A suite may opt out with `numbers: value`; the
+report then lists "numbers compared by value" on every case.
+
+Also new: every value is decoded with the server's catalogue at hand, so
+enums, composites, domains and user ranges canonicalise; intervals,
+infinities, arrays (text and binary, any bounds), ranges and
+multiranges (discrete ones in `[lo,hi)` form), money, bit strings, inet,
+cidr, macaddr, timetz and timestamps before 1970 or 2000 decode the same
+from both formats. A value that cannot be canonicalised (geometry, text
+search, BC dates, an anonymous record) is an error naming its type,
+recorded as an anomaly, so its case is an error; raw forms are never
+compared. `money` assumes the container's `lc_monetary` (two fractional
+digits); a database with another locale must not use money in a suite.
+
+**Original text.**
 
 **Question.** "Decode binary and text bind values to one canonical form
 using the parameter types."
@@ -103,7 +149,22 @@ logical value; the contract asks for one record.
 **Reversal cost.** Low: one function per decision, recordings
 re-derivable by recording again.
 
-## D5. What the SQL and transaction channels compare
+## D5. What the SQL and transaction channels compare (reversed 10 December 2026)
+
+**Reversal.** The default is `exact`: every statement except
+transaction control, reads included, by normalised text and bind values,
+in order per transaction per step. The review dropped `tenant = ?` from
+the account read and `transfer-ok` passed, because `writes` compared
+reads as a count. `writes` remains an opt-out per suite or case, for
+services whose reads legitimately differ between implementations (an
+ORM's lazy loading); the report lists "plain reads compared only as a
+count" on each such case. The contract (`docs/design/oracle.md`,
+Comparison) was changed to match. Statements run before the first step
+(start-up) are now compared too (opt-out `compareStartup: false`), as
+are session settings that change results (`SET search_path`, `SET TIME
+ZONE`, `statement_timeout`, …: kind `session`) and `LISTEN`/`NOTIFY`.
+
+**Original text.**
 
 **Question.** "SQL, default mode writes: every statement that writes …
 Reads are compared as a count per operation."
@@ -262,3 +323,99 @@ the schema keeps both implementations on the same database.
 - `go vet ./oracle/...` as written fails on this machine unless
   `GOWORK=off` is set, because `~/work/github.com/marcelocantos/go.work`
   does not list this module. The Makefile and cvfile export it.
+
+## D17. Waiting for quiet, with stated bounds (10 December 2026)
+
+**Question.** When is a case over, and what if it never goes quiet?
+
+**Choice.** After the last step the oracle waits until there has been no
+new statement, no statement in flight, no stub call and no movement of
+the broker's end offsets for `timeouts.settleQuiet` (default 1s, was
+300ms with no broker watch), then stops the service. After it stops, it
+waits until the end offsets have been still for `timeouts.messagesQuiet`
+and reads every partition to its end. Every wait has a bound in the
+suite (`settleMax`, `messagesMax`, `holdWait`, `holdLimit`, `peerQuery`,
+`databaseStart`, `brokerStart`; the stand has `ready.timeout` and
+`stop.timeout`), and every expiry is an error naming what was being
+waited for: never an empty list, never a silent pass. A service that has
+to be killed after SIGTERM is an error too, since its unfinished work may
+be missing. The broker reader used to stop after four empty polls and
+return what it had; it now fails, naming the partitions short of their
+end. That makes transactional producers unsupported (their commit
+markers are never read as records), stated as a limit.
+
+**Why.** The review measured three cases whose control run recorded no
+message. The fixture's own log showed the cause: its first send after
+start fetched metadata under `max.block.ms=3000`, timed out under load,
+and the event was never produced. The oracle had faithfully recorded a
+service whose behaviour depended on load, and the noise rule then hid it.
+The fixture now fetches the topic's metadata before it serves; a
+`stand-late-event.yaml` control publishes each event 600ms after commit
+on another thread and must replay without a difference.
+
+**Reversal cost.** Low (suite defaults).
+
+## D18. Concurrent runs (10 December 2026)
+
+**Question.** Several parties run the oracle on one machine at once. What
+must not be shared?
+
+**Choice.** Containers already had their own run label, names chosen by
+Docker and ports chosen by Docker. The implementation's HTTP port was
+chosen with a listen-and-close probe, so two oracle processes could pick
+the same port before either service bound it; ports are now reserved
+with a lock file per port that other oracle processes respect, and after
+readiness the oracle checks with `lsof` that the listener belongs to the
+process group it started. PostgreSQL runs with `--shm-size 256m` (Docker
+gives 64MB), `shared_buffers=64MB`, and with `full_page_writes` back on;
+a database error quotes the server's own log, and each recording keeps
+`logs/postgres.log` and `logs/broker.log`.
+
+**What was not found.** The reviewer's PostgreSQL crash ("unexpected
+EOF", then "in recovery mode" until the run ended) could not be
+explained after the fact: the containers were gone and the Docker VM's
+kernel log no longer held an OOM record. Redpanda, the suspect for
+memory, uses about 70MB per instance. The changes above remove the
+plausible causes the oracle controls (shared memory, a recovery the
+oracle did not wait for: it now waits up to `timeouts.databaseStart` for
+the server to accept connections again, and fails with the log if it
+does not), and the next crash will carry its own evidence.
+`make oracle-selftest-concurrent` runs two complete self-tests at once.
+
+## D19. One logical statement per protocol shape (10 December 2026)
+
+**Choice.** A portal read in chunks (a JDBC fetch size: Execute with a
+row limit, PortalSuspended, Execute again) is one statement whose tag
+counts every row; the number of Executes is kept as uncompared
+information (`fetches`), and a portal closed before its last row is
+marked `partial` with the rows read. A simple query holding several
+statements is split, as the server executes it, into one statement each
+(quotes, `E''` strings, dollar quotes and comments respected), all in
+the one implicit transaction the server gives them. A statement whose
+values are written into its text still differs from the same statement
+with bind parameters; that is a real difference in what the service
+sends, and stays one.
+
+## D20. What remains lenient, and why (10 December 2026)
+
+Each of these is shown in the report (`lenient` per case, or `info`):
+
+- Driver housekeeping: `SET` of driver settings (`extra_float_digits`,
+  `application_name`, `DateStyle`, …), `SHOW`, `DISCARD`, empty and
+  `SELECT 1` validation queries and catalogue lookups. pgjdbc, pgx and
+  pools issue different ones; comparing them would fail every port.
+  Counted in `lenient`.
+- Start-up parameters the driver sends (`TimeZone`, `DateStyle`,
+  `search_path`): drivers differ by default. Differences are listed in
+  `info`; the SQL they would change is compared.
+- Response headers outside the contract set, and outbound request
+  headers outside the compared set (`User-Agent`, `Host`, …): they
+  belong to the HTTP library. Response headers are listed in `info`.
+- Masked values: checked for plausibility (window, version, ordering,
+  no collapse, no reuse across cases), not for value. A value with no
+  such bound (a varying word, or a number with no agreed order) is
+  checked only for its kind; `lenient` counts them.
+- Row order within a table, and order within a parallel step: not
+  semantic (D8, D9).
+- `numbers: value`, `sqlMode: writes` and `compareStartup: false`, when
+  a suite chooses them.

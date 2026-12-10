@@ -89,18 +89,34 @@ suite runs against any stand.
 
 ## Comparison
 
-- HTTP: status; body (JSON compared structurally, anything else
-  byte-for-byte); a named set of headers that are part of the contract
-  (`Content-Type`, `Location`, `WWW-Authenticate`, `Allow`,
-  cache headers), the rest recorded and reported only as information.
-- SQL, default mode `writes`: every statement that writes, with its
-  bindings, in order per transaction. Reads are compared as a count per
-  operation (the query budget) and listed when the count differs. Mode
-  `exact` compares every statement; a suite or case selects it where
-  the SQL is contractual.
+Changed on 10 December 2026, after the T2 review
+([../reviews/T2-review.md](../reviews/T2-review.md)) showed a dropped
+tenant predicate, a constant clock and a collapsed numeric scale passing.
+The reasons are in `oracle/DECISIONS.md` (D4, D5, D17).
+
+- HTTP: status; body (JSON compared structurally, a number by its exact
+  text, anything else byte-for-byte); a named set of headers that are
+  part of the contract (`Content-Type`, `Location`, `WWW-Authenticate`,
+  `Allow`, cache headers), the rest recorded and reported only as
+  information.
+- SQL, default mode `exact`: every statement, reads included, with its
+  text and bind values in order per transaction, plus session settings
+  that change results and the SQL run while the service starts. A numeric
+  bind or column compares by value and scale. Mode `writes` is an opt-out
+  for services whose reads legitimately differ between implementations
+  (an ORM): reads are then compared as a count per operation (the query
+  budget) and listed when the count differs, and the report says the
+  case ran with reads uncompared.
 - Transaction: the sequence of transactions per operation with their
-  outcomes and the writes inside each.
+  outcomes and the statements inside each.
 - Message, outbound, state, peer: exact after noise masking.
+- Noise masks only leaf values that varied between identical runs. A
+  structural difference between them (an item present in one and absent
+  in another, a different status or outcome) is not noise: noise
+  derivation fails for that case. A masked value is still checked for
+  plausibility: a generated instant must lie in its step's own time
+  window, a generated identifier must keep its form and differ where the
+  reference's differed, and orderings every run agreed on must hold.
 
 A recording, a noise file and a report are deterministic, readable
 files (JSON or YAML) with stable ordering.

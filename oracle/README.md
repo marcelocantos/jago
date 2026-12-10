@@ -25,6 +25,41 @@ oracle/
 
 Nothing under `oracle/` imports a package outside it.
 
+## Changed defaults (10 December 2026)
+
+After the T2 review ([../docs/reviews/T2-review.md](../docs/reviews/T2-review.md))
+the oracle became strict where it had been lenient. Existing suites and
+stands load unchanged, but **they now compare more**, so a candidate that
+passed before may fail now. That is intended.
+
+- **SQL is compared exactly by default.** Every statement, reads included,
+  by text and bind values (`sqlMode: exact`). The old default, `writes`
+  (reads as a count per step), is an opt-out per suite or case, and every
+  report case that used it says "plain reads compared only as a count".
+- **Numbers keep their scale.** A JSON number compares by its exact text
+  and a numeric bind or column by value and scale: `30.00` is not `30`.
+  Opt-out: `numbers: value`, named in the report.
+- **SQL run while the service starts is compared** (opt-out
+  `compareStartup: false`), and so are session settings that change
+  results (`SET search_path`, `SET TIME ZONE`, …) and `LISTEN`/`NOTIFY`.
+- **Noise never switches a channel off.** If identical runs differ in
+  structure or in what happened (a message present in one and not the
+  other, a different status or outcome), `noise` fails for that case,
+  names case, channel and path, and the case is an error on replay until
+  the suite is fixed. An old noise file with `unstable` entries makes its
+  case an error.
+- **Masked values are checked for plausibility**: a generated instant must
+  fall in its own step's time (± `timeouts.clockTolerance`), a UUID keeps
+  its version and may not repeat across cases where the reference's did
+  not, distinct generated values may not collapse into one, and orderings
+  every reference run agreed on must hold.
+- **Waiting is bounded and strict.** The default quiet period is 1s (was
+  300ms) and watches broker offsets too; reading messages waits for the
+  broker to be still and must reach every partition's end. Every bound is
+  under `timeouts:` in the suite; every expiry is an error.
+- **Values that cannot be canonicalised are errors** naming their type,
+  never compared raw.
+
 ## Running
 
 Requirements: Go 1.27, Docker, and for the fixture Java 21 and Gradle 9.
@@ -39,7 +74,8 @@ make oracle-bin              # bin/jago-oracle
 make oracle-vet              # go vet ./oracle/...
 make oracle-test             # go test ./oracle/... (starts PostgreSQL in Docker, runs pgjdbc)
 make oracle-selftest         # acceptance items 1 and 3, end to end (about 8 minutes)
-make oracle-selftest-full    # the same plus four more negative controls (about 15 minutes)
+make oracle-selftest-full    # the same plus four more negative controls and a late-event control
+make oracle-selftest-concurrent  # two complete self-tests at once; both must pass
 ```
 
 The self-tests are long: run them detached with
@@ -93,10 +129,22 @@ example.
 
 ```yaml
 name: ledger
-sqlMode: writes                 # or exact; a case may override
+sqlMode: exact                  # default; writes = reads as a count (opt-out, reported); a case may override
+numbers: exact                  # default; value = ignore scale (opt-out, reported)
+compareStartup: true            # default; compare SQL run before the first step
 extraContractHeaders: [X-Frame-Options]   # added to the compared response headers
 outboundHeaders: [Content-Type, Authorization]  # compared on stub calls (every X-* is too)
-settle: 300ms                   # quiet time after the last step before stopping the service
+timeouts:                       # every wait; each expiry is an error naming what it waited for
+  settleQuiet: 1s               # no SQL, stub call or broker record for this long before stopping (old name: settle)
+  settleMax: 60s
+  messagesQuiet: 1s             # broker offsets still this long after the service stopped
+  messagesMax: 60s
+  holdWait: 60s                 # awaitHeld
+  holdLimit: 120s               # a held commit waiting for its release
+  peerQuery: 10s
+  databaseStart: 120s           # also the wait for PostgreSQL to recover after a crash
+  brokerStart: 120s
+  clockTolerance: 2s            # slack on a generated instant's window
 requestTimeout: 30s
 
 postgres:
@@ -137,6 +185,7 @@ cases:
             - {name: before, at: before-commit, sql: "SELECT count(*) FROM transfers"}
             - {name: after, at: after-end, table: transfers, sql: "SELECT …"}
           fail: {commit: drop-before-commit}      # or drop-commit-ack, stubDown: risk, brokerDown: true
+                                                  # (stubDown and brokerDown take downFor: 10s)
       - request: {name: read-back, method: GET, path: "/transfers/${transferId}"}
       - peer: {name: afterwards, sql: "SELECT id, balance FROM accounts ORDER BY id"}   # runs now
       - pause: 100ms
@@ -226,23 +275,34 @@ the further differing positions on that channel.
 
 | Channel | Recorded | Compared |
 |---|---|---|
-| `http` | every exchange: method, path, request headers and body, status, all response headers, body | status; body (JSON structurally, numbers by value; otherwise exactly); the contract headers (`Content-Type`, `Location`, `WWW-Authenticate`, `Allow`, `Cache-Control`, `Expires`, `Pragma`, `ETag`, `Last-Modified`, `Vary`, plus the suite's extras); a transport failure. Other headers are reported as information only |
-| `sql` | every statement per connection in order: text, decoded bind values, command tag, rows, SQLSTATE, whether skipped or cut off | mode `writes`: each write, row-locking read (`FOR UPDATE`/`SHARE`), DDL and failing statement with its bind values and result, in order per transaction per step, plus the number of plain reads per step (the query budget; when it differs both read lists are attached). Mode `exact`: every statement except transaction control |
+| `http` | every exchange: method, path, request headers and body, status, all response headers, body | status; body (JSON structurally, a number by its exact text; otherwise exactly); the contract headers (`Content-Type`, `Location`, `WWW-Authenticate`, `Allow`, `Cache-Control`, `Expires`, `Pragma`, `ETag`, `Last-Modified`, `Vary`, plus the suite's extras); a transport failure. Other headers are reported as information only |
+| `sql` | every statement per connection in order: text, decoded bind values, command tag, rows, SQLSTATE, whether skipped or cut off; chunked reads as one statement (`fetches` kept as information) | mode `exact` (default): every statement except transaction control, reads and session settings included, with its bind values and result, in order per transaction per step, start-up included. Mode `writes` (opt-out): writes, row-locking reads, DDL, session settings and failing statements, plus the number of plain reads per step (when it differs both read lists are attached) |
 | `tx` | every transaction: connection, explicit or autocommit, isolation, read-only, outcome (`commit`, `rollback`, `disconnected`), statements | per step, each transaction with a write, lock or error: explicit or autocommit, isolation, read-only, outcome, and its effects as verb and table; plus each induced failure or hold and whether it caught its moment |
-| `message` | every record produced after the case started, read committed: topic, partition, key, value, headers | exact, in partition order (as a multiset when the case ran a parallel group). Values that are JSON compare structurally |
+| `message` | every record produced after the case started, read committed: topic, partition, key, value, headers, timestamp | exact, in partition order (the timestamp as a generated instant) (as a multiset when the case ran a parallel group). Values that are JSON compare structurally |
 | `outbound` | every request to a stub: method, path, query, all headers, body, the answer given | method, path, query, body, the compared headers (`Content-Type`, `Authorization` or the suite's set, and every `X-*`), answer status, whether a route matched |
 | `state` | every table of the `public` schema after the case, rows in primary-key order | every row, as a multiset per table, plus each table's columns and row count |
 | `peer` | each observation: query, columns, rows, whether its moment came, the observed transaction's outcome | exact |
 
-Bind values and column values are canonical (`int:42`, `num:100.5`,
-`text:…`, `tstz:2026-12-10T10:00:00.5Z`, `uuid:…`, `bytes:…`, `null`), so the
-same value sent by pgjdbc in text and by pgx in binary records the same.
-A parameter sent without a type takes the type the server infers.
-Driver housekeeping (session `SET`/`SHOW`/`RESET`, empty validation
-queries, `SELECT 1`, catalogue lookups) is kept in a separate,
-uncompared list, as is SQL before the first step (startup). Work that
-happens after a step's answer and before the next step (or the settle
-period) belongs to that step.
+Bind values and column values are canonical (`int:42`, `num:100.50`
+with its scale, `text:…`, `tstz:2026-12-10T10:00:00.5Z`, `uuid:…`,
+`bytes:…`, `interval:14mon3d14400000000us`, `array:[…]`, `range:[…)`,
+`inet:…/24`, `enum:…`, `record:[…]`, `null`), so the same value sent by
+pgjdbc in text and by pgx in binary records the same; `go test
+./oracle/internal/pgwire` holds both drivers to one record for every
+type and protocol shape it covers. A parameter sent without a type takes
+the type the server infers; enums, composites, domains and user ranges
+are decoded with the server's catalogue. A value the oracle cannot
+canonicalise makes its case an error naming the type. Driver
+housekeeping (driver `SET`s such as `extra_float_digits`, `SHOW`, empty
+validation queries, `SELECT 1`, catalogue lookups) is kept in a
+separate, uncompared list and counted in the report. Work that happens
+after a step's answer and before the next step (or the settle period)
+belongs to that step; SQL before the first step is the `startup` step.
+
+Each case in a report lists under `lenient` what it did not check, or
+checked loosely: masked positions by class, opt-outs in force,
+housekeeping not compared. `info` lists header and session-setting
+differences that are recorded but not compared.
 
 ### Noise
 
@@ -254,28 +314,59 @@ together in every run (the id returned by a POST, used in the next
 request's path, bound into three INSERTs, sent in the event and stored in
 two tables) form one correlated group: in the candidate they must all
 hold one value, and two groups that differ in the reference must not
-share one. Other noisy positions are masked; where the noise is one
-token of a string, the candidate must still put a token of the same
-class (UUID, timestamp, number, word) there. Where the structure itself
-varied between identical runs the subtree is marked `unstable`, printed
-as a warning, and not compared.
+share one. Other noisy positions are masked; the candidate must still put
+a value of the same class (UUID, timestamp, number, word) there.
+
+Masked and correlated values are checked for plausibility:
+
+- an instant must fall in the window its step occupied in the
+  candidate's own run, offset as in every reference run (a value read
+  back in a later step is anchored to the step that generated it), ±
+  `timeouts.clockTolerance`;
+- a UUID keeps the version every reference run used, and may not repeat
+  in another case where the reference generated a different one;
+- two generated values that differed in the reference (UUIDs, or instants
+  at least a second apart) may not collapse into one;
+- between neighbouring varying instants, and between varying numbers
+  (sequence ids), the order every reference run agreed on must hold.
+
+Only leaf values may vary. If identical runs differ in structure (an item
+present in one and absent in another, a different count) or in a field
+that says what happened (a status, a transport error, a statement's kind
+or result, a transaction's outcome or effects, whether an induced
+failure fired, a stub's answer, a table's row count, a peer's outcome),
+`noise` fails for that case and names the case, the channel and the
+path. The reference is not reproducible there; fix the suite (or the
+service) and derive the noise again.
 
 ## Proving it notices
 
 - `make oracle-selftest` records the fixture, derives noise from two
-  control runs, runs `selfcheck`, replays a fresh JVM of the same build
-  (no difference allowed), and replays the negative control
+  control runs (failing if the reference is not reproducible), runs
+  `selfcheck`, replays a fresh JVM of the same build (no difference
+  allowed), and replays the negative control
   [stand-negative.yaml](fixture/ledger/stand-negative.yaml) (the
   overdraft error code changed by a property), which must be reported
   on the HTTP channel of `transfer-insufficient-funds`.
+- `selfcheck` changes the recording on every channel (a value outside
+  the noise, a dropped item, a duplicated item) and applies the
+  mutations a lenient comparator once let through: every generated
+  instant replaced by one constant, a predicate removed from a read, a
+  number's scale changed, and a dropped message judged under a noise file
+  that switches the message channel off. Each must be reported.
 - `make oracle-selftest-full` adds four negative controls, each the same
-  build with one property changed: caching off (SQL read budget),
-  serializable connections (transaction), a round-robin partitioner
-  (message), a different risk path (outbound).
-- `go test ./oracle/...` includes the proxy test that runs one script
-  through pgjdbc and through pgx and requires the same record, a test of
-  each induced failure against a real server, and comparator tests that
-  change each channel in turn.
+  build with one property changed: caching off (SQL), serializable
+  connections (transaction), a round-robin partitioner (message), a
+  different risk path (outbound); and a positive control,
+  [stand-late-event.yaml](fixture/ledger/stand-late-event.yaml), which
+  publishes each event 600ms after its commit and must replay clean.
+- `make oracle-selftest-concurrent` runs two complete self-tests at once.
+- `go test ./oracle/...` includes the proxy tests that run scripts
+  through pgjdbc and through pgx and require the same record (every type
+  and protocol shape listed above), a test of each induced failure
+  against a real server, and comparator tests for each channel, for
+  structural noise, the clock, orderings, UUID reuse, scale, read
+  predicates and start-up SQL.
 
 ## The fixture
 
@@ -316,22 +407,22 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   observed. A stale cache shows only through a read that returns old
   data or a read that does not reach the database.
 - **PostgreSQL only, plaintext only.** The proxy refuses TLS and GSS
-  encryption. `COPY` is not recorded and makes the case an error.
-  `LISTEN`/`NOTIFY` and the function-call protocol pass through
-  unrecorded. Arrays, composites and ranges are compared in their raw
-  wire form, so text and binary renderings of them differ; `interval`
-  likewise.
+  encryption. `COPY` is not recorded and makes the case an error. The
+  function-call protocol passes through unrecorded. Geometry, text
+  search, BC dates and anonymous records cannot be canonicalised: a case
+  that binds or stores one is an error. `money` assumes two fractional
+  digits (the container's locale).
 - **Statements with values written into the SQL text** (pgx's simple
   protocol mode, or string-built SQL) do not normalise against the same
   statement with bind parameters. A Go candidate must use parameters, as
   pgx does by default, for the SQL channel to compare.
-- **Session settings** other than isolation level and read-only mode are
-  housekeeping and are not compared (`SET search_path`, `SET TIME ZONE`,
-  `statement_timeout`).
-- **Masked noise is checked only for its shape.** A timestamp that varies
-  between identical runs is not checked for its value, only that a
-  timestamp is there; a candidate that writes the wrong time passes.
-  Correlated values are checked for identity, not for value.
+- **Driver settings** sent at connection start (`TimeZone`, `DateStyle`)
+  are shown in `info`, not compared; driver housekeeping `SET`s are not
+  compared.
+- **Masked values are checked for plausibility, not value.** An instant
+  generated within its step's time but wrong by less than the step's
+  length plus the tolerance passes; a varying word or a number with no
+  agreed order is checked only for its kind (counted under `lenient`).
 - **Two control runs can miss rare noise.** A value that happens not to
   vary in three runs is compared exactly; if it varies in the candidate's
   run the report shows a false difference. More `--controls` reduce this.
@@ -340,16 +431,16 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   oracle cannot tell that a parallel group's effects depend on order
   unless the control runs happened to differ (see "Writing a suite").
 - **Kafka:** only records the service produces are read; consuming
-  services are not driven. Record timestamps are not compared. Records
-  are read with read-committed isolation.
+  services are not driven. Transactional producers are not supported:
+  their commit markers stop the read reaching a partition's end, which
+  is an error.
 - **Outbound:** only HTTP calls to declared stubs are seen. A call to any
   other host, any non-HTTP protocol (SMTP, gRPC, another broker) and
   HTTPS are invisible; the call simply fails or succeeds outside the
   record.
-- **SQL before the first step and after the service stops** is not
-  compared, and a peer observation `after-end` does not fire for a
-  transaction that ended by disconnection (the server's rollback has no
-  answer to hook).
+- **SQL after the service stops** is not seen (the service is gone), and
+  a peer observation `after-end` does not fire for a transaction that
+  ended by disconnection (the server's rollback has no answer to hook).
 - **The broker is shared across the cases of a run** (each case reads
   from the offsets at its own start); the database and the service
   instance are fresh per case.

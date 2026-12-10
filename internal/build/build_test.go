@@ -18,10 +18,12 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/witness"
+	"github.com/marcelocantos/jago/rt/config"
 )
 
 // The tests of target T9's acceptance criteria, on the seeded
@@ -789,5 +791,37 @@ func TestT8WiringCheckOnTheBinary(t *testing.T) {
 	// for: refused, naming the key (finding F-g15-without-keys).
 	if _, refused := beansOf(t, res.Binary, "--seed.quiet=true"); !strings.Contains(refused, "seed.quiet") || !strings.Contains(refused, "allowed: (unset)") {
 		t.Errorf("--seed.quiet=true: %q", refused)
+	}
+}
+
+// An assertion that is not honoured answers nothing anywhere (finding
+// F-asserted-from-ignores-fingerprint): the wiring check's in-process
+// evaluation answers a condition only from the build's honoured
+// assertions, never from the decisions file or the witness, and a
+// voided assertion stops the build that the check runs.
+func TestT9UnhonouredAssertionAnswersNothing(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, _ := manifest(t, seed.jar, strings.Replace(decisionsFile(""), seed.conditionFP, "0"+seed.conditionFP[1:], 1))
+	_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) || questionByID(qe.Questions, "condition:seed.config.ExclaimCondition").Voided == nil {
+		t.Fatalf("a voided assertion did not stop the build: %v", err)
+	}
+	m, _ = manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	env, err := config.Load(&config.Args{Dir: t.TempDir(), Classpath: fstest.MapFS{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, refused := InProcessBeans(res, env); refused != "" {
+		t.Fatalf("with the assertion honoured: %s", refused)
+	}
+	res.Asserted = map[string]bool{}
+	if _, refused := InProcessBeans(res, env); !strings.Contains(refused, "ExclaimCondition") {
+		t.Errorf("without the honoured assertion the condition was answered: %q", refused)
 	}
 }

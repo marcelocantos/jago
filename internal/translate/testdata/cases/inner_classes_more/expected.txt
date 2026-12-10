@@ -1,0 +1,8 @@
+100 116 127 116 120 110 A/7/120/7/secret-A B/6/110/6/secret-B
+3 4 nested 4 cases.inner_classes_more.Main$Inner Deep cases.inner_classes_more.Main$Nested
+Hello, x from A #1 (1) | Hello, y from A #2 (1) | Hi, z from B #1 (110) | Local cases.inner_classes_more.Main$1Local
+6 6 4 5
+tmpl:pre1B tmpl:pre2B [ctor tmpl, init block tmpl, run, run] true true
+B0:7 anon0:7:0 B1:7 anon10:7:10 B2:7 anon20:7:20 8 15 107
+in-lambda AB
+anonymous object 12

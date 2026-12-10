@@ -134,6 +134,24 @@ func (f *fn) castFromAny(code string, to *jtype, n *frontend.Node) string {
 		if assert != "" && assert != g {
 			return "java.Cast[" + g + ", " + assert + "](" + code + ", " + strconv.Quote(dotted(to.name)) + ")"
 		}
+		if sam := tr.samOf(to.name); sam != nil && tr.repOf(to) == rFunc && !tr.spellsArgs(to) {
+			// The value may be a func, or an object of a class that
+			// implements the interface (it went through `any` as the
+			// object): then the func is the method value of its
+			// forwarder.
+			params, result := descTypes(sam.desc)
+			var types []string
+			if sam.member.Thread {
+				types = append(types, "*java.Thread")
+			}
+			for _, p := range params {
+				types = append(types, tr.goType(p))
+			}
+			method := capitalize(sam.name)
+			iface := "interface{ " + method + "(" + strings.Join(types, ", ") + ") " + tr.goType(result) + " }"
+			o := f.temp("o")
+			return "java.CastFn[" + g + "](" + code + ", " + strconv.Quote(dotted(to.name)) + ", func(" + o + " any) (" + g + ", bool) { if m, ok := " + o + ".(" + iface + "); ok { return m." + method + ", true }; return nil, false })"
+		}
 		return "java.CastTo[" + g + "](" + code + ", " + strconv.Quote(dotted(to.name)) + ")"
 	}
 	f.unsupported(n, "cast", "a cast to "+to.String())

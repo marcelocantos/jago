@@ -1,0 +1,9 @@
+16: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have
+20: unsupported-construct: string-identity: == on two String values compares references, which Go strings do not have
+24: unsupported-construct: array-covariance: an array of String used as an array of Object
+33: unsupported-construct: array-covariance: an array of String used as an array of Object
+37: unsupported-construct: pattern: DECONSTRUCTION_PATTERN in instanceof
+44: unmodelled-member: method java.util.Random.nextInt(I)I has no pack model entry
+48: unmodelled-member: method java.lang.Runtime.availableProcessors()I has no pack model entry
+52: unmodelled-member: method java.lang.reflect.Method.getName()Ljava/lang/String; has no pack model entry
+56: unmodelled-member: method java.util.List.parallelStream()Ljava/util/stream/Stream; has no pack model entry

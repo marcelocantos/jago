@@ -588,3 +588,20 @@ func ObjectsToStringOr(x any, def string) string {
 	}
 	return Str(x)
 }
+
+// CastFn is checkcast to a functional interface whose Go type is a
+// func: the value is a func of that type, or an object whose class
+// implements the interface, which adapt turns into the func.
+func CastFn[F any](x any, class string, adapt func(any) (F, bool)) F {
+	if x == nil {
+		var z F
+		return z
+	}
+	if f, ok := x.(F); ok {
+		return f
+	}
+	if f, ok := adapt(x); ok {
+		return f
+	}
+	panic(classCast(x, JDKClass(class)))
+}

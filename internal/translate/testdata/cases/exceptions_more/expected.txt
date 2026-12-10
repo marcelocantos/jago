@@ -1,0 +1,21 @@
+7 1 [try, finally 99]
+none [inner finally, outer finally 0]
+fatal<-[404] thing not found / cases.exceptions_more.Main$NotFound: [404] thing not found [inner caught 404, inner finally, outer finally 1]
+multi:ArithmeticException [inner finally, outer finally 2]
+multi:ClassCastException [inner finally, outer finally 3]
+[open a, open b, use a, use b, body done, close b, close a, finally]
+[open a, open b, use a, use b, close b, close a, caught use failed: b code=500, finally]
+[open a, open b, use a, use b, body done, close b, close a, caught close failed: a code=501, finally]
+[open a, open b, use a, use b, close b, close a, caught use failed: b code=500 suppressed=close failed: b suppressed=close failed: a, finally]
+[open a, open b, use a, use b, body done, close b, close a, caught close failed: b code=501 suppressed=close failed: a, finally]
+bottom [unwinding 2]
+other: iae true
+app: wrapped cause=app code=-1 true
+app: wrapped cause=[404] x not found code=-1 true
+[runtime:iae, checked:app, checked:[404] x not found]
+Fatal(cases.exceptions_more.Main$AppException: middle)>AppException(middle)>IllegalStateException(root)> cases.exceptions_more.Main$Fatal: cases.exceptions_more.Main$AppException: middle | java.lang.Error: an error | 2s2 | cases.exceptions_more.Main$NotFound: [404] z not found | [404] z not found | null java.lang.Exception java.lang.Exception: inner truetrue
+npe in synchronized
+java.lang.Error: custom error false
+4 6 Index 3 out of bounds for length 3
+/ by zero 2 Infinity
+throw null: Cannot throw exception because "null" is null

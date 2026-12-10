@@ -30,7 +30,7 @@ def wait_until(check, seconds, failure):
         time.sleep(2)
     raise RuntimeError(failure)
 
-def run(name):
+def run(name, reference=None):
     oldest = name == "reitti-oldest"
     service = next(s for s in frozen("corpus/corpus.yaml")["services"]
                    if s["name"] == ("reitti" if oldest else name))
@@ -77,8 +77,9 @@ def run(name):
         try:
             stage = "clone"
             with log.open("wb") as output:
-                command(["git", "clone", "--quiet", "--filter=blob:none", "--revision", pin, service["repo"], str(src)],
-                        stdout=output, stderr=sp.STDOUT, timeout=900)
+                clone_options = ["--reference", reference, "--dissociate"] if reference else ["--filter=blob:none"]
+                command(["git", "clone", "--quiet", *clone_options, "--revision", pin, service["repo"], str(src)],
+                        stdout=output, stderr=sp.STDOUT, timeout=3600)
                 assert command(["git","-C",src,"rev-parse","HEAD"],capture_output=True,text=True).stdout.strip()==pin
             stages[stage] = "PASS"
             cwd = src / recipe["subdir"]
@@ -200,4 +201,4 @@ def run(name):
         return int(bool(error))
 
 if __name__ == "__main__":
-    sys.exit(run(sys.argv[1]))
+    sys.exit(run(*sys.argv[1:]))

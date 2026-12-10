@@ -1,0 +1,12 @@
+archive	class	old kind	new kind	former via no longer shown
+mall	com/github/pagehelper/autoconfigure/PageHelperAutoConfiguration	lifecycle	definition-phase	-
+mall	com/macro/mall/config/SpringDocConfig	runtime-extension	definition-phase	-
+pet	org/springframework/samples/petclinic/system/WebConfiguration	runtime-extension	definition-phase	-
+rest	org/springframework/samples/petclinic/PetClinicApplication	unclassified	definition-phase	org/springframework/boot/web/servlet/support/SpringBootServletInitializer
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataOwnerRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetTypeRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataSpecialtyRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataUserRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVetRepository	data-repository	definition-phase	-
+rest	org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVisitRepository	data-repository	definition-phase	-

@@ -1,0 +1,5 @@
+class	bean	archive	configuration candidate	in measured scan	kept
+com/google/gson/Gson	gson	gson-2.13.2.jar	null	False	False
+com/google/gson/GsonBuilder	gsonBuilder	gson-2.13.2.jar	null	False	False
+io/lettuce/core/metrics/MicrometerOptions	micrometerOptions	lettuce-core-6.6.0.RELEASE.jar	null	False	False
+io/lettuce/core/resource/DefaultClientResources	lettuceClientResources	lettuce-core-6.6.0.RELEASE.jar	null	False	False

@@ -1,0 +1,16 @@
+archive	old rows	new rows	old only	new only
+lite	47155	143367	0	96212
+mall	139272	147265	0	7993
+pet	530	655	0	125
+r12/boot-labels-above	20	26	0	6
+r12/boot-labels-at	26	26	0	0
+r12/boot-labels-utf16	20	26	0	6
+r12/boot-labels-utf8	26	26	0	0
+r12/boot-typeuse	13	15	0	2
+r12/labels-above	20	26	0	6
+r12/labels-at	26	26	0	0
+r12/labels-utf16	20	26	0	6
+r12/labels-utf8	26	26	0	0
+r12/recipe	30	48	0	18
+r12/typeuse	13	15	0	2
+rest	3278	5833	0	2555

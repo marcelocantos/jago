@@ -1,0 +1,4 @@
+org/linlinjava/litemall/admin/task/AdminTaskStartupRunner	org/springframework/boot/ApplicationRunner
+org/linlinjava/litemall/wx/annotation/support/LoginUserHandlerMethodArgumentResolver	org/springframework/web/method/support/HandlerMethodArgumentResolver
+org/linlinjava/litemall/wx/config/WxWebMvcConfiguration	org/springframework/web/servlet/config/annotation/WebMvcConfigurer
+org/linlinjava/litemall/wx/task/TaskStartupRunner	org/springframework/boot/ApplicationRunner

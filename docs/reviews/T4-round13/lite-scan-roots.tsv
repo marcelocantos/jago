@@ -1,0 +1,16 @@
+scanner	package
+org.mybatis.spring.mapper.ClassPathMapperScanner	org.linlinjava.litemall.db.dao
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	com.github.xiaoymin.swaggerbootstrapui.plugin
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	com.github.xiaoymin.swaggerbootstrapui.service
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	com.github.xiaoymin.swaggerbootstrapui.web
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	org.linlinjava.litemall
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.schema
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.paths
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.plugins
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.readers.operation
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.readers.parameter
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.scanners
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.readers
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.schema
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.web
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger2.mappers

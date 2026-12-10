@@ -1,0 +1,1175 @@
+observation	class	detail	archive	kept	participant kind
+advice	org.linlinjava.litemall.admin.config.ShiroExceptionHandler		litemall-admin-api-0.1.0.jar	yes	runtime-extension
+advice	org.linlinjava.litemall.core.config.GlobalExceptionHandler		litemall-core-0.1.0.jar	yes	runtime-extension
+advised-by	org.linlinjava.litemall.admin.service.AdminGoodsService	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.service.AdminOrderService	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAdController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAdController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAddressController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAddressController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAdminController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAdminController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAftersaleController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAftersaleController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAuthController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminAuthController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminBrandController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminBrandController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCategoryController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCategoryController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCollectController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCollectController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCommentController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCommentController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminConfigController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminConfigController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCouponController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminCouponController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminDashbordController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminFeedbackController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminFeedbackController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminFootprintController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminFootprintController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminGoodsController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminGoodsController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminGrouponController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminGrouponController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminHistoryController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminIndexController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminIssueController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminIssueController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminKeywordController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminKeywordController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminLogController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminLogController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminNoticeController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminNoticeController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminOrderController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminOrderController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminProfileController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminProfileController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminRegionController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminRoleController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminRoleController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminStatController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminStatController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminStorageController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminStorageController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminTopicController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminTopicController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminUserController	org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor org.apache.shiro.spring.security.interceptor.AopAllianceAnnotationsAuthorizingMethodInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.admin.web.AdminUserController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-admin-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.core.notify.NotifyService	org.springframework.scheduling.annotation.AsyncAnnotationAdvisor org.springframework.scheduling.annotation.AnnotationAsyncExecutionInterceptor	litemall-core-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.service.WxOrderService	org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor org.springframework.transaction.interceptor.TransactionInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxAddressController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxAftersaleController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxAuthController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxBrandController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxCartController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxCatalogController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxCollectController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxCommentController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxCouponController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxFeedbackController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxFootprintController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxGoodsController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxGrouponController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxHomeController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxIssueController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxOrderController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxSearchController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxStorageController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxTopicController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+advised-by	org.linlinjava.litemall.wx.web.WxUserController	org.springframework.aop.support.DefaultPointcutAdvisor org.springframework.validation.beanvalidation.MethodValidationInterceptor	litemall-wx-api-0.1.0.jar	yes	absent
+argument-resolver	org.linlinjava.litemall.wx.annotation.support.LoginUserHandlerMethodArgumentResolver		litemall-wx-api-0.1.0.jar	yes	runtime-extension
+class-annotation	org.linlinjava.litemall.Application	org.mybatis.spring.annotation.MapperScan	BOOT-INF/classes	yes	definition-phase
+class-annotation	org.linlinjava.litemall.Application	org.springframework.boot.autoconfigure.SpringBootApplication	BOOT-INF/classes	yes	definition-phase
+class-annotation	org.linlinjava.litemall.Application	org.springframework.scheduling.annotation.EnableScheduling	BOOT-INF/classes	yes	definition-phase
+class-annotation	org.linlinjava.litemall.Application	org.springframework.transaction.annotation.EnableTransactionManagement	BOOT-INF/classes	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	com.github.xiaoymin.swaggerbootstrapui.annotations.EnableSwaggerBootstrapUI	litemall-admin-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	org.springframework.context.annotation.Configuration	litemall-admin-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	springfox.documentation.swagger2.annotations.EnableSwagger2	litemall-admin-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.KaptchaConfig	org.springframework.context.annotation.Configuration	litemall-admin-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	org.springframework.context.annotation.Configuration	litemall-admin-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	org.springframework.core.annotation.Order	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+class-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	org.springframework.web.bind.annotation.ControllerAdvice	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+class-annotation	org.linlinjava.litemall.admin.job.CouponJob	org.springframework.stereotype.Component	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.job.DbJob	org.springframework.stereotype.Component	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.job.OrderJob	org.springframework.stereotype.Component	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.service.AdminGoodsService	org.springframework.stereotype.Service	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.service.AdminOrderService	org.springframework.stereotype.Service	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.service.LogHelper	org.springframework.stereotype.Component	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.task.AdminTaskStartupRunner	org.springframework.stereotype.Component	litemall-admin-api-0.1.0.jar	yes	lifecycle
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminDashbordController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminDashbordController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminDashbordController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminHistoryController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminHistoryController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminLogController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminLogController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminLogController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRegionController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRegionController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRegionController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStatController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStatController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStatController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminUserController	org.springframework.validation.annotation.Validated	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminUserController	org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.admin.web.AdminUserController	org.springframework.web.bind.annotation.RestController	litemall-admin-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.config.AsyncConfig	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.AsyncConfig	org.springframework.scheduling.annotation.EnableAsync	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.CorsConfig	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	org.springframework.core.annotation.Order	litemall-core-0.1.0.jar	yes	runtime-extension
+class-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	org.springframework.web.bind.annotation.ControllerAdvice	litemall-core-0.1.0.jar	yes	runtime-extension
+class-annotation	org.linlinjava.litemall.core.config.JacksonConfig	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.ValidatorConfiguration	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.WxConfig	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.WxProperties	org.springframework.boot.context.properties.ConfigurationProperties	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.config.WxProperties	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration	org.springframework.boot.context.properties.EnableConfigurationProperties	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.express.config.ExpressProperties	org.springframework.boot.context.properties.ConfigurationProperties	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration	org.springframework.boot.context.properties.EnableConfigurationProperties	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.notify.config.NotifyProperties	org.springframework.boot.context.properties.ConfigurationProperties	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.qcode.QCodeService	org.springframework.stereotype.Service	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	org.springframework.boot.context.properties.EnableConfigurationProperties	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	org.springframework.context.annotation.Configuration	litemall-core-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.core.storage.config.StorageProperties	org.springframework.boot.context.properties.ConfigurationProperties	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.system.SystemInistService	org.springframework.stereotype.Component	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.task.TaskService	org.springframework.stereotype.Component	litemall-core-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.core.util.BeanUtil	org.springframework.stereotype.Component	litemall-core-0.1.0.jar	yes	container-access
+class-annotation	org.linlinjava.litemall.db.service.CouponAssignService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.CouponVerifyService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallAdService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallAddressService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallAdminService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallAftersaleService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallBrandService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCartService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCategoryService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCollectService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCommentService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCouponService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallCouponUserService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallFeedbackService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallFootprintService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGoodsAttributeService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGoodsProductService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGoodsService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGoodsSpecificationService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGrouponRulesService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallGrouponService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallIssueService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallKeywordService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallLogService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallNoticeAdminService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallNoticeService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallOrderGoodsService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallOrderService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallPermissionService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallRegionService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallRoleService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallSearchHistoryService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallStorageService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallSystemConfigService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallTopicService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.LitemallUserService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.db.service.StatService	org.springframework.stereotype.Service	litemall-db-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	com.github.xiaoymin.swaggerbootstrapui.annotations.EnableSwaggerBootstrapUI	litemall-wx-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	org.springframework.context.annotation.Configuration	litemall-wx-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	springfox.documentation.swagger2.annotations.EnableSwagger2	litemall-wx-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration	org.springframework.context.annotation.Configuration	litemall-wx-api-0.1.0.jar	yes	definition-phase
+class-annotation	org.linlinjava.litemall.wx.service.GetRegionService	org.springframework.stereotype.Component	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.service.UserInfoService	org.springframework.stereotype.Service	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.service.WxGrouponRuleService	org.springframework.stereotype.Service	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.service.WxOrderService	org.springframework.stereotype.Service	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.task.TaskStartupRunner	org.springframework.stereotype.Component	litemall-wx-api-0.1.0.jar	yes	lifecycle
+class-annotation	org.linlinjava.litemall.wx.web.WxAddressController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAddressController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAddressController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAuthController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAuthController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxAuthController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxBrandController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxBrandController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxBrandController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCartController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCartController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCartController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCollectController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCollectController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCollectController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCommentController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCommentController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCommentController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCouponController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCouponController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxCouponController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFeedbackController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFeedbackController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFeedbackController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFootprintController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFootprintController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxFootprintController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxHomeController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxHomeController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxHomeController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxIndexController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxIndexController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxIssueController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxIssueController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxIssueController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxMsgController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxMsgController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxOrderController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxOrderController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxOrderController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxSearchController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxSearchController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxSearchController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxStorageController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxStorageController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxStorageController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxTopicController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxTopicController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxTopicController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxUserController	org.springframework.validation.annotation.Validated	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxUserController	org.springframework.web.bind.annotation.RequestMapping	litemall-wx-api-0.1.0.jar	yes	absent
+class-annotation	org.linlinjava.litemall.wx.web.WxUserController	org.springframework.web.bind.annotation.RestController	litemall-wx-api-0.1.0.jar	yes	absent
+configuration-properties	org.linlinjava.litemall.core.config.WxProperties	wxProperties litemall.wx	litemall-core-0.1.0.jar	yes	definition-phase
+configuration-properties	org.linlinjava.litemall.core.express.config.ExpressProperties	litemall.express-org.linlinjava.litemall.core.express.config.ExpressProperties litemall.express	litemall-core-0.1.0.jar	yes	absent
+configuration-properties	org.linlinjava.litemall.core.notify.config.NotifyProperties	litemall.notify-org.linlinjava.litemall.core.notify.config.NotifyProperties litemall.notify	litemall-core-0.1.0.jar	yes	absent
+configuration-properties	org.linlinjava.litemall.core.storage.config.StorageProperties	litemall.storage-org.linlinjava.litemall.core.storage.config.StorageProperties litemall.storage	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.Application$$EnhancerBySpringCGLIB$$b4c45dda	application full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration$$EnhancerBySpringCGLIB$$6c859476	adminSwagger2Configuration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.admin.config.KaptchaConfig$$EnhancerBySpringCGLIB$$a880beb5	kaptchaConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.admin.config.ShiroConfig	defaultAdvisorAutoProxyCreator null	litemall-admin-api-0.1.0.jar	yes	definition-phase
+definition	org.linlinjava.litemall.admin.config.ShiroConfig$$EnhancerBySpringCGLIB$$3c1e7704	shiroConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	shiroExceptionHandler lite	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+definition	org.linlinjava.litemall.admin.job.CouponJob	couponJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.job.DbJob	dbJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.job.OrderJob	orderJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.service.AdminGoodsService	adminGoodsService lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.service.AdminOrderService	adminOrderService lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.service.LogHelper	logHelper lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.task.AdminTaskStartupRunner	adminTaskStartupRunner lite	litemall-admin-api-0.1.0.jar	yes	lifecycle
+definition	org.linlinjava.litemall.admin.web.AdminAdController	adminAdController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminAddressController	adminAddressController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminAdminController	adminAdminController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminAftersaleController	adminAftersaleController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminAuthController	adminAuthController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminBrandController	adminBrandController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminCategoryController	adminCategoryController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminCollectController	adminCollectController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminCommentController	adminCommentController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminConfigController	adminConfigController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminCouponController	adminCouponController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminDashbordController	adminDashbordController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminFeedbackController	adminFeedbackController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminFootprintController	adminFootprintController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminGoodsController	adminGoodsController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminGrouponController	adminGrouponController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminHistoryController	adminHistoryController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminIndexController	adminIndexController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminIssueController	adminIssueController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminKeywordController	adminKeywordController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminLogController	adminLogController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminNoticeController	adminNoticeController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminOrderController	adminOrderController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminProfileController	adminProfileController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminRegionController	adminRegionController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminRoleController	adminRoleController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminStatController	adminStatController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminStorageController	adminStorageController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminTopicController	adminTopicController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.admin.web.AdminUserController	adminUserController lite	litemall-admin-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.config.AsyncConfig$$EnhancerBySpringCGLIB$$bff58f8b	asyncConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.config.CorsConfig$$EnhancerBySpringCGLIB$$2dc17e8a	corsConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.config.GlobalExceptionHandler	globalExceptionHandler lite	litemall-core-0.1.0.jar	yes	runtime-extension
+definition	org.linlinjava.litemall.core.config.JacksonConfig$$EnhancerBySpringCGLIB$$c60632c2	jacksonConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.config.ValidatorConfiguration$$EnhancerBySpringCGLIB$$bb04f1f	validatorConfiguration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.config.WxConfig$$EnhancerBySpringCGLIB$$ba4f66fe	wxConfig full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.config.WxProperties$$EnhancerBySpringCGLIB$$fc0cbe0f	wxProperties full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration$$EnhancerBySpringCGLIB$$7279c0b4	expressAutoConfiguration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.express.config.ExpressProperties	litemall.express-org.linlinjava.litemall.core.express.config.ExpressProperties null	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration$$EnhancerBySpringCGLIB$$4b2552a6	notifyAutoConfiguration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.notify.config.NotifyProperties	litemall.notify-org.linlinjava.litemall.core.notify.config.NotifyProperties null	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.qcode.QCodeService	QCodeService lite	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration$$EnhancerBySpringCGLIB$$ced77814	storageAutoConfiguration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.core.storage.config.StorageProperties	litemall.storage-org.linlinjava.litemall.core.storage.config.StorageProperties null	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.system.SystemInistService	systemInistService lite	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.task.TaskService	taskService lite	litemall-core-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.core.util.BeanUtil	beanUtil lite	litemall-core-0.1.0.jar	yes	container-access
+definition	org.linlinjava.litemall.db.service.CouponAssignService	couponAssignService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.CouponVerifyService	couponVerifyService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallAdService	litemallAdService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallAddressService	litemallAddressService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallAdminService	litemallAdminService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallAftersaleService	litemallAftersaleService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallBrandService	litemallBrandService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCartService	litemallCartService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCategoryService	litemallCategoryService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCollectService	litemallCollectService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCommentService	litemallCommentService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCouponService	litemallCouponService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallCouponUserService	litemallCouponUserService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallFeedbackService	litemallFeedbackService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallFootprintService	litemallFootprintService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGoodsAttributeService	litemallGoodsAttributeService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGoodsProductService	litemallGoodsProductService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGoodsService	litemallGoodsService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGoodsSpecificationService	litemallGoodsSpecificationService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGrouponRulesService	litemallGrouponRulesService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallGrouponService	litemallGrouponService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallIssueService	litemallIssueService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallKeywordService	litemallKeywordService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallLogService	litemallLogService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallNoticeAdminService	litemallNoticeAdminService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallNoticeService	litemallNoticeService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallOrderGoodsService	litemallOrderGoodsService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallOrderService	litemallOrderService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallPermissionService	litemallPermissionService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallRegionService	litemallRegionService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallRoleService	litemallRoleService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallSearchHistoryService	litemallSearchHistoryService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallStorageService	litemallStorageService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallSystemConfigService	litemallSystemConfigService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallTopicService	litemallTopicService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.LitemallUserService	litemallUserService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.db.service.StatService	statService lite	litemall-db-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.config.WxSwagger2Configuration$$EnhancerBySpringCGLIB$$667f3558	wxSwagger2Configuration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration$$EnhancerBySpringCGLIB$$28d949da	wxWebMvcConfiguration full	runtime-generated	n/a	n/a
+definition	org.linlinjava.litemall.wx.service.GetRegionService	getRegionService lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.service.UserInfoService	userInfoService lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.service.WxGrouponRuleService	wxGrouponRuleService lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.service.WxOrderService	wxOrderService lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.task.TaskStartupRunner	taskStartupRunner lite	litemall-wx-api-0.1.0.jar	yes	lifecycle
+definition	org.linlinjava.litemall.wx.web.WxAddressController	wxAddressController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxAftersaleController	wxAftersaleController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxAuthController	wxAuthController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxBrandController	wxBrandController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxCartController	wxCartController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxCatalogController	wxCatalogController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxCollectController	wxCollectController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxCommentController	wxCommentController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxCouponController	wxCouponController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxFeedbackController	wxFeedbackController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxFootprintController	wxFootprintController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxGoodsController	wxGoodsController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxGrouponController	wxGrouponController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxHomeController	wxHomeController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxIndexController	wxIndexController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxIssueController	wxIssueController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxMsgController	wxMsgController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxOrderController	wxOrderController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxSearchController	wxSearchController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxStorageController	wxStorageController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxTopicController	wxTopicController lite	litemall-wx-api-0.1.0.jar	yes	absent
+definition	org.linlinjava.litemall.wx.web.WxUserController	wxUserController lite	litemall-wx-api-0.1.0.jar	yes	absent
+factory	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	adminDocket adminDocket	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.KaptchaConfig	kaptchaProducer kaptchaProducer	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.ShiroConfig	authorizationAttributeSourceAdvisor authorizationAttributeSourceAdvisor	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.ShiroConfig	defaultWebSecurityManager defaultWebSecurityManager	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.ShiroConfig	realm realm	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.ShiroConfig	sessionManager sessionManager	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.admin.config.ShiroConfig	shiroFilterFactoryBean shiroFilterFactoryBean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.CorsConfig	corsFilter corsFilter	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.JacksonConfig	customJackson customJackson	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.ValidatorConfiguration	validator validator	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.WxConfig	wxMaConfig wxMaConfig	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.WxConfig	wxMaService wxMaService	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.WxConfig	wxPayConfig wxPayConfig	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.config.WxConfig	wxPayService wxPayService	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration	expressService expressService	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration	notifyService notifyService	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	aliyunStorage aliyunStorage	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	localStorage localStorage	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	qiniuStorage qiniuStorage	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	storageService storageService	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	tencentStorage tencentStorage	litemall-core-0.1.0.jar	yes	definition-phase
+factory	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	wxDocket wxDocket	litemall-wx-api-0.1.0.jar	yes	definition-phase
+initialized-self	org.linlinjava.litemall.core.system.SystemInistService	systemInistService true	litemall-core-0.1.0.jar	yes	absent
+initialized-self	org.linlinjava.litemall.core.task.TaskService	taskService true	litemall-core-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.authc.LogoutAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.authz.Authorizer	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.authz.permission.PermissionResolverAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.authz.permission.RolePermissionResolverAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.cache.CacheManagerAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.realm.Realm	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.util.Initializable	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	org.apache.shiro.util.Nameable	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.cache.CacheManagerAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.event.EventBusAware	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.session.mgt.NativeSessionManager	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.session.mgt.SessionManager	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.session.mgt.ValidatingSessionManager	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.util.Destroyable	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	org.apache.shiro.web.session.mgt.WebSessionManager	litemall-admin-api-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.admin.task.AdminTaskStartupRunner	org.springframework.boot.ApplicationRunner	litemall-admin-api-0.1.0.jar	yes	lifecycle
+interface	org.linlinjava.litemall.core.config.JacksonConfig$1	org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer	litemall-core-0.1.0.jar	yes	unclassified
+interface	org.linlinjava.litemall.core.storage.AliyunStorage	org.linlinjava.litemall.core.storage.Storage	litemall-core-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.core.storage.LocalStorage	org.linlinjava.litemall.core.storage.Storage	litemall-core-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.core.storage.QiniuStorage	org.linlinjava.litemall.core.storage.Storage	litemall-core-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.core.storage.TencentStorage	org.linlinjava.litemall.core.storage.Storage	litemall-core-0.1.0.jar	yes	absent
+interface	org.linlinjava.litemall.core.util.BeanUtil	org.springframework.context.ApplicationContextAware	litemall-core-0.1.0.jar	yes	container-access
+interface	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration	org.springframework.web.servlet.config.annotation.WebMvcConfigurer	litemall-wx-api-0.1.0.jar	yes	definition-phase
+interface	org.linlinjava.litemall.wx.task.TaskStartupRunner	org.springframework.boot.ApplicationRunner	litemall-wx-api-0.1.0.jar	yes	lifecycle
+mapper	org.linlinjava.litemall.db.dao.GoodsProductMapper	goodsProductMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallAdMapper	litemallAdMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallAddressMapper	litemallAddressMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallAdminMapper	litemallAdminMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallAftersaleMapper	litemallAftersaleMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallBrandMapper	litemallBrandMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCartMapper	litemallCartMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCategoryMapper	litemallCategoryMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCollectMapper	litemallCollectMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCommentMapper	litemallCommentMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCouponMapper	litemallCouponMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallCouponUserMapper	litemallCouponUserMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallFeedbackMapper	litemallFeedbackMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallFootprintMapper	litemallFootprintMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGoodsAttributeMapper	litemallGoodsAttributeMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGoodsMapper	litemallGoodsMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGoodsProductMapper	litemallGoodsProductMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGoodsSpecificationMapper	litemallGoodsSpecificationMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGrouponMapper	litemallGrouponMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallGrouponRulesMapper	litemallGrouponRulesMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallIssueMapper	litemallIssueMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallKeywordMapper	litemallKeywordMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallLogMapper	litemallLogMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallNoticeAdminMapper	litemallNoticeAdminMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallNoticeMapper	litemallNoticeMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallOrderGoodsMapper	litemallOrderGoodsMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallOrderMapper	litemallOrderMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallPermissionMapper	litemallPermissionMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallRegionMapper	litemallRegionMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallRoleMapper	litemallRoleMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallSearchHistoryMapper	litemallSearchHistoryMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallStorageMapper	litemallStorageMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallSystemMapper	litemallSystemMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallTopicMapper	litemallTopicMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.LitemallUserMapper	litemallUserMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.OrderMapper	orderMapper	litemall-db-0.1.0.jar	yes	absent
+mapper	org.linlinjava.litemall.db.dao.StatMapper	statMapper	litemall-db-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	adminDocket org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.KaptchaConfig	kaptchaProducer org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	authorizationAttributeSourceAdvisor org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	defaultAdvisorAutoProxyCreator org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	defaultAdvisorAutoProxyCreator org.springframework.context.annotation.DependsOn	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	defaultWebSecurityManager org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	realm org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	sessionManager org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroConfig	shiroFilterFactoryBean org.springframework.context.annotation.Bean	litemall-admin-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	unauthenticatedHandler org.springframework.web.bind.annotation.ExceptionHandler	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	unauthenticatedHandler org.springframework.web.bind.annotation.ResponseBody	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	unauthorizedHandler org.springframework.web.bind.annotation.ExceptionHandler	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	unauthorizedHandler org.springframework.web.bind.annotation.ResponseBody	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.admin.job.CouponJob	checkCouponExpired org.springframework.scheduling.annotation.Scheduled	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.job.DbJob	backup org.springframework.scheduling.annotation.Scheduled	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.job.OrderJob	checkOrderComment org.springframework.scheduling.annotation.Scheduled	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.job.OrderJob	checkOrderUnconfirm org.springframework.scheduling.annotation.Scheduled	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.service.AdminGoodsService	create org.springframework.transaction.annotation.Transactional	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.service.AdminGoodsService	delete org.springframework.transaction.annotation.Transactional	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.service.AdminGoodsService	update org.springframework.transaction.annotation.Transactional	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.service.AdminOrderService	refund org.springframework.transaction.annotation.Transactional	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAddressController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAdminController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchRecept org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchRecept org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchRecept org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchReject org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchReject org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	batchReject org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	recept org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	recept org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	recept org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	refund org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	refund org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	refund org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	reject org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	reject org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAftersaleController	reject org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	info org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	info org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	kaptcha org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	login org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	logout org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	logout org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	page401 org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	page403 org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminAuthController	pageIndex org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminBrandController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	catL1 org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	catL1 org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCategoryController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCollectController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCommentController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	lisOrder org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	lisOrder org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	lisOrder org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listExpress org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listExpress org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listExpress org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listMall org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listMall org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listMall org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listWx org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listWx org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	listWx org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateExpress org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateExpress org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateExpress org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateMall org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateMall org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateMall org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateOrder org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateOrder org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateOrder org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateWx org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateWx org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminConfigController	updateWx org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	listuser org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	listuser org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	listuser org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminCouponController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminDashbordController	info org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFeedbackController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminFootprintController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	detail org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	detail org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	detail org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	list2 org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGoodsController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	listRecord org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	listRecord org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	listRecord org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminGrouponController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminHistoryController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminHistoryController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminHistoryController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	admin org.apache.shiro.authz.annotation.RequiresRoles	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	admin org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	admin2 org.apache.shiro.authz.annotation.RequiresRoles	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	admin2 org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	authn org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	authn org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	guest org.apache.shiro.authz.annotation.RequiresGuest	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	guest org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	index org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	user org.apache.shiro.authz.annotation.RequiresUser	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	user org.springframework.web.bind.annotation.RequestMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	write org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	write org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIndexController	write org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminIssueController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminKeywordController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminLogController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminLogController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminLogController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	batchDelete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	batchDelete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	batchDelete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminNoticeController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	channel org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	detail org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	detail org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	detail org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	pay org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	pay org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	pay org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	refund org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	refund org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	refund org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	reply org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	reply org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	reply org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	ship org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	ship org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminOrderController	ship org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	bcatNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	bcatNotice org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	brmNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	brmNotice org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	catNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	catNotice org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	create org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	lsNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	lsNotice org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	nNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	nNotice org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	rmNotice org.apache.shiro.authz.annotation.RequiresAuthentication	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminProfileController	rmNotice org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRegionController	clist org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRegionController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	getPermissions org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	getPermissions org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	getPermissions org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	options org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	updatePermissions org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	updatePermissions org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminRoleController	updatePermissions org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statGoods org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statGoods org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statGoods org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statOrder org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statOrder org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statOrder org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statUser org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statUser org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStatController	statUser org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	read org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminStorageController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	batchDelete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	batchDelete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	batchDelete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	create org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	create org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	create org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	delete org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	delete org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	delete org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	read org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	read org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	read org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	update org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	update org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminTopicController	update org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	list org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	list org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	list org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userDetail org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userDetail org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userDetail org.springframework.web.bind.annotation.GetMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userUpdate org.apache.shiro.authz.annotation.RequiresPermissions	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userUpdate org.linlinjava.litemall.admin.annotation.RequiresPermissionsDesc	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.admin.web.AdminUserController	userUpdate org.springframework.web.bind.annotation.PostMapping	litemall-admin-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.core.config.CorsConfig	corsFilter org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	badArgumentHandler org.springframework.web.bind.annotation.ExceptionHandler	litemall-core-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	badArgumentHandler org.springframework.web.bind.annotation.ResponseBody	litemall-core-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	seriousHandler org.springframework.web.bind.annotation.ExceptionHandler	litemall-core-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.core.config.GlobalExceptionHandler	seriousHandler org.springframework.web.bind.annotation.ResponseBody	litemall-core-0.1.0.jar	yes	runtime-extension
+method-annotation	org.linlinjava.litemall.core.config.JacksonConfig	customJackson org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.JacksonConfig	customJackson org.springframework.core.annotation.Order	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.ValidatorConfiguration	validator org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.WxConfig	wxMaConfig org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.WxConfig	wxMaService org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.WxConfig	wxPayConfig org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.config.WxConfig	wxPayService org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration	expressService org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.notify.NotifyService	notifyMail org.springframework.scheduling.annotation.Async	litemall-core-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.core.notify.NotifyService	notifySms org.springframework.scheduling.annotation.Async	litemall-core-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.core.notify.NotifyService	notifySmsTemplate org.springframework.scheduling.annotation.Async	litemall-core-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration	notifyService org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	aliyunStorage org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	localStorage org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	qiniuStorage org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	storageService org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	tencentStorage org.springframework.context.annotation.Bean	litemall-core-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	wxDocket org.springframework.context.annotation.Bean	litemall-wx-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration	getMessageCodesResolver org.springframework.lang.Nullable	litemall-wx-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration	getValidator org.springframework.lang.Nullable	litemall-wx-api-0.1.0.jar	yes	definition-phase
+method-annotation	org.linlinjava.litemall.wx.service.WxOrderService	cancel org.springframework.transaction.annotation.Transactional	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.service.WxOrderService	h5pay org.springframework.transaction.annotation.Transactional	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.service.WxOrderService	payNotify org.springframework.transaction.annotation.Transactional	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.service.WxOrderService	prepay org.springframework.transaction.annotation.Transactional	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.service.WxOrderService	submit org.springframework.transaction.annotation.Transactional	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAddressController	delete org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAddressController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAddressController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAddressController	save org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	cancel org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAftersaleController	submit org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	bindPhone org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	captcha org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	info org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	login org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	loginByWeixin org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	logout org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	profile org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	register org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	registerCaptcha org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	reset org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxAuthController	resetPhone org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxBrandController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxBrandController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	add org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	checked org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	checkout org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	delete org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	fastadd org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	goodscount org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	index org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCartController	update org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	current org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	getFirstCategory org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	getSecondCategory org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	index org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCatalogController	queryAll org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCollectController	addordelete org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCollectController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCommentController	count org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCommentController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCommentController	post org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCouponController	exchange org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCouponController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCouponController	mylist org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCouponController	receive org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxCouponController	selectlist org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxFeedbackController	submit org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxFootprintController	delete org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxFootprintController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	category org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	count org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGoodsController	related org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	join org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxGrouponController	my org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxHomeController	about org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxHomeController	cache org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxHomeController	index org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxIndexController	index org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxIssueController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxMsgController	config org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxMsgController	config org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	cancel org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	comment org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	confirm org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	delete org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	goods org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	h5pay org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	payNotify org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	prepay org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	refund org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxOrderController	submit org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxSearchController	clearhistory org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxSearchController	helper org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxSearchController	index org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxStorageController	download org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxStorageController	fetch org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxStorageController	upload org.springframework.web.bind.annotation.PostMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxTopicController	detail org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxTopicController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxTopicController	related org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+method-annotation	org.linlinjava.litemall.wx.web.WxUserController	list org.springframework.web.bind.annotation.GetMapping	litemall-wx-api-0.1.0.jar	yes	absent
+scheduled	org.linlinjava.litemall.admin.job.CouponJob	checkCouponExpired	litemall-admin-api-0.1.0.jar	yes	absent
+scheduled	org.linlinjava.litemall.admin.job.DbJob	backup	litemall-admin-api-0.1.0.jar	yes	absent
+scheduled	org.linlinjava.litemall.admin.job.OrderJob	checkOrderComment	litemall-admin-api-0.1.0.jar	yes	absent
+scheduled	org.linlinjava.litemall.admin.job.OrderJob	checkOrderUnconfirm	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.Application	application full	BOOT-INF/classes	yes	definition-phase
+singleton	org.linlinjava.litemall.admin.config.AdminSwagger2Configuration	adminSwagger2Configuration full	litemall-admin-api-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.admin.config.KaptchaConfig	kaptchaConfig full	litemall-admin-api-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.admin.config.ShiroConfig	shiroConfig full	litemall-admin-api-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.admin.config.ShiroExceptionHandler	shiroExceptionHandler lite	litemall-admin-api-0.1.0.jar	yes	runtime-extension
+singleton	org.linlinjava.litemall.admin.job.CouponJob	couponJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.job.DbJob	dbJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.job.OrderJob	orderJob lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.service.AdminGoodsService	adminGoodsService lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.service.AdminOrderService	adminOrderService lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.service.LogHelper	logHelper lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.shiro.AdminAuthorizingRealm	realm null	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.shiro.AdminWebSessionManager	sessionManager null	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.task.AdminTaskStartupRunner	adminTaskStartupRunner lite	litemall-admin-api-0.1.0.jar	yes	lifecycle
+singleton	org.linlinjava.litemall.admin.web.AdminAdController	adminAdController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminAddressController	adminAddressController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminAdminController	adminAdminController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminAftersaleController	adminAftersaleController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminAuthController	adminAuthController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminBrandController	adminBrandController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminCategoryController	adminCategoryController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminCollectController	adminCollectController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminCommentController	adminCommentController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminConfigController	adminConfigController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminCouponController	adminCouponController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminDashbordController	adminDashbordController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminFeedbackController	adminFeedbackController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminFootprintController	adminFootprintController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminGoodsController	adminGoodsController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminGrouponController	adminGrouponController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminHistoryController	adminHistoryController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminIndexController	adminIndexController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminIssueController	adminIssueController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminKeywordController	adminKeywordController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminLogController	adminLogController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminNoticeController	adminNoticeController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminOrderController	adminOrderController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminProfileController	adminProfileController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminRegionController	adminRegionController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminRoleController	adminRoleController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminStatController	adminStatController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminStorageController	adminStorageController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminTopicController	adminTopicController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.admin.web.AdminUserController	adminUserController lite	litemall-admin-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.config.AsyncConfig	asyncConfig full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.config.CorsConfig	corsConfig full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.config.GlobalExceptionHandler	globalExceptionHandler lite	litemall-core-0.1.0.jar	yes	runtime-extension
+singleton	org.linlinjava.litemall.core.config.JacksonConfig	jacksonConfig full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.config.JacksonConfig$1	customJackson null	litemall-core-0.1.0.jar	yes	unclassified
+singleton	org.linlinjava.litemall.core.config.ValidatorConfiguration	validatorConfiguration full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.config.WxConfig	wxConfig full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.config.WxProperties	wxProperties full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.express.ExpressService	expressService null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.express.config.ExpressAutoConfiguration	expressAutoConfiguration full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.express.config.ExpressProperties	litemall.express-org.linlinjava.litemall.core.express.config.ExpressProperties null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.notify.NotifyService	notifyService null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.notify.config.NotifyAutoConfiguration	notifyAutoConfiguration full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.notify.config.NotifyProperties	litemall.notify-org.linlinjava.litemall.core.notify.config.NotifyProperties null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.qcode.QCodeService	QCodeService lite	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.AliyunStorage	aliyunStorage null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.LocalStorage	localStorage null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.QiniuStorage	qiniuStorage null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.StorageService	storageService null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.TencentStorage	tencentStorage null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.storage.config.StorageAutoConfiguration	storageAutoConfiguration full	litemall-core-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.core.storage.config.StorageProperties	litemall.storage-org.linlinjava.litemall.core.storage.config.StorageProperties null	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.system.SystemInistService	systemInistService lite	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.task.TaskService	taskService lite	litemall-core-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.core.util.BeanUtil	beanUtil lite	litemall-core-0.1.0.jar	yes	container-access
+singleton	org.linlinjava.litemall.db.service.CouponAssignService	couponAssignService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.CouponVerifyService	couponVerifyService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallAdService	litemallAdService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallAddressService	litemallAddressService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallAdminService	litemallAdminService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallAftersaleService	litemallAftersaleService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallBrandService	litemallBrandService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCartService	litemallCartService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCategoryService	litemallCategoryService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCollectService	litemallCollectService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCommentService	litemallCommentService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCouponService	litemallCouponService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallCouponUserService	litemallCouponUserService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallFeedbackService	litemallFeedbackService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallFootprintService	litemallFootprintService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGoodsAttributeService	litemallGoodsAttributeService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGoodsProductService	litemallGoodsProductService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGoodsService	litemallGoodsService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGoodsSpecificationService	litemallGoodsSpecificationService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGrouponRulesService	litemallGrouponRulesService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallGrouponService	litemallGrouponService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallIssueService	litemallIssueService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallKeywordService	litemallKeywordService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallLogService	litemallLogService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallNoticeAdminService	litemallNoticeAdminService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallNoticeService	litemallNoticeService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallOrderGoodsService	litemallOrderGoodsService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallOrderService	litemallOrderService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallPermissionService	litemallPermissionService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallRegionService	litemallRegionService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallRoleService	litemallRoleService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallSearchHistoryService	litemallSearchHistoryService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallStorageService	litemallStorageService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallSystemConfigService	litemallSystemConfigService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallTopicService	litemallTopicService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.LitemallUserService	litemallUserService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.db.service.StatService	statService lite	litemall-db-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.config.WxSwagger2Configuration	wxSwagger2Configuration full	litemall-wx-api-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.wx.config.WxWebMvcConfiguration	wxWebMvcConfiguration full	litemall-wx-api-0.1.0.jar	yes	definition-phase
+singleton	org.linlinjava.litemall.wx.service.GetRegionService	getRegionService lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.service.UserInfoService	userInfoService lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.service.WxGrouponRuleService	wxGrouponRuleService lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.service.WxOrderService	wxOrderService lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.task.TaskStartupRunner	taskStartupRunner lite	litemall-wx-api-0.1.0.jar	yes	lifecycle
+singleton	org.linlinjava.litemall.wx.web.WxAddressController	wxAddressController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxAftersaleController	wxAftersaleController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxAuthController	wxAuthController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxBrandController	wxBrandController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxCartController	wxCartController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxCatalogController	wxCatalogController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxCollectController	wxCollectController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxCommentController	wxCommentController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxCouponController	wxCouponController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxFeedbackController	wxFeedbackController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxFootprintController	wxFootprintController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxGoodsController	wxGoodsController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxGrouponController	wxGrouponController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxHomeController	wxHomeController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxIndexController	wxIndexController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxIssueController	wxIssueController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxMsgController	wxMsgController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxOrderController	wxOrderController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxSearchController	wxSearchController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxStorageController	wxStorageController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxTopicController	wxTopicController lite	litemall-wx-api-0.1.0.jar	yes	absent
+singleton	org.linlinjava.litemall.wx.web.WxUserController	wxUserController lite	litemall-wx-api-0.1.0.jar	yes	absent

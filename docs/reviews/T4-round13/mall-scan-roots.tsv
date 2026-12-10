@@ -1,0 +1,6 @@
+scanner	package
+org.mybatis.spring.mapper.ClassPathMapperScanner	com.macro.mall.dao
+org.mybatis.spring.mapper.ClassPathMapperScanner	com.macro.mall.mapper
+org.springframework.boot.jackson.JsonMixinModuleEntries$JsonMixinComponentScanner	com.macro.mall
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	com.macro.mall
+org.springframework.data.repository.config.RepositoryComponentProvider	com.macro.mall

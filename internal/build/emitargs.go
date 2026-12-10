@@ -212,8 +212,11 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 				return nil, fmt.Errorf("stage 5: the witness facts of %q do not say whether %s writes a body (an older witness): record them again with jago witness", first.rc.Name, r.Method)
 			}
 		}
-		if err := mvc.ConverterRefusal(); err != nil {
-			return nil, &opReplan{op: in.ops[0], all: true, blocker: &LaterBlocker{Stage: "web", What: err.Error(), Count: 1}}
+		// An unmodelled converter no longer sends the operations back:
+		// the binary forwards to Java each request it may serve (rt/web
+		// W42); the plan only needs the inventory, checked above.
+		if _, err := mvc.ConverterPlan(); err != nil {
+			return nil, fmt.Errorf("stage 5: %w", err)
 		}
 	}
 	a := &gen.EmitArgs{
@@ -230,6 +233,11 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		// The emitted proxy is held to the chains the application built
 		// (rt/security S32).
 		chains := func(r *referenceEnv) ([][]string, error) {
+			if r.facts.Chains == nil {
+				// Absent, not empty: the witness writes the field even
+				// with no chains, so these facts predate it.
+				return nil, fmt.Errorf("stage 5: the witness facts of %q record no security filter chains (made by a witness older than security_chains): record them again with jago witness", r.rc.Name)
+			}
 			out := [][]string{}
 			for _, c := range r.facts.Chains {
 				if c.Error != "" {

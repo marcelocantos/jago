@@ -639,10 +639,11 @@ func jagoRun(args []string) (status int) {
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}
-	// The application's message converters must be the ones the pack
-	// models (the witness records them; the build refuses facts that do
-	// not).
-	if err := mvc.ConverterRefusal(); err != nil {
+	// The application's message converters, each marked modelled or not
+	// (the witness records them; the build refuses facts that do not): a
+	// request to a converted operation that an unmodelled one may read or
+	// write goes through the proxy to Java (rt/web W42, W46).
+	if wcfg.Converters, err = mvc.ConverterPlan(); err != nil {
 		return jagoRefuse("%v", err)
 	}
 	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
@@ -759,7 +760,7 @@ func sortedKeys[V any](m map[string]V) []string {
 
 // ---- wiring
 
-var tmplRef = regexp.MustCompile(`\$(dep|opt)\(([^)]+)\)|\$env`)
+var tmplRef = regexp.MustCompile(`\$(dep|opt)\(([^)]+)\)|\$env|\$container`)
 
 // goTypeOfBean is the Go type a bean of a Java type has in generated
 // code.
@@ -1362,8 +1363,11 @@ func (e *emitter) beanMethodFactory(b *strings.Builder, impl *BeanImpl) {
 func (e *emitter) packFactory(b *strings.Builder, impl *BeanImpl) {
 	bean := impl.Pack
 	expr := tmplRef.ReplaceAllStringFunc(bean.Go, func(s string) string {
-		if s == "$env" {
+		switch s {
+		case "$env":
 			return "env"
+		case "$container":
+			return "k"
 		}
 		m := tmplRef.FindStringSubmatch(s)
 		typ := strings.ReplaceAll(m[2], ".", "/")

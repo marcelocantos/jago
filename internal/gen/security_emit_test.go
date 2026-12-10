@@ -8,6 +8,8 @@ import (
 	"go/token"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/packs"
 )
 
 // TestSecurityProxyIsHeldToTheWitnessChains: the emitted
@@ -45,5 +47,18 @@ func TestSecurityProxyIsHeldToTheWitnessChains(t *testing.T) {
 	e.securityProxy(&b)
 	if b.Len() != 0 {
 		t.Errorf("emitted without Spring Security: %s", b.String())
+	}
+}
+
+// TestPackFactoryPlaceholders: a pack bean's constructor names the
+// environment and the bean container by placeholder, not by the emitted
+// factory's parameter names (the model line for Spring Security's
+// AuthenticationConfiguration uses both).
+func TestPackFactoryPlaceholders(t *testing.T) {
+	e := &emitter{a: &EmitArgs{Model: &packs.Model{}}, imports: map[string]bool{}}
+	var b strings.Builder
+	e.packFactory(&b, &BeanImpl{Pack: &packs.ModelBean{Go: "security.NewConfigurationFromContext($env, $container)"}})
+	if want := "return security.NewConfigurationFromContext(env, k), nil"; !strings.Contains(b.String(), want) {
+		t.Errorf("got %q, want %q", b.String(), want)
 	}
 }

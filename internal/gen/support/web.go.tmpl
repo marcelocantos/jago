@@ -241,10 +241,22 @@ func (w *jagoWeb) register(app *web.App, d *web.MVCDump) error {
 			Method: r.Method, Controller: controllers[r.Controller],
 			Methods: r.Methods, Paths: r.Paths, Params: r.Params, Headers: r.Headers,
 			Consumes: r.Consumes, Produces: r.Produces, Cors: r.Cors.Config(),
+			// The witness's per-type converter facts are looked up by
+			// these (rt/web W46).
+			Returns: r.Returns,
 		}
 		for j := range r.Parameters {
-			if a := r.Parameters[j].Annotation(jagoRequestBody); a != nil && (!a.Bool("required") || jagoRaw(r.Parameters[j].Type) == "java.util.Optional") {
+			a := r.Parameters[j].Annotation(jagoRequestBody)
+			if a != nil {
+				route.BodyType = r.Parameters[j].Type
+			}
+			if a != nil && (!a.Bool("required") || jagoRaw(r.Parameters[j].Type) == "java.util.Optional") {
 				route.BodyOptional = true
+			}
+			if raw := jagoRaw(r.Parameters[j].Type); raw == "org.springframework.http.HttpEntity" || raw == "org.springframework.http.RequestEntity" {
+				// A body read through an entity parameter: its type is not
+				// one the facts are keyed by.
+				route.BodyType = web.BodyAny
 			}
 		}
 		if w.methods[jagoKey(r.Method)] != nil {

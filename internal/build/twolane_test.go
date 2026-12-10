@@ -5,7 +5,6 @@ package build
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -125,9 +124,12 @@ func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
 	}
 }
 
-// Facts without the message converter inventory stop the build, and a
-// converter the web pack does not model sends every converted HTTP
-// operation back with the pack's refusal (third web review, finding 7).
+// Facts without the message converter inventory stop the build (third
+// web review, finding 7). A converter the web pack does not model no
+// longer stops it: the binary starts with the converter plan, forwards
+// to Java a request that converter may write (a 501 naming it with no
+// Java service), and serves it in Go once the witness records that the
+// converter cannot write the handler's type (rt/web W42, W46).
 func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 	seedApp(t)
 	fingerprints(t)
@@ -143,6 +145,22 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 	if _, ok := mvc["messageConverters"]; !ok {
 		t.Fatal("the witness recorded no message converters")
 	}
+	// The witness records what Spring's converters say of the handler's
+	// types: Jackson writes the Greeting as JSON, the String converter
+	// does not write it (rt/web W46).
+	facts2 := map[string]string{}
+	for _, c := range mvc["messageConverters"].([]any) {
+		cm := c.(map[string]any)
+		if w, ok := cm["canWrite"].(map[string]any)["seed.web.Greeting"].(map[string]any); ok {
+			facts2[cm["class"].(string)] = fmt.Sprint(w["supported"], w["mediaTypes"])
+		}
+	}
+	if got := facts2["org.springframework.http.converter.json.JacksonJsonHttpMessageConverter"]; !strings.HasPrefix(got, "true [application/json") {
+		t.Errorf("Jackson's canWrite of seed.web.Greeting: %q (all: %v)", got, facts2)
+	}
+	if got := facts2["org.springframework.http.converter.StringHttpMessageConverter"]; got != "false []" {
+		t.Errorf("the String converter's canWrite of seed.web.Greeting: %q", got)
+	}
 	write := func(edit func(map[string]any)) string {
 		var f map[string]any
 		json.Unmarshal(data, &f)
@@ -157,18 +175,48 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 	if _, err := Build(m, &Options{Version: "test", Provisional: true, NoCheck: true}); err == nil || !strings.Contains(err.Error(), "record no message converters") {
 		t.Errorf("facts without the inventory: %v", err)
 	}
-	m, _ = manifest(t, seed.jar, decisionsFile(""))
-	m.Facts = write(func(mvc map[string]any) {
-		mvc["messageConverters"] = append(mvc["messageConverters"].([]any), map[string]any{"class": "org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter", "mediaTypes": []any{"application/xml"}})
-	})
-	res, err := Build(m, &Options{Version: "test", Provisional: true, NoCheck: true})
-	var qe *QuestionsError
-	if !errors.As(err, &qe) {
-		t.Fatalf("an unmodelled converter: %v", err)
-	}
-	for _, op := range res.State.Plan.Operations {
-		if op.Name == "GET /greeting" && (op.Lane != "java" || !strings.Contains(op.Reason, "MappingJackson2XmlHttpMessageConverter")) {
-			t.Errorf("GET /greeting: %s %s", op.Lane, op.Reason)
+	xml := func(facts map[string]any) func(mvc map[string]any) {
+		return func(mvc map[string]any) {
+			c := map[string]any{"class": "org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter", "mediaTypes": []any{"application/xml"}}
+			if facts != nil {
+				c["canWrite"] = facts
+			}
+			mvc["messageConverters"] = append(mvc["messageConverters"].([]any), c)
 		}
+	}
+	ask := func(facts map[string]any) (int, string) {
+		m, _ := manifest(t, seed.jar, decisionsFile(""))
+		m.Facts = write(xml(facts))
+		res, err := Build(m, &Options{Version: "test", Provisional: true})
+		if err != nil {
+			t.Fatalf("an unmodelled converter stopped the build: %v", err)
+		}
+		port := freePort(t)
+		bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", port))
+		bin.Dir = t.TempDir()
+		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
+		if err := bin.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer bin.Process.Kill()
+		waitPort(t, port, time.Minute)
+		req, _ := http.NewRequest("GET", fmt.Sprintf("http://127.0.0.1:%d/greeting?name=x", port), nil)
+		req.Header.Set("Accept", "application/xml")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.Header.Get("X-Jago-Not-Converted") == "" {
+			return resp.StatusCode, ""
+		}
+		return resp.StatusCode, string(body)
+	}
+	if status, why := ask(nil); status != http.StatusNotImplemented || !strings.Contains(why, "MappingJackson2XmlHttpMessageConverter") {
+		t.Errorf("Accept: application/xml with no facts: %d %q, want a 501 whose body names the converter", status, why)
+	}
+	if status, why := ask(map[string]any{"seed.web.Greeting": map[string]any{"supported": false, "mediaTypes": []any{}}}); status == http.StatusNotImplemented || why != "" {
+		t.Errorf("Accept: application/xml when the converter cannot write the type: %d %q, want an answer from Go", status, why)
 	}
 }

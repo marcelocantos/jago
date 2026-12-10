@@ -821,3 +821,41 @@ docs/reviews/rt-web-review-round3.md), in the generator's paths:
   with the packs' own recorders: the JSON dumps (both Jackson lines)
   record the same fields; rt/security, rt/jdbc and rt/tx consume no
   witness fact at startup. No other gap was found.
+- **Unmodelled converters, since rt/web W42 and W46.** The emitted
+  startup sets `Config.Converters` from `MVCDump.ConverterPlan()` in
+  place of `ConverterRefusal`, and each route carries `Returns` and
+  `BodyType` (the `@RequestBody` parameter's type as the dump spells
+  it; `web.BodyAny` for an `HttpEntity` or `RequestEntity` parameter);
+  the build no longer sends the operations back for an unmodelled
+  converter, and still refuses facts without the inventory. The binary
+  forwards to Java each request an unmodelled converter may read or
+  write. The production witness records, for each converter, `canWrite`
+  for every handler and exception-handler return type, Boot's error
+  body (`java.util.Map<java.lang.String, java.lang.Object>`) and
+  `ProblemDetail`, and `canRead` for every `@RequestBody` type: whether
+  it can, asked as Spring MVC asks (a `GenericHttpMessageConverter`
+  with the generic type, a `SmartHttpMessageConverter` with the
+  `ResolvableType`, any other with the class; a `ResponseEntity` about
+  its body, an `Optional` body about its content), and
+  `getSupportedMediaTypes(class)`. **Limit:** Spring asks about the
+  returned value's runtime class, the witness about the declared one.
+  `TestConverterInventoryIsRequiredAndChecked`: the seed's witness
+  records Jackson writing `Greeting` as JSON and the String converter
+  not writing it; with an XML converter added and no facts, `Accept:
+  application/xml` is a 501 naming it (no Java service); with the fact
+  that it cannot write `Greeting`, Go answers.
+
+## G30. The security proxy's seam (rt/security S32), reviewed
+
+The orchestrator made the seam while the generator's maker was idle
+(7d833c35): the witness's `security_chains` (with `Chain.Error`) go
+into `EmitArgs.SpringChains`, the emitted `jagoSecurityProxy` passes
+them, and reference configurations whose chains differ are refused at
+stage 5. Reviewed and kept, with one change: facts that lack
+`security_chains` altogether (an older witness; the witness writes the
+field, possibly empty, whenever it runs) are refused at stage 5, not
+read as "no chains". Matchers are not compared across reference
+configurations (only the filters): the pack builds the matchers in Go
+under each configuration. The model's `AuthenticationConfiguration`
+constructor names the container by the new template placeholder
+`$container` (`TestPackFactoryPlaceholders`).

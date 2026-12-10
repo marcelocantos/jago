@@ -142,8 +142,10 @@ type ModelBean struct {
 	// GoType is the Go type of the bean.
 	GoType string `yaml:"go_type"`
 	// Go is the constructor expression. $env is the configuration
-	// environment; $dep(<type>) a required bean of a Java type;
-	// $opt(<type>) an optional one (nil when absent).
+	// environment; $container the bean container (*wiring.Container),
+	// for a pack bean that looks beans up itself; $dep(<type>) a
+	// required bean of a Java type; $opt(<type>) an optional one (nil
+	// when absent).
 	Go string `yaml:"go"`
 	// Fallible marks a constructor that returns (bean, error).
 	Fallible bool `yaml:"fallible"`

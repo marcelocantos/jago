@@ -196,6 +196,9 @@ public final class MvcDump {
         out.put("format", 1);
         List<Map<String, Object>> routes = new ArrayList<>();
         Map<String, Object> controllers = new TreeMap<>();
+        // The types the converters are asked about (canWrite, canRead), by the
+        // spelling the dump uses for them.
+        ConverterTypes types = new ConverterTypes();
         for (Map.Entry<RequestMappingInfo, HandlerMethod> e : mapping.getHandlerMethods().entrySet()) {
             RequestMappingInfo info = e.getKey();
             HandlerMethod hm = e.getValue();
@@ -236,6 +239,14 @@ public final class MvcDump {
             }
             r.put("parameters", params);
             r.put("returns", hm.getMethod().getGenericReturnType().getTypeName());
+            types.writes.put(hm.getMethod().getGenericReturnType().getTypeName(), hm.getMethod().getGenericReturnType());
+            for (MethodParameter mp : hm.getMethodParameters()) {
+                if (mp.hasParameterAnnotation(org.springframework.web.bind.annotation.RequestBody.class)) {
+                    types.reads.put(mp.getGenericParameterType().getTypeName(), mp.getGenericParameterType());
+                    types.readContext.put(mp.getGenericParameterType().getTypeName(), hm.getBeanType());
+                }
+            }
+            types.handlerReturns(hm.getBeanType());
             r.put("responseBody", writesBody(hm.getBeanType(), hm.getMethod()));
             r.put("cors", cors(corsLookup.get(hm)));
             r.put("methodValidation", methodValidation(ctx, validator, hm));
@@ -284,6 +295,7 @@ public final class MvcDump {
             a.put("assignableTypes", ca.isPresent() ? strings(java.util.Arrays.asList(ca.getStringArray("assignableTypes"))) : null);
             a.put("annotations", ca.isPresent() ? strings(java.util.Arrays.asList(ca.getStringArray("annotations"))) : null);
             a.put("handlers", exceptionHandlers(type));
+            types.handlerReturns(type);
             advice.add(a);
         }
         out.put("advice", advice);
@@ -307,8 +319,38 @@ public final class MvcDump {
             }
         }
         out.put("exceptionTypes", exceptionTypes);
-        out.put("messageConverters", messageConverters(ctx));
+        out.put("messageConverters", messageConverters(ctx, types));
         return out;
+    }
+
+    /**
+     * The types the message converters are asked about, keyed by the dump's spelling: every
+     * handler and exception handler return type, every @RequestBody type (with the controller
+     * class Spring passes as the context class), Boot's error body and ProblemDetail.
+     */
+    static final class ConverterTypes {
+        final Map<String, java.lang.reflect.Type> writes = new TreeMap<>();
+        final Map<String, java.lang.reflect.Type> reads = new TreeMap<>();
+        final Map<String, Class<?>> readContext = new TreeMap<>();
+
+        ConverterTypes() {
+            java.lang.reflect.Type errorBody = org.springframework.core.ResolvableType.forClassWithGenerics(Map.class, String.class, Object.class).getType();
+            writes.put(errorBody.getTypeName(), errorBody);
+            try {
+                Class<?> pd = Class.forName("org.springframework.http.ProblemDetail", false, MvcDump.class.getClassLoader());
+                writes.put(pd.getName(), pd);
+            } catch (ClassNotFoundException e) {
+                // Spring 5: no ProblemDetail.
+            }
+        }
+
+        void handlerReturns(Class<?> type) {
+            for (Method m : type.getMethods()) {
+                if (AnnotatedElementUtils.findMergedAnnotation(m, ExceptionHandler.class) != null) {
+                    writes.put(m.getGenericReturnType().getTypeName(), m.getGenericReturnType());
+                }
+            }
+        }
     }
 
     /** The CorsConfiguration Spring registered for each handler method (@CrossOrigin, merged and defaulted). */
@@ -387,7 +429,7 @@ public final class MvcDump {
      * types each supports (rt/web's recorder, Witness.messageConverters): negotiation depends on
      * the list, and the pack refuses a converter it does not model.
      */
-    private static List<Map<String, Object>> messageConverters(ApplicationContext ctx) {
+    private static List<Map<String, Object>> messageConverters(ApplicationContext ctx, ConverterTypes asked) {
         List<Map<String, Object>> out = new ArrayList<>();
         org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter adapter =
                 ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
@@ -399,9 +441,78 @@ public final class MvcDump {
                 types.add(t.toString());
             }
             m.put("mediaTypes", types);
+            // What Spring asks the converter about each type (rt/web W46): canWrite and
+            // canRead with no media type, and getSupportedMediaTypes for the type.
+            Map<String, Object> canWrite = new TreeMap<>();
+            for (Map.Entry<String, java.lang.reflect.Type> e : asked.writes.entrySet()) {
+                Map<String, Object> f = converterFact(c, e.getValue(), null, true);
+                if (f != null) { canWrite.put(e.getKey(), f); }
+            }
+            Map<String, Object> canRead = new TreeMap<>();
+            for (Map.Entry<String, java.lang.reflect.Type> e : asked.reads.entrySet()) {
+                Map<String, Object> f = converterFact(c, e.getValue(), asked.readContext.get(e.getKey()), false);
+                if (f != null) { canRead.put(e.getKey(), f); }
+            }
+            m.put("canWrite", canWrite);
+            m.put("canRead", canRead);
             out.add(m);
         }
         return out;
+    }
+
+    /**
+     * Whether a converter can write (or read) a type, as Spring MVC 6.2 and 7 ask it: a
+     * GenericHttpMessageConverter with the generic type and the class, a SmartHttpMessageConverter
+     * with the ResolvableType, any other with the class; a ResponseEntity or HttpEntity asked about
+     * its body type, an Optional @RequestBody about its content. The media types are
+     * getSupportedMediaTypes(class). Spring asks about the
+     * returned value's runtime class; this asks about the declared one. Null when the converter
+     * throws: the fact is then absent and rt/web assumes the converter's own media types.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Map<String, Object> converterFact(org.springframework.http.converter.HttpMessageConverter c, java.lang.reflect.Type type, Class<?> context, boolean write) {
+        try {
+            org.springframework.core.ResolvableType rt = org.springframework.core.ResolvableType.forType(type);
+            if (write && org.springframework.http.HttpEntity.class.isAssignableFrom(rt.toClass())) {
+                rt = rt.as(org.springframework.http.HttpEntity.class).getGeneric(0);
+            }
+            if (!write && rt.toClass() == java.util.Optional.class) {
+                rt = rt.getGeneric(0); // an optional @RequestBody is read as its content
+            }
+            java.lang.reflect.Type target = rt.getType();
+            Class<?> raw = rt.toClass();
+            boolean supported;
+            Class<?> smart = smartConverter();
+            if (c instanceof org.springframework.http.converter.GenericHttpMessageConverter g) {
+                supported = write ? g.canWrite(target, raw, null) : g.canRead(target, context, null);
+            } else if (smart != null && smart.isInstance(c)) {
+                supported = write
+                        ? (Boolean) smart.getMethod("canWrite", org.springframework.core.ResolvableType.class, Class.class, org.springframework.http.MediaType.class).invoke(c, rt, raw, null)
+                        : (Boolean) smart.getMethod("canRead", org.springframework.core.ResolvableType.class, org.springframework.http.MediaType.class).invoke(c, rt, null);
+            } else {
+                supported = write ? c.canWrite(raw, null) : c.canRead(raw, null);
+            }
+            List<String> types = new ArrayList<>();
+            if (supported) {
+                for (Object t : c.getSupportedMediaTypes(raw)) {
+                    types.add(t.toString());
+                }
+            }
+            Map<String, Object> f = new LinkedHashMap<>();
+            f.put("supported", supported);
+            f.put("mediaTypes", types);
+            return f;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private static Class<?> smartConverter() {
+        try {
+            return Class.forName("org.springframework.http.converter.SmartHttpMessageConverter", false, MvcDump.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
     }
 
     /**

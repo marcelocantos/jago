@@ -607,7 +607,9 @@ func jagoRun(args []string) (status int) {
 	if err := jagoResolveProxies(k); err != nil {
 		return jagoRefuse("%v", err)
 	}
-	wcfg, err := web.ConfigFromProperties(` + q(a.Boot) + `, env.Get)
+	// The pack's default-deny over properties needs the keys as well as
+	// the values: a map-shaped key is seen only by enumerating them.
+	wcfg, err := web.ConfigFromSource(` + q(a.Boot) + `, &web.PropertySource{Get: env.Get, Keys: env.Keys})
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}
@@ -631,6 +633,12 @@ func jagoRun(args []string) (status int) {
 	}
 	b.WriteString(`	mvc, val, err := jagoLoadMVC()
 	if err != nil {
+		return jagoRefuse("%v", err)
+	}
+	// The application's message converters must be the ones the pack
+	// models (the witness records them; the build refuses facts that do
+	// not).
+	if err := mvc.ConverterRefusal(); err != nil {
 		return jagoRefuse("%v", err)
 	}
 	w := &jagoWeb{jdk: webjava.JDK(), types: types, methods: jagoMethods(k), handlers: jagoHandlers(k)}
@@ -667,7 +675,9 @@ func jagoRun(args []string) (status int) {
 		srv.Shutdown(c)
 	}()
 	fmt.Fprintf(os.Stderr, "jago: %s listening on %s\n", ` + q(a.Name) + `, ln.Addr())
-	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	// web.Listen keeps each connection's bytes, which the proxy to the
+	// Java service forwards as the client sent them.
+	if err := srv.Serve(web.Listen(ln)); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Fprintln(os.Stderr, "jago:", err)
 		return 1
 	}

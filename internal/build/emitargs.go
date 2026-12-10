@@ -199,6 +199,22 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	if err != nil {
 		return nil, fmt.Errorf("stage 5: %w", err)
 	}
+	if mvc != nil && len(in.ops) > 0 {
+		// Facts the web pack's checks consume must be in the witness
+		// (third web review, finding 7): the converter inventory and
+		// whether each handler writes a body.
+		if mvc.MessageConverters == nil {
+			return nil, fmt.Errorf("stage 5: the witness facts of %q record no message converters (made by a witness older than the inventory): record them again with jago witness", first.rc.Name)
+		}
+		for _, r := range mvc.Routes {
+			if r.ResponseBody == nil {
+				return nil, fmt.Errorf("stage 5: the witness facts of %q do not say whether %s writes a body (an older witness): record them again with jago witness", first.rc.Name, r.Method)
+			}
+		}
+		if err := mvc.ConverterRefusal(); err != nil {
+			return nil, &opReplan{op: in.ops[0], all: true, blocker: &LaterBlocker{Stage: "web", What: err.Error(), Count: 1}}
+		}
+	}
 	a := &gen.EmitArgs{
 		Module: m.GoModule, Name: m.Name, Version: st.Plan.Transpiler, Boot: in.bootLine, Security: in.securityVersion,
 		Provisional: in.opt.Provisional, Ix: ix, Model: st.Model, Translation: in.tres, Wiring: in.wplan, Single: in.single,

@@ -1,0 +1,174 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package build
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func freePort(t *testing.T) int {
+	t.Helper()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	return l.Addr().(*net.TCPAddr).Port
+}
+
+func waitPort(t *testing.T, port int, limit time.Duration) {
+	t.Helper()
+	deadline := time.Now().Add(limit)
+	for time.Now().Before(deadline) {
+		if c, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port)); err == nil {
+			c.Close()
+			return
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	t.Fatalf("nothing listens on %d after %v", port, limit)
+}
+
+func get(t *testing.T, port int, path string) (int, string) {
+	t.Helper()
+	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d%s", port, path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(body)
+}
+
+// An emitted two-lane binary in front of the live JVM answers one
+// operation itself and proxies the other (third web review, finding
+// 8): GET /greeting is converted, GET /env stays on Java and must reach
+// the JVM through rt/web's proxy, which needs the connections accepted
+// through web.Listen. Both answers are compared with the JVM's own.
+func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	home, err := java21()
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, _ := manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	javaPort, goPort := freePort(t), freePort(t)
+	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", seed.jar, fmt.Sprintf("--server.port=%d", javaPort))
+	java.Dir = t.TempDir()
+	if err := java.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer java.Process.Kill()
+	waitPort(t, javaPort, 3*time.Minute)
+	bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", goPort), fmt.Sprintf("--jago.upstream.url=http://127.0.0.1:%d", javaPort))
+	bin.Dir = t.TempDir()
+	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
+	var stderr strings.Builder
+	bin.Stderr = &stderr
+	if err := bin.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer bin.Process.Kill()
+	waitPort(t, goPort, time.Minute)
+	for _, path := range []string{"/greeting?name=lanes", "/env"} {
+		js, jb := get(t, javaPort, path)
+		gs, gb := get(t, goPort, path)
+		if js != gs || jb != gb {
+			t.Errorf("%s: JVM %d %q, Go %d %q\n%s", path, js, jb, gs, gb, stderr.String())
+		}
+	}
+}
+
+// The emitted startup gives the web pack the environment's keys, so a
+// map-shaped property the pack refuses by name is refused (third web
+// review, finding 9); here a Jackson write feature set through its map
+// key (the review used a read feature and a media-type mapping).
+func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, _ := manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(res.Binary, "--server.port=0", "--spring.jackson.json.write.escape-non-ascii=true")
+	cmd.Dir = t.TempDir()
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-done:
+		case <-time.After(2 * time.Minute):
+			cmd.Process.Kill()
+		}
+	}()
+	out, err := cmd.CombinedOutput()
+	close(done)
+	if err == nil || !strings.Contains(string(out), "spring.jackson.json.write") {
+		t.Errorf("a map-shaped key the pack refuses started: %v\n%s", err, out)
+	}
+}
+
+// Facts without the message converter inventory stop the build, and a
+// converter the web pack does not model sends every converted HTTP
+// operation back with the pack's refusal (third web review, finding 7).
+func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	data, err := os.ReadFile(filepath.Join(seed.facts, "default.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var facts map[string]any
+	if err := json.Unmarshal(data, &facts); err != nil {
+		t.Fatal(err)
+	}
+	mvc := facts["mvc"].(map[string]any)
+	if _, ok := mvc["messageConverters"]; !ok {
+		t.Fatal("the witness recorded no message converters")
+	}
+	write := func(edit func(map[string]any)) string {
+		var f map[string]any
+		json.Unmarshal(data, &f)
+		edit(f["mvc"].(map[string]any))
+		dir := t.TempDir()
+		out, _ := json.Marshal(f)
+		os.WriteFile(filepath.Join(dir, "default.json"), out, 0o644)
+		return dir
+	}
+	m, _ := manifest(t, seed.jar, decisionsFile(""))
+	m.Facts = write(func(mvc map[string]any) { delete(mvc, "messageConverters") })
+	if _, err := Build(m, &Options{Version: "test", Provisional: true, NoCheck: true}); err == nil || !strings.Contains(err.Error(), "record no message converters") {
+		t.Errorf("facts without the inventory: %v", err)
+	}
+	m, _ = manifest(t, seed.jar, decisionsFile(""))
+	m.Facts = write(func(mvc map[string]any) {
+		mvc["messageConverters"] = append(mvc["messageConverters"].([]any), map[string]any{"class": "org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter", "mediaTypes": []any{"application/xml"}})
+	})
+	res, err := Build(m, &Options{Version: "test", Provisional: true, NoCheck: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("an unmodelled converter: %v", err)
+	}
+	for _, op := range res.State.Plan.Operations {
+		if op.Name == "GET /greeting" && (op.Lane != "java" || !strings.Contains(op.Reason, "MappingJackson2XmlHttpMessageConverter")) {
+			t.Errorf("GET /greeting: %s %s", op.Lane, op.Reason)
+		}
+	}
+}

@@ -724,3 +724,40 @@ FactoryBeans and SmartInitializingSingletons of spring-petclinic-rest
 and reitti that no entry models.
 
 **Reversal cost.** Low.
+
+## G29. The emitted server, the web pack's properties, and the facts the packs' checks consume
+
+From the third review of the web and JSON packs (findings 7, 8 and 9,
+docs/reviews/rt-web-review-round3.md), in the generator's paths:
+
+- **The listener.** The emitted server serves on `web.Listen(ln)`: the
+  proxy to the Java service forwards each request's bytes as received
+  and refuses a connection not accepted through it. With a bare
+  listener every Java-lane request answered 501
+  (`TestTwoLaneBinaryProxiesTheJavaLane`: a two-lane seed binary in front
+  of the live JVM, `GET /greeting` on Go and `GET /env` on Java, each
+  compared with the JVM; it fails on the old code with the 501).
+- **Properties.** The emitted startup configures rt/web with
+  `ConfigFromSource(boot, &web.PropertySource{Get: env.Get, Keys:
+  env.Keys})`, so map-shaped keys reach the pack's default-deny
+  (`TestEmittedStartupSeesMapShapedKeys`). The other packs the emitter
+  configures were checked for the same defect: rt/jdbc, rt/tx and
+  rt/security receive the whole rt/config `Environment` (`$env`), which
+  can enumerate (`Bind`, `Keys`), so their default-deny is theirs to
+  apply; rt/json's mapper is built from the witness's dump and its
+  `spring.jackson.*` properties are classified by rt/web's table (some
+  "read through the witness", which holds only at the reference
+  configurations: a residue of rt/web's classification, not something
+  the emitter can lift); rt/log reads `logging.level.*` through
+  `env.Sub`. No other entry point takes a getter alone.
+- **The facts the packs' checks consume.** The production MVC witness
+  now records, as rt/web's recorder does, the message converters (class
+  and media types, in order) and whether each handler and exception
+  handler writes a body (`responseBody`); the emitted startup calls
+  `ConverterRefusal`, and the build refuses facts without the inventory
+  or without `responseBody`, and sends every converted HTTP operation
+  back, naming the converter, when one is not modelled
+  (`TestConverterInventoryIsRequiredAndChecked`). Compared key by key
+  with the packs' own recorders: the JSON dumps (both Jackson lines)
+  record the same fields; rt/security, rt/jdbc and rt/tx consume no
+  witness fact at startup. No other gap was found.

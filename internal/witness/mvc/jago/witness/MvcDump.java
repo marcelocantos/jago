@@ -236,6 +236,7 @@ public final class MvcDump {
             }
             r.put("parameters", params);
             r.put("returns", hm.getMethod().getGenericReturnType().getTypeName());
+            r.put("responseBody", writesBody(hm.getBeanType(), hm.getMethod()));
             r.put("cors", cors(corsLookup.get(hm)));
             r.put("methodValidation", methodValidation(ctx, validator, hm));
             routes.add(r);
@@ -306,6 +307,7 @@ public final class MvcDump {
             }
         }
         out.put("exceptionTypes", exceptionTypes);
+        out.put("messageConverters", messageConverters(ctx));
         return out;
     }
 
@@ -380,6 +382,38 @@ public final class MvcDump {
         return out;
     }
 
+    /**
+     * The message converters Spring MVC writes and reads bodies with, in order, with the media
+     * types each supports (rt/web's recorder, Witness.messageConverters): negotiation depends on
+     * the list, and the pack refuses a converter it does not model.
+     */
+    private static List<Map<String, Object>> messageConverters(ApplicationContext ctx) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter adapter =
+                ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
+        for (org.springframework.http.converter.HttpMessageConverter<?> c : adapter.getMessageConverters()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("class", c.getClass().getName());
+            List<String> types = new ArrayList<>();
+            for (org.springframework.http.MediaType t : c.getSupportedMediaTypes()) {
+                types.add(t.toString());
+            }
+            m.put("mediaTypes", types);
+            out.add(m);
+        }
+        return out;
+    }
+
+    /**
+     * Whether Spring writes the method's return value as a response body (rt/web's recorder,
+     * Witness.writesBody): @ResponseBody on the method or its bean class, directly or as a
+     * meta-annotation (@RestController).
+     */
+    static boolean writesBody(Class<?> beanType, Method m) {
+        return AnnotatedElementUtils.hasAnnotation(beanType, org.springframework.web.bind.annotation.ResponseBody.class)
+                || AnnotatedElementUtils.hasAnnotation(m, org.springframework.web.bind.annotation.ResponseBody.class);
+    }
+
     private static List<Object> exceptionHandlers(Class<?> type) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Method m : type.getMethods()) {
@@ -402,6 +436,7 @@ public final class MvcDump {
             h.put("parameters", parameters);
             h.put("responseStatus", responseStatus(m));
             h.put("returns", m.getGenericReturnType().getTypeName());
+            h.put("responseBody", writesBody(type, m));
             out.add(h);
         }
         out.sort((a, b) -> String.valueOf(a.get("method")).compareTo(String.valueOf(b.get("method"))));

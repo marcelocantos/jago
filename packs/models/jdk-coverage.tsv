@@ -17,7 +17,7 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	concurrent,format,lists,maps,queues
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,queues
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
 java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	gen	format
@@ -155,7 +155,7 @@ java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,u
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
+java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Class.getSimpleName()Ljava/lang/String;	gen	format
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
@@ -265,7 +265,7 @@ java/lang/Integer.max(II)I	case	boxing,integer_api,wrappers_compare
 java/lang/Integer.min(II)I	case	integer_api
 java/lang/Integer.numberOfLeadingZeros(I)I	case	integer_api,r2_model_lang
 java/lang/Integer.numberOfTrailingZeros(I)I	case	integer_api
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	concurrent,format,lists,maps,queues
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Integer.parseInt(Ljava/lang/String;I)I	REMOVE	
 java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	case	integer_api
 java/lang/Integer.remainderUnsigned(II)I	case	int_division,integer_api
@@ -314,7 +314,7 @@ java/lang/Long.max(JJ)J	REMOVE
 java/lang/Long.min(JJ)J	REMOVE	
 java/lang/Long.numberOfLeadingZeros(J)I	case	integer_api
 java/lang/Long.numberOfTrailingZeros(J)I	case	integer_api,shifts_bits
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	concurrent,format,lists,maps,queues
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Long.parseLong(Ljava/lang/String;I)J	case	integer_api,long_math
 java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	case	integer_api
 java/lang/Long.remainderUnsigned(JJ)J	case	integer_api
@@ -337,7 +337,7 @@ java/lang/Math.IEEEremainder(DD)D	case	math_api,model_probe_reviewer
 java/lang/Math.abs(D)D	case	float_double,math_api,math_fdlibm,+3
 java/lang/Math.abs(F)F	case	math_api
 java/lang/Math.abs(I)I	case	clinit_matrix,comparable_sort,date_business,+7
-java/lang/Math.abs(J)J	case	long_math,math_api
+java/lang/Math.abs(J)J	gen	bignum
 java/lang/Math.absExact(I)I	case	math_api
 java/lang/Math.absExact(J)J	REMOVE	
 java/lang/Math.acos(D)D	case	math_api,math_fdlibm
@@ -393,7 +393,7 @@ java/lang/Math.nextDown(D)D	case	model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextDown(F)F	case	math_api,model_probe2_reviewer
 java/lang/Math.nextUp(D)D	case	math_api,model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextUp(F)F	case	model_probe2_reviewer
-java/lang/Math.pow(DD)D	gen	format
+java/lang/Math.pow(DD)D	gen	bignum,format
 java/lang/Math.rint(D)D	case	float_double,math_api,parser
 java/lang/Math.round(D)J	case	float_double,math_api,records_more
 java/lang/Math.round(F)I	case	float_double,math_api
@@ -428,7 +428,7 @@ java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	concurrent,format,lists,maps,queues
+java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Object.hashCode()I	case-noargs	boxing,conversions,exceptions_more,+5
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
@@ -534,7 +534,7 @@ java/lang/String.lastIndexOf(I)I	case	string_api,strings_utf16
 java/lang/String.lastIndexOf(II)I	REMOVE	
 java/lang/String.lastIndexOf(Ljava/lang/String;)I	case	string_api
 java/lang/String.lastIndexOf(Ljava/lang/String;I)I	case	string_api
-java/lang/String.length()I	gen	concurrent,format,maps
+java/lang/String.length()I	gen	bignum,concurrent,format,maps
 java/lang/String.lines()Ljava/util/stream/Stream;	case-noargs	string_api,text_blocks
 java/lang/String.matches(Ljava/lang/String;)Z	case	regex_basic,string_api,text_processing
 java/lang/String.offsetByCodePoints(II)I	case	string_api
@@ -614,11 +614,11 @@ java/lang/StringBuffer.setLength(I)V	REMOVE
 java/lang/StringBuffer.substring(I)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.substring(II)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.toString()Ljava/lang/String;	case-noargs	model_probe_reviewer
-java/lang/StringBuilder.<init>()V	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.<init>()V	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.<init>(I)V	case	stringbuilder
 java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	case	stringbuilder
 java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	case	math_fdlibm,polymorphism,string_api,+2
 java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
 java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format
@@ -626,7 +626,7 @@ java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	case	algorithms,strin
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	case	stringbuilder
 java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	case	deques,polymorphism,string_api,+2
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
 java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	REMOVE	
@@ -646,14 +646,14 @@ java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	cas
 java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	REMOVE	
 java/lang/StringBuilder.isEmpty()Z	case-noargs	string_api,stringbuilder
 java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	case	string_api,stringbuilder
-java/lang/StringBuilder.length()I	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
 java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	case-noargs	behind_refusals_reviewer,string_api,stringbuilder,+2
 java/lang/StringBuilder.setCharAt(IC)V	case	string_api,stringbuilder
-java/lang/StringBuilder.setLength(I)V	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	case	string_api,stringbuilder
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	case	string_api,stringbuilder
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	concurrent,format,lists,maps,queues
+java/lang/System.out	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -704,7 +704,7 @@ java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finall
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	case-noargs	class_init_failure,class_init_reviewer,completable_future,+8
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
@@ -715,124 +715,124 @@ java/lang/UnsupportedOperationException.<init>()V	REMOVE
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V	case	exceptions_finally,exceptions_more,finally_flow,+1
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/Throwable;)V	REMOVE	
-java/math/BigDecimal.<init>(D)V	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more
-java/math/BigDecimal.<init>(I)V	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.<init>(J)V	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.<init>(Ljava/lang/String;)V	gen	format
-java/math/BigDecimal.<init>(Ljava/math/BigInteger;)V	case	bigdecimal
-java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	gen	format
-java/math/BigDecimal.ONE	case-noargs	bigdecimal,bigdecimal_more,equality
-java/math/BigDecimal.TEN	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.TWO	REMOVE	
-java/math/BigDecimal.ZERO	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.abs()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.add(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	case	bigdecimal_more
-java/math/BigDecimal.compareTo(Ljava/math/BigDecimal;)I	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;I)Ljava/math/BigDecimal;	REMOVE	
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;	REMOVE	
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/RoundingMode;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;	case	bigdecimal_more
-java/math/BigDecimal.divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.doubleValue()D	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.equals(Ljava/lang/Object;)Z	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more,+2
-java/math/BigDecimal.floatValue()F	case-noargs	bigdecimal_more
-java/math/BigDecimal.hashCode()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.intValue()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.intValueExact()I	case-noargs	bigdecimal_more
-java/math/BigDecimal.longValue()J	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.longValueExact()J	case-noargs	bigdecimal_more
-java/math/BigDecimal.max(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.movePointLeft(I)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.movePointRight(I)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.multiply(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	case	model_probe_reviewer
-java/math/BigDecimal.negate()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.plus()Ljava/math/BigDecimal;	case-noargs	bigdecimal_more
-java/math/BigDecimal.pow(I)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.precision()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.remainder(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.round(Ljava/math/MathContext;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.scale()I	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
-java/math/BigDecimal.scaleByPowerOfTen(I)Ljava/math/BigDecimal;	case	bigdecimal_more
-java/math/BigDecimal.setScale(I)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.setScale(II)Ljava/math/BigDecimal;	REMOVE	
-java/math/BigDecimal.setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.signum()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.stripTrailingZeros()Ljava/math/BigDecimal;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	REMOVE	
-java/math/BigDecimal.toBigInteger()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.toEngineeringString()Ljava/lang/String;	case-noargs	bigdecimal_more
-java/math/BigDecimal.toPlainString()Ljava/lang/String;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.toString()Ljava/lang/String;	REMOVE	
-java/math/BigDecimal.ulp()Ljava/math/BigDecimal;	case-noargs	bigdecimal_more
-java/math/BigDecimal.unscaledValue()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigDecimal.valueOf(D)Ljava/math/BigDecimal;	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more
-java/math/BigDecimal.valueOf(J)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.valueOf(JI)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.<init>(Ljava/lang/String;)V	gen	format
-java/math/BigInteger.<init>(Ljava/lang/String;I)V	case	bigdecimal_more
-java/math/BigInteger.ONE	case-noargs	bigdecimal_more
-java/math/BigInteger.TEN	case-noargs	bigdecimal
-java/math/BigInteger.TWO	case-noargs	bigdecimal_more
-java/math/BigInteger.ZERO	case-noargs	bigdecimal_more
-java/math/BigInteger.abs()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.add(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.bitLength()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.compareTo(Ljava/math/BigInteger;)I	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.divide(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.doubleValue()D	case-noargs	bigdecimal_more
-java/math/BigInteger.equals(Ljava/lang/Object;)Z	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.gcd(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.hashCode()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.intValue()I	case-noargs	bigdecimal_more
-java/math/BigInteger.intValueExact()I	case-noargs	bigdecimal_more
-java/math/BigInteger.isProbablePrime(I)Z	case	bigdecimal_more
-java/math/BigInteger.longValue()J	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.longValueExact()J	REMOVE	
-java/math/BigInteger.max(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal_more
-java/math/BigInteger.min(Ljava/math/BigInteger;)Ljava/math/BigInteger;	REMOVE	
-java/math/BigInteger.mod(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.modPow(Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal_more
-java/math/BigInteger.multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.negate()Ljava/math/BigInteger;	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.pow(I)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.remainder(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal_more,model_probe_reviewer
-java/math/BigInteger.shiftLeft(I)Ljava/math/BigInteger;	case	bigdecimal_more,model_probe_reviewer
-java/math/BigInteger.shiftRight(I)Ljava/math/BigInteger;	case	bigdecimal_more
-java/math/BigInteger.signum()I	case-noargs	bigdecimal,bigdecimal_more
-java/math/BigInteger.sqrt()Ljava/math/BigInteger;	case-noargs	bigdecimal_more
-java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal_more
-java/math/BigInteger.toString()Ljava/lang/String;	REMOVE	
-java/math/BigInteger.toString(I)Ljava/lang/String;	case	bigdecimal_more
-java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	gen	format
-java/math/MathContext.<init>(I)V	case	bigdecimal,bigdecimal_more
-java/math/MathContext.<init>(ILjava/math/RoundingMode;)V	case	bigdecimal,bigdecimal_more,model_probe_reviewer
-java/math/MathContext.DECIMAL128	case-noargs	model_probe_reviewer
-java/math/MathContext.DECIMAL32	case-noargs	bigdecimal,bigdecimal_more
-java/math/MathContext.DECIMAL64	case-noargs	bigdecimal
-java/math/MathContext.UNLIMITED	REMOVE	
-java/math/MathContext.equals(Ljava/lang/Object;)Z	REMOVE	
-java/math/MathContext.getPrecision()I	REMOVE	
-java/math/MathContext.getRoundingMode()Ljava/math/RoundingMode;	REMOVE	
+java/math/BigDecimal.<init>(D)V	gen	bignum
+java/math/BigDecimal.<init>(I)V	gen	bignum
+java/math/BigDecimal.<init>(J)V	gen	bignum
+java/math/BigDecimal.<init>(Ljava/lang/String;)V	gen	bignum,format
+java/math/BigDecimal.<init>(Ljava/math/BigInteger;)V	gen	bignum
+java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	gen	bignum,format
+java/math/BigDecimal.ONE	gen	bignum
+java/math/BigDecimal.TEN	gen	bignum
+java/math/BigDecimal.TWO	gen	bignum
+java/math/BigDecimal.ZERO	gen	bignum
+java/math/BigDecimal.abs()Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.add(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.compareTo(Ljava/math/BigDecimal;)I	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;Ljava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.doubleValue()D	gen	bignum
+java/math/BigDecimal.equals(Ljava/lang/Object;)Z	gen	bignum
+java/math/BigDecimal.floatValue()F	gen	bignum
+java/math/BigDecimal.hashCode()I	gen	bignum
+java/math/BigDecimal.intValue()I	gen	bignum
+java/math/BigDecimal.intValueExact()I	gen	bignum
+java/math/BigDecimal.longValue()J	gen	bignum
+java/math/BigDecimal.longValueExact()J	gen	bignum
+java/math/BigDecimal.max(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.movePointLeft(I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.movePointRight(I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.multiply(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.negate()Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.plus()Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.pow(I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.precision()I	gen	bignum
+java/math/BigDecimal.remainder(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.round(Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.scale()I	gen	bignum
+java/math/BigDecimal.scaleByPowerOfTen(I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.setScale(I)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.setScale(II)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.signum()I	gen	bignum
+java/math/BigDecimal.stripTrailingZeros()Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.toBigInteger()Ljava/math/BigInteger;	gen	bignum
+java/math/BigDecimal.toEngineeringString()Ljava/lang/String;	gen	bignum
+java/math/BigDecimal.toPlainString()Ljava/lang/String;	gen	bignum
+java/math/BigDecimal.toString()Ljava/lang/String;	gen	bignum
+java/math/BigDecimal.ulp()Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.unscaledValue()Ljava/math/BigInteger;	gen	bignum
+java/math/BigDecimal.valueOf(D)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.valueOf(J)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigDecimal.valueOf(JI)Ljava/math/BigDecimal;	gen	bignum
+java/math/BigInteger.<init>(Ljava/lang/String;)V	gen	bignum,format
+java/math/BigInteger.<init>(Ljava/lang/String;I)V	gen	bignum
+java/math/BigInteger.ONE	gen	bignum
+java/math/BigInteger.TEN	gen	bignum
+java/math/BigInteger.TWO	gen	bignum
+java/math/BigInteger.ZERO	gen	bignum
+java/math/BigInteger.abs()Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.add(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.bitLength()I	gen	bignum
+java/math/BigInteger.compareTo(Ljava/math/BigInteger;)I	gen	bignum
+java/math/BigInteger.divide(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.doubleValue()D	gen	bignum
+java/math/BigInteger.equals(Ljava/lang/Object;)Z	gen	bignum
+java/math/BigInteger.gcd(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.hashCode()I	gen	bignum
+java/math/BigInteger.intValue()I	gen	bignum
+java/math/BigInteger.intValueExact()I	gen	bignum
+java/math/BigInteger.isProbablePrime(I)Z	gen	bignum
+java/math/BigInteger.longValue()J	gen	bignum
+java/math/BigInteger.longValueExact()J	gen	bignum
+java/math/BigInteger.max(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.min(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.mod(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.modPow(Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.negate()Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.pow(I)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.remainder(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.shiftLeft(I)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.shiftRight(I)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.signum()I	gen	bignum
+java/math/BigInteger.sqrt()Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;	gen	bignum
+java/math/BigInteger.toString()Ljava/lang/String;	gen	bignum
+java/math/BigInteger.toString(I)Ljava/lang/String;	gen	bignum
+java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	gen	bignum,format
+java/math/MathContext.<init>(I)V	gen	bignum
+java/math/MathContext.<init>(ILjava/math/RoundingMode;)V	gen	bignum
+java/math/MathContext.DECIMAL128	gen	bignum
+java/math/MathContext.DECIMAL32	gen	bignum
+java/math/MathContext.DECIMAL64	gen	bignum
+java/math/MathContext.UNLIMITED	gen	bignum
+java/math/MathContext.equals(Ljava/lang/Object;)Z	gen	bignum
+java/math/MathContext.getPrecision()I	gen	bignum
+java/math/MathContext.getRoundingMode()Ljava/math/RoundingMode;	gen	bignum
 java/math/MathContext.hashCode()I	REMOVE	
-java/math/MathContext.toString()Ljava/lang/String;	REMOVE	
-java/math/RoundingMode.CEILING	case-noargs	bigdecimal_more
-java/math/RoundingMode.DOWN	case-noargs	bigdecimal,bigdecimal_more
-java/math/RoundingMode.FLOOR	REMOVE	
-java/math/RoundingMode.HALF_DOWN	case-noargs	bigdecimal
-java/math/RoundingMode.HALF_EVEN	case-noargs	bigdecimal,bigdecimal_more
-java/math/RoundingMode.HALF_UP	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
-java/math/RoundingMode.UNNECESSARY	case-noargs	bigdecimal
-java/math/RoundingMode.UP	case-noargs	bigdecimal,bigdecimal_more,model_probe_reviewer
-java/math/RoundingMode.valueOf(I)Ljava/math/RoundingMode;	REMOVE	
-java/math/RoundingMode.valueOf(Ljava/lang/String;)Ljava/math/RoundingMode;	REMOVE	
-java/math/RoundingMode.values()[Ljava/math/RoundingMode;	case-noargs	bigdecimal,bigdecimal_more
+java/math/MathContext.toString()Ljava/lang/String;	gen	bignum
+java/math/RoundingMode.CEILING	gen	bignum
+java/math/RoundingMode.DOWN	gen	bignum
+java/math/RoundingMode.FLOOR	gen	bignum
+java/math/RoundingMode.HALF_DOWN	gen	bignum
+java/math/RoundingMode.HALF_EVEN	gen	bignum
+java/math/RoundingMode.HALF_UP	gen	bignum
+java/math/RoundingMode.UNNECESSARY	gen	bignum
+java/math/RoundingMode.UP	gen	bignum
+java/math/RoundingMode.valueOf(I)Ljava/math/RoundingMode;	gen	bignum
+java/math/RoundingMode.valueOf(Ljava/lang/String;)Ljava/math/RoundingMode;	gen	bignum
+java/math/RoundingMode.values()[Ljava/math/RoundingMode;	gen	bignum
 java/net/URI.<init>(Ljava/lang/String;)V	case	uri_objects
 java/net/URI.compareTo(Ljava/net/URI;)I	case	uri_objects
 java/net/URI.create(Ljava/lang/String;)Ljava/net/URI;	case	uri_objects
@@ -2231,7 +2231,7 @@ java/util/function/Predicate.negate()Ljava/util/function/Predicate;	case-noargs	
 java/util/function/Predicate.not(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose
 java/util/function/Predicate.or(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose,lambdas
 java/util/function/Predicate.test(Ljava/lang/Object;)Z	case	functional_compose,iterators_custom,lambdas,+1
-java/util/function/Supplier.get()Ljava/lang/Object;	case-noargs	captures,erasure_casts,functional_compose,+9
+java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum
 java/util/function/ToDoubleFunction.applyAsDouble(Ljava/lang/Object;)D	REMOVE	
 java/util/function/ToIntBiFunction.applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I	REMOVE	
 java/util/function/ToIntFunction.applyAsInt(Ljava/lang/Object;)I	case	functional_compose,lambdas

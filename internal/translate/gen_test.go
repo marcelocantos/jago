@@ -15,7 +15,9 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/frontend"
@@ -38,6 +40,29 @@ import (
 //
 //	JAGO_GEN=regexp   only the matching families
 //	JAGO_KEEP=dir     keep the generated module
+
+// genSeedTimeout bounds one seed's run of a translated generator
+// (JAGO_GEN_TIMEOUT, a Go duration, overrides it).
+var genSeedTimeout = func() time.Duration {
+	if d, err := time.ParseDuration(os.Getenv("JAGO_GEN_TIMEOUT")); err == nil {
+		return d
+	}
+	return 3 * time.Minute
+}()
+
+// appFrames keeps the frames of a goroutine dump that are in the
+// translated program or the runtime.
+func appFrames(dump string) string {
+	var b strings.Builder
+	n := 0
+	for _, l := range strings.Split(dump, "\n") {
+		if (strings.Contains(l, "/app.") || strings.Contains(l, "rt/java.")) && n < 30 {
+			b.WriteString(l + "\n")
+			n++
+		}
+	}
+	return b.String()
+}
 
 func genFamilyNames(t testing.TB) []string {
 	t.Helper()
@@ -287,7 +312,24 @@ func TestGenerators(t *testing.T) {
 				cmd := exec.Command(filepath.Join(bin, fam), s.seed, s.ops)
 				var stdout, stderr bytes.Buffer
 				cmd.Stdout, cmd.Stderr = &stdout, &stderr
-				runErr := cmd.Run()
+				// A translated program that runs far longer than the JVM did
+				// is stopped with SIGQUIT, whose goroutine dump names the
+				// operation it was in.
+				if err := cmd.Start(); err != nil {
+					t.Fatal(err)
+				}
+				timer := time.AfterFunc(genSeedTimeout, func() { _ = cmd.Process.Signal(syscall.SIGQUIT) })
+				runErr := cmd.Wait()
+				if !timer.Stop() {
+					// What it printed may already have left the JVM's trace.
+					out := stdout.Bytes()
+					if n, op, w, g, bad := firstDivergence(want, out); bad && n <= bytes.Count(out, []byte("\n")) {
+						t.Errorf("seed %s: the trace leaves the JVM's at line %d, in operation\n  %s\n  jvm: %q\n  go:  %q\n(and then ran past %v)", s.seed, n, op, w, g, genSeedTimeout)
+						continue
+					}
+					t.Errorf("seed %s: still running after %v; where it was:\n%s", s.seed, genSeedTimeout, appFrames(stderr.String()))
+					continue
+				}
 				if n, op, w, g, bad := firstDivergence(want, stdout.Bytes()); bad {
 					t.Errorf("seed %s: the trace leaves the JVM's at line %d, in operation\n  %s\n  jvm: %q\n  go:  %q\nstderr:\n%s", s.seed, n, op, w, g, tail(stderr.String()))
 					continue

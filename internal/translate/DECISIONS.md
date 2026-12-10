@@ -1701,3 +1701,50 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   conversions in messages, the first bad flag instead of all, check
   order, `BigDecimal` `%e`/`%g`, `BigInteger` `%o`/`%x`, `%c` code
   points, `%t` of a long, partial `printf` output.
+
+## D69. BigDecimal and BigInteger (family 7): the JDK's division, scale checks and parsers
+
+- **Question.** `BigDecimal` ran on `math/big` with Go-shaped
+  algorithms: scales aligned by multiplying by 10^Δscale, division by
+  one rational rounding, a hand-written parser. Which results and
+  messages differ from the JDK's?
+- **Choice.** The arithmetic stays on `math/big`; where a result, a
+  scale or a message depends on the JDK's algorithm, the algorithm is
+  ported from JDK 21's `BigDecimal` and `BigInteger` (read in
+  `lib/src.zip`, as D66): `compareMagnitude` orders by adjusted
+  exponent before matching scales; `divide(divisor, mc)` is the JDK's
+  `divide(xs, xscale, ys, yscale, preferredScale, mc)` (the quotient at
+  the scale that gives `mc.precision` digits, an exact one stripped
+  toward the preferred scale, then `doRound`); `divide(divisor)` runs it
+  at the JDK's precision with `UNNECESSARY`, any failure becoming the
+  non-terminating message; `divideToIntegralValue`, `remainder` and
+  `divideAndRemainder` follow the JDK's composition (so a remainder has
+  the scale of `this - q × divisor`); `checkScale` saturates for a zero
+  and throws `Underflow`/`Overflow` otherwise (multiply, pow,
+  movePoint, scaleByPowerOfTen); `movePointLeft/Right(0)` of a negative
+  scale goes through `setScale(0)`; `longValueExact` checks
+  `fractionOnly`, then precision, then the long range; a zero divisor
+  in `divide(divisor, scale, mode)` says `/ by zero` or `BigInteger
+  divide by zero` as the JDK's long or BigInteger path would;
+  `new BigDecimal(String)` is the JDK's char parser (any Unicode decimal
+  digit, the compact path's per-character message for 18 characters or
+  fewer, `parseExp`'s messages); `new BigInteger(String, radix)` parses
+  in `digitsPerInt` groups and names the bad group, `toString(radix)`
+  falls back to radix 10.
+- **Not generated.** `MathContext.hashCode` adds the identity hash of
+  its `RoundingMode` (an enum), so it differs between JVM runs; it is
+  removed from the model.
+- **JDK 25.** `BigDecimal.valueOf(NaN or ±Infinity)` says `Infinite or
+  NaN` on JDK 25 and the parser's message on JDK 21 (measured, 20 cases
+  in seeds 1 to 8); the runtime follows JDK 21. Nothing else differs.
+- **Evidence.** The generator `bignum` (8 seeds × 4,000 operations,
+  27,800 results and 4,200 exceptions; values of every size and scale,
+  every operation under every rounding mode and precisions 0 to 80,
+  conversions, parsing, extreme scales) agrees with JDK 21, and so do 40
+  exploratory seeds (101 to 140). It found nine kinds of divergence in
+  the tree before this decision (a stall in `compareTo` across scales
+  2^32 apart, remainder scales, Unicode digits, radix panics,
+  `movePoint(0)`, `valueOf(Infinity)`'s message, `longValueExact`'s
+  order of checks, zero-value scale saturation, `MathContext.hashCode`).
+  On the base tree (ed23e96a) every seed stalls before its first
+  output. The round-2 review had no BigDecimal finding.

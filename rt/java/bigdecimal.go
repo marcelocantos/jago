@@ -143,9 +143,6 @@ func BigDecimalValueOfScale(v int64, scale int32) *BigDecimal {
 // BigDecimalValueOfDouble is BigDecimal.valueOf(double): the decimal
 // Double.toString prints.
 func BigDecimalValueOfDouble(v float64) *BigDecimal {
-	if v != v || math.IsInf(v, 0) {
-		panic(NewNumberFormatException(DoubleToString(v)))
-	}
 	return NewBigDecimalString(DoubleToString(v))
 }
 
@@ -205,57 +202,120 @@ func NewBigDecimalDouble(v float64) *BigDecimal {
 	return &BigDecimal{u, int32(-exp)}
 }
 
-// NewBigDecimalString is `new BigDecimal(String)`.
+// NewBigDecimalString is `new BigDecimal(String)`: BigDecimal(char[],
+// int, int, MathContext) of the JDK, which takes any Unicode decimal
+// digit and names the first bad character only when the text is
+// short enough for its compact path (18 characters after the sign).
 func NewBigDecimalString(s string) *BigDecimal {
 	if s == NullString {
 		panic(NewNullPointerException("Cannot invoke \"String.toCharArray()\" because \"val\" is null"))
 	}
-	bad := func() Throwable {
-		switch {
-		case s == "":
-			return NewNumberFormatException(NullString)
-		case strings.Count(s, ".") > 1:
-			return NewNumberFormatException("Character array contains more than one decimal point.")
-		}
-		for _, c := range s {
-			if !(c >= '0' && c <= '9') && c != '.' && c != '-' && c != '+' && c != 'e' && c != 'E' {
-				return NewNumberFormatException("Character " + string(c) + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.")
-			}
-		}
-		return NewNumberFormatException("No digits found.")
-	}
-	body := s
-	exp := int64(0)
-	if i := strings.IndexAny(body, "eE"); i >= 0 {
-		e := body[i+1:]
-		e = strings.TrimPrefix(e, "+")
-		v, err := strconv.ParseInt(e, 10, 64)
-		if err != nil || e == "" || strings.HasPrefix(body[i+1:], "+-") {
+	in := units(s)
+	// An index past the end is an ArrayIndexOutOfBoundsException, which
+	// the JDK turns into a NumberFormatException without a message.
+	at := func(i int) uint16 {
+		if i >= len(in) {
 			panic(NewNumberFormatException(NullString))
 		}
-		exp = v
-		body = body[:i]
+		return in[i]
 	}
+	nfe := func(msg string) { panic(NewNumberFormatException(msg)) }
+	offset, n := 0, len(in)
 	neg := false
-	if body != "" && (body[0] == '-' || body[0] == '+') {
-		neg = body[0] == '-'
-		body = body[1:]
+	switch at(0) {
+	case '-':
+		neg = true
+		offset, n = offset+1, n-1
+	case '+':
+		offset, n = offset+1, n-1
 	}
-	intPart, frac, _ := strings.Cut(body, ".")
-	digits := intPart + frac
-	if digits == "" || strings.Count(body, ".") > 1 {
-		panic(bad())
-	}
-	for i := 0; i < len(digits); i++ {
-		if digits[i] < '0' || digits[i] > '9' {
-			panic(bad())
+	compact := n <= 18
+	dot := false
+	scl := int64(0)
+	var digits []byte
+loop:
+	for ; n > 0; offset, n = offset+1, n-1 {
+		c := in[offset]
+		switch {
+		case c >= '0' && c <= '9':
+			digits = append(digits, byte(c))
+		case c == '.':
+			if dot {
+				nfe("Character array contains more than one decimal point.")
+			}
+			dot = true
+			continue
+		case CharacterIsDigit(c):
+			digits = append(digits, byte('0'+CharacterDigitChar(c, 10)))
+		case c == 'e' || c == 'E':
+			scl -= bigDecimalParseExp(in, offset, n, at)
+			break loop
+		default:
+			if compact {
+				nfe("Character " + fromUnits([]uint16{c}) + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.")
+			}
+			nfe("Character array is missing \"e\" notation exponential mark.")
+		}
+		if dot {
+			scl++
 		}
 	}
-	u, _ := new(big.Int).SetString(digits, 10)
+	if len(digits) == 0 {
+		nfe("No digits found.")
+	}
+	if scl != int64(int32(scl)) {
+		nfe("Exponent overflow.")
+	}
+	u, _ := new(big.Int).SetString(string(digits), 10)
 	if neg {
 		u.Neg(u)
 	}
-	return newBigDecimal(u, int64(len(frac))-exp)
+	return &BigDecimal{u, int32(scl)}
+}
+
+// bigDecimalParseExp is BigDecimal.parseExp: the exponent after the
+// 'e' at offset, with n characters left from it.
+func bigDecimalParseExp(in []uint16, offset, n int, at func(int) uint16) int64 {
+	offset++
+	c := at(offset)
+	n--
+	negexp := c == '-'
+	if negexp || c == '+' {
+		offset++
+		c = at(offset)
+		n--
+	}
+	if n <= 0 {
+		panic(NewNumberFormatException("No exponent digits."))
+	}
+	for n > 10 && (c == '0' || CharacterDigitChar(c, 10) == 0) {
+		offset++
+		c = at(offset)
+		n--
+	}
+	if n > 10 {
+		panic(NewNumberFormatException("Too many nonzero exponent digits."))
+	}
+	exp := int64(0)
+	for ; ; n-- {
+		v := int64(c) - '0'
+		if c < '0' || c > '9' {
+			v = int64(CharacterDigitChar(c, 10))
+			if v < 0 {
+				panic(NewNumberFormatException("Not a digit."))
+			}
+		}
+		exp = exp*10 + v
+		if n == 1 {
+			break
+		}
+		offset++
+		c = at(offset)
+	}
+	if negexp {
+		exp = -exp
+	}
+	return exp
 }
 
 func pow10(n int64) *big.Int {
@@ -292,7 +352,7 @@ func (d *BigDecimal) Subtract(o *BigDecimal) *BigDecimal {
 
 func (d *BigDecimal) Multiply(o *BigDecimal) *BigDecimal {
 	need(o)
-	return newBigDecimal(new(big.Int).Mul(d.unscaled, o.unscaled), int64(d.scale)+int64(o.scale))
+	return &BigDecimal{new(big.Int).Mul(d.unscaled, o.unscaled), d.checkScale(int64(d.scale) + int64(o.scale))}
 }
 
 func (d *BigDecimal) Negate() *BigDecimal { return &BigDecimal{new(big.Int).Neg(d.unscaled), d.scale} }
@@ -398,8 +458,7 @@ func (d *BigDecimal) DivideScale(o *BigDecimal, scale int32, mode *RoundingMode)
 		panic(NewNullPointerException(NullString))
 	}
 	if o.unscaled.Sign() == 0 {
-		// The scaled forms divide the unscaled values directly.
-		panic(NewArithmeticException("/ by zero"))
+		panic(NewArithmeticException(d.zeroDivisorMessage(scale, o.scale)))
 	}
 	// d/o × 10^scale = (ud × 10^(scale - sd + so)) / uo
 	num, den := new(big.Int).Set(d.unscaled), new(big.Int).Set(o.unscaled)
@@ -430,64 +489,145 @@ func (d *BigDecimal) DivideInt(o *BigDecimal, mode int32) *BigDecimal {
 	return d.DivideScaleInt(o, d.scale, mode)
 }
 
-// Divide is divide(divisor): the exact quotient, or an
-// ArithmeticException when its decimal expansion does not terminate.
+// zeroDivisorMessage is the message of divide(divisor, scale,
+// roundingMode) when the divisor is zero: the JDK's long division says
+// "/ by zero", its BigInteger division "BigInteger divide by zero", and
+// which one runs depends on whether the dividend, scaled to the
+// quotient's scale, still fits a long.
+func (d *BigDecimal) zeroDivisorMessage(scale, divisorScale int32) string {
+	const long, bigint = "/ by zero", "BigInteger divide by zero"
+	if !isCompact(d.unscaled) {
+		return bigint
+	}
+	if int64(scale)+int64(divisorScale) > int64(d.scale) {
+		raise := int64(scale) + int64(divisorScale) - int64(d.scale)
+		if raise < 19 && isCompact(new(big.Int).Mul(d.unscaled, pow10(raise))) {
+			return long
+		}
+		return bigint
+	}
+	raise := int64(d.scale) - int64(scale) - int64(divisorScale)
+	if raise < 19 {
+		return long
+	}
+	return bigint
+}
+
+// isCompact is whether the JDK holds an unscaled value in its long
+// (intCompact): it fits and is not Long.MIN_VALUE (INFLATED).
+func isCompact(u *big.Int) bool {
+	return u.IsInt64() && u.Int64() != math.MinInt64
+}
+
+// checkScaleNonZero is BigDecimal.checkScaleNonZero.
+func checkScaleNonZero(v int64) int64 {
+	if v > math.MaxInt32 {
+		panic(NewArithmeticException("Underflow"))
+	}
+	if v < math.MinInt32 {
+		panic(NewArithmeticException("Overflow"))
+	}
+	return v
+}
+
+func saturateScale(v int64) int32 {
+	return int32(max(min(v, math.MaxInt32), math.MinInt32))
+}
+
+// stripZerosToMatchScale is BigDecimal.createAndStripZerosToMatchScale:
+// trailing zeros come off while the value is at least ten and the scale
+// is above the preferred one.
+func stripZerosToMatchScale(u *big.Int, scale, preferred int64) *BigDecimal {
+	u = new(big.Int).Set(u)
+	q, r := new(big.Int), new(big.Int)
+	for new(big.Int).Abs(u).Cmp(bigTen) >= 0 && scale > preferred {
+		q.QuoRem(u, bigTen, r)
+		if r.Sign() != 0 {
+			break
+		}
+		u.Set(q)
+		scale = checkScaleNonZero(scale - 1)
+	}
+	return newBigDecimal(u, scale)
+}
+
+// divideAndRound is BigDecimal.divideAndRound: the quotient at scale,
+// rounded; an exact one has its zeros stripped toward preferred.
+func divideAndRound(num, den *big.Int, scale int64, mode *RoundingMode, preferred int64) *BigDecimal {
+	q, r := new(big.Int).QuoRem(num, den, new(big.Int))
+	if r.Sign() != 0 {
+		return newBigDecimal(divRound(num, den, mode), scale)
+	}
+	if preferred != scale {
+		return stripZerosToMatchScale(q, scale, preferred)
+	}
+	return newBigDecimal(q, scale)
+}
+
+// compareMagnitudeNormalized compares |xs| / 10^xprec with |ys| / 10^yprec.
+func compareMagnitudeNormalized(xs *big.Int, xprec int64, ys *big.Int, yprec int64) int {
+	x, y := new(big.Int).Abs(xs), new(big.Int).Abs(ys)
+	if d := xprec - yprec; d < 0 {
+		x.Mul(x, pow10(-d))
+	} else if d > 0 {
+		y.Mul(y, pow10(d))
+	}
+	return x.Cmp(y)
+}
+
+// divideMC is the JDK's divide(xs, xscale, ys, yscale, preferredScale,
+// mc) for a non-zero dividend and divisor: the quotient at the scale
+// that gives it exactly mc.precision digits, rounded; an exact one
+// stripped toward the preferred scale; then doRound for a carry.
+func (d *BigDecimal) divideMC(o *BigDecimal, mc *MathContext) *BigDecimal {
+	preferred := int64(d.scale) - int64(o.scale)
+	xprec, yprec := int64(d.Precision()), int64(o.Precision())
+	if compareMagnitudeNormalized(d.unscaled, xprec, o.unscaled, yprec) > 0 {
+		yprec--
+	}
+	mcp := int64(mc.precision)
+	scl := checkScaleNonZero(preferred + yprec - xprec + mcp)
+	var q *BigDecimal
+	if raise := checkScaleNonZero(mcp + yprec - xprec); raise > 0 {
+		q = divideAndRound(new(big.Int).Mul(d.unscaled, pow10(raise)), o.unscaled, scl, mc.mode, checkScaleNonZero(preferred))
+	} else {
+		newScale := checkScaleNonZero(xprec - mcp)
+		raise := checkScaleNonZero(newScale - yprec)
+		q = divideAndRound(d.unscaled, new(big.Int).Mul(o.unscaled, pow10(raise)), scl, mc.mode, checkScaleNonZero(preferred))
+	}
+	return q.roundPrecision(mc)
+}
+
+// Divide is divide(divisor): the quotient divide(divisor, mc) gives
+// at the precision the JDK chooses (the dividend's digits plus
+// ceil(10/3 of the divisor's)) with UNNECESSARY rounding, any failure
+// of which is the non-terminating expansion; then the preferred scale.
 func (d *BigDecimal) Divide(o *BigDecimal) *BigDecimal {
 	need(o)
 	if o.unscaled.Sign() == 0 {
 		panic(divisionByZero(d))
 	}
-	preferred := int64(d.scale) - int64(o.scale)
+	preferred := saturateScale(int64(d.scale) - int64(o.scale))
 	if d.unscaled.Sign() == 0 {
-		return newBigDecimal(big.NewInt(0), max(min(preferred, math.MaxInt32), math.MinInt32))
+		return &BigDecimal{new(big.Int), preferred}
 	}
-	// Reduce ud/uo; the quotient terminates only if the reduced
-	// denominator is 2^a × 5^b.
-	g := new(big.Int).GCD(nil, nil, new(big.Int).Abs(d.unscaled), new(big.Int).Abs(o.unscaled))
-	num := new(big.Int).Quo(d.unscaled, g)
-	den := new(big.Int).Quo(o.unscaled, g)
-	if den.Sign() < 0 {
-		num.Neg(num)
-		den.Neg(den)
+	p := min(int64(d.Precision())+int64(math.Ceil(10.0*float64(o.Precision())/3.0)), math.MaxInt32)
+	mc := &MathContext{precision: int32(p), mode: RoundingModeUnnecessary}
+	q := func() (q *BigDecimal) {
+		defer func() {
+			if r := recover(); r != nil {
+				if _, ok := r.(*ArithmeticException); ok {
+					panic(NewArithmeticException("Non-terminating decimal expansion; no exact representable decimal result."))
+				}
+				panic(r)
+			}
+		}()
+		return d.divideMC(o, mc)
+	}()
+	if preferred > q.scale {
+		return q.SetScaleMode(preferred, RoundingModeUnnecessary)
 	}
-	twos, fives := 0, 0
-	rest := new(big.Int).Set(den)
-	two, five, m := big.NewInt(2), big.NewInt(5), new(big.Int)
-	for {
-		q, r := new(big.Int).QuoRem(rest, two, m)
-		if r.Sign() != 0 {
-			break
-		}
-		rest = q
-		twos++
-	}
-	for {
-		q, r := new(big.Int).QuoRem(rest, five, m)
-		if r.Sign() != 0 {
-			break
-		}
-		rest = q
-		fives++
-	}
-	if rest.Cmp(big.NewInt(1)) != 0 {
-		panic(NewArithmeticException("Non-terminating decimal expansion; no exact representable decimal result."))
-	}
-	// num/den = num × 2^(k-twos) × 5^(k-fives) / 10^k with k = max.
-	k := max(twos, fives)
-	u := new(big.Int).Set(num)
-	u.Mul(u, new(big.Int).Exp(two, big.NewInt(int64(k-twos)), nil))
-	u.Mul(u, new(big.Int).Exp(five, big.NewInt(int64(k-fives)), nil))
-	scale := preferred + int64(k)
-	// Strip zeros down to the preferred scale.
-	for scale > preferred {
-		q, r := new(big.Int).QuoRem(u, bigTen, m)
-		if r.Sign() != 0 {
-			break
-		}
-		u = q
-		scale--
-	}
-	return newBigDecimal(u, scale)
+	return q
 }
 
 // roundPrecision rounds to mc's precision (0 is unlimited).
@@ -520,54 +660,19 @@ func (d *BigDecimal) Round(mc *MathContext) *BigDecimal {
 func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
 	need(o)
 	if mc == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot read field \"precision\" because \"mc\" is null"))
 	}
 	if mc.precision == 0 {
 		return d.Divide(o)
 	}
+	preferred := int64(d.scale) - int64(o.scale)
 	if o.unscaled.Sign() == 0 {
 		panic(divisionByZero(d))
 	}
-	preferred := int64(d.scale) - int64(o.scale)
 	if d.unscaled.Sign() == 0 {
-		return newBigDecimal(big.NewInt(0), max(min(preferred, math.MaxInt32), math.MinInt32))
+		return &BigDecimal{new(big.Int), saturateScale(preferred)}
 	}
-	// Compute with enough extra digits that one rounding is exact:
-	// scale the dividend so the integer quotient has at least
-	// precision+3 digits, and fold the remainder into a sticky digit.
-	extra := int64(mc.precision) + 3 + int64(o.Precision()) - int64(d.Precision())
-	if extra < 0 {
-		extra = 0
-	}
-	num := new(big.Int).Mul(d.unscaled, pow10(extra))
-	q, r := new(big.Int).QuoRem(num, o.unscaled, new(big.Int))
-	scale := preferred + extra
-	exact := r.Sign() == 0
-	if !exact {
-		// A sticky digit keeps the rounding direction correct.
-		q.Mul(q, bigTen)
-		q.Add(q, big.NewInt(int64(num.Sign()*o.unscaled.Sign())))
-		scale++
-	}
-	res := newBigDecimal(q, scale).roundPrecision(mc)
-	if exact || res.unscaled.Sign() != 0 {
-		// Strip trailing zeros down to the preferred scale.
-		u, s, m := res.unscaled, int64(res.scale), new(big.Int)
-		for s > preferred {
-			nq, nr := new(big.Int).QuoRem(u, bigTen, m)
-			if nr.Sign() != 0 {
-				break
-			}
-			u, s = nq, s-1
-		}
-		if !exact {
-			// An inexact quotient keeps the digits it was rounded
-			// to: the JDK strips only an exact result.
-			return res
-		}
-		return newBigDecimal(u, s)
-	}
-	return res
+	return d.divideMC(o, mc)
 }
 
 // MultiplyContext is multiply(BigDecimal, MathContext).
@@ -585,45 +690,50 @@ func (d *BigDecimal) SubtractContext(o *BigDecimal, mc *MathContext) *BigDecimal
 	return d.Subtract(o).Round(mc)
 }
 
-// DivideToIntegralValue is divideToIntegralValue(divisor).
+// DivideToIntegralValue is divideToIntegralValue(divisor), as the JDK
+// computes it: a quotient to enough digits rounded DOWN, cut to an
+// integer, stripped toward the preferred scale and padded up to it.
 func (d *BigDecimal) DivideToIntegralValue(o *BigDecimal) *BigDecimal {
 	need(o)
-	if o.unscaled.Sign() == 0 {
-		panic(divisionByZero(d))
+	preferred := saturateScale(int64(d.scale) - int64(o.scale))
+	if d.compareMagnitude0(o) < 0 {
+		return &BigDecimal{new(big.Int), preferred}
 	}
-	preferred := int64(d.scale) - int64(o.scale)
-	x, y, _ := align(d, o)
-	q := new(big.Int).Quo(x, y)
-	// The integer quotient at scale 0, then moved toward the preferred
-	// scale: up by padding zeros, down by stripping them.
-	scale := int64(0)
-	if preferred > 0 {
-		q.Mul(q, pow10(preferred))
-		scale = preferred
-	} else {
-		m := new(big.Int)
-		for scale > preferred && q.Sign() != 0 {
-			nq, nr := new(big.Int).QuoRem(q, bigTen, m)
-			if nr.Sign() != 0 {
-				break
-			}
-			q, scale = nq, scale-1
-		}
-		if q.Sign() == 0 {
-			scale = preferred
-		}
+	if d.unscaled.Sign() == 0 && o.unscaled.Sign() != 0 {
+		return d.SetScaleMode(preferred, RoundingModeUnnecessary)
 	}
-	return newBigDecimal(q, scale)
+	scaleDiff := int64(d.scale) - int64(o.scale)
+	if scaleDiff < 0 {
+		scaleDiff = -scaleDiff
+	}
+	maxDigits := min(int64(d.Precision())+int64(math.Ceil(10.0*float64(o.Precision())/3.0))+scaleDiff+2, math.MaxInt32)
+	q := d.DivideContext(o, &MathContext{precision: int32(maxDigits), mode: RoundingModeDown})
+	if q.scale > 0 {
+		q = q.SetScaleMode(0, RoundingModeDown)
+		q = stripZerosToMatchScale(q.unscaled, int64(q.scale), int64(preferred))
+	}
+	if q.scale < preferred {
+		q = q.SetScaleMode(preferred, RoundingModeUnnecessary)
+	}
+	return q
 }
 
-// Remainder is remainder(divisor).
-func (d *BigDecimal) Remainder(o *BigDecimal) *BigDecimal {
-	need(o)
-	if o.unscaled.Sign() == 0 {
-		panic(divisionByZero(d))
+// compareMagnitude0 is compareMagnitude with the JDK's zero cases.
+func (d *BigDecimal) compareMagnitude0(o *BigDecimal) int32 {
+	switch {
+	case d.unscaled.Sign() == 0 && o.unscaled.Sign() == 0:
+		return 0
+	case d.unscaled.Sign() == 0:
+		return -1
+	case o.unscaled.Sign() == 0:
+		return 1
 	}
-	x, y, s := align(d, o)
-	return &BigDecimal{new(big.Int).Rem(x, y), s}
+	return d.compareMagnitude(o)
+}
+
+// Remainder is remainder(divisor): this - divideToIntegralValue × divisor.
+func (d *BigDecimal) Remainder(o *BigDecimal) *BigDecimal {
+	return d.DivideAndRemainder(o)[1]
 }
 
 // Pow is pow(int).
@@ -631,7 +741,8 @@ func (d *BigDecimal) Pow(n int32) *BigDecimal {
 	if n < 0 || n > 999999999 {
 		panic(NewArithmeticException("Invalid operation"))
 	}
-	return newBigDecimal(new(big.Int).Exp(d.unscaled, big.NewInt(int64(n)), nil), int64(d.scale)*int64(n))
+	scale := d.checkScale(int64(d.scale) * int64(n))
+	return &BigDecimal{new(big.Int).Exp(d.unscaled, big.NewInt(int64(n)), nil), scale}
 }
 
 func (d *BigDecimal) CompareTo(other any) int32 {
@@ -639,8 +750,37 @@ func (d *BigDecimal) CompareTo(other any) int32 {
 	if !ok {
 		panic(classCast(other, bigDecimalClass))
 	}
+	if ds, os := d.unscaled.Sign(), o.unscaled.Sign(); ds != os {
+		if ds > os {
+			return 1
+		}
+		return -1
+	} else if ds == 0 {
+		return 0
+	}
+	m := d.compareMagnitude(o)
+	if d.unscaled.Sign() < 0 {
+		return -m
+	}
+	return m
+}
+
+// compareMagnitude is BigDecimal.compareMagnitude: values whose
+// adjusted exponents differ are ordered by them, without matching
+// scales (which may be 2^32 apart).
+func (d *BigDecimal) compareMagnitude(o *BigDecimal) int32 {
+	if d.scale != o.scale {
+		xae := int64(d.Precision()) - int64(d.scale)
+		yae := int64(o.Precision()) - int64(o.scale)
+		if xae < yae {
+			return -1
+		}
+		if xae > yae {
+			return 1
+		}
+	}
 	x, y, _ := align(d, o)
-	return int32(x.Cmp(y))
+	return int32(new(big.Int).Abs(x).Cmp(new(big.Int).Abs(y)))
 }
 
 func (d *BigDecimal) Equals(other any) bool {
@@ -680,21 +820,30 @@ func (d *BigDecimal) Min(o *BigDecimal) *BigDecimal {
 }
 
 func (d *BigDecimal) MovePointLeft(n int32) *BigDecimal {
-	if n == 0 {
+	if n == 0 && d.scale >= 0 {
 		return d
 	}
-	r := newBigDecimal(d.unscaled, int64(d.scale)+int64(n))
+	r := &BigDecimal{d.unscaled, d.checkScale(int64(d.scale) + int64(n))}
 	if r.scale < 0 {
 		return r.SetScale(0)
 	}
 	return r
 }
 
+// checkScale is BigDecimal.checkScale: a scale out of the int range is
+// Underflow or Overflow for a non-zero value and saturates for zero.
+func (d *BigDecimal) checkScale(v int64) int32 {
+	if v != int64(int32(v)) && d.unscaled.Sign() != 0 {
+		checkScaleNonZero(v)
+	}
+	return saturateScale(v)
+}
+
 func (d *BigDecimal) MovePointRight(n int32) *BigDecimal {
-	if n == 0 {
+	if n == 0 && d.scale >= 0 {
 		return d
 	}
-	r := newBigDecimal(d.unscaled, int64(d.scale)-int64(n))
+	r := &BigDecimal{d.unscaled, d.checkScale(int64(d.scale) - int64(n))}
 	if r.scale < 0 {
 		return r.SetScale(0)
 	}
@@ -702,7 +851,7 @@ func (d *BigDecimal) MovePointRight(n int32) *BigDecimal {
 }
 
 func (d *BigDecimal) ScaleByPowerOfTen(n int32) *BigDecimal {
-	return newBigDecimal(d.unscaled, int64(d.scale)-int64(n))
+	return &BigDecimal{d.unscaled, d.checkScale(int64(d.scale) - int64(n))}
 }
 
 func (d *BigDecimal) StripTrailingZeros() *BigDecimal {
@@ -837,16 +986,26 @@ func lowBits(v *big.Int) int64 {
 func (d *BigDecimal) IntValue() int32 { return int32(d.LongValue()) }
 
 func (d *BigDecimal) LongValueExact() int64 {
+	if d.scale == 0 && isCompact(d.unscaled) {
+		return d.unscaled.Int64()
+	}
 	if d.unscaled.Sign() == 0 {
 		return 0
 	}
-	r := d.SetScale(0)
-	if !r.unscaled.IsInt64() {
+	if int64(d.Precision())-int64(d.scale) <= 0 {
+		panic(NewArithmeticException("Rounding necessary"))
+	}
+	if int64(d.Precision())-19 > int64(d.scale) {
 		panic(NewArithmeticException("Overflow"))
 	}
-	return r.unscaled.Int64()
+	num := d.SetScaleMode(0, RoundingModeUnnecessary)
+	if !num.unscaled.IsInt64() {
+		panic(NewArithmeticException("Overflow"))
+	}
+	return num.unscaled.Int64()
 }
 
+// IntValueExact is intValueExact: longValueExact, then the int range.
 func (d *BigDecimal) IntValueExact() int32 {
 	v := d.LongValueExact()
 	if v != int64(int32(v)) {
@@ -855,6 +1014,7 @@ func (d *BigDecimal) IntValueExact() int32 {
 	return int32(v)
 }
 
+// DoubleValue is doubleValue: the value correctly rounded.
 func (d *BigDecimal) DoubleValue() float64 {
 	f, _ := new(big.Rat).SetFrac(d.unscaled, big.NewInt(1)).Float64()
 	if d.scale == 0 {
@@ -903,21 +1063,79 @@ func NewBigIntegerString(s string) *BigInteger { return NewBigIntegerRadix(s, 10
 // NewBigIntegerRadix is `new BigInteger(String, int)`.
 func NewBigIntegerRadix(s string, radix int32) *BigInteger {
 	if s == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"val\" is null"))
 	}
-	body := strings.TrimPrefix(s, "+")
-	if body == "" || strings.HasPrefix(body, "+") || strings.HasPrefix(body, "_") || strings.ContainsAny(body, "_ ") {
-		if s == "" {
-			panic(NewNumberFormatException("Zero length BigInteger"))
+	if radix < 2 || radix > 36 {
+		panic(NewNumberFormatException("Radix out of range"))
+	}
+	in := units(s)
+	if len(in) == 0 {
+		panic(NewNumberFormatException("Zero length BigInteger"))
+	}
+	lastIndex := func(c uint16) int {
+		for i := len(in) - 1; i >= 0; i-- {
+			if in[i] == c {
+				return i
+			}
 		}
-		panic(NewNumberFormatException("For input string: \"" + s + "\""))
+		return -1
 	}
-	v, ok := new(big.Int).SetString(body, int(radix))
-	if !ok {
-		panic(NewNumberFormatException("For input string: \"" + s + "\""))
+	cursor, sign := 0, 1
+	minus, plus := lastIndex('-'), lastIndex('+')
+	switch {
+	case minus >= 0:
+		if minus != 0 || plus >= 0 {
+			panic(NewNumberFormatException("Illegal embedded sign character"))
+		}
+		sign, cursor = -1, 1
+	case plus >= 0:
+		if plus != 0 {
+			panic(NewNumberFormatException("Illegal embedded sign character"))
+		}
+		cursor = 1
+	}
+	if cursor == len(in) {
+		panic(NewNumberFormatException("Zero length BigInteger"))
+	}
+	for cursor < len(in) && CharacterDigitChar(in[cursor], radix) == 0 {
+		cursor++
+	}
+	if cursor == len(in) {
+		return &BigInteger{new(big.Int)}
+	}
+	// The digits go through Integer.parseInt in groups of
+	// digitsPerInt[radix], the first group short, and a bad group is
+	// named in the message.
+	per := bigIntDigitsPerInt[radix]
+	first := (len(in) - cursor) % per
+	if first == 0 {
+		first = per
+	}
+	v := new(big.Int)
+	r := big.NewInt(int64(radix))
+	for end := cursor + first; cursor < len(in); end = cursor + per {
+		group := in[cursor:end]
+		for _, c := range group {
+			d := CharacterDigitChar(c, radix)
+			if d < 0 {
+				msg := "For input string: \"" + fromUnits(group) + "\""
+				if radix != 10 {
+					msg += " under radix " + IntToString(radix)
+				}
+				panic(NewNumberFormatException(msg))
+			}
+			v.Mul(v, r)
+			v.Add(v, big.NewInt(int64(d)))
+		}
+		cursor = end
+	}
+	if sign < 0 {
+		v.Neg(v)
 	}
 	return &BigInteger{v}
 }
+
+var bigIntDigitsPerInt = [...]int{0, 0, 30, 19, 15, 13, 11, 11, 10, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5}
 
 func needBI(b *BigInteger) *BigInteger {
 	if b == nil {
@@ -988,11 +1206,16 @@ func (b *BigInteger) Equals(other any) bool {
 	o, ok := other.(*BigInteger)
 	return ok && o.v.Cmp(b.v) == 0
 }
-func (b *BigInteger) HashCode() int32              { return bigIntHash(b.v) }
-func (b *BigInteger) ToString() string             { return b.v.String() }
-func (b *BigInteger) ToStringRadix(r int32) string { return b.v.Text(int(r)) }
-func (b *BigInteger) LongValue() int64             { return lowBits(b.v) }
-func (b *BigInteger) IntValue() int32              { return int32(lowBits(b.v)) }
+func (b *BigInteger) HashCode() int32  { return bigIntHash(b.v) }
+func (b *BigInteger) ToString() string { return b.v.String() }
+func (b *BigInteger) ToStringRadix(r int32) string {
+	if r < 2 || r > 36 {
+		r = 10
+	}
+	return b.v.Text(int(r))
+}
+func (b *BigInteger) LongValue() int64 { return lowBits(b.v) }
+func (b *BigInteger) IntValue() int32  { return int32(lowBits(b.v)) }
 func (b *BigInteger) DoubleValue() float64 {
 	f, _ := new(big.Float).SetInt(b.v).Float64()
 	return f

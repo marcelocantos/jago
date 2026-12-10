@@ -43,7 +43,13 @@ final class Witness {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("format", 1);
         Map<String, Object> types = new LinkedHashMap<>();
-        for (String name : classes) {
+        // The classes asked for, and every application class validation cascades into from them.
+        java.util.ArrayDeque<String> pending = new java.util.ArrayDeque<>(classes);
+        while (!pending.isEmpty()) {
+            String name = pending.poll();
+            if (types.containsKey(name)) {
+                continue;
+            }
             Class<?> c = Class.forName(name);
             BeanDescriptor bd = validator.getConstraintsForClass(c);
             Map<String, Object> t = new LinkedHashMap<>();
@@ -61,11 +67,43 @@ final class Witness {
                 p.put("constraints", constraints(pd.getConstraintDescriptors()));
                 p.put("elements", elements(pd.getConstrainedContainerElementTypes()));
                 props.put(pd.getPropertyName(), p);
+                if (pd.isCascaded() || !pd.getConstrainedContainerElementTypes().isEmpty()) {
+                    for (Class<?> reached : classesIn(genericTypeOf(c, pd.getPropertyName()))) {
+                        if (!reached.isPrimitive() && !reached.getName().startsWith("java.") && !reached.isArray()) {
+                            pending.add(reached.getName());
+                        }
+                    }
+                }
             }
             t.put("properties", props);
             types.put(name, t);
         }
         out.put("types", types);
+        return out;
+    }
+
+    private static java.lang.reflect.Type genericTypeOf(Class<?> c, String property) {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            try {
+                return k.getDeclaredField(property).getGenericType();
+            } catch (NoSuchFieldException e) {
+                // look further up
+            }
+        }
+        return null;
+    }
+
+    /** The classes a type names: itself, its type arguments, an array's component. */
+    private static List<Class<?>> classesIn(java.lang.reflect.Type t) {
+        List<Class<?>> out = new ArrayList<>();
+        if (t instanceof Class<?> k) {
+            out.add(k.isArray() ? k.getComponentType() : k);
+        } else if (t instanceof java.lang.reflect.ParameterizedType pt) {
+            out.addAll(classesIn(pt.getRawType()));
+            for (java.lang.reflect.Type a : pt.getActualTypeArguments()) { out.addAll(classesIn(a)); }
+        } else if (t instanceof java.lang.reflect.GenericArrayType g) {
+            out.addAll(classesIn(g.getGenericComponentType()));
+        }
         return out;
     }
 

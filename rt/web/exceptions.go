@@ -487,9 +487,17 @@ type ErrorResponseException struct {
 	Headers *HttpHeaders
 }
 
-func (e *ErrorResponseException) JavaClass() string { return springWeb + "ErrorResponseException" }
-func (e *ErrorResponseException) GetMessage() string {
-	return StatusString(e.Status) + ", ProblemDetail[type='" + problemType(e.Body) + "', title='" + javaStr(problemTitle(e.Body)) +
+func (e *ErrorResponseException) JavaClass() string  { return springWeb + "ErrorResponseException" }
+func (e *ErrorResponseException) GetMessage() string { return e.message(false) }
+
+// message is getMessage() on a Spring line: Spring 7's ProblemDetail
+// has no default type and prints null for an unset one.
+func (e *ErrorResponseException) message(spring7 bool) string {
+	typ := problemType(e.Body)
+	if spring7 && e.Body.Type == "" {
+		typ = "null"
+	}
+	return StatusString(e.Status) + ", ProblemDetail[type='" + typ + "', title='" + javaStr(problemTitle(e.Body)) +
 		"', status=" + strconv.Itoa(e.Body.Status) + ", detail='" + javaStr(e.Body.Detail) + "', instance='" + javaStr(e.Body.Instance) + "', properties='" + e.Body.propertiesString() + "']"
 }
 func (e *ErrorResponseException) GetCause() any                 { return e.Cause }

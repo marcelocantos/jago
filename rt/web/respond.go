@@ -360,21 +360,39 @@ func boxInt(v int) *int32 {
 func (c *Ctx) writeProblem(p *ProblemDetail) {
 	jdk := c.app.cfg.JSON.Config().JDK
 	m := jdk.NewMap("java.util.LinkedHashMap")
-	jdk.Put(m, "type", problemType(p))
-	// ProblemDetail is written NON_EMPTY: an empty title or detail is
-	// left out like a null one.
-	if t := problemTitle(p); t != NullString && t != "" {
-		jdk.Put(m, "title", t)
-	}
-	jdk.Put(m, "status", boxInt(p.Status))
-	if p.Detail != NullString && p.Detail != "" {
-		jdk.Put(m, "detail", p.Detail)
-	}
 	instance := p.Instance
 	if instance == NullString {
 		instance = c.uri
 	}
-	jdk.Put(m, "instance", instance)
+	// ProblemDetail is written NON_EMPTY: an empty title or detail is
+	// left out like a null one.
+	title, detail := problemTitle(p), p.Detail
+	hasTitle, hasDetail := title != NullString && title != "", detail != NullString && detail != ""
+	if c.app.boot4 {
+		// Jackson 3 orders the members by name, and Spring 7 has no
+		// default type: an unset one is left out.
+		if hasDetail {
+			jdk.Put(m, "detail", detail)
+		}
+		jdk.Put(m, "instance", instance)
+		jdk.Put(m, "status", boxInt(p.Status))
+		if hasTitle {
+			jdk.Put(m, "title", title)
+		}
+		if p.Type != "" {
+			jdk.Put(m, "type", p.Type)
+		}
+	} else {
+		jdk.Put(m, "type", problemType(p))
+		if hasTitle {
+			jdk.Put(m, "title", title)
+		}
+		jdk.Put(m, "status", boxInt(p.Status))
+		if hasDetail {
+			jdk.Put(m, "detail", detail)
+		}
+		jdk.Put(m, "instance", instance)
+	}
 	for _, prop := range p.Properties {
 		jdk.Put(m, prop.Name, prop.Value)
 	}
@@ -398,9 +416,10 @@ func (c *Ctx) include(setting, param string) bool {
 // renderError writes the error response for a sendError or an
 // unresolved exception: what Boot's /error mapping produces.
 func (a *App) renderError(c *Ctx) {
-	if c.Request.Method == http.MethodTrace {
-		// The error dispatch keeps the method, and the DispatcherServlet
-		// does not dispatch TRACE: the response stays empty.
+	if c.Request.Method == http.MethodTrace && !a.boot4 {
+		// The error dispatch keeps the method, and on Boot 3 the
+		// DispatcherServlet does not dispatch TRACE: the response stays
+		// empty. Boot 4 renders the error.
 		return
 	}
 	status := c.res.status

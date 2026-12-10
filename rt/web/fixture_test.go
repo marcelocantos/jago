@@ -63,6 +63,7 @@ func properties(t *testing.T, profile string) func(string) (string, bool) {
 type application struct {
 	app   *web.App
 	world *webtest.World
+	boot  string
 }
 
 // build wires the recorder application for one fixture directory.
@@ -110,7 +111,8 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := web.ConfigFromProperties(properties(t, filepath.Base(dir)))
+	boot := strings.TrimPrefix(filepath.Base(filepath.Dir(dir)), "boot-")
+	cfg, err := web.ConfigFromProperties(boot, properties(t, filepath.Base(dir)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +152,7 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 		t.Fatal(err)
 	}
 	world.Register(app, mvc)
-	return &application{app: app, world: world}
+	return &application{app: app, world: world, boot: cfg.Boot}
 }
 
 func fixtureDirs(t *testing.T) []string {
@@ -209,7 +211,7 @@ func compareHeaders(want, got map[string][]string) []string {
 
 var (
 	whitelabelDate = regexp.MustCompile(`<div id='created'>[^<]*</div>`)
-	isoTimestamp   = regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}\+00:00$`)
+	isoTimestamp   = regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}(\+00:00|Z)$`)
 )
 
 // Spring lists the producible media types of a 406 from a hash map of
@@ -252,57 +254,164 @@ func sortList(text []byte) []byte {
 	return []byte(string(text[:open+1]) + strings.Join(items, ", ") + "]")
 }
 
-// normalize replaces the clock's contribution to a JSON body: the
-// timestamp of Boot's error attributes, in each form a mapper
-// configuration gives it.
-func normalize(v any, sortErrors bool) any {
-	switch x := v.(type) {
-	case map[string]any:
-		for k, e := range x {
-			x[k] = normalize(e, sortErrors)
-		}
-		if ts, ok := x["timestamp"]; ok {
-			if _, isError := x["status"]; isError {
-				switch s := ts.(type) {
-				case string:
-					if isoTimestamp.MatchString(s) || len(s) == len("2026-01-02 03:04:05") {
-						x["timestamp"] = "<timestamp>"
-					}
-				case stdjson.Number:
-					x["timestamp"] = "<timestamp>"
-				}
-			}
-		}
-		// Hibernate Validator reports violations from a hash set: the
-		// order of binding errors varies between runs.
-		errs, ok := x["errors"].([]any)
-		if !ok {
-			// The pilot-shaped advice lists the same binding errors.
-			errs, ok = x["schemaValidationErrors"].([]any)
-		}
-		if ok {
-			sort.SliceStable(errs, func(i, j int) bool {
-				a, _ := stdjson.Marshal(errs[i])
-				b, _ := stdjson.Marshal(errs[j])
-				return bytes.Compare(a, b) < 0
-			})
-		}
-	case []any:
-		for i, e := range x {
-			x[i] = normalize(e, sortErrors)
+// A JSON body is compared as text. Where a run of the same Spring
+// application gives different text (the clock, lists Spring builds from
+// hash sets), both sides are parsed with the order of their keys kept,
+// those parts are replaced or sorted, and the canonical texts compared.
+
+// member is one key of a JSON object, in the order written.
+type member struct {
+	key   string
+	value any
+}
+
+type object []member
+
+func (o object) get(key string) (any, bool) {
+	for _, m := range o {
+		if m.key == key {
+			return m.value, true
 		}
 	}
-	return v
+	return nil, false
+}
+
+func parseValue(dec *stdjson.Decoder) (any, error) {
+	tok, err := dec.Token()
+	if err != nil {
+		return nil, err
+	}
+	switch d := tok.(type) {
+	case stdjson.Delim:
+		switch d {
+		case '{':
+			o := object{}
+			for dec.More() {
+				k, err := dec.Token()
+				if err != nil {
+					return nil, err
+				}
+				v, err := parseValue(dec)
+				if err != nil {
+					return nil, err
+				}
+				o = append(o, member{k.(string), v})
+			}
+			_, err := dec.Token()
+			return o, err
+		case '[':
+			a := []any{}
+			for dec.More() {
+				v, err := parseValue(dec)
+				if err != nil {
+					return nil, err
+				}
+				a = append(a, v)
+			}
+			_, err := dec.Token()
+			return a, err
+		}
+	}
+	return tok, nil
 }
 
 func parse(body []byte) (any, bool) {
 	dec := stdjson.NewDecoder(bytes.NewReader(body))
 	dec.UseNumber()
-	var v any
-	if err := dec.Decode(&v); err != nil {
+	v, err := parseValue(dec)
+	if err != nil || dec.More() {
 		return nil, false
 	}
 	return v, true
+}
+
+func render(b *bytes.Buffer, v any) {
+	switch x := v.(type) {
+	case object:
+		b.WriteByte('{')
+		for i, m := range x {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			k, _ := stdjson.Marshal(m.key)
+			b.Write(k)
+			b.WriteByte(':')
+			render(b, m.value)
+		}
+		b.WriteByte('}')
+	case []any:
+		b.WriteByte('[')
+		for i, e := range x {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			render(b, e)
+		}
+		b.WriteByte(']')
+	case stdjson.Number:
+		b.WriteString(x.String())
+	default:
+		t, _ := stdjson.Marshal(x)
+		b.Write(t)
+	}
+}
+
+func text(v any) string {
+	var b bytes.Buffer
+	render(&b, v)
+	return b.String()
+}
+
+// normalizer replaces what varies between runs. changed is set when it
+// did: only then may the texts differ byte for byte.
+type normalizer struct {
+	// jackson3 masks the text of Jackson's messages, which rt/json words
+	// as Jackson 2 does (rt/json/testdata/jackson3-wording.txt).
+	jackson3 bool
+	changed  bool
+}
+
+func (n *normalizer) value(v any) any {
+	switch x := v.(type) {
+	case object:
+		_, isError := x.get("status")
+		for i := range x {
+			m := &x[i]
+			m.value = n.value(m.value)
+			switch {
+			case m.key == "timestamp" && isError:
+				// The clock, in each form a mapper configuration gives it.
+				switch ts := m.value.(type) {
+				case string:
+					if isoTimestamp.MatchString(ts) || len(ts) == len("2026-01-02 03:04:05") {
+						m.value, n.changed = "<timestamp>", true
+					}
+				case stdjson.Number:
+					m.value, n.changed = "<timestamp>", true
+				}
+			case m.key == "errors" || m.key == "schemaValidationErrors":
+				// Hibernate Validator reports violations from a hash set.
+				if errs, ok := m.value.([]any); ok && len(errs) > 1 {
+					sort.SliceStable(errs, func(i, j int) bool { return text(errs[i]) < text(errs[j]) })
+					n.changed = true
+				}
+			case m.key == "specific" && n.jackson3:
+				m.value, n.changed = "<the innermost cause's message>", true
+			}
+		}
+		return x
+	case []any:
+		for i, e := range x {
+			x[i] = n.value(e)
+		}
+		return x
+	case string:
+		if n.jackson3 && strings.Contains(x, "JSON parse error: ") {
+			n.changed = true
+			return x[:strings.Index(x, "JSON parse error: ")] + "JSON parse error: <Jackson 3's wording>"
+		}
+	}
+	return v
 }
 
 func isJSON(headers map[string][]string) bool {
@@ -314,29 +423,23 @@ func isJSON(headers map[string][]string) bool {
 	return false
 }
 
-func compareBodies(e *fixture.Exchange, got *fixture.Response) string {
-	want := e.Response.Body
+func compareBodies(e *fixture.Exchange, got *fixture.Response, jackson3 bool) string {
+	want := stable(e.Response.Body)
+	have := stable(got.Body)
+	if bytes.Equal(want, have) {
+		return ""
+	}
 	if isJSON(e.Response.Headers) {
-		w, ok1 := parse(stable(want))
-		g, ok2 := parse(stable(got.Body))
+		w, ok1 := parse(want)
+		g, ok2 := parse(have)
 		if ok1 && ok2 {
-			w, g = normalize(w, true), normalize(g, true)
-			if reflect.DeepEqual(w, g) {
-				// The structure agrees; the text must too, apart from the
-				// clock and the order of binding errors.
-				if bytes.Equal(stable(want), stable(got.Body)) || bytes.Contains(want, []byte(`"timestamp"`)) || bytes.Contains(want, []byte(`"errors"`)) ||
-					bytes.Contains(want, []byte(`"schemaValidationErrors"`)) {
-					return ""
-				}
+			nw, ng := &normalizer{jackson3: jackson3}, &normalizer{jackson3: jackson3}
+			if text(nw.value(w)) == text(ng.value(g)) && nw.changed {
+				return ""
 			}
-			return fmt.Sprintf("body:\n  want %s\n  got  %s", want, got.Body)
 		}
 	}
-	w, g := stable(want), stable(got.Body)
-	if !bytes.Equal(w, g) {
-		return fmt.Sprintf("body:\n  want %q\n  got  %q", want, got.Body)
-	}
-	return ""
+	return fmt.Sprintf("body:\n  want %s\n  got  %s", e.Response.Body, got.Body)
 }
 
 // refused are the recorder's operations the pack declines to convert,
@@ -392,7 +495,7 @@ func TestFixtures(t *testing.T) {
 						diffs = append(diffs, fmt.Sprintf("status: want %d, got %d", e.Response.Status, got.Status))
 					}
 					diffs = append(diffs, compareHeaders(e.Response.Headers, got.Headers)...)
-					if d := compareBodies(e, got); d != "" {
+					if d := compareBodies(e, got, strings.HasPrefix(a.boot, "4.")); d != "" {
 						diffs = append(diffs, d)
 					}
 					if len(diffs) > 0 {

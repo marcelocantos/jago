@@ -620,8 +620,8 @@ func advisedHandlers(state func(by string) webtest.Handler) map[string]webtest.H
 		advised + "AdvisedController.onIllegalState": state("AdvisedController"),
 		advised + "AdvisedController.onSecurity":     func(*c, any) any { return nil },
 		advised + "AdvisedController.onCast":         func(_ *c, ex any) any { return cat("cast:", message(ex)) },
-		webPkg + "CatchAllAdvice.onAny": func(_ *c, ex any) any {
-			return web.EntityStatus(500).Body(handled("CatchAllAdvice.onAny", "type", className(ex), "message", message(ex)))
+		webPkg + "CatchAllAdvice.onAny": func(ctx *c, ex any) any {
+			return web.EntityStatus(500).Body(handled("CatchAllAdvice.onAny", "type", className(ex), "message", ctx.App().MessageOf(ex)))
 		},
 		webPkg + "CatchAllAdvice.onNoResource": func(_ *c, ex any) any {
 			return web.EntityStatus(404).Body(handled("CatchAllAdvice.onNoResource", "message", message(ex)))

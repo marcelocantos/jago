@@ -23,6 +23,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/marcelocantos/jago/rt/json"
 )
@@ -101,8 +102,16 @@ func DefaultErrorProperties() ErrorProperties {
 // ConfigFromProperties reads the properties this package honours from
 // the application's configuration (rt/config's Environment.Get). A
 // property it knows but does not implement is an error naming it.
-func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) {
-	cfg := &Config{Boot: "3.5", Error: DefaultErrorProperties()}
+//
+// boot is the application's Spring Boot line ("3.5", "4.0"). Boot 4
+// reads the error properties under spring.web.error and ignores the
+// server.error names Boot 3 used.
+func ConfigFromProperties(boot string, get func(key string) (string, bool)) (*Config, error) {
+	cfg := &Config{Boot: boot, Error: DefaultErrorProperties()}
+	errorPrefix := "server.error."
+	if strings.HasPrefix(boot, "4.") {
+		errorPrefix = "spring.web.error."
+	}
 	include := func(key string, dst *string) error {
 		v, ok := get(key)
 		if !ok {
@@ -115,13 +124,13 @@ func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) 
 		}
 		return fmt.Errorf("web: %s=%s is not a valid value", key, v)
 	}
-	if err := include("server.error.include-message", &cfg.Error.IncludeMessage); err != nil {
+	if err := include(errorPrefix+"include-message", &cfg.Error.IncludeMessage); err != nil {
 		return nil, err
 	}
-	if err := include("server.error.include-binding-errors", &cfg.Error.IncludeBindingErrors); err != nil {
+	if err := include(errorPrefix+"include-binding-errors", &cfg.Error.IncludeBindingErrors); err != nil {
 		return nil, err
 	}
-	if err := include("server.error.include-path", &cfg.Error.IncludePath); err != nil {
+	if err := include(errorPrefix+"include-path", &cfg.Error.IncludePath); err != nil {
 		return nil, err
 	}
 	flag := func(key string, dst *bool) {
@@ -129,10 +138,10 @@ func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) 
 			*dst = strings.EqualFold(v, "true")
 		}
 	}
-	flag("server.error.include-exception", &cfg.Error.IncludeException)
-	flag("server.error.whitelabel.enabled", &cfg.Error.Whitelabel)
+	flag(errorPrefix+"include-exception", &cfg.Error.IncludeException)
+	flag(errorPrefix+"whitelabel.enabled", &cfg.Error.Whitelabel)
 	flag("spring.mvc.problemdetails.enabled", &cfg.ProblemDetails)
-	if v, ok := get("server.error.path"); ok {
+	if v, ok := get(errorPrefix + "path"); ok {
 		cfg.Error.Path = v
 	}
 	if v, ok := get("server.servlet.context-path"); ok {
@@ -143,7 +152,7 @@ func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) 
 		}
 	}
 	refuse := map[string]string{
-		"server.error.include-stacktrace":                "never",
+		errorPrefix + "include-stacktrace":               "never",
 		"spring.mvc.pathmatch.matching-strategy":         "path_pattern_parser",
 		"spring.mvc.servlet.path":                        "/",
 		"spring.mvc.throw-exception-if-no-handler-found": "false",
@@ -231,6 +240,9 @@ type App struct {
 	advice   []*Advice
 	proxy    http.Handler
 	sessions *sessions
+	// boot4 selects what Boot 4 (Spring Framework 7, Tomcat 11) does
+	// differently from Boot 3.
+	boot4 bool
 }
 
 // New checks the configuration and returns an App without routes.
@@ -242,8 +254,12 @@ func New(cfg *Config) (*App, error) {
 	if a.cfg.Boot == "" {
 		a.cfg.Boot = "3.5"
 	}
-	if !strings.HasPrefix(a.cfg.Boot, "3.") {
-		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5)", a.cfg.Boot)
+	switch {
+	case strings.HasPrefix(a.cfg.Boot, "3."):
+	case strings.HasPrefix(a.cfg.Boot, "4."):
+		a.boot4 = true
+	default:
+		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5 and 4.0)", a.cfg.Boot)
 	}
 	e := &a.cfg.Error
 	if e.Path == "" {
@@ -289,14 +305,27 @@ func (a *App) Handle(r *Route) {
 
 func (a *App) javaException(class, message string) any {
 	if a.cfg.Java.New != nil {
-		return a.cfg.Java.New(class, message)
+		if ex := a.cfg.Java.New(class, message); ex != nil {
+			return ex
+		}
 	}
 	return newJava(class, message)
+}
+
+// MessageOf is Throwable.getMessage() of a thrown value as the
+// application's Spring line words it; NullString for a null message.
+func (a *App) MessageOf(ex any) string {
+	if _, message, _, ok := a.describe(ex); ok {
+		return message
+	}
+	return NullString
 }
 
 // describe returns the class, message and cause of a thrown value.
 func (a *App) describe(v any) (class, message string, cause any, ok bool) {
 	switch x := v.(type) {
+	case *ErrorResponseException:
+		return x.JavaClass(), x.message(a.boot4), x.GetCause(), true
 	case Exception:
 		return x.JavaClass(), x.GetMessage(), x.GetCause(), true
 	}
@@ -430,15 +459,17 @@ func (c *Ctx) param(name string) ([]string, bool) {
 }
 
 // rejectedByTomcat reports a request target Tomcat answers itself with
-// 400 before Spring sees it: an encoded slash or backslash, or a
-// malformed escape, in the path.
+// 400 before Spring sees it: an encoded slash, backslash or NUL, a
+// fragment, or an escape that is malformed or not UTF-8, in the path.
 func rejectedByTomcat(path string) bool {
 	lower := strings.ToLower(path)
-	if strings.Contains(lower, "%2f") || strings.Contains(lower, "%5c") || strings.Contains(path, "\\") {
+	if strings.Contains(lower, "%2f") || strings.Contains(lower, "%5c") || strings.Contains(path, "\\") ||
+		strings.Contains(lower, "%00") || strings.Contains(path, "#") {
 		return true
 	}
-	_, ok := percentDecode(path)
-	return !ok
+	// A malformed escape, or one that does not decode to UTF-8.
+	decoded, ok := percentDecode(path)
+	return !ok || !utf8.ValidString(decoded)
 }
 
 // NotConvertedHeader marks the 501 this package answers when the
@@ -502,7 +533,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var lk *lookup
-	container := outside || bare || r.Method == http.MethodTrace || rejectedByTomcat(path)
+	container := outside || bare || r.Method == http.MethodTrace || rejectedByTomcat(path) || strings.Contains(r.RequestURI, "#")
 	q.preflight = isPreFlight(r)
 	if !container {
 		q.path, _ = parsePath(path)
@@ -673,6 +704,11 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 		c.vars = lk.match.vars
 		c.pattern = lk.match.pattern.text
 		if c.route.Cors != nil || q.preflight {
+			if q.preflight && c.route.Cors == nil && a.boot4 {
+				// Spring 7 leaves a preflight request for a mapping
+				// without CORS configuration to the servlet's OPTIONS.
+				return
+			}
 			// The CORS interceptor runs before the handler; a preflight
 			// request is answered by it alone.
 			if !c.processCors(c.route.Cors) || q.preflight {
@@ -682,8 +718,12 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 		c.route.Handler(c)
 	case lk.options:
 		if q.preflight {
-			// Spring's own OPTIONS handler has no CORS configuration.
-			c.processCors(nil)
+			// Spring's own OPTIONS handler has no CORS configuration:
+			// Spring 6 rejects the preflight request, Spring 7 leaves it
+			// to the servlet's OPTIONS.
+			if !a.boot4 {
+				c.processCors(nil)
+			}
 			return
 		}
 		c.res.header.Set("Allow", strings.Join(allowHeader(lk.allowed), ","))
@@ -708,7 +748,12 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 	default:
 		// No handler: the static resource handler answers, and finds
 		// nothing. It takes part in CORS without a configuration.
-		if !c.processCors(nil) {
+		if a.boot4 {
+			// Spring 7's resource handler takes no part in CORS.
+			if q.preflight {
+				return
+			}
+		} else if !c.processCors(nil) {
 			return
 		}
 		panic(newNoResource(q.method, resourcePath(q.rawPath)))
@@ -859,7 +904,11 @@ func (a *App) resolve(c *Ctx, ex any) {
 		c.SendError(er.StatusCode(), message)
 		return
 	}
-	c.SendError(http.StatusInternalServerError, "")
+	// No resolver took it: the exception leaves the servlet, through
+	// the filters (which may handle it, as Spring Security's
+	// ExceptionTranslationFilter does) to the container, which answers
+	// 500 through the error dispatch.
+	panic(ex)
 }
 
 func (e *springError) isPlain() bool { return e.plain }

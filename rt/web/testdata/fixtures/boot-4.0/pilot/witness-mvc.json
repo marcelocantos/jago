@@ -34,6 +34,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -100,6 +101,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.util.List<recorder.pilot.ThingDto>>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -195,6 +197,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.pilot.NoteDto>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -304,6 +307,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.pilot.PartDto>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -373,6 +377,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.pilot.ThingDto>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -431,6 +436,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.pilot.ThingDto>",
+    "responseBody" : true,
     "cors" : {
       "allowedOrigins" : [ "*" ],
       "allowedOriginPatterns" : null,
@@ -491,6 +497,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -520,6 +527,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -549,6 +557,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -578,6 +587,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -607,6 +617,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -654,6 +665,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -686,6 +698,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -718,6 +731,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -750,6 +764,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -782,6 +797,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -814,6 +830,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -846,6 +863,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -878,6 +896,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -910,6 +929,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -942,6 +962,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -974,6 +995,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1014,6 +1036,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1054,6 +1077,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1086,6 +1110,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1126,6 +1151,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1158,6 +1184,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1190,6 +1217,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1222,6 +1250,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1254,6 +1283,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1286,6 +1316,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1318,6 +1349,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1365,6 +1397,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1397,6 +1430,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1429,6 +1463,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1461,6 +1496,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1493,6 +1529,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1525,6 +1562,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1557,6 +1595,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1589,6 +1628,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1621,6 +1661,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1653,6 +1694,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1685,6 +1727,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1762,6 +1805,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1809,6 +1853,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1841,6 +1886,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1873,6 +1919,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1905,6 +1952,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1937,6 +1985,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -1969,6 +2018,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2000,6 +2050,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2039,6 +2090,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2070,6 +2122,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2101,6 +2154,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2132,6 +2186,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2163,6 +2218,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2194,6 +2250,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2225,6 +2282,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2256,6 +2314,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2287,6 +2346,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2318,6 +2378,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2349,6 +2410,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2380,6 +2442,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2411,6 +2474,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2440,6 +2504,7 @@
       } ]
     } ],
     "returns" : "java.util.List<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2469,6 +2534,7 @@
       } ]
     } ],
     "returns" : "java.util.Map<java.lang.String, java.lang.Object>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2498,6 +2564,7 @@
       } ]
     } ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2541,6 +2608,7 @@
       } ]
     } ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2573,6 +2641,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2590,6 +2659,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2607,6 +2677,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2624,6 +2695,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2641,6 +2713,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2658,6 +2731,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2675,6 +2749,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2722,6 +2797,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2739,6 +2815,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2756,6 +2833,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2773,6 +2851,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2790,6 +2869,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2807,6 +2887,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2824,6 +2905,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2841,6 +2923,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ProblemDetail",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2858,6 +2941,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2875,6 +2959,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "boolean",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2892,6 +2977,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "byte[]",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2909,6 +2995,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "double",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2926,6 +3013,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "int",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2943,6 +3031,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.Integer",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2960,6 +3049,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2977,6 +3067,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -2994,6 +3085,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3014,6 +3106,7 @@
     },
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3031,6 +3124,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3048,6 +3142,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3065,6 +3160,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3082,6 +3178,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3099,6 +3196,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.math.BigDecimal",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3116,6 +3214,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.List<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3133,6 +3232,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.List<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3150,6 +3250,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.Map<java.lang.String, java.lang.Object>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3170,6 +3271,7 @@
     },
     "parameters" : [ ],
     "returns" : "java.util.Map<java.lang.String, java.lang.Object>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3187,6 +3289,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.Optional<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3204,6 +3307,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.Optional<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3236,6 +3340,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<?>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3253,6 +3358,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3270,6 +3376,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3287,6 +3394,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3304,6 +3412,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3321,6 +3430,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3338,6 +3448,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3355,6 +3466,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3379,6 +3491,7 @@
       "annotations" : [ ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3396,6 +3509,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3428,6 +3542,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.lang.Void>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3460,6 +3575,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3477,6 +3593,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3506,6 +3623,7 @@
       } ]
     } ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3523,6 +3641,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3540,6 +3659,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3557,6 +3677,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3574,6 +3695,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3591,6 +3713,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3608,6 +3731,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "org.springframework.http.ResponseEntity<recorder.web.Person>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3625,6 +3749,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "recorder.web.Color",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3657,6 +3782,7 @@
       } ]
     } ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3674,6 +3800,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3691,6 +3818,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3708,6 +3836,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3725,6 +3854,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "void",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3745,6 +3875,7 @@
     },
     "parameters" : [ ],
     "returns" : "void",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3762,6 +3893,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3793,6 +3925,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3824,6 +3957,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3841,6 +3975,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3870,6 +4005,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3899,6 +4035,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3928,6 +4065,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -3957,6 +4095,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4002,6 +4141,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4019,6 +4159,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4036,6 +4177,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4067,6 +4209,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4084,6 +4227,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4101,6 +4245,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4118,6 +4263,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4135,6 +4281,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4152,6 +4299,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4183,6 +4331,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4200,6 +4349,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4217,6 +4367,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4234,6 +4385,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4251,6 +4403,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4268,6 +4421,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4285,6 +4439,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4302,6 +4457,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4319,6 +4475,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4336,6 +4493,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4353,6 +4511,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4398,6 +4557,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4415,6 +4575,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4432,6 +4593,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4463,6 +4625,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4494,6 +4657,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4525,6 +4689,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4542,6 +4707,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4559,6 +4725,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4576,6 +4743,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4593,6 +4761,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4610,6 +4779,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4641,6 +4811,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4686,6 +4857,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4703,6 +4875,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4720,6 +4893,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.util.Map<java.lang.String, java.lang.Object>",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4737,6 +4911,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "void",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4769,6 +4944,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4811,6 +4987,7 @@
       } ]
     } ],
     "returns" : "recorder.web.ValidatedOrder",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4850,6 +5027,7 @@
       } ]
     } ],
     "returns" : "recorder.web.ValidatedOrder",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4884,6 +5062,7 @@
       } ]
     } ],
     "returns" : "recorder.web.ValidatedOrder",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4916,6 +5095,7 @@
       } ]
     } ],
     "returns" : "recorder.web.ValidatedOrder$Line",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4943,6 +5123,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4960,6 +5141,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4977,6 +5159,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -4994,6 +5177,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5011,6 +5195,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5028,6 +5213,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5074,6 +5260,7 @@
       } ]
     } ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5091,6 +5278,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5108,6 +5296,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5125,6 +5314,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5142,6 +5332,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5159,6 +5350,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5176,6 +5368,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5193,6 +5386,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5210,6 +5404,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5227,6 +5422,7 @@
     "responseStatus" : null,
     "parameters" : [ ],
     "returns" : "java.lang.String",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5256,6 +5452,7 @@
       } ]
     } ],
     "returns" : "recorder.web.Person",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5288,6 +5485,7 @@
       } ]
     } ],
     "returns" : "recorder.web.ValidatedOrder",
+    "responseBody" : true,
     "cors" : null,
     "methodValidation" : {
       "mode" : "none",
@@ -5312,7 +5510,8 @@
       "exceptions" : [ "java.lang.IllegalStateException" ],
       "parameters" : [ "java.lang.IllegalStateException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     } ],
     "recorder.web.ResponseController" : [ ],
     "recorder.web.RoutingController" : [ ],
@@ -5325,13 +5524,15 @@
         "code" : 502,
         "reason" : ""
       },
-      "returns" : "java.lang.String"
+      "returns" : "java.lang.String",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.AdvisedController.onIllegalState(java.lang.IllegalStateException)",
       "exceptions" : [ "java.lang.IllegalStateException" ],
       "parameters" : [ "java.lang.IllegalStateException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public void recorder.web.advised.AdvisedController.onSecurity()",
       "exceptions" : [ "java.lang.SecurityException" ],
@@ -5340,7 +5541,8 @@
         "code" : 403,
         "reason" : ""
       },
-      "returns" : "void"
+      "returns" : "void",
+      "responseBody" : true
     } ]
   },
   "controllerTypes" : {
@@ -5385,7 +5587,8 @@
       "exceptions" : [ "java.lang.ArrayIndexOutOfBoundsException" ],
       "parameters" : [ "java.lang.ArrayIndexOutOfBoundsException" ],
       "responseStatus" : null,
-      "returns" : "java.lang.String"
+      "returns" : "java.lang.String",
+      "responseBody" : true
     }, {
       "method" : "public java.util.Map<java.lang.String, java.lang.Object> recorder.web.advised.FirstAdvice.onSubDomain(recorder.web.advised.SubDomainException)",
       "exceptions" : [ "recorder.web.advised.SubDomainException" ],
@@ -5394,43 +5597,50 @@
         "code" : 410,
         "reason" : ""
       },
-      "returns" : "java.util.Map<java.lang.String, java.lang.Object>"
+      "returns" : "java.util.Map<java.lang.String, java.lang.Object>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ProblemDetail recorder.web.advised.FirstAdvice.onNumberFormat(java.lang.NumberFormatException)",
       "exceptions" : [ "java.lang.NumberFormatException" ],
       "parameters" : [ "java.lang.NumberFormatException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ProblemDetail"
+      "returns" : "org.springframework.http.ProblemDetail",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.FirstAdvice.onDomain(recorder.web.advised.DomainException)",
       "exceptions" : [ "recorder.web.advised.DomainException" ],
       "parameters" : [ "recorder.web.advised.DomainException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.FirstAdvice.onInvalid(org.springframework.web.bind.MethodArgumentNotValidException)",
       "exceptions" : [ "org.springframework.web.bind.MethodArgumentNotValidException" ],
       "parameters" : [ "org.springframework.web.bind.MethodArgumentNotValidException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.FirstAdvice.onMismatch(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException)",
       "exceptions" : [ "org.springframework.web.method.annotation.MethodArgumentTypeMismatchException" ],
       "parameters" : [ "org.springframework.web.method.annotation.MethodArgumentTypeMismatchException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.FirstAdvice.onMissingParam(org.springframework.web.bind.MissingServletRequestParameterException)",
       "exceptions" : [ "org.springframework.web.bind.MissingServletRequestParameterException" ],
       "parameters" : [ "org.springframework.web.bind.MissingServletRequestParameterException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.FirstAdvice.onUnreadable(org.springframework.http.converter.HttpMessageNotReadableException)",
       "exceptions" : [ "org.springframework.http.converter.HttpMessageNotReadableException" ],
       "parameters" : [ "org.springframework.http.converter.HttpMessageNotReadableException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     } ]
   }, {
     "class" : "recorder.web.advised.SecondAdvice",
@@ -5444,19 +5654,22 @@
       "exceptions" : [ "recorder.web.advised.SubDomainException" ],
       "parameters" : [ "recorder.web.advised.SubDomainException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.lang.String>"
+      "returns" : "org.springframework.http.ResponseEntity<java.lang.String>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.SecondAdvice.onIllegalArgument(java.lang.IllegalArgumentException)",
       "exceptions" : [ "java.lang.IllegalArgumentException" ],
       "parameters" : [ "java.lang.IllegalArgumentException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> recorder.web.advised.SecondAdvice.onRuntime(java.lang.RuntimeException)",
       "exceptions" : [ "java.lang.RuntimeException" ],
       "parameters" : [ "java.lang.RuntimeException" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>"
+      "returns" : "org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>>",
+      "responseBody" : true
     } ]
   }, {
     "class" : "recorder.pilot.PilotAdvice",
@@ -5470,19 +5683,22 @@
       "exceptions" : [ "org.springframework.dao.DataIntegrityViolationException" ],
       "parameters" : [ "org.springframework.dao.DataIntegrityViolationException", "jakarta.servlet.http.HttpServletRequest" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>"
+      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail> recorder.pilot.PilotAdvice.handleGeneralException(java.lang.Exception,jakarta.servlet.http.HttpServletRequest)",
       "exceptions" : [ "java.lang.Exception" ],
       "parameters" : [ "java.lang.Exception", "jakarta.servlet.http.HttpServletRequest" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>"
+      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>",
+      "responseBody" : true
     }, {
       "method" : "public org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail> recorder.pilot.PilotAdvice.handleMethodArgumentNotValidException(org.springframework.web.bind.MethodArgumentNotValidException,jakarta.servlet.http.HttpServletRequest)",
       "exceptions" : [ "org.springframework.web.bind.MethodArgumentNotValidException" ],
       "parameters" : [ "org.springframework.web.bind.MethodArgumentNotValidException", "jakarta.servlet.http.HttpServletRequest" ],
       "responseStatus" : null,
-      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>"
+      "returns" : "org.springframework.http.ResponseEntity<org.springframework.http.ProblemDetail>",
+      "responseBody" : true
     } ]
   } ],
   "exceptionTypes" : {

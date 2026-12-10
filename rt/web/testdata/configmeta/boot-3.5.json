@@ -1,0 +1,1754 @@
+{
+ "boot": "3.5",
+ "prefixes": [
+  "server.",
+  "spring.mvc.",
+  "spring.web.",
+  "spring.jackson.",
+  "spring.servlet.",
+  "spring.http.",
+  "spring.validation.",
+  "spring.resources.",
+  "spring.mandatory-file-encoding"
+ ],
+ "properties": [
+  {
+   "name": "server.address",
+   "type": "java.net.InetAddress",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.compression.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.web.server.Compression"
+  },
+  {
+   "name": "server.compression.excluded-user-agents",
+   "type": "java.lang.String[]",
+   "sourceType": "org.springframework.boot.web.server.Compression"
+  },
+  {
+   "name": "server.compression.mime-types",
+   "type": "java.lang.String[]",
+   "defaultValue": [
+    "text/html",
+    "text/xml",
+    "text/plain",
+    "text/css",
+    "text/javascript",
+    "application/javascript",
+    "application/json",
+    "application/xml"
+   ],
+   "sourceType": "org.springframework.boot.web.server.Compression"
+  },
+  {
+   "name": "server.compression.min-response-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "2KB",
+   "sourceType": "org.springframework.boot.web.server.Compression"
+  },
+  {
+   "name": "server.connection-timeout",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.error.include-binding-errors",
+   "type": "org.springframework.boot.autoconfigure.web.ErrorProperties$IncludeAttribute",
+   "defaultValue": "never",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.include-exception",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.include-message",
+   "type": "org.springframework.boot.autoconfigure.web.ErrorProperties$IncludeAttribute",
+   "defaultValue": "never",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.include-path",
+   "type": "org.springframework.boot.autoconfigure.web.ErrorProperties$IncludeAttribute",
+   "defaultValue": "always",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.include-stacktrace",
+   "type": "org.springframework.boot.autoconfigure.web.ErrorProperties$IncludeAttribute",
+   "defaultValue": "never",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.path",
+   "type": "java.lang.String",
+   "defaultValue": "/error",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties"
+  },
+  {
+   "name": "server.error.whitelabel.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ErrorProperties$Whitelabel"
+  },
+  {
+   "name": "server.forward-headers-strategy",
+   "type": "org.springframework.boot.autoconfigure.web.ServerProperties$ForwardHeadersStrategy",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.http2.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.web.server.Http2"
+  },
+  {
+   "name": "server.jetty.accesslog.append",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.custom-format",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.date-format",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.extended-format",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.file-date-format",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.filename",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.format",
+   "type": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog$Format",
+   "defaultValue": "ncsa",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.ignore-paths",
+   "type": "java.util.List<java.lang.String>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.locale",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.log-cookies",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.log-latency",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.log-server",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.accesslog.retention-period",
+   "type": "java.lang.Integer",
+   "defaultValue": 31,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Accesslog"
+  },
+  {
+   "name": "server.jetty.accesslog.time-zone",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.connection-idle-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty"
+  },
+  {
+   "name": "server.jetty.max-connections",
+   "type": "java.lang.Integer",
+   "defaultValue": -1,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty"
+  },
+  {
+   "name": "server.jetty.max-form-keys",
+   "type": "java.lang.Integer",
+   "defaultValue": 1000,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty"
+  },
+  {
+   "name": "server.jetty.max-http-form-post-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "200000B",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty"
+  },
+  {
+   "name": "server.jetty.max-http-post-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.jetty.max-http-response-header-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "8KB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty"
+  },
+  {
+   "name": "server.jetty.threads.acceptors",
+   "type": "java.lang.Integer",
+   "defaultValue": -1,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.jetty.threads.idle-timeout",
+   "type": "java.time.Duration",
+   "defaultValue": "60000ms",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.jetty.threads.max",
+   "type": "java.lang.Integer",
+   "defaultValue": 200,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.jetty.threads.max-queue-capacity",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.jetty.threads.min",
+   "type": "java.lang.Integer",
+   "defaultValue": 8,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.jetty.threads.selectors",
+   "type": "java.lang.Integer",
+   "defaultValue": -1,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Jetty$Threads"
+  },
+  {
+   "name": "server.max-http-header-size",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.max-http-post-size",
+   "type": "java.lang.Integer",
+   "defaultValue": 0,
+   "deprecation": "error"
+  },
+  {
+   "name": "server.max-http-request-header-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "8KB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.netty.connection-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.h2c-max-content-length",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "0B",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.idle-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.initial-buffer-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "128B",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.max-chunk-size",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.netty.max-initial-line-length",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "4KB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.max-keep-alive-requests",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.netty.validate-headers",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Netty"
+  },
+  {
+   "name": "server.port",
+   "type": "java.lang.Integer",
+   "defaultValue": 8080,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.reactive.session.cookie.domain",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.http-only",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.max-age",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.name",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.partitioned",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.path",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.same-site",
+   "type": "org.springframework.boot.web.server.Cookie$SameSite",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.cookie.secure",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.server.Cookie"
+  },
+  {
+   "name": "server.reactive.session.max-sessions",
+   "type": "java.lang.Integer",
+   "defaultValue": 10000,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Reactive$Session"
+  },
+  {
+   "name": "server.reactive.session.timeout",
+   "type": "java.time.Duration",
+   "defaultValue": "30m",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Reactive$Session"
+  },
+  {
+   "name": "server.server-header",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.servlet.application-display-name",
+   "type": "java.lang.String",
+   "defaultValue": "application",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Servlet"
+  },
+  {
+   "name": "server.servlet.context-parameters",
+   "type": "java.util.Map<java.lang.String,java.lang.String>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Servlet"
+  },
+  {
+   "name": "server.servlet.context-path",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Servlet"
+  },
+  {
+   "name": "server.servlet.encoding.charset",
+   "type": "java.nio.charset.Charset",
+   "defaultValue": "UTF-8",
+   "sourceType": "org.springframework.boot.web.servlet.server.Encoding"
+  },
+  {
+   "name": "server.servlet.encoding.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true
+  },
+  {
+   "name": "server.servlet.encoding.force",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Encoding"
+  },
+  {
+   "name": "server.servlet.encoding.force-request",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Encoding"
+  },
+  {
+   "name": "server.servlet.encoding.force-response",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Encoding"
+  },
+  {
+   "name": "server.servlet.encoding.mapping",
+   "type": "java.util.Map<java.util.Locale,java.nio.charset.Charset>",
+   "sourceType": "org.springframework.boot.web.servlet.server.Encoding"
+  },
+  {
+   "name": "server.servlet.jsp.class-name",
+   "type": "java.lang.String",
+   "defaultValue": "org.apache.jasper.servlet.JspServlet",
+   "sourceType": "org.springframework.boot.web.servlet.server.Jsp"
+  },
+  {
+   "name": "server.servlet.jsp.init-parameters",
+   "type": "java.util.Map<java.lang.String,java.lang.String>",
+   "sourceType": "org.springframework.boot.web.servlet.server.Jsp"
+  },
+  {
+   "name": "server.servlet.jsp.registered",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.web.servlet.server.Jsp"
+  },
+  {
+   "name": "server.servlet.path",
+   "type": "java.lang.String",
+   "defaultValue": "/",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.servlet.register-default-servlet",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Servlet"
+  },
+  {
+   "name": "server.servlet.session.cookie.comment",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.servlet.session.cookie.domain",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.http-only",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.max-age",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.name",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.partitioned",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.path",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.same-site",
+   "type": "org.springframework.boot.web.server.Cookie$SameSite",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.cookie.secure",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session$Cookie"
+  },
+  {
+   "name": "server.servlet.session.persistent",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.web.servlet.server.Session"
+  },
+  {
+   "name": "server.servlet.session.store-dir",
+   "type": "java.io.File",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session"
+  },
+  {
+   "name": "server.servlet.session.timeout",
+   "type": "java.time.Duration",
+   "defaultValue": "30m",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session"
+  },
+  {
+   "name": "server.servlet.session.tracking-modes",
+   "type": "java.util.Set<org.springframework.boot.web.servlet.server.Session$SessionTrackingMode>",
+   "sourceType": "org.springframework.boot.web.servlet.server.Session"
+  },
+  {
+   "name": "server.shutdown",
+   "type": "org.springframework.boot.web.server.Shutdown",
+   "defaultValue": "graceful",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties"
+  },
+  {
+   "name": "server.ssl.bundle",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.certificate",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.certificate-private-key",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.ciphers",
+   "type": "java.lang.String[]",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.client-auth",
+   "type": "org.springframework.boot.web.server.Ssl$ClientAuth",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.enabled-protocols",
+   "type": "java.lang.String[]",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-alias",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-password",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-store",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-store-password",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-store-provider",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.key-store-type",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.protocol",
+   "type": "java.lang.String",
+   "defaultValue": "TLS",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.server-name-bundles",
+   "type": "java.util.List<org.springframework.boot.web.server.Ssl$ServerNameSslBundle>",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-certificate",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-certificate-private-key",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-store",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-store-password",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-store-provider",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.ssl.trust-store-type",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.web.server.Ssl"
+  },
+  {
+   "name": "server.tomcat.accept-count",
+   "type": "java.lang.Integer",
+   "defaultValue": 100,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.accesslog.buffered",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.check-exists",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.condition-if",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.condition-unless",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.directory",
+   "type": "java.lang.String",
+   "defaultValue": "logs",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.encoding",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.file-date-format",
+   "type": "java.lang.String",
+   "defaultValue": ".yyyy-MM-dd",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.ipv6-canonical",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.locale",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.max-days",
+   "type": "java.lang.Integer",
+   "defaultValue": -1,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.pattern",
+   "type": "java.lang.String",
+   "defaultValue": "common",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.prefix",
+   "type": "java.lang.String",
+   "defaultValue": "access_log",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.rename-on-rotate",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.request-attributes-enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.rotate",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.accesslog.suffix",
+   "type": "java.lang.String",
+   "defaultValue": ".log",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Accesslog"
+  },
+  {
+   "name": "server.tomcat.additional-tld-skip-patterns",
+   "type": "java.util.List<java.lang.String>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.background-processor-delay",
+   "type": "java.time.Duration",
+   "defaultValue": "10s",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.basedir",
+   "type": "java.io.File",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.connection-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.keep-alive-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-connections",
+   "type": "java.lang.Integer",
+   "defaultValue": 8192,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-http-form-post-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "2MB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-http-post-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.tomcat.max-http-response-header-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "8KB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-keep-alive-requests",
+   "type": "java.lang.Integer",
+   "defaultValue": 100,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-parameter-count",
+   "type": "java.lang.Integer",
+   "defaultValue": 10000,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-part-count",
+   "type": "java.lang.Integer",
+   "defaultValue": 50,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-part-header-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "512B",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.max-swallow-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "2MB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.mbeanregistry.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Mbeanregistry"
+  },
+  {
+   "name": "server.tomcat.processor-cache",
+   "type": "java.lang.Integer",
+   "defaultValue": 200,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.redirect-context-root",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.reject-illegal-header",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.tomcat.relaxed-path-chars",
+   "type": "java.util.List<java.lang.Character>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.relaxed-query-chars",
+   "type": "java.util.List<java.lang.Character>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.remoteip.host-header",
+   "type": "java.lang.String",
+   "defaultValue": "X-Forwarded-Host",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.internal-proxies",
+   "type": "java.lang.String",
+   "defaultValue": "10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|169\\.254\\.\\d{1,3}\\.\\d{1,3}|127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|100\\.6[4-9]{1}\\.\\d{1,3}\\.\\d{1,3}|100\\.[7-9]{1}\\d{1}\\.\\d{1,3}\\.\\d{1,3}|100\\.1[0-1]{1}\\d{1}\\.\\d{1,3}\\.\\d{1,3}|100\\.12[0-7]{1}\\.\\d{1,3}\\.\\d{1,3}|172\\.1[6-9]{1}\\.\\d{1,3}\\.\\d{1,3}|172\\.2[0-9]{1}\\.\\d{1,3}\\.\\d{1,3}|172\\.3[0-1]{1}\\.\\d{1,3}\\.\\d{1,3}|0:0:0:0:0:0:0:1|::1|fe[89ab]\\p{XDigit}:.*|f[cd]\\p{XDigit}{2}+:.*",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.port-header",
+   "type": "java.lang.String",
+   "defaultValue": "X-Forwarded-Port",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.protocol-header",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.protocol-header-https-value",
+   "type": "java.lang.String",
+   "defaultValue": "https",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.remote-ip-header",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.remoteip.trusted-proxies",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Remoteip"
+  },
+  {
+   "name": "server.tomcat.resource.allow-caching",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Resource"
+  },
+  {
+   "name": "server.tomcat.resource.cache-ttl",
+   "type": "java.time.Duration",
+   "defaultValue": "5s",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Resource"
+  },
+  {
+   "name": "server.tomcat.threads.max",
+   "type": "java.lang.Integer",
+   "defaultValue": 200,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Threads"
+  },
+  {
+   "name": "server.tomcat.threads.max-queue-capacity",
+   "type": "java.lang.Integer",
+   "defaultValue": 2147483647,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Threads"
+  },
+  {
+   "name": "server.tomcat.threads.min-spare",
+   "type": "java.lang.Integer",
+   "defaultValue": 10,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$Threads"
+  },
+  {
+   "name": "server.tomcat.uri-encoding",
+   "type": "java.nio.charset.Charset",
+   "defaultValue": "UTF-8",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.use-apr",
+   "type": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat$UseApr",
+   "defaultValue": "never",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.tomcat.use-relative-redirects",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat"
+  },
+  {
+   "name": "server.undertow.accesslog.dir",
+   "type": "java.io.File",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.accesslog.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.accesslog.pattern",
+   "type": "java.lang.String",
+   "defaultValue": "common",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.accesslog.prefix",
+   "type": "java.lang.String",
+   "defaultValue": "access_log.",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.accesslog.rotate",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.accesslog.suffix",
+   "type": "java.lang.String",
+   "defaultValue": "log",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Accesslog"
+  },
+  {
+   "name": "server.undertow.allow-encoded-slash",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "deprecation": "warning",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.always-set-keep-alive",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.buffer-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.buffers-per-region",
+   "type": "java.lang.Integer",
+   "deprecation": "error"
+  },
+  {
+   "name": "server.undertow.decode-slash",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.decode-url",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.direct-buffers",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.eager-filter-init",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.max-cookies",
+   "type": "java.lang.Integer",
+   "defaultValue": 200,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.max-headers",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.max-http-post-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "2MB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.max-parameters",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.no-request-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.options.server",
+   "type": "java.util.Map<java.lang.String,java.lang.String>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Options"
+  },
+  {
+   "name": "server.undertow.options.socket",
+   "type": "java.util.Map<java.lang.String,java.lang.String>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Options"
+  },
+  {
+   "name": "server.undertow.preserve-path-on-forward",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.undertow.threads.io",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Threads"
+  },
+  {
+   "name": "server.undertow.threads.worker",
+   "type": "java.lang.Integer",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow$Threads"
+  },
+  {
+   "name": "server.undertow.url-charset",
+   "type": "java.nio.charset.Charset",
+   "defaultValue": "UTF-8",
+   "sourceType": "org.springframework.boot.autoconfigure.web.ServerProperties$Undertow"
+  },
+  {
+   "name": "server.use-forward-headers",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.client.connect-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.HttpClientProperties"
+  },
+  {
+   "name": "spring.http.client.factory",
+   "type": "org.springframework.boot.autoconfigure.http.client.AbstractHttpRequestFactoryProperties$Factory",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.HttpClientProperties"
+  },
+  {
+   "name": "spring.http.client.read-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.HttpClientProperties"
+  },
+  {
+   "name": "spring.http.client.redirects",
+   "type": "org.springframework.boot.http.client.HttpRedirects",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.HttpClientProperties"
+  },
+  {
+   "name": "spring.http.client.ssl.bundle",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.AbstractHttpClientProperties$Ssl"
+  },
+  {
+   "name": "spring.http.codecs.log-request-details",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.http.codec.HttpCodecsProperties"
+  },
+  {
+   "name": "spring.http.codecs.max-in-memory-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "sourceType": "org.springframework.boot.autoconfigure.http.codec.HttpCodecsProperties"
+  },
+  {
+   "name": "spring.http.converters.preferred-json-mapper",
+   "type": "java.lang.String",
+   "defaultValue": "jackson"
+  },
+  {
+   "name": "spring.http.encoding.charset",
+   "type": "java.nio.charset.Charset",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.encoding.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.encoding.force",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.encoding.force-request",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.encoding.force-response",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.encoding.mapping",
+   "type": "java.util.Map<java.util.Locale,java.nio.charset.Charset>",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.log-request-details",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.http.reactiveclient.connect-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.reactive.HttpReactiveClientProperties"
+  },
+  {
+   "name": "spring.http.reactiveclient.connector",
+   "type": "org.springframework.boot.autoconfigure.http.client.reactive.AbstractClientHttpConnectorProperties$Connector",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.reactive.HttpReactiveClientProperties"
+  },
+  {
+   "name": "spring.http.reactiveclient.read-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.reactive.HttpReactiveClientProperties"
+  },
+  {
+   "name": "spring.http.reactiveclient.redirects",
+   "type": "org.springframework.boot.http.client.HttpRedirects",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.reactive.HttpReactiveClientProperties"
+  },
+  {
+   "name": "spring.http.reactiveclient.ssl.bundle",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.http.client.AbstractHttpClientProperties$Ssl"
+  },
+  {
+   "name": "spring.jackson.constructor-detector",
+   "type": "org.springframework.boot.autoconfigure.jackson.JacksonProperties$ConstructorDetectorStrategy",
+   "defaultValue": "default",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.datatype.enum",
+   "type": "java.util.Map<com.fasterxml.jackson.databind.cfg.EnumFeature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties$Datatype"
+  },
+  {
+   "name": "spring.jackson.datatype.json-node",
+   "type": "java.util.Map<com.fasterxml.jackson.databind.cfg.JsonNodeFeature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties$Datatype"
+  },
+  {
+   "name": "spring.jackson.date-format",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.default-leniency",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.default-property-inclusion",
+   "type": "com.fasterxml.jackson.annotation.JsonInclude$Include",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.deserialization",
+   "type": "java.util.Map<com.fasterxml.jackson.databind.DeserializationFeature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.generator",
+   "type": "java.util.Map<com.fasterxml.jackson.core.JsonGenerator$Feature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.joda-date-time-format",
+   "type": "java.lang.String",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.jackson.locale",
+   "type": "java.util.Locale",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.mapper",
+   "type": "java.util.Map<com.fasterxml.jackson.databind.MapperFeature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.parser",
+   "type": "java.util.Map<com.fasterxml.jackson.core.JsonParser$Feature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.property-naming-strategy",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.serialization",
+   "type": "java.util.Map<com.fasterxml.jackson.databind.SerializationFeature,java.lang.Boolean>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.time-zone",
+   "type": "java.util.TimeZone",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.jackson.visibility",
+   "type": "java.util.Map<com.fasterxml.jackson.annotation.PropertyAccessor,com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility>",
+   "sourceType": "org.springframework.boot.autoconfigure.jackson.JacksonProperties"
+  },
+  {
+   "name": "spring.mandatory-file-encoding",
+   "type": "java.nio.charset.Charset",
+   "sourceType": "org.springframework.boot.context.FileEncodingApplicationListener"
+  },
+  {
+   "name": "spring.mvc.async.request-timeout",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Async"
+  },
+  {
+   "name": "spring.mvc.contentnegotiation.default-content-types",
+   "type": "java.util.List<org.springframework.http.MediaType>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Contentnegotiation"
+  },
+  {
+   "name": "spring.mvc.contentnegotiation.favor-parameter",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Contentnegotiation"
+  },
+  {
+   "name": "spring.mvc.contentnegotiation.media-types",
+   "type": "java.util.Map<java.lang.String,org.springframework.http.MediaType>",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Contentnegotiation"
+  },
+  {
+   "name": "spring.mvc.contentnegotiation.parameter-name",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Contentnegotiation"
+  },
+  {
+   "name": "spring.mvc.converters.preferred-json-mapper",
+   "type": "java.lang.String",
+   "defaultValue": "jackson",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.date-format",
+   "type": "java.lang.String",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.dispatch-options-request",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.dispatch-trace-request",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.favicon.enabled",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.format.date",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Format"
+  },
+  {
+   "name": "spring.mvc.format.date-time",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Format"
+  },
+  {
+   "name": "spring.mvc.format.time",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Format"
+  },
+  {
+   "name": "spring.mvc.formcontent.filter.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true
+  },
+  {
+   "name": "spring.mvc.formcontent.putfilter.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.hiddenmethod.filter.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false
+  },
+  {
+   "name": "spring.mvc.ignore-default-model-on-redirect",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.locale",
+   "type": "java.util.Locale",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.locale-resolver",
+   "type": "org.springframework.boot.autoconfigure.web.WebProperties$LocaleResolver",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.log-request-details",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.log-resolved-exception",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.message-codes-resolver-format",
+   "type": "org.springframework.validation.DefaultMessageCodesResolver$Format",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.pathmatch.matching-strategy",
+   "type": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$MatchingStrategy",
+   "defaultValue": "path-pattern-parser",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Pathmatch"
+  },
+  {
+   "name": "spring.mvc.problemdetails.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Problemdetails"
+  },
+  {
+   "name": "spring.mvc.publish-request-handled-events",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.servlet.load-on-startup",
+   "type": "java.lang.Integer",
+   "defaultValue": -1,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Servlet"
+  },
+  {
+   "name": "spring.mvc.servlet.path",
+   "type": "java.lang.String",
+   "defaultValue": "/",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$Servlet"
+  },
+  {
+   "name": "spring.mvc.static-path-pattern",
+   "type": "java.lang.String",
+   "defaultValue": "/**",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.mvc.throw-exception-if-no-handler-found",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.mvc.view.prefix",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$View"
+  },
+  {
+   "name": "spring.mvc.view.suffix",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties$View"
+  },
+  {
+   "name": "spring.mvc.webjars-path-pattern",
+   "type": "java.lang.String",
+   "defaultValue": "/webjars/**",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+  },
+  {
+   "name": "spring.resources.add-mappings",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.cache-private",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.cache-public",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.max-age",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.must-revalidate",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.no-cache",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.no-store",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.no-transform",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.proxy-revalidate",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.s-max-age",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.stale-if-error",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.cachecontrol.stale-while-revalidate",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.period",
+   "type": "java.time.Duration",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.cache.use-last-modified",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.cache",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.compressed",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.enabled",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.gzipped",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.html-application-cache",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.strategy.content.enabled",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.strategy.content.paths",
+   "type": "java.lang.String[]",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.strategy.fixed.enabled",
+   "type": "java.lang.Boolean",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.strategy.fixed.paths",
+   "type": "java.lang.String[]",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.chain.strategy.fixed.version",
+   "type": "java.lang.String",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.resources.static-locations",
+   "type": "java.lang.String[]",
+   "deprecation": "error"
+  },
+  {
+   "name": "spring.servlet.multipart.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.file-size-threshold",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "0B",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.location",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.max-file-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "1MB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.max-request-size",
+   "type": "org.springframework.util.unit.DataSize",
+   "defaultValue": "10MB",
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.resolve-lazily",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.servlet.multipart.strict-servlet-compliance",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.servlet.MultipartProperties"
+  },
+  {
+   "name": "spring.validation.method.adapt-constraint-violations",
+   "type": "java.lang.Boolean",
+   "defaultValue": false
+  },
+  {
+   "name": "spring.web.locale",
+   "type": "java.util.Locale",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties"
+  },
+  {
+   "name": "spring.web.locale-resolver",
+   "type": "org.springframework.boot.autoconfigure.web.WebProperties$LocaleResolver",
+   "defaultValue": "accept-header",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties"
+  },
+  {
+   "name": "spring.web.resources.add-mappings",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.cache-private",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.cache-public",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.max-age",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.must-revalidate",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.no-cache",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.no-store",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.no-transform",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.proxy-revalidate",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.s-max-age",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.stale-if-error",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.cachecontrol.stale-while-revalidate",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache$Cachecontrol"
+  },
+  {
+   "name": "spring.web.resources.cache.period",
+   "type": "java.time.Duration",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache"
+  },
+  {
+   "name": "spring.web.resources.cache.use-last-modified",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Cache"
+  },
+  {
+   "name": "spring.web.resources.chain.cache",
+   "type": "java.lang.Boolean",
+   "defaultValue": true,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain"
+  },
+  {
+   "name": "spring.web.resources.chain.compressed",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain"
+  },
+  {
+   "name": "spring.web.resources.chain.enabled",
+   "type": "java.lang.Boolean",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain"
+  },
+  {
+   "name": "spring.web.resources.chain.strategy.content.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy$Content"
+  },
+  {
+   "name": "spring.web.resources.chain.strategy.content.paths",
+   "type": "java.lang.String[]",
+   "defaultValue": [
+    "/**"
+   ],
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy$Content"
+  },
+  {
+   "name": "spring.web.resources.chain.strategy.fixed.enabled",
+   "type": "java.lang.Boolean",
+   "defaultValue": false,
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy$Fixed"
+  },
+  {
+   "name": "spring.web.resources.chain.strategy.fixed.paths",
+   "type": "java.lang.String[]",
+   "defaultValue": [
+    "/**"
+   ],
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy$Fixed"
+  },
+  {
+   "name": "spring.web.resources.chain.strategy.fixed.version",
+   "type": "java.lang.String",
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources$Chain$Strategy$Fixed"
+  },
+  {
+   "name": "spring.web.resources.static-locations",
+   "type": "java.lang.String[]",
+   "defaultValue": [
+    "classpath:/META-INF/resources/",
+    "classpath:/resources/",
+    "classpath:/static/",
+    "classpath:/public/"
+   ],
+   "sourceType": "org.springframework.boot.autoconfigure.web.WebProperties$Resources"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+# The reason phrase Spring writes for a status: Boot's error body says it
+# ("error"), and a ProblemDetail's title is derived from it. Spring 7
+# renamed 413 and 422 and dropped 419 and 420 (testdata/httpstatus holds
+# the HttpStatus of each line).
+@@ profiles=reasons,problem
+
+GET /err/rse?code=400
+
+GET /err/rse?code=401
+
+GET /err/rse?code=404
+
+GET /err/rse?code=405
+
+GET /err/rse?code=406
+
+GET /err/rse?code=409
+
+GET /err/rse?code=410
+
+GET /err/rse?code=413
+
+GET /err/rse?code=414
+
+GET /err/rse?code=415
+
+GET /err/rse?code=416
+
+GET /err/rse?code=417
+
+GET /err/rse?code=418
+
+GET /err/rse?code=421
+
+GET /err/rse?code=422
+
+GET /err/rse?code=423
+
+GET /err/rse?code=424
+
+GET /err/rse?code=425
+
+GET /err/rse?code=426
+
+GET /err/rse?code=428
+
+GET /err/rse?code=429
+
+GET /err/rse?code=431
+
+GET /err/rse?code=451
+
+GET /err/rse?code=500
+
+GET /err/rse?code=501
+
+GET /err/rse?code=502
+
+GET /err/rse?code=503
+
+GET /err/rse?code=504
+
+GET /err/rse?code=505
+
+GET /err/rse?code=507
+
+GET /err/rse?code=508
+
+GET /err/rse?code=510
+
+GET /err/rse?code=511
+
+GET /err/rse?code=419
+
+GET /err/rse?code=420
+
+GET /err/rse?code=599
+
+GET /err/rse?code=422&reason=nope
+
+GET /err/rse?code=413&reason=nope

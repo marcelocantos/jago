@@ -1,0 +1,18 @@
+# server.error.whitelabel.enabled=false: an error requested as HTML has no
+# page; Spring resolves the view "error" and finds none (404, no body).
+# rt/web does not implement view resolution and refuses the property.
+@@ profiles=whitelabel
+
+GET /nosuch
+Accept: text/html
+
+GET /nosuch
+
+GET /err/runtime
+Accept: text/html
+
+GET /err/runtime
+Accept: application/json
+
+GET /routing/nope
+Accept: text/html,application/xhtml+xml

@@ -161,7 +161,7 @@
       "maxDocumentLength" : -1
     }
   },
-  "roots" : [ "recorder.web.Person", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Optional<recorder.web.Person>", "java.util.List<java.lang.String>", "java.lang.Integer", "java.math.BigDecimal", "recorder.web.Color", "recorder.web.ValidatedOrder", "recorder.web.ValidatedOrder$Line", "recorder.web.ValidatedMisc", "int", "boolean", "double", "recorder.pilot.ThingFieldsDto", "recorder.pilot.ThingDto", "java.util.List<recorder.pilot.ThingDto>", "recorder.pilot.PartDto", "recorder.pilot.NoteFieldsDto", "recorder.pilot.NoteDto", "recorder.pilot.ValidationMessageDto" ],
+  "roots" : [ "recorder.web.Person", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Optional<recorder.web.Person>", "java.util.List<java.lang.String>", "java.lang.Integer", "java.math.BigDecimal", "recorder.web.Color", "recorder.web.ValidatedOrder", "recorder.web.ValidatedOrder$Line", "recorder.web.ValidatedMisc", "int", "boolean", "double", "recorder.pilot.ThingFieldsDto", "recorder.pilot.ThingDto", "java.util.List<recorder.pilot.ThingDto>", "recorder.pilot.PartDto", "recorder.pilot.NoteFieldsDto", "recorder.pilot.NoteDto", "recorder.pilot.ValidationMessageDto", "recorder.json.Cyc", "recorder.json.Init", "recorder.json.Computed", "recorder.json.Tag", "recorder.json.Holder" ],
   "types" : {
     "recorder.web.Person" : {
       "java" : "`recorder.web.Person`",
@@ -5119,6 +5119,1556 @@
         "views" : true,
         "caseInsensitive" : false
       }
+    },
+    "recorder.json.Cyc" : {
+      "java" : "`recorder.json.Cyc`",
+      "raw" : "recorder.json.Cyc",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Cyc",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "next",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Cyc",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Cyc",
+            "name" : "getNext",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "self",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Cyc",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Cyc",
+            "name" : "getSelf",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Cyc",
+            "name" : "recorder.json.Cyc",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Cyc",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "next",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Cyc",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Cyc" ],
+            "class" : "recorder.json.Cyc",
+            "name" : "setNext",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "self",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Cyc",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Cyc" ],
+            "class" : "recorder.json.Cyc",
+            "name" : "setSelf",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Init" : {
+      "java" : "`recorder.json.Init`",
+      "raw" : "recorder.json.Init",
+      "serializer" : "tools.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "zeta",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getZeta",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "alpha",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getAlpha",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "boxed",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getBoxed",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "count",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getCount",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "flag",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Boolean",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getFlag",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.BooleanSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "renamed",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getOriginal",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "tags",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getTags",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "extra",
+          "writer" : "tools.jackson.databind.ser.AnyGetterWriter",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getExtra",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "recorder.json.Init",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "zeta",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setZeta",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "alpha",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setAlpha",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "boxed",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.json.Init",
+            "name" : "setBoxed",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "count",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "recorder.json.Init",
+            "name" : "setCount",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "flag",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Boolean",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Boolean" ],
+            "class" : "recorder.json.Init",
+            "name" : "setFlag",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BooleanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "renamed",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setOriginal",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "tags",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.json.Init",
+            "name" : "setTags",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringCollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "extra",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.Map" ],
+            "class" : "recorder.json.Init",
+            "name" : "setExtra",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.MapDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ "secret" ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Computed" : {
+      "java" : "`recorder.json.Computed`",
+      "raw" : "recorder.json.Computed",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "kind",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getKind",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "log",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getLog",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "size",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getSize",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "slug",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getSlug",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "recorder.json.Computed",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Computed",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "size",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "recorder.json.Computed",
+            "name" : "setSize",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "slug",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "field",
+            "class" : "recorder.json.Computed",
+            "name" : "slug",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Tag" : {
+      "java" : "`recorder.json.Tag`",
+      "raw" : "recorder.json.Tag",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "name",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "weight",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "weight",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "note",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "note",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "properties",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ "java.lang.String", "int", "java.lang.String" ],
+            "class" : "recorder.json.Tag",
+            "name" : "recorder.json.Tag",
+            "static" : false
+          },
+          "params" : [ {
+            "name" : "name",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "java.lang.String",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 0,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 0,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "weight",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "int",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 1,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 1,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "note",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "java.lang.String",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 2,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 2,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          } ],
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 0,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 0,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "weight",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 1,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "note",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 2,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 2,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Holder" : {
+      "java" : "`recorder.json.Holder`",
+      "raw" : "recorder.json.Holder",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "computed",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Computed",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getComputed",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "inner",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Init",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getInner",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "items",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<recorder.json.Init>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getItems",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "recorder.json.Holder",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "computed",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Computed",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Computed" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setComputed",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "inner",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Init",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Init" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setInner",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "items",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<recorder.json.Init>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setItems",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.CollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.List<recorder.json.Init>" : {
+      "java" : "`java.util.List<recorder.json.Init>`",
+      "raw" : "java.util.List",
+      "serializer" : "tools.jackson.databind.ser.jdk.CollectionSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.CollectionDeserializer",
+      "typeInfo" : false,
+      "kind" : "collection",
+      "elem" : "recorder.json.Init",
+      "impl" : "java.util.ArrayList"
     }
   }
 }

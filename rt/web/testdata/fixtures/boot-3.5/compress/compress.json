@@ -1,0 +1,248 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "compress",
+  "profiles": "compress",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "compress.txt:7",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Encoding": [
+      "gzip"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "bodyBase64": "H4sIAAAAAAAA/xSOwQrCMBBEf0Xm3EpTqUpvHooX7UGP4mGbxBLQRJJtQUr/3c1t3g5v2AXOoD0U8PSxaHEyhAI0St7tJWh2s2SOky0w0Ju8FlT1tqmEQ/TiqKNqSlWXqhL1RXOYouM8dr51XZ/njIk2JbQLEkdrOUubKzm/ubP02vFPTpfgTfDC35BYB5MneoW1ANMo9gP5twHP9Q8AAP//AwAxrcWNtgAAAA=="
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:10",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:12",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "identity"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:15",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "br"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:18",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:21",
+    "method": "GET",
+    "path": "/resp/list",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip, deflate"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Encoding": [
+      "gzip"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "bodyBase64": "H4sIAAAAAAAA/0yOsQ6CMBRFf8W8uRqKQQ2bA3FRBx0JQ6GVNMHWtA8TQ/h3Xy2o27mvubenHEBLyLcMjLgryGEvBTAQLfF6Q9CgfhKj6xWDWnTCNBR5usoSytYZ6vAdz5Y8XfKEqjfxtL3TGMYOl6I4hzkpnfIe8gE8OqUwlBYnoc3iivTeaHzR6WiNtIbyw3psrAwTZw4jAxQttUsIbjVUI4vapu+62TzyRzz5ecfr13uKH+3If7rTwuwaY/w58Fi9AQAA//8DAGb8gDgtAQAA"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:24",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ],
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Encoding": [
+      "gzip"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "origin,access-control-request-method,access-control-request-headers,accept-encoding"
+     ]
+    },
+    "bodyBase64": "H4sIAAAAAAAA/6pWKsnMTS0uScwtULJSMjIwMtM1NNI1NAgxMLUyNgciPRNTM20DAysDAyUdJaC6ktJiJSsTAxMdpdSiovwioCa//BIFt/zSvBSggoLEkgygkH5efnFpcoZSLQAAAP//AwBv7mNQXwAAAA=="
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:28",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "origin,access-control-request-method,access-control-request-headers,accept-encoding"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T05:37:37.464+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "compress.txt:31",
+    "method": "GET",
+    "path": "/resp/bytes",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/octet-stream"
+     ]
+    },
+    "bodyBase64": "AAEC/0E="
+   }
+  }
+ ]
+}

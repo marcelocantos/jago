@@ -1,0 +1,267 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "rvbind",
+  "profiles": "rvbind",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "rvbind.txt:5",
+    "method": "GET",
+    "path": "/rv/bind/hyphen/abc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hyphen:abc"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:7",
+    "method": "GET",
+    "path": "/rv/bind/hyphen/a%20b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hyphen:a b"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:9",
+    "method": "GET",
+    "path": "/rv/bind/hyphen/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T05:44:06.190Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/hyphen/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:11",
+    "method": "GET",
+    "path": "/rv/bind/underscore/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "underscore:x"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:13",
+    "method": "GET",
+    "path": "/rv/bind/camel/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "camel:x"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:15",
+    "method": "GET",
+    "path": "/rv/bind/upper/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "upper:x"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:17",
+    "method": "GET",
+    "path": "/rv/bind/unicode/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "unicode:x"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:19",
+    "method": "GET",
+    "path": "/rv/bind/regex/41"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "42"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:21",
+    "method": "GET",
+    "path": "/rv/bind/regex/abc"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T05:44:06.710Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/regex/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:23",
+    "method": "GET",
+    "path": "/rv/bind/two/ada/lovelace"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "ada lovelace"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:25",
+    "method": "GET",
+    "path": "/rv/bind/mismatch/x"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T05:44:06.734Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:27",
+    "method": "GET",
+    "path": "/rv/bind/mismatch-name/x"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T05:44:06.744Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch-name/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:29",
+    "method": "GET",
+    "path": "/rv/bind/star/a/b/c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "star:/a/b/c"
+   }
+  },
+  {
+   "request": {
+    "id": "rvbind.txt:31",
+    "method": "GET",
+    "path": "/rv/bind/dollar/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "dollar:x"
+   }
+  }
+ ]
+}

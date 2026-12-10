@@ -231,6 +231,7 @@ final class Witness {
             }
             r.put("parameters", params);
             r.put("returns", hm.getMethod().getGenericReturnType().getTypeName());
+            r.put("responseBody", writesBody(hm.getBeanType(), hm.getMethod()));
             r.put("cors", cors(corsLookup.get(hm)));
             r.put("methodValidation", methodValidation(ctx, validator, hm));
             routes.add(r);
@@ -397,10 +398,22 @@ final class Witness {
             h.put("parameters", parameters);
             h.put("responseStatus", responseStatus(m));
             h.put("returns", m.getGenericReturnType().getTypeName());
+            h.put("responseBody", writesBody(type, m));
             out.add(h);
         }
         out.sort((a, b) -> String.valueOf(a.get("method")).compareTo(String.valueOf(b.get("method"))));
         return new ArrayList<>(out);
+    }
+
+    /**
+     * Whether Spring writes the method's return value as a response body: the rule of
+     * RequestResponseBodyMethodProcessor.supportsReturnType, @ResponseBody on the method or
+     * on its containing (bean) class, directly or as a meta-annotation (@RestController).
+     * Without it a String is a view name, and any other object a model attribute.
+     */
+    static boolean writesBody(Class<?> beanType, Method m) {
+        return AnnotatedElementUtils.hasAnnotation(beanType, org.springframework.web.bind.annotation.ResponseBody.class)
+                || AnnotatedElementUtils.hasAnnotation(m, org.springframework.web.bind.annotation.ResponseBody.class);
     }
 
     private static Map<String, Object> responseStatus(Method m) {

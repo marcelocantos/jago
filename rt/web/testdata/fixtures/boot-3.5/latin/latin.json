@@ -1,0 +1,149 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "latin",
+  "profiles": "latin",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "latin.txt:6",
+    "method": "GET",
+    "path": "/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:8",
+    "method": "GET",
+    "path": "/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "aOlsbG8gPz8gPw=="
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:10",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json;charset=ISO-8859-1"
+     ]
+    },
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:12",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json;charset=ISO-8859-1"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T06:02:26.059+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:15",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=caf%E9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "Y2Fm6Xgx"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:19",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body": "name=caf%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "body": "caféx1"
+   }
+  }
+ ]
+}

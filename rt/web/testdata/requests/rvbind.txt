@@ -1,0 +1,31 @@
+# Path variables with names that are not Java identifiers, or that
+# differ from the Java parameter's.
+@@ profiles=rvbind
+
+GET /rv/bind/hyphen/abc
+
+GET /rv/bind/hyphen/a%20b
+
+GET /rv/bind/hyphen/
+
+GET /rv/bind/underscore/x
+
+GET /rv/bind/camel/x
+
+GET /rv/bind/upper/x
+
+GET /rv/bind/unicode/x
+
+GET /rv/bind/regex/41
+
+GET /rv/bind/regex/abc
+
+GET /rv/bind/two/ada/lovelace
+
+GET /rv/bind/mismatch/x
+
+GET /rv/bind/mismatch-name/x
+
+GET /rv/bind/star/a/b/c
+
+GET /rv/bind/dollar/x

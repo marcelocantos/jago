@@ -1,0 +1,21 @@
+# Character encoding (server.servlet.encoding.*). rt/web writes UTF-8 and
+# refuses a charset or force set away from the default; these are what
+# Spring does, which is why.
+@@ profiles=latin
+
+GET /resp/string
+
+GET /resp/string-unicode
+
+GET /resp/person
+
+GET /nosuch
+Accept: application/json
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=caf%E9
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+> name=caf%C3%A9

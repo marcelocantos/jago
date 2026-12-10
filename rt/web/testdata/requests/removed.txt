@@ -1,0 +1,16 @@
+# Properties of Boot 3 that Boot has removed (deprecation level error: the
+# binder ignores them) and a header sent to the default limit: the answers are
+# those of an application that sets nothing. See properties.go.
+@@ profiles=removed
+
+GET /routing
+X-Pad: ${repeat:a:9000}
+
+GET /routing
+X-Pad: ${repeat:a:8118}
+
+GET /nosuch
+
+GET /resp/string-unicode
+
+GET /resp/person

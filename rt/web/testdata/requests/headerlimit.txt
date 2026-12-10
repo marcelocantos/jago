@@ -1,0 +1,25 @@
+# server.max-http-request-header-size=16KB moves the limit: the request line
+# and headers may then total 16384 bytes.
+@@ profiles=headerlimit
+
+GET /routing
+X-Pad: ${repeat:a:8119}
+
+GET /routing
+X-Pad: ${repeat:a:9000}
+
+GET /routing
+X-Pad: ${repeat:a:16309}
+
+GET /routing
+X-Pad: ${repeat:a:16310}
+
+GET /routing
+X-Pad: ${repeat:a:16311}
+
+GET /routing
+X-Pad: ${repeat:a:20000}
+
+GET /routing/items/${repeat:a:16312}
+
+GET /routing/items/${repeat:a:16313}

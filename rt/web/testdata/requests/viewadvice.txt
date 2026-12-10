@@ -1,0 +1,19 @@
+# Advice that returns a String without @ResponseBody (profile
+# viewadvice: refused, registration fails naming the method) and advice
+# that returns bodies (bodyadvice: honoured).
+@@ profiles=viewadvice,bodyadvice
+
+GET /rv/va/ok
+
+GET /rv/va/state
+
+GET /rv/va/state
+Accept: application/json
+
+GET /rv/va/arith
+
+GET /rv/va/illegal
+
+GET /rv/va/nosuch
+
+POST /rv/va/ok

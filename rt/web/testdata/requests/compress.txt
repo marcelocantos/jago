@@ -1,0 +1,32 @@
+# Response compression (server.compression.*). Tomcat gzips an eligible
+# response for a client that accepts gzip and adds Vary: accept-encoding.
+# rt/web does not compress, and refuses the property by name; these are
+# what Spring does, which is why.
+@@ profiles=compress
+
+GET /resp/person
+Accept-Encoding: gzip
+
+GET /resp/person
+
+GET /resp/person
+Accept-Encoding: identity
+
+GET /resp/person
+Accept-Encoding: br
+
+GET /resp/string
+Accept-Encoding: gzip
+
+GET /resp/list
+Accept-Encoding: gzip, deflate
+
+GET /nosuch
+Accept: application/json
+Accept-Encoding: gzip
+
+GET /nosuch
+Accept: application/json
+
+GET /resp/bytes
+Accept-Encoding: gzip

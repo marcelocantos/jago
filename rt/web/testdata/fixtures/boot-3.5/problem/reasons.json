@@ -1,0 +1,624 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "problem",
+  "profiles": "problem",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "reasons.txt:7",
+    "method": "GET",
+    "path": "/err/rse?code=400"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:9",
+    "method": "GET",
+    "path": "/err/rse?code=401"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:11",
+    "method": "GET",
+    "path": "/err/rse?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:13",
+    "method": "GET",
+    "path": "/err/rse?code=405"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Method Not Allowed\",\"status\":405,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:15",
+    "method": "GET",
+    "path": "/err/rse?code=406"
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:17",
+    "method": "GET",
+    "path": "/err/rse?code=409"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Conflict\",\"status\":409,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:19",
+    "method": "GET",
+    "path": "/err/rse?code=410"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:21",
+    "method": "GET",
+    "path": "/err/rse?code=413"
+   },
+   "response": {
+    "status": 413,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Payload Too Large\",\"status\":413,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:23",
+    "method": "GET",
+    "path": "/err/rse?code=414"
+   },
+   "response": {
+    "status": 414,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"URI Too Long\",\"status\":414,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:25",
+    "method": "GET",
+    "path": "/err/rse?code=415"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Unsupported Media Type\",\"status\":415,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:27",
+    "method": "GET",
+    "path": "/err/rse?code=416"
+   },
+   "response": {
+    "status": 416,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Requested range not satisfiable\",\"status\":416,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:29",
+    "method": "GET",
+    "path": "/err/rse?code=417"
+   },
+   "response": {
+    "status": 417,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Expectation Failed\",\"status\":417,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:31",
+    "method": "GET",
+    "path": "/err/rse?code=418"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"I'm a teapot\",\"status\":418,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:33",
+    "method": "GET",
+    "path": "/err/rse?code=421"
+   },
+   "response": {
+    "status": 421,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Destination Locked\",\"status\":421,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:35",
+    "method": "GET",
+    "path": "/err/rse?code=422"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Unprocessable Entity\",\"status\":422,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:37",
+    "method": "GET",
+    "path": "/err/rse?code=423"
+   },
+   "response": {
+    "status": 423,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Locked\",\"status\":423,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:39",
+    "method": "GET",
+    "path": "/err/rse?code=424"
+   },
+   "response": {
+    "status": 424,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Failed Dependency\",\"status\":424,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:41",
+    "method": "GET",
+    "path": "/err/rse?code=425"
+   },
+   "response": {
+    "status": 425,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Too Early\",\"status\":425,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:43",
+    "method": "GET",
+    "path": "/err/rse?code=426"
+   },
+   "response": {
+    "status": 426,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Upgrade Required\",\"status\":426,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:45",
+    "method": "GET",
+    "path": "/err/rse?code=428"
+   },
+   "response": {
+    "status": 428,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Precondition Required\",\"status\":428,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:47",
+    "method": "GET",
+    "path": "/err/rse?code=429"
+   },
+   "response": {
+    "status": 429,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Too Many Requests\",\"status\":429,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:49",
+    "method": "GET",
+    "path": "/err/rse?code=431"
+   },
+   "response": {
+    "status": 431,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Request Header Fields Too Large\",\"status\":431,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:51",
+    "method": "GET",
+    "path": "/err/rse?code=451"
+   },
+   "response": {
+    "status": 451,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Unavailable For Legal Reasons\",\"status\":451,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:53",
+    "method": "GET",
+    "path": "/err/rse?code=500"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:55",
+    "method": "GET",
+    "path": "/err/rse?code=501"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Implemented\",\"status\":501,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:57",
+    "method": "GET",
+    "path": "/err/rse?code=502"
+   },
+   "response": {
+    "status": 502,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Bad Gateway\",\"status\":502,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:59",
+    "method": "GET",
+    "path": "/err/rse?code=503"
+   },
+   "response": {
+    "status": 503,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Service Unavailable\",\"status\":503,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:61",
+    "method": "GET",
+    "path": "/err/rse?code=504"
+   },
+   "response": {
+    "status": 504,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Gateway Timeout\",\"status\":504,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:63",
+    "method": "GET",
+    "path": "/err/rse?code=505"
+   },
+   "response": {
+    "status": 505,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"HTTP Version not supported\",\"status\":505,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:65",
+    "method": "GET",
+    "path": "/err/rse?code=507"
+   },
+   "response": {
+    "status": 507,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Insufficient Storage\",\"status\":507,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:67",
+    "method": "GET",
+    "path": "/err/rse?code=508"
+   },
+   "response": {
+    "status": 508,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Loop Detected\",\"status\":508,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:69",
+    "method": "GET",
+    "path": "/err/rse?code=510"
+   },
+   "response": {
+    "status": 510,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Extended\",\"status\":510,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:71",
+    "method": "GET",
+    "path": "/err/rse?code=511"
+   },
+   "response": {
+    "status": 511,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Network Authentication Required\",\"status\":511,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:73",
+    "method": "GET",
+    "path": "/err/rse?code=419"
+   },
+   "response": {
+    "status": 419,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Insufficient Space On Resource\",\"status\":419,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:75",
+    "method": "GET",
+    "path": "/err/rse?code=420"
+   },
+   "response": {
+    "status": 420,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Method Failure\",\"status\":420,\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:77",
+    "method": "GET",
+    "path": "/err/rse?code=599"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T06:23:32.723+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:79",
+    "method": "GET",
+    "path": "/err/rse?code=422\u0026reason=nope"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Unprocessable Entity\",\"status\":422,\"detail\":\"nope\",\"instance\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:81",
+    "method": "GET",
+    "path": "/err/rse?code=413\u0026reason=nope"
+   },
+   "response": {
+    "status": 413,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"type\":\"about:blank\",\"title\":\"Payload Too Large\",\"status\":413,\"detail\":\"nope\",\"instance\":\"/err/rse\"}"
+   }
+  }
+ ]
+}

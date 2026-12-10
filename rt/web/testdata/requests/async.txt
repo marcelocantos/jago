@@ -1,0 +1,16 @@
+# Handlers that return an asynchronous result: Spring answers once the
+# result is there; rt/web does not implement asynchronous handling and
+# refuses these methods by name.
+@@ profiles=async
+
+GET /rv/async/callable
+
+GET /rv/async/deferred
+
+GET /rv/async/future
+
+GET /rv/async/stream
+
+GET /rv/async/sse
+
+GET /rv/async/plain

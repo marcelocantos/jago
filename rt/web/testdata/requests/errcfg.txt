@@ -1,0 +1,27 @@
+# server.error.include-path, whitelabel.enabled and path.
+@@ profiles=errcfg
+
+GET /nosuch
+
+GET /nosuch
+Accept: text/html
+
+GET /nosuch
+Accept: application/json
+
+GET /err/runtime
+
+GET /err/runtime
+Accept: text/html
+
+GET /fail
+
+GET /fail
+Accept: text/html
+
+GET /error
+
+GET /routing/nope
+Accept: text/html,application/xhtml+xml
+
+DELETE /bind/path/string/x

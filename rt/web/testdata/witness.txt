@@ -28,3 +28,8 @@ validate recorder.pilot.ThingDto
 validate recorder.pilot.PartDto
 validate recorder.pilot.NoteFieldsDto
 validate recorder.pilot.NoteDto
+json recorder.json.Cyc
+json recorder.json.Init
+json recorder.json.Computed
+json recorder.json.Tag
+json recorder.json.Holder

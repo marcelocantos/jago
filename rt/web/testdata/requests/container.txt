@@ -1,0 +1,145 @@
+# What Tomcat answers itself, before Spring sees the request: the limit
+# on the request line and headers (8192 bytes, counted from the first
+# byte of the request line to the blank line that ends the headers),
+# targets it refuses, a form body past its limit, a multipart body.
+# Requests whose answer rt/web cannot reproduce because Go's HTTP server
+# answers first are marked @ residue=<name>; the test pins the answer
+# Go gives (README.md, "Declared residue").
+@@ profiles=container
+
+# --- the header limit: the request line, then Host and Connection, are 65 bytes with the blank line
+# one header: 65 + 7 + n (the name is "X-Pad")
+GET /routing
+X-Pad: ${repeat:a:0}
+
+GET /routing
+X-Pad: ${repeat:a:8000}
+
+GET /routing
+X-Pad: ${repeat:a:8117}
+
+GET /routing
+X-Pad: ${repeat:a:8118}
+
+GET /routing
+X-Pad: ${repeat:a:8119}
+
+GET /routing
+X-Pad: ${repeat:a:9000}
+
+GET /routing
+X-Pad: ${repeat:a:70000}
+
+# the limit is the total, not per header: 3 + 2 + n + 2 each
+GET /routing
+X-A: ${repeat:a:4000}
+X-B: ${repeat:b:4113}
+
+GET /routing
+X-A: ${repeat:a:4000}
+X-B: ${repeat:b:4114}
+
+# the request line counts: with Host, Connection and the blank line the request is 72 + n bytes
+GET /routing/items/${repeat:a:8120}
+
+GET /routing/items/${repeat:a:8121}
+
+GET /routing/items/${repeat:a:9000}
+
+# many small headers
+GET /routing
+X-H1: ${repeat:v:1000}
+X-H2: ${repeat:v:1000}
+X-H3: ${repeat:v:1000}
+X-H4: ${repeat:v:1000}
+X-H5: ${repeat:v:1000}
+X-H6: ${repeat:v:1000}
+X-H7: ${repeat:v:1000}
+X-H8: ${repeat:v:1000}
+
+GET /routing
+X-H1: ${repeat:v:1000}
+X-H2: ${repeat:v:1000}
+X-H3: ${repeat:v:1000}
+X-H4: ${repeat:v:1000}
+X-H5: ${repeat:v:1000}
+X-H6: ${repeat:v:1000}
+X-H7: ${repeat:v:1000}
+
+# a body does not count toward it
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=widget&qty=3
+
+# --- targets Tomcat refuses
+GET /routing/items/a%zz
+@ residue=bad-percent-path
+
+# a query that does not decode is not Tomcat's to refuse (Boot 4 refuses it when a handler reads the parameters)
+GET /routing?q=%zz
+
+GET /a%zz
+@ residue=bad-percent
+
+GET /a%2Fb
+
+GET /a%5Cb
+
+GET /a%00b
+
+GET /x#frag
+
+TRACE /routing
+
+TRACE /nosuch
+
+# HTTP/0.9: no version, no headers, no status line in the answer
+GET /routing
+@ raw="GET /routing\r\n\r\n"
+@ residue=no-version
+
+GET /routing
+@ raw="GET /nosuch\r\n\r\n"
+@ residue=no-version
+
+# Tomcat implements no CONNECT
+CONNECT /routing
+
+# --- a form body: Tomcat parses at most 2MB (2097152 bytes)
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=
+@ body-repeat=a:2097147
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=
+@ body-repeat=a:2097148
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=
+@ body-repeat=a:3000000
+
+# the query is not the body: 2097152 bytes of body, qty is the long text (400, not an oversize body)
+POST /bind/param/form?name=fromquery
+Content-Type: application/x-www-form-urlencoded
+> qty=
+@ body-repeat=a:2097148
+
+# a handler that reads no parameter does not mind (Boot 4 answers 413 only when one is read)
+POST /routing
+Content-Type: application/x-www-form-urlencoded
+> name=
+@ body-repeat=a:3000000
+
+# --- multipart: Spring parses the parts as parameters; rt/web refuses the request
+POST /bind/param/form
+Content-Type: multipart/form-data; boundary=XX
+>> "--XX\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nwidget\r\n--XX--\r\n"
+@ refused=multipart
+
+POST /bind/param/form
+Content-Type: multipart/mixed; boundary=XX
+>> "--XX\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nwidget\r\n--XX--\r\n"
+@ refused=multipart

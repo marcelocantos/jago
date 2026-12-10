@@ -463,7 +463,8 @@ func start(a *args, profile string) (*app, error) {
 	}
 	ap := &app{cmd: cmd, addr: "127.0.0.1:" + strconv.Itoa(port), log: logFile}
 	ap.base = ap.addr + contextPath(a, profile)
-	deadline := time.Now().Add(60 * time.Second)
+	// A busy machine starts a JVM slowly: Boot has taken well over a minute.
+	deadline := time.Now().Add(5 * time.Minute)
 	for {
 		resp, err := http.Get("http://" + ap.base + "/__rec/info")
 		if err == nil {

@@ -12,11 +12,13 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"os"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -44,6 +46,10 @@ type Response struct {
 	Status  int                 `json:"status"`
 	Headers map[string][]string `json:"headers"`
 	Body    []byte              `json:"-"`
+	// Aborted is set when the server closed the connection before the
+	// body was complete (a chunked body without its last chunk): Body is
+	// what arrived.
+	Aborted bool `json:"aborted,omitempty"`
 }
 
 // Exchange is a recorded request and response.
@@ -225,6 +231,25 @@ func baseName(path string) string {
 	return path
 }
 
+// Generated text. A request list may carry ${repeat:<char>:<n>} in a
+// request target, a header value or an option; the fixture keeps it as
+// written (so a request of megabytes stays a line) and Send expands it.
+// The option body-repeat=<char>:<n> appends n copies of the character to
+// the body lines. The option raw=<Go-quoted text> sends exactly those bytes
+// (a request line without a version, say) and, when what comes back is
+// not an HTTP response, records the bytes as the body with status 0.
+
+var repeatPattern = regexp.MustCompile(`\$\{repeat:(.):(\d+)\}`)
+
+// Expand replaces ${repeat:c:n} by n copies of c.
+func Expand(s string) string {
+	return repeatPattern.ReplaceAllStringFunc(s, func(m string) string {
+		parts := repeatPattern.FindStringSubmatch(m)
+		n, _ := strconv.Atoi(parts[2])
+		return strings.Repeat(parts[1], n)
+	})
+}
+
 // Send writes the request to addr over a fresh connection, exactly as
 // listed, and reads the response.
 func Send(addr string, r *Request) (*Response, error) {
@@ -236,32 +261,67 @@ func Send(addr string, r *Request) (*Response, error) {
 	_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
 
 	var buf bytes.Buffer
-	fmt.Fprintf(&buf, "%s %s HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n", r.Method, r.Path, Host)
+	body := r.Body
+	if rep, ok := r.Options["body-repeat"]; ok {
+		c, n, _ := strings.Cut(rep, ":")
+		count, _ := strconv.Atoi(n)
+		body = append(append([]byte{}, r.Body...), strings.Repeat(c, count)...)
+	}
+	if raw, ok := r.Options["raw"]; ok {
+		text, err := strconv.Unquote(raw)
+		if err != nil {
+			return nil, fmt.Errorf("%s: raw: %v", r.ID, err)
+		}
+		return sendRaw(conn, r, []byte(text))
+	}
+	fmt.Fprintf(&buf, "%s %s HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n", r.Method, Expand(r.Path), Host)
 	hasLength := false
 	for _, h := range r.Headers {
-		fmt.Fprintf(&buf, "%s: %s\r\n", h[0], h[1])
+		fmt.Fprintf(&buf, "%s: %s\r\n", h[0], Expand(h[1]))
 		if strings.EqualFold(h[0], "Content-Length") || strings.EqualFold(h[0], "Transfer-Encoding") {
 			hasLength = true
 		}
 	}
-	if r.HasBody && !hasLength {
-		fmt.Fprintf(&buf, "Content-Length: %d\r\n", len(r.Body))
+	if (r.HasBody || len(body) > 0) && !hasLength {
+		fmt.Fprintf(&buf, "Content-Length: %d\r\n", len(body))
 	}
 	buf.WriteString("\r\n")
-	buf.Write(r.Body)
-	if _, err := conn.Write(buf.Bytes()); err != nil {
+	buf.Write(body)
+	// A server that answers without reading a long body may close on us:
+	// what it answered is still the answer.
+	_, _ = conn.Write(buf.Bytes())
+	return readResponse(conn, r)
+}
+
+// sendRaw writes exactly the given bytes.
+func sendRaw(conn net.Conn, r *Request, data []byte) (*Response, error) {
+	if _, err := conn.Write(data); err != nil {
 		return nil, err
 	}
-	resp, err := http.ReadResponse(bufio.NewReader(conn), &http.Request{Method: r.Method})
+	return readResponse(conn, r)
+}
+
+func readResponse(conn net.Conn, r *Request) (*Response, error) {
+	var seen bytes.Buffer
+	resp, err := http.ReadResponse(bufio.NewReader(io.TeeReader(conn, &seen)), &http.Request{Method: r.Method})
 	if err != nil {
+		if _, ok := r.Options["raw"]; ok {
+			// Not an HTTP response (HTTP/0.9 has none): keep the bytes.
+			rest, _ := io.ReadAll(conn)
+			return &Response{Status: 0, Headers: map[string][]string{}, Body: append(seen.Bytes(), rest...)}, nil
+		}
 		return nil, fmt.Errorf("%s: %s %s: %w", r.ID, r.Method, r.Path, err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
+	aborted := false
 	if err != nil {
-		return nil, fmt.Errorf("%s: reading body: %w", r.ID, err)
+		if !errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, fmt.Errorf("%s: reading body: %w", r.ID, err)
+		}
+		aborted = true
 	}
-	out := &Response{Status: resp.StatusCode, Headers: map[string][]string{}, Body: body}
+	out := &Response{Status: resp.StatusCode, Headers: map[string][]string{}, Body: body, Aborted: aborted}
 	for k, v := range resp.Header {
 		if volatile[k] {
 			continue

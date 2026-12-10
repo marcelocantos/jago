@@ -1,0 +1,127 @@
+# JSON written from graphs that refer to themselves and graphs that are
+# only deep (the profile shows the exception's message in Boot's error
+# body), and beans read from a request body and written back.
+@@ profiles=rvjson
+
+GET /rv/json/cycle
+
+GET /rv/json/cycle
+Accept: application/json
+
+GET /rv/json/two-cycle
+
+GET /rv/json/map-cycle
+
+GET /rv/json/chain?n=1
+
+GET /rv/json/chain?n=3
+
+GET /rv/json/chain?n=100
+
+GET /rv/json/chain?n=498
+
+GET /rv/json/chain?n=499
+
+GET /rv/json/chain?n=500
+
+GET /rv/json/chain?n=501
+
+GET /rv/json/chain?n=502
+
+GET /rv/json/chain?n=998
+
+GET /rv/json/chain?n=999
+
+GET /rv/json/chain?n=1000
+
+GET /rv/json/chain?n=1001
+
+GET /rv/json/chain?n=1002
+
+GET /rv/json/chain?n=1500
+
+# The response is committed once Tomcat's 8192-byte buffer has overflowed: a failure after that
+# leaves the 200 already sent, with the text written so far closed.
+GET /rv/json/pad-cycle?pad=0
+
+GET /rv/json/pad-cycle?pad=692
+
+GET /rv/json/pad-cycle?pad=693
+
+GET /rv/json/pad-cycle?pad=5000
+
+# A failure before it is Boot's error response; a definition error after it is a committed 200
+# with Boot's error body appended and the connection dropped. The boundary is the partial size
+# (8192 bytes): Jackson 2 at pad 8182, Jackson 3 at 8170.
+GET /rv/json/pad-self?pad=0
+
+GET /rv/json/pad-self?pad=100
+
+GET /rv/json/pad-self?pad=8100
+
+GET /rv/json/pad-self?pad=8169
+
+GET /rv/json/pad-self?pad=8170
+
+GET /rv/json/pad-self?pad=8181
+
+GET /rv/json/pad-self?pad=8182
+
+GET /rv/json/pad-self?pad=9000
+
+# --- beans read through their constructor, written back
+POST /rv/json/init
+Content-Type: application/json
+> {}
+
+POST /rv/json/init
+Content-Type: application/json
+> {"alpha":"x"}
+
+POST /rv/json/init
+Content-Type: application/json
+> {"renamed":null,"alpha":null}
+
+POST /rv/json/init
+Content-Type: application/json
+> {"count":null,"boxed":null,"tags":null,"flag":true}
+
+POST /rv/json/init
+Content-Type: application/json
+> {"tags":["x","y"],"k":"v","secret":"changed"}
+
+POST /rv/json/computed
+Content-Type: application/json
+> {}
+
+POST /rv/json/computed
+Content-Type: application/json
+> {"name":"Hello World","size":4}
+
+POST /rv/json/computed
+Content-Type: application/json
+> {"name":null}
+
+POST /rv/json/tag
+Content-Type: application/json
+> {}
+
+POST /rv/json/tag
+Content-Type: application/json
+> {"name":"x","weight":3,"note":"n"}
+
+POST /rv/json/tag
+Content-Type: application/json
+> {"weight":-1}
+
+POST /rv/json/tag
+Content-Type: application/json
+> {"name":null,"note":null}
+
+POST /rv/json/holder
+Content-Type: application/json
+> {}
+
+POST /rv/json/holder
+Content-Type: application/json
+> {"inner":{"alpha":"q"},"items":[{},{"alpha":"w"}],"computed":{"name":"A B"}}

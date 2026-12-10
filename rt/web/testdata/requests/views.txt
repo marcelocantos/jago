@@ -1,0 +1,42 @@
+# A String (or any object) returned without @ResponseBody is a view name
+# (a model attribute): Spring resolves it with the view resolver, never
+# writes it as a body. rt/web refuses these methods by name; the ones
+# that write a body are honoured. Nothing here is written by hand: the
+# recorder answers.
+@@ profiles=views
+
+# --- refused: the controller returns a view name (and has an @ExceptionHandler returning one)
+GET /rv/view/string
+
+GET /rv/view/string
+Accept: application/json
+
+GET /rv/view/redirect
+
+GET /rv/view/forward
+
+GET /rv/view/model
+
+GET /rv/view/void
+
+GET /rv/view/state
+
+GET /rv/view/target
+
+# --- honoured: bodies
+GET /rv/viewok/body
+
+GET /rv/viewok/body
+Accept: application/json
+
+GET /rv/viewok/entity
+
+GET /rv/viewok/problem
+
+GET /rv/viewok/void-status
+
+GET /rv/viewok/void-response
+
+GET /rv/viewok/state
+
+GET /rv/viewok/arith

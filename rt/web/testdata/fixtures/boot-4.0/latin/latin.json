@@ -1,0 +1,144 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "latin",
+  "profiles": "latin",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "latin.txt:6",
+    "method": "GET",
+    "path": "/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:8",
+    "method": "GET",
+    "path": "/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "héllo 世界 😀"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:10",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json;charset=ISO-8859-1"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:12",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T06:02:22.524Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:15",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=caf%E9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "caféx1"
+   }
+  },
+  {
+   "request": {
+    "id": "latin.txt:19",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded; charset=UTF-8"
+     ]
+    ],
+    "body": "name=caf%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "cafÃ©x1"
+   }
+  }
+ ]
+}

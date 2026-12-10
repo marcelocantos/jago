@@ -270,7 +270,7 @@ func (o *OffsetDateTime) Equals(other any) bool {
 func (o *OffsetDateTime) HashCode() int32  { return o.ldt.HashCode() ^ o.off.seconds }
 func (o *OffsetDateTime) ToString() string { return o.ldt.ToString() + o.off.ToString() }
 func (o *OffsetDateTime) Format(f *DateTimeFormatter) string {
-	return needFormatter(f).format(o.ldt.date, o.ldt.time)
+	return needFormatter(f).formatOff(o.ldt.date, o.ldt.time, o.off)
 }
 
 // AtOffset is LocalDateTime.atOffset.

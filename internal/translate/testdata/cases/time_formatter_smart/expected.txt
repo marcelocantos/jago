@@ -1,0 +1,119 @@
+yyyy-MM-dd | 2023-02-29 -> 2023-02-28
+yyyy-MM-dd | 2024-02-29 -> 2024-02-29
+yyyy-MM-dd | 2023-02-30 -> 2023-02-28
+yyyy-MM-dd | 2023-02-31 -> 2023-02-28
+yyyy-MM-dd | 2023-04-31 -> 2023-04-30
+yyyy-MM-dd | 2023-06-31 -> 2023-06-30
+yyyy-MM-dd | 2023-09-31 -> 2023-09-30
+yyyy-MM-dd | 2023-11-31 -> 2023-11-30
+yyyy-MM-dd | 2023-01-31 -> 2023-01-31
+yyyy-MM-dd | 1900-02-29 -> 1900-02-28
+yyyy-MM-dd | 2000-02-29 -> 2000-02-29
+yyyy-MM-dd | 2100-02-29 -> 2100-02-28
+yyyy-MM-dd | 2023-02-32 -> DateTimeParseException: Text '2023-02-32' could not be parsed: Invalid value for DayOfMonth (valid values 1 - 28/31): 32
+yyyy-MM-dd | 2023-02-00 -> DateTimeParseException: Text '2023-02-00' could not be parsed: Invalid value for DayOfMonth (valid values 1 - 28/31): 0
+yyyy-MM-dd | 2023-13-01 -> DateTimeParseException: Text '2023-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13
+yyyy-MM-dd | 2023-00-10 -> DateTimeParseException: Text '2023-00-10' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 0
+yyyy-MM-dd | 0000-01-01 -> DateTimeParseException: Text '0000-01-01' could not be parsed: Invalid value for YearOfEra (valid values 1 - 999999999/1000000000): 0
+yyyy-MM-dd | 9999-12-31 -> 9999-12-31
+yyyy-MM-dd | 2023-1-05 -> DateTimeParseException: Text '2023-1-05' could not be parsed at index 5
+yyyy-MM-dd | 2023-01-5 -> DateTimeParseException: Text '2023-01-5' could not be parsed at index 8
+yyyy-M-d | 2023-1-5 -> 2023-01-05
+yyyy-M-d | 2023-12-31 -> 2023-12-31
+yyyy-M-d | 2023-2-29 -> 2023-02-28
+yyyy-M-d | 2023-02-29x -> DateTimeParseException: Text '2023-02-29x' could not be parsed, unparsed text found at index 10
+yyyy-M-d |  -> DateTimeParseException: Text '' could not be parsed at index 0
+dd/MM/yyyy | 29/02/2023 -> 2023-02-28
+dd/MM/yyyy | 31/04/2023 -> 2023-04-30
+dd/MM/yyyy | 28/02/2023 -> 2023-02-28
+MM/dd/yyyy | 02/29/2023 -> 2023-02-28
+MM/dd/yy | 02/29/23 -> 2023-02-28
+MM/dd/yy | 02/29/24 -> 2024-02-29
+yyMMdd | 230229 -> 2023-02-28
+yyyyMMdd | 20230229 -> 2023-02-28
+yyyyMMdd | 20231301 -> DateTimeParseException: Text '20231301' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13
+uuuu-MM-dd | 2023-02-29 -> 2023-02-28
+uuuu-MM-dd | -0001-02-29 -> -0001-02-28
+d MMM yyyy | 31 Apr 2023 -> 2023-04-30
+d MMMM yyyy | 30 February 2023 -> 2023-02-28
+d MMMM yyyy | 5 march 2023 -> DateTimeParseException: Text '5 march 2023' could not be parsed at index 2
+EEE, d MMM yyyy | Wed, 1 Mar 2023 -> 2023-03-01
+EEEE d MMMM yyyy | Wednesday 1 March 2023 -> 2023-03-01
+yyyy-MM-dd | 2023-02-28T10:00 -> DateTimeParseException: Text '2023-02-28T10:00' could not be parsed, unparsed text found at index 10
+yyyy/MM/dd | 2023-02-28 -> DateTimeParseException: Text '2023-02-28' could not be parsed at index 4
+yyyy-MM-dd | 20230-02-28 -> DateTimeParseException: Text '20230-02-28' could not be parsed at index 0
+yyyy-MM-dd | 223-02-28 -> DateTimeParseException: Text '223-02-28' could not be parsed at index 0
+ISO 2023-02-29 -> DateTimeParseException: Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year
+ISO_LOCAL_DATE 2023-02-29 -> DateTimeParseException: Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year
+ISO 2023-02-28 -> 2023-02-28
+ISO_LOCAL_DATE 2023-02-28 -> 2023-02-28
+ISO 2023-13-01 -> DateTimeParseException: Text '2023-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13
+ISO_LOCAL_DATE 2023-13-01 -> DateTimeParseException: Text '2023-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13
+ISO 2023-2-28 -> DateTimeParseException: Text '2023-2-28' could not be parsed at index 5
+ISO_LOCAL_DATE 2023-2-28 -> DateTimeParseException: Text '2023-2-28' could not be parsed at index 5
+ISO 2024-02-29 -> 2024-02-29
+ISO_LOCAL_DATE 2024-02-29 -> 2024-02-29
+HH:mm:ss | 23:59:59 -> 23:59:59
+HH:mm:ss | 24:00:00 -> 00:00
+HH:mm:ss | 24:00:01 -> DateTimeParseException: Text '24:00:01' could not be parsed: Invalid value for HourOfDay (valid values 0 - 23): 24
+HH:mm:ss | 25:00:00 -> DateTimeParseException: Text '25:00:00' could not be parsed: Invalid value for HourOfDay (valid values 0 - 23): 25
+HH:mm:ss | 12:60:00 -> DateTimeParseException: Text '12:60:00' could not be parsed: Invalid value for MinuteOfHour (valid values 0 - 59): 60
+HH:mm:ss | 12:00:60 -> DateTimeParseException: Text '12:00:60' could not be parsed: Invalid value for SecondOfMinute (valid values 0 - 59): 60
+HH:mm | 12:30 -> 12:30
+H:m | 1:2 -> 01:02
+hh:mm a | 12:30 PM -> 12:30
+hh:mm a | 12:30 AM -> 00:30
+hh:mm a | 00:30 AM -> 00:30
+hh:mm a | 13:30 PM -> DateTimeParseException: Text '13:30 PM' could not be parsed: Invalid value for ClockHourOfAmPm (valid values 1 - 12): 13
+hh:mm a | 01:30 pm -> DateTimeParseException: Text '01:30 pm' could not be parsed at index 6
+h:mm a | 1:30 PM -> 13:30
+HH:mm:ss.SSS | 10:11:12.345 -> 10:11:12.345
+HH:mm:ss.SSS | 10:11:12.34 -> DateTimeParseException: Text '10:11:12.34' could not be parsed at index 9
+HH:mm:ss.SSSSSS | 10:11:12.123456 -> 10:11:12.123456
+HH:mm:ss.n | 10:11:12.5 -> 10:11:12.000000005
+yyyy-MM-dd HH:mm:ss | 2023-02-29 24:00:00 -> 2023-03-01T00:00
+yyyy-MM-dd HH:mm:ss | 2023-02-28 24:00:00 -> 2023-03-01T00:00
+yyyy-MM-dd HH:mm:ss | 2023-02-31 23:59:59 -> 2023-02-28T23:59:59
+yyyy-MM-dd'T'HH:mm | 2024-02-29T10:15 -> 2024-02-29T10:15
+yyyy-MM-dd'T'HH:mm | 2023-02-29T25:15 -> DateTimeParseException: Text '2023-02-29T25:15' could not be parsed: Invalid value for HourOfDay (valid values 0 - 23): 25
+dd.MM.yyyy HH:mm | 31.04.2023 08:05 -> 2023-04-30T08:05
+HH:mm | 10:15 -> DateTimeParseException: Text '10:15' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {},ISO resolved to 10:15 of type java.time.format.Parsed
+yyyy-MM-dd | 2023-02-28 -> DateTimeParseException: Text '2023-02-28' could not be parsed: Unable to obtain LocalTime from TemporalAccessor: {},ISO resolved to 2023-02-28 of type java.time.format.Parsed
+yyyy-MM-dd | 2023-02-28 -> DateTimeParseException: Text '2023-02-28' could not be parsed: Unable to obtain LocalDateTime from TemporalAccessor: {},ISO resolved to 2023-02-28 of type java.time.format.Parsed
+HH:mm | 10:15 -> DateTimeParseException: Text '10:15' could not be parsed: Unable to obtain LocalDateTime from TemporalAccessor: {},ISO resolved to 10:15 of type java.time.format.Parsed
+yyyy-MM-dd -> 2024-02-29
+dd/MM/yy -> 29/02/24
+d MMM yyyy -> 29 Feb 2024
+EEEE, d MMMM yyyy -> Thursday, 29 February 2024
+HH:mm:ss.SSS -> 13:05:09.123
+hh:mm a -> 01:05 PM
+h:mm a -> 1:05 PM
+yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS -> 2024-02-29T13:05:09.123456789
+D -> 60
+Q -> 1
+QQQ -> Q1
+QQQQ -> 1st quarter
+uuuu -> 2024
+yy -> 24
+y -> 2024
+yyyyy -> 02024
+M/d/yy -> 2/29/24
+L -> 2
+LLL -> Feb
+LLLL -> February
+a -> PM
+n -> 123456789
+SSS -> 123
+K -> 1
+k -> 13
+2024-06-15 10:00
+2024-06-15+02:00
+2024-06-15
+2024-06-15
+2024-06-15
+2024-06-15
+2024-06-15
+DateTimeParseException: Text '2024-06-15+02:00' could not be parsed, unparsed text found at index 10
+UnsupportedTemporalTypeException: Unsupported field: HourOfDay
+UnsupportedTemporalTypeException: Unsupported field: HourOfDay
+UnsupportedTemporalTypeException: Unsupported field: YearOfEra

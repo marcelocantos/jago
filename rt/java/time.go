@@ -193,7 +193,16 @@ func floorMod(a, b int64) int64 { return a - floorDiv(a, b)*b }
 
 func checkField(name string, v, lo, hi int64) {
 	if v < lo || v > hi {
-		panic(NewDateTimeException("Invalid value for " + name + " (valid values " + LongToString(lo) + " - " + LongToString(hi) + "): " + LongToString(v)))
+		valid := LongToString(lo) + " - " + LongToString(hi)
+		// ValueRange prints a range whose maximum varies as
+		// smallest/largest.
+		switch name {
+		case "DayOfMonth":
+			valid = "1 - 28/31"
+		case "DayOfYear":
+			valid = "1 - 365/366"
+		}
+		panic(NewDateTimeException("Invalid value for " + name + " (valid values " + valid + "): " + LongToString(v)))
 	}
 }
 
@@ -285,10 +294,11 @@ func digits(s string, i, n int) (int64, bool) {
 
 // parseISODate parses a date at the start of s and returns the index
 // after it, or the index of the failure with ok false. The year is
-// ISO-8601 SignStyle.EXCEEDS_PAD of width 4: a '+' takes more than
-// four digits (+12345), a '-' takes at least four (-0043,
-// -999999999), and no sign takes exactly four. A fifth digit with no
-// sign fails at that digit.
+// ISO_LOCAL_DATE's: appendValue(YEAR, 4, 10, SignStyle.EXCEEDS_PAD),
+// strict. With no sign it is exactly four digits; a '-' takes four to
+// ten; a '+' takes five to ten. A failure of the year is at the
+// year's first digit (at the '+' when its four digits do not exceed
+// the pad width), as the JDK reports it.
 func parseISODate(s string) (d *LocalDate, next int, ok bool) {
 	i := 0
 	sign := byte(0)
@@ -296,20 +306,19 @@ func parseISODate(s string) (d *LocalDate, next int, ok bool) {
 		sign = s[i]
 		i++
 	}
-	minDigits, maxDigits := 4, 4
-	if sign == '+' {
-		minDigits, maxDigits = 5, 9
-	} else if sign == '-' {
-		minDigits, maxDigits = 4, 9
-	}
 	start := i
 	n := 0
-	for n < maxDigits && i < len(s) && s[i] >= '0' && s[i] <= '9' {
+	for n < 10 && i < len(s) && s[i] >= '0' && s[i] <= '9' {
 		i++
 		n++
 	}
-	if n < minDigits {
-		return nil, start + n, false
+	switch {
+	case n < 4:
+		return nil, start, false
+	case sign == '+' && n == 4:
+		return nil, start - 1, false
+	case sign == 0 && n > 4:
+		return nil, start, false
 	}
 	y := int64(0)
 	for _, c := range s[start:i] {
@@ -320,6 +329,9 @@ func parseISODate(s string) (d *LocalDate, next int, ok bool) {
 	}
 	if i >= len(s) || s[i] != '-' {
 		return nil, i, false
+	}
+	if y < -999999999 || y > 999999999 {
+		panic(New1((*DateTimeParseException).InitM, "Text '"+s+"' could not be parsed: Invalid value for Year (valid values -999999999 - 999999999): "+strconv.FormatInt(y, 10)))
 	}
 	m, okM := digits(s, i+1, 2)
 	if !okM {

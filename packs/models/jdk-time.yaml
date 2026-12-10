@@ -386,7 +386,7 @@ types:
     members:
       BASIC_ISO_DATE: {go: "java.DateTimeFormatterBasicISODate"}
       ISO_LOCAL_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
-      ISO_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
+      ISO_DATE: {go: "java.DateTimeFormatterISODate"}
       ISO_LOCAL_TIME: {go: "java.DateTimeFormatterISOLocalTime"}
       ISO_LOCAL_DATE_TIME: {go: "java.DateTimeFormatterISOLocalDateTime"}
       "ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;": {go: "java.DateTimeFormatterOfPattern($0)"}

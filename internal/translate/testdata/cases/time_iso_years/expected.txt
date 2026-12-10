@@ -1,0 +1,38 @@
+[2023-01-01] -> 2023-01-01 | 2023-01-01
+[0001-01-01] -> 0001-01-01 | 0001-01-01
+[0000-01-01] -> 0000-01-01 | 0000-01-01
+[-0001-01-01] -> -0001-01-01 | -0001-01-01
+[-0043-03-04] -> -0043-03-04 | -0043-03-04
+[+12345-01-01] -> +12345-01-01 | +12345-01-01
+[+1234-01-01] -> DateTimeParseException: Text '+1234-01-01' could not be parsed at index 0
+[12345-01-01] -> DateTimeParseException: Text '12345-01-01' could not be parsed at index 0
+[123-01-01] -> DateTimeParseException: Text '123-01-01' could not be parsed at index 0
+[-123-01-01] -> DateTimeParseException: Text '-123-01-01' could not be parsed at index 1
+[+123-01-01] -> DateTimeParseException: Text '+123-01-01' could not be parsed at index 1
+[+999999999-12-31] -> +999999999-12-31 | +999999999-12-31
+[-999999999-01-01] -> -999999999-01-01 | -999999999-01-01
+[+1000000000-01-01] -> DateTimeParseException: Text '+1000000000-01-01' could not be parsed: Invalid value for Year (valid values -999999999 - 999999999): 1000000000
+[-1000000000-01-01] -> DateTimeParseException: Text '-1000000000-01-01' could not be parsed: Invalid value for Year (valid values -999999999 - 999999999): -1000000000
+[+9999999999-01-01] -> DateTimeParseException: Text '+9999999999-01-01' could not be parsed: Invalid value for Year (valid values -999999999 - 999999999): 9999999999
+[+99999999999-01-01] -> DateTimeParseException: Text '+99999999999-01-01' could not be parsed at index 11
+[2023-1-01] -> DateTimeParseException: Text '2023-1-01' could not be parsed at index 5
+[2023-01-1] -> DateTimeParseException: Text '2023-01-1' could not be parsed at index 8
+[2023/01/01] -> DateTimeParseException: Text '2023/01/01' could not be parsed at index 4
+[x] -> DateTimeParseException: Text 'x' could not be parsed at index 0
+[] -> DateTimeParseException: Text '' could not be parsed at index 0
+[-] -> DateTimeParseException: Text '-' could not be parsed at index 1
+[+] -> DateTimeParseException: Text '+' could not be parsed at index 1
+[2023-01-01x] -> DateTimeParseException: Text '2023-01-01x' could not be parsed, unparsed text found at index 10
+[2023-01-01T10:00] -> DateTimeParseException: Text '2023-01-01T10:00' could not be parsed, unparsed text found at index 10
+[ 2023-01-01] -> DateTimeParseException: Text ' 2023-01-01' could not be parsed at index 0
+[2023-02-30] -> DateTimeParseException: Text '2023-02-30' could not be parsed: Invalid date 'FEBRUARY 30'
+[2023-04-31] -> DateTimeParseException: Text '2023-04-31' could not be parsed: Invalid date 'APRIL 31'
+[2023-00-01] -> DateTimeParseException: Text '2023-00-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 0
+[2023-01-00] -> DateTimeParseException: Text '2023-01-00' could not be parsed: Invalid value for DayOfMonth (valid values 1 - 28/31): 0
+[2023-01-32] -> DateTimeParseException: Text '2023-01-32' could not be parsed: Invalid value for DayOfMonth (valid values 1 - 28/31): 32
+[２０２３-01-01] -> DateTimeParseException: Text '２０２３-01-01' could not be parsed at index 0
+[2023-01-01T10:15] -> 2023-01-01T10:15
+[+12345-01-01T10:15:30.5] -> +12345-01-01T10:15:30.500
+[12345-01-01T10:15] -> DateTimeParseException: Text '12345-01-01T10:15' could not be parsed at index 0
+[2023-01-01 10:15] -> DateTimeParseException: Text '2023-01-01 10:15' could not be parsed at index 10
+[2023-02-30T10:15] -> DateTimeParseException: Text '2023-02-30T10:15' could not be parsed: Invalid date 'FEBRUARY 30'

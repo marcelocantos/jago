@@ -1,0 +1,21 @@
+colToArrayFnCalled=1 arr=[p, q]
+colToArray(null)=NPE
+ISO_DATE.parse(offset)=2024-06-15
+tu=5
+ai=9
+al=5->15
+la=15
+tryLock=true
+sem=1
+cf=42 exc=false
+fnextDown(0.0)=-1.4E-45 fnextUp(0.0)=1.4E-45
+fnextDown(-0.0)=-1.4E-45 fnextUp(-0.0)=1.4E-45
+fnextDown(1.4E-45)=0.0 fnextUp(1.4E-45)=2.8E-45
+fnextDown(-1.4E-45)=-2.8E-45 fnextUp(-1.4E-45)=-0.0
+fnextDown(Infinity)=3.4028235E38 fnextUp(Infinity)=Infinity
+fnextDown(-Infinity)=-Infinity fnextUp(-Infinity)=-3.4028235E38
+fnextDown(NaN)=NaN fnextUp(NaN)=NaN
+signBit nextUp(-MIN_VALUE)=-9223372036854775808
+signBit nextDown(+MIN_VALUE)=0
+signBit fnextUp(-MIN_VALUE)=-2147483648
+signBit fnextDown(+MIN_VALUE)=0

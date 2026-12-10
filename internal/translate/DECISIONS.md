@@ -614,3 +614,43 @@ amended by D27.
   Error, a checked one wrapped, an NPE, a dependent class, an enum, and
   a use from another thread) and the reviewer's `class_init_reviewer`.
 - **Reversal.** Low.
+
+## D33. `DateTimeFormatter`: SMART for patterns, STRICT for the constants, ISO_DATE implemented (F6, F7)
+
+- **Question.** A formatter made by `ofPattern` validated its fields
+  strictly, so `2023-02-29` was an error where the JDK, whose
+  `ofPattern` resolves in `ResolverStyle.SMART`, gives `2023-02-28`;
+  `ISO_DATE` was `ISO_LOCAL_DATE` (no offset: a format of an
+  `OffsetDateTime` and a parse of `2024-06-15+02:00` failed);
+  `BASIC_ISO_DATE` was a pattern (and would have turned SMART with the
+  rest); `format` of an `OffsetDateTime` was an error; case-insensitive
+  matching of month, day and AM/PM names; a pattern letter the JDK has
+  but the runtime lacks was `IllegalArgumentException: Unknown pattern
+  letter`.
+- **Choice.** Parsing a pattern is now `NumberPrinterParser`'s strict
+  parse (widths, sign styles, adjacent-value reservation, error
+  indices) followed by `Parsed.resolve` as the JDK runs it: year of era
+  to year (1 to 999999999), then year-month-day (SMART clamps a day to
+  the month's length; the range messages are `ValueRange`'s,
+  `1 - 28/31`) or year-day; clock hours (0 allowed in SMART), AM/PM,
+  minute, nano, then hour and second, with 24:00 as midnight plus a day;
+  cross-checks of the day of week and AM/PM; the text of
+  `Unable to obtain X from TemporalAccessor: {..},ISO resolved to ..`.
+  Names match case-sensitively. `ISO_DATE` and `BASIC_ISO_DATE` are
+  formatters of their own (the first with the optional offset id, the
+  second STRICT with an optional `+HHMMss` offset), and an
+  `OffsetDateTime` formats. A pattern letter the JDK has and the
+  runtime has not (`G Y w W e c F B V v z O X x Z p A N`) or an optional
+  section throws `UnsupportedOperationException` naming the letter when
+  the pattern is built, not `IllegalArgumentException`.
+  `ISO_LOCAL_DATE`'s year parse reports failures at the index the JDK
+  does (an earlier edit to `parseISODate` had moved them).
+- **Residue.** Unresolved fields in an `Unable to obtain` message are
+  listed in `ChronoField` order; the JDK lists them in the order of a
+  `HashMap` keyed by identity hashes, which is not reproducible even
+  on the JVM. Formatting with the unsupported letters is refused
+  loudly, not translated.
+- **Evidence.** Measured: `time_formatter_smart` (about 120 parses and
+  formats), `time_iso_years`, and the reviewer's `model_probe_reviewer`,
+  `model_probe2_reviewer`, `behind_refusals_reviewer`.
+- **Reversal.** Low.

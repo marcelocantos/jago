@@ -151,7 +151,7 @@ var (
 	LocalTimeMax   = &LocalTime{23, 59, 59, 999999999}
 	PeriodZero     = &Period{}
 	// DateTimeFormatterBasicISODate is DateTimeFormatter.BASIC_ISO_DATE.
-	DateTimeFormatterBasicISODate = DateTimeFormatterOfPattern("yyyyMMdd")
+	DateTimeFormatterBasicISODate = &DateTimeFormatter{iso: "basic"}
 )
 
 // LocalDateOfYearDay is LocalDate.ofYearDay.

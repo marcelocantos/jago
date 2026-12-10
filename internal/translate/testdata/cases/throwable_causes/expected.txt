@@ -1,0 +1,7 @@
+java.io.IOException | null | no cause
+java.io.IOException: plain | plain | no cause
+java.io.IOException: with cause | with cause | java.lang.IllegalStateException: root
+java.io.IOException: java.lang.IllegalStateException: root | java.lang.IllegalStateException: root | java.lang.IllegalStateException: root
+java.io.IOException | null | no cause
+java.io.IOException: null cause | null cause | no cause
+java.io.IOException: thrown | thrown | java.lang.RuntimeException: inner

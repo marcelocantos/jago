@@ -1,0 +1,19 @@
+Boot 3.5.16 re-record, pack recorder rt/web/internal/record, lib
+/Volumes/Storage/worktrees/jago-review-web-r2g-build/recorder-3.5.16/install/recorder/lib
+(41 jars). Output /Volumes/Storage/worktrees/jago-review-web-r2g-record35.
+cvd would not accept a start (client deadline), so the same command ran
+as bash /tmp/jago-review-web-r2g-record35.sh. Exit 0.
+
+recorded 212 exchanges and cases over 15 profiles
+  views 16, viewadvice 7, bodyadvice 7, async 6, rvbind 14, rvjson 44,
+  container 36, headerlimit 8, errcfg 10, reasons 38, removed 5,
+  compress 9, latin 6, whitelabel 5, jackson-zone 1 (a JSON case; 0 HTTP exchanges)
+HTTP exchanges in the fixture files: 211.
+
+Compared with the committed fixtures after replacing ISO-8601 timestamps
+and the whitelabel "created" date, and after gunzipping compress bodies.
+Every exchange matches. The only non-timestamp difference is
+witness-validation.json: PartDto.notes.cascaded and ThingDto.parts.cascaded
+flip between True and False from one profile's recording to the next.
+Hibernate Validator's isCascaded() is what the recorder writes
+(recorder/rec/Witness.java). The HTTP answers do not change with it.

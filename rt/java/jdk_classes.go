@@ -125,6 +125,7 @@ var jdkClassTable = map[string]jdkClassFacts{
 	"java.time.chrono.ChronoZonedDateTime": {KindInterface, "", []string{"java.lang.Comparable", "java.time.temporal.Temporal", "java.time.temporal.TemporalAccessor"}},
 	"java.time.format.DateTimeFormatter": {KindClass, "java.lang.Object", []string{}},
 	"java.time.format.DateTimeParseException": {KindClass, "java.time.DateTimeException", []string{"java.io.Serializable"}},
+	"java.time.format.Parsed": {KindClass, "java.lang.Object", []string{"java.time.temporal.TemporalAccessor"}},
 	"java.time.temporal.ChronoField": {KindEnum, "java.lang.Enum", []string{"java.io.Serializable", "java.lang.Comparable", "java.lang.constant.Constable", "java.time.temporal.TemporalField"}},
 	"java.time.temporal.ChronoUnit": {KindEnum, "java.lang.Enum", []string{"java.io.Serializable", "java.lang.Comparable", "java.lang.constant.Constable", "java.time.temporal.TemporalUnit"}},
 	"java.time.temporal.Temporal": {KindInterface, "", []string{"java.time.temporal.TemporalAccessor"}},

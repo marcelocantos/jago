@@ -91,6 +91,7 @@ java.time.DayOfWeek
 java.time.Duration
 java.time.format.DateTimeFormatter
 java.time.format.DateTimeParseException
+java.time.format.Parsed
 java.time.Instant
 java.time.LocalDate
 java.time.LocalDateTime

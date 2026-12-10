@@ -1534,3 +1534,56 @@ open to reversal:
 
 **Reversal cost.** None beyond the delegates' time; each rework is a
 series of ordinary commits.
+
+## J36. The environment-pair measurement is a floor, and what it cannot see
+
+**Question.** 🎯T7's third criterion asks "how often two environments
+of one service need different code". The census did not measure it
+(J34). A Claude Sonnet 5.5 delegate added it (1a0dee8f) to my
+contract: for each pair of a service's reference configurations,
+which bean candidates are wired differently, and which operations
+reach one.
+
+**Result (measured, not yet reviewed).** Ten pairs of six services
+could be measured; four pairs of four services could not, because the
+corpus names no packaged configuration file for one side (ruoyi,
+nacos, litemall, kkfileview). An application-defined bean differs in
+one pair of the ten (eladmin dev/prod, two beans, on
+`spring.datasource.druid.stat-view-servlet.enabled`); library beans
+differ in two pairs of spring-petclinic-rest (`spring.h2.console.enabled`).
+Between 58 and 244 library candidates per pair are undecided, because
+their conditions have no static evaluation.
+
+**What I take from it, and what I do not.** The number is a floor.
+Three things hold it down, and the report says so:
+
+- Profiles are derived from the file names a reference configuration
+  lists. The corpus records the boot command's profiles only in prose,
+  so spring-petclinic-rest's `jdbc` profile, which swaps seven
+  repository implementations for their JPA counterparts, is active in
+  none of its three configurations as derived. The measurement says no
+  application bean differs there; the source says seven do. Fixing it
+  needs the clerk to record each reference configuration's profiles
+  and arguments as data, which is a change to a frozen corpus and so
+  its own commit with its reason. Not done in this pass.
+- Undecided is never counted as different.
+- "Reaches" uses the same over-wide closure as the census's headline
+  (J25), which is why eladmin's two beans touch 143 of 144 operations:
+  they are filter registrations that sit in every operation's closure.
+
+So the honest reading for the design is narrow: on these services,
+environment differences that static evaluation can decide are few and
+sit in infrastructure beans, not in handlers; whether guarded wiring
+has much to do in practice is not answered until the undecided
+conditions are evaluated by a witness boot under each configuration
+(the reconciliation 🎯T15 describes). 🎯T7 stays open on this criterion.
+
+**Alternatives.** Read profiles out of the corpus's prose notes
+(rejected: a tool that parses prose for people guesses); boot every
+service under every configuration and compare the registered beans
+(the right measurement, and what the witness is for, but hours per
+service on this machine and outside this pass).
+
+**Reversal cost.** None; the measurement adds fields and a section and
+changes no earlier figure (the delegate's diff against 69e017f8: 1,895
+lines added, none removed).

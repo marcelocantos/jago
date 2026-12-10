@@ -95,7 +95,7 @@ func readCorpus(dir string) (map[string][][]byte, []string, error) {
 	var order []string
 	for _, p := range paths {
 		name := strings.TrimSuffix(filepath.Base(p), ".txt")
-		if skip[name] || strings.HasPrefix(name, "gen") || name == "classes" {
+		if skip[name] || strings.HasPrefix(name, "gen") || name == "classes" || name == "classes2" {
 			continue
 		}
 		data, err := os.ReadFile(p)

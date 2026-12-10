@@ -1,0 +1,1892 @@
+{
+ "cases": [
+  {
+   "id": "tail31.txt:5",
+   "json": "1e39",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:6",
+   "json": "-1e39",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:7",
+   "json": "1e20",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:8",
+   "json": "99999999999999999999",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "tail31.txt:9",
+   "json": "31556889864403200",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:10",
+   "json": "31556889864403199",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+1000000000-12-31T23:59:59Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:11",
+   "json": "-31557014167219201",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:12",
+   "json": "-31557014167219200",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"-1000000000-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:13",
+   "json": "1e17",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:14",
+   "json": "1.5e17",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:15",
+   "json": "253402300800",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+10000-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:16",
+   "json": "-1.5",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:58.500Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:17",
+   "json": "-0.5",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:59.500Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:18",
+   "json": "1.5",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:01.500Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:19",
+   "json": "9223372036854775807",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:20",
+   "json": "-9223372036854775808",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:21",
+   "json": "1e-10",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:23",
+   "json": "1e39",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:24",
+   "json": "-1e39",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:25",
+   "json": "1e20",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:26",
+   "json": "99999999999999999999",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "tail31.txt:27",
+   "json": "31556889864403200",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:28",
+   "json": "31556889864403199",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): 365241780837",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): 365241780837"
+   }
+  },
+  {
+   "id": "tail31.txt:29",
+   "json": "-31557014167219201",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:30",
+   "json": "-31557014167219200",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): -365243219528",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): -365243219528"
+   }
+  },
+  {
+   "id": "tail31.txt:31",
+   "json": "1e17",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:32",
+   "json": "1.5e17",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:33",
+   "json": "253402300800",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+10000-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:34",
+   "json": "-1.5",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:58.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:35",
+   "json": "-0.5",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:59.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:36",
+   "json": "1.5",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:01.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:37",
+   "json": "9223372036854775807",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:38",
+   "json": "-9223372036854775808",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:39",
+   "json": "1e-10",
+   "type": "java.time.OffsetDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:41",
+   "json": "1e39",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:42",
+   "json": "-1e39",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:43",
+   "json": "1e20",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:44",
+   "json": "99999999999999999999",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "tail31.txt:45",
+   "json": "31556889864403200",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:46",
+   "json": "31556889864403199",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): 365241780837",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): 365241780837"
+   }
+  },
+  {
+   "id": "tail31.txt:47",
+   "json": "-31557014167219201",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:48",
+   "json": "-31557014167219200",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): -365243219528",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for EpochDay (valid values -365243219162 - 365241780471): -365243219528"
+   }
+  },
+  {
+   "id": "tail31.txt:49",
+   "json": "1e17",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:50",
+   "json": "1.5e17",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:51",
+   "json": "253402300800",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+10000-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:52",
+   "json": "-1.5",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:58.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:53",
+   "json": "-0.5",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1969-12-31T23:59:59.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:54",
+   "json": "1.5",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:01.5Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:55",
+   "json": "9223372036854775807",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:56",
+   "json": "-9223372036854775808",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": false,
+    "exception": "java.time.DateTimeException",
+    "message": "Instant exceeds minimum or maximum instant",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:57",
+   "json": "1e-10",
+   "type": "java.time.ZonedDateTime",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1970-01-01T00:00:00Z\""
+   }
+  },
+  {
+   "id": "tail31.txt:59",
+   "json": "1e39",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT1909443198335203H33M20S\""
+   }
+  },
+  {
+   "id": "tail31.txt:60",
+   "json": "-1e39",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-1909443198335203H-33M-20S\""
+   }
+  },
+  {
+   "id": "tail31.txt:61",
+   "json": "1e20",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT2157299897625622H45M20S\""
+   }
+  },
+  {
+   "id": "tail31.txt:62",
+   "json": "99999999999999999999",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "tail31.txt:63",
+   "json": "31556889864403200",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT8765802740112H\""
+   }
+  },
+  {
+   "id": "tail31.txt:64",
+   "json": "31556889864403199",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT8765802740111H59M59S\""
+   }
+  },
+  {
+   "id": "tail31.txt:65",
+   "json": "-31557014167219201",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-8765837268672H-1S\""
+   }
+  },
+  {
+   "id": "tail31.txt:66",
+   "json": "-31557014167219200",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-8765837268672H\""
+   }
+  },
+  {
+   "id": "tail31.txt:67",
+   "json": "1e17",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT27777777777777H46M40S\""
+   }
+  },
+  {
+   "id": "tail31.txt:68",
+   "json": "1.5e17",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT41666666666666H40M\""
+   }
+  },
+  {
+   "id": "tail31.txt:69",
+   "json": "253402300800",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT70389528H\""
+   }
+  },
+  {
+   "id": "tail31.txt:70",
+   "json": "-1.5",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-1.5S\""
+   }
+  },
+  {
+   "id": "tail31.txt:71",
+   "json": "-0.5",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-0.5S\""
+   }
+  },
+  {
+   "id": "tail31.txt:72",
+   "json": "1.5",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT1.5S\""
+   }
+  },
+  {
+   "id": "tail31.txt:73",
+   "json": "9223372036854775807",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT2562047788015215H30M7S\""
+   }
+  },
+  {
+   "id": "tail31.txt:74",
+   "json": "-9223372036854775808",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT-2562047788015215H-30M-8S\""
+   }
+  },
+  {
+   "id": "tail31.txt:75",
+   "json": "1e-10",
+   "type": "java.time.Duration",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"PT0S\""
+   }
+  },
+  {
+   "id": "tail31.txt:77",
+   "json": "1e39",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:78",
+   "json": "-1e39",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:79",
+   "json": "1e20",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:80",
+   "json": "99999999999999999999",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:81",
+   "json": "31556889864403200",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+1001968-01-12T20:06:43.200+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:82",
+   "json": "31556889864403199",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+1001968-01-12T20:06:43.199+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:83",
+   "json": "-31557014167219201",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"-998012-07-12T11:19:40.799+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:84",
+   "json": "-31557014167219200",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"-998012-07-12T11:19:40.800+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:85",
+   "json": "1e17",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:86",
+   "json": "1.5e17",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:87",
+   "json": "253402300800",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1978-01-11T21:31:40.800+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:88",
+   "json": "-1.5",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:89",
+   "json": "-0.5",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:90",
+   "json": "1.5",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:91",
+   "json": "9223372036854775807",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"+292278994-08-17T07:12:55.807+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:92",
+   "json": "-9223372036854775808",
+   "type": "java.util.Date",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"-292269054-12-02T16:47:04.192+00:00\""
+   }
+  },
+  {
+   "id": "tail31.txt:93",
+   "json": "1e-10",
+   "type": "java.util.Date",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:95",
+   "json": "1e39",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:96",
+   "json": "-1e39",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:97",
+   "json": "1e20",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:98",
+   "json": "99999999999999999999",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:99",
+   "json": "31556889864403200",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:100",
+   "json": "31556889864403199",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (31556889864403199) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (31556889864403199) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (31556889864403199) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:101",
+   "json": "-31557014167219201",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (-31557014167219201) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (-31557014167219201) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (-31557014167219201) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:102",
+   "json": "-31557014167219200",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (-31557014167219200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (-31557014167219200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (-31557014167219200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:103",
+   "json": "1e17",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:104",
+   "json": "1.5e17",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:105",
+   "json": "253402300800",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (253402300800) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (253402300800) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (253402300800) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:106",
+   "json": "-1.5",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:107",
+   "json": "-0.5",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:108",
+   "json": "1.5",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:109",
+   "json": "9223372036854775807",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (9223372036854775807) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (9223372036854775807) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (9223372036854775807) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:110",
+   "json": "-9223372036854775808",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (-9223372036854775808) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (-9223372036854775808) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (-9223372036854775808) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:111",
+   "json": "1e-10",
+   "type": "java.time.LocalDateTime",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "tail31.txt:113",
+   "json": "{\"instant\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:114",
+   "json": "{\"instant\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:115",
+   "json": "{\"instant\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32]"
+   }
+  },
+  {
+   "id": "tail31.txt:116",
+   "json": "{\"instant\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:117",
+   "json": "{\"instant\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1969-12-31T23:59:58.500Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:118",
+   "json": "{\"offset\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:119",
+   "json": "{\"offset\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:120",
+   "json": "{\"offset\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31] (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31]"
+   }
+  },
+  {
+   "id": "tail31.txt:121",
+   "json": "{\"offset\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:122",
+   "json": "{\"offset\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1969-12-31T23:59:58.5Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:123",
+   "json": "{\"zoned\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"zoned\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:124",
+   "json": "{\"zoned\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"zoned\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:125",
+   "json": "{\"zoned\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 30] (through reference chain: recorder.json.Temporals[\"zoned\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 30]"
+   }
+  },
+  {
+   "id": "tail31.txt:126",
+   "json": "{\"zoned\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Instant exceeds minimum or maximum instant",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Instant exceeds minimum or maximum instant (through reference chain: recorder.json.Temporals[\"zoned\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Instant exceeds minimum or maximum instant"
+   }
+  },
+  {
+   "id": "tail31.txt:127",
+   "json": "{\"zoned\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1969-12-31T23:59:58.5Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:128",
+   "json": "{\"duration\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT1909443198335203H33M20S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:129",
+   "json": "{\"duration\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT-1909443198335203H-33M-20S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:130",
+   "json": "{\"duration\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 33] (through reference chain: recorder.json.Temporals[\"duration\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 33]"
+   }
+  },
+  {
+   "id": "tail31.txt:131",
+   "json": "{\"duration\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT8765802740112H\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:132",
+   "json": "{\"duration\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT-1.5S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:133",
+   "json": "{\"legacy\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:134",
+   "json": "{\"legacy\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:135",
+   "json": "{\"legacy\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from number 99999999999999999999: not a valid 64-bit `long` for creating `java.util.Date`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:136",
+   "json": "{\"legacy\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":\"+1001968-01-12T20:06:43.200+00:00\",\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:137",
+   "json": "{\"legacy\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:138",
+   "json": "{\"dateTime\":1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:139",
+   "json": "{\"dateTime\":-1e39}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:140",
+   "json": "{\"dateTime\":99999999999999999999}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (99999999999999999999) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:141",
+   "json": "{\"dateTime\":31556889864403200}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (31556889864403200) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:142",
+   "json": "{\"dateTime\":-1.5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:144",
+   "json": "{\"amount\":1,\"currency\":\"AUD\",\"minorUnits\":2,\"currency\":\"EUR\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1,\"currency\":\"EUR\",\"minorUnits\":2,\"memo\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:145",
+   "json": "{\"amount\":1,\"currency\":\"AUD\",\"minorUnits\":2,\"amount\":5}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":5,\"currency\":\"AUD\",\"minorUnits\":2,\"memo\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:146",
+   "json": "{\"amount\":1,\"currency\":\"AUD\",\"minorUnits\":2,\"memo\":\"m\",\"currency\":\"EUR\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1,\"currency\":\"EUR\",\"minorUnits\":2,\"memo\":\"m\"}"
+   }
+  },
+  {
+   "id": "tail31.txt:147",
+   "json": "{\"amount\":1,\"currency\":\"AUD\",\"minorUnits\":2,\"minorUnits\":9}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1,\"currency\":\"AUD\",\"minorUnits\":9,\"memo\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:148",
+   "json": "{\"currency\":\"AUD\",\"currency\":\"EUR\",\"amount\":1,\"minorUnits\":2}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1,\"currency\":\"EUR\",\"minorUnits\":2,\"memo\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:150",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\",\"name\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [simple type, class java.lang.String]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "No fallback setter/field defined for creator property 'name' (of `recorder.json.Tag`) (through reference chain: recorder.json.Tag[\"name\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "No fallback setter/field defined for creator property 'name' (of `recorder.json.Tag`) (through reference chain: recorder.json.Tag[\"name\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:151",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\",\"weight\":4}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [simple type, class int]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "No fallback setter/field defined for creator property 'weight' (of `recorder.json.Tag`) (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "No fallback setter/field defined for creator property 'weight' (of `recorder.json.Tag`) (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "tail31.txt:152",
+   "json": "{\"name\":\"x\",\"name\":\"y\",\"weight\":3,\"note\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"y\",\"weight\":3,\"note\":\"n\"}"
+   }
+  },
+  {
+   "id": "tail31.txt:154",
+   "json": "{\"x\":1,\"y\":2,\"y\":3}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":3,\"label\":null,\"z-index\":null}"
+   }
+  },
+  {
+   "id": "tail31.txt:155",
+   "json": "{\"x\":1,\"y\":2,\"label\":\"p\",\"x\":9}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":9,\"y\":2,\"label\":\"p\",\"z-index\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "tail31",
+  "profiles": "tail31",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

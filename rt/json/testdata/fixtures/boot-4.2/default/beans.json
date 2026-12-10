@@ -1,0 +1,1356 @@
+{
+ "cases": [
+  {
+   "id": "beans.txt:4",
+   "json": "{}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:5",
+   "json": "{\"alpha\":\"a\",\"zeta\":\"z\",\"renamed\":\"r\",\"aliased\":\"x\",\"nonNull\":\"n\",\"always\":\"y\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"aliased\":\"x\",\"always\":\"y\",\"computed\":\"a/z\",\"noNullValues\":null,\"nonNull\":\"n\",\"readOnly\":\"ro\",\"renamed\":\"r\"}"
+   }
+  },
+  {
+   "id": "beans.txt:6",
+   "json": "{\"original\":\"ignored name\",\"renamed\":\"kept\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":\"kept\"}"
+   }
+  },
+  {
+   "id": "beans.txt:7",
+   "json": "{\"secret\":\"new secret\",\"dropped\":\"d\",\"alsoDropped\":1}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:8",
+   "json": "{\"readOnly\":\"attempt\",\"writeOnly\":\"w\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:9",
+   "json": "{\"aka\":\"one\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":\"one\",\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:10",
+   "json": "{\"alias\":\"two\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":\"two\",\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:11",
+   "json": "{\"aliased\":\"three\",\"aka\":\"four\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":\"four\",\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:12",
+   "json": "{\"nonEmptyString\":\"\",\"nonEmptyList\":[],\"nonEmptyMap\":{}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:13",
+   "json": "{\"nonEmptyString\":\"x\",\"nonEmptyList\":[\"a\"],\"nonEmptyMap\":{\"k\":\"v\"}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"nonEmptyList\":[\"a\"],\"nonEmptyMap\":{\"k\":\"v\"},\"nonEmptyString\":\"x\",\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:14",
+   "json": "{\"nonEmptyList\":[null],\"nonEmptyMap\":{\"k\":null}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"nonEmptyList\":[null],\"nonEmptyMap\":{\"k\":null},\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:15",
+   "json": "{\"nonAbsent\":null}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:16",
+   "json": "{\"nonAbsent\":\"present\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"nonAbsent\":\"present\",\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:17",
+   "json": "{\"nonAbsent\":\"\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"nonAbsent\":\"\",\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:18",
+   "json": "{\"nonDefaultInt\":0,\"nonDefaultBool\":false}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:19",
+   "json": "{\"nonDefaultInt\":5,\"nonDefaultBool\":true}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"nonDefaultBool\":true,\"nonDefaultInt\":5,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:20",
+   "json": "{\"nonDefaultBool\":null}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:21",
+   "json": "{\"noNullValues\":{\"a\":\"1\",\"b\":null,\"c\":\"3\"}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":{\"a\":\"1\",\"c\":\"3\"},\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:22",
+   "json": "{\"computed\":\"cannot set\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:23",
+   "json": "{\"ingest\":\"value\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":\"ingested:value\",\"aliased\":null,\"always\":null,\"computed\":\"ingested:value/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:24",
+   "json": "{\"alpha\":\"a\",\"ingest\":\"b\",\"zeta\":\"z\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"ingested:b\",\"aliased\":null,\"always\":null,\"computed\":\"ingested:b/z\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:25",
+   "json": "{\"unknownProperty\":true}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:26",
+   "json": "{\"alpha\":1,\"zeta\":true}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"true\",\"alpha\":\"1\",\"aliased\":null,\"always\":null,\"computed\":\"1/true\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:27",
+   "json": "{\"alpha\":{\"x\":1}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Annotated[\"alpha\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Annotated[\"alpha\"])"
+   }
+  },
+  {
+   "id": "beans.txt:29",
+   "json": "{}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"d\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:30",
+   "json": "{\"a\":\"x\",\"b\":1,\"c\":[\"y\"],\"d\":2}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":\"x\",\"b\":1,\"c\":[\"y\"],\"d\":2}"
+   }
+  },
+  {
+   "id": "beans.txt:31",
+   "json": "{\"a\":null,\"b\":null,\"c\":null}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"d\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:32",
+   "json": "{\"c\":[]}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"c\":[],\"d\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:33",
+   "json": "{\"c\":[null]}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"c\":[null],\"d\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:35",
+   "json": "{\"amount\":12.50,\"currency\":\"AUD\",\"minorUnits\":2}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":12.50,\"currency\":\"AUD\",\"minorUnits\":2,\"memo\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:36",
+   "json": "{\"amount\":1}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:37",
+   "json": "{\"currency\":\"AUD\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Missing required creator property 'amount' (index 0)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "beans.txt:38",
+   "json": "{}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Missing required creator property 'amount' (index 0)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "beans.txt:39",
+   "json": "{\"amount\":null}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:40",
+   "json": "{\"amount\":\"x\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "beans.txt:41",
+   "json": "{\"amount\":1,\"minorUnits\":null}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #25] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #25] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:42",
+   "json": "{\"amount\":1,\"minorUnits\":\"2\",\"memo\":\"m\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1,\"currency\":\"XXX\",\"minorUnits\":2,\"memo\":\"m\"}"
+   }
+  },
+  {
+   "id": "beans.txt:43",
+   "json": "{\"amount\":1,\"memo\":\"first\",\"currency\":\"EUR\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #43] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #43] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:44",
+   "json": "{\"memo\":\"only memo\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Missing required creator property 'amount' (index 0)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "beans.txt:45",
+   "json": "{\"amount\":1,\"extra\":true}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:46",
+   "json": "{\"amount\":1,\"amount\":2}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:47",
+   "json": "[]",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Money` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Money` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Money` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:48",
+   "json": "\"12.50\"",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('12.50')",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('12.50')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('12.50')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:49",
+   "json": "12.50",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no double/Double-argument constructor/factory method to deserialize from Number value (12.5)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no double/Double-argument constructor/factory method to deserialize from Number value (12.5)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no double/Double-argument constructor/factory method to deserialize from Number value (12.5)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:50",
+   "json": "null",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "beans.txt:52",
+   "json": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3}"
+   }
+  },
+  {
+   "id": "beans.txt:53",
+   "json": "{\"x\":1}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "beans.txt:54",
+   "json": "{}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "beans.txt:55",
+   "json": "{\"x\":\"1\",\"y\":null}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "beans.txt:56",
+   "json": "{\"x\":1,\"z\":5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "beans.txt:57",
+   "json": "{\"label\":5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "beans.txt:58",
+   "json": "{\"x\":1.5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "beans.txt:59",
+   "json": "[1,2]",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Point` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Point` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Point` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:61",
+   "json": "{\"id\":1,\"createdBy\":\"me\",\"extra\":\"e\",\"flagged\":true}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":\"me\",\"extra\":\"e\",\"flagged\":true,\"id\":1}"
+   }
+  },
+  {
+   "id": "beans.txt:62",
+   "json": "{}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"extra\":null,\"flagged\":false,\"id\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:63",
+   "json": "{\"flagged\":\"true\",\"id\":\"5\"}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"extra\":null,\"flagged\":true,\"id\":5}"
+   }
+  },
+  {
+   "id": "beans.txt:65",
+   "json": "{\"id\":2,\"extra\":\"not here\"}",
+   "type": "recorder.json.Base",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"id\":2}"
+   }
+  },
+  {
+   "id": "beans.txt:67",
+   "json": "{}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:68",
+   "json": "{\"url\":\"u\",\"enabled\":true,\"verified\":false,\"xCoord\":\"x\",\"count\":3,\"publicField\":\"q\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":3,\"enabled\":true,\"notBoolean\":true,\"publicField\":\"q\",\"verified\":false}"
+   }
+  },
+  {
+   "id": "beans.txt:69",
+   "json": "{\"URL\":\"u\",\"xcoord\":\"y\",\"transientField\":\"x\",\"staticField\":\"y\",\"packagePrivate\":\"z\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":\"u\",\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:70",
+   "json": "{\"notBoolean\":false,\"string\":\"x\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:72",
+   "json": "{\"name\":\"root\",\"next\":{\"name\":\"n1\",\"next\":{\"name\":\"n2\"}},\"children\":[{\"name\":\"c1\",\"children\":[]},{\"name\":\"c2\",\"children\":[{\"name\":\"g\"}]}]}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":[{\"children\":[],\"name\":\"c1\",\"next\":null},{\"children\":[{\"children\":null,\"name\":\"g\",\"next\":null}],\"name\":\"c2\",\"next\":null}],\"name\":\"root\",\"next\":{\"children\":null,\"name\":\"n1\",\"next\":{\"children\":null,\"name\":\"n2\",\"next\":null}}}"
+   }
+  },
+  {
+   "id": "beans.txt:73",
+   "json": "{\"name\":\"r\",\"next\":null,\"children\":null}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":null,\"name\":\"r\",\"next\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:74",
+   "json": "{\"next\":{\"next\":{\"next\":{\"name\":5,\"children\":[{\"children\":\"x\"}]}}}}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #58] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"children\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #58] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"children\"])"
+   }
+  },
+  {
+   "id": "beans.txt:75",
+   "json": "{\"children\":[{\"name\":\"a\"},{\"next\":[]}]}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #34] (through reference chain: recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"next\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #34] (through reference chain: recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"next\"])"
+   }
+  },
+  {
+   "id": "beans.txt:77",
+   "json": "{\"content\":[{\"name\":\"a\"},{\"name\":\"b\",\"age\":3}],\"total\":2,\"first\":{\"name\":\"a\"}}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},{\"active\":null,\"address\":null,\"age\":3,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"b\",\"tags\":null}],\"first\":{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},\"total\":2}"
+   }
+  },
+  {
+   "id": "beans.txt:78",
+   "json": "{\"content\":[],\"total\":0}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[],\"first\":null,\"total\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:79",
+   "json": "{\"content\":[{\"age\":\"x\"}]}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"x\": not a valid `int` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Page[\"content\"]->java.util.ArrayList[0]->recorder.web.Person[\"age\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Page[\"content\"]->java.util.ArrayList[0]->recorder.web.Person[\"age\"])"
+   }
+  },
+  {
+   "id": "beans.txt:80",
+   "json": "{\"first\":{\"address\":{\"city\":5}}}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":null,\"first\":{\"active\":null,\"address\":{\"street\":null,\"city\":\"5\",\"postcode\":null},\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null},\"total\":0}"
+   }
+  },
+  {
+   "id": "beans.txt:82",
+   "json": "{\"content\":[\"a\"],\"first\":\"f\",\"total\":1}",
+   "type": "recorder.json.Page\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[\"a\"],\"first\":\"f\",\"total\":1}"
+   }
+  },
+  {
+   "id": "beans.txt:84",
+   "json": "{\"content\":[1,\"2\"],\"first\":\"x\"}",
+   "type": "recorder.json.Page\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Page[\"first\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Page[\"first\"])"
+   }
+  },
+  {
+   "id": "beans.txt:86",
+   "json": "{\"id\":1,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":1,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "id": "beans.txt:87",
+   "json": "{}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:88",
+   "json": "{\"name\":\"a\",\"name\":\"b\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"b\",\"tags\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:89",
+   "json": "null",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "beans.txt:90",
+   "json": "[]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:91",
+   "json": "[{\"name\":\"in array\"}]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:92",
+   "json": "\"\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:93",
+   "json": "\" \"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:94",
+   "json": "\"text\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('text')",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('text')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('text')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:95",
+   "json": "5",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (5)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (5)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (5)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:96",
+   "json": "true",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:97",
+   "json": "{\"address\":\"\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Address` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Address` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"address\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Address` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"address\"])"
+   }
+  },
+  {
+   "id": "beans.txt:98",
+   "json": "{\"address\":null,\"tags\":null}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:100",
+   "json": "[{\"name\":\"a\"},null,{}]",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},null,{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}]"
+   }
+  },
+  {
+   "id": "beans.txt:101",
+   "json": "[{\"address\":{\"street\":[\"x\"]}}]",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: java.util.ArrayList[0]->recorder.web.Person[\"address\"]->recorder.web.Address[\"street\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: java.util.ArrayList[0]->recorder.web.Person[\"address\"]->recorder.web.Address[\"street\"])"
+   }
+  },
+  {
+   "id": "beans.txt:102",
+   "json": "{\"name\":\"a\"}",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:104",
+   "json": "[]",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:105",
+   "json": "[{}]",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:106",
+   "json": "\"\"",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:108",
+   "json": "{\"amount\":1,\"currency\":5,\"minorUnits\":\"x\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"x\": not a valid `int` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #38] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #38] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "beans.txt:109",
+   "json": "{\"minorUnits\":2,\"currency\":\"A\",\"memo\":\"buffered\",\"amount\":3}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":3,\"currency\":\"A\",\"minorUnits\":2,\"memo\":\"buffered\"}"
+   }
+  },
+  {
+   "id": "beans.txt:110",
+   "json": "{\"memo\":{\"a\":1},\"amount\":3}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Money[\"memo\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Money[\"memo\"])"
+   }
+  },
+  {
+   "id": "beans.txt:111",
+   "json": "{\"amount\":3,\"minorUnits\":1,\"currency\":\"C\",\"unknown\":{\"x\":[1,2]},\"memo\":\"after\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":3,\"currency\":\"C\",\"minorUnits\":1,\"memo\":\"after\"}"
+   }
+  },
+  {
+   "id": "beans.txt:112",
+   "json": "true",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:113",
+   "json": "1",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Money` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:115",
+   "json": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3,\"after\":true}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3}"
+   }
+  },
+  {
+   "id": "beans.txt:116",
+   "json": "{\"x\":\"bad\"}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "beans.txt:117",
+   "json": "\"p\"",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Point` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('p')",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Point` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('p')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Point` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('p')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "beans.txt:119",
+   "json": "{\"ingest\":5}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":\"ingested:5\",\"aliased\":null,\"always\":null,\"computed\":\"ingested:5/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "beans.txt:120",
+   "json": "{\"nonAbsent\":{\"a\":1}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Annotated[\"nonAbsent\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Annotated[\"nonAbsent\"])"
+   }
+  },
+  {
+   "id": "beans.txt:121",
+   "json": "{\"noNullValues\":{\"a\":1,\"b\":[1]}}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Annotated[\"noNullValues\"]->java.util.LinkedHashMap[\"b\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Annotated[\"noNullValues\"]->java.util.LinkedHashMap[\"b\"])"
+   }
+  },
+  {
+   "id": "beans.txt:123",
+   "json": "{\"name\":\"deep\",\"next\":{\"children\":[{\"next\":{\"name\":\"x\"}},{\"children\":[{\"name\":\"y\",\"next\":{\"next\":tru}}]}]}}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #97] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"next\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #97] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"next\"])"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ }
+}

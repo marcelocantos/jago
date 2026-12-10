@@ -50,4 +50,20 @@ func TestBootDefaults(t *testing.T) {
 	check("4.0 EnumFeature", boot4Enum, d.Mapper.EnumFeatures)
 	check("4.0 stream write features", boot4Generator, d.Mapper.Generator)
 	check("4.0 stream read features", boot4Parser, d.Mapper.Parser)
+	for _, line := range []string{"4.2"} {
+		d, err = Load(filepath.Join(fixtures, "boot-"+line, "default", "witness-json.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(line+" SerializationFeature", boot31Serialization, d.Mapper.Serialization)
+		check(line+" DeserializationFeature", boot31Deserialization, d.Mapper.Deserialization)
+		check(line+" MapperFeature", boot31MapperFeatures, d.Mapper.MapperFeatures)
+		check(line+" DateTimeFeature", boot31DateTime, d.Mapper.DateTime)
+		check(line+" EnumFeature", boot4Enum, d.Mapper.EnumFeatures)
+		check(line+" stream write features", boot4Generator, d.Mapper.Generator)
+		check(line+" stream read features", boot4Parser, d.Mapper.Parser)
+		if got := d.Mapper.ReadConstraints["maxStringLength"]; got != boot31MaxStringLength {
+			t.Errorf("%s: maxStringLength is %d in the recording", line, got)
+		}
+	}
 }

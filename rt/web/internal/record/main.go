@@ -170,7 +170,7 @@ func run(a *args) error {
 	total := 0
 	var failed []string
 	for _, profile := range order {
-		if only := onlyBoot(a, profile); only != "" && major != "" && only != major {
+		if only := onlyBoot(a, profile); only != "" && major != "" && !onlyHere(only, a.lib) {
 			fmt.Printf("%s: not recorded on Boot %s (its properties are Boot %s's)\n", profile, major, only)
 			continue
 		}
@@ -442,13 +442,35 @@ type app struct {
 // bootMajor reads the Spring Boot major version off the recorder's
 // spring-boot jar.
 func bootMajor(lib string) string {
+	major, _ := bootVersion(lib)
+	return major
+}
+
+// bootVersion is the major and the "major.minor" of the Boot jar.
+func bootVersion(lib string) (major, minor string) {
 	jars, _ := filepath.Glob(filepath.Join(lib, "spring-boot-[0-9]*.jar"))
 	if len(jars) == 0 {
-		return ""
+		return "", ""
 	}
 	version := strings.TrimPrefix(filepath.Base(jars[0]), "spring-boot-")
-	major, _, _ := strings.Cut(version, ".")
-	return major
+	parts := strings.SplitN(version, ".", 3)
+	if len(parts) < 2 {
+		return parts[0], parts[0]
+	}
+	return parts[0], parts[0] + "." + parts[1]
+}
+
+// onlyHere reports whether a profile's only-boot marker admits the line of
+// lib: "4" is the major, "4.1+" every line from 4.1 on.
+func onlyHere(marker, lib string) bool {
+	major, minor := bootVersion(lib)
+	if from, ok := strings.CutSuffix(marker, "+"); ok {
+		var fm, fn, m, n int
+		fmt.Sscanf(from, "%d.%d", &fm, &fn)
+		fmt.Sscanf(minor, "%d.%d", &m, &n)
+		return m > fm || m == fm && n >= fn
+	}
+	return marker == major
 }
 
 // onlyBoot is the "# only-boot=<major>" marker of a profile's

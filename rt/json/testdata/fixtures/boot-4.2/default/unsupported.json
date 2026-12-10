@@ -1,0 +1,114 @@
+{
+ "cases": [
+  {
+   "id": "unsupported.txt:4",
+   "json": "{\"type\":\"circle\",\"label\":\"c\",\"radius\":1.5}",
+   "type": "recorder.json.Unsupported$Shape",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"type\":\"circle\",\"label\":\"c\",\"radius\":1.5}"
+   }
+  },
+  {
+   "id": "unsupported.txt:6",
+   "json": "{\"name\":\"n\",\"street\":\"s\",\"city\":\"c\"}",
+   "type": "recorder.json.Unsupported$Unwrapping",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"street\":\"s\",\"city\":\"c\",\"postcode\":null,\"name\":\"n\"}"
+   }
+  },
+  {
+   "id": "unsupported.txt:8",
+   "json": "{\"fixed\":\"f\",\"other\":1,\"more\":[1,2]}",
+   "type": "recorder.json.Unsupported$AnyProps",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"fixed\":\"f\",\"other\":1,\"more\":[1,2]}"
+   }
+  },
+  {
+   "id": "unsupported.txt:10",
+   "json": "{\"shout\":\"quiet\"}",
+   "type": "recorder.json.Unsupported$CustomSer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"shout\":\"QUIET\"}"
+   }
+  },
+  {
+   "id": "unsupported.txt:12",
+   "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Unsupported$Abstract",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [simple type, class recorder.json.Unsupported$Abstract]",
+    "cause": "tools.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Unsupported$Abstract` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Unsupported$Abstract` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "unsupported.txt:14",
+   "json": "{\"v\":\"x\"}",
+   "type": "recorder.json.Unsupported$NoCreator",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"v\":\"nullnull\"}"
+   }
+  },
+  {
+   "id": "unsupported.txt:16",
+   "json": "{}",
+   "type": "recorder.json.Unsupported$Empty",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{}"
+   }
+  },
+  {
+   "id": "unsupported.txt:18",
+   "json": "{\"items\":[\"a\",\"b\"]}",
+   "type": "recorder.json.Unsupported$GetterOnlyList",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"items\":[]}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ }
+}

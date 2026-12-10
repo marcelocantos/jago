@@ -86,6 +86,23 @@ var refusedProfiles = map[string]string{
 	"boot-3.5/jp-parser":   "JsonParser.Feature.ALLOW_SINGLE_QUOTES",
 	"boot-4.0/jp-enum":     "EnumFeature.WRITE_ENUMS_TO_LOWERCASE",
 	"boot-4.0/jp-jackson2": "MapperFeature.DETECT_PARAMETER_NAMES",
+	"boot-4.1/jp-enum":     "EnumFeature.WRITE_ENUMS_TO_LOWERCASE",
+	"boot-4.1/jp-jackson2": "MapperFeature.DETECT_PARAMETER_NAMES",
+	"boot-4.2/jp-enum":     "EnumFeature.WRITE_ENUMS_TO_LOWERCASE",
+	"boot-4.2/jp-jackson2": "MapperFeature.DETECT_PARAMETER_NAMES",
+	// Jackson 3.1's nine new features and its string limit, set away from
+	// the default the dump records: refused by name, not approximated
+	// (jp31.txt records what each changes).
+	"jp-apply-json-include-for-containers":     "SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS = true",
+	"jp-ignore-abstract-types-for-deduction":   "DeserializationFeature.IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION = false",
+	"jp-use-null-for-empty-unwrapped":          "DeserializationFeature.USE_NULL_FOR_EMPTY_UNWRAPPED = true",
+	"jp-use-null-for-missing-reference-values": "DeserializationFeature.USE_NULL_FOR_MISSING_REFERENCE_VALUES = true",
+	"jp-infer-record-getters":                  "MapperFeature.INFER_RECORD_GETTERS_FROM_COMPONENTS_ONLY = true",
+	"jp-wrappers-default-to-null":              "MapperFeature.WRAPPERS_DEFAULT_TO_NULL = true",
+	"jp-truncate-to-msecs-on-read":             "DateTimeFeature.TRUNCATE_TO_MSECS_ON_READ = true",
+	"jp-truncate-to-msecs-on-write":            "DateTimeFeature.TRUNCATE_TO_MSECS_ON_WRITE = true",
+	"jp-write-utc-as-offset":                   "DateTimeFeature.WRITE_UTC_AS_OFFSET = true",
+	"jp-max-string-length":                     "StreamReadConstraints.maxStringLength = 64",
 }
 
 // typesRefusedUnder are the profiles under which the pack builds the

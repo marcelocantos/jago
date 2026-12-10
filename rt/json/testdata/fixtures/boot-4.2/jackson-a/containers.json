@@ -1,0 +1,2568 @@
+{
+ "cases": [
+  {
+   "id": "containers.txt:4",
+   "json": "{}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:5",
+   "json": "{\"strings\":[\"a\",\"b\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"strings\" : [ \"a\", \"b\" ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:6",
+   "json": "{\"strings\":[]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"strings\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:7",
+   "json": "{\"strings\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:8",
+   "json": "{\"strings\":[null,\"x\",null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"strings\" : [ null, \"x\", null ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:9",
+   "json": "{\"strings\":\"single\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:10",
+   "json": "{\"strings\":[1,2.5,true]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"strings\" : [ \"1\", \"2.5\", \"true\" ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:11",
+   "json": "{\"strings\":[[\"nested\"]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Containers` from Array value (token `JsonToken.END_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Containers` from Array value (token `JsonToken.END_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Containers` from Array value (token `JsonToken.END_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22]"
+   }
+  },
+  {
+   "id": "containers.txt:12",
+   "json": "{\"strings\":[{\"a\":1}]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:13",
+   "json": "{\"strings\":{\"a\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:14",
+   "json": "{\"strings\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:15",
+   "json": "{\"strings\":5}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:16",
+   "json": "{\"ints\":[1,2,3]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"ints\" : [ 1, 2, 3 ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:17",
+   "json": "{\"ints\":[1,\"2\",null,3.0]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"ints\" : [ 1, 2, null, 3 ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:18",
+   "json": "{\"ints\":[1,\"x\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:19",
+   "json": "{\"ints\":[1.5]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"ints\" : [ 1 ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:20",
+   "json": "{\"ints\":[true]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:21",
+   "json": "{\"ints\":7}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Containers[\"ints\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Containers[\"ints\"])"
+   }
+  },
+  {
+   "id": "containers.txt:22",
+   "json": "{\"stringSet\":[\"b\",\"a\",\"b\",\"c\",\"a\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:23",
+   "json": "{\"stringSet\":[\"zeta\",\"alpha\",\"Beta\",\"10\",\"9\",\"\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:24",
+   "json": "{\"hashSet\":[5,3,1,100,-1,65536,17,33]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:25",
+   "json": "{\"hashSet\":[3,3,3]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:26",
+   "json": "{\"linked\":[3,2,1]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"linked\" : [ 3, 2, 1 ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:27",
+   "json": "{\"doubles\":[1,2.5,1e10,\"3.5\",null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"doubles\" : [ 1.0, 2.5, 1.0E10, 3.5, null ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:28",
+   "json": "{\"counts\":{\"a\":1,\"b\":2}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : {\n    \"a\" : 1,\n    \"b\" : 2\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:29",
+   "json": "{\"counts\":{\"b\":2,\"a\":1,\"b\":3}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : {\n    \"b\" : 3,\n    \"a\" : 1\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:30",
+   "json": "{\"counts\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : { }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:31",
+   "json": "{\"counts\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:32",
+   "json": "{\"counts\":{\"a\":null}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : { }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:33",
+   "json": "{\"counts\":{\"a\":\"5\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : {\n    \"a\" : 5\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:34",
+   "json": "{\"counts\":{\"a\":\"x\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"a\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"a\"])"
+   }
+  },
+  {
+   "id": "containers.txt:35",
+   "json": "{\"counts\":[]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"counts\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"counts\"])"
+   }
+  },
+  {
+   "id": "containers.txt:36",
+   "json": "{\"counts\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"counts\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"counts\"])"
+   }
+  },
+  {
+   "id": "containers.txt:37",
+   "json": "{\"counts\":{\"\":1,\"key with \\\"quotes\\\"\":2,\"uni\\u00e9\":3}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"counts\" : {\n    \"\" : 1,\n    \"key with \\\"quotes\\\"\" : 2,\n    \"unié\" : 3\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:38",
+   "json": "{\"anything\":{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"big\":123456789012345678901234567890,\"d\":1.5,\"e\":1e2,\"z\":1.0,\"neg\":-0.0,\"b\":true,\"n\":null,\"a\":[1,[2,[3]],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2}}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"anything\" : {\n    \"s\" : \"x\",\n    \"i\" : 1,\n    \"l\" : 5000000000,\n    \"big\" : 123456789012345678901234567890,\n    \"d\" : 1.5,\n    \"e\" : 100.0,\n    \"z\" : 1.0,\n    \"neg\" : -0.0,\n    \"b\" : true,\n    \"a\" : [ 1, [ 2, [ 3 ] ], {\n      \"k\" : \"v\"\n    } ],\n    \"o\" : {\n      \"z\" : 1,\n      \"a\" : 2\n    }\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:39",
+   "json": "{\"anything\":{\"dec\":0.10,\"tiny\":1e-10,\"huge\":1e400,\"long\":9223372036854775807,\"over\":9223372036854775808}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"anything\" : {\n    \"dec\" : 0.1,\n    \"tiny\" : 1.0E-10,\n    \"huge\" : \"Infinity\",\n    \"long\" : 9223372036854775807,\n    \"over\" : 9223372036854775808\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:40",
+   "json": "{\"hashMap\":{\"zeta\":\"1\",\"alpha\":\"2\",\"Beta\":\"3\",\"b\":\"4\",\"a\":\"5\",\"aa\":\"6\",\"Aa\":\"7\",\"BB\":\"8\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])"
+   }
+  },
+  {
+   "id": "containers.txt:41",
+   "json": "{\"hashMap\":{\"10\":\"a\",\"9\":\"b\",\"1\":\"c\",\"100\":\"d\",\"key\":\"e\",\"yek\":\"f\",\"\":\"g\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])"
+   }
+  },
+  {
+   "id": "containers.txt:42",
+   "json": "{\"treeMap\":{\"b\":true,\"a\":false,\"C\":true,\"10\":false,\"9\":true}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"treeMap\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"treeMap\"])"
+   }
+  },
+  {
+   "id": "containers.txt:43",
+   "json": "{\"byInt\":{\"1\":\"a\",\"10\":\"b\",\"2\":\"c\",\"-5\":\"d\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:44",
+   "json": "{\"byInt\":{\"x\":\"a\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:45",
+   "json": "{\"byInt\":{\"1.5\":\"a\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:46",
+   "json": "{\"byInt\":{\"\":\"a\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:47",
+   "json": "{\"byColor\":{\"RED\":1,\"BLUE\":2}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:48",
+   "json": "{\"byColor\":{\"PURPLE\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:49",
+   "json": "{\"byColor\":{\"red\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:50",
+   "json": "{\"stringArray\":[\"x\",\"y\",null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:51",
+   "json": "{\"stringArray\":[]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:52",
+   "json": "{\"stringArray\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:53",
+   "json": "{\"intArray\":[1,2,3]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:54",
+   "json": "{\"intArray\":[1,null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:55",
+   "json": "{\"intArray\":[1,\"2\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:56",
+   "json": "{\"intArray\":[]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:57",
+   "json": "{\"bytes\":\"AAEC/0E=\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"AAEC/0E=\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:58",
+   "json": "{\"bytes\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:59",
+   "json": "{\"bytes\":\"not base64!\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"base64!\": Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"base64!\": Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"base64!\": Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:60",
+   "json": "{\"bytes\":\"AAEC_0E\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"0E\": Illegal character '_' (code 0x5f) in base64 content",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"0E\": Illegal character '_' (code 0x5f) in base64 content\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"0E\": Illegal character '_' (code 0x5f) in base64 content\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:61",
+   "json": "{\"bytes\":\"QQ\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:62",
+   "json": "{\"bytes\":[1,2,255]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"AQL/\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:63",
+   "json": "{\"bytes\":[1,256]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (256) out of range of `byte` (-128 - 255)",
+    "cause": "tools.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (256) out of range of `byte` (-128 - 255)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"bytes\"]->byte[][1])",
+    "root": "tools.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (256) out of range of `byte` (-128 - 255)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"bytes\"]->byte[][1])"
+   }
+  },
+  {
+   "id": "containers.txt:64",
+   "json": "{\"bytes\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:65",
+   "json": "{\"chars\":\"hello\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"chars\" : \"hello\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:66",
+   "json": "{\"chars\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"chars\" : \"\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:67",
+   "json": "{\"chars\":[\"a\",\"b\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"chars\" : \"ab\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:68",
+   "json": "{\"chars\":[\"ab\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot convert a JSON String of length 2 into a char element of char array",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot convert a JSON String of length 2 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot convert a JSON String of length 2 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:69",
+   "json": "{\"addresses\":[{\"street\":\"s\",\"city\":\"c\",\"postcode\":\"p\"},null,{}]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"addresses\" : [ {\n    \"street\" : \"s\",\n    \"city\" : \"c\",\n    \"postcode\" : \"p\"\n  }, null, { } ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:70",
+   "json": "{\"addresses\":[{\"city\":1}]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"addresses\" : [ {\n    \"city\" : \"1\"\n  } ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:71",
+   "json": "{\"addresses\":[1]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:72",
+   "json": "{\"addresses\":{\"city\":\"c\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])"
+   }
+  },
+  {
+   "id": "containers.txt:73",
+   "json": "{\"addressBook\":{\"home\":{\"city\":\"h\"},\"work\":null}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])"
+   }
+  },
+  {
+   "id": "containers.txt:74",
+   "json": "{\"addressBook\":{\"home\":\"x\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])"
+   }
+  },
+  {
+   "id": "containers.txt:75",
+   "json": "{\"matrix\":[[1,2],[],[3]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"matrix\" : [ [ 1, 2 ], [ ], [ 3 ] ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:76",
+   "json": "{\"matrix\":[[1,\"x\"]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:77",
+   "json": "{\"matrix\":[1]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:78",
+   "json": "{\"matrix\":[[[1]]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:79",
+   "json": "{\"maybe\":\"here\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"maybe\" : \"here\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:80",
+   "json": "{\"maybe\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"maybe\" : null\n}"
+   }
+  },
+  {
+   "id": "containers.txt:81",
+   "json": "{\"maybe\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"maybe\" : \"\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:82",
+   "json": "{\"maybe\":5}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"maybe\" : \"5\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:83",
+   "json": "{\"maybe\":[\"x\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"maybe\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"maybe\"])"
+   }
+  },
+  {
+   "id": "containers.txt:84",
+   "json": "{\"any\":\"text\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : \"text\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:85",
+   "json": "{\"any\":5}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : 5\n}"
+   }
+  },
+  {
+   "id": "containers.txt:86",
+   "json": "{\"any\":5.5}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : 5.5\n}"
+   }
+  },
+  {
+   "id": "containers.txt:87",
+   "json": "{\"any\":true}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : true\n}"
+   }
+  },
+  {
+   "id": "containers.txt:88",
+   "json": "{\"any\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:89",
+   "json": "{\"any\":[1,\"a\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : [ 1, \"a\" ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:90",
+   "json": "{\"any\":{\"k\":{\"n\":[]}}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"any\" : {\n    \"k\" : {\n      \"n\" : [ ]\n    }\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:91",
+   "json": "{\"anys\":[1,\"a\",null,2.5,{\"x\":[true]},[]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"anys\" : [ 1, \"a\", null, 2.5, {\n    \"x\" : [ true ]\n  }, [ ] ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:92",
+   "json": "{\"addressArray\":[{\"city\":\"a\"},null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:93",
+   "json": "{\"addressArray\":{\"city\":\"a\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:95",
+   "json": "[\"a\",\"b\"]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ \"a\", \"b\" ]"
+   }
+  },
+  {
+   "id": "containers.txt:96",
+   "json": "[]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ ]"
+   }
+  },
+  {
+   "id": "containers.txt:97",
+   "json": "null",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:98",
+   "json": "\"a\"",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:99",
+   "json": "{\"a\":1}",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:100",
+   "json": "[1,[2]]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Trailing token (`JsonToken.END_ARRAY`) found after value (bound as `java.util.List`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Trailing token (`JsonToken.END_ARRAY`) found after value (bound as `java.util.List`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Trailing token (`JsonToken.END_ARRAY`) found after value (bound as `java.util.List`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6]"
+   }
+  },
+  {
+   "id": "containers.txt:101",
+   "json": "[\"a\",",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:102",
+   "json": "[\"a\" \"b\"]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:104",
+   "json": "[1,2,null]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ 1, 2, null ]"
+   }
+  },
+  {
+   "id": "containers.txt:105",
+   "json": "[1,\"x\",3]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3] (through reference chain: java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:107",
+   "json": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : 1,\n  \"b\" : [ true, null ],\n  \"c\" : {\n    \"d\" : \"e\"\n  }\n}"
+   }
+  },
+  {
+   "id": "containers.txt:108",
+   "json": "{}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "containers.txt:109",
+   "json": "[]",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:110",
+   "json": "null",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:111",
+   "json": "\"x\"",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:112",
+   "json": "{\"a\":1,\"a\":2}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : 2\n}"
+   }
+  },
+  {
+   "id": "containers.txt:114",
+   "json": "{\"a\":[1,2],\"b\":[],\"c\":null}",
+   "type": "java.util.Map\u003cjava.lang.String,java.util.List\u003cjava.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : [ 1, 2 ],\n  \"b\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:115",
+   "json": "{\"a\":[1,\"x\"]}",
+   "type": "java.util.Map\u003cjava.lang.String,java.util.List\u003cjava.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:117",
+   "json": "{\"a\":[1,2.0,\"s\",null,true]}",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : [ 1, 2.0, \"s\", null, true ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:118",
+   "json": "[1]",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ 1 ]"
+   }
+  },
+  {
+   "id": "containers.txt:119",
+   "json": "\"s\"",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"s\""
+   }
+  },
+  {
+   "id": "containers.txt:120",
+   "json": "1",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "containers.txt:121",
+   "json": "1.5",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.5"
+   }
+  },
+  {
+   "id": "containers.txt:122",
+   "json": "null",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:123",
+   "json": "true",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:124",
+   "json": "123456789012345678901234567890",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "123456789012345678901234567890"
+   }
+  },
+  {
+   "id": "containers.txt:126",
+   "json": "\"x\"",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"x\""
+   }
+  },
+  {
+   "id": "containers.txt:127",
+   "json": "null",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "null"
+   }
+  },
+  {
+   "id": "containers.txt:129",
+   "json": "5",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:130",
+   "json": "\"x\"",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:132",
+   "json": "\"root string\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"root string\""
+   }
+  },
+  {
+   "id": "containers.txt:133",
+   "json": "123",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"123\""
+   }
+  },
+  {
+   "id": "containers.txt:134",
+   "json": "null",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:135",
+   "json": "{\"a\":1}",
+   "type": "java.lang.String",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:137",
+   "json": "5",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:138",
+   "json": "\"5\"",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:139",
+   "json": "null",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:140",
+   "json": "[5]",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:142",
+   "json": "5",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:143",
+   "json": "null",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:144",
+   "json": "\"\"",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:146",
+   "json": "true",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:147",
+   "json": "\"true\"",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:148",
+   "json": "null",
+   "type": "boolean",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "containers.txt:150",
+   "json": "[\"b\",\"a\",\"b\"]",
+   "type": "java.util.Set\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ \"a\", \"b\" ]"
+   }
+  },
+  {
+   "id": "containers.txt:152",
+   "json": "[{\"a\":1},{},null]",
+   "type": "java.util.List\u003cjava.util.Map\u003cjava.lang.String,java.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ {\n  \"a\" : 1\n}, { }, null ]"
+   }
+  },
+  {
+   "id": "containers.txt:154",
+   "json": "{\"bytes\":\"QUJD\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QUJD\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:155",
+   "json": "{\"bytes\":\"QUI=\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QUI=\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:156",
+   "json": "{\"bytes\":\"QQ==\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QQ==\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:157",
+   "json": "{\"bytes\":\"QQ=\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:158",
+   "json": "{\"bytes\":\"Q\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:159",
+   "json": "{\"bytes\":\"QUJ\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:160",
+   "json": "{\"bytes\":\"QU JD\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"JD\": Illegal white space character (code 0x20) as character #3 of 4-char base64 unit: can only used between units",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"JD\": Illegal white space character (code 0x20) as character #3 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"JD\": Illegal white space character (code 0x20) as character #3 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:161",
+   "json": "{\"bytes\":\" QUJD \"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QUJD\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:162",
+   "json": "{\"bytes\":\"QUJD\\n\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QUJD\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:163",
+   "json": "{\"bytes\":\"QUJD\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"QUJD\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:164",
+   "json": "{\"bytes\":\"=QUJD\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"QUJD\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"QUJD\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"QUJD\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:165",
+   "json": "{\"bytes\":\"QUJD====\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"===\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"===\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"===\": Unexpected padding character ('=') as character #1 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:166",
+   "json": "{\"bytes\":\"Q=JD\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"JD\": Unexpected padding character ('=') as character #2 of 4-char base64 unit: padding only legal as 3rd or 4th character",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"JD\": Unexpected padding character ('=') as character #2 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"JD\": Unexpected padding character ('=') as character #2 of 4-char base64 unit: padding only legal as 3rd or 4th character\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:167",
+   "json": "{\"bytes\":\"QUJDé\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 start byte 0xa9",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 start byte 0xa9\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 start byte 0xa9\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:168",
+   "json": "{\"bytes\":true}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:169",
+   "json": "{\"bytes\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:170",
+   "json": "{\"bytes\":[1,\"2\",null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to element of `byte[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to element of `byte[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"bytes\"]->byte[][2])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to element of `byte[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"bytes\"]->byte[][2])"
+   }
+  },
+  {
+   "id": "containers.txt:171",
+   "json": "{\"bytes\":[1.5]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"bytes\" : \"AQ==\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:172",
+   "json": "{\"chars\":[null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to element of `char[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to element of `char[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to element of `char[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:173",
+   "json": "{\"chars\":[1]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:174",
+   "json": "{\"chars\":[\"a\",\"\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot convert a JSON String of length 0 into a char element of char array",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot convert a JSON String of length 0 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot convert a JSON String of length 0 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:175",
+   "json": "{\"chars\":5}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `char[]` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:176",
+   "json": "{\"chars\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char[]` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `char[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `char[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:177",
+   "json": "{\"intArray\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:178",
+   "json": "{\"intArray\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:179",
+   "json": "{\"intArray\":[1,true]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:180",
+   "json": "{\"intArray\":[1,[2]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:181",
+   "json": "{\"intArray\":[1,99999999999]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"intArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"intArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:182",
+   "json": "{\"stringArray\":[1,true,[\"x\"]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:183",
+   "json": "{\"stringArray\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:184",
+   "json": "{\"stringArray\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:185",
+   "json": "{\"addressArray\":[{\"city\":1},5]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:186",
+   "json": "{\"addressArray\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:187",
+   "json": "{\"addressArray\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressArray\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:188",
+   "json": "{\"stringSet\":[null,null,\"a\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"stringSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"stringSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:189",
+   "json": "{\"hashSet\":[null,1,null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashSet\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashSet\"])"
+   }
+  },
+  {
+   "id": "containers.txt:190",
+   "json": "{\"linked\":[\"x\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Long` from String \"x\": not a valid `java.lang.Long` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Long` from String \"x\": not a valid `java.lang.Long` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"linked\"]->java.util.LinkedList[0])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Long` from String \"x\": not a valid `java.lang.Long` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"linked\"]->java.util.LinkedList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:191",
+   "json": "{\"doubles\":[\"x\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Double` from String \"x\": not a valid `Double` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Double` from String \"x\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"doubles\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Double` from String \"x\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"doubles\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:192",
+   "json": "{\"counts\":{\"a\":1,\"b\":{\"c\":1}}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #21] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"b\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #21] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"b\"])"
+   }
+  },
+  {
+   "id": "containers.txt:193",
+   "json": "{\"anything\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"anything\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"anything\"])"
+   }
+  },
+  {
+   "id": "containers.txt:194",
+   "json": "{\"anything\":{\"a\":tru}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"anything\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Containers[\"anything\"])"
+   }
+  },
+  {
+   "id": "containers.txt:195",
+   "json": "{\"hashMap\":{\"a\":{\"b\":1}}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"hashMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"hashMap\"])"
+   }
+  },
+  {
+   "id": "containers.txt:196",
+   "json": "{\"treeMap\":{\"a\":\"yes\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"treeMap\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"treeMap\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"treeMap\"])"
+   }
+  },
+  {
+   "id": "containers.txt:197",
+   "json": "{\"byInt\":{\"1\":\"a\",\"01\":\"b\",\"+1\":\"c\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:198",
+   "json": "{\"byInt\":{\"2147483648\":\"a\"}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byInt\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:199",
+   "json": "{\"byColor\":{\"\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byColor\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:200",
+   "json": "{\"maybe\":{\"a\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"maybe\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Containers[\"maybe\"])"
+   }
+  },
+  {
+   "id": "containers.txt:201",
+   "json": "{\"maybe\":true}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"maybe\" : \"true\"\n}"
+   }
+  },
+  {
+   "id": "containers.txt:202",
+   "json": "{\"anys\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Containers[\"anys\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Object>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Containers[\"anys\"])"
+   }
+  },
+  {
+   "id": "containers.txt:203",
+   "json": "{\"matrix\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.util.List<java.lang.Integer>>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.util.List<java.lang.Integer>>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"matrix\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.util.List<java.lang.Integer>>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Containers[\"matrix\"])"
+   }
+  },
+  {
+   "id": "containers.txt:204",
+   "json": "{\"matrix\":[null,[null]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"matrix\" : [ null, [ null ] ]\n}"
+   }
+  },
+  {
+   "id": "containers.txt:205",
+   "json": "{\"addresses\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])"
+   }
+  },
+  {
+   "id": "containers.txt:206",
+   "json": "{\"addresses\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Containers[\"addresses\"])"
+   }
+  },
+  {
+   "id": "containers.txt:207",
+   "json": "{\"addresses\":[[{\"city\":\"c\"}]]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:208",
+   "json": "{\"addressBook\":{\"a\":[1]}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])"
+   }
+  },
+  {
+   "id": "containers.txt:209",
+   "json": "{\"addressBook\":\"\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"addressBook\" (class recorder.json.Containers), not marked as ignorable (23 known properties: \"address_array\", \"address_book\", \"addresses\", \"any\", \"anys\", \"anything\", \"by_color\", \"by_int\", \"bytes\", \"chars\", \"counts\", \"doubles\", \"hash_map\", \"hash_set\", \"int_array\", \"ints\", \"linked\", \"matrix\", \"maybe\", \"string_array\", \"string_set\", \"strings\", \"tree_map\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Containers[\"addressBook\"])"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-a",
+  "profiles": "jackson-a",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ }
+}

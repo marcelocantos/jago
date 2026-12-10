@@ -1014,21 +1014,40 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 		return jdk.ZonedDateTime.Make(OffsetParts{DateTimeParts: DateTimeOfEpochSecond(in.Seconds, in.Nanos, offset), Offset: offset, Zone: zone})
 	}
 	// A timestamp is expressed in the context zone.
-	fromEpoch := func(in InstantParts) (any, *Error) {
-		if in.Seconds < minInstantSecond || in.Seconds > maxInstantSecond {
-			return nil, javaTime(dtErr("Instant exceeds minimum or maximum instant"))
-		}
+	// what names the number for Jackson 3.1's wrapping of a failure
+	// ("timestamp value 1" or "decimal value 1E+39"); "" outside it.
+	fromEpoch := func(in InstantParts, what string) (any, *Error) {
+		var failure *DateTimeError
 		off := zoneOffsetAt(m.zone, in.Seconds)
+		switch {
+		case in.Seconds < minInstantSecond || in.Seconds > maxInstantSecond:
+			failure = dtErr("Instant exceeds minimum or maximum instant")
+		case t.Kind != KindInstant:
+			// The local date of the offset date-time must exist (LocalDate's
+			// epoch day range).
+			day := floorDiv(in.Seconds+int64(off), 86400)
+			if day < -365243219162 || day > 365241780471 {
+				failure = dtErr("Invalid value for EpochDay (valid values -365243219162 - 365241780471): %d", day)
+			}
+		}
+		if failure != nil {
+			if m.cfg.Jackson31 && what != "" {
+				// Jackson 3.1 wraps it, naming the type and the number.
+				return nil, r.at(&Error{Class: ClassMapping, Original: fmt.Sprintf("Failed to deserialize %s from %s: %s", t.Class, what, failure.Message),
+					RootClass: failure.Class(), RootMessage: failure.Message})
+			}
+			return nil, javaTime(failure)
+		}
 		return make(in, off, m.zone.String(), false), nil
 	}
 	fromDecimal := func(d Decimal) (any, *Error) {
 		sec, nanos := secondsAndNanos(d)
-		if m.cfg.Jackson == 3 && nanos < 0 {
+		if m.cfg.Jackson == 3 && !m.cfg.Jackson31 && nanos < 0 && sec != 0 {
 			// Jackson 3 takes the fraction of a negative timestamp as a
 			// positive adjustment: -1.5 is half a second before the epoch.
 			nanos = -nanos
 		}
-		return fromEpoch(normInstant(sec, nanos))
+		return fromEpoch(normInstant(sec, nanos), "decimal value "+d.String())
 	}
 	switch p.cur {
 	case tkFloat:
@@ -1042,7 +1061,7 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 		if err != nil {
 			return nil, err
 		}
-		return fromEpoch(InstantParts{Seconds: v})
+		return fromEpoch(InstantParts{Seconds: v}, "timestamp value "+strconv.FormatInt(v, 10))
 	case tkString:
 		text, err := p.text()
 		if err != nil {
@@ -1057,7 +1076,7 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 			switch dots := countPeriods(s); dots {
 			case 0:
 				if v, ok := parseJavaInt(s, 64); ok {
-					return fromEpoch(InstantParts{Seconds: v})
+					return fromEpoch(InstantParts{Seconds: v}, "timestamp value "+strconv.FormatInt(v, 10))
 				}
 			case 1:
 				if d, ok := ParseDecimal(s); ok {

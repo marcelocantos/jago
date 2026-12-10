@@ -1,0 +1,416 @@
+{
+ "cases": [
+  {
+   "id": "formats.txt:4",
+   "json": "{}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:5",
+   "json": "{\"slashDate\":\"29/02/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:6",
+   "json": "{\"slashDate\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"2024-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 2",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"2024-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 2\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29' could not be parsed at index 2"
+   }
+  },
+  {
+   "id": "formats.txt:7",
+   "json": "{\"slashDate\":\"1/2/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"1/2/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '1/2/2024' could not be parsed at index 0",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"1/2/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '1/2/2024' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '1/2/2024' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "formats.txt:8",
+   "json": "{\"slashDate\":\"31/02/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:9",
+   "json": "{\"slashDate\":\"\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:10",
+   "json": "{\"slashDate\":[2024,2,29]}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:11",
+   "json": "{\"spaceDateTime\":\"2024-02-29 10:15:30\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":\"2024-02-29 10:15:30\",\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:12",
+   "json": "{\"spaceDateTime\":\"2024-02-29T10:15:30\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize `java.time.LocalDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)' 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'): (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 10",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize `java.time.LocalDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)' 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'): (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 10\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Formats[\"spaceDateTime\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30' could not be parsed at index 10"
+   }
+  },
+  {
+   "id": "formats.txt:13",
+   "json": "{\"spaceDateTime\":\"2024-02-29 10:15\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDateTime` from String \"2024-02-29 10:15\": Failed to deserialize `java.time.LocalDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)' 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'): (java.time.format.DateTimeParseException) Text '2024-02-29 10:15' could not be parsed at index 16",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDateTime` from String \"2024-02-29 10:15\": Failed to deserialize `java.time.LocalDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)' 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'): (java.time.format.DateTimeParseException) Text '2024-02-29 10:15' could not be parsed at index 16\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Formats[\"spaceDateTime\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29 10:15' could not be parsed at index 16"
+   }
+  },
+  {
+   "id": "formats.txt:14",
+   "json": "{\"shortTime\":\"10:15\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":\"10:15\",\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:15",
+   "json": "{\"shortTime\":\"10:15:30\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String \"10:15:30\": Failed to deserialize `java.time.LocalTime` (with format 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)'): (java.time.format.DateTimeParseException) Text '10:15:30' could not be parsed, unparsed text found at index 5",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalTime` from String \"10:15:30\": Failed to deserialize `java.time.LocalTime` (with format 'Value(HourOfDay,2)':'Value(MinuteOfHour,2)'): (java.time.format.DateTimeParseException) Text '10:15:30' could not be parsed, unparsed text found at index 5\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"shortTime\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '10:15:30' could not be parsed, unparsed text found at index 5"
+   }
+  },
+  {
+   "id": "formats.txt:16",
+   "json": "{\"millisOffset\":\"2024-02-29T10:15:30.123+02:00\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":\"2024-02-29T08:15:30.123Z\",\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:17",
+   "json": "{\"millisOffset\":\"2024-02-29T10:15:30.123Z\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":\"2024-02-29T10:15:30.123Z\",\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:18",
+   "json": "{\"millisOffset\":\"2024-02-29T10:15:30+02:00\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30+02:00\": Failed to deserialize `java.time.OffsetDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'T'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'.'Fraction(NanoOfSecond,3,3)Offset(+HH:MM,'Z')'): (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02:00' could not be parsed at index 19",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30+02:00\": Failed to deserialize `java.time.OffsetDateTime` (with format 'Value(YearOfEra,4,19,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'T'Value(HourOfDay,2)':'Value(MinuteOfHour,2)':'Value(SecondOfMinute,2)'.'Fraction(NanoOfSecond,3,3)Offset(+HH:MM,'Z')'): (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02:00' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16] (through reference chain: recorder.json.Formats[\"millisOffset\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30+02:00' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "formats.txt:19",
+   "json": "{\"legacyDay\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":\"2024-02-29\",\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:20",
+   "json": "{\"legacyDay\":\"2024-02-29T10:00:00Z\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":\"2024-02-29\",\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:21",
+   "json": "{\"legacyDay\":\"29/02/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"29/02/2024\": expected format \"yyyy-MM-dd\"",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"29/02/2024\": expected format \"yyyy-MM-dd\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"legacyDay\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"29/02/2024\": expected format \"yyyy-MM-dd\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"legacyDay\"])"
+   }
+  },
+  {
+   "id": "formats.txt:22",
+   "json": "{\"legacyDay\":1709201730123}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":\"2024-02-29\",\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:23",
+   "json": "{\"legacyTokyo\":\"2024-02-29 10:15\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":\"2024-02-29 10:15\",\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:24",
+   "json": "{\"legacyTokyo\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"2024-02-29\": expected format \"yyyy-MM-dd HH:mm\"",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"2024-02-29\": expected format \"yyyy-MM-dd HH:mm\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Formats[\"legacyTokyo\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"2024-02-29\": expected format \"yyyy-MM-dd HH:mm\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: recorder.json.Formats[\"legacyTokyo\"])"
+   }
+  },
+  {
+   "id": "formats.txt:25",
+   "json": "{\"numericInstant\":1709201730.5}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":1709201730.500000000,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:26",
+   "json": "{\"numericInstant\":\"2024-02-29T10:15:30Z\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":1709201730.000000000,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:27",
+   "json": "{\"stringInt\":5}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"5\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:28",
+   "json": "{\"stringInt\":\"5\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"5\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:29",
+   "json": "{\"stringDecimal\":1.50}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":\"1.50\",\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:30",
+   "json": "{\"stringDecimal\":\"1.50\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":\"1.50\",\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:31",
+   "json": "{\"stringDecimal\":1e3}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":\"1E+3\",\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:32",
+   "json": "{\"numericDate\":[2024,2,29]}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":[2024,2,29],\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:33",
+   "json": "{\"numericDate\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":[2024,2,29],\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "formats.txt:34",
+   "json": "{\"utcInstant\":\"2024-02-29T10:15:30Z\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":\"2024-02-29T10:15:30Z\"}"
+   }
+  },
+  {
+   "id": "formats.txt:35",
+   "json": "{\"utcInstant\":1709201730}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":\"2024-02-29T10:15:30Z\"}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ }
+}

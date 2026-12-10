@@ -80,7 +80,7 @@ var ErrInvalidMemberName = errors.New("json: not implemented: a byte that is not
 // property (a private final field of a class, not a record's), which the
 // witness dump does not record; the pack refuses it by name where it cannot
 // tell. Jackson 3 never has that field and reports a definition error.
-var ErrCreatorFallback = errors.New("json: not implemented: a creator property repeated after the instance was built (Jackson 2 may set it through a field the witness dump does not record)")
+var ErrCreatorFallback = errors.New("json: not implemented: a creator property repeated after the instance was built (Jackson 2 may set it through a field the witness dump does not record; Jackson 3.1 reads it, and a record takes the later value)")
 
 // ErrEncoding reports input that Jackson's encoding detection would
 // read as UTF-16 or UTF-32. This package reads UTF-8 only.
@@ -563,7 +563,7 @@ func (r *reader) readFloating(t *Type) (any, *Error) {
 	default:
 		return nil, r.unexpectedToken(t)
 	}
-	if r.m.cfg.Jackson == 3 && text == "+INF" {
+	if r.m.cfg.Jackson == 3 && !r.m.cfg.Jackson31 && text == "+INF" {
 		// Jackson 3 no longer takes the signed short form.
 		text = "+INF "
 	}
@@ -587,7 +587,7 @@ func (r *reader) readFloating(t *Type) (any, *Error) {
 		bits = 32
 	}
 	f, ok := parseJavaDouble(text, bits)
-	if (!double || t.Boxed) && !looksLikeNumber(text) {
+	if (!double || t.Boxed || r.m.cfg.Jackson31) && !looksLikeNumber(text) {
 		// Every floating deserializer but the one for primitive double
 		// checks NumberInput.looksLikeValidNumber first; that one hands
 		// the text to Double.parseDouble.
@@ -1041,7 +1041,7 @@ func (r *reader) bindProperties(t *Type, bean any) *Error {
 			if err := r.set(t, s, name, bean, v); err != nil {
 				return err
 			}
-		} else if s != nil && s.CreatorIndex >= 0 && r.m.cfg.Jackson != 3 {
+		} else if s != nil && s.CreatorIndex >= 0 && (r.m.cfg.Jackson != 3 || r.m.cfg.Jackson31) {
 			panic(ErrCreatorFallback)
 		} else if s != nil && s.CreatorIndex >= 0 {
 			// Jackson 3: a creator property that comes again after the

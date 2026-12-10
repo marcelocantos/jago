@@ -158,3 +158,45 @@ var boot4Parser = map[string]bool{
 	"USE_FAST_BIG_NUMBER_PARSER":               true,
 	"USE_FAST_DOUBLE_PARSER":                   true,
 }
+
+// What Jackson 3.1 (Spring Boot 4.1 and 4.2) adds to those tables: nine
+// features, with the values the default dump records
+// (rt/json/testdata/fixtures/boot-4.2/default/witness-json.json). None of
+// them is implemented: the default is what the dump holds for an
+// application that sets nothing, and a value that differs is refused by
+// name (witness.go, config).
+var boot31Serialization = withFeatures(boot4Serialization, map[string]bool{
+	"APPLY_JSON_INCLUDE_FOR_CONTAINERS": false,
+})
+
+var boot31Deserialization = withFeatures(boot4Deserialization, map[string]bool{
+	"IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION":   true,
+	"USE_NULL_FOR_EMPTY_UNWRAPPED":          false,
+	"USE_NULL_FOR_MISSING_REFERENCE_VALUES": false,
+})
+
+var boot31MapperFeatures = withFeatures(boot4MapperFeatures, map[string]bool{
+	"INFER_RECORD_GETTERS_FROM_COMPONENTS_ONLY": false,
+	"WRAPPERS_DEFAULT_TO_NULL":                  false,
+})
+
+var boot31DateTime = withFeatures(boot4DateTime, map[string]bool{
+	"TRUNCATE_TO_MSECS_ON_READ":  false,
+	"TRUNCATE_TO_MSECS_ON_WRITE": false,
+	"WRITE_UTC_AS_OFFSET":        false,
+})
+
+// boot31MaxStringLength is StreamReadConstraints.getMaxStringLength() of
+// the 3.1 mapper Boot builds (Jackson 3.0 had 20,000,000).
+const boot31MaxStringLength = 100000000
+
+func withFeatures(base, extra map[string]bool) map[string]bool {
+	out := make(map[string]bool, len(base)+len(extra))
+	for k, v := range base {
+		out[k] = v
+	}
+	for k, v := range extra {
+		out[k] = v
+	}
+	return out
+}

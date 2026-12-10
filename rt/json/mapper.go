@@ -44,6 +44,11 @@ type Config struct {
 	// own way). rt/web takes an unsaid line to be its Boot line's for
 	// the error body's timestamp.
 	Jackson int
+	// Jackson31 is set for Jackson 3.1 (Boot 4.1 and 4.2): it takes "+INF"
+	// again, reads a negative fractional timestamp as Jackson 2 does, and
+	// every floating deserializer, the primitive double's too, refuses a
+	// string that does not look like a number ("1.5f", "0x1p3", " NaN ").
+	Jackson31 bool
 	// CombineSurrogates is JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8:
 	// a supplementary character is written as its UTF-8 bytes instead
 	// of two \uXXXX escapes.
@@ -54,6 +59,9 @@ type Config struct {
 	// MaxNestingDepth is StreamReadConstraints.getMaxNestingDepth();
 	// zero means Jackson 2's default, 1000.
 	MaxNestingDepth int
+	// MaxStringLength is StreamReadConstraints.getMaxStringLength(); zero
+	// is Jackson 2 and 3.0's 20,000,000.
+	MaxStringLength int
 	// JsonGenerator.Feature
 	WriteBigDecimalAsPlain bool
 
@@ -153,6 +161,9 @@ func NewMapper(cfg *Config) (*Mapper, error) {
 		}
 	}
 	m := &Mapper{cfg: *cfg, jdk: cfg.JDK, byGo: map[reflect.Type]*Type{}, limits: defaultLimits}
+	if cfg.MaxStringLength > 0 {
+		m.limits.maxString = cfg.MaxStringLength
+	}
 	if cfg.MaxNestingDepth > 0 {
 		m.limits.maxDepth = cfg.MaxNestingDepth
 	}

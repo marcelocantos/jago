@@ -486,10 +486,18 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 		}},
 		{"JsonParser.Feature", m.Parser, bootParser, map[string]*bool{}},
 	}
+	maxString := 20000000
 	if m.DateTime != nil {
 		groups = config3(m, cfg)
 		cfg.ByteOffsetLocations = true
 		cfg.Jackson = 3
+		if is31(m) {
+			// Jackson 3.1: its nine new features hold their defaults or are
+			// refused by name, and its string limit is 100,000,000.
+			maxString = boot31MaxStringLength
+			cfg.Jackson31 = true
+			cfg.MaxStringLength = maxString
+		}
 	}
 	for _, g := range groups {
 		names := make([]string, 0, len(g.got))
@@ -541,7 +549,7 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 		return nil, err
 	}
 	cfg.DefaultContent = inc
-	want := map[string]int{"maxNestingDepth": 1000, "maxNumberLength": 1000, "maxStringLength": 20000000, "maxNameLength": 50000, "maxDocumentLength": -1}
+	want := map[string]int{"maxNestingDepth": 1000, "maxNumberLength": 1000, "maxStringLength": maxString, "maxNameLength": 50000, "maxDocumentLength": -1}
 	if depth, ok := m.ReadConstraints["maxNestingDepth"]; ok {
 		// Jackson 2 allows 1000 levels by default, Jackson 3 half that.
 		cfg.MaxNestingDepth = depth
@@ -555,16 +563,27 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 	return cfg, nil
 }
 
+// is31 says the dump is of Jackson 3.1: only it has the features that 3.1
+// added.
+func is31(m *Mapper) bool {
+	_, ok := m.Serialization["APPLY_JSON_INCLUDE_FOR_CONTAINERS"]
+	return ok
+}
+
 // config3 is the feature layout of a Jackson 3 dump: the same
 // settings, under the enums Jackson 3 moved them to.
 func config3(m *Mapper, cfg *rt.Config) []featureGroup {
+	ser, deser, mapper, dt := boot4Serialization, boot4Deserialization, boot4MapperFeatures, boot4DateTime
+	if is31(m) {
+		ser, deser, mapper, dt = boot31Serialization, boot31Deserialization, boot31MapperFeatures, boot31DateTime
+	}
 	return []featureGroup{
-		{"SerializationFeature", m.Serialization, boot4Serialization, map[string]*bool{
+		{"SerializationFeature", m.Serialization, ser, map[string]*bool{
 			"INDENT_OUTPUT":             &cfg.IndentOutput,
 			"ORDER_MAP_ENTRIES_BY_KEYS": &cfg.OrderMapEntriesByKeys,
 			"FAIL_ON_EMPTY_BEANS":       &cfg.FailOnEmptyBeans,
 		}},
-		{"DeserializationFeature", m.Deserialization, boot4Deserialization, map[string]*bool{
+		{"DeserializationFeature", m.Deserialization, deser, map[string]*bool{
 			"FAIL_ON_UNKNOWN_PROPERTIES":         &cfg.FailOnUnknownProperties,
 			"FAIL_ON_NULL_FOR_PRIMITIVES":        &cfg.FailOnNullForPrimitives,
 			"FAIL_ON_TRAILING_TOKENS":            &cfg.FailOnTrailingTokens,
@@ -578,10 +597,10 @@ func config3(m *Mapper, cfg *rt.Config) []featureGroup {
 			"USE_BIG_INTEGER_FOR_INTS":           &cfg.UseBigIntegerForInts,
 			"USE_LONG_FOR_INTS":                  &cfg.UseLongForInts,
 		}},
-		{"MapperFeature", m.MapperFeatures, boot4MapperFeatures, map[string]*bool{
+		{"MapperFeature", m.MapperFeatures, mapper, map[string]*bool{
 			"ALLOW_COERCION_OF_SCALARS": &cfg.AllowCoercionOfScalars,
 		}},
-		{"DateTimeFeature", m.DateTime, boot4DateTime, map[string]*bool{
+		{"DateTimeFeature", m.DateTime, dt, map[string]*bool{
 			"WRITE_DATES_AS_TIMESTAMPS":            &cfg.WriteDatesAsTimestamps,
 			"WRITE_DURATIONS_AS_TIMESTAMPS":        &cfg.WriteDurationsAsTimestamps,
 			"WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": &cfg.WriteDateTimestampsAsNanoseconds,

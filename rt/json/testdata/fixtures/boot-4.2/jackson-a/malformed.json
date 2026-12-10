@@ -1,0 +1,2012 @@
+{
+ "cases": [
+  {
+   "id": "malformed.txt:4",
+   "json": "",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: No content to map due to end-of-input",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]"
+   }
+  },
+  {
+   "id": "malformed.txt:5",
+   "json": " ",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: No content to map due to end-of-input",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]"
+   }
+  },
+  {
+   "id": "malformed.txt:6",
+   "json": "\n\n",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: No content to map due to end-of-input",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]"
+   }
+  },
+  {
+   "id": "malformed.txt:7",
+   "json": "{",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:8",
+   "json": "{\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: was expecting closing '\"' for name",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: was expecting closing '\"' for name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: was expecting closing '\"' for name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]"
+   }
+  },
+  {
+   "id": "malformed.txt:9",
+   "json": "{\"name",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in property name",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6]"
+   }
+  },
+  {
+   "id": "malformed.txt:10",
+   "json": "{\"name\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+   }
+  },
+  {
+   "id": "malformed.txt:11",
+   "json": "{\"name\":",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:12",
+   "json": "{\"name\":\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:13",
+   "json": "{\"name\":\"x",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:14",
+   "json": "{\"name\":\"x\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]"
+   }
+  },
+  {
+   "id": "malformed.txt:15",
+   "json": "{\"name\":\"x\",",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:16",
+   "json": "{\"name\":\"x\",}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:17",
+   "json": "{\"name\":\"x\"]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]"
+   }
+  },
+  {
+   "id": "malformed.txt:18",
+   "json": "{\"name\":\"x\"}}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker '}': no open Object to close",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker '}': no open Object to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker '}': no open Object to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:19",
+   "json": "{\"name\":\"x\"}]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker ']': no open Array to close",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:20",
+   "json": "{\"name\":\"x\"} {\"name\":\"y\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `recorder.web.Person`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `recorder.web.Person`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `recorder.web.Person`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]"
+   }
+  },
+  {
+   "id": "malformed.txt:21",
+   "json": "{\"name\":\"x\"} x",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]"
+   }
+  },
+  {
+   "id": "malformed.txt:22",
+   "json": "{\"name\":\"x\"},",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:23",
+   "json": "{\"name\" \"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting a colon to separate property name and value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): was expecting a colon to separate property name and value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): was expecting a colon to separate property name and value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:24",
+   "json": "{\"name\"=\"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('=' (code 61)): was expecting a colon to separate property name and value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('=' (code 61)): was expecting a colon to separate property name and value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('=' (code 61)): was expecting a colon to separate property name and value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+   }
+  },
+  {
+   "id": "malformed.txt:25",
+   "json": "{\"name\":\"x\" \"age\":1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:26",
+   "json": "{\"name\":\"x\";\"age\":1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (';' (code 59)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (';' (code 59)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (';' (code 59)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11]"
+   }
+  },
+  {
+   "id": "malformed.txt:27",
+   "json": "{name:\"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('n' (code 110)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('n' (code 110)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('n' (code 110)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:28",
+   "json": "{'name':'x'}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (''' (code 39)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (''' (code 39)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (''' (code 39)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:29",
+   "json": "{\"name\":'x'}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:30",
+   "json": "{\"name\":x}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:31",
+   "json": "{\"name\":tru}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:32",
+   "json": "{\"name\":truex}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'truex': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'truex': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'truex': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:33",
+   "json": "{\"name\":True}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'True': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'True': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'True': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:34",
+   "json": "{\"name\":nul}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:35",
+   "json": "{\"name\":nulll}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'nulll': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'nulll': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'nulll': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:36",
+   "json": "{\"name\":NULL}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'NULL': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'NULL': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'NULL': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:37",
+   "json": "{\"name\":undefined}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'undefined': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'undefined': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'undefined': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:38",
+   "json": "{\"age\":1a}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('a' (code 97)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('a' (code 97)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('a' (code 97)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:39",
+   "json": "{\"age\":1 2}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('2' (code 50)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('2' (code 50)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('2' (code 50)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]"
+   }
+  },
+  {
+   "id": "malformed.txt:40",
+   "json": "{\"age\":00}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:41",
+   "json": "{\"age\":01}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:42",
+   "json": "{\"age\":-}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:43",
+   "json": "{\"age\":-a}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('a' (code 97)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('a' (code 97)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('a' (code 97)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:44",
+   "json": "{\"age\":+1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:45",
+   "json": "{\"age\":1.}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]"
+   }
+  },
+  {
+   "id": "malformed.txt:46",
+   "json": "{\"age\":.1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+   }
+  },
+  {
+   "id": "malformed.txt:47",
+   "json": "{\"age\":1e}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]"
+   }
+  },
+  {
+   "id": "malformed.txt:48",
+   "json": "{\"age\":1e+}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]"
+   }
+  },
+  {
+   "id": "malformed.txt:49",
+   "json": "{\"age\":1E-x}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('x' (code 120)) in numeric value: Exponent indicator not followed by a digit",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('x' (code 120)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('x' (code 120)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]"
+   }
+  },
+  {
+   "id": "malformed.txt:50",
+   "json": "{\"age\":0x1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('x' (code 120)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('x' (code 120)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('x' (code 120)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:51",
+   "json": "{\"age\":1_0}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('_' (code 95)): was expecting comma to separate Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('_' (code 95)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('_' (code 95)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:52",
+   "json": "{\"age\":--1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('-' (code 45)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('-' (code 45)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('-' (code 45)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:53",
+   "json": "{\"age\":- 1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "malformed.txt:54",
+   "json": "{\"age\":NaN}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]"
+   }
+  },
+  {
+   "id": "malformed.txt:55",
+   "json": "{\"age\":Infinity}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]"
+   }
+  },
+  {
+   "id": "malformed.txt:56",
+   "json": "{\"age\":-Infinity}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token '-Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token '-Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token '-Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #16]"
+   }
+  },
+  {
+   "id": "malformed.txt:57",
+   "json": "{\"tags\":[}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "malformed.txt:58",
+   "json": "{\"tags\":[,]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "malformed.txt:59",
+   "json": "{\"tags\":[\"a\",]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (']' (code 93)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (']' (code 93)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (']' (code 93)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "malformed.txt:60",
+   "json": "{\"tags\":[\"a\" \"b\"]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "malformed.txt:61",
+   "json": "{\"tags\":[\"a\";\"b\"]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (';' (code 59)): was expecting comma to separate Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (';' (code 59)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (';' (code 59)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "malformed.txt:62",
+   "json": "{\"tags\":[\"a\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker '}': expected ']' (for Array starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "malformed.txt:63",
+   "json": "{\"tags\":[\"a\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "malformed.txt:64",
+   "json": "{\"tags\":[",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\"tags\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "malformed.txt:65",
+   "json": "{\"address\":{",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"address\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"address\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:66",
+   "json": "{\"address\":{\"city\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #18] (through reference chain: recorder.web.Person[\"address\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #18] (through reference chain: recorder.web.Person[\"address\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:67",
+   "json": "{\"address\":{\"city\":\"c\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: recorder.web.Person[\"address\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: recorder.web.Person[\"address\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:68",
+   "json": "{\"address\":{\"city\":\"c\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #23]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #23]"
+   }
+  },
+  {
+   "id": "malformed.txt:69",
+   "json": "{\"address\":{\"city\":\"c\"}]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #23]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker ']': expected '}' (for Object starting at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #23]"
+   }
+  },
+  {
+   "id": "malformed.txt:70",
+   "json": "{,\"name\":\"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:71",
+   "json": "{:\"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (':' (code 58)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (':' (code 58)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (':' (code 58)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:72",
+   "json": "{\"\":}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]"
+   }
+  },
+  {
+   "id": "malformed.txt:73",
+   "json": "{\"name\":\"x\",,\"age\":1}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:74",
+   "json": "[",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:75",
+   "json": "]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker ']': no open Array to close",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:76",
+   "json": "}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker '}': no open Object to close",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker '}': no open Object to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker '}': no open Object to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:77",
+   "json": ",",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:78",
+   "json": ":",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (':' (code 58)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (':' (code 58)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (':' (code 58)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:79",
+   "json": "x",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:80",
+   "json": "nul",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'nul': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:81",
+   "json": "tru",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:82",
+   "json": "fals",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'fals': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'fals': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'fals': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:83",
+   "json": "-",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in null",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in null\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in null\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:84",
+   "json": "\"unterminated",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]"
+   }
+  },
+  {
+   "id": "malformed.txt:85",
+   "json": "'single'",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (''' (code 39)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:86",
+   "json": "/* comment */ {\"name\":\"x\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:87",
+   "json": "// comment",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:88",
+   "json": "{\"name\":\"x\" /* c */}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "malformed.txt:89",
+   "json": "{\"name\":\"x\"} // trailing",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]"
+   }
+  },
+  {
+   "id": "malformed.txt:90",
+   "json": "# hash",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('#' (code 35)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('#' (code 35)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('#' (code 35)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "malformed.txt:91",
+   "json": "{\"name\":\"a\tb\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:92",
+   "json": "{\"name\":\"a\nb\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 10)): has to be escaped using backslash to be included in string value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Illegal unquoted character ((CTRL-CHAR, code 10)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Illegal unquoted character ((CTRL-CHAR, code 10)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:93",
+   "json": "{\"name\":\"a\rb\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 13)): has to be escaped using backslash to be included in string value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Illegal unquoted character ((CTRL-CHAR, code 13)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Illegal unquoted character ((CTRL-CHAR, code 13)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:94",
+   "json": "{\"name\":\"a\u0000b\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 0)): has to be escaped using backslash to be included in string value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Illegal unquoted character ((CTRL-CHAR, code 0)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Illegal unquoted character ((CTRL-CHAR, code 0)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:95",
+   "json": "{\"name\":\"a\u001fb\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 31)): has to be escaped using backslash to be included in string value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Illegal unquoted character ((CTRL-CHAR, code 31)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Illegal unquoted character ((CTRL-CHAR, code 31)): has to be escaped using backslash to be included in string value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:96",
+   "json": "{\"name\":\"ab\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"ab\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:97",
+   "json": "{\"name\":\"\\x41\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized character escape 'x' (code 120)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized character escape 'x' (code 120)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized character escape 'x' (code 120)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:98",
+   "json": "{\"name\":\"\\u12\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): expected a hex-digit for character escape sequence",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): expected a hex-digit for character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): expected a hex-digit for character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:99",
+   "json": "{\"name\":\"\\u12G4\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('G' (code 71)): expected a hex-digit for character escape sequence",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('G' (code 71)): expected a hex-digit for character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('G' (code 71)): expected a hex-digit for character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:100",
+   "json": "{\"name\":\"\\uD83D\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"\\uD83D\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:101",
+   "json": "{\"name\":\"\\q\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized character escape 'q' (code 113)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized character escape 'q' (code 113)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized character escape 'q' (code 113)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:102",
+   "json": "{\"name\":\"\\",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in character escape sequence",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in character escape sequence\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:103",
+   "json": "{\"name\":\"\\'\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized character escape ''' (code 39)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized character escape ''' (code 39)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized character escape ''' (code 39)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:104",
+   "jsonBase64": "eyJuYW1lIjoi/yJ9",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 start byte 0xff",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 start byte 0xff\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 start byte 0xff\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:105",
+   "jsonBase64": "eyJuYW1lIjoiwyJ9",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 middle byte 0x22",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:106",
+   "jsonBase64": "eyJuYW1lIjoiwygifQ==",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 middle byte 0x28",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 middle byte 0x28\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 middle byte 0x28\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:107",
+   "jsonBase64": "eyJuYW1lIjoi4oIifQ==",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 middle byte 0x22",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:108",
+   "jsonBase64": "eyJuYW1lIjoi8J+YIn0=",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 middle byte 0x22",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 middle byte 0x22\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:109",
+   "jsonBase64": "eyJuYW1lIjoi7aCAIn0=",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8: Illegal surrogate character 0xd800",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8: Illegal surrogate character 0xd800\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8: Illegal surrogate character 0xd800\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:110",
+   "jsonBase64": "eyJuYW1lIjoiwIAifQ==",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"\\u0000\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:111",
+   "jsonBase64": "eyJuYW1lIjoi+IiAgIAifQ==",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 start byte 0xf8",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 start byte 0xf8\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 start byte 0xf8\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\"name\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:112",
+   "json": "﻿{\"name\":\"bom\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"bom\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:113",
+   "jsonBase64": "77t7Im5hbWUiOiJoYWxmIGJvbSJ9",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid UTF-8 middle byte 0x7b",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid UTF-8 middle byte 0x7b\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid UTF-8 middle byte 0x7b\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]"
+   }
+  },
+  {
+   "id": "malformed.txt:114",
+   "jsonBase64": "//57ACIAbgAiADoAMQB9AA==",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"n\" (class recorder.web.Person), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"n\" (class recorder.web.Person), not marked as ignorable (9 known properties: \"active\", \"address\", \"age\", \"balance\", \"born\", \"favourite\", \"id\", \"name\", \"tags\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN] (through reference chain: recorder.web.Person[\"n\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"n\" (class recorder.web.Person), not marked as ignorable (9 known properties: \"active\", \"address\", \"age\", \"balance\", \"born\", \"favourite\", \"id\", \"name\", \"tags\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN] (through reference chain: recorder.web.Person[\"n\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:115",
+   "json": "{\n  \"name\": \"x\",\n  \"age\": \"bad\"\n}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\"age\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"bad\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\"age\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:116",
+   "json": "{\r\n  \"name\": \"x\",\r\n  \"age\": tru\r\n}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #28]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #28]"
+   }
+  },
+  {
+   "id": "malformed.txt:117",
+   "json": "{\n\t\"address\": {\n\t\t\"city\": [1]\n\t}\n}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\"address\"]->recorder.web.Address[\"city\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\"address\"]->recorder.web.Address[\"city\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:118",
+   "json": "{\"name\":\"x\"}\n\n\n",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"x\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:119",
+   "json": "{\"name\":\"x\"}\n\n\nx",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]"
+   }
+  },
+  {
+   "id": "malformed.txt:120",
+   "json": "\t\r\n {\"name\":\"ws\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"ws\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:121",
+   "json": " {\"name\":\"nbsp\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (' ' (code 160)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (' ' (code 160)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (' ' (code 160)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:122",
+   "json": "{\"na\\u006de\":\"escaped key\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 0,\n  \"name\" : \"escaped key\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:123",
+   "json": "{\"name\"\n:\n\"x\"\n,\n\"age\"\n:\n1\n}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"age\" : 1,\n  \"name\" : \"x\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:125",
+   "json": "{\"a\":1,",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+   }
+  },
+  {
+   "id": "malformed.txt:126",
+   "json": "{\"a\":[1,2",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.LinkedHashMap[\"a\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.LinkedHashMap[\"a\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:127",
+   "json": "{\"a\":{\"b\":{\"c\":",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Object entries",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: java.util.LinkedHashMap[\"a\"])",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input within/between Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15] (through reference chain: java.util.LinkedHashMap[\"a\"])"
+   }
+  },
+  {
+   "id": "malformed.txt:128",
+   "json": "{\"a\":1}x",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'x': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+   }
+  },
+  {
+   "id": "malformed.txt:129",
+   "json": "{\"a\":tru}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]"
+   }
+  },
+  {
+   "id": "malformed.txt:130",
+   "json": "{\"a\":\"\\ud83d\\ude00\"}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : \"😀\"\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:131",
+   "json": "{\"a\":123456789012345678901234567890123456789012345678901234567890}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"a\" : 123456789012345678901234567890123456789012345678901234567890\n}"
+   }
+  },
+  {
+   "id": "malformed.txt:132",
+   "json": "{\"a\":1.5e}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: Exponent indicator not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9]"
+   }
+  },
+  {
+   "id": "malformed.txt:133",
+   "json": "{a:1}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('a' (code 97)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('a' (code 97)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('a' (code 97)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:135",
+   "json": "[1,2",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input: expected close marker for Array (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]"
+   }
+  },
+  {
+   "id": "malformed.txt:136",
+   "json": "[1,,2]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (',' (code 44)): expected a value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (',' (code 44)): expected a value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]"
+   }
+  },
+  {
+   "id": "malformed.txt:137",
+   "json": "[1 2]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('2' (code 50)): was expecting comma to separate Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('2' (code 50)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('2' (code 50)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]"
+   }
+  },
+  {
+   "id": "malformed.txt:138",
+   "json": "[1,2]]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected close marker ']': no open Array to close",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected close marker ']': no open Array to close\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]"
+   }
+  },
+  {
+   "id": "malformed.txt:139",
+   "json": "[01]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]"
+   }
+  },
+  {
+   "id": "malformed.txt:140",
+   "json": "[1.5.2]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('.' (code 46)): was expecting comma to separate Array entries",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('.' (code 46)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('.' (code 46)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]"
+   }
+  },
+  {
+   "id": "malformed.txt:141",
+   "json": "[-]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (']' (code 93)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (']' (code 93)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (']' (code 93)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]"
+   }
+  },
+  {
+   "id": "malformed.txt:143",
+   "json": "",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: No content to map due to end-of-input",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "No content to map due to end-of-input\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]"
+   }
+  },
+  {
+   "id": "malformed.txt:144",
+   "json": "5 5",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Trailing token (`JsonToken.VALUE_NUMBER_INT`) found after value (bound as `int`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Trailing token (`JsonToken.VALUE_NUMBER_INT`) found after value (bound as `int`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Trailing token (`JsonToken.VALUE_NUMBER_INT`) found after value (bound as `int`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]"
+   }
+  },
+  {
+   "id": "malformed.txt:145",
+   "json": "5x",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('x' (code 120)): Expected space separating root-level values",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('x' (code 120)): Expected space separating root-level values\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('x' (code 120)): Expected space separating root-level values\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:146",
+   "json": "05",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:147",
+   "json": "- 5",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "malformed.txt:149",
+   "json": "\"a\" \"b\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Trailing token (`JsonToken.VALUE_STRING`) found after value (bound as `java.lang.String`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Trailing token (`JsonToken.VALUE_STRING`) found after value (bound as `java.lang.String`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Trailing token (`JsonToken.VALUE_STRING`) found after value (bound as `java.lang.String`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #4]"
+   }
+  },
+  {
+   "id": "malformed.txt:150",
+   "json": "\"\\z\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized character escape 'z' (code 122)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized character escape 'z' (code 122)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized character escape 'z' (code 122)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #2]"
+   }
+  },
+  {
+   "id": "malformed.txt:151",
+   "json": "abc",
+   "type": "java.lang.String",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'abc': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'abc': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'abc': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-a",
+  "profiles": "jackson-a",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ }
+}

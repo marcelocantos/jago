@@ -1,0 +1,58 @@
+# What each Jackson 3.1 feature, set away from its default, changes (recorded from real Spring on Boot 4.1 and later: profiles jp-apply-json-include-for-containers ... jp-max-string-length). The mapper of each is refused by name; this list shows the refusal is not for a setting without effect.
+@@ profiles=jp-base,jp-apply-json-include-for-containers,jp-ignore-abstract-types-for-deduction,jp-use-null-for-empty-unwrapped,jp-use-null-for-missing-reference-values,jp-infer-record-getters,jp-wrappers-default-to-null,jp-truncate-to-msecs-on-read,jp-truncate-to-msecs-on-write,jp-write-utc-as-offset,jp-max-string-length
+
+= recorder.json.Temporals
+{"instant":"2024-01-02T03:04:05.123456789Z"}
+{"instant":1704164645.123456789}
+{"instant":"2024-01-02T03:04:05Z"}
+{"offset":"2024-01-02T03:04:05.123456789Z"}
+{"offset":"2024-01-02T03:04:05Z"}
+{"offset":"2024-01-02T03:04:05+01:00"}
+{"offset":1704164645.123456789}
+{"zoned":"2024-01-02T03:04:05.123456789Z[UTC]"}
+{"zoned":"2024-01-02T03:04:05.123456789+01:00[Europe/Paris]"}
+{"dateTime":"2024-01-02T03:04:05.123456789"}
+{"dateTime":[2024,1,2,3,4,5,123456789]}
+{"legacy":"2024-01-02T03:04:05.123Z"}
+{"time":"03:04:05.123456789"}
+{"duration":"PT1.123456789S"}
+{"instant":null}
+{}
+= recorder.json.Scalars
+{"str":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"str":"short"}
+{"str":null}
+{"boxedStr":"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+{"str":"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}
+= recorder.json.Tag
+{"name":"x","weight":3,"note":"n"}
+{}
+{"name":"x"}
+= recorder.json.Point
+{"x":1,"y":2}
+{"x":1}
+{}
+= java.util.Optional<java.lang.String>
+"x"
+null
+= java.util.Optional<java.lang.Integer>
+1
+null
+= recorder.json.Containers
+{"maybe":null}
+{"maybe":"x"}
+{}
+{"names":[],"counts":{}}
+{"names":["a"],"counts":{"a":1}}
+{"names":null}
+= recorder.json.Holder
+{}
+{"value":null}
+= recorder.json.Node
+{"children":[],"label":"a"}
+{"label":null}
+{}
+= recorder.web.Person
+{}
+{"name":null,"tags":[]}
+{"tags":null}

@@ -150,8 +150,17 @@ func ConditionReads(ix *spring.Index, class string, attrs []map[string]string) R
 				continue
 			}
 			if ref.Op == classfile.OpInvokedynamic {
-				// A lambda's body is a method of this class: follow it
-				// through the bootstrap arguments the digest names.
+				// A lambda or method reference: its body is a synthetic
+				// method of this class (javac's lambda$...), which runs
+				// wherever the functional object is called. Every one of
+				// the class's lambda bodies is followed.
+				if e, ok := app.Classes[owner]; ok {
+					for _, lm := range e.Class.Methods {
+						if strings.HasPrefix(lm.Name, "lambda$") && lm.Code != nil {
+							push(owner, lm.Name, lm.Descriptor)
+						}
+					}
+				}
 				continue
 			}
 			mr := ref.Member
@@ -201,7 +210,9 @@ func ConditionReads(ix *spring.Index, class string, attrs []map[string]string) R
 			case strings.HasPrefix(mr.Owner, "javax/naming/") || strings.Contains(mr.Owner, "/jndi/"):
 				fail("%s consults JNDI (%s), which is not a configuration key", where, strings.ReplaceAll(mr.Owner, "/", "."))
 			default:
-				if jdk(mr.Owner) {
+				if jdk(mr.Owner) || loggingCode(mr.Owner) {
+					// Logging writes what the condition decided; it does
+					// not decide it.
 					continue
 				}
 				if (ref.Op == classfile.OpInvokevirtual || ref.Op == classfile.OpInvokeinterface) && self[mr.Name+mr.Descriptor] && (mr.Owner == class || ix.IsA(class, mr.Owner)) {
@@ -288,4 +299,14 @@ func overrides(app *appjar.App, ix *spring.Index, owner, name, desc string) []st
 	}
 	sort.Strings(out)
 	return out
+}
+
+// loggingCode reports whether a class belongs to a logging library.
+func loggingCode(class string) bool {
+	for _, p := range []string{"org/apache/commons/logging/", "org/slf4j/", "ch/qos/logback/", "org/apache/logging/log4j/", "org/springframework/core/log/"} {
+		if strings.HasPrefix(class, p) {
+			return true
+		}
+	}
+	return false
 }

@@ -294,7 +294,12 @@ bean factory or registry (`ConditionContext.getBeanFactory`), JNDI,
 that cannot be followed (an interface or a class not on the class
 path), or more than 400 methods. Virtual calls are followed into the
 application's overrides; a framework override is fixed by the jar,
-which the build identity covers.
+which the build identity covers. At an `invokedynamic` every lambda
+body of the calling class (javac's `lambda$...` methods) is followed:
+the first version skipped them and derived "no keys" for Boot's nested
+conditions, which evaluate their members in a lambda
+(`TestConditionReadsFollowLambdas`). Logging libraries are not
+followed: they record an outcome, they do not decide it.
 
 A derivable condition's question permits `assertion` and
 `keep-on-java`; an underivable one only `keep-on-java`, and the

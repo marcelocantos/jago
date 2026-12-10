@@ -1,6 +1,5 @@
 {
  "description": "spring.config.activate.on-cloud-platform in a document.",
- "unsupported": "on-cloud-platform",
  "queries": [
   "k"
  ]

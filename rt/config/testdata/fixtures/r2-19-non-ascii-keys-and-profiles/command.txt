@@ -1,0 +1,21 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i  java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+arg	--spring.profiles.active=café
+query	app.café
+query	app.cafe
+query	app.日本語
+query	app.中文
+query	app.über-cool
+query	app.[key.café]
+query	from.cafe
+query	from.jp
+query	from.sub
+sub	app
+profile	café
+profile	日本語
+profile	sub
+profile	café & 日本語
+profile	!Ümlaut

@@ -1,0 +1,16 @@
+{
+ "description": "spring.config.additional-location pointing at ./extra/ containing application*.properties and extra/config/application*.properties.",
+ "args": [
+  "--spring.profiles.active=dev",
+  "--spring.config.additional-location=optional:file:./extra/"
+ ],
+ "queries": [
+  "k.base",
+  "k.dev",
+  "k.extra-base",
+  "k.extra-dev",
+  "k.extra-subdir",
+  "k.extra-subdir-dev",
+  "winner"
+ ]
+}

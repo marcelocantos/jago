@@ -1,0 +1,11 @@
+{
+ "description": "application.properties sets spring.config.import while CLI sets --spring.config.import= (empty).",
+ "unsupported": "spring.config.import",
+ "args": [
+  "--spring.config.import="
+ ],
+ "queries": [
+  "base",
+  "imported"
+ ]
+}

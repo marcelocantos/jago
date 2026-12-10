@@ -1,6 +1,5 @@
 {
  "description": "A configtree: location joined with ';' to a file: location.",
- "unsupported": "config tree",
  "args": [
   "--spring.config.location=optional:file:./;optional:configtree:./t/"
  ],

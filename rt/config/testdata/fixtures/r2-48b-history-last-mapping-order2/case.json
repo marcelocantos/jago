@@ -1,0 +1,11 @@
+{
+ "description": "Same realistic config as r2-48a, querying a non-canonical alias app.timeout_ms vs canonical app.timeout-ms with two non-canonical spellings.",
+ "queries": [
+  "app.timeout-ms",
+  "app.timeoutMs",
+  "app.timeout_ms"
+ ],
+ "subs": [
+  "app"
+ ]
+}

@@ -1,0 +1,310 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "el": {
+   "found": true,
+   "value": ""
+  },
+  "em": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[0]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[1]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[2]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[3]": {
+   "found": true,
+   "value": "null"
+  },
+  "mixed[4]": {
+   "found": true,
+   "value": ""
+  },
+  "n1": {
+   "found": true,
+   "value": ""
+  },
+  "n2": {
+   "found": true,
+   "value": ""
+  },
+  "n3": {
+   "found": true,
+   "value": ""
+  },
+  "n4": {
+   "found": true,
+   "value": ""
+  },
+  "n5": {
+   "found": true,
+   "value": ""
+  },
+  "n6": {
+   "found": true,
+   "value": ""
+  },
+  "nested.el2[0]": {
+   "found": true,
+   "value": ""
+  },
+  "nested.el[0]": {
+   "found": true,
+   "value": ""
+  },
+  "nested.em.a": {
+   "found": true,
+   "value": ""
+  },
+  "qk.": {
+   "found": true,
+   "value": "empty-key"
+  },
+  "qk.08": {
+   "found": true,
+   "value": "q-08"
+  },
+  "qk.123": {
+   "found": true,
+   "value": "q-123"
+  },
+  "qk.a.b": {
+   "found": true,
+   "value": "dot-dq"
+  },
+  "qk.c.d": {
+   "found": true,
+   "value": "dot-sq"
+  },
+  "qk.null": {
+   "found": true,
+   "value": "q-null"
+  },
+  "qk.on": {
+   "found": true,
+   "value": "q-on"
+  },
+  "qk.true": {
+   "found": true,
+   "value": "q-true"
+  },
+  "qk.yes": {
+   "found": true,
+   "value": "q-yes"
+  },
+  "qk.~": {
+   "found": true,
+   "value": "q-tilde"
+  },
+  "qk[bracket]": {
+   "found": true,
+   "value": "brk"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "el": {
+   "found": true,
+   "value": ""
+  },
+  "em": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[0]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[1]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[2]": {
+   "found": true,
+   "value": ""
+  },
+  "mixed[3]": {
+   "found": true,
+   "value": "null"
+  },
+  "mixed[4]": {
+   "found": true,
+   "value": ""
+  },
+  "n1": {
+   "found": true,
+   "value": ""
+  },
+  "n2": {
+   "found": true,
+   "value": ""
+  },
+  "n3": {
+   "found": true,
+   "value": ""
+  },
+  "n4": {
+   "found": true,
+   "value": ""
+  },
+  "n5": {
+   "found": true,
+   "value": ""
+  },
+  "n6": {
+   "found": true,
+   "value": ""
+  },
+  "nested.el2[0]": {
+   "found": true,
+   "value": ""
+  },
+  "nested.el[0]": {
+   "found": true,
+   "value": ""
+  },
+  "nested.em.a": {
+   "found": true,
+   "value": ""
+  },
+  "qk": {
+   "found": false
+  },
+  "qk.08": {
+   "found": true,
+   "value": "q-08"
+  },
+  "qk.123": {
+   "found": true,
+   "value": "q-123"
+  },
+  "qk.[bracket]": {
+   "found": true,
+   "value": "brk"
+  },
+  "qk.a.b": {
+   "found": true,
+   "value": "dot-dq"
+  },
+  "qk.c.d": {
+   "found": true,
+   "value": "dot-sq"
+  },
+  "qk.null": {
+   "found": true,
+   "value": "q-null"
+  },
+  "qk.on": {
+   "found": true,
+   "value": "q-on"
+  },
+  "qk.true": {
+   "found": true,
+   "value": "q-true"
+  },
+  "qk.yes": {
+   "found": true,
+   "value": "q-yes"
+  },
+  "qk.~": {
+   "found": true,
+   "value": "q-tilde"
+  },
+  "qk[bracket]": {
+   "found": true,
+   "value": "brk"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "el",
+   "em",
+   "mixed[0]",
+   "mixed[1]",
+   "mixed[2]",
+   "mixed[3]",
+   "mixed[4]",
+   "n1",
+   "n2",
+   "n3",
+   "n4",
+   "n5",
+   "n6",
+   "nested.el2[0]",
+   "nested.el[0]",
+   "nested.em.a",
+   "qk.",
+   "qk.08",
+   "qk.123",
+   "qk.a.b",
+   "qk.c.d",
+   "qk.null",
+   "qk.on",
+   "qk.true",
+   "qk.yes",
+   "qk.~",
+   "qk[bracket]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "mixed": {
+   "bound": true,
+   "map": {
+    "0": "",
+    "1": "",
+    "2": "",
+    "3": "null",
+    "4": ""
+   }
+  },
+  "nested": {
+   "bound": true,
+   "map": {
+    "el.0": "",
+    "el2.0": "",
+    "em.a": ""
+   }
+  },
+  "qk": {
+   "bound": true,
+   "map": {
+    "08": "q-08",
+    "123": "q-123",
+    "a.b": "dot-dq",
+    "bracket": "brk",
+    "c.d": "dot-sq",
+    "null": "q-null",
+    "on": "q-on",
+    "true": "q-true",
+    "yes": "q-yes"
+   }
+  }
+ }
+}

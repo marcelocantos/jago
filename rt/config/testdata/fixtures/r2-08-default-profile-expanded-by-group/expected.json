@@ -1,0 +1,111 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "local",
+  "h2",
+  "debug"
+ ],
+ "profile_exprs": {
+  "debug": {
+   "result": true
+  },
+  "default": {
+   "result": false
+  },
+  "h2": {
+   "result": true
+  },
+  "local": {
+   "result": true
+  },
+  "local \u0026 h2": {
+   "result": true
+  }
+ },
+ "properties": {
+  "k.debug": {
+   "found": true,
+   "value": "yes"
+  },
+  "k.h2": {
+   "found": true,
+   "value": "yes"
+  },
+  "k.local": {
+   "found": true,
+   "value": "yes"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.default": {
+   "found": true,
+   "value": "local"
+  },
+  "spring.profiles.group.local[0]": {
+   "found": true,
+   "value": "h2"
+  },
+  "spring.profiles.group.local[1]": {
+   "found": true,
+   "value": "debug"
+  },
+  "winner": {
+   "found": true,
+   "value": "debug"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-debug.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-h2.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-local.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k.debug": {
+   "found": true,
+   "value": "yes"
+  },
+  "k.h2": {
+   "found": true,
+   "value": "yes"
+  },
+  "k.local": {
+   "found": true,
+   "value": "yes"
+  },
+  "winner": {
+   "found": true,
+   "value": "debug"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-debug.properties]' via location 'optional:classpath:/'": [
+   "k.debug",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-h2.properties]' via location 'optional:classpath:/'": [
+   "k.h2",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-local.properties]' via location 'optional:classpath:/'": [
+   "k.local",
+   "winner"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "spring.profiles.default",
+   "spring.profiles.group.local[0]",
+   "spring.profiles.group.local[1]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

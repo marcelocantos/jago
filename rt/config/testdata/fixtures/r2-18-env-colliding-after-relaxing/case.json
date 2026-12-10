@@ -1,0 +1,36 @@
+{
+ "description": "Environment variables that collide after Boot's relaxed environment mapping.",
+ "environ": [
+  "APP_FOO_BAR=underscore",
+  "APP_FOOBAR=joined",
+  "APP_A_B=single",
+  "APP_A__B=double",
+  "app_lower=lower",
+  "APP_LOWER=upper",
+  "APP_X_0=idx",
+  "APP_X0=joined0",
+  "APP_DASH_KEY=envdash",
+  "APP_DASHKEY=envnodash"
+ ],
+ "queries": [
+  "app.foo-bar",
+  "app.foobar",
+  "app.fooBar",
+  "app.foo_bar",
+  "APP_FOO_BAR",
+  "APP_FOOBAR",
+  "app.a-b",
+  "app.a.b",
+  "app.ab",
+  "app.lower",
+  "app_lower",
+  "APP_LOWER",
+  "app.x[0]",
+  "app.x0",
+  "app.dash-key",
+  "app.dashkey"
+ ],
+ "subs": [
+  "app"
+ ]
+}

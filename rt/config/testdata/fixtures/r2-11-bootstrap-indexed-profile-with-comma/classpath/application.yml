@@ -1,0 +1,6 @@
+spring:
+  profiles:
+    active:
+      - a,b
+      - c
+k: base

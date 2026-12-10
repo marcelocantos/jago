@@ -1,0 +1,15 @@
+{
+ "description": "YAML merge key list precedence <<: [*a, *b] and nested merges.",
+ "queries": [
+  "c.x",
+  "c.y",
+  "c.z",
+  "e.x",
+  "e.y",
+  "e.w"
+ ],
+ "subs": [
+  "c",
+  "e"
+ ]
+}

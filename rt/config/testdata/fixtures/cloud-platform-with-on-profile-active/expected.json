@@ -1,3 +1,64 @@
 {
- "spring_accepted": true
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "other"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-cloud-platform": {
+   "found": true,
+   "value": "none"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "other"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)": [
+   "k"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)": [
+   "k",
+   "spring.config.activate.on-cloud-platform",
+   "spring.config.activate.on-profile"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
 }

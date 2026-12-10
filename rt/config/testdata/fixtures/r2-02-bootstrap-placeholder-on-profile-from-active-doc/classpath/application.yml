@@ -1,0 +1,7 @@
+base: yes
+---
+spring.config.activate.on-profile: a
+target.prof: b
+---
+spring.config.activate.on-profile: ${target.prof}
+from-doc2: yes

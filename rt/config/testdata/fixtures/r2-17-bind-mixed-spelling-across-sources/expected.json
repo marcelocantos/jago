@@ -1,0 +1,98 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.fileOnly": {
+   "found": true,
+   "value": "file-only"
+  },
+  "app.my-key": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "app.myKey": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "app.my_key": {
+   "found": true,
+   "value": "from-env"
+  },
+  "app.other-val": {
+   "found": true,
+   "value": "from-cli-other"
+  },
+  "app.otherVal": {
+   "found": true,
+   "value": "from-file-camel"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.my-key": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "app.myKey": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "app.my_key": {
+   "found": true,
+   "value": "from-env"
+  },
+  "app.other-val": {
+   "found": true,
+   "value": "from-cli-other"
+  },
+  "app.otherVal": {
+   "found": true,
+   "value": "from-file-camel"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.fileOnly",
+   "app.my-key",
+   "app.my_key",
+   "app.otherVal"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "app.myKey",
+   "app.other-val"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "env.only": "env-only",
+    "fileOnly": "file-only",
+    "my-key": "from-cli",
+    "my.key": "from-env",
+    "myKey": "from-cli",
+    "my_key": "from-cli",
+    "other-val": "from-cli-other",
+    "otherVal": "from-cli-other"
+   }
+  }
+ }
+}

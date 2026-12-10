@@ -1,0 +1,6 @@
+spring:
+  profiles:
+    group:
+      prod: [db, cache]
+service:
+  base: ok

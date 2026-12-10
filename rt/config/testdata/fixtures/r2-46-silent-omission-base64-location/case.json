@@ -1,0 +1,9 @@
+{
+ "description": "Spring Boot 4.2 built-in base64: protocol resolver with [.properties] hint.",
+ "args": [
+  "--spring.config.additional-location=optional:base64:ZnJvbS5iNjQ9ZGVjb2RlZC1vawo=[.properties]"
+ ],
+ "queries": [
+  "from.b64"
+ ]
+}

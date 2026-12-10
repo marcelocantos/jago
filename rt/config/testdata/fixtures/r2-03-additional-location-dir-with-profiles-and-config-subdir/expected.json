@@ -1,0 +1,109 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k.base": {
+   "found": true,
+   "value": "work"
+  },
+  "k.dev": {
+   "found": true,
+   "value": "work-dev"
+  },
+  "k.extra-base": {
+   "found": true,
+   "value": "extra"
+  },
+  "k.extra-dev": {
+   "found": true,
+   "value": "extra-dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:file:./extra/"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  },
+  "winner": {
+   "found": true,
+   "value": "extra-dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [extra/application-dev.properties]' via location 'optional:file:./extra/'",
+  "Config resource 'file [extra/application.properties]' via location 'optional:file:./extra/'",
+  "Config resource 'file [application-dev.properties]' via location 'optional:file:./'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k.base": {
+   "found": true,
+   "value": "work"
+  },
+  "k.dev": {
+   "found": true,
+   "value": "work-dev"
+  },
+  "k.extra-base": {
+   "found": true,
+   "value": "extra"
+  },
+  "k.extra-dev": {
+   "found": true,
+   "value": "extra-dev"
+  },
+  "k.extra-subdir": {
+   "found": false
+  },
+  "k.extra-subdir-dev": {
+   "found": false
+  },
+  "winner": {
+   "found": true,
+   "value": "extra-dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application-dev.properties]' via location 'optional:file:./'": [
+   "k.dev",
+   "winner"
+  ],
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "k.base",
+   "winner"
+  ],
+  "Config resource 'file [extra/application-dev.properties]' via location 'optional:file:./extra/'": [
+   "k.extra-dev",
+   "winner"
+  ],
+  "Config resource 'file [extra/application.properties]' via location 'optional:file:./extra/'": [
+   "k.extra-base",
+   "winner"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

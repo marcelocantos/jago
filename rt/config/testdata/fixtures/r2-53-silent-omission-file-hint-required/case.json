@@ -1,0 +1,9 @@
+{
+ "description": "Non-optional file:./custom.txt[.properties] in spring.config.additional-location.",
+ "args": [
+  "--spring.config.additional-location=file:./custom.txt[.properties]"
+ ],
+ "queries": [
+  "hinted.req"
+ ]
+}

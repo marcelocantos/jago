@@ -1,6 +1,5 @@
 {
  "description": "on-cloud-platform in a profile-specific file.",
- "unsupported": "on-cloud-platform",
  "args": [
   "--spring.profiles.active=dev"
  ],

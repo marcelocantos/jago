@@ -1,0 +1,10 @@
+app:
+  myKey: camel
+  my-other: dashed
+  my_third: under
+items:
+  - subKey: item0
+  - sub-key: item1
+map:
+  'f.g': dotted-yaml
+  '[h]': bracketed-yaml

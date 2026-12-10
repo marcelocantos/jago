@@ -1,0 +1,4 @@
+{
+ "error": "org.yaml.snakeyaml.parser.ParserException: expected '\u003cdocument start\u003e', but found '\u003cscalar\u003e'",
+ "root_error": "org.yaml.snakeyaml.parser.ParserException: expected '\u003cdocument start\u003e', but found '\u003cscalar\u003e'"
+}

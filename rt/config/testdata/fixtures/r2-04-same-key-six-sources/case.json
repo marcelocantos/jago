@@ -1,0 +1,37 @@
+{
+ "description": "Same keys defined across 8 sources simultaneously to verify exact precedence waterfall.",
+ "args": [
+  "--spring.profiles.active=dev",
+  "--k.all=1-cli"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"k\":{\"all\":\"2-json\",\"no-cli\":\"2-json\"}}",
+  "K_ALL=3-env",
+  "K_NO_CLI=3-env",
+  "K_NO_JSON=3-env"
+ ],
+ "defaults": {
+  "k.all": "8-def",
+  "k.no-cli": "8-def",
+  "k.no-json": "8-def",
+  "k.no-env": "8-def",
+  "k.no-work-prof": "8-def",
+  "k.no-work-base": "8-def",
+  "k.no-cp-prof": "8-def",
+  "k.only-def": "8-def"
+ },
+ "queries": [
+  "k.all",
+  "k.no-cli",
+  "k.no-json",
+  "k.no-env",
+  "k.no-work-prof",
+  "k.no-work-base",
+  "k.no-cp-prof",
+  "k.only-def",
+  "ref"
+ ],
+ "subs": [
+  "k"
+ ]
+}

@@ -1,0 +1,6 @@
+spring:
+  profiles:
+    include: p3
+    group:
+      p2: [g2]
+      main: [gm]

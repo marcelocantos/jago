@@ -1,0 +1,6 @@
+{
+ "description": "Duplicate boolean key written as true and yes in YAML mapping.",
+ "queries": [
+  "m[true]"
+ ]
+}

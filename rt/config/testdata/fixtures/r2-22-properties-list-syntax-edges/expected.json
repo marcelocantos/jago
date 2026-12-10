@@ -1,0 +1,258 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "cont[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "cont[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "cont[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "empty[0]": {
+   "found": true,
+   "value": ""
+  },
+  "escaped[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "escaped[1]": {
+   "found": true,
+   "value": "c\\"
+  },
+  "escaped[2]": {
+   "found": true,
+   "value": "d"
+  },
+  "middle[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "middle[1]": {
+   "found": true,
+   "value": ""
+  },
+  "middle[2]": {
+   "found": true,
+   "value": "b"
+  },
+  "single[0]": {
+   "found": true,
+   "value": "only"
+  },
+  "spaces[0]": {
+   "found": true,
+   "value": "a "
+  },
+  "spaces[1]": {
+   "found": true,
+   "value": "b "
+  },
+  "spaces[2]": {
+   "found": true,
+   "value": "c "
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "trailing[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "trailing[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "unicode[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "unicode[1]": {
+   "found": true,
+   "value": "c"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "cont[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "cont[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "cont[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "empty": {
+   "found": false
+  },
+  "empty[0]": {
+   "found": true,
+   "value": ""
+  },
+  "escaped[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "escaped[1]": {
+   "found": true,
+   "value": "c\\"
+  },
+  "escaped[2]": {
+   "found": true,
+   "value": "d"
+  },
+  "middle[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "middle[1]": {
+   "found": true,
+   "value": ""
+  },
+  "middle[2]": {
+   "found": true,
+   "value": "b"
+  },
+  "single[0]": {
+   "found": true,
+   "value": "only"
+  },
+  "spaces[0]": {
+   "found": true,
+   "value": "a "
+  },
+  "spaces[1]": {
+   "found": true,
+   "value": "b "
+  },
+  "spaces[2]": {
+   "found": true,
+   "value": "c "
+  },
+  "trailing[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "trailing[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "trailing[2]": {
+   "found": false
+  },
+  "unicode[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "unicode[1]": {
+   "found": true,
+   "value": "c"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "cont[0]",
+   "cont[1]",
+   "cont[2]",
+   "empty[0]",
+   "escaped[0]",
+   "escaped[1]",
+   "escaped[2]",
+   "middle[0]",
+   "middle[1]",
+   "middle[2]",
+   "single[0]",
+   "spaces[0]",
+   "spaces[1]",
+   "spaces[2]",
+   "trailing[0]",
+   "trailing[1]",
+   "unicode[0]",
+   "unicode[1]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "cont": {
+   "bound": true,
+   "map": {
+    "0": "a",
+    "1": "b",
+    "2": "c"
+   }
+  },
+  "empty": {
+   "bound": true,
+   "map": {
+    "0": ""
+   }
+  },
+  "escaped": {
+   "bound": true,
+   "map": {
+    "0": "a,b",
+    "1": "c\\",
+    "2": "d"
+   }
+  },
+  "middle": {
+   "bound": true,
+   "map": {
+    "0": "a",
+    "1": "",
+    "2": "b"
+   }
+  },
+  "single": {
+   "bound": true,
+   "map": {
+    "0": "only"
+   }
+  },
+  "spaces": {
+   "bound": true,
+   "map": {
+    "0": "a ",
+    "1": "b ",
+    "2": "c "
+   }
+  },
+  "trailing": {
+   "bound": true,
+   "map": {
+    "0": "a",
+    "1": "b"
+   }
+  },
+  "unicode": {
+   "bound": true,
+   "map": {
+    "0": "a,b",
+    "1": "c"
+   }
+  }
+ }
+}

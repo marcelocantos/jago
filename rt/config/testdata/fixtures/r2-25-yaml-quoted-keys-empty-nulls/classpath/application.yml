@@ -1,0 +1,26 @@
+qk:
+  "a.b": dot-dq
+  'c.d': dot-sq
+  "[bracket]": brk
+  "": empty-key
+  "true": q-true
+  "null": q-null
+  "123": q-123
+  "08": q-08
+  "yes": q-yes
+  "on": q-on
+  "~": q-tilde
+em: {}
+el: []
+nested:
+  em:
+    a: {}
+  el: [[]]
+  el2: [{}]
+mixed: [null, ~, "", "null", {}]
+n1: null
+n2: ~
+n3:
+n4: NULL
+n5: Null
+n6: !!null ""

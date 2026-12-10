@@ -23,7 +23,12 @@ type fixtureCase struct {
 	Unsupported string `json:"unsupported"` // Spring succeeds; this package must refuse, naming this
 	// UnsupportedReads lists what must fail at the read, not at Load: a key to
 	// Lookup, or "bind:<prefix>". Load must succeed.
-	UnsupportedReads []string          `json:"unsupported_reads"`
+	UnsupportedReads []string `json:"unsupported_reads"`
+	// HistoryDependent lists reads whose recorded answer depends on Boot's
+	// memory of the last name it mapped (see the README): "property:<key>"
+	// (the enumeration), "query:<key>" or "bind:<prefix>". They are not
+	// compared.
+	HistoryDependent []string          `json:"history_dependent"`
 	Args             []string          `json:"args"`
 	Environ          []string          `json:"environ"`
 	Defaults         map[string]string `json:"defaults"`
@@ -34,15 +39,17 @@ type fixtureCase struct {
 
 // answer is what Spring said about one name.
 type answer struct {
-	Found bool   `json:"found"`
-	Value string `json:"value"`
-	Error string `json:"error"`
+	Unsupported bool   `json:"unsupported"` // a read rt/config refuses
+	Found       bool   `json:"found"`
+	Value       string `json:"value"`
+	Error       string `json:"error"`
 }
 
 type subAnswer struct {
-	Bound bool              `json:"bound"`
-	Map   map[string]string `json:"map"`
-	Error string            `json:"error"`
+	Unsupported bool              `json:"unsupported"`
+	Bound       bool              `json:"bound"`
+	Map         map[string]string `json:"map"`
+	Error       string            `json:"error"`
 }
 
 type exprAnswer struct {
@@ -121,6 +128,7 @@ func TestFixtures(t *testing.T) {
 						t.Errorf("reading %s: want an UnsupportedError naming %q, got %v", r, c.Unsupported, rerr)
 					}
 				}
+				compareEnvironment(t, env, c, x)
 				return
 			}
 			if c.Unsupported != "" {
@@ -168,14 +176,68 @@ func compareEnvironment(t *testing.T, env *Environment, c *fixtureCase, x *expec
 	if got := env.Keys(); !equalStrings(got, wantKeys) {
 		t.Errorf("Keys:\n got  %q\n want %q", got, wantKeys)
 	}
+	skip := map[string]bool{}
+	for _, h := range c.HistoryDependent {
+		skip[h] = true
+	}
+	// The reads happen in the recorder's order, because Boot's answers
+	// for a name with several spellings depend on the name read before
+	// (DefaultPropertyMapper's memory): every enumerable source in order,
+	// its names sorted, then the queries, then the binds.
+	type read struct {
+		v     string
+		ok    bool
+		err   error
+		valid bool
+	}
+	props := map[string]read{}
+	for _, src := range env.Sources() {
+		if src == "systemProperties" || src == "systemEnvironment" {
+			continue
+		}
+		for _, k := range env.SourceKeys(src) {
+			var r read
+			if k != "spring.application.pid" {
+				r.v, r.ok, r.err = env.Lookup(k)
+			}
+			r.valid = true
+			if _, done := props[k]; !done {
+				props[k] = r
+			}
+		}
+	}
+	queries := map[string]read{}
+	for _, k := range c.Queries {
+		var r read
+		r.v, r.ok, r.err = env.Lookup(k)
+		queries[k] = r
+	}
+	type bound struct {
+		m   map[string]string
+		err error
+	}
+	binds := map[string]bound{}
+	for _, p := range c.Subs {
+		m, err := env.Bind(p)
+		binds[p] = bound{m, err}
+	}
 	for k, want := range x.Properties {
-		checkAnswer(t, env, k, want)
+		if !skip["property:"+k] && !want.Unsupported {
+			r := props[k]
+			checkRead(t, k, r.v, r.ok, r.err, want)
+		}
 	}
 	for k, want := range x.Queries {
-		checkAnswer(t, env, k, want)
+		if !skip["query:"+k] && !want.Unsupported {
+			r := queries[k]
+			checkRead(t, k, r.v, r.ok, r.err, want)
+		}
 	}
 	for prefix, want := range x.Subs {
-		got, err := env.Bind(prefix)
+		if skip["bind:"+prefix] || want.Unsupported {
+			continue
+		}
+		got, err := binds[prefix].m, binds[prefix].err
 		switch {
 		case want.Error != "":
 			if err == nil {
@@ -185,6 +247,11 @@ func compareEnvironment(t *testing.T, env *Environment, c *fixtureCase, x *expec
 			t.Errorf("Bind(%q): %v, Spring bound %v", prefix, err, want.Map)
 		case !equalMaps(got, want.Map):
 			t.Errorf("Bind(%q) = %v, Spring %v", prefix, got, want.Map)
+		}
+	}
+	if _, ok := x.Properties["spring.application.pid"]; ok {
+		if v, _, _ := env.Lookup("spring.application.pid"); v != strconv.Itoa(os.Getpid()) {
+			t.Errorf("spring.application.pid = %q", v)
 		}
 	}
 	for expr, want := range x.ProfileExprs {
@@ -202,9 +269,8 @@ func compareEnvironment(t *testing.T, env *Environment, c *fixtureCase, x *expec
 	}
 }
 
-func checkAnswer(t *testing.T, env *Environment, key string, want answer) {
+func checkRead(t *testing.T, key, got string, ok bool, err error, want answer) {
 	t.Helper()
-	got, ok, err := env.Lookup(key)
 	switch {
 	case want.Error != "":
 		if err == nil {
@@ -212,12 +278,9 @@ func checkAnswer(t *testing.T, env *Environment, key string, want answer) {
 		}
 	case err != nil:
 		t.Errorf("Lookup(%q): %v; Spring found %v %q", key, err, want.Found, want.Value)
+	case key == "spring.application.pid":
 	case ok != want.Found:
 		t.Errorf("Lookup(%q) found = %v, Spring %v (%q)", key, ok, want.Found, want.Value)
-	case ok && key == "spring.application.pid":
-		if want.Value != "<pid>" || got != strconv.Itoa(os.Getpid()) {
-			t.Errorf("spring.application.pid = %q", got)
-		}
 	case ok && got != want.Value:
 		t.Errorf("Lookup(%q) = %q, Spring %q", key, got, want.Value)
 	}

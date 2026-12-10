@@ -1,0 +1,12 @@
+spring:
+  profiles:
+    group:
+      café: [日本語]
+      日本語: [sub]
+app:
+  café: latte
+  cafe: plain
+  日本語: japanese
+  中文: chinese
+  über-cool: yes
+  '[key.café]': bracketed

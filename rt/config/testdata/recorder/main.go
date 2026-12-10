@@ -28,15 +28,19 @@ import (
 // Case is the input half of a fixture (fixtures/<case>/case.json). The
 // rt/config tests read the same file.
 type Case struct {
-	Description  string            `json:"description"`
-	Kind         string            `json:"kind"` // "direct" (default) or "witness"
-	Args         []string          `json:"args"`
-	Environ      []string          `json:"environ"`
-	Unsupported  string            `json:"unsupported"` // Spring accepts the inputs; rt/config must refuse, naming this
-	Defaults     map[string]string `json:"defaults"`
-	Queries      []string          `json:"queries"`
-	Subs         []string          `json:"subs"`
-	ProfileExprs []string          `json:"profile_exprs"`
+	Description string   `json:"description"`
+	Kind        string   `json:"kind"` // "direct" (default) or "witness"
+	Args        []string `json:"args"`
+	Environ     []string `json:"environ"`
+	Unsupported string   `json:"unsupported"` // Spring accepts the inputs; rt/config must refuse, naming this
+	// UnsupportedReads, with Unsupported, are the reads rt/config refuses
+	// (a key, or "bind:<prefix>") while Load succeeds. Their answers are
+	// replaced by {"unsupported": true}; the rest of the answer is kept.
+	UnsupportedReads []string          `json:"unsupported_reads"`
+	Defaults         map[string]string `json:"defaults"`
+	Queries          []string          `json:"queries"`
+	Subs             []string          `json:"subs"`
+	ProfileExprs     []string          `json:"profile_exprs"`
 }
 
 // Witness-only artefacts: sources and keys that exist because the
@@ -108,7 +112,27 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", e.Name(), err)
 		}
-		if c.Unsupported != "" {
+		if c.Unsupported != "" && len(c.UnsupportedReads) > 0 {
+			if _, failed := expected["error"]; failed {
+				return fmt.Errorf("%s: marked unsupported, but Spring stops: %v", e.Name(), expected["error"])
+			}
+			refused := map[string]any{"unsupported": true}
+			for _, r := range c.UnsupportedReads {
+				if prefix, ok := strings.CutPrefix(r, "bind:"); ok {
+					if subs, ok := expected["subs"].(map[string]any); ok {
+						subs[prefix] = refused
+					}
+					continue
+				}
+				for _, section := range []string{"queries", "properties"} {
+					if m, ok := expected[section].(map[string]any); ok {
+						if _, ok := m[r]; ok {
+							m[r] = refused
+						}
+					}
+				}
+			}
+		} else if c.Unsupported != "" {
 			// Spring accepts these inputs and rt/config refuses them, so the
 			// tests replay none of the answer. Keep only that Spring accepted
 			// them: its values can be random (even the profile names) or hold

@@ -1,0 +1,8 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'VCAP_APPLICATION={"application_name":"demo-app","instance_index":2}' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	vcap.application.application_name
+query	vcap.application.instance_index
+sub	vcap.application

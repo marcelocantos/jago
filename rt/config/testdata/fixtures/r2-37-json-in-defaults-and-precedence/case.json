@@ -1,0 +1,11 @@
+{
+ "description": "spring.application.json provided via SpringApplication defaultProperties.",
+ "defaults": {
+  "spring.application.json": "{\"fromDefaultJson\":\"yes\",\"shared\":\"from-json\"}",
+  "shared": "from-default"
+ },
+ "queries": [
+  "fromDefaultJson",
+  "shared"
+ ]
+}

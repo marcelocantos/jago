@@ -1,0 +1,11 @@
+{
+ "description": "spring.config.location with spaces around semicolon separator.",
+ "args": [
+  "--spring.config.location=optional:file:./a/ ; optional:file:./b/"
+ ],
+ "queries": [
+  "ka",
+  "kb",
+  "winner"
+ ]
+}

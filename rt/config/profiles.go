@@ -6,157 +6,181 @@ package config
 import (
 	"fmt"
 	"strings"
-	"unicode"
 )
 
-// profileExpr is a parsed @Profile / on-profile expression.
-type profileExpr interface {
-	matches(active func(string) bool) bool
+// profileMatcher is a parsed Profiles: whether the profiles a predicate
+// accepts satisfy it.
+type profileMatcher func(active func(string) bool) bool
+
+// parseProfiles is Profiles.of(expressions...) (Spring's ProfilesParser):
+// any of the expressions matching is a match; every expression must
+// parse.
+func parseProfiles(exprs []string) (profileMatcher, error) {
+	if len(exprs) == 0 {
+		return nil, fmt.Errorf("config: Must specify at least one profile expression")
+	}
+	parsed := make([]profileMatcher, len(exprs))
+	for i, e := range exprs {
+		m, err := parseProfileExpression(e)
+		if err != nil {
+			return nil, err
+		}
+		parsed[i] = m
+	}
+	return func(active func(string) bool) bool {
+		for _, m := range parsed {
+			if m(active) {
+				return true
+			}
+		}
+		return false
+	}, nil
 }
 
-type (
-	profileName string
-	profileNot  struct{ x profileExpr }
-	profileAnd  []profileExpr
-	profileOr   []profileExpr
+type profileContext int
+
+const (
+	ctxNone profileContext = iota
+	ctxNegate
+	ctxParenthesis
 )
 
-func (p profileName) matches(f func(string) bool) bool { return f(string(p)) }
-func (p profileNot) matches(f func(string) bool) bool  { return !p.x.matches(f) }
-func (p profileAnd) matches(f func(string) bool) bool {
-	for _, x := range p {
-		if !x.matches(f) {
-			return false
-		}
-	}
-	return true
-}
-func (p profileOr) matches(f func(string) bool) bool {
-	for _, x := range p {
-		if x.matches(f) {
-			return true
-		}
-	}
-	return false
-}
-
-type profileParser struct {
-	expr   string
+// profileTokens is java.util.StringTokenizer with "()&|!" as delimiters
+// that are returned as tokens.
+type profileTokens struct {
 	tokens []string
 	pos    int
+}
+
+func tokenizeProfiles(expr string) *profileTokens {
+	t := &profileTokens{}
+	start := 0
+	for i, c := range expr {
+		if strings.ContainsRune("()&|!", c) {
+			if i > start {
+				t.tokens = append(t.tokens, expr[start:i])
+			}
+			t.tokens = append(t.tokens, string(c))
+			start = i + 1
+		}
+	}
+	if start < len(expr) {
+		t.tokens = append(t.tokens, expr[start:])
+	}
+	return t
+}
+
+func parseProfileExpression(expr string) (profileMatcher, error) {
+	if !hasText(expr) {
+		return nil, fmt.Errorf("config: Invalid profile expression [%s]: must contain text", expr)
+	}
+	return parseProfileTokens(expr, tokenizeProfiles(expr), ctxNone)
 }
 
 func malformed(expr string) error {
 	return fmt.Errorf("config: Malformed profile expression [%s]", expr)
 }
 
-// parseProfileExpr parses an expression: names, "!", "&", "|" and
-// parentheses. "&" and "|" do not mix without parentheses.
-func parseProfileExpr(expr string) (profileExpr, error) {
-	if strings.TrimSpace(expr) == "" {
-		return nil, fmt.Errorf("config: Invalid profile expression [%s]: must contain text", expr)
-	}
-	p := &profileParser{expr: expr, tokens: tokenizeProfile(expr)}
-	e, err := p.parseExpr()
-	if err != nil {
-		return nil, err
-	}
-	if p.pos != len(p.tokens) {
-		return nil, malformed(expr)
-	}
-	return e, nil
-}
-
-func tokenizeProfile(expr string) []string {
-	var tokens []string
-	var cur strings.Builder
-	flush := func() {
-		if t := strings.TrimSpace(cur.String()); t != "" {
-			tokens = append(tokens, t)
+func parseProfileTokens(expr string, tokens *profileTokens, context profileContext) (profileMatcher, error) {
+	var elements []profileMatcher
+	operator := "" // "", "&" or "|"
+	operandExpected := true
+	wellFormed := func(ok bool) error {
+		if !ok {
+			return malformed(expr)
 		}
-		cur.Reset()
+		return nil
 	}
-	for _, c := range expr {
-		if strings.ContainsRune("()&|!", c) {
-			flush()
-			tokens = append(tokens, string(c))
+	for tokens.pos < len(tokens.tokens) {
+		token := javaTrim(tokens.tokens[tokens.pos])
+		tokens.pos++
+		if token == "" {
 			continue
 		}
-		cur.WriteRune(c)
+		switch token {
+		case "(":
+			if err := wellFormed(operandExpected); err != nil {
+				return nil, err
+			}
+			contents, err := parseProfileTokens(expr, tokens, ctxParenthesis)
+			if err != nil {
+				return nil, err
+			}
+			if context == ctxNegate {
+				return contents, nil
+			}
+			elements = append(elements, contents)
+			operandExpected = false
+		case "&", "|":
+			if err := wellFormed(operator == token || (operator == "" && !operandExpected)); err != nil {
+				return nil, err
+			}
+			operator = token
+			operandExpected = true
+		case "!":
+			if err := wellFormed(operandExpected); err != nil {
+				return nil, err
+			}
+			inner, err := parseProfileTokens(expr, tokens, ctxNegate)
+			if err != nil {
+				return nil, err
+			}
+			negated := profileMatcher(func(a func(string) bool) bool { return !inner(a) })
+			if context == ctxNegate {
+				return negated, nil
+			}
+			elements = append(elements, negated)
+			operandExpected = false
+		case ")":
+			if context == ctxParenthesis {
+				if err := wellFormed(!operandExpected); err != nil {
+					return nil, err
+				}
+				return mergeProfiles(expr, elements, operator)
+			}
+			return nil, malformed(expr)
+		default:
+			if err := wellFormed(operandExpected && !containsWhitespace(token)); err != nil {
+				return nil, err
+			}
+			name := token
+			value := profileMatcher(func(a func(string) bool) bool { return a(name) })
+			if context == ctxNegate {
+				return value, nil
+			}
+			elements = append(elements, value)
+			operandExpected = false
+		}
 	}
-	flush()
-	return tokens
-}
-
-func (p *profileParser) peek() string {
-	if p.pos < len(p.tokens) {
-		return p.tokens[p.pos]
-	}
-	return ""
-}
-
-func (p *profileParser) parseExpr() (profileExpr, error) {
-	first, err := p.parseUnit()
-	if err != nil {
+	if err := wellFormed(context != ctxParenthesis && !operandExpected); err != nil {
 		return nil, err
 	}
-	items := []profileExpr{first}
-	op := ""
-	for p.peek() == "&" || p.peek() == "|" {
-		cur := p.tokens[p.pos]
-		if op != "" && cur != op {
-			return nil, malformed(p.expr)
-		}
-		op = cur
-		for p.peek() == cur { // a repeated operator counts once
-			p.pos++
-		}
-		u, err := p.parseUnit()
-		if err != nil {
-			return nil, err
-		}
-		items = append(items, u)
-	}
-	switch {
-	case len(items) == 1:
-		return items[0], nil
-	case op == "&":
-		return profileAnd(items), nil
-	}
-	return profileOr(items), nil
+	return mergeProfiles(expr, elements, operator)
 }
 
-func (p *profileParser) parseUnit() (profileExpr, error) {
-	t := p.peek()
-	switch t {
-	case "":
-		return nil, malformed(p.expr)
-	case "!":
-		p.pos++
-		x, err := p.parseUnit()
-		if err != nil {
-			return nil, err
-		}
-		return profileNot{x}, nil
-	case "(":
-		p.pos++
-		x, err := p.parseExpr()
-		if err != nil {
-			return nil, err
-		}
-		if p.peek() != ")" {
-			return nil, malformed(p.expr)
-		}
-		p.pos++
-		return x, nil
-	case ")", "&", "|":
-		return nil, malformed(p.expr)
+func mergeProfiles(expr string, elements []profileMatcher, operator string) (profileMatcher, error) {
+	if len(elements) == 0 {
+		return nil, malformed(expr)
 	}
-	for _, c := range t {
-		if unicode.IsSpace(c) {
-			return nil, malformed(p.expr)
-		}
+	if len(elements) == 1 {
+		return elements[0], nil
 	}
-	p.pos++
-	return profileName(t), nil
+	if operator == "&" {
+		return func(a func(string) bool) bool {
+			for _, e := range elements {
+				if !e(a) {
+					return false
+				}
+			}
+			return true
+		}, nil
+	}
+	return func(a func(string) bool) bool {
+		for _, e := range elements {
+			if e(a) {
+				return true
+			}
+		}
+		return false
+	}, nil
 }

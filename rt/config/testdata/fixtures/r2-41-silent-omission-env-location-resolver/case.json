@@ -1,0 +1,13 @@
+{
+ "description": "Spring Boot 4.2 built-in env: ConfigDataLocationResolver via spring.config.additional-location.",
+ "args": [
+  "--spring.config.additional-location=optional:env:MY_CFG"
+ ],
+ "environ": [
+  "MY_CFG=from.env.loc=yes\nother.key=42"
+ ],
+ "queries": [
+  "from.env.loc",
+  "other.key"
+ ]
+}

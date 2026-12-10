@@ -1,0 +1,14 @@
+{
+ "description": "Large application.properties (~100KB, 1225 keys, 25-step placeholder chain) and application.yml (~50KB, 800 keys).",
+ "queries": [
+  "big.prop.k0000",
+  "big.prop.k0600",
+  "big.prop.k1199",
+  "big.prop.chain24",
+  "big.yaml.item0000",
+  "big.yaml.item0799"
+ ],
+ "subs": [
+  "big.yaml"
+ ]
+}

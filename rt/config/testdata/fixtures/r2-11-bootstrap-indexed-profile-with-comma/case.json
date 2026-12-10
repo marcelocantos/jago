@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.active as a YAML sequence where an element contains a comma.",
+ "queries": [
+  "k"
+ ]
+}

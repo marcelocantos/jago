@@ -1,0 +1,5 @@
+cond: ''
+---
+spring.config.activate.on-profile: '${cond}'
+spring.profiles.include: extra
+from-doc1: yes

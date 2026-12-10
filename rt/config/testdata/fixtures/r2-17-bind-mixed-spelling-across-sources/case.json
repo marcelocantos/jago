@@ -1,0 +1,21 @@
+{
+ "description": "Bind('app') when CLI, env, and file spell the same logical keys differently.",
+ "args": [
+  "--app.myKey=from-cli",
+  "--app.other-val=from-cli-other"
+ ],
+ "environ": [
+  "APP_MY_KEY=from-env",
+  "APP_ENV_ONLY=env-only"
+ ],
+ "queries": [
+  "app.my-key",
+  "app.myKey",
+  "app.my_key",
+  "app.other-val",
+  "app.otherVal"
+ ],
+ "subs": [
+  "app"
+ ]
+}

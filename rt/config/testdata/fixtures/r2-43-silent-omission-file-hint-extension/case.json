@@ -1,0 +1,10 @@
+{
+ "description": "Spring Boot 4.2 FileHint [.properties] on a file with a non-standard extension.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./custom.txt[.properties]"
+ ],
+ "queries": [
+  "hinted.key",
+  "base"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Self-referential YAML anchor a: &a [ *a ] (cycle in YAML graph).",
+ "queries": [
+  "a[0]"
+ ]
+}

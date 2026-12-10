@@ -1,0 +1,65 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.fromEnvYaml": {
+   "found": true,
+   "value": "hello"
+  },
+  "app.port": {
+   "found": true,
+   "value": "8081"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:env:MY_YAML[.yaml]"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "System environment variable [MY_YAML] content loaded using YamlPropertySourceLoader",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.from-env-yaml": {
+   "found": true,
+   "value": "hello"
+  },
+  "app.port": {
+   "found": true,
+   "value": "8081"
+  }
+ },
+ "source_keys": {
+  "System environment variable [MY_YAML] content loaded using YamlPropertySourceLoader": [
+   "app.fromEnvYaml",
+   "app.port"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "fromEnvYaml": "hello",
+    "port": "8081"
+   }
+  }
+ }
+}

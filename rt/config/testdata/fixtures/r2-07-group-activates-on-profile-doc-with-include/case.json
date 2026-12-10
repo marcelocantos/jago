@@ -1,0 +1,10 @@
+{
+ "description": "Profile group web -> dev activates an on-profile: dev doc that sets spring.profiles.include: extra.",
+ "args": [
+  "--spring.profiles.active=web"
+ ],
+ "queries": [
+  "from-doc1",
+  "from-extra"
+ ]
+}

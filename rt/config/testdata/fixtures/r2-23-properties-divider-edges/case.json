@@ -1,0 +1,9 @@
+{
+ "description": ".properties #--- and !--- divider edge cases: indented, trailing comment, 4 dashes, leading/trailing/consecutive dividers.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ]
+}

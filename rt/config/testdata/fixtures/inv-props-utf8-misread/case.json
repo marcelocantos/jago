@@ -1,0 +1,6 @@
+{
+ "description": "UTF-8 bytes are read as ISO-8859-1.",
+ "queries": [
+  "k"
+ ]
+}

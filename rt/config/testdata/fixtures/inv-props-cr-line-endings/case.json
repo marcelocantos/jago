@@ -1,0 +1,8 @@
+{
+ "description": "Lines ended by a lone carriage return.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

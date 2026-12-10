@@ -1,0 +1,8 @@
+{
+ "description": "#---- is a comment; #--- followed by spaces is a divider.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "Escaped surrogates: a pair, a lone high, a lone low.",
+ "queries": [
+  "pair",
+  "high",
+  "low"
+ ]
+}

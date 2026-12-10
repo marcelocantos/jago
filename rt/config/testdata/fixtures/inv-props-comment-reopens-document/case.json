@@ -1,0 +1,8 @@
+{
+ "description": "A comment right after a divider, before any property, puts the next properties back in the previous document.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

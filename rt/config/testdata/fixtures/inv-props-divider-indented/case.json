@@ -1,0 +1,7 @@
+{
+ "description": "An indented #--- is a comment.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A continuation before CRLF; leading white space of the next line is dropped.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "Form feed and tab as white space; a vertical tab is not.",
+ "queries": [
+  "a",
+  "b",
+  "\u000bb",
+  "c"
+ ]
+}

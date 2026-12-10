@@ -1,0 +1,12 @@
+{
+ "description": "Keys ended by white space, '=' or ':', and escaped separators in keys.",
+ "queries": [
+  "a",
+  "d",
+  "f:g",
+  "i=j",
+  "l",
+  "n",
+  "o"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "Upper- and lower-case hex digits; an escaped line feed; an escaped other character.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d e"
+ ]
+}

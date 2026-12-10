@@ -1,0 +1,7 @@
+{
+ "description": "A repeated key takes the last value.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

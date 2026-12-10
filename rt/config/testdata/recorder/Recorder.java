@@ -201,7 +201,10 @@ public final class Recorder {
                 case '\r' -> sb.append("\\r");
                 case '\t' -> sb.append("\\t");
                 default -> {
-                    if (c < 0x20) {
+                    boolean lone = Character.isHighSurrogate(c) ? !(i + 1 < s.length() && Character.isLowSurrogate(s.charAt(i + 1)))
+                            : Character.isLowSurrogate(c) && !(i > 0 && Character.isHighSurrogate(s.charAt(i - 1)));
+                    if (c < 0x20 || lone) {
+                        // A lone surrogate has no UTF-8 form: escape it.
                         sb.append(String.format("\\u%04x", (int) c));
                     } else {
                         sb.append(c);

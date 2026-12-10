@@ -1,0 +1,7 @@
+{
+ "description": "A #--- right after a # comment line is a comment, not a divider.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

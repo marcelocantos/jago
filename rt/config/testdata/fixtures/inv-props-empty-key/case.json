@@ -1,0 +1,6 @@
+{
+ "description": "A line with no key is ignored.",
+ "queries": [
+  "k"
+ ]
+}

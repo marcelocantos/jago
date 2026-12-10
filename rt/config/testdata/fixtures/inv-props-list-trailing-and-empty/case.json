@@ -1,0 +1,14 @@
+{
+ "description": "List syntax: a trailing comma, empty elements, an escaped comma, spaces.",
+ "queries": [
+  "l[0]",
+  "l[1]",
+  "l[2]",
+  "l[3]",
+  "m[0]",
+  "n[0]",
+  "n[1]",
+  "o[0]",
+  "o[1]"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "List syntax with spaces before the brackets and an escaped bracket.",
+ "queries": [
+  "sp[0]",
+  "sp",
+  "q[0]",
+  "q[]"
+ ]
+}

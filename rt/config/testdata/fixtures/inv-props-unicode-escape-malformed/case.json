@@ -1,0 +1,6 @@
+{
+ "description": "A malformed \\u escape stops the application.",
+ "queries": [
+  "a"
+ ]
+}

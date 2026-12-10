@@ -1,0 +1,7 @@
+{
+ "description": "'!' comments; '#' and '!' inside a value.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

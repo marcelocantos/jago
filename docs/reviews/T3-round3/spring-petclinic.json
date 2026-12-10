@@ -1,0 +1,12 @@
+{
+  "service": "spring-petclinic",
+  "pin": "1a87d2987d2cb7bd4247859db286b068cad1c40c",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "none",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

@@ -432,6 +432,7 @@ func reviewTxScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				}
 				tt1 := tx.NewTemplate(tm1)
 				aInTx := make(chan struct{})
+				var aInTxOnce gosync.Once
 				bDone := make(chan struct{})
 				var bRes any
 				var bThrown any
@@ -454,11 +455,15 @@ func reviewTxScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				c.Step("pool1-threadA", func() any {
 					return tt1.Execute(c.Th, func(th *java.Thread, st *tx.Status) any {
 						jt1.UpdateArgs(th, "INSERT INTO audit (what) VALUES (?)", []any{"p1-a"})
-						close(aInTx)
+						aInTxOnce.Do(func() { close(aInTx) })
 						<-bDone
 						return "a-committed"
 					})
 				})
+				// Thread A may fail before it signals (a connection
+				// timeout on a loaded machine): signal anyway, so that the
+				// step fails instead of hanging.
+				aInTxOnce.Do(func() { close(aInTx) })
 				wg.Wait()
 				c.Step("pool1-threadB-contended", func() any {
 					if bThrown != nil {
@@ -485,6 +490,7 @@ func reviewTxScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				}
 				tt2 := tx.NewTemplate(tm2)
 				aWrote := make(chan struct{})
+				var aWroteOnce gosync.Once
 				bCommitted := make(chan struct{})
 				var bSaw java.List
 				var bErr any
@@ -508,13 +514,14 @@ func reviewTxScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				c.Step("pool2-threadA", func() any {
 					return tt2.Execute(c.Th, func(th *java.Thread, st *tx.Status) any {
 						jt2.UpdateArgs(th, "INSERT INTO audit (what) VALUES (?)", []any{"p2-a"})
-						close(aWrote)
+						aWroteOnce.Do(func() { close(aWrote) })
 						<-bCommitted
 						aSaw := jt2.QueryForListType(th, "SELECT what FROM audit WHERE what LIKE 'p2-%' ORDER BY id", stringClass)
 						st.SetRollbackOnly()
 						return aSaw
 					})
 				})
+				aWroteOnce.Do(func() { close(aWrote) })
 				wg.Wait()
 				if bErr != nil {
 					c.Note("pool2-b-err", jdbctest.Sprint(bErr))

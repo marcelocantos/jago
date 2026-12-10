@@ -716,3 +716,49 @@ oracle's comparison on the operations recorded. A family wrongly
 listed as self-contained would silently drop behaviour.
 
 **Reversal cost.** Low: catalogue data.
+
+## J23. The translator's rejection: who repairs it, and documented silent differences
+
+**Question.** The independent review of the faithful translator
+([reviews/translator-review.md](reviews/translator-review.md)) rejected
+it: of 68 held-out programs 46 matched the JVM, 13 were refused with a
+diagnostic, 8 printed something else and 1 did not compile. Twelve
+defects were undocumented (F1 to F12). Six more (K1 to K6) were
+differences the maker had written down in its own decisions:
+`Arrays.asList` and `TreeMap.subMap` as copies, array conversions
+that copy, `ZoneId.of` failing at run time, `Math` functions off by
+one unit in the last place, lock fairness dropped. Who repairs it, and
+do written-down differences stand?
+
+**Choice.**
+
+- The repair goes to a Claude Sonnet 5.5 delegate, not to the first
+  maker's model (Fable). Each finding has a reproducing program, which
+  is the routing table's "bug fix with a reproducing test"; the first
+  choice there (Sol) is locked this week. The owner asked that
+  delegated work go to models other than Fable where feasible.
+- A documented silent difference is still a silent difference. Where
+  the translator can get it right or refuse, it must: K1 to K3 become
+  real views and faithful array conversions, or diagnostics. K4 is
+  implemented if it matches the JVM, otherwise diagnosed where the
+  argument is a constant. K5 is ported from fdlibm where the JVM's
+  `Math` equals `StrictMath` on this machine, and otherwise stays a
+  named limit with a measured bound. K6 stays a named limit.
+- What remains goes in one list of known differences that the
+  generated service's `REGION.md` cites.
+- The second review is by another vendor's model with new programs;
+  the first review's 68 are no longer held out once the maker has
+  seen them.
+
+**Alternatives.** Accept with K1 to K6 as named limits: rejected,
+because a copy standing in for a view changes results without any
+signal, which is the failure principles.md section 3 exists to
+prevent. Repair it myself: I am the converter's architect and could,
+but the owner's instruction on Fable spend and the size of the list
+argue for a delegate.
+
+**Risk.** Sonnet is a weaker model than the first maker on a subtle
+piece. The check is the second review; if the repair fails it twice
+the work moves up a tier (Opus), as the routing rule says.
+
+**Reversal cost.** None beyond the repair's own commits.

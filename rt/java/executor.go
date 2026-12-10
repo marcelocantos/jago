@@ -233,6 +233,8 @@ type ExecutorService struct {
 	changed    chan struct{}
 	shutdown   bool
 	terminated chan struct{}
+	// factory makes the worker threads, when a ThreadFactory was given.
+	factory ThreadFactory
 }
 
 var poolNumber atomic.Int32
@@ -301,6 +303,16 @@ func (e *ExecutorService) wake() {
 func (e *ExecutorService) startWorker(first Runnable) {
 	e.workers++
 	e.threadSeq++
+	if e.factory != nil {
+		var ft *Thread
+		ft = e.factory(func() { e.work(ft, first) })
+		if ft == nil {
+			panic(New0((*NullPointerException).Init0))
+		}
+		e.threads[ft] = true
+		ft.Start()
+		return
+	}
 	t := NewThread(nil, e.name(e.threadSeq))
 	t.running = false
 	t.daemon = e.daemon

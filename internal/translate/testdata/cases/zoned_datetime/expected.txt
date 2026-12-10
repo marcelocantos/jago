@@ -1,0 +1,37 @@
+Europe/Paris Europe/Paris ZoneRegion true true false
+UTC ZoneRegion ZoneOffset +05:30 UTC+02:00 Etc/GMT+5 Etc/UTC
+java.time.zone.ZoneRulesException: Unknown time-zone ID: Europe/Nowhere | java.time.zone.ZoneRulesException: Unknown time-zone ID: europe/paris | java.time.DateTimeException: Invalid ID for region-based ZoneId, invalid format: Europe/Par is | java.time.DateTimeException: Invalid ID for ZoneOffset, invalid format:  | java.time.DateTimeException: Invalid ID for ZoneOffset, invalid format: X | java.time.DateTimeException: Invalid ID for region-based ZoneId, invalid format: 1abc
+Europe/Paris: +00:09:21 +00:09:21 +02:00 +01:00 +01:00 +02:00 +01:00 +01:00 +02:00 +01:00 +02:00 +02:00 +02:00 +02:00
+America/New_York: -04:56:02 -05:00 -04:00 -05:00 -05:00 -04:00 -05:00 -05:00 -04:00 -05:00 -04:00 -04:00 -04:00 -04:00
+Asia/Kolkata: +05:53:28 +05:21:10 +06:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30 +05:30
+Asia/Kathmandu: +05:41:16 +05:41:16 +05:30 +05:30 +05:30 +05:30 +05:45 +05:45 +05:45 +05:45 +05:45 +05:45 +05:45 +05:45
+Australia/Lord_Howe: +10:36:20 +10:00 +10:00 +10:00 +10:00 +10:30 +11:00 +11:00 +10:30 +11:00 +10:30 +11:00 +10:30 +10:30
+Pacific/Chatham: +12:13:48 +12:15 +12:15 +12:45 +12:45 +12:45 +13:45 +13:45 +12:45 +13:45 +12:45 +13:45 +12:45 +12:45
+Europe/Dublin: -00:25:21 -00:25:21 +01:00 +01:00 +01:00 +01:00 Z Z +01:00 Z +01:00 +01:00 +01:00 +01:00
+Africa/Casablanca: -00:30:20 -00:30:20 +01:00 Z Z +01:00 Z +01:00 +01:00 Z Z Z Z Z
+America/St_Johns: -03:30:52 -03:30:52 -02:30 -03:30 -03:30 -02:30 -03:30 -03:30 -02:30 -03:30 -02:30 -02:30 -02:30 -02:30
+Pacific/Apia: +12:33:04 -11:26:56 -11:30 -11:00 -11:00 -11:00 +14:00 +13:00 +13:00 +13:00 +13:00 +13:00 +13:00 +13:00
+Asia/Tokyo: +09:18:59 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00 +09:00
+1850-01-01T00:09:21+00:09:21[Europe/Paris] 1891-03-15T00:00+00:09:21[Europe/Paris] 1911-03-10T23:59:59+00:09:21[Europe/Paris]
++02:00 false true true
+2024-03-31T03:30+02:00[Europe/Paris] | 2024-03-10T03:15-04:00[America/New_York] | 2024-10-06T02:45+11:00[Australia/Lord_Howe] | 2011-12-31T12:00+14:00[Pacific/Apia] | 2023-04-28T01:30+03:00[Africa/Cairo]
+2024-10-27T02:30+02:00[Europe/Paris] | 2024-11-03T01:30-04:00[America/New_York] | 2024-04-07T01:45+11:00[Australia/Lord_Howe] | 2024-10-27T01:30+01:00[Europe/Dublin]
+2024-10-27T02:30+01:00[Europe/Paris] 2024-10-27T03:30+01:00[Europe/Paris] 2024-10-28T02:30+01:00[Europe/Paris] 2024-10-26T02:30+02:00[Europe/Paris] 2024-10-27T02:30+02:00[Europe/Paris] 2024-10-27T02:30+02:00[Europe/Paris]
+2024-10-27T02:30+01:00[Europe/Paris] 2024-10-27T02:30+01:00[Europe/Paris] 2024-10-27T02:30+02:00[Europe/Paris] 2024-10-27T02:30+01:00[Europe/Paris] +01:00
+PT23H PT25H 23 25
+2024-04-01T00:00+02:00[Europe/Paris] 2024-04-01T00:00+02:00[Europe/Paris] 2024-04-01T01:00+02:00[Europe/Paris] 2024-04-01T01:00+02:00[Europe/Paris] 2024-04-01T00:00+02:00[Europe/Paris] 2024-04-30T00:00+02:00[Europe/Paris] 2024-04-07T00:00+02:00[Europe/Paris]
+2024-10-27T02:00+01:00[Europe/Paris] 2024-10-27T03:00+01:00[Europe/Paris] 2024-10-28T00:00+01:00[Europe/Paris] 2024-10-28T00:00+01:00[Europe/Paris]
+2023-04-28T01:00+03:00[Africa/Cairo] 2024-03-31T00:00+01:00[Europe/Paris] 2011-12-31T00:00+14:00[Pacific/Apia] 2024-01-01T00:00+03:00
+2024-06-01T09:30:15.123+09:00[Asia/Tokyo] 2024-06-01T02:30:15.123+02:00[Europe/Paris] 2024-05-31T17:30:15.123-07:00[America/Los_Angeles] 2024-06-01T09:30:15.123+02:00[Europe/Paris] 2024-06-01T00:30:15.123Z 2024-06-01T00:30:15.123Z[UTC]
+2024-06-01T00:30:15.123Z 1717201815 2024-06-01 09:30:15.123 2024-06-01T09:30:15.123 2024-06-01T09:30:15.123+09:00 202461SATURDAY15393015123000000
+2024-07-01T00:30+02:00[Europe/Paris] 2024-02-29T23:59:59-03:00[America/Sao_Paulo] 2024-02-29T23:59:59-03:00
+2024-07-01T15:30 2024-07-01T15:30 2024-07-01T15:30+05:30
+false true false false 1 -1 true true 0 true
+[2024-06-01T12:00+09:00[Asia/Tokyo], 2024-06-01T05:00-04:00[America/New_York], 2024-06-01T12:00+02:00[Europe/Paris], 2024-06-01T12:00-04:00[America/New_York]]
+-137016291 -1082891130
+Sat 1 Jun 2024 12:00:00 | 2024-06-01T09:00+09:00[Asia/Tokyo] | 2024-06-01T00:00+09:00[Asia/Tokyo] | 2024-06-01T00:00+09:00[Asia/Tokyo] | 2024-02-29T09:30:15.123+09:00[Asia/Tokyo] | java.time.DateTimeException: Invalid date 'JUNE 31' | 2000-06-01T09:30:15.123+09:00[Asia/Tokyo]
+2024-03-31T03:30+02:00[Europe/Paris] 2024-03-31T03:30+02:00[Europe/Paris] 2024-03-30T02:30+01:00[Europe/Paris]
+2024-06-01T12:00+02:00[Europe/Paris] 2024-06-01T12:00Z 2024-06-01T12:00+05:30 2024-06-01T05:00+02:00[Europe/Paris] 2024-06-01T12:00Z[UTC]
+java.time.format.DateTimeParseException: Text '2024-06-01T12:00:00' could not be parsed at index 19 | java.time.format.DateTimeParseException: Text '2024-06-01T12:00:00+02:00[Europe/Nowhere]' could not be parsed, unparsed text found at index 25 | java.time.format.DateTimeParseException: Text 'nonsense' could not be parsed at index 0
+FixedClock[2024-03-31T00:30:00Z,Europe/Paris] 2024-03-31T00:30:00Z 1711845000000 Europe/Paris 2024-03-31T01:30+01:00[Europe/Paris] 2024-03-31 2024-03-31T01:30 2024-03-31T00:30:00Z FixedClock[2024-03-31T00:30:00Z,Asia/Tokyo]
+SystemClock[Z] SystemClock[+02:00] true Asia/Tokyo true

@@ -403,6 +403,13 @@ var dateTimeExceptionClass = jdkClass("java.time.DateTimeException", KindClass)
 func (e *DateTimeException) As_DateTimeException() *DateTimeException { return e }
 func (e *DateTimeException) Class_() *Class                           { return dateTimeExceptionClass }
 
+type ZoneRulesException struct{ DateTimeException }
+
+var zoneRulesExceptionClass = jdkClass("java.time.zone.ZoneRulesException", KindClass)
+
+func (e *ZoneRulesException) As_ZoneRulesException() *ZoneRulesException { return e }
+func (e *ZoneRulesException) Class_() *Class                             { return zoneRulesExceptionClass }
+
 type DateTimeParseException struct{ DateTimeException }
 
 var dateTimeParseExceptionClass = jdkClass("java.time.format.DateTimeParseException", KindClass)

@@ -161,6 +161,8 @@ types:
       "stripTrailing()Ljava/lang/String;": {go: "java.StringStripTrailing($recv)"}
       "toUpperCase()Ljava/lang/String;": {go: "java.StringToUpperCase($recv)"}
       "toLowerCase()Ljava/lang/String;": {go: "java.StringToLowerCase($recv)"}
+      "toUpperCase(Ljava/util/Locale;)Ljava/lang/String;": {go: "java.StringToUpperCaseLocale($recv, $0)"}
+      "toLowerCase(Ljava/util/Locale;)Ljava/lang/String;": {go: "java.StringToLowerCaseLocale($recv, $0)"}
       "replace(CC)Ljava/lang/String;": {go: "java.StringReplaceChar($recv, $0, $1)"}
       "replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;": {go: "java.StringReplace($recv, $0, $1)"}
       "replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "java.StringReplaceAll($recv, $0, $1)"}
@@ -669,6 +671,26 @@ types:
       "isInstance(Ljava/lang/Object;)Z": {go: IsInstance}
       "cast(Ljava/lang/Object;)Ljava/lang/Object;": {go: Cast}
       "getSuperclass()Ljava/lang/Class;": {go: GetSuperclass}
+      "getClassLoader()Ljava/lang/ClassLoader;": {go: GetClassLoader}
+
+  java/lang/ClassLoader:
+    go: "*java.ClassLoader"
+    members:
+      "getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;": {go: GetResourceAsStream}
+
+  java/io/InputStream:
+    go: java.InputStream
+    supers: [java/io/Closeable]
+    members:
+      "read()I": {go: Read}
+      "readAllBytes()[B": {go: ReadAllBytes}
+      "available()I": {go: Available}
+      "close()V": {go: Close}
+  java/io/ByteArrayInputStream:
+    go: "*java.ByteArrayInputStream"
+    supers: [java/io/InputStream]
+    members:
+      "<init>([B)V": {go: "java.NewByteArrayInputStream($0)"}
 
   java/lang/Enum:
     go: java.EnumValue

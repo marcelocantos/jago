@@ -426,6 +426,82 @@ types:
       "complementOf(Ljava/util/EnumSet;)Ljava/util/EnumSet;": {go: "java.EnumSetComplementOf($0)"}
       "range(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetRange($0, $1)"}
 
+  java/util/Locale:
+    go: "*java.Locale"
+    members:
+      ROOT: {go: "java.LocaleROOT"}
+      ENGLISH: {go: "java.LocaleENGLISH"}
+      FRENCH: {go: "java.LocaleFRENCH"}
+      GERMAN: {go: "java.LocaleGERMAN"}
+      ITALIAN: {go: "java.LocaleITALIAN"}
+      JAPANESE: {go: "java.LocaleJAPANESE"}
+      KOREAN: {go: "java.LocaleKOREAN"}
+      CHINESE: {go: "java.LocaleCHINESE"}
+      SIMPLIFIED_CHINESE: {go: "java.LocaleSIMPLIFIEDCHINESE"}
+      TRADITIONAL_CHINESE: {go: "java.LocaleTRADITIONALCHINESE"}
+      FRANCE: {go: "java.LocaleFRANCE"}
+      GERMANY: {go: "java.LocaleGERMANY"}
+      ITALY: {go: "java.LocaleITALY"}
+      JAPAN: {go: "java.LocaleJAPAN"}
+      KOREA: {go: "java.LocaleKOREA"}
+      UK: {go: "java.LocaleUK"}
+      US: {go: "java.LocaleUS"}
+      CANADA: {go: "java.LocaleCANADA"}
+      CANADA_FRENCH: {go: "java.LocaleCANADAFRENCH"}
+      CHINA: {go: "java.LocaleCHINA"}
+      PRC: {go: "java.LocalePRC"}
+      TAIWAN: {go: "java.LocaleTAIWAN"}
+      "of(Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf($0)"}
+      "of(Ljava/lang/String;Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf2($0, $1)"}
+      "toLanguageTag()Ljava/lang/String;": {go: ToLanguageTag}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "getLanguage()Ljava/lang/String;": {go: GetLanguage}
+      "getCountry()Ljava/lang/String;": {go: GetCountry}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+
+  java/util/Base64:
+    members:
+      "getEncoder()Ljava/util/Base64$Encoder;": {go: "java.Base64GetEncoder()"}
+      "getUrlEncoder()Ljava/util/Base64$Encoder;": {go: "java.Base64GetUrlEncoder()"}
+      "getDecoder()Ljava/util/Base64$Decoder;": {go: "java.Base64GetDecoder()"}
+      "getUrlDecoder()Ljava/util/Base64$Decoder;": {go: "java.Base64GetUrlDecoder()"}
+  java/util/Base64$Encoder:
+    go: "*java.Base64Encoder"
+    members:
+      "encodeToString([B)Ljava/lang/String;": {go: EncodeToString}
+      "encode([B)[B": {go: Encode}
+      "withoutPadding()Ljava/util/Base64$Encoder;": {go: WithoutPadding}
+  java/util/Base64$Decoder:
+    go: "*java.Base64Decoder"
+    members:
+      "decode(Ljava/lang/String;)[B": {go: DecodeString}
+      "decode([B)[B": {go: Decode}
+
+  java/security/SecureRandom:
+    go: "*java.SecureRandom"
+    members:
+      "<init>()V": {go: "java.NewSecureRandom()"}
+      "nextBytes([B)V": {go: NextBytes}
+
+  java/util/Properties:
+    go: "*java.Properties"
+    members:
+      "<init>()V": {go: "java.NewProperties()"}
+      "setProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;": {go: SetProperty}
+      "getProperty(Ljava/lang/String;)Ljava/lang/String;": {go: GetProperty}
+      "getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: GetPropertyDefault}
+      "load(Ljava/io/InputStream;)V": {go: Load}
+      "size()I": {go: Size}
+
+  java/util/concurrent/CopyOnWriteArraySet:
+    go: java.Set
+    is: "*java.CopyOnWriteArraySet"
+    supers: [java/util/Set]
+    members:
+      "<init>()V": {go: "java.NewCopyOnWriteArraySet()"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewCopyOnWriteArraySetOf($0)"}
+
   java/util/Optional:
     go: "*java.Optional"
     members:

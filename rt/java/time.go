@@ -79,6 +79,8 @@ func (u *ChronoUnit) Between(a, b any) int64 {
 			panic(NewDateTimeException("Unable to obtain Instant from TemporalAccessor"))
 		}
 		return x.Until(y, u)
+	case *ZonedDateTime:
+		return x.Until(temporalZoned(b), u)
 	case *LocalTime:
 		y, ok := b.(*LocalTime)
 		if !ok {
@@ -901,7 +903,7 @@ func LocalDateTimeOfInstant(i *Instant, off *ZoneOffset) *LocalDateTime {
 	if i == nil {
 		panic(NewNullPointerException("instant"))
 	}
-	return LocalDateTimeOfEpochSecond(i.seconds, i.nanos, off)
+	return LocalDateTimeOfEpochSecond(i.seconds, i.nanos, needOffset(off).offsetAt(i.seconds))
 }
 
 // LocalDateTimeNow is LocalDateTime.now() in UTC.
@@ -1121,6 +1123,9 @@ type ZoneOffset struct {
 	// ("UTC", "GMT+02:00"): it prints as its ID and is not equal to
 	// the plain offset.
 	region string
+	// loc is set for a region zone with rules (Europe/Paris): the
+	// offset is then a function of the instant, and seconds is unused.
+	loc *time.Location
 }
 
 var zoneUTC = &ZoneOffset{}
@@ -1448,6 +1453,9 @@ func DurationBetween(a, b any) *Duration {
 		return newDuration(0, y.nanoOfDay()-x.nanoOfDay())
 	case *LocalDate:
 		panic(New1((*UnsupportedTemporalTypeException).InitM, "Unsupported unit: Seconds"))
+	case *ZonedDateTime:
+		y := temporalZoned(b)
+		return newDuration(y.ToEpochSecond()-x.ToEpochSecond(), int64(y.ldt.time.nano-x.ldt.time.nano))
 	}
 	panic(NewDateTimeException("Unsupported temporal"))
 }

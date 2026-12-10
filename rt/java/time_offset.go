@@ -96,10 +96,10 @@ func ZoneOffsetOfTotalSeconds(s int32) *ZoneOffset {
 	return &ZoneOffset{seconds: s}
 }
 
-// ZoneIdOf is ZoneId.of(String) for fixed offsets ("Z", "+02:00",
-// "UTC", "GMT", "UTC+2"). A region ID needs the time-zone database,
-// which is not implemented: it fails loudly. "UTC" and its relatives
-// are regions in Java, distinct from ZoneOffset.UTC, and stay so.
+// ZoneIdOf is ZoneId.of(String): fixed offsets ("Z", "+02:00", "UTC",
+// "GMT", "UTC+2") and the region zones of zone.go. "UTC" and its
+// relatives are regions in Java, distinct from ZoneOffset.UTC, and stay
+// so.
 func ZoneIdOf(id string) *ZoneOffset {
 	argString(id)
 	switch id {
@@ -120,7 +120,7 @@ func ZoneIdOf(id string) *ZoneOffset {
 	if id != "" && (id[0] == '+' || id[0] == '-') {
 		return ZoneOffsetOf(id)
 	}
-	panic(NewUnsupportedOperationException("jago: java.time zone region " + id + " is not supported (only fixed offsets)"))
+	return zoneRegionOf(id)
 }
 
 // ZoneIdSystemDefault is ZoneId.systemDefault.
@@ -150,7 +150,7 @@ func OffsetDateTimeOfFields(y, mo, d, h, mi, s, n int32, off *ZoneOffset) *Offse
 
 // OffsetDateTimeOfInstant is OffsetDateTime.ofInstant(instant, zone).
 func OffsetDateTimeOfInstant(i *Instant, off *ZoneOffset) *OffsetDateTime {
-	return &OffsetDateTime{LocalDateTimeOfInstant(i, off), needOffset(off).plain()}
+	return &OffsetDateTime{LocalDateTimeOfInstant(i, off), off.offsetAt(i.seconds)}
 }
 
 // OffsetDateTimeNow is OffsetDateTime.now(): the default zone.

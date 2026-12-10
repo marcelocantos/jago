@@ -286,6 +286,48 @@ types:
       "newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;": {go: "java.NewSingleThreadExecutor()"}
       "newCachedThreadPool()Ljava/util/concurrent/ExecutorService;": {go: "java.NewCachedThreadPool()"}
       "newVirtualThreadPerTaskExecutor()Ljava/util/concurrent/ExecutorService;": {go: "java.NewVirtualThreadPerTaskExecutor()"}
+      "newFixedThreadPool(ILjava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ExecutorService;": {go: "java.NewFixedThreadPoolF($0, $1)"}
+      "newSingleThreadExecutor(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ExecutorService;": {go: "java.NewSingleThreadExecutorF($0)"}
+      "newCachedThreadPool(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ExecutorService;": {go: "java.NewCachedThreadPoolF($0)"}
+      "newSingleThreadScheduledExecutor()Ljava/util/concurrent/ScheduledExecutorService;": {go: "java.NewSingleThreadScheduledExecutor()"}
+      "newSingleThreadScheduledExecutor(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ScheduledExecutorService;": {go: "java.NewSingleThreadScheduledExecutorF($0)"}
+
+  java/util/concurrent/ThreadFactory:
+    go: java.ThreadFactory
+    members:
+      "newThread(Ljava/lang/Runnable;)Ljava/lang/Thread;": {go: "$recv($0)"}
+
+  java/util/concurrent/ScheduledExecutorService:
+    go: "*java.ScheduledExecutor"
+    supers: [java/util/concurrent/ExecutorService]
+    members:
+      "schedule(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: Schedule}
+      "schedule(Ljava/util/concurrent/Callable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: ScheduleCallable}
+      "scheduleAtFixedRate(Ljava/lang/Runnable;JJLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: ScheduleAtFixedRate}
+      "scheduleWithFixedDelay(Ljava/lang/Runnable;JJLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: ScheduleWithFixedDelay}
+
+  java/util/concurrent/ScheduledFuture:
+    go: "*java.ScheduledTask"
+    supers: [java/util/concurrent/Future]
+    members:
+      "getDelay(Ljava/util/concurrent/TimeUnit;)J": {go: GetDelay}
+
+  java/util/concurrent/BlockingQueue:
+    go: java.BlockingQueue
+    supers: [java/util/Queue]
+    members:
+      "put(Ljava/lang/Object;)V": {go: "$recv.Put($th, $0)", thread: true}
+      "take()Ljava/lang/Object;": {go: "$recv.Take($th)", thread: true}
+      "offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.OfferFor($th, $0, $1, $2)", thread: true}
+      "poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;": {go: "$recv.PollFor($th, $0, $1)", thread: true}
+      "remainingCapacity()I": {go: RemainingCapacity}
+      "drainTo(Ljava/util/Collection;)I": {go: DrainTo}
+  java/util/concurrent/LinkedBlockingQueue:
+    go: "*java.LinkedBlockingQueue"
+    supers: [java/util/concurrent/BlockingQueue]
+    members:
+      "<init>()V": {go: "java.NewLinkedBlockingQueue()"}
+      "<init>(I)V": {go: "java.NewLinkedBlockingQueueCap($0)"}
 
   java/util/concurrent/Future:
     go: java.Future

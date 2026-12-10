@@ -713,3 +713,34 @@ func (d *ArrayDeque) Stream() *Stream       { return streamOfIterable(d) }
 func (d *ArrayDeque) ContainsAll(c Collection) bool {
 	return containsAll(d, c)
 }
+
+// check throws ConcurrentModificationException when the list the view
+// was made from has changed in size since, as every method of the
+// JDK's sublist does.
+func (s *subList) check() {
+	if s.parent.modCount != s.expected {
+		panic(newConcurrentModification())
+	}
+}
+
+func (s *subList) Size() int32                   { s.check(); return s.listBase.Size() }
+func (s *subList) IsEmpty() bool                 { s.check(); return s.listBase.IsEmpty() }
+func (s *subList) Get(i int32) any               { s.check(); return s.listBase.Get(i) }
+func (s *subList) Set(i int32, e any) any        { s.check(); return s.listBase.Set(i, e) }
+func (s *subList) IndexOf(o any) int32           { s.check(); return s.listBase.IndexOf(o) }
+func (s *subList) LastIndexOf(o any) int32       { s.check(); return s.listBase.LastIndexOf(o) }
+func (s *subList) Contains(o any) bool           { s.check(); return s.listBase.Contains(o) }
+func (s *subList) ContainsAll(c Collection) bool { s.check(); return s.listBase.ContainsAll(c) }
+func (s *subList) ToArray() []any                { s.check(); return s.listBase.ToArray() }
+func (s *subList) Stream() *Stream               { s.check(); return s.listBase.Stream() }
+func (s *subList) ForEach(f Consumer)            { s.check(); s.listBase.ForEach(f) }
+func (s *subList) Equals(o any) bool             { s.check(); return s.listBase.Equals(o) }
+func (s *subList) HashCode() int32               { s.check(); return s.listBase.HashCode() }
+func (s *subList) ToString() string              { s.check(); return s.listBase.ToString() }
+func (s *subList) Sort(c Comparator)             { s.check(); s.listBase.Sort(c) }
+func (s *subList) ReplaceAll(op UnaryOperator)   { s.check(); s.listBase.ReplaceAll(op) }
+func (s *subList) GetFirst() any                 { s.check(); return s.listBase.GetFirst() }
+func (s *subList) GetLast() any                  { s.check(); return s.listBase.GetLast() }
+func (s *subList) Iterator() Iterator            { s.check(); return s.listBase.Iterator() }
+func (s *subList) ListIterator() *ListIterator   { s.check(); return s.listBase.ListIterator() }
+func (s *subList) SubList(from, to int32) List   { s.check(); return s.listBase.SubList(from, to) }

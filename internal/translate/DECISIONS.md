@@ -1,0 +1,374 @@
+# Judgement calls in the translator and rt/java
+
+Each entry: the question, the choice, the alternatives, why, and what
+it costs to reverse. The maker of these decisions does not accept
+them; they are here to be reviewed. The ones most worth a second
+opinion are marked **review first**.
+
+Evidence kinds follow the repository's rule: *measured* means run
+against the JVM in a differential case, *sourced* means read from the
+JDK's source or documentation, *recalled* means from memory of the
+JDK's behaviour without a check, *judgement* means a design choice.
+
+## D1. Generic JDK types are erased — **review first**
+
+- **Question.** encoding.md says type arguments are kept
+  (`List<String>` is a Go type that knows its element type). Should
+  `rt/java`'s collections, `Optional` and `Stream` be Go generics?
+- **Choice.** No. They are erased: elements are `any`, the JDK's
+  functional interfaces are func types over `any` and the primitives,
+  and the translator inserts the checkcast javac inserts, from the
+  expression's static type.
+- **Alternatives.** Go generic collections (`java.List[T]`). Rejected
+  because Java's generics are erased and its programs rely on it: raw
+  types, wildcards (`List<? extends Number>` has no Go type),
+  heap pollution that surfaces as a `ClassCastException` at the use
+  and not at the insertion, one `ArrayList` seen as `List<Object>` and
+  `List<String>`, bridge methods. A generic Go encoding has to refuse
+  or special-case all of these.
+- **Why.** Faithfulness first: the erased encoding is the JVM's own,
+  so it has the JVM's behaviour in every corner, including where a
+  cast fails. Pack types may still spell type arguments (`$T0`), which
+  the JDBC and fake packs use.
+- **Evidence.** Measured: the cases `generics`, `collections_list`,
+  `optional_streams`, `comparable_sort` pass.
+- **Cost of this choice.** Boxing of primitives in collections, as on
+  the JVM, and type assertions at reads.
+- **Reversal.** Very high: it is the representation rule every
+  conversion in `conv.go` and every signature in `rt/java` is built
+  on. It deviates from the contract's wording; encoding.md should be
+  amended or this decision overturned before more is built on it.
+
+## D2. Arrays are typed Go slices; covariance is refused or copied
+
+- **Question.** Java arrays are covariant (`String[]` is an
+  `Object[]`); Go slices are not.
+- **Choice.** `T[]` is `[]T` in the element's Go representation. A
+  `String[]` used as an `Object[]` is a diagnostic
+  (`array-covariance`), except as a varargs argument, where the
+  elements are copied into a `[]any`. Templates that take arrays of
+  any reference type use `$Nraw`/`$Nconv`.
+- **Alternatives.** Every reference array as `[]any` with a recorded
+  element class (uniform and covariant, and it makes `ArrayStoreException`
+  possible). Rejected for now: arrays of strings and of application
+  classes would lose their Go types everywhere, and array-heavy code
+  is rare in services.
+- **Why.** Typed slices keep the common case simple and fast. The copy
+  for varargs changes behaviour only if the callee writes into the
+  array, which is declared in README as a known difference.
+- **Evidence.** Measured for what is supported (`arrays_basic`);
+  judgement for the copy.
+- **Reversal.** Medium: `conv.go`'s array cases and the array helpers
+  in `rt/java/array.go`.
+
+## D3. `==` on two strings is a diagnostic — **review first**
+
+- **Question.** Java's `==` on strings compares references. A Go
+  string has no identity.
+- **Choice.** `a == b` where both are `String` typed and neither is
+  the null literal is a diagnostic (`string-identity`).
+- **Alternatives.** Translate as value equality (right for interned
+  literals and constants, wrong for computed strings, and silently
+  so); give strings identity by boxing every string (pays on every
+  string operation for a comparison that is almost always a bug in the
+  source).
+- **Why.** Default-deny: the two candidate translations each give a
+  wrong answer for some programs, and the construct is usually a
+  latent bug. A decision in the decisions file could later allow value
+  equality per site.
+- **Reversal.** Low: one branch in `expr.go` (`equality`).
+
+## D4. Strings are Go strings in WTF-8, with a sentinel for null
+
+- **Question.** How is `java.lang.String` represented?
+- **Choice.** A Go `string` holding the text as WTF-8 (UTF-8 that can
+  also hold unpaired surrogates), indexed by UTF-16 code unit by the
+  helpers. `null` in a `String`-typed variable is the sentinel
+  `java.NullString` (`"\xff"`, not valid WTF-8). In an `any`, null is
+  `nil` and never the sentinel.
+- **Alternatives.** `*string` (an allocation and a dereference per
+  use); a struct with a UTF-16 slice (fast `charAt`, slow interop with
+  Go and every pack).
+- **Why.** The contract's rule, and packs take and return Go strings.
+  `charAt` on ASCII strings is direct; others pay a scan.
+- **Reversal.** Very high.
+
+## D5. A regex engine written for this runtime, no dependency
+
+- **Question.** Java's regex flavour cannot be expressed in RE2. Port
+  gouml's engine, depend on `regexp2`, or build one?
+- **Choice.** A backtracking matcher in `rt/java/regex.go` and
+  `regex_parse.go`, built for Java's flavour, standard library only.
+- **Alternatives.** `github.com/dlclark/regexp2` (a .NET flavour:
+  different class syntax, no possessive quantifiers in the same form,
+  no Java property names, different errors); copying gouml's (it was
+  written for another representation of strings).
+- **Why.** The brief asks for the standard library unless a dependency
+  is truly needed, and the flavour differences would have needed a
+  translation layer as large as a parser. The engine works on UTF-16
+  code units, as `Matcher`'s indices do.
+- **Evidence.** Measured: `regex_basic` (groups, lookaround,
+  possessive, flags, `PatternSyntaxException` text).
+- **Cost.** Exponential blow-up on the same patterns that blow up on
+  the JVM; no memoisation.
+- **Reversal.** Low for callers (the `Pattern`/`Matcher` API is the
+  boundary).
+
+## D6. Class initialisation re-entrancy is by goroutine id
+
+- **Question.** JLS 12.4.2 lets the initialising thread re-enter a
+  class's initialisation. Static initialisers do not take the thread
+  token.
+- **Choice.** `java.ClassInit` records the id of the goroutine that is
+  initialising, read from `runtime.Stack`, on the slow path only.
+- **Alternatives.** Pass the token to every static access (every
+  method would take it); ignore re-entrancy (deadlock on the cyclic
+  static references ordinary code has).
+- **Why.** The fast path is one atomic load; the goroutine id is read
+  only while a class is still initialising.
+- **Reversal.** Low: one type in `rt/java/system.go`.
+
+## D7. A lambda runs with the calling thread's token — **review first**
+
+- **Question.** A lambda for a JDK functional interface (`Runnable`,
+  `Function`) has no token parameter. Which token does its body use?
+- **Choice.** The token bound to the goroutine that calls it
+  (`java.Cur`), falling back to the token of the method that created
+  it. Goroutines started by `rt/java` (threads, pool workers) are
+  bound; `java.RunMainThread` binds main; packs bind with
+  `java.Bind(th)`. `Cur` costs nothing until a second token has ever
+  been bound.
+- **Alternatives.** (a) Always the creator's token: wrong as soon as a
+  `Runnable` is handed to an executor, where a lock held by the
+  submitting thread would be re-entered by the worker. (b) Make every
+  JDK functional type take the token: every stream, comparator and
+  collection callback in `rt/java` would thread it through; a very
+  large change. (c) Goroutine-local lookup only: no fallback for packs
+  that do not bind.
+- **Why.** (a) is unsound for concurrency, which the owner made
+  required surface. The registry lookup reads the goroutine id (about
+  a microsecond), paid only by lambdas whose body needs the token and
+  only once a second thread exists.
+- **Evidence.** Measured: `threads_basic`, `executors_futures`,
+  `completable_future` (thread names seen inside lambdas).
+- **Risk.** A pack that runs translated lambdas on its own goroutines
+  without binding gets the creator's token, which is today's
+  behaviour. The fallback hides the omission.
+- **Reversal.** Medium: the capture sites in `call.go` and `conv.go`,
+  and `java.Cur`.
+
+## D8. Code the runtime calls without a token takes the bound one
+
+- **Question.** `toString`, `equals`, `compareTo`, `run` are called by
+  `rt/java` with no token. What if the application's implementation
+  needs one (it takes a lock)?
+- **Choice.** The exported forwarder passes `java.CurrentThread()`:
+  the token bound to the goroutine, or a fresh token when none is
+  bound.
+- **Alternatives.** A diagnostic (the previous behaviour: such a
+  method was not translated); thread the token through every runtime
+  call.
+- **Why.** With monitors supported, a synchronized `toString` or `run`
+  is ordinary. The fresh token on an unbound goroutine is wrong for
+  re-entrancy; it is listed as a known difference, and binding fixes
+  it.
+- **Reversal.** Low: one branch in `class.go`.
+
+## D9. Advised methods and local classes and the token
+
+- **Choice.** A method in `Args.Advised` always takes the token, as do
+  all the implementations of the same virtual method. A local or
+  anonymous class that needs the token captures it in a field at
+  construction and does not change the signatures of the methods it
+  overrides.
+- **Alternatives.** Threading the token into anonymous classes'
+  methods would change the Go interface of whatever they implement.
+- **Why.** Proxies need the token to find the transaction or security
+  context; a local class usually implements an interface whose
+  signature is not the translator's to change.
+- **Reversal.** Medium: `thread.go`.
+
+## D10. `volatile` is a lock striped by address
+
+- **Question.** Go has no volatile, and a plain racing read may be
+  hoisted out of a loop by the compiler.
+- **Choice.** A volatile field keeps its Go type; reads go through
+  `java.VGet(&f)` and writes through `java.VSet(&f, v)`, which take one
+  of 256 mutexes chosen by the field's address.
+- **Alternatives.** `atomic.Value` or typed atomics per field (changes
+  the field's type and every use; no generic atomic for strings and
+  interfaces); a single global lock.
+- **Why.** It gives the total order volatile promises with no change
+  to the struct layout. Compound operations stay non-atomic, as in
+  Java.
+- **Evidence.** Measured: `threads_basic` (a spin on a volatile flag).
+- **Reversal.** Low: `expr.go` (`lvalue.load`/`store`) and two
+  functions.
+
+## D11. Monitors live in the object header; other values use a table
+
+- **Choice.** `java.Object` has a pointer-sized field for the monitor,
+  created on first `synchronized`. Values with no header (strings,
+  boxes, arrays, runtime collections) get monitors from a global table
+  keyed by the value, never freed.
+- **Alternatives.** A table for everything (a leak for every object
+  ever locked); a monitor in every runtime type.
+- **Why.** `synchronized (this)` and synchronized methods are the
+  common forms. Locking on a string or a collection is rare and the
+  leak is bounded by the number of distinct such values.
+- **Cost.** Eight bytes per object.
+- **Reversal.** Low.
+
+## D12. ConcurrentHashMap: one writer lock, exact table order
+
+- **Question.** How faithful must `ConcurrentHashMap` be?
+- **Choice.** Its iteration order is reproduced exactly (table sizing,
+  growth points, the split of a bin on resize, the presize of
+  `putAll`), because programs print maps. Its concurrency is simpler
+  than the JDK's: one lock serialises writers and is held across the
+  functions given to `compute` and `merge`; readers take a short lock
+  on the table.
+- **Alternatives.** Per-bin locks as the JDK has (more concurrency,
+  much more code); a `sync.Map` (no order).
+- **Why.** Order is observable in output; the degree of write
+  concurrency is not. A function that updates the map it is called
+  from deadlocks here and is an error on the JVM.
+- **Evidence.** Measured: `concurrent_hashmap` (orders after growth,
+  with colliding keys, after `putAll` and the copy constructor).
+  Sourced: the resize and split rules, from the JDK 21 source.
+- **Reversal.** Low: one file.
+
+## D13. CompletableFuture follows the JDK's implementation, not its specification
+
+- **Question.** The order in which dependent stages run and how
+  exceptions are wrapped are implementation behaviour that programs
+  observe.
+- **Choice.** Dependents run most-recent-first, nested dependents are
+  moved onto the completing stage's stack as `postComplete` does, and
+  exceptions are wrapped in `CompletionException` exactly where the
+  JDK wraps them (`join` against `get`, `exceptionally` seeing the
+  stored exception).
+- **Evidence.** Measured: `completable_future`. Sourced: JDK 21's
+  `CompletableFuture`.
+- **Reversal.** Low: one file.
+
+## D14. Model fields `embed`, `is`, `supers`, and `lambda:` keys
+
+- **Question.** The pack model had no way to say that a type can be
+  extended, how to test for it, or what its supertypes are.
+- **Choice.** Three fields on `packs.ModelType` (a change outside this
+  package, kept minimal) and one key convention:
+  `"lambda:<name><descriptor>"` names the adapter that makes a lambda
+  a value of an interface-typed callback.
+- **Alternatives.** Deriving supertypes only from class files (fails
+  for JDK types, whose class files are not in the application jar);
+  a separate file for extensibility.
+- **Why.** The translator must know, for a framework type, the same
+  things it knows for an application class.
+- **Reversal.** Medium: three packs now use them.
+
+## D15. Member lookup starts at the receiver's static type
+
+- **Question.** javac names the class that declares a member, or for a
+  call through an interface the interface. Which type's model entry
+  applies?
+- **Choice.** The receiver's static type first, then its modelled
+  supertypes breadth-first, then the class javac names. A library
+  class that narrows an inherited method's result resolves to the
+  inherited entry.
+- **Why.** It lets a pack model a member once on an interface and
+  override it on a concrete type whose Go representation differs.
+- **Reversal.** Low: `findMember` in `call.go`.
+
+## D16. Requested methods, stubs, shells and tainting
+
+- **Choice.** A requested method with a diagnostic is a stub that
+  panics with `*java.NotTranslated`; it is in `NotEmitted`. A
+  translated method that can reach a stub is in `Tainted`. A class
+  whose type is mentioned by a requested class's declarations but that
+  was not requested is emitted as a shell, all stubs, so the package
+  compiles; diagnostics inside a shell are not reported.
+- **Alternatives.** Refusing the whole request when anything is
+  missing (nothing could be tried); omitting the unrequested types
+  (the package does not compile, as the pilot showed).
+- **Why.** The orchestrator decides per operation, from `NotEmitted`
+  and `Tainted`, what stays on Java. A stub that panics cannot return
+  a wrong answer.
+- **Risk.** Suppressing a shell's own diagnostics hides nothing that a
+  requested method depends on, because any use of a shell's member is
+  itself an `outside-closure` diagnostic. Worth a check by a reviewer.
+- **Reversal.** Low.
+
+## D17. Java names are kept; Go names are unique across the package
+
+- **Choice.** Classes, methods and fields keep their Java names; a
+  class name used by two packages in the request is qualified by its
+  package; Go keywords and predeclared names used as identifiers are
+  suffixed. The package is one Go package, so glue lives in it.
+- **Alternatives.** Exported Go names (`GetName`): readable from other
+  packages, but two Java members that differ only in the case of the
+  first letter would collide, and every name would differ from the
+  source.
+- **Why.** The contract; and `Symbols` makes the mapping explicit so
+  nothing has to derive names.
+- **Reversal.** High (every generator reads the names).
+
+## D18. Interfaces of the JDK that carry default methods
+
+- **Choice.** A Go interface for a JDK interface has only the abstract
+  methods (`Iterator` is `HasNext` and `Next`); a default method is a
+  helper that uses the implementation's own method when it has one
+  (`java.IteratorRemove`).
+- **Why.** An application class that implements `Iterator` without
+  `remove` must still be an `Iterator`.
+- **Reversal.** Low.
+
+## D19. Time zones: fixed offsets only
+
+- **Choice.** `ZoneId` is a fixed offset, with the region id kept for
+  `UTC`, `GMT` and `UT`. A region id (`Europe/Paris`) throws.
+- **Alternatives.** Go's `time.LoadLocation` (tz database rules; the
+  JDK ships its own copy, so results can differ at the edges).
+- **Why.** Default-deny. The JDBC pack asked for `OffsetDateTime`,
+  which needs offsets only.
+- **Reversal.** Low; zone rules are additive.
+
+## D20. Executor threads and process exit
+
+- **Choice.** Pool workers are threads that are not daemons, as on the
+  JVM: a program that never shuts a fixed pool down does not exit. A
+  cached pool's idle threads end after 60 seconds, as the JDK's do.
+  The common pool's threads are daemons.
+- **Alternatives.** Daemon workers everywhere (programs exit that
+  would hang on the JVM).
+- **Why.** The exit behaviour is observable. A generator that owns the
+  process's life cycle can ignore it by not using `RunMain`.
+- **Reversal.** Low.
+
+## D21. The readiness tool compiles what it emits
+
+- **Question.** The orchestrator asked whether the translator could
+  check an emitted package cheaply and name the model entry at fault.
+- **Choice.** `CheckBuild` runs `go build` on the emitted package in a
+  scratch module and maps each compiler error to the Java method whose
+  Go function holds it. It does not name the model entry.
+- **Alternatives.** Type-checking each template against the pack's Go
+  API at translation time with `go/types` (the translator would need
+  the packs' sources and a typed expansion of every template; much
+  larger); annotating emitted code with the model entry of each
+  expansion (possible later: a comment per expansion would let
+  `CheckBuild` name it).
+- **Why.** It is cheap (seconds) and finds every such mistake. On its
+  first run on the pilot it found that types mentioned only in
+  declarations were not emitted (they are shells now, D16).
+- **Reversal.** None needed; it is additive.
+
+## D22. The corpus: few broad cases
+
+- **Choice.** 56 cases, each exercising tens of behaviours, where the
+  brief asked for well over 100.
+- **Why.** Honest account: the time went to the runtime breadth the
+  owner added (regex, concurrency) and to the pilot. Broad cases find
+  as much as narrow ones but localise failures worse, and the count is
+  below what was asked.
+- **Reversal.** Additive: more cases.

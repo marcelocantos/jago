@@ -1,0 +1,16 @@
+[Hello, Wörld!][Hello, Wörld!][Hello, Wörld! 	][  Hello, Wörld!] false true [ x ][x] 17 13
+4 4 17 17 12 0 -1 19 -1 0 true true true q 113 quick brown true
+THE QUICK BROWN FOX the quick brown fox The quick br0wn f0x The slow brown fox Th* q**ck br*wn f*x The_quick brown fox quick The fox brown The quick brown fox! true false a\b\c ba xxx||
+10 4 -1 0 1 true true true -1739336029 0 2112 2112 false true
+[a, b, , c]4 [a, b, , c, , ]6 [a, b,,c,,]2 [a, b, , c, , ]6 []1 []0 [, a, , b]4 [a, b, c]3 [b, , :and:f]3 [b, , :and:f, , ]5 [a, b, c]3 [a, |, b]3 [a, b]2 [2024, 01, 02, 03, 04]5 
+a-b-c x, y |3.0truec7hinull bc ok copy |50%    ab|cd   |00042|ff|3.14|1,234,567|true|z| 1.235e+04|null
+ehllo 532 1 4 3 3 128512 55357 3 b😀a 😀 3 bcd STRASSE 2 ǆǄ όσος
+ZB2-56781.5ctruenul 19 4 18 2 -56781.5ctruenul B2 false 123.0 18 false
+charAt: StringIndexOutOfBoundsException: Index 3 out of bounds for length 3
+substring: StringIndexOutOfBoundsException: Range [4, 3) out of bounds for length 3
+sub2: StringIndexOutOfBoundsException: Range [2, 1) out of bounds for length 3
+repeat: IllegalArgumentException: count is negative: -1
+sbInsert: StringIndexOutOfBoundsException: Range [9, 3) out of bounds for length 3
+sbDelete: StringIndexOutOfBoundsException: Range [2, 1) out of bounds for length 3
+codePointAt: StringIndexOutOfBoundsException: Index -1 out of bounds for length 3
+true true true false [a, b, c]     indent$ Title! Test true

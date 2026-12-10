@@ -1,0 +1,5 @@
+ArrayDeque: [z, a, b, c, d, e] 6 zzezez zaebdc [] falsefalsefalsetruenullnullnullnullnull
+pop:NSE(null) remove:NSE(null) element:NSE(null) getFirst:NSE(null) removeLast:NSE(null) addNull:NPE []
+f15,f6,f0,l1,l2,l5,l7,l10,l11,l13,l16,l17, | l17,l16,l13,l11,l10,l7,l5,l2,l1, [l2, l5, l11, l13, l16] 5
+LinkedList: [z, a, b, c, d, e] 6 zzezez zaebdc [] falsefalsefalsetruenullnullnullnullnull
+pop:NSE(null) remove:NSE(null) element:NSE(null) getFirst:NSE(null) removeLast:NSE(null) addNull:ok [null]

@@ -103,6 +103,16 @@ types:
     go: string
     supers: [java/lang/CharSequence, java/lang/Comparable]
     members:
+      "subSequence(II)Ljava/lang/CharSequence;": {go: "java.SAny(java.StringSubstring($recv, $0, $1))"}
+      "contentEquals(Ljava/lang/CharSequence;)Z": {go: "java.StringContentEquals($recv, $0)"}
+      "regionMatches(ILjava/lang/String;II)Z": {go: "java.StringRegionMatches($recv, false, $0, $1, $2, $3)"}
+      "regionMatches(ZILjava/lang/String;II)Z": {go: "java.StringRegionMatches($recv, $0, $1, $2, $3, $4)"}
+      "copyValueOf([CII)Ljava/lang/String;": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
+      "codePointCount(II)I": {go: "java.StringCodePointCount($recv, $0, $1)"}
+      "codePoints()Ljava/util/stream/IntStream;": {go: "java.StringCodePoints($recv)"}
+      "offsetByCodePoints(II)I": {go: "java.StringOffsetByCodePoints($recv, $0, $1)"}
+      "indent(I)Ljava/lang/String;": {go: "java.StringIndent($recv, $0)"}
+      "transform(Ljava/util/function/Function;)Ljava/lang/Object;": {go: "$0(java.SAny($recv))"}
       "lines()Ljava/util/stream/Stream;": {go: "java.StringLines($recv)"}
       "stripIndent()Ljava/lang/String;": {go: "java.StringStripIndent($recv)"}
       "translateEscapes()Ljava/lang/String;": {go: "java.StringTranslateEscapes($recv)"}
@@ -465,6 +475,14 @@ types:
     go: "*uint16"
     supers: [java/lang/Comparable]
     members:
+      "isLetter(I)Z": {go: "java.CharacterIsLetterCP($0)"}
+      "isDigit(I)Z": {go: "java.CharacterIsDigitCP($0)"}
+      "isLetterOrDigit(I)Z": {go: "java.CharacterIsLetterOrDigitCP($0)"}
+      "isWhitespace(I)Z": {go: "java.CharacterIsWhitespaceCP($0)"}
+      "isUpperCase(I)Z": {go: "java.CharacterIsUpperCaseCP($0)"}
+      "isLowerCase(I)Z": {go: "java.CharacterIsLowerCaseCP($0)"}
+      "toUpperCase(I)I": {go: "java.CharacterToUpperCaseCP($0)"}
+      "toLowerCase(I)I": {go: "java.CharacterToLowerCaseCP($0)"}
       "charCount(I)I": {go: "java.CharacterCharCount($0)"}
       "getType(C)I": {go: "java.CharacterGetType(int32($0))"}
       "getType(I)I": {go: "java.CharacterGetType($0)"}

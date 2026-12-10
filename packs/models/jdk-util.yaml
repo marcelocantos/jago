@@ -58,7 +58,7 @@ types:
       "stream()Ljava/util/stream/Stream;": {go: Stream}
       "forEach(Ljava/util/function/Consumer;)V": {go: ForEach}
       "toArray()[Ljava/lang/Object;": {go: ToArray}
-      "toArray([Ljava/lang/Object;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "toArray([Ljava/lang/Object;)[Ljava/lang/Object;": {go: "java.CollectionToArrayInto[$R]($recv.ToArray(), $0raw)"}
       "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
       "hashCode()I": {go: HashCode}
@@ -141,6 +141,8 @@ types:
     go: java.Deque
     supers: [java/util/Queue]
     members:
+      "removeFirstOccurrence(Ljava/lang/Object;)Z": {go: "java.DequeRemoveFirstOccurrence($recv, $0)"}
+      "removeLastOccurrence(Ljava/lang/Object;)Z": {go: "java.DequeRemoveLastOccurrence($recv, $0)"}
       "push(Ljava/lang/Object;)V": {go: Push}
       "pop()Ljava/lang/Object;": {go: Pop}
       "addFirst(Ljava/lang/Object;)V": {go: AddFirst}
@@ -162,6 +164,7 @@ types:
     is: "*java.ArrayDeque"
     supers: [java/util/Deque]
     members:
+      "<init>(I)V": {go: "java.NewArrayDeque()"}
       "<init>()V": {go: "java.NewArrayDeque()"}
       "<init>(Ljava/util/Collection;)V": {go: "java.NewArrayDequeOf($0)"}
 
@@ -206,6 +209,7 @@ types:
     go: "*java.TreeSet"
     supers: [java/util/Set]
     members: &sortedset
+      "comparator()Ljava/util/Comparator;": {go: Comparator}
       "first()Ljava/lang/Object;": {go: First}
       "last()Ljava/lang/Object;": {go: Last}
       "headSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.HeadSet($0).(*java.TreeSet)"}
@@ -215,6 +219,9 @@ types:
     go: "*java.TreeSet"
     supers: [java/util/SortedSet]
     members: &navigableset
+      "headSet(Ljava/lang/Object;Z)Ljava/util/NavigableSet;": {go: HeadSetInclusive}
+      "tailSet(Ljava/lang/Object;Z)Ljava/util/NavigableSet;": {go: TailSetInclusive}
+      "subSet(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableSet;": {go: SubSetInclusive}
       "floor(Ljava/lang/Object;)Ljava/lang/Object;": {go: Floor}
       "ceiling(Ljava/lang/Object;)Ljava/lang/Object;": {go: Ceiling}
       "lower(Ljava/lang/Object;)Ljava/lang/Object;": {go: Lower}
@@ -352,6 +359,11 @@ types:
     go: "*java.TreeMap"
     supers: [java/util/NavigableMap]
     members:
+      "<init>(Ljava/util/SortedMap;)V": {go: "java.NewTreeMapOfSorted($0)"}
+      "comparator()Ljava/util/Comparator;": {go: Comparator}
+      "navigableKeySet()Ljava/util/NavigableSet;": {go: KeySetSorted}
+      "descendingKeySet()Ljava/util/NavigableSet;": {go: DescendingKeySetSorted}
+      "subMap(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableMap;": {go: SubMapInclusive}
       "<init>()V": {go: "java.NewTreeMap()"}
       "<init>(Ljava/util/Comparator;)V": {go: "java.NewTreeMapWith($0)"}
       "<init>(Ljava/util/Map;)V": {go: "java.NewTreeMapOf($0)"}
@@ -473,6 +485,11 @@ types:
 
   java/util/Collections:
     members:
+      "binarySearch(Ljava/util/List;Ljava/lang/Object;)I": {go: "java.CollectionsBinarySearch($0, $1, nil)"}
+      "binarySearch(Ljava/util/List;Ljava/lang/Object;Ljava/util/Comparator;)I": {go: "java.CollectionsBinarySearch($0, $1, $2)"}
+      "rotate(Ljava/util/List;I)V": {go: "java.CollectionsRotate($0, $1)"}
+      "fill(Ljava/util/List;Ljava/lang/Object;)V": {go: "java.CollectionsFill($0, $1)"}
+      "disjoint(Ljava/util/Collection;Ljava/util/Collection;)Z": {go: "java.CollectionsDisjoint($0, $1)"}
       "sort(Ljava/util/List;)V": {go: "java.CollectionsSort($0)"}
       "sort(Ljava/util/List;Ljava/util/Comparator;)V": {go: "$0.Sort($1)"}
       "reverse(Ljava/util/List;)V": {go: "java.CollectionsReverse($0)"}

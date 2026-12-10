@@ -475,9 +475,52 @@ func StringToLowerCase(s string) string {
 			b.WriteString("i̇")
 			continue
 		}
+		if r == 'Σ' && finalSigma(s, i-n, i) {
+			b.WriteString("ς")
+			continue
+		}
 		writeRune(&b, unicode.ToLower(r))
 	}
 	return b.String()
+}
+
+// finalSigma reports whether the capital sigma at s[at:after] ends a
+// word: a cased letter comes before it and none after, skipping the
+// characters that case mapping ignores. It lowercases to the final
+// form then.
+func finalSigma(s string, at, after int) bool {
+	cased := func(r rune) bool {
+		return unicode.IsUpper(r) || unicode.IsLower(r) || unicode.IsTitle(r) || unicode.Is(unicode.Other_Lowercase, r) || unicode.Is(unicode.Other_Uppercase, r)
+	}
+	ignorable := func(r rune) bool {
+		switch r {
+		case '\'', '.', ':', '^', '`', 0xA8, 0xAD, 0xAF, 0xB4, 0xB7, 0xB8, 0x2018, 0x2019, 0x2024, 0x2027:
+			return true
+		}
+		return unicode.In(r, unicode.Mn, unicode.Me, unicode.Cf, unicode.Lm, unicode.Sk)
+	}
+	before := false
+	for i := at; i > 0; {
+		r, n := utf8.DecodeLastRuneInString(s[:i])
+		i -= n
+		if ignorable(r) {
+			continue
+		}
+		before = cased(r)
+		break
+	}
+	if !before {
+		return false
+	}
+	for i := after; i < len(s); {
+		r, n := utf8.DecodeRuneInString(s[i:])
+		i += n
+		if ignorable(r) {
+			continue
+		}
+		return !cased(r)
+	}
+	return true
 }
 
 // StringReplaceChar is String.replace(char, char).

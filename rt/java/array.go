@@ -401,6 +401,27 @@ func CollectionToArray[S ~[]E, E any](elems []any) S {
 	return out
 }
 
+// CollectionToArrayInto is Collection.toArray(T[]): the given array is
+// filled and returned when it is long enough, with a null after the
+// last element when it is longer; otherwise a new array of the same
+// type is returned.
+func CollectionToArrayInto[S ~[]E, E any](elems []any, into S) S {
+	if into == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if len(into) < len(elems) {
+		return CollectionToArray[S](elems)
+	}
+	for i, e := range elems {
+		into[i] = As[E](e)
+	}
+	if len(into) > len(elems) {
+		var zero E
+		into[len(elems)] = zero
+	}
+	return into
+}
+
 // Closeable is java.lang.AutoCloseable and java.io.Closeable.
 type Closeable interface {
 	Close()

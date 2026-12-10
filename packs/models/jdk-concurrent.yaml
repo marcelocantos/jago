@@ -29,6 +29,7 @@ types:
   java/util/concurrent/atomic/AtomicInteger:
     go: "*java.AtomicInteger"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>()V": {go: "java.NewAtomicInteger(0)"}
       "<init>(I)V": {go: "java.NewAtomicInteger($0)"}
       "get()I": {go: Get}
@@ -47,6 +48,7 @@ types:
   java/util/concurrent/atomic/AtomicLong:
     go: "*java.AtomicLong"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>()V": {go: "java.NewAtomicLong(0)"}
       "<init>(J)V": {go: "java.NewAtomicLong($0)"}
       "get()J": {go: Get}
@@ -63,6 +65,7 @@ types:
   java/util/concurrent/atomic/AtomicBoolean:
     go: "*java.AtomicBoolean"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>()V": {go: "java.NewAtomicBoolean(false)"}
       "get()Z": {go: Get}
       "getAndSet(Z)Z": {go: GetAndSet}
@@ -71,6 +74,7 @@ types:
   java/util/concurrent/atomic/AtomicReference:
     go: "*java.AtomicReference"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>(Ljava/lang/Object;)V": {go: "java.NewAtomicReference($0)"}
       "get()Ljava/lang/Object;": {go: Get}
       "getAndSet(Ljava/lang/Object;)Ljava/lang/Object;": {go: GetAndSet}
@@ -81,6 +85,7 @@ types:
   java/util/concurrent/atomic/LongAdder:
     go: "*java.LongAdder"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>()V": {go: "java.NewLongAdder()"}
       "add(J)V": {go: Add}
       "increment()V": {go: Increment}
@@ -92,6 +97,7 @@ types:
   java/util/concurrent/atomic/AtomicIntegerArray:
     go: "*java.AtomicIntegerArray"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>(I)V": {go: "java.NewAtomicIntegerArray($0)"}
       "length()I": {go: Length}
       "set(II)V": {go: Set}
@@ -144,9 +150,11 @@ types:
   java/util/concurrent/locks/ReentrantReadWriteLock$ReadLock:
     go: java.Lock
     supers: [java/util/concurrent/locks/Lock]
+    members:
   java/util/concurrent/locks/ReentrantReadWriteLock$WriteLock:
     go: java.Lock
     supers: [java/util/concurrent/locks/Lock]
+    members:
 
   java/util/concurrent/CountDownLatch:
     go: "*java.CountDownLatch"

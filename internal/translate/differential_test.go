@@ -330,10 +330,13 @@ func rewriteImports(t testing.TB, dir string) {
 
 // emitCase translates one case into the module and returns the
 // diagnostics.
+// emitCaseCover makes emitCase translate with Args.Cover (TestJDKCoverage).
+var emitCaseCover bool
+
 func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
 	t.Helper()
 	pkg := "cases/" + name
-	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg)}
+	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg), Cover: emitCaseCover}
 	caseDir := filepath.Join("testdata", "cases", name)
 	// advised.txt lists the methods a case treats as advised, one per
 	// line; the proxies the generators would write are in *.go.txt

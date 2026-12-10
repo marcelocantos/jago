@@ -346,6 +346,7 @@ types:
   java/util/IntSummaryStatistics:
     go: "*java.IntSummaryStatistics"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "getCount()J": {go: GetCount}
       "getSum()J": {go: GetSum}
       "getMin()I": {go: GetMin}

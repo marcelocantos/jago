@@ -348,6 +348,7 @@ func Equals(a, b any) bool {
 		y, ok := b.(*float32)
 		return ok && FloatToIntBits(*x) == FloatToIntBits(*y)
 	case interface{ Equals(any) bool }:
+		checkOverride(a, "equals")
 		return x.Equals(b)
 	case nil:
 		panic(NewNullPointerException(NullString))
@@ -411,6 +412,7 @@ func HashCode(x any) int32 {
 	case *float32:
 		return FloatToIntBits(*v)
 	case interface{ HashCode() int32 }:
+		checkOverride(x, "hashCode")
 		return v.HashCode()
 	case nil:
 		panic(NewNullPointerException(NullString))
@@ -480,6 +482,7 @@ func ToString(x any) string {
 	case *float32:
 		return FloatToString(*v)
 	case interface{ ToString() string }:
+		checkOverride(x, "toString")
 		return v.ToString()
 	case nil:
 		panic(NewNullPointerException(NullString))
@@ -745,3 +748,29 @@ func MatchAccess[T any](read func() T) T {
 // value discarded (JLS 15.11.1, 15.12.4.1). The qualifier's value is not
 // null-checked: a static access through null does not throw.
 func After[Q, T any](_ Q, p *T) *T { return p }
+
+// DeniedObjectOverrides is the deny table of D83 (for its test).
+func DeniedObjectOverrides() map[string]bool { return deniedObjectOverrides }
+
+// checkOverride refuses a JDK class's override of an Object method that
+// the model prunes for want of evidence, on the routes the translator
+// cannot see (D83).
+func checkOverride(x any, m string) {
+	if len(deniedObjectOverrides) == 0 {
+		return
+	}
+	if c, ok := x.(interface{ Class_() *Class }); ok {
+		if n := c.Class_().name; deniedObjectOverrides[n+"#"+m] {
+			panic(&NotModelled{What: n + "." + m + "()"})
+		}
+	}
+}
+
+// NotModelled is the panic value of a JDK member the model prunes,
+// reached through dynamic dispatch the translator could not refuse
+// (D83). Like NotTranslated it is not a Java throwable.
+type NotModelled struct{ What string }
+
+func (n *NotModelled) Error() string {
+	return "jago: " + n.What + " has no evidence and is not modelled (D83); the program reached it through dynamic dispatch"
+}

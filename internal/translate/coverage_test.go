@@ -7,42 +7,46 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
+	"runtime"
 	"sort"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/marcelocantos/jago/packs"
 )
 
-// Default-deny by evidence (D58). A JDK member stays in the model files
-// only when
+// Default-deny by evidence (D58), at the level of the operation (D82,
+// round 3's ruling: "Entry into a method containing a JDK call is too weak
+// a reason to admit every use of that member").
 //
-//   - gen: a generator exercised it (a method whose body resolved it ran,
-//     with Args.Cover) and agreed with the JVM on every seed; or
-//   - case: a hand-recorded differential case uses it and either it takes
-//     no arguments, or no generator family claims its type (scope.txt of
-//     each family), so there is nothing a generator would add; or
-//   - case25: a Java 22 to 25 case uses it (API a generator recorded on
-//     JDK 21 cannot reach; testdata/gen/case25-uses.txt); or
-//   - sam: a functional interface's abstract method, which is the
-//     interface's representation (D75); or
-//   - pack: a runtime pack's model probe or code needs it and no generator
-//     covers it yet (testdata/gen/pack-uses.txt, each line with the pack
-//     and the reason): kept so the pack keeps building, and named in the
-//     report for the architect.
+// Every generator and every case is translated with Args.Cover, which
+// wraps each use of a modelled member (a call, a field read, a
+// constructor, a lambda the runtime calls through a JDK functional
+// interface, an override the runtime calls) so that the run records the
+// members it used and so that one member can be mutated (rt/java
+// cover.go). A member keeps its place in the model only when a program
+// that uses it agrees with the JVM unmutated and disagrees with it when
+// the member is mutated: skipped (the call is not made, its zero value is
+// returned) or perturbed (its result changed). Then the comparison would
+// fail if the member's result, effect or exception were wrong:
 //
-// Every other member is removed from the model, so that its use is an
-// unmodelled-member diagnostic. TestJDKCoverage computes the table
-// (packs/models/jdk-coverage.tsv) and fails when the committed one is
-// stale or when a modelled member has no justification. With
-// JAGO_WRITE_COVERAGE=1 it writes the table and, in
-// testdata/gen/prune.txt (not committed), the members to remove from the
-// model files; the test fails while any remain (D75 says how the 293
-// were removed).
+//   - gen: a generator's seed (the family and seed are named);
+//   - case: a hand-recorded differential case;
+//   - case25: a Java 22 to 25 case, run when JAGO_JAVA25_HOME is set and
+//     otherwise read from testdata/gen/case25-uses.txt, which that run
+//     writes.
+//
+// Every other member is REMOVE: it is listed in testdata/gen/prune.txt
+// with JAGO_WRITE_COVERAGE=1, and the test fails while any remain.
+// TestJDKCoverage writes packs/models/jdk-coverage.tsv with
+// JAGO_WRITE_COVERAGE=1 and otherwise fails when it is stale.
 
 const coverageTable = "../../packs/models/jdk-coverage.tsv"
 
@@ -65,126 +69,75 @@ func modelMembers(pm *packs.Model) []memberRef {
 	return out
 }
 
-// noArgs is a member with nothing to generate: a field or constant, or
-// a method with no parameters.
-func noArgs(key string) bool {
-	key = strings.TrimPrefix(key, "lambda:")
-	i := strings.IndexByte(key, '(')
-	return i < 0 || strings.HasPrefix(key[i:], "()")
+// covRun is one run of a translated program and the output the JVM gave.
+type covRun struct {
+	source string // "gen lists seed 3", "case boxing"
+	kind   string // gen, case, case25
+	bin    string
+	args   []string
+	want   []byte
+	exit   int
+	used   map[string]bool
+	dur    time.Duration
 }
 
-// familyScopes reads scope.txt of each family: the model types (or
-// "type.member-prefix") the family's generator answers for.
-func familyScopes(t testing.TB, families []string) map[string][]string {
-	t.Helper()
-	out := map[string][]string{}
-	for _, f := range families {
-		data, err := os.ReadFile(filepath.Join("testdata", "gen", f, "scope.txt"))
-		if err != nil {
-			continue
-		}
-		for _, l := range strings.Split(string(data), "\n") {
-			l = strings.TrimSpace(l)
-			if l == "" || strings.HasPrefix(l, "#") {
-				continue
-			}
-			out[f] = append(out[f], l)
-		}
-	}
-	return out
-}
-
-func inScope(scopes map[string][]string, m memberRef) bool {
-	for _, lines := range scopes {
-		for _, l := range lines {
-			if l == m.typ || strings.HasPrefix(m.String(), l) && strings.Contains(l, ".") {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-// packUses reads testdata/gen/pack-uses.txt: "<member> <pack> <reason>".
-func packUses(t testing.TB) map[string]string {
-	t.Helper()
-	out := map[string]string{}
-	data, err := os.ReadFile(filepath.Join("testdata", "gen", "pack-uses.txt"))
+// run runs the program, with a mutation when ref is set, and reports
+// whether its output and exit status are the JVM's. It stops the program
+// at the first byte that leaves the JVM's output.
+func (r *covRun) run(cover, ref, mode string, limit time.Duration) (agrees bool, err error) {
+	cmd := exec.Command(r.bin, r.args...)
+	cmd.Env = append(os.Environ(), "JAGO_COVER_OUT="+cover, "JAGO_MUTATE="+ref, "JAGO_MUTATE_MODE="+mode)
+	out, err := cmd.StdoutPipe()
 	if err != nil {
-		return out
+		return false, err
 	}
-	for _, l := range strings.Split(string(data), "\n") {
-		l = strings.TrimSpace(l)
-		if l == "" || strings.HasPrefix(l, "#") {
-			continue
+	cmd.Stderr = io.Discard
+	if err := cmd.Start(); err != nil {
+		return false, err
+	}
+	timer := time.AfterFunc(limit, func() { _ = cmd.Process.Kill() })
+	defer timer.Stop()
+	br := bufio.NewReaderSize(out, 1<<16)
+	pos := 0
+	same := true
+	buf := make([]byte, 1<<16)
+	for {
+		n, rerr := br.Read(buf)
+		if n > 0 {
+			if pos+n > len(r.want) || !bytes.Equal(buf[:n], r.want[pos:pos+n]) {
+				same = false
+				_ = cmd.Process.Kill()
+				break
+			}
+			pos += n
 		}
-		f := strings.Fields(l)
-		if len(f) >= 2 {
-			out[f[0]] = f[1]
+		if rerr != nil {
+			break
 		}
 	}
-	return out
+	waitErr := cmd.Wait()
+	if !same || pos != len(r.want) {
+		return false, nil
+	}
+	exit := 0
+	if ee, ok := waitErr.(*exec.ExitError); ok {
+		exit = ee.ExitCode()
+		if !ee.Exited() {
+			return false, nil // killed: ran past the limit
+		}
+	} else if waitErr != nil {
+		return false, waitErr
+	}
+	return exit == r.exit, nil
 }
 
-// recentCaseUses is the members the Java 22 to 25 cases use. With
-// JAGO_JAVA25_HOME set it translates them (compiled by that JDK) and
-// checks, or with JAGO_WRITE_COVERAGE=1 writes, the committed list
-// testdata/gen/case25-uses.txt; without it, it reads the list.
-func recentCaseUses(t *testing.T, work string) map[memberRef][]string {
-	t.Helper()
-	file := filepath.Join("testdata", "gen", "case25-uses.txt")
-	out := map[memberRef][]string{}
-	var lines []string
-	if home, ok := jdkFor(25); ok && os.Getenv(java25EnvVar) != "" {
-		pm, err := packs.LoadModel()
-		if err != nil {
-			t.Fatal(err)
+func readCover(path string) map[string]bool {
+	out := map[string]bool{}
+	data, _ := os.ReadFile(path)
+	for _, l := range strings.Split(string(data), "\n") {
+		if ref, ok := strings.CutPrefix(l, "use "); ok {
+			out[ref] = true
 		}
-		loadTestPack(t, pm)
-		groups, rels := releaseGroups("cases", caseNames(t))
-		for _, rel := range rels {
-			if rel <= baseRelease {
-				continue
-			}
-			m := exportCorpusAt(t, filepath.Join(work, fmt.Sprint("recent", rel)), groups[rel], home, fmt.Sprint(rel))
-			for _, name := range groups[rel] {
-				res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, "cases/"+name)})
-				if err != nil {
-					t.Fatal(err)
-				}
-				for _, uses := range res.Uses {
-					for _, u := range uses {
-						lines = append(lines, u+" "+name)
-					}
-				}
-			}
-		}
-		sort.Strings(lines)
-		lines = slices.Compact(lines)
-		text := "# Generated by TestJDKCoverage with JAGO_JAVA25_HOME: the JDK members the Java 22 to 25 cases use.\n" + strings.Join(lines, "\n") + "\n"
-		if os.Getenv("JAGO_WRITE_COVERAGE") == "1" {
-			if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
-				t.Fatal(err)
-			}
-		} else if old, _ := os.ReadFile(file); string(old) != text {
-			t.Errorf("%s is stale: run with JAGO_JAVA25_HOME and JAGO_WRITE_COVERAGE=1", file)
-		}
-	} else {
-		data, _ := os.ReadFile(file)
-		for _, l := range strings.Split(string(data), "\n") {
-			if l != "" && !strings.HasPrefix(l, "#") {
-				lines = append(lines, l)
-			}
-		}
-	}
-	for _, l := range lines {
-		f := strings.Fields(l)
-		if len(f) != 2 {
-			continue
-		}
-		i := strings.IndexByte(f[0], '.')
-		ref := memberRef{f[0][:i], f[0][i+1:]}
-		out[ref] = appendOnce(out[ref], f[1])
 	}
 	return out
 }
@@ -194,12 +147,6 @@ func TestJDKCoverage(t *testing.T) {
 		t.Skip("the coverage table needs every generator and every case")
 	}
 	families := genFamilyNames(t)
-	var cases []string
-	for _, n := range caseNames(t) {
-		if caseRelease("cases", n) == baseRelease {
-			cases = append(cases, n)
-		}
-	}
 	work := t.TempDir()
 	root := filepath.Join(work, "mod")
 	pm, err := packs.LoadModel()
@@ -208,10 +155,10 @@ func TestJDKCoverage(t *testing.T) {
 	}
 	loadTestPack(t, pm)
 	writeModule(t, root)
-	m := exportGen(t, work, families, cases)
+	var runs []*covRun
 
-	// What each generator exercised and whether it agreed.
-	byGen := map[memberRef][]string{}
+	// The generators, every committed seed.
+	m := exportGen(t, work, families, nil)
 	for _, fam := range families {
 		classes := append(classesOf(m, "gen/"+fam), classesOf(m, "gen/common")...)
 		res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classes, Cover: true})
@@ -228,89 +175,194 @@ func TestJDKCoverage(t *testing.T) {
 			t.Errorf("%s: build: %v\n%s", fam, err, out)
 			continue
 		}
-		ran := map[string]bool{}
-		agreed := true
 		for _, s := range genSeeds(t, fam) {
-			want := readTrace(t, filepath.Join("testdata", "gen", fam, "trace-"+s.seed+".txt.gz"))
-			cov := filepath.Join(work, "cover-"+fam+"-"+s.seed)
-			cmd := exec.Command(bin, s.seed, s.ops)
-			cmd.Env = append(os.Environ(), "JAGO_COVER_OUT="+cov)
-			var stdout bytes.Buffer
-			cmd.Stdout = &stdout
-			_ = cmd.Run()
-			if _, _, _, _, bad := firstDivergence(want, stdout.Bytes()); bad {
-				agreed = false
-			}
-			if f, err := os.Open(cov); err == nil {
-				sc := bufio.NewScanner(f)
-				for sc.Scan() {
-					ran[sc.Text()] = true
-				}
-				f.Close()
-			}
-		}
-		if !agreed {
-			t.Errorf("%s: the generator disagrees with the JVM (TestGenerators says where); it covers nothing", fam)
-			continue
-		}
-		for meth, uses := range res.Uses {
-			if !ran[meth] {
-				continue
-			}
-			for _, u := range uses {
-				i := strings.IndexByte(u, '.')
-				ref := memberRef{u[:i], u[i+1:]}
-				byGen[ref] = appendOnce(byGen[ref], fam)
-			}
+			runs = append(runs, &covRun{source: "gen " + fam + " seed " + s.seed, kind: "gen", bin: bin, args: []string{s.seed, s.ops},
+				want: readTrace(t, filepath.Join("testdata", "gen", fam, "trace-"+s.seed+".txt.gz"))})
 		}
 	}
-	// What each case uses.
-	byCase := map[memberRef][]string{}
-	for _, name := range cases {
-		res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, "cases/"+name)})
+
+	// The cases, of every release whose JDK is at hand.
+	emitCaseCover = true
+	defer func() { emitCaseCover = false }()
+	groups, rels := releaseGroups("cases", caseNames(t))
+	var caseNamesRun []string
+	have25 := false
+	for _, rel := range rels {
+		home, ok := jdkFor(rel)
+		if !ok {
+			continue
+		}
+		if rel > baseRelease {
+			have25 = true
+		}
+		cm := exportCorpusAt(t, filepath.Join(work, fmt.Sprintf("jdk%d", rel)), groups[rel], home, fmt.Sprint(rel))
+		for _, name := range groups[rel] {
+			emitCase(t, cm, pm, root, name)
+			caseNamesRun = append(caseNamesRun, name)
+		}
+	}
+	bin := filepath.Join(work, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := goCmd(root, "build", "-o", bin+string(os.PathSeparator), "./cases/...").CombinedOutput(); err != nil {
+		t.Fatalf("the cases translated with Cover do not build: %v\n%s", err, out)
+	}
+	for _, name := range caseNamesRun {
+		want, err := os.ReadFile(filepath.Join("testdata", "cases", name, "expected.txt"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, uses := range res.Uses {
-			for _, u := range uses {
-				i := strings.IndexByte(u, '.')
-				ref := memberRef{u[:i], u[i+1:]}
-				byCase[ref] = appendOnce(byCase[ref], name)
+		exit := 0
+		if data, err := os.ReadFile(filepath.Join("testdata", "cases", name, "expected.exit")); err == nil {
+			fmt.Sscan(string(data), &exit)
+		}
+		kind := "case"
+		if caseRelease("cases", name) > baseRelease {
+			kind = "case25"
+		}
+		runs = append(runs, &covRun{source: kind + " " + name, kind: kind, bin: filepath.Join(bin, name), want: want, exit: exit})
+	}
+
+	// Unmutated: each program agrees with the JVM, and records what it uses.
+	type job struct {
+		r    *covRun
+		ref  string
+		mode string
+	}
+	parallel := func(jobs []job, do func(job)) {
+		ch := make(chan job)
+		var wg sync.WaitGroup
+		for w := 0; w < max(2, runtime.NumCPU()/2); w++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for j := range ch {
+					do(j)
+				}
+			}()
+		}
+		for _, j := range jobs {
+			ch <- j
+		}
+		close(ch)
+		wg.Wait()
+	}
+	var mu sync.Mutex
+	var jobs []job
+	for _, r := range runs {
+		jobs = append(jobs, job{r: r})
+	}
+	parallel(jobs, func(j job) {
+		cover := filepath.Join(work, fmt.Sprintf("cover-%p", j.r))
+		start := time.Now()
+		ok, err := j.r.run(cover, "", "", 10*time.Minute)
+		mu.Lock()
+		defer mu.Unlock()
+		j.r.dur = time.Since(start)
+		if err != nil || !ok {
+			t.Errorf("%s: the program does not agree with the JVM unmutated (TestGenerators and TestDifferential say where); it is no evidence: %v", j.r.source, err)
+			return
+		}
+		j.r.used = readCover(cover)
+	})
+
+	// Mutated: for each member, the cheapest programs that use it, until
+	// one disagrees.
+	users := map[string][]*covRun{}
+	for _, r := range runs {
+		for ref := range r.used {
+			users[ref] = append(users[ref], r)
+		}
+	}
+	evidence := map[string]string{}
+	kindOf := map[string]string{}
+	var refs []string
+	// Candidates in a fixed order, so that the table is the same on every
+	// run: the cases (cheapest) by name, then the generators' seeds.
+	rank := map[string]int{"case": 0, "case25": 1, "gen": 2}
+	for ref, rs := range users {
+		sort.SliceStable(rs, func(i, j int) bool {
+			if rank[rs[i].kind] != rank[rs[j].kind] {
+				return rank[rs[i].kind] < rank[rs[j].kind]
+			}
+			return rs[i].source < rs[j].source
+		})
+		refs = append(refs, ref)
+	}
+	sort.Strings(refs)
+	jobs = jobs[:0]
+	for _, ref := range refs {
+		jobs = append(jobs, job{ref: ref})
+	}
+	parallel(jobs, func(j job) {
+		rs := users[j.ref]
+		for i, r := range rs {
+			if i >= 12 {
+				break
+			}
+			for _, mode := range []string{"skip", "perturb"} {
+				limit := max(20*time.Second, 10*r.dur)
+				ok, err := r.run(filepath.Join(work, "cover-mut-"+strconv.Itoa(i)+"-"+mode+"-"+sanitize(j.ref)), j.ref, mode, limit)
+				if err != nil {
+					continue
+				}
+				if !ok {
+					mu.Lock()
+					evidence[j.ref] = r.source + " " + mode
+					kindOf[j.ref] = r.kind
+					mu.Unlock()
+					return
+				}
+			}
+		}
+	})
+
+	// The Java 22 to 25 cases: without their JDK, the evidence the last run
+	// with it wrote.
+	recentFile := filepath.Join("testdata", "gen", "case25-uses.txt")
+	if have25 {
+		var lines []string
+		for ref, ev := range evidence {
+			if kindOf[ref] == "case25" {
+				lines = append(lines, ref+"\t"+ev)
+			}
+		}
+		sort.Strings(lines)
+		text := "# Generated by TestJDKCoverage with JAGO_JAVA25_HOME: members whose only evidence is a Java 22 to 25 case (D82).\n" + strings.Join(lines, "\n") + "\n"
+		if os.Getenv("JAGO_WRITE_COVERAGE") == "1" {
+			if err := os.WriteFile(recentFile, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		} else if old, _ := os.ReadFile(recentFile); string(old) != text {
+			t.Errorf("%s is stale: run with JAGO_JAVA25_HOME and JAGO_WRITE_COVERAGE=1", recentFile)
+		}
+	} else {
+		data, _ := os.ReadFile(recentFile)
+		for _, l := range strings.Split(string(data), "\n") {
+			if l == "" || strings.HasPrefix(l, "#") {
+				continue
+			}
+			if ref, ev, ok := strings.Cut(l, "\t"); ok && evidence[ref] == "" {
+				evidence[ref], kindOf[ref] = ev, "case25"
 			}
 		}
 	}
-	scopes := familyScopes(t, families)
-	packed := packUses(t)
-	recent := recentCaseUses(t, work)
 
 	var table strings.Builder
 	table.WriteString("# Generated by TestJDKCoverage (internal/translate/coverage_test.go); do not edit.\n")
-	table.WriteString("# member\tkept by\tevidence\n")
+	table.WriteString("# member\tkept by\tevidence: the program whose output changes when the member is skipped or perturbed (D82)\n")
 	var prune []string
 	counts := map[string]int{}
 	for _, ref := range modelMembers(pm) {
-		var by, ev string
-		switch {
-		case len(byGen[ref]) > 0:
-			by, ev = "gen", strings.Join(byGen[ref], ",")
-		case len(byCase[ref]) > 0 && noArgs(ref.key):
-			by, ev = "case-noargs", first3(byCase[ref])
-		case len(byCase[ref]) > 0 && !inScope(scopes, ref):
-			by, ev = "case", first3(byCase[ref])
-		case len(recent[ref]) > 0:
-			// The Java 22 to 25 API: a generator recorded on JDK 21 cannot
-			// exercise it, so its case is the evidence.
-			by, ev = "case25", first3(recent[ref])
-		case packed[ref.String()] != "":
-			by, ev = "pack", packed[ref.String()]
-		case strings.HasPrefix(pm.Types[ref.typ].Members[ref.key].Go, "$recv("):
-			// A functional interface's abstract method is the interface's
-			// Go representation (a func value): it goes with the type, not
-			// on its own (D75).
-			by, ev = "sam", "the interface's representation"
-		default:
-			by = "REMOVE"
+		by, ev := "REMOVE", ""
+		if e := evidence[ref.String()]; e != "" {
+			by, ev = kindOf[ref.String()], e
+		} else {
 			prune = append(prune, ref.String())
+			if len(users[ref.String()]) > 0 {
+				ev = "used by " + users[ref.String()][0].source + ", unchanged when mutated"
+			}
 		}
 		counts[pm.Pack[ref.typ]+" "+by]++
 		fmt.Fprintf(&table, "%s\t%s\t%s\n", ref, by, ev)
@@ -342,8 +394,17 @@ func TestJDKCoverage(t *testing.T) {
 		if len(show) > 40 {
 			show = show[:40]
 		}
-		t.Errorf("%d modelled JDK members have no evidence (default-deny, D58); remove them or cover them:\n%s", len(prune), strings.Join(show, "\n"))
+		t.Errorf("%d modelled JDK members have no operation-level evidence (D58, D82); remove them or cover them:\n%s", len(prune), strings.Join(show, "\n"))
 	}
+}
+
+func sanitize(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '/' || r == '(' || r == ')' || r == ';' || r == '[' || r == '<' || r == '>' || r == '$' {
+			return '_'
+		}
+		return r
+	}, s)
 }
 
 func appendOnce(l []string, s string) []string {

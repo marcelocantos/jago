@@ -100,6 +100,9 @@ type methodInfo struct {
 	virtual bool   // split into a dispatcher and __impl
 	root    bool   // emits the dispatcher
 	forward string // exported name the runtime calls ("ToString")
+	// forwardRef is the model entry the forwarder implements ("type.key"),
+	// for Args.Cover.
+	forwardRef string
 	// forwardTh is set when the modelled member this method overrides
 	// is thread: true: the runtime passes the token to the forwarder,
 	// so the method takes it.
@@ -1406,6 +1409,7 @@ func (tr *translator) noteOverride(cls string, m *methodInfo, st string) {
 		}
 	}
 	tr.uses[key][st+"."+mk] = true
+	m.forwardRef = st + "." + mk
 }
 
 // modelSupertypes lists the modelled (JDK and framework) types an

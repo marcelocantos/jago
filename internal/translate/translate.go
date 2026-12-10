@@ -279,6 +279,10 @@ type translator struct {
 	slots    map[string]*slot // family root + "|" + name + desc
 	topNames map[string]bool  // package-level Go names in use
 
+	// lastRef is the model entry the last lookup resolved ("type.key"),
+	// for Args.Cover's instrumentation.
+	lastRef string
+
 	// methodGoIDs and methodAlt keep two Java methods whose Go names
 	// meet apart (nameMembers).
 	methodGoIDs, methodAlt map[string]string

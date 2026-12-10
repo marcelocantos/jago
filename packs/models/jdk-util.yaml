@@ -447,6 +447,7 @@ types:
   java/util/Locale:
     go: "*java.Locale"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       ROOT: {go: "java.LocaleROOT"}
       ENGLISH: {go: "java.LocaleENGLISH"}
       FRENCH: {go: "java.LocaleFRENCH"}
@@ -679,6 +680,7 @@ types:
     go: "*java.Date"
     supers: [java/lang/Comparable]
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "<init>(J)V": {go: "java.NewDateMillis($0)"}
       "from(Ljava/time/Instant;)Ljava/util/Date;": {go: "java.DateFrom($0)"}
       "getTime()J": {go: GetTime}
@@ -751,6 +753,7 @@ types:
     go: "*java.Matcher"
     supers: [java/util/regex/MatchResult]
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "matches()Z": {go: Matches}
       "find()Z": {go: Find}
       "find(I)Z": {go: FindFrom}

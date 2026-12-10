@@ -498,12 +498,22 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 		b.WriteString(recv + m.goName + sig + " {\n" + stubBody(m, "an abstract method with no implementation in the converted classes") + "}\n\n")
 	}
 	if m.forward != "" && (!m.virtual || m.root) {
+		fret := ret
+		if tr.args.Cover && m.forwardRef != "" {
+			// The runtime's call of the override is a use of the member
+			// it overrides (D82); a mutation withholds it.
+			skip := "return"
+			if m.result.k != 'V' {
+				skip = "return *new(" + tr.goType(m.result) + ")"
+			}
+			fret = "if java.CoverOverride(" + lit(m.forwardRef) + ") { " + skip + " }\n" + ret
+		}
 		if m.thread() && !m.forwardTh {
 			// The runtime calls this without a token: the method runs
 			// with the one bound to the goroutine.
-			b.WriteString(recv + m.forward + "(" + strings.Join(decl[1:], ", ") + ")" + tr.resultGo(m) + " {\n" + ret + "this." + m.goName + "(" + strings.Join(append([]string{"java.CurrentThread()"}, names[1:]...), ", ") + ")\n}\n\n")
+			b.WriteString(recv + m.forward + "(" + strings.Join(decl[1:], ", ") + ")" + tr.resultGo(m) + " {\n" + fret + "this." + m.goName + "(" + strings.Join(append([]string{"java.CurrentThread()"}, names[1:]...), ", ") + ")\n}\n\n")
 		} else {
-			b.WriteString(recv + m.forward + sig + " {\n" + ret + "this." + m.goName + call + "\n}\n\n")
+			b.WriteString(recv + m.forward + sig + " {\n" + fret + "this." + m.goName + call + "\n}\n\n")
 		}
 	}
 	if m.slot != nil && m.slot.advised && !tr.advised[key] && (!m.virtual || m.root) {
@@ -901,7 +911,9 @@ func (f *fn) ctorCall(m *methodInfo, e *frontend.Node, delegates bool) string {
 	case "java/lang/Enum":
 		return "this.Enum.InitEnum(name_, ordinal_)"
 	}
+	tr.lastRef = ""
 	mm, _, ok := tr.lookupMember(s.Owner, "<init>", s.Desc)
+	ref := tr.lastRef
 	mt := tr.packs.Types[s.Owner]
 	if !ok || mt.Embed == "" || !bareName.MatchString(mm.Go) {
 		f.diagAt(e, "unmodelled-member", "constructor "+dotted(s.Owner)+s.Desc+" is not modelled as an init method of an embeddable type")
@@ -913,6 +925,17 @@ func (f *fn) ctorCall(m *methodInfo, e *frontend.Node, delegates bool) string {
 		args = append([]string{f.thArg(e)}, args...)
 	}
 	base := mt.Embed[strings.LastIndexByte(mt.Embed, '.')+1:]
+	if tr.args.Cover && ref != "" {
+		// D82: the arguments are bound first, so a mutation withholds
+		// the constructor alone.
+		pre := ""
+		for i, a := range args {
+			v := f.temp("a")
+			pre += v + " := " + a + "; "
+			args[i] = v
+		}
+		return "{ " + pre + "java.CoverUseV(" + lit(ref) + ", func() { this." + base + "." + mm.Go + "(" + strings.Join(args, ", ") + ") }) }"
+	}
 	return "this." + base + "." + mm.Go + "(" + strings.Join(args, ", ") + ")"
 }
 

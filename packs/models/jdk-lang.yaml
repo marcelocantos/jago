@@ -94,7 +94,6 @@ types:
   java/lang/AutoCloseable:
     go: java.Closeable
     members:
-      "close()V": {go: Close}
   java/io/Closeable:
     go: java.Closeable
     supers: [java/lang/AutoCloseable]
@@ -641,6 +640,7 @@ types:
   java/lang/Class:
     go: "*java.Class"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       "getName()Ljava/lang/String;": {go: GetName}
       "getSimpleName()Ljava/lang/String;": {go: GetSimpleName}
       "getTypeName()Ljava/lang/String;": {go: GetTypeName}
@@ -654,7 +654,6 @@ types:
       "isInstance(Ljava/lang/Object;)Z": {go: IsInstance}
       "cast(Ljava/lang/Object;)Ljava/lang/Object;": {go: Cast}
       "getSuperclass()Ljava/lang/Class;": {go: GetSuperclass}
-      "getClassLoader()Ljava/lang/ClassLoader;": {go: GetClassLoader}
 
   java/lang/ScopedValue:
     go: "*java.ScopedValue"
@@ -680,7 +679,6 @@ types:
   java/lang/ClassLoader:
     go: "*java.ClassLoader"
     members:
-      "getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;": {go: GetResourceAsStream}
 
   java/io/InputStream:
     go: java.InputStream
@@ -689,7 +687,6 @@ types:
       "read()I": {go: Read}
       "readAllBytes()[B": {go: ReadAllBytes}
       "available()I": {go: Available}
-      "close()V": {go: Close}
   java/io/ByteArrayInputStream:
     go: "*java.ByteArrayInputStream"
     supers: [java/io/InputStream]
@@ -721,7 +718,6 @@ types:
       "isAlive()Z": {go: IsAlive}
       "setDaemon(Z)V": {go: SetDaemon}
       "isDaemon()Z": {go: IsDaemon}
-      "onSpinWait()V": {go: "java.ThreadOnSpinWait()"}
       "holdsLock(Ljava/lang/Object;)Z": {go: "java.HoldsLock($th, $0)", thread: true}
       "currentThread()Ljava/lang/Thread;": {go: "$th", thread: true}
       "interrupted()Z": {go: "$th.Interrupted()", thread: true}
@@ -737,6 +733,7 @@ types:
 
   java/lang/StackTraceElement:
     go: "*java.StackTraceElement"
+    members:
 
   java/lang/Throwable:
     go: java.Throwable
@@ -943,6 +940,9 @@ types:
   java/nio/charset/Charset:
     go: "*java.Charset"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.HashCode($recv)"}
 
   java/nio/charset/StandardCharsets:
     members:

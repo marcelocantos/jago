@@ -106,6 +106,7 @@ func (tr *translator) lookupCovariant(owner, name, desc string) (packs.ModelMemb
 // noteUse records that the method being translated resolved a model
 // entry: Result.Uses, which the generators' coverage check reads.
 func (tr *translator) noteUse(typ, key string) {
+	tr.lastRef = typ + "." + key
 	if tr.useSink == nil {
 		return
 	}
@@ -202,6 +203,7 @@ type call struct {
 	iface   string // for recvIfaceSupr
 	qual    string // the class a static member is named through
 	args    []arg
+	ref     string // the model entry the call resolved ("type.key"), for Args.Cover
 }
 
 // invocation translates a method call.
@@ -966,6 +968,24 @@ func (f *fn) qualifier(c *call) string {
 // findMember looks a member up by the call's qualifying class first
 // (what the bytecode names), then by the class that declares it.
 func (f *fn) findMember(c *call) (packs.ModelMember, string, bool) {
+	f.tr.lastRef = ""
+	defer func() { c.ref = f.tr.lastRef }()
+	mm, found, ok := f.findMember0(c)
+	// A method javac resolved to a JDK type's own declaration of an
+	// Object method (URI.toString, Charset.equals) is that type's
+	// override: it is modelled only by that type's own entry, never by
+	// java.lang.Object's, so that removing the override from the model
+	// refuses it on every route the translator can see (D83; round 3's
+	// five toString overrides that still translated through Object).
+	if ok && found == "java/lang/Object" && c.sym.Owner != "java/lang/Object" && c.sym.Kind == "METHOD" {
+		if _, modelled := f.tr.packs.Types[c.sym.Owner]; modelled && f.tr.classes[c.sym.Owner] == nil {
+			return packs.ModelMember{}, "", false
+		}
+	}
+	return mm, found, ok
+}
+
+func (f *fn) findMember0(c *call) (packs.ModelMember, string, bool) {
 	sym := c.sym
 	desc := sym.Desc
 	if sym.Kind == "FIELD" || sym.Kind == "ENUM_CONSTANT" {
@@ -1128,9 +1148,9 @@ func (f *fn) modelCallBody(c *call, mm packs.ModelMember, found string, params [
 	args, pure := f.convertArgs(c, params)
 	foundT := &jtype{k: 'L', name: found}
 	if sym.Static {
-		if !linear(mm.Go, len(args)) && !pure {
+		if (!linear(mm.Go, len(args)) && !pure) || tr.args.Cover {
 			return f.tempCall("", nil, args, result, func(r string, a []string) string {
-				return f.expand(mm.Go, mm.Thread, r, a, c, result)
+				return f.coverWrap(f.expand(mm.Go, mm.Thread, r, a, c, result), c.ref, result)
 			}), result
 		}
 		return f.expand(mm.Go, mm.Thread, "", args, c, result), result
@@ -1139,7 +1159,7 @@ func (f *fn) modelCallBody(c *call, mm packs.ModelMember, found string, params [
 	var check func(string) string
 	switch c.kind {
 	case recvSuper:
-		return f.modelSuperCall(c, mm, args), result
+		return f.coverWrap(f.modelSuperCall(c, mm, args), c.ref, result), result
 	case recvThis, recvIfaceSupr:
 		path, k := f.thisFor(sym.Owner, c.n)
 		st := &jtype{k: 'L', name: f.cls.name}
@@ -1198,8 +1218,10 @@ func (f *fn) modelCallBody(c *call, mm packs.ModelMember, found string, params [
 			recv = conv(recv)
 		}
 	}
-	build := func(r string, a []string) string { return f.expand(mm.Go, mm.Thread, r, a, c, result) }
-	if !linear(mm.Go, len(args)) && !pure {
+	build := func(r string, a []string) string {
+		return f.coverWrap(f.expand(mm.Go, mm.Thread, r, a, c, result), c.ref, result)
+	}
+	if (!linear(mm.Go, len(args)) && !pure) || tr.args.Cover {
 		return f.tempCall(recv, check, args, result, build), result
 	}
 	return f.withTemps(recv, check, args, pure, result, build), result
@@ -1314,7 +1336,7 @@ func (f *fn) modelField(n *frontend.Node, qual *frontend.Node) (string, *jtype) 
 		return "nil", t
 	}
 	if s.Static {
-		code := f.expand(mm.Go, mm.Thread, "", nil, c, t)
+		code := f.coverWrap(f.expand(mm.Go, mm.Thread, "", nil, c, t), c.ref, t)
 		if q, ok := f.staticQualifier(qual); ok {
 			// JLS 15.11.1: the qualifier is evaluated and discarded first.
 			code = "func() " + f.tr.goType(t) + " { _ = " + q + "; return " + code + " }()"
@@ -1330,7 +1352,7 @@ func (f *fn) modelField(n *frontend.Node, qual *frontend.Node) (string, *jtype) 
 		code, st := f.exprTyped(qual)
 		recv = f.conv(f.nonNull(code, st, qual, `Cannot read field "`+s.Name+`"`), st, ownerT, false, qual)
 	}
-	return f.expand(mm.Go, mm.Thread, recv, nil, c, t), t
+	return f.coverWrap(f.expand(mm.Go, mm.Thread, recv, nil, c, t), c.ref, t), t
 }
 
 // newClass translates `new C(...)`.
@@ -1415,7 +1437,9 @@ func (f *fn) newModel(c *call) (string, *jtype) {
 	s := c.sym
 	t := c.static
 	f.checkConstArgs(c)
+	tr.lastRef = ""
 	mm, _, ok := tr.lookupMember(s.Owner, "<init>", s.Desc)
+	c.ref = tr.lastRef
 	if !ok || mm.Go == "" {
 		f.diagAt(c.n, "unmodelled-member", "constructor "+dotted(s.Owner)+s.Desc+" has no pack model entry")
 		return "nil", t
@@ -1440,15 +1464,51 @@ func (f *fn) newModel(c *call) (string, *jtype) {
 			return "nil", t
 		}
 		init := "(*" + mt.Embed + ")." + mm.Go
-		code := "java.New" + strconv.Itoa(len(args)) + "(" + strings.Join(append([]string{init}, args...), ", ") + ")"
 		ownerT := &jtype{k: 'L', name: s.Owner, args: t.args}
-		if g := tr.goType(ownerT); g != "*"+mt.Embed {
-			code = g + "(" + code + ")"
+		build := func(a []string) string {
+			code := "java.New" + strconv.Itoa(len(a)) + "(" + strings.Join(append([]string{init}, a...), ", ") + ")"
+			if g := tr.goType(ownerT); g != "*"+mt.Embed {
+				code = g + "(" + code + ")"
+			}
+			return code
 		}
-		return code, ownerT
+		if tr.args.Cover {
+			return f.tempCall("", nil, args, ownerT, func(_ string, a []string) string {
+				return f.coverWrap(build(a), c.ref, ownerT)
+			}), ownerT
+		}
+		return build(args), ownerT
 	}
 	ownerT := &jtype{k: 'L', name: s.Owner, args: t.args}
+	if tr.args.Cover {
+		return f.tempCall("", nil, args, ownerT, func(_ string, a []string) string {
+			return f.coverWrap(f.expand(mm.Go, mm.Thread, "", a, c, ownerT), c.ref, ownerT)
+		}), ownerT
+	}
 	return f.expand(mm.Go, mm.Thread, "", args, c, ownerT), ownerT
+}
+
+// coverWrap is one use of a modelled member under Args.Cover (D82): it
+// records the member and lets one member be mutated. The arguments are
+// bound before it (the callers use tempCall), so a mutation withholds
+// the member and nothing else.
+func (f *fn) coverWrap(code, ref string, result *jtype) string {
+	if !f.tr.args.Cover || ref == "" {
+		return code
+	}
+	if f.tr.repOf(result) == rVoid {
+		return "java.CoverUseV(" + lit(ref) + ", func() { " + code + " })"
+	}
+	return "java.CoverUse(" + lit(ref) + ", func() " + f.tr.goType(result) + " { return " + code + " })"
+}
+
+// coverFunc wraps a func value the runtime will call through the JDK
+// functional interface whose method is ref (D82).
+func (f *fn) coverFunc(code, ref string) string {
+	if !f.tr.args.Cover || ref == "" {
+		return code
+	}
+	return "java.CoverFunc(" + lit(ref) + ", " + code + ")"
 }
 
 // appSam is the single abstract method of an application interface,
@@ -1581,7 +1641,8 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 			break
 		}
 		tr.noteUse(sam.owner, sam.name+sam.desc)
-		sig := &funcSig{thread: sam.member.Thread, wrap: func(l string) string { return l }}
+		samRef := sam.owner + "." + sam.name + sam.desc
+		sig := &funcSig{thread: sam.member.Thread, wrap: func(l string) string { return f.coverFunc(l, samRef) }}
 		sig.params, sig.result = descTypes(sam.desc)
 		if tr.spellsArgs(t) {
 			if ps, r, ok := tr.samInstantiated(t, sam, f.env); ok {
@@ -1590,7 +1651,7 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 				f.diagAt(n, "pack-template", "functional type "+dotted(t.name)+" spells its type arguments but its class file is not on the class path")
 			}
 			g := tr.goType(t)
-			sig.wrap = func(l string) string { return g + "(" + l + ")" }
+			sig.wrap = func(l string) string { return g + "(" + f.coverFunc(l, samRef) + ")" }
 		}
 		return sig
 	case rIface:
@@ -1619,7 +1680,8 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 		if key != "" {
 			mm := mt.Members[key]
 			tr.noteUse(t.name, key)
-			sig := &funcSig{thread: mm.Thread, wrap: func(l string) string { return strings.ReplaceAll(mm.Go, "$0", l) }}
+			lref := t.name + "." + key
+			sig := &funcSig{thread: mm.Thread, wrap: func(l string) string { return strings.ReplaceAll(mm.Go, "$0", f.coverFunc(l, lref)) }}
 			sig.params, sig.result = descTypes(key[strings.IndexByte(key, '('):])
 			return sig
 		}

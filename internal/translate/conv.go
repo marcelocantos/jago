@@ -519,7 +519,7 @@ func (f *fn) samValue(code string, from, to *jtype, n *frontend.Node) string {
 	}
 	zero := "nil"
 	cmp := v + " == nil"
-	return "func() " + g + " { " + v + " := " + code + "; if " + cmp + " { return " + zero + " }; return " + call + " }()"
+	return "func() " + g + " { " + v + " := " + code + "; if " + cmp + " { return " + zero + " }; return " + f.coverFunc(call, sam.owner+"."+sam.name+sam.desc) + " }()"
 }
 
 // ifaceMethod finds a method by identity in an interface or the

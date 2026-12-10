@@ -479,6 +479,7 @@ types:
   java/time/format/DateTimeFormatter:
     go: "*java.DateTimeFormatter"
     members:
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
       BASIC_ISO_DATE: {go: "java.DateTimeFormatterBasicISODate"}
       ISO_LOCAL_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
       ISO_DATE: {go: "java.DateTimeFormatterISODate"}

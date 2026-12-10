@@ -169,6 +169,11 @@ func (p *parser) binaryValue() (data []byte, rest string, msg string, err *Error
 					return nil, "", "", err
 				}
 				if ch != '=' {
+					if ch != '\\' {
+						// decodeBase64Escape reports any character but a backslash
+						// itself, without the padding hint.
+						return fail(prefix + b64InvalidChar(ch, 3, ""))
+					}
 					return fail(prefix + b64InvalidChar(ch, 3, "expected padding character '='"))
 				}
 				out = append(out, byte(acc>>4))

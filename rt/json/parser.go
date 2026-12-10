@@ -117,7 +117,7 @@ func newParser(in []byte, limits readLimits) *parser {
 	// encodings are detected there too and are not supported here.
 	if len(in) >= 3 && in[0] == 0xEF && in[1] == 0xBB && in[2] == 0xBF {
 		p.pos = 3
-		p.rowStart = 3
+		p.rowStart = 0 // Jackson counts the BOM bytes in the column
 	}
 	p.stack = append(p.stack, frame{root: true, index: -1})
 	return p
@@ -877,6 +877,9 @@ func (p *parser) scanText(eofSuffix, what string) (string, *Error) {
 		d := int(p.in[p.pos])
 		p.pos++
 		if d&0xC0 != 0x80 {
+			if what == "name" {
+				panic(ErrInvalidMemberName)
+			}
 			return 0, p.errCur(ClassParse, "Invalid UTF-8 middle byte 0x"+hex(d))
 		}
 		return d, nil
@@ -937,6 +940,9 @@ func (p *parser) scanText(eofSuffix, what string) (string, *Error) {
 			b.unit(uint16(0xD800 | v>>10))
 			b.unit(uint16(0xDC00 | v&0x3FF))
 		default:
+			if what == "name" {
+				panic(ErrInvalidMemberName)
+			}
 			return "", p.errCur(ClassParse, "Invalid UTF-8 start byte 0x"+hex(c))
 		}
 	}

@@ -11,6 +11,7 @@ package jsontest
 
 import (
 	"math/big"
+	"reflect"
 	"sort"
 
 	"github.com/marcelocantos/jago/rt/json"
@@ -102,6 +103,11 @@ func equal(a, b any) bool {
 	case *float64:
 		y, ok := b.(*float64)
 		return ok && *x == *y
+	}
+	if ra, rb := reflect.ValueOf(a), reflect.ValueOf(b); ra.IsValid() && rb.IsValid() && ra.Type() == rb.Type() && ra.Kind() == reflect.Pointer && ra.Type().Elem().Kind() == reflect.Struct {
+		// A value type's equals(): the java.time values and the like, which
+		// the stand-in makes as pointers to structs.
+		return reflect.DeepEqual(a, b)
 	}
 	return a == b
 }

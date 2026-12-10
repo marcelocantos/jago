@@ -28,6 +28,13 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 	if utf16Input(data) {
 		return nil, ErrEncoding
 	}
+	defer func() {
+		if r := recover(); r == ErrInvalidMemberName || r == ErrCreatorFallback {
+			v, err = nil, r.(error)
+		} else if r != nil {
+			panic(r)
+		}
+	}()
 	r := &reader{m: m, p: newParser(data, m.limits)}
 	if m.cfg.ByteOffsetLocations {
 		r.p.offsets = &offsets{rowStarts: []int{r.p.rowStart}}
@@ -60,6 +67,20 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 	}
 	return v, nil
 }
+
+// ErrInvalidMemberName reports input with a byte that is not UTF-8 inside
+// a member name: Jackson reads on (it decodes the name later, from the
+// symbol table), and the location of whatever it then reports is counted
+// differently from here (found by the generated inputs). The pack
+// refuses it by name.
+var ErrInvalidMemberName = errors.New("json: not implemented: a byte that is not UTF-8 inside a member name")
+
+// ErrCreatorFallback reports a creator property that comes again after the
+// instance was built. Jackson 2 stores it through a field it infers for the
+// property (a private final field of a class, not a record's), which the
+// witness dump does not record; the pack refuses it by name where it cannot
+// tell. Jackson 3 never has that field and reports a definition error.
+var ErrCreatorFallback = errors.New("json: not implemented: a creator property repeated after the instance was built (Jackson 2 may set it through a field the witness dump does not record)")
 
 // ErrEncoding reports input that Jackson's encoding detection would
 // read as UTF-16 or UTF-32. This package reads UTF-8 only.
@@ -975,15 +996,15 @@ func (r *reader) readBean(t *Type) (any, *Error) {
 		if isBlank(text) {
 			return nil, r.coercionFail(t)
 		}
-		return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", text))
+		return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", javaTrim(text)))
 	case tkInt:
 		switch p.numberType() {
 		case numInt:
-			return nil, r.missingInstantiator(t, fmt.Sprintf("no int/Int-argument constructor/factory method to deserialize from Number value (%s)", p.num))
+			return nil, r.missingInstantiator(t, fmt.Sprintf("no int/Int-argument constructor/factory method to deserialize from Number value (%s)", integerText(p.num)))
 		case numLong:
-			return nil, r.missingInstantiator(t, fmt.Sprintf("no long/Long-argument constructor/factory method to deserialize from Number value (%s)", p.num))
+			return nil, r.missingInstantiator(t, fmt.Sprintf("no long/Long-argument constructor/factory method to deserialize from Number value (%s)", integerText(p.num)))
 		}
-		return nil, r.missingInstantiator(t, fmt.Sprintf("no BigInteger-argument constructor/factory method to deserialize from Number value (%s)", p.num))
+		return nil, r.missingInstantiator(t, fmt.Sprintf("no BigInteger-argument constructor/factory method to deserialize from Number value (%s)", integerText(p.num)))
 	case tkFloat:
 		f, err := p.doubleValue()
 		if err != nil {
@@ -1013,13 +1034,23 @@ func (r *reader) bindProperties(t *Type, bean any) *Error {
 			return err
 		}
 		if s := b.find(name); s != nil && s.Set != nil {
-			v, err := r.readProperty(t, s)
+			v, err := r.readProperty(t, s, name)
 			if err != nil {
 				return err
 			}
-			if err := r.set(t, s, bean, v); err != nil {
+			if err := r.set(t, s, name, bean, v); err != nil {
 				return err
 			}
+		} else if s != nil && s.CreatorIndex >= 0 && r.m.cfg.Jackson != 3 {
+			panic(ErrCreatorFallback)
+		} else if s != nil && s.CreatorIndex >= 0 {
+			// Jackson 3: a creator property that comes again after the
+			// instance was made has no setter or field to go to
+			// (CreatorProperty._verifySetter).
+			e := &Error{Class: ClassDefinition, TargetType: t.Java,
+				Original: fmt.Sprintf("No fallback setter/field defined for creator property '%s' (of `%s`)", name, b.Class)}
+			e.Path = []Ref{{From: b.Class, Field: name}}
+			return e
 		} else if err := r.unknownProperty(t, name); err != nil {
 			return err
 		}
@@ -1032,15 +1063,17 @@ func (r *reader) bindProperties(t *Type, bean any) *Error {
 
 // readProperty reads a property's value, wrapping a failure with the
 // property's path element.
-func (r *reader) readProperty(t *Type, s *Setter) (any, *Error) {
+func (r *reader) readProperty(t *Type, s *Setter, name string) (any, *Error) {
 	v, err := r.readOrNull(s.Type, s.Format)
 	if err != nil {
-		return nil, err.wrap(Ref{From: t.Bean.Class, Field: s.Name})
+		// The path names the property as the input spelled it (an alias,
+		// or a case variant), as BeanDeserializer.wrapAndThrow does.
+		return nil, err.wrap(Ref{From: t.Bean.Class, Field: name})
 	}
 	return v, nil
 }
 
-func (r *reader) set(t *Type, s *Setter, bean, v any) (err *Error) {
+func (r *reader) set(t *Type, s *Setter, name string, bean, v any) (err *Error) {
 	defer func() {
 		rec := recover()
 		if rec == nil {
@@ -1057,7 +1090,7 @@ func (r *reader) set(t *Type, s *Setter, bean, v any) (err *Error) {
 		if !has {
 			msg = "(was " + class + ")"
 		}
-		err = (&Error{Class: ClassMapping, Original: msg, Cause: rec}).wrap(Ref{From: t.Bean.Class, Field: s.Name})
+		err = (&Error{Class: ClassMapping, Original: msg, Cause: rec}).wrap(Ref{From: t.Bean.Class, Field: name})
 	}()
 	s.Set(bean, v)
 	return nil
@@ -1108,8 +1141,9 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 	seen := make([]bool, len(b.Params))
 	needed := len(b.Params)
 	type buffered struct {
-		s *Setter
-		v any
+		s    *Setter
+		name string
+		v    any
 	}
 	var pending []buffered
 	unknown := ""
@@ -1147,7 +1181,7 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 			return nil, e
 		}
 		for _, pv := range pending {
-			if err := r.set(t, pv.s, bean, pv.v); err != nil {
+			if err := r.set(t, pv.s, pv.name, bean, pv.v); err != nil {
 				return nil, err
 			}
 		}
@@ -1161,7 +1195,7 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 		s := b.find(name)
 		switch {
 		case s != nil && s.CreatorIndex >= 0:
-			v, err := r.readProperty(t, s)
+			v, err := r.readProperty(t, s, name)
 			if err != nil {
 				return nil, err
 			}
@@ -1182,11 +1216,11 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 				return bean, r.bindProperties(t, bean)
 			}
 		case s != nil && s.Set != nil:
-			v, err := r.readProperty(t, s)
+			v, err := r.readProperty(t, s, name)
 			if err != nil {
 				return nil, err
 			}
-			pending = append(pending, buffered{s, v})
+			pending = append(pending, buffered{s, name, v})
 		case b.ignored(name) || b.IgnoreUnknown || !r.m.cfg.FailOnUnknownProperties:
 			if err := p.skipChildren(); err != nil {
 				return nil, err
@@ -1262,7 +1296,7 @@ func (r *reader) collectionFromNonArray(t *Type) (any, *Error) {
 			if isBlank(text) {
 				return nil, r.coercionFail(t)
 			}
-			return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", text))
+			return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", javaTrim(text)))
 		}
 	}
 	if !wrap {
@@ -1306,7 +1340,7 @@ func (r *reader) readArray(t *Type) (any, *Error) {
 			if isBlank(text) {
 				return nil, r.coercionFail(t)
 			}
-			return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", text))
+			return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", javaTrim(text)))
 		}
 		return nil, r.unexpectedToken(t)
 	}
@@ -1420,6 +1454,9 @@ func (r *reader) readByteArray(t *Type) (any, *Error) {
 				v, err = r.readOrNull(byteElem, nil)
 			}
 			if err != nil {
+				// The array deserializer's own type is the one a failed text
+				// coercion names (PrimitiveArrayDeserializers: _valueClass).
+				err.Original = strings.Replace(err.Original, "Cannot deserialize value of type `byte` from String", "Cannot deserialize value of type `byte[]` from String", 1)
 				return nil, err.wrap(Ref{From: "byte[]", Index: len(out), IsIndex: true})
 			}
 			out = append(out, v.(int8))
@@ -1455,7 +1492,7 @@ func (r *reader) readMap(t *Type) (any, *Error) {
 		if isBlank(text) {
 			return nil, r.coercionFail(t)
 		}
-		return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", text))
+		return nil, r.missingInstantiator(t, fmt.Sprintf("no String-argument constructor/factory method to deserialize from String value ('%s')", javaTrim(text)))
 	default:
 		return nil, r.unexpectedToken(t)
 	}
@@ -1648,4 +1685,13 @@ func (r *reader) readUntypedOrNull() (any, *Error) {
 		return nil, nil
 	}
 	return r.readUntyped()
+}
+
+// integerText is how an integer token prints as a number value: its
+// digits, a minus sign only on a non-zero value.
+func integerText(num string) string {
+	if n, ok := new(big.Int).SetString(num, 10); ok {
+		return n.String()
+	}
+	return num
 }

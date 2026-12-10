@@ -793,13 +793,18 @@ func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {
 			if err != nil {
 				return nil, err
 			}
-			tp, err := r.timeArrayNext()
+			raw, err := r.timeArrayNext()
 			if err != nil {
 				return nil, err
 			}
+			// LocalDateTime.of builds the date, then the time.
 			d, derr := NewDate(int64(year), int64(month), int64(day))
 			if derr != nil {
 				return nil, javaTime(derr)
+			}
+			tp, err := r.timeValidated(raw, nil)
+			if err != nil {
+				return nil, err
 			}
 			return jdk.LocalDateTime.Make(DateTimeParts{d, tp}), nil
 		case tkInt:
@@ -866,54 +871,65 @@ func (r *reader) timeArray() (TimeParts, *Error) {
 	if err != nil {
 		return TimeParts{}, err
 	}
-	return r.timeRest(hour, minute)
+	return r.timeValidated(r.timeRest(hour, minute))
 }
 
-// timeArrayNext reads hour and minute with nextIntValue, as
-// LocalDateTimeDeserializer does after the date.
-func (r *reader) timeArrayNext() (TimeParts, *Error) {
-	hour, err := r.nextInt()
+// timeValidated is LocalTime.of on what timeRest read.
+func (r *reader) timeValidated(raw rawTime, err *Error) (TimeParts, *Error) {
 	if err != nil {
 		return TimeParts{}, err
 	}
-	minute, err := r.nextInt()
-	if err != nil {
-		return TimeParts{}, err
-	}
-	return r.timeRest(hour, minute)
-}
-
-func (r *reader) timeRest(hour, minute int32) (TimeParts, *Error) {
-	p := r.p
-	second, nano := int32(0), int32(0)
-	tok, err := p.nextToken()
-	if err != nil {
-		return TimeParts{}, err
-	}
-	if tok != tkEndArray {
-		if second, err = r.intAccessor(); err != nil {
-			return TimeParts{}, err
-		}
-		if tok, err = p.nextToken(); err != nil {
-			return TimeParts{}, err
-		}
-		if tok != tkEndArray {
-			if nano, err = r.intAccessor(); err != nil {
-				return TimeParts{}, err
-			}
-			if tok, err = p.nextToken(); err != nil {
-				return TimeParts{}, err
-			}
-			if tok != tkEndArray {
-				return TimeParts{}, r.wrongToken(&Type{}, tkEndArray, "Expected array to end")
-			}
-		}
-	}
-	tp, derr := NewTime(int64(hour), int64(minute), int64(second), int64(nano))
+	tp, derr := NewTime(int64(raw.hour), int64(raw.minute), int64(raw.second), int64(raw.nano))
 	if derr != nil {
 		return TimeParts{}, javaTime(derr)
 	}
 	return tp, nil
+}
+
+// rawTime is the four numbers of a time array, before LocalTime.of.
+type rawTime struct{ hour, minute, second, nano int32 }
+
+// timeArrayNext reads hour and minute with nextIntValue, as
+// LocalDateTimeDeserializer does after the date.
+func (r *reader) timeArrayNext() (rawTime, *Error) {
+	hour, err := r.nextInt()
+	if err != nil {
+		return rawTime{}, err
+	}
+	minute, err := r.nextInt()
+	if err != nil {
+		return rawTime{}, err
+	}
+	return r.timeRest(hour, minute)
+}
+
+func (r *reader) timeRest(hour, minute int32) (rawTime, *Error) {
+	p := r.p
+	second, nano := int32(0), int32(0)
+	tok, err := p.nextToken()
+	if err != nil {
+		return rawTime{}, err
+	}
+	if tok != tkEndArray {
+		if second, err = r.intAccessor(); err != nil {
+			return rawTime{}, err
+		}
+		if tok, err = p.nextToken(); err != nil {
+			return rawTime{}, err
+		}
+		if tok != tkEndArray {
+			if nano, err = r.intAccessor(); err != nil {
+				return rawTime{}, err
+			}
+			if tok, err = p.nextToken(); err != nil {
+				return rawTime{}, err
+			}
+			if tok != tkEndArray {
+				return rawTime{}, r.wrongToken(&Type{}, tkEndArray, "Expected array to end")
+			}
+		}
+	}
+	return rawTime{hour, minute, second, nano}, nil
 }
 
 func countPeriods(s string) int {

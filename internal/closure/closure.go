@@ -82,6 +82,25 @@ type Analysis struct {
 	crossHTTP  []root
 	crossAll   []root
 	injectedFw map[string]bool
+	// beanClass holds the classes Spring could register as beans
+	// (scanned components, configuration classes), and beanMethod the
+	// bean methods, as class#method.
+	beanClass  map[string]bool
+	beanMethod map[string]bool
+	// Inactive, when set, holds bean sources (a class, or
+	// class#method) that no configuration in the supported region
+	// registers. Their code is not part of any operation: the binary
+	// refuses a configuration that would register them. Nil means
+	// every bean may be registered.
+	Inactive map[string]bool
+}
+
+// SetInactive records the bean sources that the supported region never
+// registers and recomputes the cross-cutting code.
+func (a *Analysis) SetInactive(inactive map[string]bool) {
+	a.Inactive = inactive
+	a.crossHTTP, a.crossAll = nil, nil
+	a.findCrossCutting()
 }
 
 type root struct {
@@ -115,6 +134,15 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 	}
 	for _, subs := range a.subclasses {
 		sort.Strings(subs)
+	}
+	a.beanClass, a.beanMethod = map[string]bool{}, map[string]bool{}
+	for _, c := range a.Ix.Candidates().Candidates {
+		class, _, isMethod := strings.Cut(c.Source, "#")
+		if isMethod {
+			a.beanMethod[c.Source] = true
+		} else if c.Type == class {
+			a.beanClass[class] = true
+		}
 	}
 	a.findCrossCutting()
 	return a
@@ -198,6 +226,13 @@ func (a *Analysis) findCrossCutting() {
 				all = true
 			}
 		}
+		// Advice, aspects and extensions apply only when Spring
+		// registers the class as a bean. One that is merely on the
+		// class path (an aspect nobody declares) does nothing; one
+		// built inside a bean method is reached through that method.
+		if (web || all) && (!a.beanClass[n] || a.Inactive[n]) {
+			web, all = false, false
+		}
 		if web || all {
 			for _, m := range c.Methods {
 				if m.Access&classfile.AccSynthetic != 0 {
@@ -216,7 +251,7 @@ func (a *Analysis) findCrossCutting() {
 		// framework is the consumer (a security filter chain, a
 		// customizer, an object mapper).
 		for _, m := range c.Methods {
-			if !a.Ix.Has(m.Annotations, spring.AnnBean) {
+			if !a.Ix.Has(m.Annotations, spring.AnnBean) || a.Inactive[n] || a.Inactive[n+"#"+m.Name] {
 				continue
 			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
@@ -447,11 +482,22 @@ func (w *walker) class(name string) {
 		w.annotations(f.Annotations, fat)
 	}
 	w.digest = append(w.digest, "C "+name+" "+hex.EncodeToString(h.Sum(nil)))
+	// A kept class that extends or implements a framework type is
+	// called by the framework through that type: a constraint
+	// validator named by an annotation, a row mapper passed to a
+	// template. Every method it declares may run.
+	callback := false
+	for _, sup := range w.a.Ix.Supers(name) {
+		if !w.a.kept[sup] && w.a.Cat.FrameworkOf(sup) != "" {
+			callback = true
+			break
+		}
+	}
 	for _, m := range c.Methods {
 		// Constructors and the static initialiser run whenever the
 		// class is used. Accessors of a data class are called by the
 		// framework (binding, serialisation), so they come too.
-		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) {
+		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
 			w.enqueue(name, m)
 		}
 	}
@@ -578,6 +624,10 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		if virtual {
 			// Class-hierarchy analysis: every kept override may run.
 			for _, sub := range w.a.subclasses[owner] {
+				if w.a.beanClass[sub] && w.a.Inactive[sub] {
+					// A bean the supported region never registers.
+					continue
+				}
 				for _, sm := range w.a.App.Classes[sub].Class.Methods {
 					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Code != nil {
 						w.enqueue(sub, sm)

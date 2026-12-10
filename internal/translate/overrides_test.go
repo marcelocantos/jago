@@ -14,8 +14,8 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/jdk"
-	rtjava "github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/packs"
+	rtjava "github.com/marcelocantos/jago/rt/java"
 )
 
 // declaredOverrides lists, by reflection on the JDK, which of Object's

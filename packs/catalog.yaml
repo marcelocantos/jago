@@ -97,7 +97,18 @@ annotation_participants:
     - javax/persistence/MappedSuperclass
     - javax/persistence/Embeddable
     - javax/persistence/Converter
+    # A scope annotation makes the container register a scoped target
+    # and a proxy definition.
+    - org/springframework/context/annotation/Scope
+    - org/springframework/web/context/annotation/RequestScope
+    - org/springframework/web/context/annotation/SessionScope
+    - org/springframework/web/context/annotation/ApplicationScope
+  # An interface the framework implements with a proxy it registers.
+  data-repository:
+    - org/apache/ibatis/annotations/Mapper
+    - org/springframework/data/repository/RepositoryDefinition
   runtime-extension:
+    - org/springframework/boot/jackson/JsonComponent
     - jakarta/websocket/server/ServerEndpoint
     - jakarta/websocket/ClientEndpoint
     - javax/websocket/server/ServerEndpoint
@@ -148,6 +159,9 @@ annotation_participants:
     - javax/annotation/security/RolesAllowed
     - org/springframework/validation/annotation/Validated
     - org/springframework/retry/annotation/Retryable
+    # The persistence exception translation advisor is woven around a
+    # bean that carries the stereotype.
+    - org/springframework/stereotype/Repository
     # Web callbacks a controller declares beside its routes.
     - org/springframework/web/bind/annotation/InitBinder
     - org/springframework/web/bind/annotation/ModelAttribute
@@ -225,7 +239,6 @@ ordinary_annotations:
   - org/springframework/web/bind/annotation/
   - org/springframework/context/annotation/Primary
   - org/springframework/context/annotation/Lazy
-  - org/springframework/context/annotation/Scope
   - org/springframework/context/annotation/DependsOn
   - org/springframework/context/annotation/Description
   - org/springframework/context/annotation/Role
@@ -235,10 +248,8 @@ ordinary_annotations:
   - org/springframework/core/annotation/AliasFor
   - org/springframework/lang/
   - org/springframework/format/annotation/
-  - org/springframework/web/context/annotation/
   - org/springframework/boot/context/properties/NestedConfigurationProperty
   - org/springframework/boot/context/properties/bind/
-  - org/springframework/boot/jackson/JsonComponent
   # Data mapping and repository method metadata; the role-giving
   # persistence annotations are participant annotations.
   - jakarta/persistence/

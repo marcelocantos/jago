@@ -477,6 +477,43 @@ See J32 for what I did about the target. In the tool:
   listed as `witnessed_only`. On the pilot the list is empty: the
   static rules had reached every such class of that boot.
 
+**After round 16 (`docs/reviews/T4-review-round16.md`, Astra), the
+last round of this pass:** a verification round. All seven round 15
+repairs hold; across 124 report pairs and 1,093,442 earlier rows
+nothing was lost; in 957 annotation probes on three class paths every
+host without a participant row had a matching ordinary entry. The
+reviewer's position: criteria 3 to 6 met, 1 and 2 partly, and J32's
+decision to keep the target open is supported. It named what remains,
+and I fixed what was cheap, **without a further review**:
+
+- Four annotations the ordinary list wrongly exempted, each shown by
+  a live boot: MyBatis `@Mapper` (ShenYu's 47 mapper interfaces had
+  no participant row), Spring Data `@RepositoryDefinition`, Boot
+  `@JsonComponent`, the `@Repository` stereotype (an exception
+  translation advisor is woven around it), and the scope annotations.
+  They are participant annotations now.
+- Three scan forms: a `**` that matches no segment, a package name
+  outside ASCII, a properties escape in a packaged value. A fourth,
+  32,768 packaged combinations against a bound of 16,384, I left: any
+  bound can be beaten, and the scan is an open primitive either way.
+- A factory product built elsewhere and only returned by the factory:
+  every kept class of the declared type with the callback is now a
+  candidate (this over-reports).
+- Reconciliation: a FactoryBean is kept with its product; facts
+  recorded from another jar are refused; and a dependency class a
+  framework factory made is listed (`witnessed_framework_made`)
+  instead of silently excluded, because the facts cannot tell a class
+  the framework chose from one the application chose and handed over.
+  On the pilot that list is Lettuce's client resources and Quartz's
+  scheduler.
+
+The reviewer also measured the cost of default-deny: 738 of ShenYu's
+participants and 773 of eladmin's are `unclassified`, mostly through
+annotations and interfaces of libraries the catalogue counts as
+frameworks without classifying (`CheckForNull`, Reactive Streams'
+`Subscriber`). That is noise to be worked down by classifying, not a
+reason to return to silence.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

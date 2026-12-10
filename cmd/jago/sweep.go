@@ -4,6 +4,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -26,6 +27,7 @@ func runSweep(args []string) error {
 	fs := flag.NewFlagSet("sweep", flag.ContinueOnError)
 	out := fs.String("o", "", "write the report to this file (default: standard output)")
 	summary := fs.Bool("summary", false, "print only the summary")
+	anyBuild := fs.Bool("facts-from-another-build", false, "accept witness facts recorded from a jar with a different SHA-256 (another build of the same revision); the report is then only as good as that claim")
 	var facts stringList
 	fs.Var(&facts, "facts", "witness facts of a boot of this jar (jago witness), repeatable: classes Spring registered that no static rule reached are kept and listed as witnessed only")
 	fs.Usage = func() {
@@ -42,7 +44,7 @@ func runSweep(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("sweep: no application given")
 	}
-	witnessed, err := witnessedBeans(facts)
+	witnessed, err := witnessedBeans(facts, fs.Arg(0), *anyBuild)
 	if err != nil {
 		return err
 	}
@@ -74,8 +76,14 @@ func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
 
 // witnessedBeans reads witness facts files into the beans the sweep
 // reconciles its kept classes with.
-func witnessedBeans(files []string) ([]sweep.Witnessed, error) {
+func witnessedBeans(files []string, jar string, anyBuild bool) ([]sweep.Witnessed, error) {
 	var out []sweep.Witnessed
+	digest := ""
+	if len(files) > 0 && !anyBuild {
+		if data, err := os.ReadFile(jar); err == nil {
+			digest = fmt.Sprintf("%x", sha256.Sum256(data))
+		}
+	}
 	for _, file := range files {
 		data, err := os.ReadFile(file)
 		if err != nil {
@@ -84,6 +92,10 @@ func witnessedBeans(files []string) ([]sweep.Witnessed, error) {
 		var facts witness.Facts
 		if err := json.Unmarshal(data, &facts); err != nil {
 			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+		// Facts describe the jar they were recorded from.
+		if digest != "" && facts.JarSHA256 != "" && facts.JarSHA256 != digest {
+			return nil, fmt.Errorf("%s was recorded from a jar with SHA-256 %s, not from %s (%s): boot this jar with jago witness, or pass -facts-from-another-build", file, facts.JarSHA256, jar, digest)
 		}
 		config := facts.Config
 		if config == "" {
@@ -98,6 +110,9 @@ func witnessedBeans(files []string) ([]sweep.Witnessed, error) {
 		for _, name := range names {
 			bean := facts.Beans[name]
 			w := sweep.Witnessed{Config: config, Bean: name, Type: internal(bean.Type)}
+			if bean.DefinitionClass != "" && bean.DefinitionClass != bean.Type {
+				w.DefinitionClass = internal(bean.DefinitionClass)
+			}
 			if factory, ok := facts.Beans[bean.FactoryBean]; ok {
 				w.FactoryType = internal(factory.Type)
 			}

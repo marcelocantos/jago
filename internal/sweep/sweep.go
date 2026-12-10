@@ -13,7 +13,9 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -50,6 +52,13 @@ type Report struct {
 	// boot of real Spring registered them: no static rule reached
 	// them. Present when witness facts were given.
 	WitnessedOnly []WitnessedClass `json:"witnessed_only,omitempty"`
+	// WitnessedFrameworkMade are the dependency classes outside the
+	// frameworks that a boot registered through a factory that is not
+	// kept code, and that nothing keeps. They are not swept (J31). If
+	// application code chose such a class and handed it to a framework
+	// factory, it is the application's all the same: the facts cannot
+	// tell, so each is listed for a person to judge.
+	WitnessedFrameworkMade []WitnessedClass `json:"witnessed_framework_made,omitempty"`
 	// UnreferencedLibraries are the dependency jars that hold classes
 	// outside every framework and the JDK, none of which is kept: no
 	// code or resource of the application leads to them. They run only
@@ -178,6 +187,9 @@ type sweeper struct {
 	// beans that show them.
 	witnessed     []Witnessed
 	witnessedOnly map[string][]string
+	// frameworkMade are the unkept dependency classes Spring was seen
+	// to register through a factory that is not kept code.
+	frameworkMade map[string][]string
 	// lifecycle maps a kept class to the methods the container calls
 	// on it because a factory method makes it (a declared or inferred
 	// init or destroy method).
@@ -196,6 +208,9 @@ type Witnessed struct {
 	Config string // the reference configuration's name
 	Bean   string // the bean's name
 	Type   string // the class of the bean
+	// DefinitionClass is the class the bean definition names when it
+	// differs from Type: a FactoryBean, whose product is the bean.
+	DefinitionClass string
 	// FactoryType is the class of the bean whose factory method made
 	// this one; empty when the bean was scanned, imported or
 	// registered directly.
@@ -212,7 +227,7 @@ type Witnessed struct {
 // A boot shows what was registered under its configuration; it says
 // nothing of beans behind a guard that configuration did not open.
 func RunWitnessed(app *appjar.App, cat *packs.Catalog, model *packs.Model, witnessed []Witnessed) *Report {
-	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}, witnessed: witnessed, witnessedOnly: map[string][]string{}}
+	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}, witnessed: witnessed, witnessedOnly: map[string][]string{}, frameworkMade: map[string][]string{}}
 	s.benign = map[string]bool{}
 	for _, b := range cat.BenignMembers {
 		s.benign[b] = true
@@ -445,6 +460,14 @@ func RunWitnessed(app *appjar.App, cat *packs.Catalog, model *packs.Model, witne
 		beans := s.witnessedOnly[class]
 		sort.Strings(beans)
 		rep.WitnessedOnly = append(rep.WitnessedOnly, WitnessedClass{Class: class, Beans: beans})
+	}
+	for _, class := range sortedKeys(keysOf(s.frameworkMade)) {
+		if s.kept[class] {
+			continue
+		}
+		beans := s.frameworkMade[class]
+		sort.Strings(beans)
+		rep.WitnessedFrameworkMade = append(rep.WitnessedFrameworkMade, WitnessedClass{Class: class, Beans: beans})
 	}
 	rep.UnreferencedLibraries = []UnreferencedLibrary{}
 	for _, jar := range sortedKeys(keptInJar) {
@@ -988,6 +1011,14 @@ func (s *sweeper) findLifecycle() {
 		}
 		return false
 	}
+	subtypes := map[string][]string{}
+	for _, name := range s.keptNames() {
+		for _, sup := range s.supers(name) {
+			if s.kept[sup] {
+				subtypes[sup] = append(subtypes[sup], name)
+			}
+		}
+	}
 	for _, name := range s.keptNames() {
 		for _, c := range s.bodies(name) {
 			for _, m := range c.Methods {
@@ -1011,8 +1042,17 @@ func (s *sweeper) findLifecycle() {
 						}
 					}
 				}
+				// What the method may produce: its declared type, every
+				// kept class that is one (the object may be built
+				// elsewhere and only returned here), and every class
+				// the body instantiates.
 				_, ret := classfile.SplitDescriptor(m.Descriptor)
 				products := classfile.DescriptorClasses(ret)
+				for _, declared := range classfile.DescriptorClasses(ret) {
+					if s.kept[declared] {
+						products = append(products, subtypes[declared]...)
+					}
+				}
 				if m.Code != nil {
 					for i := range m.Code.Refs {
 						if r := &m.Code.Refs[i]; r.Op == classfile.OpNew && r.Class != "" {
@@ -1433,10 +1473,30 @@ func (s *sweeper) packagedValues(key string) []string {
 			if value == "" || (value[0] != '=' && value[0] != ':') {
 				continue
 			}
-			out = append(out, strings.Trim(value[1:], " \t\"'"))
+			out = append(out, unescapeProperty(strings.Trim(value[1:], " \t\"'")))
 		}
 	}
 	return out
+}
+
+// unescapeProperty decodes the \uXXXX escapes of a Java properties
+// file, which the framework reads before it uses the value.
+func unescapeProperty(v string) string {
+	if !strings.Contains(v, `\u`) {
+		return v
+	}
+	var b strings.Builder
+	for i := 0; i < len(v); i++ {
+		if strings.HasPrefix(v[i:], `\u`) && i+6 <= len(v) {
+			if n, err := strconv.ParseUint(v[i+2:i+6], 16, 16); err == nil {
+				b.WriteRune(rune(n))
+				i += 5
+				continue
+			}
+		}
+		b.WriteByte(v[i])
+	}
+	return b.String()
 }
 
 // resourcePaths returns the application's resource paths as a set.
@@ -1498,7 +1558,8 @@ func annotationStrings(c *classfile.Class) []string {
 // name written with dots or slashes; nil otherwise.
 func (s *sweeper) underPackage(text string) []string {
 	if text == "" || strings.ContainsFunc(text, func(r rune) bool {
-		return !(r == '.' || r == '/' || r == '_' || r == '$' || r == '?' || r == '*' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z')
+		// A Java package name may use any letter or digit of Unicode.
+		return !(r == '.' || r == '/' || r == '_' || r == '$' || r == '?' || r == '*' || unicode.IsLetter(r) || unicode.IsDigit(r))
 	}) {
 		return nil
 	}
@@ -1526,6 +1587,10 @@ func (s *sweeper) underPackage(text string) []string {
 	re.WriteString("^")
 	for i := 0; i < len(pkg); i++ {
 		switch {
+		case strings.HasPrefix(pkg[i:], "/**/"):
+			// Any number of segments between, none included.
+			re.WriteString("/(?:.*/)?")
+			i += 3
 		case strings.HasPrefix(pkg[i:], "**"):
 			re.WriteString(".*")
 			i++
@@ -1747,19 +1812,31 @@ func (s *sweeper) closeKept() {
 func (s *sweeper) keepWitnessed() []string {
 	var added []string
 	for _, w := range s.witnessed {
-		e, ok := s.app.Classes[w.Type]
-		if !ok || s.kept[w.Type] && s.witnessedOnly[w.Type] == nil || e.Origin == appjar.OriginApp || s.cat.FrameworkOf(w.Type) != "" || jdkPackage(w.Type) {
-			continue
-		}
-		if w.FactoryType != "" && !s.kept[w.FactoryType] {
-			continue
-		}
-		if !s.kept[w.Type] {
-			s.kept[w.Type] = true
-			added = append(added, w.Type)
-		}
-		if bean := w.Config + ":" + w.Bean; !slices.Contains(s.witnessedOnly[w.Type], bean) {
-			s.witnessedOnly[w.Type] = append(s.witnessedOnly[w.Type], bean)
+		for _, class := range []string{w.Type, w.DefinitionClass} {
+			e, ok := s.app.Classes[class]
+			if !ok || s.kept[class] && s.witnessedOnly[class] == nil || e.Origin == appjar.OriginApp || s.cat.FrameworkOf(class) != "" || jdkPackage(class) {
+				continue
+			}
+			bean := w.Config + ":" + w.Bean
+			if w.FactoryType != "" && !s.kept[w.FactoryType] {
+				// Made by a factory that is not kept code. When the
+				// framework chose the class it is the framework's
+				// implementation (J31); when application code chose it
+				// and handed it to a framework factory it is the
+				// application's. The facts do not say which, so the
+				// class is listed and not swept.
+				if !slices.Contains(s.frameworkMade[class], bean) {
+					s.frameworkMade[class] = append(s.frameworkMade[class], bean)
+				}
+				continue
+			}
+			if !s.kept[class] {
+				s.kept[class] = true
+				added = append(added, class)
+			}
+			if !slices.Contains(s.witnessedOnly[class], bean) {
+				s.witnessedOnly[class] = append(s.witnessedOnly[class], bean)
+			}
 		}
 	}
 	sort.Strings(added)

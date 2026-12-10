@@ -1341,3 +1341,173 @@ func TestWitnessedBeansAreReconciled(t *testing.T) {
 		t.Error("the witnessed configuration class is not a participant")
 	}
 }
+
+// The cases of the round 16 review.
+
+// Annotations the first list of ordinary annotations wrongly exempted:
+// each makes the framework register or weave something for its class.
+func TestAnnotationsRound16FoundWronglyOrdinary(t *testing.T) {
+	ann := func(pkg, name string) (string, string) {
+		return strings.ReplaceAll(pkg, ".", "/") + "/" + name + ".java",
+			"package " + pkg + "; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface " + name + " { }"
+	}
+	sources := map[string]string{}
+	add := func(path, src string) { sources[path] = src }
+	add(ann("org.apache.ibatis.annotations", "Mapper"))
+	add(ann("org.springframework.data.repository", "RepositoryDefinition"))
+	add(ann("org.springframework.boot.jackson", "JsonComponent"))
+	add(ann("org.springframework.stereotype", "Repository"))
+	add(ann("org.springframework.stereotype", "Service"))
+	add(ann("org.springframework.web.context.annotation", "RequestScope"))
+	stubs := classDir(t, compiled(t, sources, ""))
+	app := compiled(t, map[string]string{
+		"dao/OnlyMapper.java": `package dao; @org.apache.ibatis.annotations.Mapper public interface OnlyMapper { int answer(); }`,
+		"dao/Rows.java":       `package dao; @org.springframework.data.repository.RepositoryDefinition public interface Rows { long count(); }`,
+		"dao/Codec.java":      `package dao; @org.springframework.boot.jackson.JsonComponent public class Codec { }`,
+		"dao/Store.java":      `package dao; @org.springframework.stereotype.Repository public class Store { }`,
+		"dao/Ticket.java":     `package dao; @org.springframework.web.context.annotation.RequestScope public class Ticket { }`,
+		"dao/Plain.java":      `package dao; @org.springframework.stereotype.Service public class Plain { }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := participantsOf(sweepJar(t, path))
+	t.Logf("participants %v", got)
+	for class, kind := range map[string]string{
+		"dao/OnlyMapper": "data-repository",
+		"dao/Rows":       "data-repository",
+		"dao/Codec":      "runtime-extension",
+		"dao/Store":      "annotated-callback",
+		"dao/Ticket":     "definition-phase",
+	} {
+		if got[class] != kind {
+			t.Errorf("%s: participant kind %q, want %q", class, got[class], kind)
+		}
+	}
+	if _, ok := got["dao/Plain"]; ok {
+		t.Error("dao/Plain carries only a stereotype and is a participant")
+	}
+}
+
+// Three more scan forms Spring resolves from the archive: a double
+// wildcard that matches no segment, a package name outside ASCII, and
+// a value written with a properties escape.
+func TestScanFormsRound16(t *testing.T) {
+	stubs := scanStubs(t)
+	libFor := func(pkg string) []byte {
+		path := strings.ReplaceAll(pkg, ".", "/")
+		lib := compiled(t, map[string]string{
+			path + "/Pan.java": `package ` + pkg + `; @org.springframework.context.annotation.Configuration public class Pan { @org.springframework.context.annotation.Bean public String dish() { return org.springframework.util.StringUtils.trimAllWhitespace("a b"); } }`,
+		}, stubs)
+		var entries []zipEntry
+		for name, data := range lib {
+			entries = append(entries, zipEntry{name, data})
+		}
+		return zipOf(t, entries)
+	}
+	kept := func(scan, class string, lib []byte, resources map[string]string) bool {
+		t.Helper()
+		app := compiled(t, map[string]string{
+			"entry/Start.java": `package entry; @org.springframework.context.annotation.Configuration @org.springframework.context.annotation.ComponentScan("` + scan + `") public class Start { }`,
+		}, stubs)
+		entries := []zipEntry{
+			{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+			{"BOOT-INF/classes/entry/Start.class", app["entry/Start.class"]},
+			{"BOOT-INF/lib/lib.jar", lib},
+		}
+		for name, text := range resources {
+			entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, []byte(text)})
+		}
+		path := filepath.Join(t.TempDir(), "app.jar")
+		if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return contains(sweepJar(t, path).KeptLibrary, class)
+	}
+	if !kept("shelf.**.pantry", "shelf/pantry/Pan", libFor("shelf.pantry"), nil) {
+		t.Error("shelf.**.pantry did not match shelf.pantry (no segment between)")
+	}
+	if !kept("shelf.**.pantry", "shelf/deep/pantry/Pan", libFor("shelf.deep.pantry"), nil) {
+		t.Error("shelf.**.pantry did not match shelf.deep.pantry")
+	}
+	if !kept("épicerie", "épicerie/Pan", libFor("épicerie"), nil) {
+		t.Error("a package name outside ASCII was not read")
+	}
+	if !kept("${review.scan}", "pantry/Pan", libFor("pantry"), map[string]string{"scan.properties": "review.scan=pan\\u0074ry\n"}) {
+		t.Error("a properties escape in a packaged value was not decoded")
+	}
+}
+
+// A factory method's product may be built elsewhere and only returned
+// by the method: every kept class that is of the declared type and
+// has the callback is a candidate.
+func TestLifecycleProductBuiltElsewhere(t *testing.T) {
+	stubs := classDir(t, compiled(t, map[string]string{
+		"org/springframework/context/annotation/Bean.java":          `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Bean { String initMethod() default ""; String destroyMethod() default "(inferred)"; }`,
+		"org/springframework/context/annotation/Configuration.java": `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Configuration { }`,
+	}, ""))
+	app := compiled(t, map[string]string{
+		"life/Valve.java":  `package life; public interface Valve { }`,
+		"life/Actual.java": `package life; public class Actual implements Valve { public void warm() {} public void cool() {} }`,
+		"life/Maker.java":  `package life; public class Maker { static Valve make() { return new Actual(); } }`,
+		"life/Boot.java": `package life; import org.springframework.context.annotation.*; @Configuration public class Boot {
+			@Bean(initMethod = "warm", destroyMethod = "cool") public Valve valve() { return Maker.make(); }
+		}`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := participantsOf(sweepJar(t, path)); got["life/Actual"] != "lifecycle" {
+		t.Errorf("life/Actual, returned by a factory through a helper, is not a lifecycle participant: %v", got)
+	}
+}
+
+// Reconciliation keeps a FactoryBean with its product, and lists a
+// class a framework factory made without sweeping it.
+func TestWitnessedFactoryBeanAndFrameworkMade(t *testing.T) {
+	lib := zipOf(t, []zipEntry{
+		{"hidden/Product.class", initBody(t, "hidden/Product")},
+		{"hidden/Maker.class", initBody(t, "hidden/Maker")},
+		{"hidden/Made.class", initBody(t, "hidden/Made")},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) {} }`,
+	}, "")
+	model, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := appjar.Load(bootJar(t, app, "hidden.jar", lib), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep := RunWitnessed(loaded, cat, model, []Witnessed{
+		{Config: "default", Bean: "product", Type: "hidden/Product", DefinitionClass: "hidden/Maker"},
+		{Config: "default", Bean: "made", Type: "hidden/Made", FactoryType: "org/springframework/beans/factory/support/DefaultListableBeanFactory"},
+	})
+	for _, want := range []string{"hidden/Product", "hidden/Maker"} {
+		if !contains(rep.KeptLibrary, want) {
+			t.Errorf("%s is not kept: %v", want, rep.KeptLibrary)
+		}
+	}
+	if contains(rep.KeptLibrary, "hidden/Made") {
+		t.Error("hidden/Made, made by a framework factory, was swept")
+	}
+	if len(rep.WitnessedFrameworkMade) != 1 || rep.WitnessedFrameworkMade[0].Class != "hidden/Made" {
+		t.Errorf("witnessed framework-made %+v, want hidden/Made listed", rep.WitnessedFrameworkMade)
+	}
+}

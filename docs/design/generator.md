@@ -107,6 +107,70 @@ Stages, each failing loudly:
   unless run with `-provisional`, which marks the output and the
   binary's startup banner as provisional.
 
+## Decisions fixed after the first review
+
+The first independent review
+([../reviews/gen-review.md](../reviews/gen-review.md)) found that
+neither 🎯T8 nor 🎯T9 could be marked achieved. These rulings answer
+its findings; they bind the maker as the section above does.
+
+- **Build identity.** A build has an identity: the SHA-256 of the
+  transpiler version, the jar's hash, the source roots' content, the
+  reference configurations, the facts files and the decisions file
+  with every `evidence` entry removed. `jago build` prints it,
+  `REGION.md` carries it, and the binary answers `--jago.identity`
+  with it. Adding evidence does not change it; any other change does.
+- **Evidence covers the decision and the build.** An `assertion` or
+  `replacement` is honoured only when its evidence names a report
+  that (a) hashes to the recorded value, (b) passed with no failure
+  and no error, (c) was accepted by a reviewer other than the
+  decision's author, (d) judged this build: the report's candidate
+  identity equals the build identity (until the oracle records the
+  candidate's identity itself, the evidence entry states it, and
+  `REGION.md` says the identity was stated by the reviewer and not
+  recorded by the oracle), and (e) covers the decision: it has at
+  least one passed case for every converted operation the decision
+  can affect (the operation itself for an operation-level decision;
+  for a condition or a bean, every converted operation whose wiring
+  consults it). A report about another application, another build or
+  other operations honours nothing.
+- **Every decision is tied to code.** A `constrain` decision's
+  fingerprint covers the guards and the code that read the key; a
+  wrong or empty fingerprint voids it like any other. An assertion
+  about a condition class must carry the keys the condition reads,
+  derived by the build from the condition's code, not typed by its
+  author; a condition whose reads cannot be derived takes no
+  assertion at all, only `keep-on-java` for the operations it guards.
+- **The kinds a question offers are the kinds the build honours.** A
+  question lists a kind only if answering with it works. `lower-lane`
+  for an operation is implemented or not offered.
+- **Definition-phase participants are decision points.** Code that
+  registers beans, filters or mappings programmatically (an
+  `ImportBeanDefinitionRegistrar`, a `BeanDefinitionRegistryPostProcessor`,
+  a `BeanFactoryPostProcessor`, a `ServletContextInitializer`, a
+  `FilterRegistrationBean`, an import selector) and is active in a
+  reference configuration is either modelled (its effect is data in a
+  pack, checked against the witness) or a question. It is never
+  skipped. The same holds for a condition on a bean type that an
+  unfollowed selector or registrar may supply: its outcome is not
+  decidable from the static universe and must not be "no".
+- **The wiring check compares what T8 says.** For each configuration:
+  every bean Spring registered that is an application bean or a
+  framework bean some pack models, against every bean the Go wiring
+  registers, by name, type and the factory that made it. A bean on
+  one side only, or the same name with another type or factory, is a
+  difference. The check runs the startup region check first, so a
+  configuration outside the region is refused, not compared. The
+  in-process form is a convenience; the form that counts runs the
+  built binary.
+- **A refusal names what to change.** Refusing an inactive bean names
+  the keys whose values would register it and the values the region
+  allows, wherever the guards make that derivable.
+- **The whole output is reproducible**, the compiled binary included
+  (`-trimpath`, no VCS stamping, a fixed build environment).
+- **A question shows everything observed**: every blocker of an
+  operation, and for a condition the keys it reads.
+
 ## What the output says about itself
 
 `REGION.md` in the output states: the transpiler version and the

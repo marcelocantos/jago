@@ -23,12 +23,7 @@ type fixtureCase struct {
 	Unsupported string `json:"unsupported"` // Spring succeeds; this package must refuse, naming this
 	// UnsupportedReads lists what must fail at the read, not at Load: a key to
 	// Lookup, or "bind:<prefix>". Load must succeed.
-	UnsupportedReads []string `json:"unsupported_reads"`
-	// HistoryDependent lists reads whose recorded answer depends on Boot's
-	// memory of the last name it mapped (see the README): "property:<key>"
-	// (the enumeration), "query:<key>" or "bind:<prefix>". They are not
-	// compared.
-	HistoryDependent []string          `json:"history_dependent"`
+	UnsupportedReads []string          `json:"unsupported_reads"`
 	Args             []string          `json:"args"`
 	Environ          []string          `json:"environ"`
 	Defaults         map[string]string `json:"defaults"`
@@ -176,10 +171,6 @@ func compareEnvironment(t *testing.T, env *Environment, c *fixtureCase, x *expec
 	if got := env.Keys(); !equalStrings(got, wantKeys) {
 		t.Errorf("Keys:\n got  %q\n want %q", got, wantKeys)
 	}
-	skip := map[string]bool{}
-	for _, h := range c.HistoryDependent {
-		skip[h] = true
-	}
 	// The reads happen in the recorder's order, because Boot's answers
 	// for a name with several spellings depend on the name read before
 	// (DefaultPropertyMapper's memory): every enumerable source in order,
@@ -222,19 +213,19 @@ func compareEnvironment(t *testing.T, env *Environment, c *fixtureCase, x *expec
 		binds[p] = bound{m, err}
 	}
 	for k, want := range x.Properties {
-		if !skip["property:"+k] && !want.Unsupported {
+		if !want.Unsupported {
 			r := props[k]
 			checkRead(t, k, r.v, r.ok, r.err, want)
 		}
 	}
 	for k, want := range x.Queries {
-		if !skip["query:"+k] && !want.Unsupported {
+		if !want.Unsupported {
 			r := queries[k]
 			checkRead(t, k, r.v, r.ok, r.err, want)
 		}
 	}
 	for prefix, want := range x.Subs {
-		if skip["bind:"+prefix] || want.Unsupported {
+		if want.Unsupported {
 			continue
 		}
 		got, err := binds[prefix].m, binds[prefix].err

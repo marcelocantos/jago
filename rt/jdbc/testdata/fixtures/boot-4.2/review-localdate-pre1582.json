@@ -342,13 +342,13 @@
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '22'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '22'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
@@ -360,55 +360,55 @@
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '23'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '23'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
         "parameters": "$1 = '24', $2 = '0001-01-01'",
-        "raw": "execute S_7: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+        "raw": "execute S_6: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '24'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '24'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
         "parameters": "$1 = '25', $2 = '0045-03-15 BC'",
-        "raw": "execute S_7: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+        "raw": "execute S_6: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '25'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "SELECT c_date FROM typed WHERE id = $1",
         "parameters": "$1 = '25'",
-        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+        "raw": "execute S_5: SELECT c_date FROM typed WHERE id = $1"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
         "parameters": "$1 = '30', $2 = '1500-02-28'",
-        "raw": "execute S_8: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+        "raw": "execute S_7: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
       },
       {
         "conn": 1,
@@ -422,6 +422,11 @@
         "sql": "SET application_name = 'jago-peer'",
         "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
       }
     ]
   }

@@ -771,11 +771,14 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 			c.Step("real-serialization-failure", func() any {
 				t2Read := make(chan struct{})
 				t1Committed := make(chan struct{})
+				var readOnce sync.Once
+				read := func() { readOnce.Do(func() { close(t2Read) }) }
 				var t2Err any
 				var wg sync.WaitGroup
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
+					defer read()
 					th2 := java.NewThread(context.Background(), "ser2")
 					defer func() {
 						if r := recover(); r != nil {
@@ -784,7 +787,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 					}()
 					tx.Run(th2, c.TM, jdbctest.Serializable, func() any {
 						c.JDBC.QueryForObjectType(th2, "SELECT balance FROM account WHERE id = 1", bigDecimalClass)
-						close(t2Read)
+						read()
 						<-t1Committed
 						return box(c.JDBC.Update(th2, "UPDATE account SET balance = balance + 1 WHERE id = 1"))
 					})
@@ -805,49 +808,48 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 			// Real deadlock (40P01). The first thread locks row 1, the
 			// second row 2; the first then asks for row 2 and waits, and
 			// 300 ms later the second asks for row 1. The server's
-			// deadlock check fires first for the first thread.
+			// deadlock check fires first for the first thread. As in
+			// the recorder, the second thread commits only once the
+			// first has rolled back.
 			c.Step("real-deadlock", func() any {
 				firstLocked := make(chan struct{})
 				secondLocked := make(chan struct{})
-				secondCommitted := make(chan struct{})
+				firstDone := make(chan struct{})
+				// A thread that fails before it signals (a connection
+				// timeout on a loaded machine) still signals, so that
+				// the step fails instead of hanging.
+				var firstOnce, secondOnce sync.Once
+				lockedFirst := func() { firstOnce.Do(func() { close(firstLocked) }) }
+				lockedSecond := func() { secondOnce.Do(func() { close(secondLocked) }) }
 				var err1, err2 any
 				var wg sync.WaitGroup
 				wg.Add(2)
 				go func() {
 					defer wg.Done()
+					defer close(firstDone)
+					defer lockedFirst()
 					th1 := java.NewThread(context.Background(), "dl1")
 					defer func() { err1 = recover() }()
 					tx.Run(th1, c.TM, jdbctest.Required, func() any {
 						c.JDBC.Update(th1, "UPDATE account SET note = 'd1' WHERE id = 1")
-						close(firstLocked)
+						lockedFirst()
 						<-secondLocked
-						// The server aborts this transaction, and drops
-						// its locks, when it reports the deadlock. The
-						// client ROLLBACK is only the driver's reply.
-						// Spring's winner commits before that reply is
-						// logged; rolling back here first hands the
-						// pool's next connection to the other session.
-						thrown := try(func() {
-							c.JDBC.Update(th1, "UPDATE account SET note = 'd1b' WHERE id = 2")
-						})
-						if thrown != nil {
-							<-secondCommitted
-							jdbctest.Throw(thrown)
-						}
-						return nil
+						return box(c.JDBC.Update(th1, "UPDATE account SET note = 'd1b' WHERE id = 2"))
 					})
 				}()
 				go func() {
 					defer wg.Done()
-					defer close(secondCommitted)
+					defer lockedSecond()
 					th2 := java.NewThread(context.Background(), "dl2")
 					defer func() { err2 = recover() }()
 					<-firstLocked
 					tx.Run(th2, c.TM, jdbctest.Required, func() any {
 						c.JDBC.Update(th2, "UPDATE account SET note = 'd2' WHERE id = 2")
-						close(secondLocked)
+						lockedSecond()
 						time.Sleep(300 * time.Millisecond)
-						return box(c.JDBC.Update(th2, "UPDATE account SET note = 'd2b' WHERE id = 1"))
+						n := c.JDBC.Update(th2, "UPDATE account SET note = 'd2b' WHERE id = 1")
+						<-firstDone
+						return box(n)
 					})
 				}()
 				wg.Wait()

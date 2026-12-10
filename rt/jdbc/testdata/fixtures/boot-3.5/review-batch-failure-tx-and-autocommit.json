@@ -281,19 +281,19 @@
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '101', $2 = 'o''reilly', $3 = '1.00', $4 = NULL",
-        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_8: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '102', $2 = 'b102', $3 = '2.00', $4 = 'ok'",
-        "raw": "execute S_10: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '1', $2 = 'dup-3rd', $3 = '3.00', $4 = 'boom'",
-        "raw": "execute S_10: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
@@ -316,25 +316,25 @@
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '100', $2 = 'pre-tx', $3 = '1', $4 = 'pre'",
-        "raw": "execute S_10: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '101', $2 = 'o''reilly', $3 = '1.00', $4 = NULL",
-        "raw": "execute S_11: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_10: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '102', $2 = 'b102', $3 = '2.00', $4 = 'ok'",
-        "raw": "execute S_12: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_11: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '1', $2 = 'dup-3rd', $3 = '3.00', $4 = 'boom'",
-        "raw": "execute S_12: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_11: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
@@ -345,7 +345,7 @@
       {
         "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_13: ROLLBACK"
+        "raw": "execute S_12: ROLLBACK"
       },
       {
         "conn": 1,
@@ -356,19 +356,19 @@
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '111', $2 = 'n1', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '112', $2 = 'n2', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '1', $2 = 'n3', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
@@ -380,19 +380,19 @@
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '121', $2 = 'p121', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '122', $2 = 'p122', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '1', $2 = 'p1', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
@@ -415,19 +415,19 @@
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '131', $2 = 'p131', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '132', $2 = 'p132', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
         "parameters": "$1 = '1', $2 = 'p1', $3 = '1'",
-        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
       },
       {
         "conn": 1,
@@ -438,7 +438,7 @@
       {
         "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_13: ROLLBACK"
+        "raw": "execute S_12: ROLLBACK"
       },
       {
         "conn": 1,

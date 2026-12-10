@@ -1,0 +1,7298 @@
+{
+  "scenario": "jdbc/warm-getters",
+  "steps": [
+    {
+      "name": "r1.c_bool.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bool.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bool.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : t",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bool.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "74"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bool.getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index -1 out of bounds for length 1"
+      }
+    },
+    {
+      "name": "r1.c_bool.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: t",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 't'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_bool.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: t",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 't'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_bool.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"7.0\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_int2.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "40e00000",
+            "text": "7.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "401c000000000000",
+            "text": "7.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0007"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"42.0\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_int4.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "42280000",
+            "text": "42.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "4045000000000000",
+            "text": "42.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0000002a"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"9.0E9\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_int8.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : 9,000,000,000",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_int8.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : 9,000,000,000",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_int8.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : 9,000,000,000",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_int8.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "50061c46",
+            "text": "9.0E9"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "4200c388d0000000",
+            "text": "9.0E9"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0000000218711a00"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"1.5\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_float4.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "3fc00000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "3ff8000000000000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "3fc00000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "3fc00000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"2.25\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_float8.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "40100000",
+            "text": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "4002000000000000",
+            "text": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "4002000000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "4002000000000000",
+            "text": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1234.560000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"1234.56\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_numeric.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : 1,234",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_numeric.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "1234"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1234"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "1234"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "449a51ec",
+            "text": "1234.56"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "40934a3d70a3d70a",
+            "text": "1234.56"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1234.560000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "000200000000000604d215e0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1234.560000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_text.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "text value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_text.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"text value\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_text.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : text value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_text.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "746578742076616c7565"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_text.getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 10 out of bounds for length 10"
+      }
+    },
+    {
+      "name": "r1.c_text.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: text value",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'text value'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_text.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: text value",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'text value'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_text.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "text value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_varchar.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "varchar value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_varchar.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"varchar value\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : varchar value",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "766172636861722076616c7565"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_varchar.getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 13 out of bounds for length 13"
+      }
+    },
+    {
+      "name": "r1.c_varchar.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: varchar value",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'varchar value'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_varchar.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: varchar value",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'varchar value'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_varchar.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "varchar value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_char.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "ab   "
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_char.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"ab   \"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_char.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : ab",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_char.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "6162202020"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_char.getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 5 out of bounds for length 5"
+      }
+    },
+    {
+      "name": "r1.c_char.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: ab   ",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'ab   '"
+        }
+      }
+    },
+    {
+      "name": "r1.c_char.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: ab   ",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: 'ab   '"
+        }
+      }
+    },
+    {
+      "name": "r1.c_char.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "ab   "
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : 2024-02-29",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_date.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00002279"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Date",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 00:00:00.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Date",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "13:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : 13:45:10",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_time.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0000000b8706a580"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Time",
+            "value": "13:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "1970-01-01 13:45:10.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Time",
+            "value": "13:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-02-29 13:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : 2024-02-29 13:45:10.5",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_ts.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0002b5843c9aa6a0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Date",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Time",
+            "value": "13:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 13:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 13:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2024-02-29 08:45:10.5-05"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : 2024-02-29 08:45:10.5",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_tstz.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0002b5843c9aa6a0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Date",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Time",
+            "value": "08:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 08:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 08:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_uuid.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_uuid.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : 123e4567-e89b-12d3-a456-426614174000",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "123e4567e89b12d3a456426614174000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_uuid.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.util.UUID",
+            "value": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bytea.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "[B@790d8fdd"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bytea.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : [B@790d8fdd",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bytea.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"k\": [1, 2]}"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"{\"k\": [1, 2]}\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : {\"k\": [1, 2]}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "7b226b223a205b312c20325d7d"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 13 out of bounds for length 13"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {\"k\": [1, 2]}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{\"k\": [1, 2]}'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {\"k\": [1, 2]}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{\"k\": [1, 2]}'"
+        }
+      }
+    },
+    {
+      "name": "r1.c_jsonb.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "jsonb:{\"k\": [1, 2]}"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ints.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"1\",\"2\",\"3\"}"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ints.getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type boolean.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type byte.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type short.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type int.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type long.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type float.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type double.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : {\"1\",\"2\",\"3\"}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "r1.c_ints.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "0000000100000000000000170000000300000001000000040000000100000004000000020000000400000003"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ints.getDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type date.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type time.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type timestamp.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Array",
+            "value": "{\"1\",\"2\",\"3\"}"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_33: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_33: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_33: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm getters */",
+        "parameters": "$1 = '2'",
+        "raw": "execute S_33: SELECT * FROM typed WHERE id = $1 /* warm getters */"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

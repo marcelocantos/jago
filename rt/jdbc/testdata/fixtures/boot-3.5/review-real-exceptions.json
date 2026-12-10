@@ -24,10 +24,10 @@
       "name": "real-deadlock",
       "exception": {
         "class": "org.springframework.dao.PessimisticLockingFailureException",
-        "message": "StatementCallback; SQL [UPDATE account SET note = 'd1b' WHERE id = 2]; ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1153; blocked by process 90.\nProcess 90 waits for ShareLock on transaction 1152; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
+        "message": "StatementCallback; SQL [UPDATE account SET note = 'd1b' WHERE id = 2]; ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1156; blocked by process 72.\nProcess 72 waits for ShareLock on transaction 1155; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
         "cause": {
           "class": "org.postgresql.util.PSQLException",
-          "message": "ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1153; blocked by process 90.\nProcess 90 waits for ShareLock on transaction 1152; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
+          "message": "ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1156; blocked by process 72.\nProcess 72 waits for ShareLock on transaction 1155; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
           "sql_state": "40P01"
         }
       }
@@ -179,7 +179,7 @@
       {
         "conn": 2,
         "sql": "COMMIT",
-        "raw": "execute S_1: COMMIT"
+        "raw": "execute S_16: COMMIT"
       },
       {
         "conn": 2,
@@ -200,7 +200,7 @@
       {
         "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_13: ROLLBACK"
+        "raw": "execute S_2: ROLLBACK"
       },
       {
         "conn": 1,
@@ -219,13 +219,13 @@
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd1' WHERE id = 1"
       },
       {
-        "conn": 2,
+        "conn": 3,
         "sql": "BEGIN",
         "simple": true,
         "raw": "statement: BEGIN"
       },
       {
-        "conn": 2,
+        "conn": 3,
         "sql": "UPDATE account SET note = 'd2' WHERE id = 2",
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd2' WHERE id = 2"
       },
@@ -235,7 +235,7 @@
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd1b' WHERE id = 2"
       },
       {
-        "conn": 2,
+        "conn": 3,
         "sql": "UPDATE account SET note = 'd2b' WHERE id = 1",
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd2b' WHERE id = 1"
       },
@@ -246,14 +246,14 @@
         "raw": "deadlock detected"
       },
       {
-        "conn": 2,
-        "sql": "COMMIT",
-        "raw": "execute S_1: COMMIT"
-      },
-      {
         "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_13: ROLLBACK"
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 3,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
       },
       {
         "conn": 1,
@@ -291,7 +291,7 @@
       {
         "conn": 2,
         "sql": "ROLLBACK",
-        "raw": "execute S_2: ROLLBACK"
+        "raw": "execute S_12: ROLLBACK"
       },
       {
         "conn": 1,
@@ -329,7 +329,7 @@
       {
         "conn": 2,
         "sql": "ROLLBACK",
-        "raw": "execute S_2: ROLLBACK"
+        "raw": "execute S_12: ROLLBACK"
       },
       {
         "conn": 1,
@@ -361,7 +361,7 @@
       {
         "conn": 2,
         "sql": "ROLLBACK",
-        "raw": "execute S_2: ROLLBACK"
+        "raw": "execute S_12: ROLLBACK"
       },
       {
         "conn": 2,
@@ -377,7 +377,7 @@
       {
         "conn": 1,
         "sql": "SELECT pg_terminate_backend($1)",
-        "parameters": "$1 = '90'",
+        "parameters": "$1 = '173'",
         "raw": "execute \u003cunnamed\u003e: SELECT pg_terminate_backend($1)"
       },
       {

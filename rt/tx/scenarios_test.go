@@ -820,5 +820,8 @@ func TestFixtures(t *testing.T) {
 	for name, s := range siblingScenarios {
 		all[name] = s
 	}
+	for name, s := range r2TxScenarios() {
+		all[name] = s
+	}
 	suite.Replay(t, "tx", all)
 }

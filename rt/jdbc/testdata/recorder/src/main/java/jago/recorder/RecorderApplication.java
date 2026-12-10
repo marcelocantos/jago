@@ -37,6 +37,7 @@ import org.springframework.transaction.PlatformTransactionManager;
  * recorder: @@ready boot=VERSION
  * recorder: @@scenario NAME        (one per scenario)
  * recorder: @@listed
+ * driver:   reset                  recorder: @@reset (before the log is read for a scenario)
  * driver:   run NAME FILE          recorder: @@done NAME | @@failed NAME reason
  * driver:   quit
  * </pre>
@@ -55,6 +56,7 @@ public class RecorderApplication implements CommandLineRunner {
     private final DataSource dataSource;
     private final TxService tx;
     private final ReviewTxService reviewTx;
+    private final R2TxService r2Tx;
 
     @Value("${spring.datasource.url}")
     private String url;
@@ -64,7 +66,8 @@ public class RecorderApplication implements CommandLineRunner {
     private String password;
 
     public RecorderApplication(JdbcTemplate jdbc, NamedParameterJdbcTemplate named, JdbcClient client,
-            PlatformTransactionManager tm, DataSource dataSource, TxService tx, ReviewTxService reviewTx) {
+            PlatformTransactionManager tm, DataSource dataSource, TxService tx, ReviewTxService reviewTx,
+            R2TxService r2Tx) {
         this.jdbc = jdbc;
         this.named = named;
         this.client = client;
@@ -72,6 +75,7 @@ public class RecorderApplication implements CommandLineRunner {
         this.dataSource = dataSource;
         this.tx = tx;
         this.reviewTx = reviewTx;
+        this.r2Tx = r2Tx;
     }
 
     public static void main(String[] args) {
@@ -83,16 +87,18 @@ public class RecorderApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        Map<String, Scenario> scenarios = new LinkedHashMap<>();
-        JdbcScenarios.register(scenarios);
-        NamedScenarios.register(scenarios);
-        ClientScenarios.register(scenarios);
-        TypeScenarios.register(scenarios);
-        TxScenarios.register(scenarios);
-        ReviewScenarios.register(scenarios, reviewTx, url, username, password);
-        PilotScenarios.register(scenarios);
-        MoreScenarios.register(scenarios, url, username, password);
+        Map<String, Scenario> scenarios = AllScenarios.register(reviewTx, r2Tx, url, username, password);
+        serve(scenarios, jdbc, named, client, tm, dataSource, tx, url, username, password);
+    }
 
+    /**
+     * The line protocol: lists the scenarios, then runs what the driver asks
+     * for. Shared with the recorder that has JPA on its class path
+     * (rt/tx/testdata/jpa-recorder).
+     */
+    public static void serve(Map<String, Scenario> scenarios, JdbcTemplate jdbc, NamedParameterJdbcTemplate named,
+            JdbcClient client, PlatformTransactionManager tm, DataSource dataSource, TxService tx, String url,
+            String username, String password) throws Exception {
         ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
         String peerUrl = url + (url.contains("?") ? "&" : "?") + "ApplicationName=jago-peer";
 
@@ -102,7 +108,19 @@ public class RecorderApplication implements CommandLineRunner {
         int poolSize = ((com.zaxxer.hikari.HikariDataSource) dataSource).getMaximumPoolSize();
         java.util.List<Connection> warm = new java.util.ArrayList<>();
         for (int i = 0; i < poolSize; i++) {
-            warm.add(dataSource.getConnection());
+            // A loaded machine opens connections slower than the
+            // pool's short connection timeout: retry, before any
+            // scenario starts.
+            for (int attempt = 1;; attempt++) {
+                try {
+                    warm.add(dataSource.getConnection());
+                    break;
+                } catch (java.sql.SQLTransientConnectionException e) {
+                    if (attempt == 60) {
+                        throw e;
+                    }
+                }
+            }
         }
         for (Connection con : warm) {
             con.close();
@@ -120,6 +138,16 @@ public class RecorderApplication implements CommandLineRunner {
             line = line.trim();
             if (line.equals("quit")) {
                 break;
+            }
+            if (line.equals("reset")) {
+                try {
+                    resetPool(dataSource, poolSize);
+                    System.out.println("@@reset");
+                } catch (Throwable t) {
+                    System.out.println("@@failed reset " + t);
+                }
+                System.out.flush();
+                continue;
             }
             if (!line.startsWith("run ")) {
                 continue;
@@ -150,6 +178,55 @@ public class RecorderApplication implements CommandLineRunner {
                 System.out.println("@@failed " + name + " " + t);
             }
             System.out.flush();
+        }
+    }
+
+    /**
+     * Puts the pool in the same state before every scenario, so that what a
+     * scenario sees of the pool does not depend on the scenarios before it.
+     * The driver asks for it before it starts reading the server's log for
+     * the scenario. This thread, which runs every scenario, borrows as many
+     * connections as the pool has room for (waiting for HikariCP's
+     * background refill), clears the session state scenarios leave behind,
+     * and returns the connections in the order the server started them,
+     * which is the order HikariCP made them. HikariCP's ConcurrentBag then
+     * holds them on this thread's own list oldest first, as in its shared
+     * list. The Go suite does the same (rt/jdbc/jdbctest, Suite.resetPool).
+     * A connection a scenario never gave back stays out of the pool, as it
+     * does in HikariCP.
+     */
+    private static void resetPool(DataSource dataSource, int poolSize) throws Exception {
+        com.zaxxer.hikari.HikariPoolMXBean pool = ((com.zaxxer.hikari.HikariDataSource) dataSource).getHikariPoolMXBean();
+        int free = poolSize - pool.getActiveConnections();
+        java.util.List<Connection> held = new java.util.ArrayList<>();
+        java.util.Map<Connection, String> started = new java.util.HashMap<>();
+        long deadline = System.nanoTime() + 60_000_000_000L;
+        while (held.size() < free) {
+            Connection con;
+            try {
+                con = dataSource.getConnection();
+            } catch (java.sql.SQLTransientConnectionException e) {
+                if (System.nanoTime() > deadline) {
+                    throw e;
+                }
+                continue;
+            }
+            held.add(con);
+            try (java.sql.Statement st = con.createStatement()) {
+                st.execute("RESET jago.tag");
+                st.execute("RESET work_mem");
+                st.execute("DISCARD TEMP");
+                st.execute("SELECT pg_advisory_unlock_all()");
+                try (java.sql.ResultSet rs = st.executeQuery(
+                        "SELECT to_char(backend_start, 'YYYYMMDDHH24MISSUS') || lpad(pid::text, 10, '0') FROM pg_stat_activity WHERE pid = pg_backend_pid()")) {
+                    rs.next();
+                    started.put(con, rs.getString(1));
+                }
+            }
+        }
+        held.sort(java.util.Comparator.comparing(started::get));
+        for (Connection con : held) {
+            con.close();
         }
     }
 

@@ -2824,14 +2824,14 @@
       "name": "c_bytea.OffsetDateTime",
       "exception": {
         "class": "org.springframework.dao.TypeMismatchDataAccessException",
-        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@1682c08c] is of type [[B] and cannot be converted to required type [java.time.OffsetDateTime]"
+        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@6870c3c2] is of type [[B] and cannot be converted to required type [java.time.OffsetDateTime]"
       }
     },
     {
       "name": "c_bytea.Instant",
       "exception": {
         "class": "org.springframework.dao.TypeMismatchDataAccessException",
-        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@3fd05b3e] is of type [[B] and cannot be converted to required type [java.time.Instant]"
+        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@fb0a08c] is of type [[B] and cannot be converted to required type [java.time.Instant]"
       }
     },
     {

@@ -358,13 +358,10 @@ var clientScenarios = map[string]jdbctest.Scenario{
 			return c.Client.Sql("SELECT * FROM account ORDER BY id DESC").QueryMapper(account).Set(c.Th)
 		})
 		c.Step("mapper-stream", func() any {
-			out := java.NewArrayList()
-			for _, row := range c.Client.Sql(all).QueryMapper(account).Stream(c.Th).ToList().ToArray() {
-				if java.StringContains(row.(string), "o") {
-					out.Add(row)
-				}
-			}
-			return out
+			// try (var stream = ...stream()) { return stream.filter(...).toList(); }
+			stream := c.Client.Sql(all).QueryMapper(account).Stream(c.Th)
+			defer stream.Close()
+			return stream.Filter(func(x any) bool { return java.StringContains(x.(string), "o") }).ToList()
 		})
 		c.Step("type-single", func() any { return c.Client.Sql("SELECT count(*) FROM account").QueryClass(longClass).Single(c.Th) })
 		c.Step("type-list", func() any {

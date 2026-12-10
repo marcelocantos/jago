@@ -10,7 +10,7 @@ spring-orm: 7.1.0
 spring-tx: 7.1.0
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 70
+scenarios: 151
   jdbc/batch-boundaries
   jdbc/batch-update
   jdbc/batch-update-failure
@@ -51,6 +51,84 @@ scenarios: 70
   jdbc/query-for-object-mapper
   jdbc/query-for-object-type
   jdbc/query-rowmapper
+  jdbc/r2-batch-boundaries-deep
+  jdbc/r2-batch-generated-keys
+  jdbc/r2-batch-returning-and-multi
+  jdbc/r2-bean-property-row-mapper-edges
+  jdbc/r2-binary-threshold-bytea-uuid-arrays-bool
+  jdbc/r2-binary-threshold-numeric-floats
+  jdbc/r2-binary-threshold-temporal
+  jdbc/r2-exception-translation-exhaustive
+  jdbc/r2-jdbc-client-edges
+  jdbc/r2-multi-statement-and-callbacks
+  jdbc/r2-named-params-parsing-and-expansion
+  jdbc/r2-one-to-many-extractor-edges
+  jdbc/r2-pgobject-interval-money-arrays-enums
+  jdbc/r2-pool-session-state-and-thread-bag
+  jdbc/r2-simple-jdbc-insert-edges
+  jdbc/r2-single-column-and-query-for-map-edges
+  jdbc/r2-statement-fetchsize-maxrows-cursors
+  jdbc/r3-batch-keys-boundaries
+  jdbc/r3-batch-repeated-then-single
+  jdbc/r3-batch-returning-no-keys
+  jdbc/r3-binary-matrix-bool
+  jdbc/r3-binary-matrix-bool-array
+  jdbc/r3-binary-matrix-box
+  jdbc/r3-binary-matrix-bpchar
+  jdbc/r3-binary-matrix-bpchar-array
+  jdbc/r3-binary-matrix-bytea
+  jdbc/r3-binary-matrix-bytea-array
+  jdbc/r3-binary-matrix-char1
+  jdbc/r3-binary-matrix-date
+  jdbc/r3-binary-matrix-date-array
+  jdbc/r3-binary-matrix-domain-int
+  jdbc/r3-binary-matrix-domain-text
+  jdbc/r3-binary-matrix-enum
+  jdbc/r3-binary-matrix-float4
+  jdbc/r3-binary-matrix-float4-array
+  jdbc/r3-binary-matrix-float8
+  jdbc/r3-binary-matrix-float8-array
+  jdbc/r3-binary-matrix-int2
+  jdbc/r3-binary-matrix-int2-array
+  jdbc/r3-binary-matrix-int4
+  jdbc/r3-binary-matrix-int4-array
+  jdbc/r3-binary-matrix-int8
+  jdbc/r3-binary-matrix-int8-array
+  jdbc/r3-binary-matrix-interval
+  jdbc/r3-binary-matrix-json
+  jdbc/r3-binary-matrix-jsonb
+  jdbc/r3-binary-matrix-jsonb-array
+  jdbc/r3-binary-matrix-money
+  jdbc/r3-binary-matrix-name
+  jdbc/r3-binary-matrix-numeric
+  jdbc/r3-binary-matrix-numeric-10-2
+  jdbc/r3-binary-matrix-numeric-5-neg2
+  jdbc/r3-binary-matrix-numeric-array
+  jdbc/r3-binary-matrix-oid
+  jdbc/r3-binary-matrix-oid-array
+  jdbc/r3-binary-matrix-point
+  jdbc/r3-binary-matrix-text
+  jdbc/r3-binary-matrix-text-array
+  jdbc/r3-binary-matrix-time
+  jdbc/r3-binary-matrix-timestamp
+  jdbc/r3-binary-matrix-timestamp-array
+  jdbc/r3-binary-matrix-timestamptz
+  jdbc/r3-binary-matrix-timestamptz-array
+  jdbc/r3-binary-matrix-timetz
+  jdbc/r3-binary-matrix-uuid
+  jdbc/r3-binary-matrix-uuid-array
+  jdbc/r3-binary-matrix-varchar
+  jdbc/r3-binary-matrix-varchar-array
+  jdbc/r3-client-stream
+  jdbc/r3-config-keys
+  jdbc/r3-named-nested-paths
+  jdbc/r3-optional-properties
+  jdbc/r3-pgobject-equality
+  jdbc/r3-pool-eviction-replacement
+  jdbc/r3-pool-many-threads
+  jdbc/r3-pool-size-one
+  jdbc/r3-pool-two-threads
+  jdbc/r3-pool-waiters-fifo
   jdbc/resultset-get-object-class
   jdbc/resultset-getters
   jdbc/resultset-navigation
@@ -81,3 +159,6 @@ scenarios: 70
   jdbc/typed-insert-read
   jdbc/update-args
   jdbc/update-static
+  jdbc/warm-get-object-class
+  jdbc/warm-getters
+  jdbc/warm-threshold

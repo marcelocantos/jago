@@ -2421,283 +2421,283 @@
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 02:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 02:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 02:59:59.999999'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 02:59:59.999999'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 02:59:59.999999'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 03:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 03:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-03-10 03:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:30:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:30:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:30:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 01:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 02:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 02:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '2024-11-03 02:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:03:58'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:03:58'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1883-11-18 12:03:58'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1900-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1900-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1900-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1582-10-10 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1582-10-10 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1582-10-10 12:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1500-02-28 23:59:59'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1500-02-28 23:59:59'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '1500-02-28 23:59:59'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0001-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0001-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0001-01-01 00:00:00'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0044-03-15 12:00:00 BC'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0044-03-15 12:00:00 BC'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '0044-03-15 12:00:00 BC'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '12345-06-07 08:09:10'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '12345-06-07 08:09:10'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '12345-06-07 08:09:10'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamp",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_24: SELECT $1::timestamp"
+        "raw": "execute S_11: SELECT $1::timestamp"
       },
       {
         "conn": 1,
@@ -2727,121 +2727,121 @@
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-03-10 07:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-03-10 07:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 05:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 05:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 05:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 06:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 06:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '2024-11-03 06:30:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '1883-11-18 17:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '1883-11-18 17:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '1883-11-18 17:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '0001-01-01 00:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '0001-01-01 00:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '0001-01-01 00:00:00+00'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timestamptz",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_25: SELECT $1::timestamptz"
+        "raw": "execute S_12: SELECT $1::timestamptz"
       },
       {
         "conn": 1,
@@ -2871,85 +2871,85 @@
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '1883-11-18'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '1883-11-18'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '1582-10-10'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '1582-10-10'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '0001-01-01'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '0001-01-01'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '0044-03-15 BC'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '0044-03-15 BC'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '12345-06-07'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '12345-06-07'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::date",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_26: SELECT $1::date"
+        "raw": "execute S_13: SELECT $1::date"
       },
       {
         "conn": 1,
@@ -2979,37 +2979,37 @@
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '24:00:00'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '24:00:00'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '02:30:00'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '02:30:00'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '12:00:00.5'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::time",
         "parameters": "$1 = '12:00:00.5'",
-        "raw": "execute S_27: SELECT $1::time"
+        "raw": "execute S_14: SELECT $1::time"
       },
       {
         "conn": 1,
@@ -3039,13 +3039,13 @@
         "conn": 1,
         "sql": "SELECT $1::timetz",
         "parameters": "$1 = '24:00:00+00'",
-        "raw": "execute S_28: SELECT $1::timetz"
+        "raw": "execute S_15: SELECT $1::timetz"
       },
       {
         "conn": 1,
         "sql": "SELECT $1::timetz",
         "parameters": "$1 = '24:00:00+00'",
-        "raw": "execute S_28: SELECT $1::timetz"
+        "raw": "execute S_15: SELECT $1::timetz"
       },
       {
         "conn": 1,
@@ -3075,205 +3075,205 @@
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '1500-02-28 23:59:59-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '1883-11-18 12:00:00-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '0001-01-01 00:00:00-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '0002-01-02 19:00:00-05 BC'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-10 -05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '1500-02-28 -05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '0001-01-01 -05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-02-29 -05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '23:59:59-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '08:45:10.5-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-10 03:00:00-04'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '1500-01-01 00:00:00-05'",
-        "raw": "execute S_29: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-10 02:30:00'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-01 00:00:00'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '1500-02-28 23:59:59'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '0044-03-15 12:00:00 BC'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '12345-06-07 08:09:10'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_30: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_31: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_18: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_31: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_18: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '0044-03-15 BC'",
-        "raw": "execute S_31: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_18: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '12345-06-07'",
-        "raw": "execute S_31: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_18: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '24:00:00'",
-        "raw": "execute S_32: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '24:00:00'",
-        "raw": "execute S_32: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '00:00:00'",
-        "raw": "execute S_32: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = 'infinity'",
-        "raw": "execute S_33: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_20: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '-infinity'",
-        "raw": "execute S_33: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_20: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2023-12-31 13:29:45-05'",
-        "raw": "execute S_33: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_20: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-12-31 19:00:00-05'",
-        "raw": "execute S_33: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_20: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-10 03:30:00-04'",
-        "raw": "execute S_34: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_21: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-03-10 -04'",
-        "raw": "execute S_34: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_21: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '2024-02-29 08:45:10.5-05'",
-        "raw": "execute S_34: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_21: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       },
       {
         "conn": 1,
         "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t",
         "parameters": "$1 = '01:02:03.000004'",
-        "raw": "execute S_35: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
+        "raw": "execute S_22: SELECT pg_typeof(v)::text || '|' || v::text FROM (SELECT $1 AS v) t"
       }
     ],
     "housekeeping": [

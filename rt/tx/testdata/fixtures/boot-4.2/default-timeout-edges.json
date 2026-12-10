@@ -12,7 +12,7 @@
       "name": "zero-default-statement",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 20:28:42 EST 2026"
+        "message": "Transaction timed out: deadline was Thu Dec 10 04:14:02 EST 2026"
       }
     },
     {
@@ -127,12 +127,12 @@
         "conn": 1,
         "sql": "INSERT INTO audit (what) VALUES ($1)",
         "parameters": "$1 = 'zero-2'",
-        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ($1)"
       },
       {
         "conn": 1,
         "sql": "COMMIT",
-        "raw": "execute S_17: COMMIT"
+        "raw": "execute S_1: COMMIT"
       },
       {
         "conn": 1,
@@ -144,12 +144,12 @@
         "conn": 1,
         "sql": "INSERT INTO audit (what) VALUES ($1)",
         "parameters": "$1 = 'none-1'",
-        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+        "raw": "execute S_32: INSERT INTO audit (what) VALUES ($1)"
       },
       {
         "conn": 1,
         "sql": "COMMIT",
-        "raw": "execute S_17: COMMIT"
+        "raw": "execute S_1: COMMIT"
       }
     ],
     "housekeeping": [
@@ -160,7 +160,7 @@
         "raw": "statement: SET application_name = 'jago-peer'"
       },
       {
-        "conn": 1,
+        "conn": 0,
         "simple": true,
         "raw": "statement: "
       }

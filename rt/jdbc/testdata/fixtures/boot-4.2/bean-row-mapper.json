@@ -390,7 +390,7 @@
       {
         "conn": 1,
         "sql": "SELECT id, name FROM types ORDER BY name",
-        "raw": "execute S_23: SELECT id, name FROM types ORDER BY name"
+        "raw": "execute S_8: SELECT id, name FROM types ORDER BY name"
       },
       {
         "conn": 1,

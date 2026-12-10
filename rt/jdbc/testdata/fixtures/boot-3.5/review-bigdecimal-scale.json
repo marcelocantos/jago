@@ -242,19 +242,19 @@
         "conn": 1,
         "sql": "INSERT INTO scratch VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '5', $2 = '0', $3 = '0', $4 = '0'",
-        "raw": "execute S_2: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_1: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO scratch VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '6', $2 = '0.00', $3 = '0.00', $4 = '0.00'",
-        "raw": "execute S_2: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_1: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,
         "sql": "INSERT INTO scratch VALUES ($1, $2, $3, $4)",
         "parameters": "$1 = '7', $2 = '1000', $3 = '1000', $4 = '1000'",
-        "raw": "execute S_2: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
+        "raw": "execute S_1: INSERT INTO scratch VALUES ($1, $2, $3, $4)"
       },
       {
         "conn": 1,

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -253,12 +254,30 @@ type Suite struct {
 	pg *Postgres
 	ds *jdbc.DataSource
 	tm *tx.Manager
+	// last are scenarios Replay runs after all the others, in this
+	// order, as the recorder did.
+	last []string
 }
+
+// RunLast makes Replay run the named scenarios after all the others,
+// as the recorder did: a scenario that leaves a connection checked out
+// with its transaction open (as JpaTransactionManager does after a
+// beforeCommit callback throws a TransactionException) holds locks the
+// scenarios after it would wait for.
+func (s *Suite) RunLast(names ...string) { s.last = append(s.last, names...) }
 
 // Start starts the database and builds the data source and transaction
 // manager from the shared configuration. Docker missing is a failure,
 // unless SkipEnv is set.
-func Start(t *testing.T) *Suite {
+func Start(t *testing.T) *Suite { return start(t, false) }
+
+// StartJPA is Start with the transaction manager Spring Boot registers
+// when JPA is on the class path (jdbc.NewJpaTransactionManager),
+// configured as the JPA recorder is (spring.jpa.open-in-view=false), for
+// the txjpa fixtures.
+func StartJPA(t *testing.T) *Suite { return start(t, true) }
+
+func start(t *testing.T, jpa bool) *Suite {
 	t.Helper()
 	if os.Getenv(SkipEnv) != "" {
 		t.Skipf("%s is set: skipping tests that need Docker", SkipEnv)
@@ -298,12 +317,19 @@ func Start(t *testing.T) *Suite {
 	warm := java.NewThread(ctx, "warm-up")
 	var cons []*jdbc.Connection
 	for i := 0; i < 4; i++ {
-		cons = append(cons, ds.GetConnection(warm))
+		cons = append(cons, patientConnection(ds, warm))
 	}
 	for _, con := range cons {
 		con.Close()
 	}
-	tm, err := jdbc.NewTransactionManager(ds, env)
+	var tm *tx.Manager
+	if jpa {
+		env["spring.jpa.hibernate.ddl-auto"] = "none"
+		env["spring.jpa.open-in-view"] = "false"
+		tm, err = jdbc.NewJpaTransactionManager(ds, env)
+	} else {
+		tm, err = jdbc.NewTransactionManager(ds, env)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -337,17 +363,29 @@ func (s *Suite) Replay(t *testing.T, pack string, scenarios map[string]Scenario)
 		}
 	}
 	sort.Strings(names)
+	for _, last := range s.last {
+		if i := slices.Index(names, last); i >= 0 {
+			names = append(slices.Delete(names, i, i+1), last)
+		}
+	}
 	only := os.Getenv("JAGO_JDBC_ONLY")
+	ledger := readRefusals(pack)
+	refused := map[string]bool{}
+	ran := map[string]bool{}
 	for _, name := range names {
 		if !have[name] || (only != "" && !strings.Contains(name, only)) {
 			continue
 		}
+		ran[name] = true
 		t.Run(strings.TrimPrefix(name, pack+"/"), func(t *testing.T) {
 			want, err := ReadFixture(name, BootLine())
 			if err != nil {
 				t.Fatal(err)
 			}
 			got := s.RunScenario(t, name, scenarios[name])
+			for _, line := range acceptRefusals(name, want, got) {
+				refused[line] = true
+			}
 			if dir := os.Getenv("JAGO_JDBC_DUMP"); dir != "" {
 				// For inspecting a mismatch: what the Go side did, in
 				// the fixture's own form.
@@ -365,6 +403,84 @@ func (s *Suite) Replay(t *testing.T, pack string, scenarios map[string]Scenario)
 			}
 		})
 	}
+	checkRefusals(t, pack, ledger, refused, ran)
+}
+
+// A step the packs refuse by name (an UnsupportedOperationException
+// whose message begins "rt/jdbc:" or "rt/tx:") stands in for whatever
+// Spring did, but only when it is listed in the pack's refusal ledger,
+// REFUSED.txt in the fixture directory: one line per refused step,
+// "scenario<TAB>step<TAB>message". A refusal that is not listed fails
+// the test, and so does a listed one that no longer happens, so the
+// set changes only by a deliberate commit. JAGO_JDBC_WRITE_REFUSALS=1
+// rewrites the ledger from a run of every scenario.
+
+func refusalsPath(pack string) string {
+	return filepath.Join(FixtureDir(pack, BootLine()), "REFUSED.txt")
+}
+
+func readRefusals(pack string) map[string]bool {
+	out := map[string]bool{}
+	data, err := os.ReadFile(refusalsPath(pack))
+	if err != nil {
+		return out
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line != "" && !strings.HasPrefix(line, "#") {
+			out[line] = true
+		}
+	}
+	return out
+}
+
+// acceptRefusals replaces each refused step of got with the recorded
+// one and returns the ledger lines of the refusals.
+func acceptRefusals(scenario string, want, got *Fixture) []string {
+	var lines []string
+	for i := range got.Steps {
+		ex := got.Steps[i].Exception
+		if ex == nil || ex.Message == nil || ex.Class != "java.lang.UnsupportedOperationException" ||
+			!(strings.HasPrefix(*ex.Message, "rt/jdbc:") || strings.HasPrefix(*ex.Message, "rt/tx:")) {
+			continue
+		}
+		if i >= len(want.Steps) || want.Steps[i].Name != got.Steps[i].Name {
+			continue
+		}
+		lines = append(lines, scenario+"\t"+got.Steps[i].Name+"\t"+*ex.Message)
+		got.Steps[i] = want.Steps[i]
+	}
+	return lines
+}
+
+func checkRefusals(t *testing.T, pack string, ledger, refused, ran map[string]bool) {
+	t.Helper()
+	if os.Getenv("JAGO_JDBC_WRITE_REFUSALS") != "" {
+		var lines []string
+		for line := range refused {
+			lines = append(lines, line)
+		}
+		sort.Strings(lines)
+		text := "# Steps the pack refuses by name where Spring gave a result, by scenario and step.\n" +
+			"# Checked by jdbctest.Replay; rewritten with JAGO_JDBC_WRITE_REFUSALS=1.\n" + strings.Join(lines, "\n") + "\n"
+		if err := os.WriteFile(refusalsPath(pack), []byte(text), 0o644); err != nil {
+			t.Error(err)
+		}
+		return
+	}
+	for line := range refused {
+		if !ledger[line] {
+			t.Errorf("refusal not in %s: %s", refusalsPath(pack), line)
+		}
+	}
+	for line := range ledger {
+		scenario, _, _ := strings.Cut(line, "\t")
+		if ran[scenario] && !refused[line] {
+			t.Errorf("refusal listed in %s no longer happens: %s", refusalsPath(pack), line)
+		}
+	}
+	if len(refused) > 0 {
+		t.Logf("%d steps refused by name (%s)", len(refused), refusalsPath(pack))
+	}
 }
 
 // RunScenario runs one scenario through the packs and returns what
@@ -380,7 +496,9 @@ func (s *Suite) RunScenario(t *testing.T, name string, scenario Scenario) *Fixtu
 		t.Fatal(err)
 	}
 	defer peer.Close()
-	c := &Ctx{Th: java.NewThread(ctx, "main"), DS: s.ds, JDBC: jdbc.NewTemplate(s.ds), TM: s.tm, Suite: s, t: t, peer: peer}
+	main := java.NewThread(ctx, "main")
+	s.resetPool(main)
+	c := &Ctx{Th: main, DS: s.ds, JDBC: jdbc.NewTemplate(s.ds), TM: s.tm, Suite: s, t: t, peer: peer}
 	c.Named = jdbc.NewNamedTemplate(c.JDBC)
 	c.Client = jdbc.NewClient(c.JDBC)
 	if err := s.pg.Begin(ctx); err != nil {
@@ -398,6 +516,57 @@ func (s *Suite) RunScenario(t *testing.T, name string, scenario Scenario) *Fixtu
 		t.Fatal(err)
 	}
 	return &Fixture{Scenario: name, Steps: c.steps, Tables: tables, Transcript: transcript}
+}
+
+// resetPool puts the pool in the state the recorder puts HikariCP in
+// before every scenario, before the log is read
+// (RecorderApplication.resetPool): the thread that runs the scenario
+// borrows as many connections as the pool has room for, clears the
+// session state scenarios leave behind, and returns them in the order
+// the server started them.
+// patientConnection is GetConnection retried past the pool's short
+// connection timeout, for the harness's own work outside any scenario,
+// as the recorder does: a loaded machine opens connections slowly.
+func patientConnection(ds *jdbc.DataSource, th *java.Thread) *jdbc.Connection {
+	for attempt := 1; ; attempt++ {
+		var con *jdbc.Connection
+		thrown := func() (r any) {
+			defer func() { r = recover() }()
+			con = ds.GetConnection(th)
+			return nil
+		}()
+		if thrown == nil {
+			return con
+		}
+		if _, ok := java.Caught(thrown).(*jdbc.SQLTransientConnectionException); !ok || attempt == 60 {
+			panic(thrown)
+		}
+	}
+}
+
+func (s *Suite) resetPool(th *java.Thread) {
+	pool := s.ds.GetHikariPoolMXBean()
+	free := s.ds.GetMaximumPoolSize() - pool.GetActiveConnections()
+	type held struct {
+		con     *jdbc.Connection
+		started string
+	}
+	var cons []held
+	for i := int32(0); i < free; i++ {
+		con := patientConnection(s.ds, th)
+		st := con.CreateStatement()
+		for _, sql := range []string{"RESET jago.tag", "RESET work_mem", "DISCARD TEMP", "SELECT pg_advisory_unlock_all()"} {
+			st.Execute(sql)
+		}
+		rs := st.ExecuteQuery("SELECT to_char(backend_start, 'YYYYMMDDHH24MISSUS') || lpad(pid::text, 10, '0') FROM pg_stat_activity WHERE pid = pg_backend_pid()")
+		rs.Next()
+		cons = append(cons, held{con, rs.GetString(1)})
+		st.Close()
+	}
+	sort.Slice(cons, func(i, j int) bool { return cons[i].started < cons[j].started })
+	for _, h := range cons {
+		h.con.Close()
+	}
 }
 
 // The advised methods of the recorder's TxService, as the attributes a

@@ -1,0 +1,6624 @@
+{
+  "scenario": "jdbc/warm-get-object-class",
+  "steps": [
+    {
+      "name": "r1.c_bool.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Boolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bool.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BOOL to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bool.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BOOL to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bool.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BOOL to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bool.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BOOL to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bool.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Boolean to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_bool.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bool.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Integer",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Short",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Short",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int2.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT2 to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int2.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Integer to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_int2.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int2.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Integer",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "42"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int4.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4 to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int4.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Integer to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_int4.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int4.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Long",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Long",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.BigInteger",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigInteger",
+            "value": "9000000000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_int8.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT8 to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_int8.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Long to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_int8.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_int8.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Float",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Float",
+            "value": "3fc00000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float4.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT4 to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float4.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Float to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_float4.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float4.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Double",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "4002000000000000",
+            "text": "2.25"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_float8.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type FLOAT8 to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_float8.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.Double to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_float8.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_float8.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.BigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1234.560000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_numeric.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type NUMERIC to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.math.BigDecimal to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_numeric.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_numeric.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "text value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_text.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TEXT to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_text.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TEXT to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_text.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TEXT to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_text.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TEXT to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_text.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.String to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_text.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_text.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "varchar value"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_varchar.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type VARCHAR to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_varchar.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type VARCHAR to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_varchar.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type VARCHAR to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_varchar.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type VARCHAR to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.String to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_varchar.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_varchar.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "ab   "
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_char.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BPCHAR to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_char.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BPCHAR to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_char.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BPCHAR to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_char.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BPCHAR to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_char.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.lang.String to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_char.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_char.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.LocalDate",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type DATE to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_date.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.sql.Date to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_date.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_date.SqlDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Date",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_date.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.LocalTime",
+            "value": "13:45:10"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_time.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIME to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_time.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.sql.Time to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_time.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_time.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.LocalDate",
+            "value": "2024-02-29"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMP to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ts.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.LocalDateTime",
+            "value": "2024-02-29T13:45:10.500"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.OffsetDateTime",
+            "value": "2024-02-29T13:45:10.500Z"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.sql.Timestamp to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_ts.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Timestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 13:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_ts.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ts.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type TIMESTAMPTZ to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_tstz.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.time.OffsetDateTime",
+            "value": "2024-02-29T13:45:10.500Z"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast java.sql.Timestamp to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_tstz.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Timestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.sql.Timestamp",
+            "value": "2024-02-29 08:45:10.5"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_tstz.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_tstz.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type UUID to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.util.UUID",
+            "value": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_uuid.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_uuid.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BYTEA to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast [B to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_bytea.byte[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r1.c_bytea.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_bytea.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type JSONB to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type JSONB to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type JSONB to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type JSONB to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast org.postgresql.util.PGobject to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_jsonb.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.LocalDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.LocalTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.LocalDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.OffsetDateTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type INT4_ARRAY to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "r1.c_ints.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.UUID",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast org.postgresql.jdbc.PgArray to java.util.UUID"
+      }
+    },
+    {
+      "name": "r1.c_ints.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r1.c_ints.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Boolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bool.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bool.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bool not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Integer",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Short",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int2.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int2.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int2 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Integer",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int4.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int4.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Long",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.BigInteger",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_int8.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_int8.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from int8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Float",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float4.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float4.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from float4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Double",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_float8.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_float8.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from float8 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.BigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_numeric.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_numeric.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from numeric not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_text.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_text.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from text not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_varchar.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_varchar.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from varchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.String",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_char.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_char.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bpchar not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_date.SqlDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_date.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from date not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_time.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_time.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from time not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Timestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ts.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ts.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from timestamp not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Timestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_tstz.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_tstz.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from timestamptz not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_uuid.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_uuid.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from uuid not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.byte[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_bytea.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_bytea.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from bytea not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_jsonb.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_jsonb.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from jsonb not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.String",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Integer",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Long",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Short",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Double",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Float",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.BigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.BigInteger",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Boolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.LocalDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.LocalTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.LocalDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.OffsetDateTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.Instant",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.time.Instant from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.UUID",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "r2.c_ints.byte[]",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Timestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.SqlDate",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _int4 not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "r2.c_ints.Object",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _int4 not supported",
+        "sql_state": "22023"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_34: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_34: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_34: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = $1 /* warm classes */",
+        "parameters": "$1 = '2'",
+        "raw": "execute S_34: SELECT * FROM typed WHERE id = $1 /* warm classes */"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

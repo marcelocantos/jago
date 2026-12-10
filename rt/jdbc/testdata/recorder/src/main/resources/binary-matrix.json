@@ -1,0 +1,598 @@
+{
+ "getters": [
+  "getString",
+  "getBoolean",
+  "getByte",
+  "getShort",
+  "getInt",
+  "getLong",
+  "getFloat",
+  "getDouble",
+  "getBigDecimal",
+  "getBytes",
+  "getDate",
+  "getTime",
+  "getTimestamp",
+  "getObject"
+ ],
+ "classes": [
+  "java.lang.String",
+  "java.lang.Integer",
+  "java.lang.Long",
+  "java.lang.Short",
+  "java.lang.Double",
+  "java.lang.Float",
+  "java.math.BigDecimal",
+  "java.math.BigInteger",
+  "java.lang.Boolean",
+  "java.time.LocalDate",
+  "java.time.LocalTime",
+  "java.time.LocalDateTime",
+  "java.time.OffsetDateTime",
+  "java.time.OffsetTime",
+  "java.util.UUID",
+  "[B",
+  "java.sql.Timestamp",
+  "java.sql.Date",
+  "java.sql.Time",
+  "java.sql.Array",
+  "java.lang.Object"
+ ],
+ "types": [
+  {
+   "name": "bool",
+   "sql": "bool",
+   "values": [
+    "true",
+    "false",
+    null
+   ]
+  },
+  {
+   "name": "int2",
+   "sql": "int2",
+   "values": [
+    "0",
+    "1",
+    "-1",
+    "32767",
+    "-32768",
+    "127",
+    "128",
+    "-129",
+    null
+   ]
+  },
+  {
+   "name": "int4",
+   "sql": "int4",
+   "values": [
+    "0",
+    "1",
+    "-1",
+    "2147483647",
+    "-2147483648",
+    "32768",
+    "-129",
+    null
+   ]
+  },
+  {
+   "name": "int8",
+   "sql": "int8",
+   "values": [
+    "0",
+    "1",
+    "9223372036854775807",
+    "-9223372036854775808",
+    "2147483648",
+    "-2147483649",
+    null
+   ]
+  },
+  {
+   "name": "float4",
+   "sql": "float4",
+   "values": [
+    "0",
+    "-0",
+    "1",
+    "1.5",
+    "0.1",
+    "3.4028235e38",
+    "-3.4028235e38",
+    "1.4e-45",
+    "1.17549435e-38",
+    "16777217",
+    "1e20",
+    "9.223372e18",
+    "-129",
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    null
+   ]
+  },
+  {
+   "name": "float8",
+   "sql": "float8",
+   "values": [
+    "0",
+    "-0",
+    "1",
+    "0.1",
+    "123.456",
+    "1.7976931348623157e308",
+    "4.9e-324",
+    "2.2250738585072014e-308",
+    "9007199254740993",
+    "1e20",
+    "9.223372036854776e18",
+    "-9.2233720368547758e18",
+    "2147483648",
+    "-129.5",
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    null
+   ]
+  },
+  {
+   "name": "numeric",
+   "sql": "numeric",
+   "values": [
+    "0",
+    "0.00",
+    "1",
+    "1.5",
+    "-1.5",
+    "0.0001",
+    "1e-50",
+    "1e50",
+    "1.00000000000000000000",
+    "123456789012345678901234567890.123456789",
+    "9223372036854775807",
+    "9223372036854775808",
+    "-9223372036854775809",
+    "32768",
+    "128",
+    "-129",
+    "2147483648",
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    null
+   ]
+  },
+  {
+   "name": "numeric-10-2",
+   "sql": "numeric(10,2)",
+   "values": [
+    "1.5",
+    "-0.01",
+    "99999999.99",
+    "0",
+    null
+   ]
+  },
+  {
+   "name": "numeric-5-neg2",
+   "sql": "numeric(5,-2)",
+   "values": [
+    "12345",
+    "-50",
+    "0",
+    null
+   ]
+  },
+  {
+   "name": "text",
+   "sql": "text",
+   "values": [
+    "",
+    "abc",
+    "naïve ☃",
+    "  12 ",
+    "true",
+    "t",
+    "1",
+    "1.5",
+    "2024-01-02",
+    "13:45:10",
+    "2024-01-02 03:04:05",
+    "123e4567-e89b-12d3-a456-426614174000",
+    null
+   ]
+  },
+  {
+   "name": "varchar",
+   "sql": "varchar(10)",
+   "values": [
+    "abc",
+    "",
+    null
+   ]
+  },
+  {
+   "name": "bpchar",
+   "sql": "char(5)",
+   "values": [
+    "ab",
+    "12",
+    null
+   ]
+  },
+  {
+   "name": "bytea",
+   "sql": "bytea",
+   "values": [
+    "\\x",
+    "\\x00017f80ff",
+    "hello",
+    "\\xabababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+    null
+   ]
+  },
+  {
+   "name": "uuid",
+   "sql": "uuid",
+   "values": [
+    "00000000-0000-0000-0000-000000000000",
+    "ffffffff-ffff-ffff-ffff-ffffffffffff",
+    "123e4567-e89b-12d3-a456-426614174000",
+    null
+   ]
+  },
+  {
+   "name": "date",
+   "sql": "date",
+   "values": [
+    "1970-01-01",
+    "1969-12-31",
+    "2024-02-29",
+    "2000-01-01",
+    "1582-10-15",
+    "1582-10-04",
+    "1500-02-28",
+    "0001-01-01",
+    "0001-12-31 BC",
+    "0044-03-15 BC",
+    "4713-01-01 BC",
+    "12345-06-07",
+    "5874897-12-31",
+    "infinity",
+    "-infinity",
+    null
+   ]
+  },
+  {
+   "name": "time",
+   "sql": "time",
+   "values": [
+    "00:00:00",
+    "12:34:56.789123",
+    "23:59:59.999999",
+    "24:00:00",
+    "00:00:00.000001",
+    null
+   ]
+  },
+  {
+   "name": "timetz",
+   "sql": "timetz",
+   "values": [
+    "13:45:10.5+02",
+    "00:00:00-05",
+    "24:00:00+00",
+    "12:00:00+05:30:15",
+    "23:59:59.999999-15:59",
+    "00:00:00+15:59",
+    "05:00:00+00",
+    null
+   ]
+  },
+  {
+   "name": "timestamp",
+   "sql": "timestamp",
+   "values": [
+    "1970-01-01 00:00:00",
+    "2000-01-01 00:00:00.000001",
+    "1969-12-31 23:59:59.999999",
+    "2024-03-10 02:30:00",
+    "2024-11-03 01:30:00",
+    "1883-11-18 12:00:00",
+    "1582-10-04 12:00:00",
+    "1500-02-28 23:00:00",
+    "0001-01-01 00:00:00",
+    "0001-01-01 00:00:00 BC",
+    "4713-01-01 00:00:00 BC",
+    "12345-06-07 08:09:10",
+    "294276-12-31 23:59:59.999999",
+    "infinity",
+    "-infinity",
+    null
+   ]
+  },
+  {
+   "name": "timestamptz",
+   "sql": "timestamptz",
+   "values": [
+    "1970-01-01 00:00:00+00",
+    "2000-01-01 00:00:00.000001+00",
+    "1969-12-31 23:59:59.999999+00",
+    "2024-03-10 07:30:00+00",
+    "2024-11-03 05:30:00+00",
+    "2024-11-03 06:30:00+00",
+    "1883-11-18 17:00:00+00",
+    "1582-10-04 12:00:00+00",
+    "0001-01-01 00:00:00+00",
+    "0001-01-01 00:00:00+00 BC",
+    "12345-06-07 08:09:10+00",
+    "294276-12-31 23:59:59.999999+00",
+    "infinity",
+    "-infinity",
+    null
+   ]
+  },
+  {
+   "name": "interval",
+   "sql": "interval",
+   "values": [
+    "0",
+    "1 year 2 mons 3 days 04:05:06.789",
+    "-1 day",
+    "-00:00:00.5",
+    "100:30:00",
+    "1 mon -1 day",
+    "0.0000005 sec",
+    null
+   ]
+  },
+  {
+   "name": "money",
+   "sql": "money",
+   "values": [
+    "0",
+    "12.34",
+    "-12.34",
+    "1234567.89",
+    null
+   ]
+  },
+  {
+   "name": "json",
+   "sql": "json",
+   "values": [
+    "{\"a\":1}",
+    "[]",
+    "null",
+    "\"x\"",
+    "1.5",
+    null
+   ]
+  },
+  {
+   "name": "jsonb",
+   "sql": "jsonb",
+   "values": [
+    "{\"a\": 1}",
+    "[]",
+    "null",
+    "\"x\"",
+    "1.5",
+    null
+   ]
+  },
+  {
+   "name": "enum",
+   "sql": "mood",
+   "values": [
+    "happy",
+    "calm",
+    null
+   ]
+  },
+  {
+   "name": "domain-int",
+   "sql": "posint",
+   "values": [
+    "1",
+    "2147483647",
+    null
+   ]
+  },
+  {
+   "name": "domain-text",
+   "sql": "shorttext",
+   "values": [
+    "abc",
+    null
+   ]
+  },
+  {
+   "name": "oid",
+   "sql": "oid",
+   "values": [
+    "0",
+    "1",
+    "4294967295",
+    null
+   ]
+  },
+  {
+   "name": "name",
+   "sql": "name",
+   "values": [
+    "abc",
+    null
+   ]
+  },
+  {
+   "name": "char1",
+   "sql": "\"char\"",
+   "values": [
+    "a",
+    null
+   ]
+  },
+  {
+   "name": "point",
+   "sql": "point",
+   "values": [
+    "(1,2)",
+    null
+   ]
+  },
+  {
+   "name": "box",
+   "sql": "box",
+   "values": [
+    "((0,0),(1,1))",
+    null
+   ]
+  },
+  {
+   "name": "int2-array",
+   "sql": "int2[]",
+   "values": [
+    "{}",
+    "{1,-32768,32767,NULL}",
+    "{{1,2},{3,4}}",
+    null
+   ]
+  },
+  {
+   "name": "int4-array",
+   "sql": "int4[]",
+   "values": [
+    "{}",
+    "{1,NULL,3}",
+    "{{1,2},{3,NULL}}",
+    "{2147483647,-2147483648}",
+    null
+   ]
+  },
+  {
+   "name": "int8-array",
+   "sql": "int8[]",
+   "values": [
+    "{9223372036854775807,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "float4-array",
+   "sql": "float4[]",
+   "values": [
+    "{0.1,1e20,NaN,NULL,-0,Infinity}",
+    null
+   ]
+  },
+  {
+   "name": "float8-array",
+   "sql": "float8[]",
+   "values": [
+    "{0.1,1e20,NaN,NULL,-Infinity,4.9e-324}",
+    null
+   ]
+  },
+  {
+   "name": "numeric-array",
+   "sql": "numeric[]",
+   "values": [
+    "{1.50,NaN,NULL,1e-20}",
+    null
+   ]
+  },
+  {
+   "name": "text-array",
+   "sql": "text[]",
+   "values": [
+    "{}",
+    "{a,\"b,c\",NULL,\"\",\"q\\\"t\",\"back\\\\slash\"}",
+    "{{a,b},{c,d}}",
+    null
+   ]
+  },
+  {
+   "name": "varchar-array",
+   "sql": "varchar[]",
+   "values": [
+    "{a,\"b c\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "bool-array",
+   "sql": "bool[]",
+   "values": [
+    "{t,f,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "bytea-array",
+   "sql": "bytea[]",
+   "values": [
+    "{\"\\\\x00ff\",NULL,\"\\\\x\"}",
+    null
+   ]
+  },
+  {
+   "name": "date-array",
+   "sql": "date[]",
+   "values": [
+    "{2024-01-01,infinity,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "timestamp-array",
+   "sql": "timestamp[]",
+   "values": [
+    "{\"2024-01-01 00:00:00\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "timestamptz-array",
+   "sql": "timestamptz[]",
+   "values": [
+    "{\"2024-01-01 00:00:00+00\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "uuid-array",
+   "sql": "uuid[]",
+   "values": [
+    "{123e4567-e89b-12d3-a456-426614174000,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "oid-array",
+   "sql": "oid[]",
+   "values": [
+    "{1,4294967295,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "bpchar-array",
+   "sql": "char(3)[]",
+   "values": [
+    "{a,NULL}",
+    null
+   ]
+  },
+  {
+   "name": "jsonb-array",
+   "sql": "jsonb[]",
+   "values": [
+    "{\"{\\\"a\\\": 1}\",NULL}",
+    null
+   ]
+  }
+ ]
+}

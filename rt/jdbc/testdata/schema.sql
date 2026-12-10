@@ -58,6 +58,11 @@ CREATE TABLE audit (
 -- class for.
 CREATE TYPE mood AS ENUM ('happy', 'sad', 'calm');
 
+-- Domains, which the driver reads as their base type's Java class only
+-- through a catalogue lookup (jdbc/r3-binary-matrix-domain-*).
+CREATE DOMAIN posint AS integer CHECK (VALUE > 0);
+CREATE DOMAIN shorttext AS varchar(8);
+
 CREATE TABLE person (
     id    integer PRIMARY KEY,
     name  text NOT NULL,

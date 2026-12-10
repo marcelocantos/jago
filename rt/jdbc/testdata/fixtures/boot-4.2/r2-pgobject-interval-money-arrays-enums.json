@@ -1,0 +1,638 @@
+{
+  "scenario": "jdbc/r2-pgobject-interval-money-arrays-enums",
+  "steps": [
+    {
+      "name": "pgobj-bind-json-{\"a\":1}",
+      "value": {
+        "type": "java.lang.String",
+        "value": "json|{\"a\":1}"
+      }
+    },
+    {
+      "name": "pgobj-bind-jsonb-{\"b\":2}",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jsonb|{\"b\": 2}"
+      }
+    },
+    {
+      "name": "pgobj-bind-uuid-a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+      "value": {
+        "type": "java.lang.String",
+        "value": "uuid|a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+      }
+    },
+    {
+      "name": "pgobj-bind-xml-\u003cx\u003e1\u003c/x\u003e",
+      "value": {
+        "type": "java.lang.String",
+        "value": "xml|\u003cx\u003e1\u003c/x\u003e"
+      }
+    },
+    {
+      "name": "pgobj-bind-bit-101",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bit|101"
+      }
+    },
+    {
+      "name": "pgobj-bind-varbit-1100",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bit varying|1100"
+      }
+    },
+    {
+      "name": "pgobj-bind-interval-1 day 02:03:04",
+      "value": {
+        "type": "java.lang.String",
+        "value": "interval|1 day 02:03:04"
+      }
+    },
+    {
+      "name": "pgobj-bind-money-$12.34",
+      "value": {
+        "type": "java.lang.String",
+        "value": "money|$12.34"
+      }
+    },
+    {
+      "name": "pgobj-bind-jsonb-null",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jsonb|NULL"
+      }
+    },
+    {
+      "name": "pgobj-eq",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$ListN",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"a\":1}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval 0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:0 secs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval 1 year 2 mons 3 days 04:05:06.789",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1 year 2 mons 3 days 04:05:06.789"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:1 years 2 mons 3 days 4 hours 5 mins 6.789 secs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval -1 year -2 mons -3 days -04:05:06.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-1 years -2 mons -3 days -04:05:06.5"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:-1 years -2 mons -3 days -4 hours -5 mins -6.5 secs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval 1 mon -1 day",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1 mon -1 days"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:1 mons -1 days"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval 00:00:00.000001",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00:00:00.000001"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:0.000001 secs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval -00:00:00.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-00:00:00.5"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:-0.5 secs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "interval 100:30:00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "100:30:00"
+          },
+          {
+            "type": "org.postgresql.util.PGobject",
+            "value": "interval:100 hours 30 mins"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money 0.00",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "$0.00"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.00"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money 12.34",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "$12.34"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028ae147ae147ae",
+            "text": "12.34"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12.34"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028ae147ae147ae",
+            "text": "12.34"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money -12.34",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-$12.34"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c028ae147ae147ae",
+            "text": "-12.34"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-12.34"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c028ae147ae147ae",
+            "text": "-12.34"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money 1234567.89",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "$1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : 1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : 1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : 1,234,567.89"
+          }
+        ]
+      }
+    },
+    {
+      "name": "money -1234567.89",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-$1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : -1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : -1,234,567.89"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : -1,234,567.89"
+          }
+        ]
+      }
+    },
+    {
+      "name": "enum-mood",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "happy"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "happy"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "mood"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.String"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rsmd-types",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "serial_id|4|serial|java.lang.Integer"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "bigserial_id|-5|bigserial|java.lang.Long"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_uuid|1111|uuid|java.util.UUID"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_jsonb|1111|jsonb|org.postgresql.util.PGobject"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_ints|2003|_int4|java.sql.Array"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_numeric|2|numeric|java.math.BigDecimal"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_tstz|93|timestamptz|java.sql.Timestamp"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '{\"a\":1}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '{\"b\": 2}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '\u003cx\u003e1\u003c/x\u003e'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '101'",
+        "raw": "execute S_11: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1100'",
+        "raw": "execute S_12: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1 day 02:03:04'",
+        "raw": "execute S_13: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '$12.34'",
+        "raw": "execute S_14: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = NULL",
+        "raw": "execute S_15: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, 'NULL') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '0'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '1 year 2 mons 3 days 04:05:06.789'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '-1 year -2 mons -3 days -04:05:06.5'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '1 mon -1 day'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '00:00:00.000001'",
+        "raw": "execute S_16: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '-00:00:00.5'",
+        "raw": "execute S_16: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::interval",
+        "parameters": "$1 = '100:30:00'",
+        "raw": "execute S_16: SELECT $1::interval"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::money",
+        "parameters": "$1 = '0.00'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::money",
+        "parameters": "$1 = '12.34'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::money",
+        "parameters": "$1 = '-12.34'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::money",
+        "parameters": "$1 = '1234567.89'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::money",
+        "parameters": "$1 = '-1234567.89'",
+        "raw": "execute S_17: SELECT $1::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT mood FROM person WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT mood FROM person WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT a.id AS serial_id, e.id AS bigserial_id, t.c_uuid, t.c_jsonb, t.c_ints, t.c_numeric, t.c_tstz FROM audit a RIGHT JOIN entry e ON false RIGHT JOIN typed t ON t.id = 1 LIMIT 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT a.id AS serial_id, e.id AS bigserial_id, t.c_uuid, t.c_jsonb, t.c_ints, t.c_numeric, t.c_tstz FROM audit a RIGHT JOIN entry e ON false RIGHT JOIN typed t ON t.id = 1 LIMIT 1"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_type.oid, typname   FROM pg_catalog.pg_type   LEFT   JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE typname = $1  ORDER BY sp.r, pg_type.oid DESC LIMIT 1",
+        "parameters": "$1 = 'interval'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_type.oid, typname   FROM pg_catalog.pg_type   LEFT   JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE typname = $1  ORDER BY sp.r, pg_type.oid DESC LIMIT 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC",
+        "parameters": "$1 = '1186'",
+        "raw": "execute \u003cunnamed\u003e: SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1",
+        "parameters": "$1 = '16436'",
+        "raw": "execute \u003cunnamed\u003e: SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC",
+        "parameters": "$1 = '16436'",
+        "raw": "execute \u003cunnamed\u003e: SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16448 AS oid , 3 AS attnum) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16448)",
+        "raw": "execute \u003cunnamed\u003e: SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16448 AS oid , 3 AS attnum) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16448)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16427 AS oid , 1 AS attnum UNION ALL SELECT 16397, 1 UNION ALL SELECT 16419, 16 UNION ALL SELECT 16419, 18 UNION ALL SELECT 16419, 19 UNION ALL SELECT 16419, 8 UNION ALL SELECT 16419, 15) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16397,16419,16427)",
+        "raw": "execute \u003cunnamed\u003e: SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16427 AS oid , 1 AS attnum UNION ALL SELECT 16397, 1 UNION ALL SELECT 16419, 16 UNION ALL SELECT 16419, 18 UNION ALL SELECT 16419, 19 UNION ALL SELECT 16419, 8 UNION ALL SELECT 16419, 15) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16397,16419,16427)"
+      }
+    ]
+  }
+}

@@ -9,7 +9,11 @@
 // written per scenario, under rt/<pack>/testdata/fixtures/boot-<line>/.
 // It never reads an existing fixture.
 //
-//	GOWORK=off go run ./rt/jdbc/testdata/recorder/driver [-boot VERSION] [scenario ...]
+//	GOWORK=off go run ./rt/jdbc/testdata/recorder/driver [-boot VERSION] [-variant jpa] [scenario ...]
+//
+// -variant jpa records the txjpa/ scenarios from the recorder that has
+// JPA on its class path (rt/tx/testdata/jpa-recorder) into
+// rt/tx/testdata/fixtures-jpa/boot-<line>/.
 //
 // See rt/jdbc/README.md ("Re-recording").
 package main
@@ -35,31 +39,54 @@ func main() {
 	boot := flag.String("boot", "", "Spring Boot version to record (default: gradle.properties)")
 	java := flag.String("java", "java", "java launcher (JDK 21 or later)")
 	gradle := flag.String("gradle", "gradle", "gradle launcher")
+	variant := flag.String("variant", "", "\"jpa\": the recorder with JpaTransactionManager")
 	flag.Parse()
-	if err := run(*boot, *java, *gradle, flag.Args()); err != nil {
+	if *variant != "" && *variant != "jpa" {
+		fmt.Fprintln(os.Stderr, "driver: unknown variant", *variant)
+		os.Exit(2)
+	}
+	if err := run(*boot, *java, *gradle, *variant, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "driver:", err)
 		os.Exit(1)
 	}
 }
 
-func run(boot, java, gradle string, only []string) error {
+// answerTimeout bounds the wait for each line the recorder prints.
+const answerTimeout = 20 * time.Minute
+
+func run(boot, java, gradle, variant string, only []string) error {
 	ctx := context.Background()
 	testdata := harness.TestdataDir()
 	project := filepath.Join(testdata, "recorder")
+	packs := []string{"jdbc", "tx"}
+	recorderName := "recorder"
+	var extraArgs []string
+	if variant == "jpa" {
+		project = filepath.Join(filepath.Dir(filepath.Dir(testdata)), "tx", "testdata", "jpa-recorder")
+		packs = []string{"txjpa"}
+		recorderName = "jpa-recorder"
+		extraArgs = []string{"--spring.jpa.hibernate.ddl-auto=none", "--spring.jpa.open-in-view=false"}
+	}
 
 	// Build and work files live under the scratch root, not in the
 	// repository.
-	rootOut, err := exec.Command("scratch-root").Output()
+	// JAGO_JDBC_SCRATCH names the root outright: scratch-root falls
+	// back to another disk when it cannot check the external one in
+	// time, which a loaded machine can cause mid-run.
+	rootOut, err := []byte(os.Getenv("JAGO_JDBC_SCRATCH")), error(nil)
+	if len(rootOut) == 0 {
+		rootOut, err = exec.Command("scratch-root").Output()
+	}
 	if err != nil {
 		return fmt.Errorf("scratch-root: %w", err)
 	}
 	scratch := filepath.Join(strings.TrimSpace(string(rootOut)), "jago-jdbc-build")
-	buildDir := filepath.Join(scratch, "recorder")
+	buildDir := filepath.Join(scratch, recorderName)
 	if err := os.MkdirAll(scratch, 0o755); err != nil {
 		return err
 	}
 	gradleArgs := []string{"-q", "--no-daemon", "-p", project, "-PrecorderBuildDir=" + buildDir,
-		"--project-cache-dir", filepath.Join(scratch, "gradle-cache")}
+		"--project-cache-dir", filepath.Join(scratch, "gradle-cache-"+recorderName)}
 	if boot != "" {
 		gradleArgs = append(gradleArgs, "-PspringBootVersion="+boot)
 	}
@@ -112,6 +139,7 @@ func run(boot, java, gradle string, only []string) error {
 			args = append(args, "--"+l)
 		}
 	}
+	args = append(args, extraArgs...)
 	cmd := exec.Command(java, args...)
 	cmd.Stderr = os.Stderr
 	stdin, err := cmd.StdinPipe()
@@ -159,8 +187,9 @@ func run(boot, java, gradle string, only []string) error {
 				return "", fmt.Errorf("the recorder exited")
 			}
 			return l, nil
-		case <-time.After(3 * time.Minute):
-			return "", fmt.Errorf("the recorder did not answer in three minutes")
+		case <-time.After(answerTimeout):
+			// Generous: a loaded machine starts Spring slowly.
+			return "", fmt.Errorf("the recorder did not answer in %v", answerTimeout)
 		}
 	}
 
@@ -201,6 +230,14 @@ func run(boot, java, gradle string, only []string) error {
 	for _, name := range selected {
 		if err := pg.Reset(ctx); err != nil {
 			return err
+		}
+		// The recorder puts its pool in the state it starts every
+		// scenario in, before the log for the scenario begins.
+		fmt.Fprintf(stdin, "reset\n")
+		if l, err := next(); err != nil {
+			return fmt.Errorf("%s: reset: %w", name, err)
+		} else if l != "@@reset" {
+			return fmt.Errorf("%s: reset: recorder said %q", name, l)
 		}
 		if err := pg.Begin(ctx); err != nil {
 			return err
@@ -253,7 +290,7 @@ func run(boot, java, gradle string, only []string) error {
 	// A full run owns the fixture directories: a fixture whose scenario
 	// no longer exists is removed, and the provenance file is rewritten.
 	if len(only) == 0 {
-		for _, pack := range []string{"jdbc", "tx"} {
+		for _, pack := range packs {
 			dir := harness.FixtureDir(pack, line)
 			entries, err := os.ReadDir(dir)
 			if err != nil {
@@ -273,7 +310,11 @@ func run(boot, java, gradle string, only []string) error {
 			sort.Strings(names)
 			var b strings.Builder
 			fmt.Fprintf(&b, "Recorded from real Spring by rt/jdbc/testdata/recorder. Do not edit; re-record.\n\n")
-			fmt.Fprintf(&b, "command: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot %s\n", bootVersion)
+			command := "GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot " + bootVersion
+			if variant != "" {
+				command += " -variant " + variant
+			}
+			fmt.Fprintf(&b, "command: %s\n", command)
 			var libs []string
 			for k := range versions {
 				libs = append(libs, k)

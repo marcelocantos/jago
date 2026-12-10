@@ -499,5 +499,20 @@ func TestFixtures(t *testing.T) {
 	for name, s := range moreScenarios {
 		all[name] = s
 	}
+	for name, s := range r2JdbcScenarios(suite.Postgres()) {
+		all[name] = s
+	}
+	for name, s := range matrixScenarios() {
+		all[name] = s
+	}
+	for name, s := range r3Scenarios {
+		all[name] = s
+	}
+	for name, s := range warmScenarios {
+		all[name] = s
+	}
+	for name, s := range configScenarios {
+		all[name] = s
+	}
 	suite.Replay(t, "jdbc", all)
 }

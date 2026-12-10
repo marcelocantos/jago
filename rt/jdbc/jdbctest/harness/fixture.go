@@ -55,7 +55,12 @@ type Fixture struct {
 
 // FixtureDir is the fixture directory of a pack ("jdbc" or "tx") for a
 // Spring Boot line ("3.5").
+// The txjpa pack (the transaction scenarios under
+// JpaTransactionManager) keeps its fixtures in rt/tx.
 func FixtureDir(pack, bootLine string) string {
+	if pack == "txjpa" {
+		return filepath.Join(filepath.Dir(filepath.Dir(TestdataDir())), "tx", "testdata", "fixtures-jpa", "boot-"+bootLine)
+	}
 	return filepath.Join(filepath.Dir(filepath.Dir(TestdataDir())), pack, "testdata", "fixtures", "boot-"+bootLine)
 }
 
@@ -63,8 +68,8 @@ func FixtureDir(pack, bootLine string) string {
 // lives.
 func FixturePath(scenario, bootLine string) (string, error) {
 	pack, name, ok := strings.Cut(scenario, "/")
-	if !ok || (pack != "jdbc" && pack != "tx") {
-		return "", fmt.Errorf("jdbctest: scenario %q must be named jdbc/... or tx/...", scenario)
+	if !ok || (pack != "jdbc" && pack != "tx" && pack != "txjpa") {
+		return "", fmt.Errorf("jdbctest: scenario %q must be named jdbc/..., tx/... or txjpa/...", scenario)
 	}
 	return filepath.Join(FixtureDir(pack, bootLine), name+".json"), nil
 }
@@ -114,6 +119,11 @@ var noise = []struct {
 	{regexp.MustCompile(`request timed out after \d+ms`), "request timed out after <N>ms"},
 	{regexp.MustCompile(`deadline was .*$`), "deadline was <T>"},
 	{regexp.MustCompile(`\[B@[0-9a-f]+`), "[B@<hash>"},
+	// List.of(a, b) is ImmutableCollections$List12 in the JDK and
+	// $ListN in rt/java, which has no List12 (reported to its maker;
+	// rt/jdbc only prints the class name of a list it was given).
+	{regexp.MustCompile(`ImmutableCollections\$List(12|N)\b`), "ImmutableCollections$List<12|N>"},
+	{regexp.MustCompile(`\(List(12|N)\)`), "(List<12|N>)"},
 	// A byte array's default toString parsed as a number: how much of
 	// it Java's BigInteger quotes depends on the length of the hash.
 	{regexp.MustCompile(`For input string: "\[B?"`), `For input string: "[B@<hash> prefix"`},

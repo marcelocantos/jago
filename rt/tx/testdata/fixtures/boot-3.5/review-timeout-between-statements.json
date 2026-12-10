@@ -5,7 +5,7 @@
       "name": "second-stmt-expired",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 20:26:23 EST 2026"
+        "message": "Transaction timed out: deadline was Thu Dec 10 01:41:51 EST 2026"
       }
     },
     {
@@ -22,14 +22,14 @@
       "name": "template-timeout",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 20:26:24 EST 2026"
+        "message": "Transaction timed out: deadline was Thu Dec 10 01:41:52 EST 2026"
       }
     },
     {
       "name": "timeout-zero",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 20:26:24 EST 2026"
+        "message": "Transaction timed out: deadline was Thu Dec 10 01:41:52 EST 2026"
       }
     },
     {
@@ -126,11 +126,6 @@
         "sql": "SET application_name = 'jago-peer'",
         "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
-      },
-      {
-        "conn": 1,
-        "simple": true,
-        "raw": "statement: "
       }
     ]
   }

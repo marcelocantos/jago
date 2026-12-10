@@ -214,12 +214,12 @@
         "conn": 1,
         "sql": "INSERT INTO audit (what) VALUES ($1)",
         "parameters": "$1 = 'before-not-found'",
-        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ($1)"
       },
       {
         "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_13: ROLLBACK"
+        "raw": "execute S_2: ROLLBACK"
       }
     ],
     "housekeeping": [

@@ -1,0 +1,1744 @@
+{
+  "scenario": "jdbc/r2-binary-threshold-bytea-uuid-arrays-bool",
+  "steps": [
+    {
+      "name": "bytea-pre 0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": ""
+          },
+          {
+            "type": "java.lang.String",
+            "value": "\\x"
+          },
+          {
+            "type": "byte[]",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytea-post 0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": ""
+          },
+          {
+            "type": "java.lang.String",
+            "value": "[B@38159384"
+          },
+          {
+            "type": "byte[]",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytea-pre 1",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "\\x00017f80ff"
+          },
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytea-post 1",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "[B@6d4a82"
+          },
+          {
+            "type": "byte[]",
+            "value": "00017f80ff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytea-pre 2",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "68656c6c6f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "\\x68656c6c6f"
+          },
+          {
+            "type": "byte[]",
+            "value": "68656c6c6f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytea-post 2",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "byte[]",
+            "value": "68656c6c6f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "[B@79df80a4"
+          },
+          {
+            "type": "byte[]",
+            "value": "68656c6c6f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uuid-pre 0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "00000000-0000-0000-0000-000000000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uuid-post 0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "00000000-0000-0000-0000-000000000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uuid-pre 1",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uuid-post 1",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          },
+          {
+            "type": "java.util.UUID",
+            "value": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bool-pre true",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : t"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bool-post true",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : t"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bool-pre false",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "f"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : f"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bool-post false",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "f"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : f"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre int2[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{-32768,0,32767,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{-32768,0,32767,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post int2[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"-32768\",\"0\",\"32767\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"-32768\",\"0\",\"32767\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre int4[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{-2147483648,1,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{-2147483648,1,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post int4[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"-2147483648\",\"1\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"-2147483648\",\"1\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre int8[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{9223372036854775807,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{9223372036854775807,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post int8[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"9223372036854775807\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"9223372036854775807\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre float4[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{0.1,NaN,Infinity,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{0.1,NaN,Infinity,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post float4[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"0.1\",\"NaN\",\"Infinity\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"0.1\",\"NaN\",\"Infinity\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre float8[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{0.1,1e+20,NaN,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{0.1,1e+20,NaN,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post float8[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"0.1\",\"1.0E20\",\"NaN\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"0.1\",\"1.0E20\",\"NaN\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre text[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{a,\"b,c\",NULL,\"\"}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{a,\"b,c\",NULL,\"\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post text[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"a\",\"b,c\",NULL,\"\"}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"a\",\"b,c\",NULL,\"\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre bool[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{t,f,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{t,f,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post bool[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{t,f,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{t,f,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre numeric[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{1.50,NaN,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{1.50,NaN,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post numeric[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{1.50,NaN,NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{1.50,NaN,NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre bytea[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"\\\\x00ff\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"\\\\x00ff\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post bytea[]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{\"\\\\x00ff\",NULL}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{\"\\\\x00ff\",NULL}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-pre int4[]-empty",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arr-post int4[]-empty",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "{}"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pt1-float8",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1.0E20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1.0E20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pt0-float8",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "btfalse-float8",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "lru-eviction",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$List12",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.0E20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute S_1: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute S_1: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_0",
+        "parameters": "$1 = '\\x'",
+        "raw": "execute S_1: SELECT $1::bytea AS b_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute S_2: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute S_2: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_1",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute S_2: SELECT $1::bytea AS b_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute S_3: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute S_3: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea AS b_2",
+        "parameters": "$1 = '\\x68656c6c6f'",
+        "raw": "execute S_3: SELECT $1::bytea AS b_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute S_4: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute S_4: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_0",
+        "parameters": "$1 = '00000000-0000-0000-0000-000000000000'",
+        "raw": "execute S_4: SELECT $1::uuid AS u_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute S_5: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute S_5: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::uuid AS u_1",
+        "parameters": "$1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'",
+        "raw": "execute S_5: SELECT $1::uuid AS u_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute S_6: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute S_6: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_0",
+        "parameters": "$1 = 't'",
+        "raw": "execute S_6: SELECT $1::bool AS bo_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute S_7: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute S_7: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool AS bo_1",
+        "parameters": "$1 = 'f'",
+        "raw": "execute S_7: SELECT $1::bool AS bo_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute S_8: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute S_8: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int2[] AS arr_0",
+        "parameters": "$1 = '{-32768,0,32767,NULL}'",
+        "raw": "execute S_8: SELECT $1::int2[] AS arr_0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute S_9: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute S_9: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_1",
+        "parameters": "$1 = '{-2147483648,1,NULL}'",
+        "raw": "execute S_9: SELECT $1::int4[] AS arr_1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute S_10: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute S_10: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int8[] AS arr_2",
+        "parameters": "$1 = '{9223372036854775807,NULL}'",
+        "raw": "execute S_10: SELECT $1::int8[] AS arr_2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute S_11: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute S_11: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4[] AS arr_3",
+        "parameters": "$1 = '{0.1,NaN,Infinity,NULL}'",
+        "raw": "execute S_11: SELECT $1::float4[] AS arr_3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute S_12: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute S_12: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8[] AS arr_4",
+        "parameters": "$1 = '{0.1,1e20,NaN,NULL}'",
+        "raw": "execute S_12: SELECT $1::float8[] AS arr_4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute S_13: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute S_13: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text[] AS arr_5",
+        "parameters": "$1 = '{a,\"b,c\",NULL,\"\"}'",
+        "raw": "execute S_13: SELECT $1::text[] AS arr_5"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute S_14: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute S_14: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bool[] AS arr_6",
+        "parameters": "$1 = '{true,false,NULL}'",
+        "raw": "execute S_14: SELECT $1::bool[] AS arr_6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute S_15: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute S_15: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric[] AS arr_7",
+        "parameters": "$1 = '{1.50,NaN,NULL}'",
+        "raw": "execute S_15: SELECT $1::numeric[] AS arr_7"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute S_16: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute S_16: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::bytea[] AS arr_8",
+        "parameters": "$1 = '{\"\\\\x00ff\",NULL}'",
+        "raw": "execute S_16: SELECT $1::bytea[] AS arr_8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute S_17: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute S_17: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::int4[] AS arr_9",
+        "parameters": "$1 = '{}'",
+        "raw": "execute S_17: SELECT $1::int4[] AS arr_9"
+      },
+      {
+        "conn": 2,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute S_1: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 3,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 4,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute S_1: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 4,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 4,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 4,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 4,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_2: SELECT $1::float8"
+      },
+      {
+        "conn": 5,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::float8 AS q1",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8 AS q1"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::float8 AS q1",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_1: SELECT $1::float8 AS q1"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::float8 AS q1",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute S_1: SELECT $1::float8 AS q1"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::int AS q2",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int AS q2"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::int AS q3",
+        "parameters": "$1 = '2'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::int AS q3"
+      },
+      {
+        "conn": 5,
+        "sql": "SELECT $1::float8 AS q1",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8 AS q1"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 2,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 3,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 3,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 4,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 4,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 5,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      },
+      {
+        "conn": 5,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

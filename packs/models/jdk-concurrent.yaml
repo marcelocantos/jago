@@ -318,12 +318,14 @@ types:
     embed: java.CancellationException
     supers: [java/lang/IllegalStateException]
     members:
+      "<init>()V": {go: Init0}
 
   java/util/concurrent/RejectedExecutionException:
     go: java.Throwable
     embed: java.RejectedExecutionException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
 
   java/util/concurrent/ConcurrentMap:
     go: java.Map

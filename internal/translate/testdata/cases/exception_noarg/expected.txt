@@ -1,0 +1,34 @@
+java.lang.Throwable | null | null | null | false false
+java.lang.Error | null | null | null | false true
+java.lang.IllegalArgumentException | null | null | null | true false
+java.lang.IllegalStateException | null | null | null | true false
+java.lang.UnsupportedOperationException | null | null | null | true false
+java.lang.NullPointerException | null | null | null | true false
+java.lang.ArithmeticException | null | null | null | true false
+java.lang.NegativeArraySizeException | null | null | null | true false
+java.lang.ArrayStoreException | null | null | null | true false
+java.lang.NumberFormatException | null | null | null | true false
+java.lang.InterruptedException | null | null | null | false false
+java.lang.IllegalMonitorStateException | null | null | null | true false
+java.lang.IllegalThreadStateException | null | null | null | true false
+java.lang.CloneNotSupportedException | null | null | null | false false
+java.lang.StackOverflowError | null | null | null | false true
+java.lang.LinkageError | null | null | null | false true
+java.lang.NoClassDefFoundError | null | null | null | false true
+java.lang.IndexOutOfBoundsException | null | null | null | true false
+java.lang.ArrayIndexOutOfBoundsException | null | null | null | true false
+java.lang.StringIndexOutOfBoundsException | null | null | null | true false
+java.lang.AssertionError | null | null | null | false true
+java.util.concurrent.CancellationException | null | null | null | true false
+java.util.concurrent.RejectedExecutionException | null | null | null | true false
+java.util.EmptyStackException | null | null | null | true false
+java.util.concurrent.TimeoutException | null | null | null | false false
+17
+runtime java.lang.IllegalArgumentException
+runtime java.lang.UnsupportedOperationException
+runtime java.lang.ArithmeticException
+runtime java.lang.IndexOutOfBoundsException
+checked java.lang.InterruptedException
+checked java.util.concurrent.TimeoutException
+other java.lang.AssertionError
+java.lang.ArithmeticException java.lang.IllegalStateException

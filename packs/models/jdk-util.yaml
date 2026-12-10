@@ -805,11 +805,13 @@ types:
     embed: java.EmptyStackException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/util/concurrent/TimeoutException:
     go: java.Throwable
     embed: java.TimeoutException
     supers: [java/lang/Exception]
     members:
+      "<init>()V": {go: Init0}
   java/util/concurrent/ExecutionException:
     go: java.Throwable
     embed: java.ExecutionException

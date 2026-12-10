@@ -739,6 +739,7 @@ types:
     go: java.Throwable
     embed: java.ThrowableObject
     members:
+      "<init>()V": {go: Init0}
       "getMessage()Ljava/lang/String;": {go: GetMessage}
       "getLocalizedMessage()Ljava/lang/String;": {go: GetLocalizedMessage}
       "getCause()Ljava/lang/Throwable;": {go: GetCause}
@@ -760,6 +761,7 @@ types:
     embed: java.Error
     supers: [java/lang/Throwable]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/RuntimeException:
     go: java.Throwable
@@ -775,12 +777,14 @@ types:
     embed: java.IllegalArgumentException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/IllegalStateException:
     go: java.Throwable
     embed: java.IllegalStateException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/String;)V": {go: InitM}
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
       "<init>(Ljava/lang/Throwable;)V": {go: InitC}
@@ -789,17 +793,20 @@ types:
     embed: java.UnsupportedOperationException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/NullPointerException:
     go: java.Throwable
     embed: java.NullPointerException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/ArithmeticException:
     go: java.Throwable
     embed: java.ArithmeticException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/String;)V": {go: InitM}
   java/lang/ClassCastException:
     go: java.Throwable
@@ -812,51 +819,61 @@ types:
     embed: java.NegativeArraySizeException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/ArrayStoreException:
     go: java.Throwable
     embed: java.ArrayStoreException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/NumberFormatException:
     go: java.Throwable
     embed: java.NumberFormatException
     supers: [java/lang/IllegalArgumentException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/InterruptedException:
     go: java.Throwable
     embed: java.InterruptedException
     supers: [java/lang/Exception]
     members:
+      "<init>()V": {go: Init0}
   java/lang/IllegalMonitorStateException:
     go: java.Throwable
     embed: java.IllegalMonitorStateException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/IllegalThreadStateException:
     go: java.Throwable
     embed: java.IllegalThreadStateException
     supers: [java/lang/IllegalArgumentException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/CloneNotSupportedException:
     go: java.Throwable
     embed: java.CloneNotSupportedException
     supers: [java/lang/Exception]
     members:
+      "<init>()V": {go: Init0}
   java/lang/StackOverflowError:
     go: java.Throwable
     embed: java.StackOverflowError
     supers: [java/lang/Error]
     members:
+      "<init>()V": {go: Init0}
   java/lang/LinkageError:
     go: java.Throwable
     embed: java.LinkageError
     supers: [java/lang/Error]
     members:
+      "<init>()V": {go: Init0}
   java/lang/NoClassDefFoundError:
     go: java.Throwable
     embed: java.NoClassDefFoundError
     supers: [java/lang/LinkageError]
     members:
+      "<init>()V": {go: Init0}
   java/lang/ExceptionInInitializerError: {go: java.Throwable, embed: java.ExceptionInInitializerError, supers: [java/lang/LinkageError]}
   java/lang/MatchException: {go: java.Throwable, embed: java.MatchException, supers: [java/lang/RuntimeException]}
   java/lang/IndexOutOfBoundsException:
@@ -864,21 +881,25 @@ types:
     embed: java.IndexOutOfBoundsException
     supers: [java/lang/RuntimeException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/ArrayIndexOutOfBoundsException:
     go: java.Throwable
     embed: java.ArrayIndexOutOfBoundsException
     supers: [java/lang/IndexOutOfBoundsException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/StringIndexOutOfBoundsException:
     go: java.Throwable
     embed: java.StringIndexOutOfBoundsException
     supers: [java/lang/IndexOutOfBoundsException]
     members:
+      "<init>()V": {go: Init0}
   java/lang/AssertionError:
     go: java.Throwable
     embed: java.AssertionError
     supers: [java/lang/Error]
     members:
+      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/Object;)V": {go: InitO}
   java/io/IOException:
     go: java.Throwable

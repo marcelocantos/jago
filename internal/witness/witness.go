@@ -12,7 +12,9 @@ package witness
 import (
 	"archive/zip"
 	"context"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -27,19 +29,42 @@ import (
 	"github.com/marcelocantos/jago/internal/jdk"
 )
 
-//go:embed java
+// The witness's Java sources. java/ is always compiled; mvc/ when the
+// application has Spring MVC and Jakarta Validation; one of jackson3/
+// and jackson2/ for the Jackson line Spring MVC uses (3 when both are
+// present, as Boot 4 prefers it).
+//
+//go:embed java mvc jackson2 jackson3
 var source embed.FS
 
 // Facts is what one witness boot reported.
 type Facts struct {
-	Beans      map[string]Bean         `json:"beans"`
-	Conditions map[string]SourceResult `json:"conditions"`
-	Exclusions []string                `json:"exclusions"`
-	Mappings   []Mapping               `json:"mappings"`
-	Chains     []Chain                 `json:"security_chains"`
-	Profiles   []string                `json:"active_profiles"`
-	Sources    []string                `json:"property_sources"`
-	Properties map[string]string       `json:"properties"`
+	Beans           map[string]Bean         `json:"beans"`
+	Conditions      map[string]SourceResult `json:"conditions"`
+	Exclusions      []string                `json:"exclusions"`
+	Mappings        []Mapping               `json:"mappings"`
+	Chains          []Chain                 `json:"security_chains"`
+	Profiles        []string                `json:"active_profiles"`
+	Sources         []string                `json:"property_sources"`
+	Properties      map[string]string       `json:"properties"`
+	DefaultProfiles []string                `json:"default_profiles"`
+
+	// MVC, JSON and Validation are the dumps rt/web and rt/json read
+	// (their README sections "For the witness"), as the witness wrote
+	// them; null when the application has no Spring MVC.
+	MVC        json.RawMessage `json:"mvc"`
+	JSON       json.RawMessage `json:"json"`
+	Validation json.RawMessage `json:"validation"`
+	// JSONErrors are body types Jackson could not describe, with why;
+	// DumpErrors say why a dump is missing.
+	JSONErrors map[string]string `json:"json_errors"`
+	DumpErrors map[string]string `json:"dump_errors"`
+
+	// JarSHA256 identifies the jar the facts were made from, and Config
+	// names the reference configuration: a build refuses facts made from
+	// another jar.
+	JarSHA256 string `json:"jar_sha256"`
+	Config    string `json:"config"`
 }
 
 // Bean is one registered bean definition.
@@ -94,6 +119,12 @@ type Args struct {
 	Env     []string
 	// Timeout bounds the boot. Zero means three minutes.
 	Timeout time.Duration
+	// Config is the reference configuration's name, recorded in the
+	// facts.
+	Config string
+	// Describe adds JSON types (canonical names) to the ones the
+	// handlers read and write.
+	Describe []string
 }
 
 // Boot runs the application with the witness attached and returns the
@@ -114,7 +145,15 @@ func Boot(ctx context.Context, args *Args) (*Facts, error) {
 	}
 	cp := []string{filepath.Join(exploded, "BOOT-INF", "classes"), filepath.Join(exploded, "BOOT-INF", "lib", "*")}
 	wdir := filepath.Join(args.WorkDir, "witness")
-	if err := build(javac, wdir, strings.Join(cp, string(os.PathListSeparator))); err != nil {
+	present, err := libraryClasses(filepath.Join(exploded, "BOOT-INF", "lib"))
+	if err != nil {
+		return nil, err
+	}
+	if err := build(javac, wdir, strings.Join(cp, string(os.PathListSeparator)), sourceSets(present)); err != nil {
+		return nil, err
+	}
+	sum, err := fileSHA256(args.Jar)
+	if err != nil {
 		return nil, err
 	}
 	out := filepath.Join(args.WorkDir, "facts.json")
@@ -127,6 +166,7 @@ func Boot(ctx context.Context, args *Args) (*Facts, error) {
 	defer cancel()
 	argv := []string{
 		"-Djago.witness.out=" + out, "-Djago.witness.exit=true",
+		"-Djago.witness.describe=" + strings.Join(args.Describe, ","),
 		"-cp", strings.Join(append(cp, wdir), string(os.PathListSeparator)),
 		startClass,
 	}
@@ -153,7 +193,58 @@ func Boot(ctx context.Context, args *Args) (*Facts, error) {
 		return nil, fmt.Errorf("witness: %w", err)
 	}
 	sort.Strings(f.Exclusions)
+	f.JarSHA256, f.Config = sum, args.Config
 	return f, nil
+}
+
+func fileSHA256(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	h := sha256.Sum256(data)
+	return hex.EncodeToString(h[:]), nil
+}
+
+// JarSHA256 is the digest a facts file records for a jar.
+func JarSHA256(path string) (string, error) { return fileSHA256(path) }
+
+// libraryClasses lists the class files of the application's
+// dependency jars, for choosing which witness sources compile.
+func libraryClasses(lib string) (map[string]bool, error) {
+	jars, err := filepath.Glob(filepath.Join(lib, "*.jar"))
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, j := range jars {
+		zr, err := zip.OpenReader(j)
+		if err != nil {
+			return nil, fmt.Errorf("witness: %s: %w", j, err)
+		}
+		for _, f := range zr.File {
+			if strings.HasSuffix(f.Name, ".class") {
+				out[f.Name] = true
+			}
+		}
+		zr.Close()
+	}
+	return out, nil
+}
+
+// sourceSets chooses the witness sources the class path can compile.
+func sourceSets(present map[string]bool) []string {
+	sets := []string{"java"}
+	if present["org/springframework/web/servlet/mvc/method/annotation/RequestMappingHandlerMapping.class"] && present["jakarta/validation/Validator.class"] {
+		sets = append(sets, "mvc")
+		switch {
+		case present["tools/jackson/databind/ObjectMapper.class"]:
+			sets = append(sets, "jackson3")
+		case present["com/fasterxml/jackson/databind/ObjectMapper.class"]:
+			sets = append(sets, "jackson2")
+		}
+	}
+	return sets
 }
 
 // explode unpacks a Boot jar and returns its Start-Class.
@@ -204,28 +295,30 @@ func explode(jar, dir string) (string, error) {
 	return start, nil
 }
 
-func build(javac, dir, classpath string) error {
+func build(javac, dir, classpath string, sets []string) error {
 	if err := os.RemoveAll(dir); err != nil {
 		return err
 	}
 	var paths []string
-	err := fs.WalkDir(source, "java", func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		data, err := source.ReadFile(p)
+	for _, set := range sets {
+		err := fs.WalkDir(source, set, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			data, err := source.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			dst := filepath.Join(dir, "src", set, strings.TrimPrefix(p, set+"/"))
+			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+				return err
+			}
+			paths = append(paths, dst)
+			return os.WriteFile(dst, data, 0o644)
+		})
 		if err != nil {
 			return err
 		}
-		dst := filepath.Join(dir, "src", strings.TrimPrefix(p, "java/"))
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-			return err
-		}
-		paths = append(paths, dst)
-		return os.WriteFile(dst, data, 0o644)
-	})
-	if err != nil {
-		return err
 	}
 	out, err := exec.Command(javac, append([]string{"-nowarn", "--release", "17", "-cp", classpath, "-d", dir}, paths...)...).CombinedOutput()
 	if err != nil {

@@ -1,0 +1,604 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package build
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/decisions"
+	"github.com/marcelocantos/jago/internal/gen"
+	"github.com/marcelocantos/jago/internal/spring"
+	"github.com/marcelocantos/jago/internal/translate"
+	jsonwitness "github.com/marcelocantos/jago/rt/json/witness"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/web"
+)
+
+type emitInputs struct {
+	refs            []*referenceEnv
+	wplan           *gen.WiringPlan
+	tres            *translate.Result
+	region          []gen.KeyStatus
+	single          *gen.SinglePoint
+	asserted        map[string]bool
+	constrained     map[string][]string
+	advised         map[string]gen.AdvisedMethod
+	ops             []string
+	bootLine        string
+	securityVersion string
+	hasSecurity     bool
+	opt             *Options
+	inactive        map[string]bool
+	converted       []*closure.Result
+}
+
+const (
+	annTransactional    = "org/springframework/transaction/annotation/Transactional"
+	annJtaTransactional = "jakarta/transaction/Transactional"
+	annPreAuthorize     = "org/springframework/security/access/prepost/PreAuthorize"
+	annPostAuthorize    = "org/springframework/security/access/prepost/PostAuthorize"
+	annSecured          = "org/springframework/security/access/annotation/Secured"
+	annRolesAllowed     = "jakarta/annotation/security/RolesAllowed"
+	annPermitAll        = "jakarta/annotation/security/PermitAll"
+	annDenyAll          = "jakarta/annotation/security/DenyAll"
+	annResponseStatus   = "org/springframework/web/bind/annotation/ResponseStatus"
+	annEnableMethodSec  = "org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity"
+	annExceptionHandler = "org/springframework/web/bind/annotation/ExceptionHandler"
+)
+
+// advisedIn finds the methods of a closure that Spring proxies:
+// @Transactional (Spring's or JTA's, on the method or, for public
+// methods, the class) and, under @EnableMethodSecurity, the security
+// annotations merged with the class's.
+func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.AdvisedMethod {
+	var out []gen.AdvisedMethod
+	for _, key := range methods {
+		class, nd, _ := strings.Cut(key, ".")
+		e, ok := ix.App.Classes[class]
+		if !ok || e.Origin != "app" {
+			continue
+		}
+		name, desc, _ := strings.Cut(nd, "(")
+		desc = "(" + desc
+		var m *classfile.Member
+		for _, cm := range e.Class.Methods {
+			if cm.Name == name && cm.Descriptor == desc {
+				m = cm
+			}
+		}
+		if m == nil || name == "<init>" || name == "<clinit>" || m.Access&classfile.AccStatic != 0 || m.Access&classfile.AccPublic == 0 || m.Access&(classfile.AccSynthetic|classfile.AccBridge) != 0 {
+			continue
+		}
+		anns := ix.MethodAnnotations(class, m)
+		classAnns := ix.ClassAnnotations(class)
+		adv := gen.AdvisedMethod{Key: key}
+		tx := ix.Find(anns, annTransactional)
+		if tx == nil {
+			tx = ix.Find(classAnns, annTransactional)
+		}
+		jta := ix.Find(anns, annJtaTransactional)
+		if jta == nil {
+			jta = ix.Find(classAnns, annJtaTransactional)
+		}
+		method := strings.ReplaceAll(class, "/", ".") + "." + name
+		switch {
+		case tx != nil:
+			at := tx.Attrs
+			t := &gen.TxAttributes{Method: method, ReadOnly: at.Bool("readOnly")}
+			if e := at.Enums("propagation"); len(e) > 0 {
+				t.Propagation = e[0]
+			}
+			if e := at.Enums("isolation"); len(e) > 0 {
+				t.Isolation = e[0]
+			}
+			if v, ok := at["timeout"].(int32); ok && v > 0 {
+				t.Timeout = int(v)
+			}
+			for _, c := range at.Classes("rollbackFor") {
+				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+			}
+			for _, c := range at.Classes("noRollbackFor") {
+				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+			}
+			t.RollbackForClassName = at.Strings("rollbackForClassName")
+			t.NoRollbackForClassName = at.Strings("noRollbackForClassName")
+			adv.Tx = t
+		case jta != nil:
+			// Spring's JtaTransactionAnnotationParser: the value is the
+			// propagation (TxType), rollbackOn and dontRollbackOn the
+			// rules.
+			t := &gen.TxAttributes{Method: method}
+			if e := jta.Attrs.Enums("value"); len(e) > 0 {
+				t.Propagation = e[0]
+			}
+			for _, c := range jta.Attrs.Classes("rollbackOn") {
+				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+			}
+			for _, c := range jta.Attrs.Classes("dontRollbackOn") {
+				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+			}
+			adv.Tx = t
+		}
+		if methodSecurity {
+			r := &gen.SecurityRule{Method: method, BeanClasses: map[string]string{}}
+			found := false
+			pick := func(ann string) *spring.Merged {
+				if a := ix.Find(anns, ann); a != nil {
+					return a
+				}
+				return ix.Find(classAnns, ann)
+			}
+			if a := pick(annPreAuthorize); a != nil {
+				r.PreAuthorize, found = a.Attrs.String("value"), true
+			}
+			if a := pick(annPostAuthorize); a != nil {
+				r.PostAuthorize, found = a.Attrs.String("value"), true
+			}
+			if a := pick(annSecured); a != nil {
+				r.Secured, found = a.Attrs.Strings("value"), true
+			}
+			if a := pick(annRolesAllowed); a != nil {
+				r.RolesAllowed, found = a.Attrs.Strings("value"), true
+			}
+			if pick(annPermitAll) != nil {
+				r.PermitAll, found = true, true
+			}
+			if pick(annDenyAll) != nil {
+				r.DenyAll, found = true, true
+			}
+			if found {
+				for i := range m.ParamNames {
+					r.ParamNames = append(r.ParamNames, m.ParamNames[i])
+				}
+				if rule, err := security.NewMethodRule(&security.MethodRuleArgs{Method: method, PreAuthorize: r.PreAuthorize, PostAuthorize: r.PostAuthorize, Secured: r.Secured, RolesAllowed: r.RolesAllowed, PermitAll: r.PermitAll, DenyAll: r.DenyAll}); err == nil {
+					r.BeforePaths, _ = rule.VariablePaths()
+					sort.Strings(r.BeforePaths)
+				} else {
+					// The rule does not compile: the proxy is still
+					// emitted and refuses at startup, naming it.
+					r.BeforePaths = nil
+				}
+				adv.Security = r
+			}
+		}
+		if adv.Tx != nil || adv.Security != nil {
+			out = append(out, adv)
+		}
+	}
+	return out
+}
+
+func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
+	m := st.Manifest
+	ix := st.Analysis.Ix
+	first := in.refs[0]
+	for _, r := range in.refs[1:] {
+		for _, pair := range [][2][]byte{{first.facts.MVC, r.facts.MVC}, {first.facts.JSON, r.facts.JSON}, {first.facts.Validation, r.facts.Validation}} {
+			if !jsonEqual(pair[0], pair[1]) {
+				return nil, fmt.Errorf("stage 5: the witness dumps of reference configurations %q and %q differ: configuration that changes Spring MVC's mappings or Jackson's properties is not implemented as part of the region", first.rc.Name, r.rc.Name)
+			}
+		}
+	}
+	mvc, err := loadMVC(first.facts.MVC)
+	if err != nil {
+		return nil, fmt.Errorf("stage 5: %w", err)
+	}
+	a := &gen.EmitArgs{
+		Module: m.GoModule, Name: m.Name, Version: st.Plan.Transpiler, Boot: in.bootLine, Security: in.securityVersion,
+		Provisional: in.opt.Provisional, Ix: ix, Model: st.Model, Translation: in.tres, Wiring: in.wplan, Single: in.single,
+		Asserted: in.asserted, Constrained: in.constrained, Handlers: map[string]string{}, ExceptionHandlers: map[string]string{},
+		SecurityChains: in.hasSecurity, Resources: map[string][]byte{}, ResponseStatus: map[string][2]string{},
+		JSONBeans: map[string]*gen.JSONBean{}, ValidationProps: map[string][]string{},
+	}
+	if in.hasSecurity && in.securityVersion == "" {
+		return nil, fmt.Errorf("stage 5: Spring Security is on the class path but no spring-security-core jar names its version")
+	}
+	if in.bootLine == "" {
+		return nil, fmt.Errorf("stage 5: no spring-boot jar names the Boot version")
+	}
+	for _, k := range sortedKeys(in.advised) {
+		a.Advised = append(a.Advised, in.advised[k])
+	}
+	// Bean classes the security expressions name.
+	for i := range a.Advised {
+		if s := a.Advised[i].Security; s != nil {
+			for _, p := range s.BeforePaths {
+				if strings.HasPrefix(p, "@") {
+					bean, _, _ := strings.Cut(p[1:], ".")
+					for _, c := range in.wplan.Included {
+						if c.Name == bean {
+							s.BeanClasses[bean] = c.Type
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// Map MVC routes to the converted operations' handlers.
+	convertedOp := map[string]*closure.Result{}
+	for _, r := range in.converted {
+		convertedOp[r.Operation.Name] = r
+	}
+	routeFor := map[string]bool{}
+	var bodyTypes []string
+	var controllers []string
+	if mvc != nil {
+		for i := range mvc.Routes {
+			r := &mvc.Routes[i]
+			class := strings.ReplaceAll(r.Controller, ".", "/")
+			key := mvcKey(r.Method)
+			name := key[strings.LastIndexByte(key, '.')+1:]
+			desc := "("
+			for _, p := range mvcParams(r.Method) {
+				desc += toDesc(p)
+			}
+			desc += ")"
+			for _, opName := range in.ops {
+				op := convertedOp[opName].Operation
+				if op.Class == class && strings.HasPrefix(op.Method, name+desc) {
+					a.Handlers[key] = op.Class + "." + op.Method
+					routeFor[opName] = true
+					bodyTypes = append(bodyTypes, jsonNorm(unwrap(r.Returns, "org.springframework.http.ResponseEntity")))
+					for _, p := range r.Parameters {
+						if p.Annotation("org.springframework.web.bind.annotation.RequestBody") != nil {
+							bodyTypes = append(bodyTypes, jsonNorm(unwrap(p.Type, "java.util.Optional")))
+						}
+					}
+					controllers = append(controllers, r.Controller)
+				}
+			}
+		}
+	}
+	for _, opName := range in.ops {
+		op := convertedOp[opName].Operation
+		if op.Kind == "http" && !routeFor[opName] {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "witness", What: "the witness's MVC dump has no mapping for this handler under the reference configurations", Count: 1}}
+		}
+		if op.Kind != "http" {
+			return nil, &opReplan{op: opName, blocker: &LaterBlocker{Stage: "generate", What: "only HTTP operations are generated; a " + op.Kind + " operation is not", Count: 1}}
+		}
+	}
+	// Exception handlers: the converted controllers' own, and every
+	// application advice's.
+	addHandler := func(h web.MVCHandler) error {
+		key := mvcKey(h.Method)
+		owner := strings.ReplaceAll(key[:strings.LastIndexByte(key, '.')], ".", "/")
+		name := key[strings.LastIndexByte(key, '.')+1:]
+		desc := "("
+		for _, p := range mvcParams(h.Method) {
+			desc += toDesc(p)
+		}
+		desc += ")"
+		found := ""
+		for k := range in.tres.Symbols.Methods {
+			if strings.HasPrefix(k, owner+"."+name+desc) {
+				found = k
+			}
+		}
+		if found == "" {
+			return fmt.Errorf("exception handler %s is not in the translation", h.Method)
+		}
+		a.ExceptionHandlers[key] = found
+		bodyTypes = append(bodyTypes, jsonNorm(unwrap(h.Returns, "org.springframework.http.ResponseEntity")))
+		return nil
+	}
+	if mvc != nil {
+		sort.Strings(controllers)
+		for _, c := range dedupeStrings(controllers) {
+			for _, h := range mvc.Controllers[c] {
+				if err := addHandler(h); err != nil {
+					return nil, fmt.Errorf("stage 5: %w", err)
+				}
+			}
+		}
+		for _, adv := range mvc.Advice {
+			if adv.Handlers == nil {
+				continue
+			}
+			for _, h := range adv.Handlers {
+				if err := addHandler(h); err != nil {
+					return nil, fmt.Errorf("stage 5: advice %s applies to every converted operation: %w", adv.Class, err)
+				}
+			}
+		}
+		raw, _ := json.Marshal(mvc)
+		a.MVC = append(raw, '\n')
+	}
+
+	// The JSON dump, pruned to the types the converted operations read
+	// and write.
+	dump, err := loadJSONDump(first.facts.JSON, filepath.Join(filepath.Dir(m.Path(m.Output)), filepath.Base(m.Path(m.Output))+".work"))
+	if err != nil {
+		return nil, fmt.Errorf("stage 5: the JSON dump: %w", err)
+	}
+	if dump != nil {
+		keep := pruneDump(dump, bodyTypes)
+		pruned := &jsonwitness.Dump{Format: dump.Format, Jackson: dump.Jackson, Mapper: dump.Mapper, Types: map[string]*jsonwitness.TypeInfo{}}
+		for _, r := range dump.Roots {
+			if keep[r] {
+				pruned.Roots = append(pruned.Roots, r)
+			}
+		}
+		for k := range keep {
+			if t := dump.Types[k]; t != nil {
+				pruned.Types[k] = t
+			}
+		}
+		for _, k := range sortedKeys(pruned.Types) {
+			t := pruned.Types[k]
+			if t.Kind != "bean" {
+				if t.Kind == "enum" {
+					return nil, fmt.Errorf("stage 5: JSON type %s is an enum: enum accessors are not generated yet", k)
+				}
+				continue
+			}
+			jb := &gen.JSONBean{Class: t.Raw, Getters: map[string]gen.JSONMember{}, Setters: map[string]gen.JSONMember{}, Creators: map[string]gen.JSONMember{}}
+			if old := a.JSONBeans[t.Raw]; old != nil {
+				jb = old
+			}
+			if t.Ser != nil {
+				for _, p := range t.Ser.Properties {
+					if p.Member != nil && p.Unsupported == "" {
+						jb.Getters[p.Member.Key()] = member(p.Member)
+					}
+				}
+			}
+			if t.Deser != nil {
+				switch t.Deser.Creator.Kind {
+				case "default":
+					jb.Default = true
+				case "properties":
+					if c := t.Deser.Creator.Member; c != nil {
+						jb.Creators[c.Key()] = member(c)
+					}
+				}
+				for _, p := range t.Deser.Properties {
+					if p.Member != nil && (p.Member.Kind == "method" || p.Member.Kind == "field") {
+						jb.Setters[p.Member.Key()] = member(p.Member)
+					}
+				}
+			}
+			a.JSONBeans[t.Raw] = jb
+		}
+		raw, err := json.Marshal(pruned)
+		if err != nil {
+			return nil, err
+		}
+		a.JSON = append(raw, '\n')
+	}
+	if v := first.facts.Validation; len(v) > 0 && string(v) != "null" {
+		vd := &web.ValidationDump{}
+		if err := json.Unmarshal(v, vd); err != nil {
+			return nil, fmt.Errorf("stage 5: the validation dump: %w", err)
+		}
+		for class, t := range vd.Types {
+			for prop := range t.Properties {
+				a.ValidationProps[class] = append(a.ValidationProps[class], prop)
+			}
+			sort.Strings(a.ValidationProps[class])
+		}
+		raw, _ := json.Marshal(vd)
+		a.Validation = append(raw, '\n')
+	}
+
+	// Packaged resources and the jar's version.
+	for p, data := range st.App.Resources {
+		if strings.HasPrefix(p, "BOOT-INF/") || strings.HasPrefix(p, "META-INF/") || !fs.ValidPath(p) {
+			continue
+		}
+		a.Resources[p] = data
+	}
+	if mf, ok := st.App.Resources["META-INF/MANIFEST.MF"]; ok {
+		for _, line := range strings.Split(strings.ReplaceAll(string(mf), "\r\n ", ""), "\n") {
+			if v, ok := strings.CutPrefix(strings.TrimSpace(line), "Implementation-Version:"); ok {
+				a.ApplicationVersion = strings.TrimSpace(v)
+			}
+		}
+	}
+	// @ResponseStatus on application exception classes.
+	for _, n := range st.App.AppClasses() {
+		if !ix.IsA(n, "java/lang/Throwable") {
+			continue
+		}
+		e := st.App.Classes[n]
+		if rs := ix.Find(e.Class.Annotations, annResponseStatus); rs != nil {
+			code := ""
+			for _, attr := range []string{"code", "value"} {
+				if es := rs.Attrs.Enums(attr); len(es) > 0 && es[0] != "INTERNAL_SERVER_ERROR" {
+					code = statusCode(es[0])
+				}
+			}
+			if code == "" {
+				code = "500"
+			}
+			a.ResponseStatus[strings.ReplaceAll(n, "/", ".")] = [2]string{code, rs.Attrs.String("reason")}
+		}
+	}
+	a.Region = st.regionDoc(in, a)
+	return a, nil
+}
+
+func member(m *jsonwitness.Member) gen.JSONMember {
+	return gen.JSONMember{Kind: m.Kind, Class: m.Class, Name: m.Name, Params: m.Params}
+}
+
+func statusCode(name string) string {
+	for c := 100; c < 600; c++ {
+		if s := web.StatusString(c); s == name || strings.HasSuffix(s, " "+name) {
+			return strconv.Itoa(c)
+		}
+	}
+	return ""
+}
+
+func dedupeStrings(in []string) []string {
+	var out []string
+	for i, s := range in {
+		if i == 0 || s != in[i-1] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func jsonNorm(s string) string { return strings.ReplaceAll(s, " ", "") }
+
+func unwrap(generic, raw string) string {
+	t := strings.ReplaceAll(generic, " ", "")
+	if strings.HasPrefix(t, raw+"<") && strings.HasSuffix(t, ">") {
+		return t[len(raw)+1 : len(t)-1]
+	}
+	return t
+}
+
+// pruneDump returns the type keys reachable from the roots.
+func pruneDump(d *jsonwitness.Dump, roots []string) map[string]bool {
+	keep := map[string]bool{}
+	var visit func(k string)
+	visit = func(k string) {
+		if k == "" || keep[k] {
+			return
+		}
+		t := d.Types[k]
+		if t == nil {
+			return
+		}
+		keep[k] = true
+		visit(t.Elem)
+		visit(t.Key)
+		visit(t.Value)
+		if t.Ser != nil {
+			for _, p := range t.Ser.Properties {
+				visit(p.Type)
+			}
+		}
+		if t.Deser != nil {
+			for _, p := range t.Deser.Properties {
+				visit(p.Type)
+			}
+			for _, p := range t.Deser.Creator.Params {
+				visit(p.Type)
+			}
+		}
+	}
+	for _, r := range roots {
+		visit(r)
+		// A root's key may be its canonical form with spaces removed.
+		for k := range d.Types {
+			if jsonNorm(k) == r {
+				visit(k)
+			}
+		}
+	}
+	return keep
+}
+
+func jsonEqual(a, b []byte) bool {
+	var x, y bytes.Buffer
+	if json.Compact(&x, a) != nil || json.Compact(&y, b) != nil {
+		return bytes.Equal(a, b)
+	}
+	return bytes.Equal(x.Bytes(), y.Bytes())
+}
+
+func fileSum(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "(unreadable)"
+	}
+	h := sha256.Sum256(data)
+	return hex.EncodeToString(h[:])
+}
+
+// treeSum identifies a source tree: every file's path and content.
+func treeSum(root string) string {
+	h := sha256.New()
+	var paths []string
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			paths = append(paths, p)
+		}
+		return nil
+	})
+	sort.Strings(paths)
+	for _, p := range paths {
+		rel, _ := filepath.Rel(root, p)
+		data, _ := os.ReadFile(p)
+		fmt.Fprintf(h, "%s %d\n", filepath.ToSlash(rel), len(data))
+		h.Write(data)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
+	m := st.Manifest
+	d := &gen.RegionDoc{Application: m.Name, Version: st.Plan.Transpiler, Provisional: in.opt.Provisional, Decisions: st.Plan.Decisions.ByKind, Keys: in.region}
+	d.Inputs = append(d.Inputs, gen.Input{Name: "jar", Path: m.Jar, SHA256: fileSum(m.Path(m.Jar))})
+	for _, r := range m.SourceRoots {
+		d.Inputs = append(d.Inputs, gen.Input{Name: "source root", Path: r, SHA256: treeSum(m.Path(r))})
+	}
+	if m.ClasspathFile != "" {
+		d.Inputs = append(d.Inputs, gen.Input{Name: "compile class path", Path: m.ClasspathFile, SHA256: fileSum(m.Path(m.ClasspathFile))})
+	}
+	d.Inputs = append(d.Inputs, gen.Input{Name: "decisions", Path: m.Decisions, SHA256: fileSum(m.Path(m.Decisions))})
+	for _, r := range in.refs {
+		d.Inputs = append(d.Inputs, gen.Input{Name: "witness facts, " + r.rc.Name, Path: filepath.Join(m.Facts, r.rc.Name+".json"), SHA256: fileSum(filepath.Join(m.Path(m.Facts), r.rc.Name+".json"))})
+	}
+	for _, op := range st.Plan.Operations {
+		d.Operations = append(d.Operations, gen.OpLane{Name: op.Name, Lane: op.Lane, Reason: op.Reason})
+	}
+	if in.single != nil {
+		d.Single = in.single.Config
+	}
+	for _, c := range sortedKeys(in.asserted) {
+		d.Assertions = append(d.Assertions, fmt.Sprintf("condition `%s` holds: %v (decision condition:%s)", strings.ReplaceAll(c, "/", "."), in.asserted[c], strings.ReplaceAll(c, "/", ".")))
+	}
+	d.Refusals = []string{
+		"a configuration in which a bean the converted operations need would be provided by a candidate this binary does not implement (the key and the bean are named);",
+		"a configuration that registers a bean no reference configuration registers (listed below);",
+		"a key the decisions file constrains, outside its allowed set;",
+		"a guard on a condition class with no Go implementation and no assertion;",
+		"what each linked pack refuses by name at startup (below);",
+		"a Spring Security line other than the recorded ones (rt/security);",
+		"`spring.jpa.hibernate.ddl-auto` set to change the schema (internal/gen/DECISIONS.md G4).",
+	}
+	if in.single != nil {
+		d.Refusals = append(d.Refusals, "any consulted key whose value differs from the single reference configuration's.")
+	}
+	d.Inactive = sortedKeys(in.inactive)
+	set := map[string]bool{}
+	for _, p := range runtimePacks(a) {
+		set[strings.SplitN(p, "/", 2)[0]] = true
+	}
+	d.Packs = sortedKeys(set)
+	for _, c := range in.wplan.Included {
+		if strings.HasPrefix(c.Source, "jago/synthetic") {
+			d.Notes = append(d.Notes, fmt.Sprintf("Bean `%s` is synthetic: Spring registers it through an import selector the static reading cannot follow (internal/gen/DECISIONS.md G7).", c.Name))
+		}
+	}
+	d.Notes = append(d.Notes, "Logging goes through `rt/log`, a stand-in that writes Spring Boot's default console pattern until the logging accommodation of target T14; the oracle does not compare logs.")
+	if st.Plan.Decisions.Total > 0 {
+		var kinds []string
+		for _, k := range decisions.Kinds {
+			if n := st.Plan.Decisions.ByKind[k]; n > 0 {
+				kinds = append(kinds, fmt.Sprintf("%d %s", n, k))
+			}
+		}
+		d.Notes = append(d.Notes, "Decisions honoured: "+strings.Join(kinds, ", ")+".")
+	}
+	return d
+}

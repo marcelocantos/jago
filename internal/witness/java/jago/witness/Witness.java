@@ -58,6 +58,7 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         security(sb, ctx);
         sb.append(",\n");
         environment(sb, ctx.getEnvironment());
+        dumps(sb, ctx);
         sb.append("\n}\n");
         try {
             Files.writeString(Path.of(out), sb.toString(), StandardCharsets.UTF_8);
@@ -293,7 +294,68 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         sb.append(quoted(name)).append(':').append(value == null ? "null" : quoted(value));
     }
 
-    private static String quoted(String s) {
+    /**
+     * The MVC, JSON and validation dumps the web and JSON packs need
+     * (rt/web and rt/json README, "For the witness"). Their classes are
+     * compiled only when the application has Spring MVC, Jakarta
+     * Validation and the Jackson line they are written for, so they are
+     * reached by name. jago.witness.describe adds JSON types to the ones
+     * the handlers read and write (comma-separated canonical names).
+     */
+    @SuppressWarnings("unchecked")
+    private static void dumps(StringBuilder sb, ConfigurableApplicationContext ctx) {
+        Map<String, Object> errors = new TreeMap<>();
+        Object mvc = null;
+        Object json = null;
+        Object validation = null;
+        Map<String, String> jsonErrors = new TreeMap<>();
+        Class<?> mvcDump = null;
+        try {
+            mvcDump = Class.forName("jago.witness.MvcDump");
+        } catch (ClassNotFoundException e) {
+            errors.put("mvc", "not compiled: Spring MVC or Jakarta Validation is not on the class path");
+        }
+        if (mvcDump != null && ctx.containsBean("requestMappingHandlerMapping")) {
+            try {
+                Class<?> needsClass = Class.forName("jago.witness.MvcDump$Needs");
+                Object needs = needsClass.getConstructor().newInstance();
+                mvc = mvcDump.getMethod("mvc", org.springframework.context.ApplicationContext.class, needsClass).invoke(null, ctx, needs);
+                java.util.Set<String> roots = new java.util.TreeSet<>((java.util.Set<String>) needsClass.getField("json").get(needs));
+                String extra = System.getProperty("jago.witness.describe", "");
+                for (String t : extra.split(",")) {
+                    if (!t.isBlank()) {
+                        roots.add(t.trim());
+                    }
+                }
+                List<String> validate = new ArrayList<>((java.util.Set<String>) needsClass.getField("validate").get(needs));
+                validation = mvcDump.getMethod("validation", org.springframework.context.ApplicationContext.class, List.class).invoke(null, ctx, validate);
+                try {
+                    Class<?> jsonDump = Class.forName("jago.witness.JsonDump");
+                    json = jsonDump.getMethod("dump", org.springframework.context.ApplicationContext.class, List.class, Map.class)
+                            .invoke(null, ctx, new ArrayList<>(roots), jsonErrors);
+                } catch (ClassNotFoundException e) {
+                    errors.put("json", "not compiled: no Jackson line this witness knows is on the class path");
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                Throwable t = e instanceof java.lang.reflect.InvocationTargetException ite ? ite.getCause() : e;
+                java.io.StringWriter w = new java.io.StringWriter();
+                t.printStackTrace(new java.io.PrintWriter(w));
+                errors.put("dumps", w.toString());
+            }
+        }
+        sb.append(",\n\"mvc\":");
+        Json.write(sb, mvc);
+        sb.append(",\n\"json\":");
+        Json.write(sb, json);
+        sb.append(",\n\"validation\":");
+        Json.write(sb, validation);
+        sb.append(",\n\"json_errors\":");
+        Json.write(sb, jsonErrors);
+        sb.append(",\n\"dump_errors\":");
+        Json.write(sb, errors);
+    }
+
+    static String quoted(String s) {
         StringBuilder sb = new StringBuilder(s.length() + 2);
         sb.append('"');
         for (int i = 0; i < s.length(); i++) {

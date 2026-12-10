@@ -757,3 +757,56 @@ func (a *Analysis) modelled(owner, name, desc string, seen map[string]bool) bool
 	}
 	return false
 }
+
+// Root names one method that starts a closure: a class and a method
+// name plus descriptor.
+type Root struct {
+	Class  string
+	Method string
+}
+
+// AnalyzeRoots computes the closure of code the framework runs outside
+// any one operation: the constructors, bean methods, injection methods
+// and lifecycle methods the wiring of converted operations calls. No
+// cross-cutting code is added; the result's Operation carries only the
+// name given.
+func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
+	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	for _, r := range roots {
+		if _, ok := a.App.Classes[r.Class]; !ok {
+			w.block(Blocker{Kind: BlockMissing, Name: r.Class + "." + r.Method, Where: sweep.Where{Class: r.Class}})
+			continue
+		}
+		mname, desc := splitMember(r.Method)
+		if f := a.findMethod(r.Class, mname, desc); f != nil {
+			w.enqueue(f.class, f.method)
+		} else {
+			w.block(Blocker{Kind: BlockMissing, Name: r.Class + "." + r.Method, Where: sweep.Where{Class: r.Class}})
+		}
+		w.class(r.Class)
+	}
+	w.drain()
+	res := &Result{Operation: spring.Operation{Name: name}, Blockers: w.blockers, Closes: len(w.blockers) == 0, Transactional: w.tx}
+	if len(w.blockers) > 0 {
+		res.First = &w.blockers[0]
+	}
+	if res.Blockers == nil {
+		res.Blockers = []Blocker{}
+	}
+	for m := range w.seenM {
+		res.Methods = append(res.Methods, m)
+	}
+	sort.Strings(res.Methods)
+	for c := range w.seenC {
+		res.Classes = append(res.Classes, c)
+	}
+	sort.Strings(res.Classes)
+	sort.Strings(w.digest)
+	h := sha256.New()
+	for _, d := range w.digest {
+		h.Write([]byte(d))
+		h.Write([]byte{'\n'})
+	}
+	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
+	return res
+}

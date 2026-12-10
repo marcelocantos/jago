@@ -1,0 +1,117 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package build is the pipeline: from a built application, its
+// reference configurations and its decisions file to a Go module and
+// a statement of the supported configuration region. The output is a
+// pure function of those inputs and the transpiler version.
+package build
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Manifest names the inputs of a build (docs/design/principles.md
+// section 2). Paths are relative to the manifest file.
+type Manifest struct {
+	// Name of the application; also the Go binary's name.
+	Name string `yaml:"name"`
+	// Jar is the built application: its classes, dependency jars and
+	// packaged resources.
+	Jar string `yaml:"jar"`
+	// SourceRoots and ClasspathFile give the source front end what it
+	// needs. Without them nothing can take the faithful source lane.
+	SourceRoots   []string `yaml:"source_roots"`
+	ClasspathFile string   `yaml:"classpath_file"`
+	Release       string   `yaml:"release"`
+	// JavacArgs are the javac options the application's own build
+	// passes that change what is compiled (annotation-processor
+	// options).
+	JavacArgs []string `yaml:"javac_args"`
+	// ExternalCode declares anything outside the jar that can supply
+	// code at run time: plugin directories, scripts, remote class
+	// loading. It must be stated; "none" is a statement. Anything
+	// listed is refused until a pack or a decision brings it in.
+	ExternalCode []string `yaml:"external_code"`
+	// ReferenceConfigs are configurations that must work. The build
+	// fails if one falls outside the supported region.
+	ReferenceConfigs []ReferenceConfig `yaml:"reference_configs"`
+	// Decisions is the decisions file.
+	Decisions string `yaml:"decisions"`
+	// Output is the directory the Go module is written to, and
+	// GoModule its module path.
+	Output   string `yaml:"output"`
+	GoModule string `yaml:"go_module"`
+	// Facts is the directory holding one witness report per reference
+	// configuration (<name>.json), written by `jago witness`.
+	Facts string `yaml:"facts"`
+
+	dir string
+}
+
+// ReferenceConfig is one configuration the application must run with:
+// the arguments and environment that select it.
+type ReferenceConfig struct {
+	Name string            `yaml:"name"`
+	Args []string          `yaml:"args"`
+	Env  map[string]string `yaml:"env"`
+	// Dir is the working directory whose ./application.* and ./config/
+	// files apply, relative to the manifest; empty for none.
+	Dir string `yaml:"dir"`
+}
+
+// LoadManifest reads and checks a manifest.
+func LoadManifest(path string) (*Manifest, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	m := &Manifest{}
+	dec := yaml.NewDecoder(bytesReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(m); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	m.dir = filepath.Dir(path)
+	switch {
+	case m.Name == "":
+		return nil, fmt.Errorf("%s: name is required", path)
+	case m.Jar == "":
+		return nil, fmt.Errorf("%s: jar is required", path)
+	case m.ExternalCode == nil:
+		return nil, fmt.Errorf("%s: external_code must be stated; write `external_code: [none]` if nothing outside the jar can supply code", path)
+	case len(m.ReferenceConfigs) == 0:
+		return nil, fmt.Errorf("%s: at least one reference configuration is required", path)
+	case m.Output == "" || m.GoModule == "":
+		return nil, fmt.Errorf("%s: output and go_module are required", path)
+	}
+	if len(m.ExternalCode) == 1 && m.ExternalCode[0] == "none" {
+		m.ExternalCode = []string{}
+	}
+	if len(m.ExternalCode) > 0 {
+		return nil, fmt.Errorf("%s: external code sources are declared (%v) and nothing brings them into the build: refused", path, m.ExternalCode)
+	}
+	if m.Decisions == "" {
+		m.Decisions = "decisions.yaml"
+	}
+	seen := map[string]bool{}
+	for _, rc := range m.ReferenceConfigs {
+		if rc.Name == "" || seen[rc.Name] {
+			return nil, fmt.Errorf("%s: reference configurations need distinct names", path)
+		}
+		seen[rc.Name] = true
+	}
+	return m, nil
+}
+
+// Path resolves a manifest-relative path.
+func (m *Manifest) Path(p string) string {
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(m.dir, p)
+}

@@ -20,6 +20,11 @@ const (
 	InjectOptional = "optional" // one bean, absent allowed
 	InjectAll      = "all"      // every bean of the type, as a list
 	InjectValue    = "value"    // @Value("${...}")
+	// InjectDerived is a value Spring makes from another bean for each
+	// injection point: an HttpSecurity (a prototype) or the global
+	// AuthenticationManagerBuilder, both from AuthenticationConfiguration.
+	// Type is the bean it is made from and Derive the Go method.
+	InjectDerived = "derived"
 )
 
 // Injection is one thing Spring supplies to a bean: a constructor or
@@ -37,6 +42,8 @@ type Injection struct {
 	Placeholder string
 	// Descriptor is the Java type of the parameter or field.
 	Descriptor string
+	// Derive is the method of the Type bean that makes a derived value.
+	Derive string
 }
 
 const (
@@ -98,6 +105,13 @@ func injectionOf(ix *spring.Index, where, name, desc, sig string, anns []*classf
 		return inner[1 : len(inner)-1], true
 	}
 	switch typ {
+	case TypeHttpSecurity:
+		// A prototype bean: Spring makes one per injection point.
+		in.Kind, in.Type, in.Derive = InjectDerived, TypeAuthenticationConfiguration, "HttpSecurity"
+		return in, nil
+	case TypeAuthenticationManagerBuilder:
+		in.Kind, in.Type, in.Derive = InjectDerived, TypeAuthenticationConfiguration, "AuthenticationManagerBuilder"
+		return in, nil
 	case "java/util/List", "java/util/Collection", "java/util/Set":
 		t, ok := arg()
 		if !ok {

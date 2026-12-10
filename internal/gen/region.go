@@ -114,6 +114,11 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 	if err != nil {
 		return err
 	}
+	for _, t := range traces {
+		if t.Registered && p.Inactive[t.Candidate.Source] {
+			return &InactiveError{Candidate: t.Candidate}
+		}
+	}
 	factories := map[string]wiring.Factory{}
 	for _, c := range p.Included {
 		impl := p.Impl[c]
@@ -121,12 +126,12 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 			continue
 		}
 		factories[c.Source] = func(k *wiring.Container) (any, error) {
-			ins := append([]Injection{}, impl.Injections...)
-			for _, f := range impl.Fields {
-				ins = append(ins, f.Injection)
-			}
-			for _, in := range ins {
+			for _, in := range impl.All() {
 				switch in.Kind {
+				case InjectDerived:
+					if _, err := k.Get(in.Type, "", "", false); err != nil {
+						return nil, err
+					}
 				case InjectBean, InjectOptional:
 					if _, err := k.Get(in.Type, in.Name, in.Qualifier, in.Kind == InjectOptional); err != nil {
 						return nil, err
@@ -157,6 +162,17 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 		}
 	}
 	return nil
+}
+
+// InactiveError reports a configuration that registers a bean no
+// reference configuration registers: its code was left out of every
+// operation, so the binary refuses it.
+type InactiveError struct {
+	Candidate *wiring.Candidate
+}
+
+func (e *InactiveError) Error() string {
+	return fmt.Sprintf("bean %s (%s) would be registered; no reference configuration registers it, so its code is not part of the converted operations", e.Candidate.Name, e.Candidate.Source)
 }
 
 // alternatives lists the values of a key that the included guards can

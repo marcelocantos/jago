@@ -34,7 +34,12 @@ type BeanImpl struct {
 	Injections []Injection
 	// Fields are @Autowired and @Value fields set after construction.
 	Fields []FieldInjection
-	// PostConstruct are lifecycle methods called once injected.
+	// Methods are @Autowired methods called after the fields, as
+	// Spring's AutowiredAnnotationBeanPostProcessor calls them
+	// (superclass first, fields before methods within a class).
+	Methods []MethodInjection
+	// PostConstruct are lifecycle methods called once injected, as
+	// class.name+descriptor.
 	PostConstruct []string
 	// Bean-method: the configuration class candidate the method is
 	// called on; nil for a static method.
@@ -46,9 +51,31 @@ type BeanImpl struct {
 
 // FieldInjection is one injected field.
 type FieldInjection struct {
+	// Class declares the field.
+	Class string
 	Field string
 	Injection
 }
+
+// MethodInjection is one @Autowired method and what Spring passes it.
+type MethodInjection struct {
+	Class      string
+	Method     *classfile.Member
+	Injections []Injection
+}
+
+// Synthetic candidates stand for beans Spring registers through code
+// the static reading cannot see (an import selector, a registrar) and
+// that the generated wiring needs. Each is a recorded judgement
+// (internal/gen/DECISIONS.md G7).
+const (
+	TypeAuthenticationConfiguration      = "org/springframework/security/config/annotation/authentication/configuration/AuthenticationConfiguration"
+	TypeHttpSecurity                     = "org/springframework/security/config/annotation/web/builders/HttpSecurity"
+	TypeAuthenticationManagerBuilder     = "org/springframework/security/config/annotation/authentication/builders/AuthenticationManagerBuilder"
+	TypeSecurityFilterChain              = "org/springframework/security/web/SecurityFilterChain"
+	TypePlatformTransactionManager       = "org/springframework/transaction/PlatformTransactionManager"
+	SyntheticAuthenticationConfiguration = "jago/synthetic#authenticationConfiguration"
+)
 
 // WiringPlan is the guarded wiring a set of converted operations
 // needs: the candidates Go builds, the candidates kept only so guards
@@ -68,6 +95,10 @@ type WiringPlan struct {
 	Unsupported []Unsupported
 	// Keys are the configuration keys the included guards consult.
 	Keys []string
+	// Inactive are the bean sources no reference configuration
+	// registers; a configuration that registers one is outside the
+	// region.
+	Inactive map[string]bool
 }
 
 // OpaqueCondition is one condition class without an implementation.
@@ -87,14 +118,28 @@ type PlanArgs struct {
 	// class.name+descriptor.
 	Classes map[string]bool
 	Methods map[string]bool
+	// NeedTypes are bean types the generated code asks for besides
+	// injections (the transaction manager of a transactional proxy,
+	// the security filter chains), and NeedNames beans it asks for by
+	// name (a bean a security expression reads).
+	NeedTypes []string
+	NeedNames []string
+	// Inactive are bean sources no configuration in the region
+	// registers: kept as candidates so that the binary sees and refuses
+	// one that would register, never implemented.
+	Inactive map[string]bool
 }
 
 var depRef = regexp.MustCompile(`\$(dep|opt)\(([^)]+)\)`)
 
 // PlanWiring computes the wiring for the converted operations.
 func PlanWiring(args *PlanArgs) *WiringPlan {
-	ix, u := args.Ix, args.Universe
-	p := &WiringPlan{Universe: u, Impl: map[*wiring.Candidate]*BeanImpl{}, Gates: map[string]*wiring.Gate{}}
+	ix := args.Ix
+	// The universe is copied so that synthetic candidates can be added.
+	u := &spring.Universe{}
+	*u = *args.Universe
+	u.Candidates = append([]*wiring.Candidate{}, args.Universe.Candidates...)
+	p := &WiringPlan{Universe: u, Impl: map[*wiring.Candidate]*BeanImpl{}, Gates: map[string]*wiring.Gate{}, Inactive: args.Inactive}
 	included := map[*wiring.Candidate]bool{}
 	bySource := map[string][]*wiring.Candidate{}
 	for _, c := range u.Candidates {
@@ -138,6 +183,39 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 		}
 	}
 
+	// synthetic adds a candidate for a bean Spring registers through
+	// code the static reading cannot see, when nothing provides it.
+	synthetic := func(typ string) {
+		if len(ofType(typ)) > 0 {
+			return
+		}
+		switch typ {
+		case TypeAuthenticationConfiguration:
+			// @EnableWebSecurity and @EnableMethodSecurity import it
+			// through @EnableGlobalAuthentication; Spring names an
+			// imported configuration class by its binary name.
+			c := &wiring.Candidate{Name: strings.ReplaceAll(typ, "/", "."), Type: typ, Types: []string{typ, "java/lang/Object"}, Source: SyntheticAuthenticationConfiguration}
+			u.Candidates = append(u.Candidates, c)
+			bySource[c.Source] = append(bySource[c.Source], c)
+		}
+	}
+	for _, t := range args.NeedTypes {
+		synthetic(t)
+		need(t)
+	}
+	for _, n := range args.NeedNames {
+		for _, c := range u.Candidates {
+			if c.Name == n {
+				include(c)
+			}
+		}
+	}
+	for src := range args.Inactive {
+		for _, c := range bySource[src] {
+			include(c)
+		}
+	}
+
 	// Roots: the bean candidates the closure contains.
 	for _, c := range u.Candidates {
 		class, method, isMethod := strings.Cut(c.Source, "#")
@@ -157,7 +235,25 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 
 	implement := func(c *wiring.Candidate) {
 		class, method, isMethod := strings.Cut(c.Source, "#")
+		if args.Inactive[c.Source] {
+			// Never built: the binary refuses a configuration that
+			// registers it.
+			return
+		}
 		switch {
+		case c.Source == SyntheticAuthenticationConfiguration:
+			if b, ok := args.Model.Beans[c.Type]; ok {
+				bean := b
+				impl := &BeanImpl{Kind: ImplPack, Candidate: c, Pack: &bean}
+				for _, m := range depRef.FindAllStringSubmatch(b.Go, -1) {
+					kind := InjectBean
+					if m[1] == "opt" {
+						kind = InjectOptional
+					}
+					impl.Injections = append(impl.Injections, Injection{Kind: kind, Type: strings.ReplaceAll(m[2], ".", "/")})
+				}
+				p.Impl[c] = impl
+			}
 		case isApp(class) && !isMethod && c.Type == class:
 			// A scanned component or a configuration class.
 			cls := ix.App.Classes[class].Class
@@ -172,30 +268,59 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 				p.Unsupported = append(p.Unsupported, err.(Unsupported))
 				return
 			}
+			// The class and its application superclasses, superclass
+			// first: Spring injects a superclass's members first.
+			var chain []*classfile.Class
 			for e, ok := ix.App.Classes[class], true; ok && isApp(e.Class.Name); e, ok = ix.App.Classes[e.Class.Super] {
-				for _, f := range e.Class.Fields {
+				chain = append([]*classfile.Class{e.Class}, chain...)
+			}
+			for _, cls := range chain {
+				where0 := strings.ReplaceAll(cls.Name, "/", ".")
+				for _, f := range cls.Fields {
 					if !ix.Has(f.Annotations, annAutowired) && !ix.Has(f.Annotations, annValue) && !ix.Has(f.Annotations, "jakarta/annotation/Resource") && !ix.Has(f.Annotations, "javax/annotation/Resource") && !ix.Has(f.Annotations, "jakarta/inject/Inject") && !ix.Has(f.Annotations, "javax/inject/Inject") {
 						continue
 					}
-					where := strings.ReplaceAll(class, "/", ".") + " field " + f.Name
+					where := where0 + " field " + f.Name
+					if f.Access&classfile.AccStatic != 0 {
+						p.Unsupported = append(p.Unsupported, Unsupported{where, "injection into a static field (Spring ignores it with a warning)"})
+						return
+					}
+					if ix.Has(f.Annotations, "jakarta/annotation/Resource") || ix.Has(f.Annotations, "javax/annotation/Resource") {
+						p.Unsupported = append(p.Unsupported, Unsupported{where, "@Resource injection (by name first) is not implemented"})
+						return
+					}
 					in, err := injectionOf(ix, where, f.Name, f.Descriptor, f.Signature, f.Annotations)
 					if err != nil {
 						p.Unsupported = append(p.Unsupported, err.(Unsupported))
 						return
 					}
-					impl.Fields = append(impl.Fields, FieldInjection{Field: f.Name, Injection: in})
+					impl.Fields = append(impl.Fields, FieldInjection{Class: cls.Name, Field: f.Name, Injection: in})
 				}
-				for _, m := range e.Class.Methods {
-					if ix.Has(m.Annotations, "jakarta/annotation/PostConstruct") || ix.Has(m.Annotations, "javax/annotation/PostConstruct") {
-						impl.PostConstruct = append(impl.PostConstruct, m.Name)
+				for _, m := range cls.Methods {
+					if m.Name == "<init>" || !ix.Has(m.Annotations, annAutowired) {
+						continue
 					}
-					if m.Name != "<init>" && ix.Has(m.Annotations, annAutowired) {
-						p.Unsupported = append(p.Unsupported, Unsupported{strings.ReplaceAll(class, "/", ".") + "." + m.Name, "setter or method injection"})
+					if m.Access&classfile.AccStatic != 0 {
+						p.Unsupported = append(p.Unsupported, Unsupported{where0 + "." + m.Name, "@Autowired on a static method (Spring ignores it with a warning)"})
+						return
+					}
+					ins, err := methodInjections(ix, cls.Name, m)
+					if err != nil {
+						p.Unsupported = append(p.Unsupported, err.(Unsupported))
+						return
+					}
+					impl.Methods = append(impl.Methods, MethodInjection{Class: cls.Name, Method: m, Injections: ins})
+				}
+			}
+			for _, cls := range chain {
+				for _, m := range cls.Methods {
+					if ix.Has(m.Annotations, "jakarta/annotation/PostConstruct") || ix.Has(m.Annotations, "javax/annotation/PostConstruct") {
+						impl.PostConstruct = append(impl.PostConstruct, cls.Name+"."+m.Name+m.Descriptor)
 					}
 				}
 			}
 			if ix.IsA(class, "org/springframework/beans/factory/InitializingBean") {
-				impl.PostConstruct = append(impl.PostConstruct, "afterPropertiesSet")
+				impl.PostConstruct = append(impl.PostConstruct, class+".afterPropertiesSet()V")
 			}
 			p.Impl[c] = impl
 		case isApp(class) && isMethod:
@@ -279,12 +404,14 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 		queue = queue[1:]
 		implement(c)
 		if impl := p.Impl[c]; impl != nil {
-			ins := append([]Injection{}, impl.Injections...)
-			for _, f := range impl.Fields {
-				ins = append(ins, f.Injection)
-			}
+			ins := impl.All()
 			for _, in := range ins {
 				if in.Kind == InjectValue {
+					continue
+				}
+				if in.Kind == InjectDerived {
+					synthetic(in.Type)
+					need(in.Type)
 					continue
 				}
 				need(in.Type)
@@ -306,6 +433,19 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 	}
 	p.collect(args.Model)
 	return p
+}
+
+// All lists every injection of a bean: constructor or bean-method
+// parameters, fields, then @Autowired methods' parameters.
+func (b *BeanImpl) All() []Injection {
+	ins := append([]Injection{}, b.Injections...)
+	for _, f := range b.Fields {
+		ins = append(ins, f.Injection)
+	}
+	for _, m := range b.Methods {
+		ins = append(ins, m.Injections...)
+	}
+	return ins
 }
 
 // collect gathers the keys consulted and the opaque conditions of the

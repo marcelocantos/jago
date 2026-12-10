@@ -4,7 +4,6 @@
 import java.io.PrintWriter;
 import java.lang.reflect.Field;
 import java.text.Normalizer;
-import java.util.BitSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,11 +17,12 @@ import java.util.function.IntPredicate;
  * properties, Character.UnicodeScript.of with the names
  * UnicodeScript.forName accepts, Character.UnicodeBlock.of with the
  * names UnicodeBlock.forName accepts (both maps read by reflection, so
- * run with --add-opens java.base/java.lang=ALL-UNNAMED), and the code
- * points NFC can change or combine with what precedes them.
+ * run with --add-opens java.base/java.lang=ALL-UNNAMED), and NFC's
+ * decompositions, combining classes and compositions.
  *
  *   JAVA_HOME=$(/usr/libexec/java_home -v 21)
- *   $JAVA_HOME/bin/java --add-opens java.base/java.lang=ALL-UNNAMED rt/java/gen/regexdata/Gen.java rt/java
+ *   $JAVA_HOME/bin/java --add-opens java.base/java.lang=ALL-UNNAMED \
+ *       --add-exports java.base/jdk.internal.icu.text=ALL-UNNAMED rt/java/gen/regexdata/Gen.java rt/java
  *   gofmt -w rt/java/regex_data.go
  */
 public class Gen {
@@ -69,26 +69,87 @@ public class Gen {
             ranges(w, "charEmojiComponent", "is Character.isEmojiComponent.", Character::isEmojiComponent);
             ranges(w, "charExtendedPictographic", "is Character.isExtendedPictographic.", Character::isExtendedPictographic);
 
-            // A code point NFC may change: one NFC maps to something else,
-            // a mark (any non-zero combining class is a mark, and marks are
-            // reordered), a Hangul vowel or trailing jamo, or any but the
-            // first code point of the decomposition of a primary composite
-            // (it can compose with what precedes it).
-            BitSet unstable = new BitSet();
+            // NFC (java.text.Normalizer, read by URI.toASCIIString): each
+            // code point's full canonical decomposition (Hangul syllables
+            // are algorithmic), its canonical combining class (read from
+            // the JDK's ICU port, so run with --add-exports
+            // java.base/jdk.internal.icu.text=ALL-UNNAMED), and the pairs
+            // that compose to a primary composite. A pair is found from
+            // behaviour: P is a primary composite when NFC(NFD(P)) == P
+            // and NFD(P) is longer than one code point; its pair is the
+            // (x, y), y one of NFD(P)'s code points and x the NFC of the
+            // rest, with NFC(x y) == P and x a single code point.
+            Object nfd = Class.forName("jdk.internal.icu.text.Normalizer2").getMethod("getNFDInstance").invoke(null);
+            java.lang.reflect.Method ccOf = Class.forName("jdk.internal.icu.text.Normalizer2").getMethod("getCombiningClass", int.class);
+            w.println("// nfcDecomp is each code point's full canonical decomposition (java.text.Normalizer NFD), sorted, Hangul syllables excepted.");
+            w.println("var nfcDecomp = [...]struct {");
+            w.println("	cp rune");
+            w.println("	d  string");
+            w.println("}{");
+            List<int[]> pairs = new ArrayList<>();
             for (int cp = 0; cp <= MAX; cp++) {
-                String s = new String(Character.toChars(cp));
-                int t = Character.getType(cp);
-                if (!Normalizer.normalize(s, Normalizer.Form.NFC).equals(s) || t == Character.NON_SPACING_MARK
-                        || t == Character.COMBINING_SPACING_MARK || t == Character.ENCLOSING_MARK
-                        || (cp >= 0x1161 && cp <= 0x1175) || (cp >= 0x11A8 && cp <= 0x11C2)) {
-                    unstable.set(cp);
+                if (cp >= 0xD800 && cp <= 0xDFFF || cp >= 0xAC00 && cp <= 0xD7A3) {
+                    continue;
                 }
+                String s = new String(Character.toChars(cp));
                 String d = Normalizer.normalize(s, Normalizer.Form.NFD);
-                if (d.codePointCount(0, d.length()) > 1 && Normalizer.normalize(d, Normalizer.Form.NFC).equals(s)) {
-                    d.codePoints().skip(1).forEach(unstable::set);
+                if (d.equals(s)) {
+                    continue;
+                }
+                StringBuilder lit = new StringBuilder();
+                d.codePoints().forEach(c -> lit.append(String.format("\\U%08X", c)));
+                w.println("\t{" + hex(cp) + ", \"" + lit + "\"},");
+                int[] dc = d.codePoints().toArray();
+                if (dc.length < 2 || !Normalizer.normalize(d, Normalizer.Form.NFC).equals(s)) {
+                    continue;
+                }
+                int found = 0;
+                for (int k = dc.length - 1; k >= 1 && found == 0; k--) {
+                    StringBuilder rest = new StringBuilder();
+                    for (int j = 0; j < dc.length; j++) {
+                        if (j != k) {
+                            rest.appendCodePoint(dc[j]);
+                        }
+                    }
+                    String x = Normalizer.normalize(rest, Normalizer.Form.NFC);
+                    if (x.codePointCount(0, x.length()) != 1) {
+                        continue;
+                    }
+                    String xy = x + new String(Character.toChars(dc[k]));
+                    if (Normalizer.normalize(xy, Normalizer.Form.NFC).equals(s)) {
+                        found = 1;
+                        pairs.add(new int[] {x.codePointAt(0), dc[k], cp});
+                    }
+                }
+                if (found == 0) {
+                    throw new IllegalStateException("no composition pair for " + hex(cp));
                 }
             }
-            ranges(w, "nfcUnstable", "is where NFC may change a string: see Gen.java.", unstable::get);
+            w.println("}");
+            w.println();
+            pairs.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+            w.println("// nfcCompose is the canonical composition: {x, y, composite}, sorted by x then y, Hangul excepted.");
+            w.println("var nfcCompose = [...][3]rune{");
+            for (int[] e : pairs) {
+                w.println("\t{" + hex(e[0]) + ", " + hex(e[1]) + ", " + hex(e[2]) + "},");
+            }
+            w.println("}");
+            w.println();
+            w.println("// nfcClass is the canonical combining class: {first, last, class} for each run with a non-zero class.");
+            w.println("var nfcClass = [...][3]int32{");
+            int runStart = -1, runCC = 0;
+            for (int cp = 0; cp <= MAX + 1; cp++) {
+                int cc = cp <= MAX ? (Integer) ccOf.invoke(nfd, cp) : 0;
+                if (cc != runCC) {
+                    if (runCC != 0) {
+                        w.println("\t{" + hex(runStart) + ", " + hex(cp - 1) + ", " + runCC + "},");
+                    }
+                    runStart = cp;
+                    runCC = cc;
+                }
+            }
+            w.println("}");
+            w.println();
 
             Character.UnicodeScript[] scripts = Character.UnicodeScript.values();
             w.println("// unicodeScripts are Character.UnicodeScript's constants in order.");

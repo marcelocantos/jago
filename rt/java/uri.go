@@ -9,8 +9,8 @@ import "strings"
 // the JDK reads it, with its messages and indexes), the components and
 // their decoding, equals, hashCode and compareTo with percent-escapes
 // compared without regard to hex case, normalize, resolve and
-// toASCIIString. toASCIIString of text NFC could change is refused
-// (the runtime has no Unicode normaliser): UnsupportedOperationException.
+// toASCIIString, whose NFC is nfc.go's (tables generated from JDK 21's
+// Normalizer).
 type URI struct {
 	Object
 	scheme, fragment, authority, userInfo, host string
@@ -869,8 +869,7 @@ func uriQuote(s string, lowMask, highMask uint64) string {
 }
 
 // uriEncode is URI.encode: NFC, then UTF-8 with the bytes past ASCII
-// escaped. Text NFC could change is refused (the runtime has no Unicode
-// normaliser). A lone surrogate is a malformed input to the JDK's
+// escaped. A lone surrogate is a malformed input to the JDK's
 // encoder, whose exception the JDK swallows, leaving its buffer null.
 func uriEncode(s string) string {
 	a := units(s)
@@ -884,13 +883,7 @@ func uriEncode(s string) string {
 	if !need {
 		return s
 	}
-	for i := 0; i < len(a); {
-		cp := cpAt(a, i)
-		if charIs(nfcUnstable[:], int32(cp)) {
-			panic(NewUnsupportedOperationException("jago: java.net.URI.toASCIIString of text Unicode normalization (NFC) could change is not modelled"))
-		}
-		i += charCount(cp)
-	}
+	a = nfcUnits(a)
 	var out []byte
 	for i := 0; i < len(a); {
 		cp := cpAt(a, i)

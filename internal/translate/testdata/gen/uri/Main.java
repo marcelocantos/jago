@@ -19,9 +19,10 @@ import java.util.List;
  * compareTo between URIs that differ in case and escape spelling. Syntax
  * errors print their reason, index and input.
  *
- * Non-ASCII text that Unicode normalization (NFC) could change is not
- * drawn: the runtime refuses toASCIIString of it (D81), which a case
- * checks.
+ * Non-ASCII text includes what Unicode normalization (NFC, which
+ * toASCIIString applies) changes: decomposed letters, lone combining
+ * marks, marks out of canonical order, singletons, Hangul jamo,
+ * composition exclusions.
  *
  * Arguments: seed, number of operations.
  */
@@ -60,7 +61,9 @@ public class Main {
             case 1:
                 return pick("%zz", "%4", "%", "%G1");
             case 2:
-                return pick("é", "ß", "日", "😀", "Å");
+                return pick("é", "ß", "日", "😀", "Å", "e\u0301", "\u0301", "A\u030A", "\u212B", "\u2126",
+                        "\u1100\u1161", "\u1100", "\u1161\u11A8", "\uAC00\u11A8", "q\u0307\u0323", "\u0344",
+                        "\u0958", "\uFB2C", "\u1E9B\u0323", "\u0B47\u0B3E");
             case 3:
                 return pick(" ", " ", "\t", "\"", "<", "{", "|", "^", "`", "\\");
             case 4:

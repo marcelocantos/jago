@@ -752,7 +752,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:08.355+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:26.490+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
    }
   },
   {
@@ -853,7 +853,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:08.392+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:26.604+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -881,7 +881,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:08.395+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:26.608+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -912,7 +912,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:08.399+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:26.613+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
    }
   },
   {
@@ -1587,7 +1587,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:08.740+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:26.829+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {

@@ -75,7 +75,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:15.868+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'X-Token' is not present.\",\"path\":\"/bind/header/required\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.054+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'X-Token' is not present.\",\"path\":\"/bind/header/required\"}"
    }
   },
   {
@@ -239,7 +239,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:15.960+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'X-Level': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"high\\\"\",\"path\":\"/bind/header/default\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.070+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'X-Level': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"high\\\"\",\"path\":\"/bind/header/default\"}"
    }
   },
   {
@@ -286,7 +286,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:16.028+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'X-Count': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"twelve\\\"\",\"path\":\"/bind/header/int\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.075+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'X-Count': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"twelve\\\"\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -302,7 +302,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:16.033+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'X-Count' is not present.\",\"path\":\"/bind/header/int\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.077+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'X-Count' is not present.\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -397,7 +397,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:16.044+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'accept' is not present.\",\"path\":\"/bind/header/implicit-name\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.090+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'accept' is not present.\",\"path\":\"/bind/header/implicit-name\"}"
    }
   },
   {
@@ -463,7 +463,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:16.223+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'n': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\",\"path\":\"/bind/cookie\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.110+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'n': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\",\"path\":\"/bind/cookie\"}"
    }
   },
   {
@@ -479,7 +479,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:23:16.262+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestCookieException\",\"message\":\"Required cookie 'sid' is not present.\",\"path\":\"/bind/cookie/required\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:51:07.113+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestCookieException\",\"message\":\"Required cookie 'sid' is not present.\",\"path\":\"/bind/cookie/required\"}"
    }
   },
   {

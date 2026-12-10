@@ -98,7 +98,7 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "POST, PUT, PATCH, GET"
+      "POST, GET, PUT, PATCH"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -139,7 +139,7 @@
       ""
      ],
      "Allow": [
-      "POST,PUT,PATCH,GET,HEAD,OPTIONS"
+      "POST,GET,HEAD,PUT,PATCH,OPTIONS"
      ],
      "Content-Length": [
       "0"
@@ -1019,7 +1019,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1039,7 +1039,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1058,7 +1058,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1084,7 +1084,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1365,13 +1365,13 @@
     "status": 406,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
-    "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [application/json, text/plain].\",\"instance\":\"/routing/produces\"}"
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [text/plain, application/json].\",\"instance\":\"/routing/produces\"}"
    }
   },
   {
@@ -1481,7 +1481,7 @@
     "status": 406,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Length": [
       "0"
@@ -1506,13 +1506,13 @@
     "status": 406,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
-    "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [application/json, text/plain].\",\"instance\":\"/routing/produces\"}"
+    "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [text/plain, application/json].\",\"instance\":\"/routing/produces\"}"
    }
   },
   {

@@ -340,7 +340,7 @@
       "application/json"
      ]
     },
-    "body": "{\n  \"timestamp\" : \"2026-12-10T00:23:40.258+00:00\",\n  \"status\" : 418,\n  \"error\" : \"I'm a teapot\",\n  \"path\" : \"/resp/status-reason\"\n}"
+    "body": "{\n  \"timestamp\" : \"2026-12-10T00:51:27.668+00:00\",\n  \"status\" : 418,\n  \"error\" : \"I'm a teapot\",\n  \"path\" : \"/resp/status-reason\"\n}"
    }
   },
   {
@@ -516,7 +516,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:23:40 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:51:27 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -900,7 +900,7 @@
       "application/json"
      ]
     },
-    "body": "{\n  \"timestamp\" : \"2026-12-10T00:23:41.056+00:00\",\n  \"status\" : 406,\n  \"error\" : \"Not Acceptable\",\n  \"path\" : \"/resp/produces-text\"\n}"
+    "body": "{\n  \"timestamp\" : \"2026-12-10T00:51:27.891+00:00\",\n  \"status\" : 406,\n  \"error\" : \"Not Acceptable\",\n  \"path\" : \"/resp/produces-text\"\n}"
    }
   },
   {
@@ -1026,7 +1026,7 @@
       "application/vnd.other+json"
      ]
     },
-    "body": "{\n  \"timestamp\" : \"2026-12-10T00:23:41.072+00:00\",\n  \"status\" : 406,\n  \"error\" : \"Not Acceptable\",\n  \"path\" : \"/resp/produces-two\"\n}"
+    "body": "{\n  \"timestamp\" : \"2026-12-10T00:51:27.913+00:00\",\n  \"status\" : 406,\n  \"error\" : \"Not Acceptable\",\n  \"path\" : \"/resp/produces-two\"\n}"
    }
   },
   {
@@ -1223,7 +1223,7 @@
       "application/json"
      ]
     },
-    "body": "{\n  \"timestamp\" : \"2026-12-10T00:23:41.296+00:00\",\n  \"status\" : 500,\n  \"error\" : \"Internal Server Error\",\n  \"path\" : \"/resp/entity/status\"\n}"
+    "body": "{\n  \"timestamp\" : \"2026-12-10T00:51:27.951+00:00\",\n  \"status\" : 500,\n  \"error\" : \"Internal Server Error\",\n  \"path\" : \"/resp/entity/status\"\n}"
    }
   },
   {

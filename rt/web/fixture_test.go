@@ -390,8 +390,22 @@ func (n *normalizer) value(v any) any {
 					m.value, n.changed = "<timestamp>", true
 				}
 			case m.key == "errors" || m.key == "schemaValidationErrors":
+				errs, ok := m.value.([]any)
+				if !ok {
+					break
+				}
+				if m.key == "errors" && !n.jackson3 {
+					// Jackson 2 writes the members of a binding error and
+					// of its arguments in the order reflection lists the
+					// getters, which differs between JVM runs. Jackson 3
+					// sorts them.
+					for i := range errs {
+						errs[i] = sortMembers(errs[i])
+					}
+					n.changed = true
+				}
 				// Hibernate Validator reports violations from a hash set.
-				if errs, ok := m.value.([]any); ok && len(errs) > 1 {
+				if len(errs) > 1 {
 					sort.SliceStable(errs, func(i, j int) bool { return text(errs[i]) < text(errs[j]) })
 					n.changed = true
 				}
@@ -409,6 +423,22 @@ func (n *normalizer) value(v any) any {
 		if n.jackson3 && strings.Contains(x, "JSON parse error: ") {
 			n.changed = true
 			return x[:strings.Index(x, "JSON parse error: ")] + "JSON parse error: <Jackson 3's wording>"
+		}
+	}
+	return v
+}
+
+// sortMembers orders the members of every object in v by name.
+func sortMembers(v any) any {
+	switch x := v.(type) {
+	case object:
+		for i := range x {
+			x[i].value = sortMembers(x[i].value)
+		}
+		sort.SliceStable(x, func(i, j int) bool { return x[i].key < x[j].key })
+	case []any:
+		for i := range x {
+			x[i] = sortMembers(x[i])
 		}
 	}
 	return v

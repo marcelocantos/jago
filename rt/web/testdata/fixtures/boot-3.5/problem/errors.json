@@ -25,7 +25,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.840+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.677+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -47,7 +47,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.842+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.679+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -97,7 +97,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:25:12 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:52:28 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -125,7 +125,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:25:12 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:52:28 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -169,7 +169,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.859+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.692+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -185,7 +185,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.861+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.694+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -201,7 +201,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.866+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime-no-message\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.707+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime-no-message\"}"
    }
   },
   {
@@ -217,7 +217,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.868+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/checked\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.741+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/checked\"}"
    }
   },
   {
@@ -233,7 +233,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.869+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/npe\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.776+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/npe\"}"
    }
   },
   {
@@ -249,7 +249,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.871+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/arith\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.793+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/arith\"}"
    }
   },
   {
@@ -316,7 +316,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:12.934+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/unsupported\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.797+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/unsupported\"}"
    }
   },
   {
@@ -332,7 +332,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:13.043+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/not-found\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.799+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/not-found\"}"
    }
   },
   {
@@ -348,7 +348,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:13.062+00:00\",\"status\":409,\"error\":\"Conflict\",\"path\":\"/err/duplicate\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.800+00:00\",\"status\":409,\"error\":\"Conflict\",\"path\":\"/err/duplicate\"}"
    }
   },
   {
@@ -364,7 +364,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:13.093+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/wrapped-not-found\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.801+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/wrapped-not-found\"}"
    }
   },
   {
@@ -508,7 +508,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:13.143+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:28.813+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -738,7 +738,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:25:13 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:52:28 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {

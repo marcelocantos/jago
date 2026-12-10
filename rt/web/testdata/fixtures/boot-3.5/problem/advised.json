@@ -105,7 +105,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:06.891+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:24.842+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
    }
   },
   {
@@ -169,7 +169,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:06.985+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:24.860+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
    }
   },
   {
@@ -217,7 +217,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:25:07.015+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:52:24.935+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
    }
   },
   {

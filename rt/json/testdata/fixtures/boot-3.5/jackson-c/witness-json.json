@@ -5386,19 +5386,19 @@
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
-          "name" : "ter",
+          "name" : "notBoolean",
           "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
-          "type" : "java.lang.String",
+          "type" : "boolean",
           "member" : {
             "kind" : "method",
             "params" : [ ],
             "class" : "recorder.json.Naming",
-            "name" : "getter",
+            "name" : "isNotBoolean",
             "static" : false
           },
           "suppressNulls" : true,
           "suppress" : "empty",
-          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
           "format" : {
             "shape" : "ANY",
             "pattern" : null,
@@ -5414,19 +5414,19 @@
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
-          "name" : "notBoolean",
+          "name" : "ter",
           "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
-          "type" : "boolean",
+          "type" : "java.lang.String",
           "member" : {
             "kind" : "method",
             "params" : [ ],
             "class" : "recorder.json.Naming",
-            "name" : "isNotBoolean",
+            "name" : "getter",
             "static" : false
           },
           "suppressNulls" : true,
           "suppress" : "empty",
-          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
           "format" : {
             "shape" : "ANY",
             "pattern" : null,

@@ -146,7 +146,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:22:46 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:50:42 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -274,7 +274,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.168+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.221+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -305,7 +305,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.171+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.263+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -333,7 +333,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.172+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.276+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -364,7 +364,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.174+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.284+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -395,7 +395,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.177+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.302+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -423,7 +423,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.178+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.328+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -451,7 +451,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.180+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.338+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -479,7 +479,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.181+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.347+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -507,7 +507,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.183+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.351+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -534,7 +534,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.185+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.353+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -560,7 +560,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.186+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.356+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -580,7 +580,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.190+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.359+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -758,7 +758,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.431+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.575+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
    }
   },
   {
@@ -779,7 +779,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.435+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/abc\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.577+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/abc\"}"
    }
   },
   {
@@ -859,7 +859,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.464+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.710+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -887,7 +887,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.469+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.716+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -918,7 +918,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.472+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.721+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
    }
   },
   {
@@ -946,7 +946,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.474+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.724+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -977,7 +977,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.476+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.728+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1005,7 +1005,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.478+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.731+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1033,7 +1033,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.479+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.734+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1064,7 +1064,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.482+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.738+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1123,7 +1123,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.643+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.987+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1151,7 +1151,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.649+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.992+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1179,7 +1179,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.655+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.995+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1210,7 +1210,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.660+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:43.998+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1241,7 +1241,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.675+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.004+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1269,7 +1269,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.680+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.090+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1316,7 +1316,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.787+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.114+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -1337,7 +1337,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.792+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.230+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
    }
   },
   {
@@ -1358,7 +1358,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.796+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/things/\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.254+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/things/\"}"
    }
   },
   {
@@ -1555,7 +1555,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.835+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.288+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -1593,7 +1593,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.839+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.291+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -1620,7 +1620,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.841+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.294+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
    }
   },
   {
@@ -1683,7 +1683,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:22:46.846+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:50:44.297+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
    }
   },
   {

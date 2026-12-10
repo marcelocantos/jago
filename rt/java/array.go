@@ -22,6 +22,16 @@ func Idx[T any](a []T, i int32) *T {
 	return &a[i]
 }
 
+// IdxNN is an array element read through a reference that may be null:
+// JLS 15.10.4 evaluates the array reference and then the index, and only
+// then fails on a null array (adversarial case adv_eval_args_exceptions).
+func IdxNN[T any](a []T, i int32, msg string) *T {
+	if a == nil {
+		panic(NewNullPointerException(msg))
+	}
+	return Idx(a, i)
+}
+
 // checkArrayLength is the JVM's check of a new array's length: a
 // negative one is a NegativeArraySizeException, one above 2^31 - 3
 // HotSpot's limit (measured, every element type) an OutOfMemoryError

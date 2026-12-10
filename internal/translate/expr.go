@@ -1129,7 +1129,15 @@ func (f *fn) arrayElem(n *frontend.Node, verb string) string {
 	acode, at := f.exprTyped(arr)
 	icode := f.exprAs(idx, tInt)
 	acode = f.ordered(acode, arr, idx)
-	return "java.Idx(" + f.nonNull(acode, at, arr, "Cannot "+verb+" "+arrayKind(at.elem)+" array") + ", " + icode + ")"
+	if !f.neverNull(arr) {
+		// The index is evaluated before the null check (JLS 15.10.4).
+		msg := "Cannot " + verb + " " + arrayKind(at.elem) + " array"
+		if cause := f.nullCause(arr); cause != "" {
+			msg += " because " + cause + " is null"
+		}
+		return "java.IdxNN(" + acode + ", " + icode + ", " + lit(msg) + ")"
+	}
+	return "java.Idx(" + acode + ", " + icode + ")"
 }
 
 // bind evaluates an lvalue's parts once into temporaries and returns

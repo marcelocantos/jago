@@ -1,0 +1,6 @@
+ok1 boom boom
+ok1 ok2 NPE
+ok1 ok0 / by zero
+ok3 NPE array
+CCE class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+ok-1 -1

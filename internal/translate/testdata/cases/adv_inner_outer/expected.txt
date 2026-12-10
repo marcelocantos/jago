@@ -1,0 +1,4 @@
+a:100:2
+[make bcd]bcd:100:3
+[make null] NPE outer
+z:5:9

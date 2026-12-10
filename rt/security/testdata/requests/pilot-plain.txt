@@ -1,0 +1,22 @@
+# The pilot configuration without the service's catch-all advice: what Spring Security
+# itself answers when method security denies.
+
+GET /petclinic/api/owners
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:vet:admin}
+
+POST /petclinic/api/owners
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/visits
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:wrong}
+
+GET /petclinic/api/owners
+Authorization: ${basic:bare:admin}

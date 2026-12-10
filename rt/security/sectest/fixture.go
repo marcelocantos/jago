@@ -69,10 +69,36 @@ type Response struct {
 	Body    []byte              `json:"-"`
 }
 
-// Exchange is a recorded request and response.
+// Exchange is a recorded request and response, and for a
+// configuration with a database the statements the request made it
+// execute.
 type Exchange struct {
 	Request  Request  `json:"request"`
 	Response Response `json:"response"`
+	// SQL is what PostgreSQL logged while the request ran: the
+	// application's statements, in order.
+	SQL []Statement `json:"sql,omitempty"`
+}
+
+// Statement is one statement the database server executed, as its
+// statement log shows it.
+type Statement struct {
+	// Conn numbers the connections of one request in order of first use.
+	Conn int `json:"conn"`
+	// SQL is the statement text as the server received it.
+	SQL string `json:"sql"`
+	// Parameters is the server's rendering of the bind values.
+	Parameters string `json:"parameters,omitempty"`
+	// Simple marks the simple query protocol.
+	Simple bool `json:"simple,omitempty"`
+}
+
+// Hooks observe a run.
+type Hooks struct {
+	// Before runs before a request is sent.
+	Before func(r *Request) error
+	// After runs when its response has arrived; it may add to the exchange.
+	After func(e *Exchange) error
 }
 
 // File is one fixture file: one configuration under one Boot line.
@@ -314,6 +340,11 @@ func (s *session) expand(text string) (string, error) {
 // connection, keeping cookies and captured values within a flow, and
 // returns the normalized responses.
 func Run(addr string, requests []Request) ([]Exchange, error) {
+	return RunWith(addr, requests, nil)
+}
+
+// RunWith is Run with hooks around each request.
+func RunWith(addr string, requests []Request, hooks *Hooks) ([]Exchange, error) {
 	var out []Exchange
 	flows := map[string]*session{}
 	for i := range requests {
@@ -325,11 +356,22 @@ func Run(addr string, requests []Request) ([]Exchange, error) {
 			}
 			s = flows[r.Flow]
 		}
+		if hooks != nil && hooks.Before != nil {
+			if err := hooks.Before(r); err != nil {
+				return nil, fmt.Errorf("%s: %w", r.ID, err)
+			}
+		}
 		resp, err := send(addr, r, s)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %s %s: %w", r.ID, r.Method, r.Path, err)
 		}
-		out = append(out, Exchange{Request: *r, Response: *resp})
+		e := Exchange{Request: *r, Response: *resp}
+		if hooks != nil && hooks.After != nil {
+			if err := hooks.After(&e); err != nil {
+				return nil, fmt.Errorf("%s: %w", r.ID, err)
+			}
+		}
+		out = append(out, e)
 	}
 	return out, nil
 }

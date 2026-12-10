@@ -48,6 +48,9 @@ type Container struct {
 	// is (what the Boot 4.2 recordings show); otherwise it is made
 	// absolute, as Tomcat 10 and the Boot 4.0 recordings do.
 	RelativeRedirects bool
+	// ContextPath is server.servlet.context-path without its trailing
+	// slash ("/petclinic"); empty for the root context.
+	ContextPath string
 
 	mu       sync.Mutex
 	sessions map[string]*Session
@@ -112,7 +115,7 @@ type ServletRequest struct {
 
 func (r *ServletRequest) GetMethod() string      { return r.method }
 func (r *ServletRequest) GetRequestURI() string  { return r.uri }
-func (r *ServletRequest) GetContextPath() string { return "" }
+func (r *ServletRequest) GetContextPath() string { return r.container.ContextPath }
 func (r *ServletRequest) GetServletPath() string { return r.path }
 func (r *ServletRequest) GetPathInfo() string    { return java.NullString }
 func (r *ServletRequest) GetQueryString() string {
@@ -242,6 +245,7 @@ type ServletResponse struct {
 	// base is scheme://host[:port] of the request, for redirects.
 	base              string
 	relativeRedirects bool
+	contextPath       string
 	status            int32
 	headers           http.Header
 	body              []byte
@@ -264,7 +268,11 @@ func (w *ServletResponse) sessionCookie(id string) {
 	for _, c := range kept {
 		w.headers.Add("Set-Cookie", c)
 	}
-	w.headers.Add("Set-Cookie", "JSESSIONID="+id+"; Path=/; HttpOnly")
+	path := w.contextPath
+	if path == "" {
+		path = "/"
+	}
+	w.headers.Add("Set-Cookie", "JSESSIONID="+id+"; Path="+path+"; HttpOnly")
 }
 
 func (w *ServletResponse) SetStatus(sc int32) {
@@ -417,10 +425,25 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	}
 
 	th := java.NewThread(in.Context(), "http-nio-exec")
-	response := &ServletResponse{status: 200, headers: http.Header{}}
+	response := &ServletResponse{status: 200, headers: http.Header{}, contextPath: c.ContextPath}
 	uri, query, hasQuery := strings.Cut(in.RequestURI, "?")
+	if c.ContextPath != "" {
+		// Tomcat: the context's own path redirects to its root, and
+		// nothing outside the context exists.
+		if uri == c.ContextPath {
+			out.Header()["Content-Type"] = nil
+			out.Header().Set("Location", "http://"+in.Host+c.ContextPath+"/")
+			out.WriteHeader(302)
+			return
+		}
+		if !strings.HasPrefix(uri, c.ContextPath+"/") {
+			out.Header()["Content-Type"] = nil
+			out.WriteHeader(404)
+			return
+		}
+	}
 	request := &ServletRequest{
-		container: c, http: in, response: response, method: in.Method, uri: uri, path: servletPath(uri),
+		container: c, http: in, response: response, method: in.Method, uri: uri, path: servletPath(strings.TrimPrefix(uri, c.ContextPath)),
 		query: query, hasQuery: hasQuery, attributes: map[string]any{}, dispatch: security.DispatchRequest,
 	}
 	request.attributes[outputAttribute] = response
@@ -464,7 +487,7 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 		if c.Tomcat11 {
 			request.method = "GET"
 		}
-		request.uri, request.path = "/error", "/error"
+		request.uri, request.path = c.ContextPath+"/error", "/error"
 		request.query, request.hasQuery, request.form = "", false, nil
 		response.errorPending, response.committed, response.body = false, false, nil
 		// A second failure in the error dispatch leaves the bare status.

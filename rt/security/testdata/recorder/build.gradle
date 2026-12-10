@@ -37,6 +37,9 @@ dependencies {
     implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    // The pilot configurations authenticate against PostgreSQL.
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
     if (bootMajor == '2') {
         implementation 'javax.annotation:javax.annotation-api'
     } else {

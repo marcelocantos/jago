@@ -121,6 +121,11 @@ type Configuration struct {
 	once         sync.Once
 	global       AuthenticationManager
 	anonymousKey string
+	// builder is the global AuthenticationManagerBuilder, when the
+	// application configured it; built is set once the global manager
+	// has been built from it.
+	builder *AuthenticationManagerBuilder
+	built   bool
 }
 
 // NewConfiguration builds the configuration.
@@ -134,12 +139,22 @@ func NewConfiguration(args *ConfigurationArgs) (*Configuration, error) {
 }
 
 // GetAuthenticationManager is AuthenticationConfiguration.getAuthenticationManager():
-// the manager built from the AuthenticationProvider beans, else from
+// the manager the application's AuthenticationManagerBuilder
+// configuration describes, else the one built from the AuthenticationProvider beans, else from
 // the UserDetailsService bean, else the application's own
 // AuthenticationManager bean; nil when there is none.
 func (c *Configuration) GetAuthenticationManager() AuthenticationManager {
 	c.once.Do(func() {
+		c.built = true
 		switch {
+		case c.builder != nil && len(c.builder.providers) > 0:
+			// The application configured the global builder: the bean
+			// lookups below back off.
+			providers := make([]AuthenticationProvider, len(c.builder.providers))
+			for i, p := range c.builder.providers {
+				providers[i] = p()
+			}
+			c.global = NewProviderManager(providers, nil)
 		case len(c.args.AuthenticationProviders) > 0:
 			c.global = NewProviderManager(c.args.AuthenticationProviders, nil)
 		case c.args.UserDetailsService != nil:

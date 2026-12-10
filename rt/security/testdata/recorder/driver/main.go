@@ -16,6 +16,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"flag"
 	"fmt"
 	"net"
@@ -214,6 +215,21 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 	if err != nil {
 		return nil, err
 	}
+	// The pilot configurations authenticate against PostgreSQL, and
+	// what each request makes it execute is recorded with the exchange.
+	var extra []string
+	var hooks *sectest.Hooks
+	if strings.HasPrefix(profile, "pilot") {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		db, err := sectest.StartDatabase(ctx, a.dir)
+		if err != nil {
+			return nil, err
+		}
+		defer db.Close()
+		extra = []string{"--spring.datasource.url=" + db.JDBCURL(), "--spring.datasource.username=" + db.User, "--spring.datasource.password=" + db.Password}
+		hooks = db.Hooks()
+	}
 	logPath := filepath.Join(a.scratch, "log-"+profile+".txt")
 	log, err := os.Create(logPath)
 	if err != nil {
@@ -225,6 +241,7 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 		"--spring.profiles.active="+profile, fmt.Sprintf("--server.port=%d", port), "--server.address=127.0.0.1",
 		// Spring Security logs each chain it builds and its filters.
 		"--logging.level.org.springframework.security.web.DefaultSecurityFilterChain=DEBUG")
+	cmd.Args = append(cmd.Args, extra...)
 	cmd.Stdout, cmd.Stderr = log, log
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -258,7 +275,11 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	exchanges, err := sectest.Run(addr, requests)
+	if hooks != nil {
+		// Let the pool's start-up traffic settle before the first capture.
+		time.Sleep(2 * time.Second)
+	}
+	exchanges, err := sectest.RunWith(addr, requests, hooks)
 	if err != nil {
 		return nil, err
 	}

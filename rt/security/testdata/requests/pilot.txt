@@ -1,0 +1,139 @@
+# The pilot service's security configuration: JDBC authentication against PostgreSQL,
+# HTTP Basic, method security with a role read from a bean, the context path /petclinic/,
+# and the service's catch-all exception advice. The SQL each request sends is recorded.
+
+# The denied request of the pilot's third operation.
+GET /petclinic/api/owners
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:wrong}
+
+GET /petclinic/api/owners
+Authorization: ${basic:nobody:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:off:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:bare:admin}
+
+# Authenticated, without the role.
+GET /petclinic/api/owners
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/vets
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/visits
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/vets
+Authorization: ${basic:admin:admin}
+
+# A user name as the database compares it.
+GET /petclinic/api/owners
+Authorization: ${basic:ADMIN:admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin :admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:}
+
+GET /petclinic/api/owners
+Authorization: ${basic::admin}
+
+GET /petclinic/api/owners
+Authorization: ${basic:a-user-name-longer-than-the-column:admin}
+
+# Malformed Authorization headers.
+GET /petclinic/api/owners
+Authorization: Basic !!!
+
+GET /petclinic/api/owners
+Authorization: Basic ${b64:nocolon}
+
+GET /petclinic/api/owners
+Authorization: Basic
+
+GET /petclinic/api/owners
+Authorization: Bearer abc
+
+GET /petclinic/api/owners
+Authorization: basic ${b64:admin:admin}
+
+# Each HTTP method, without and with credentials.
+POST /petclinic/api/owners
+
+PUT /petclinic/api/owners
+
+DELETE /petclinic/api/owners
+
+PATCH /petclinic/api/owners
+
+HEAD /petclinic/api/owners
+
+OPTIONS /petclinic/api/owners
+
+POST /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+PUT /petclinic/api/owners
+Authorization: ${basic:vet:admin}
+
+DELETE /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+HEAD /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+OPTIONS /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+# Other paths in the context.
+GET /petclinic/api/hello
+Authorization: ${basic:vet:admin}
+
+GET /petclinic/api/hello
+
+GET /petclinic/missing/x
+
+GET /petclinic/missing/x
+Authorization: ${basic:admin:admin}
+
+GET /petclinic/
+
+GET /petclinic
+
+GET /petclinic/api/owners/
+
+GET /petclinic/api//owners
+
+GET /petclinic/api/owners
+X-Requested-With: XMLHttpRequest
+
+GET /petclinic/api/owners
+Accept: application/json
+
+# Outside the context path.
+GET /api/owners
+
+GET /api/owners
+Authorization: ${basic:admin:admin}
+
+GET /
+
+GET /petclinicx/api/owners
+
+# A session cookie does not carry the login.
+== session
+GET /petclinic/api/owners
+
+GET /petclinic/api/owners
+Authorization: ${basic:admin:admin}
+
+GET /petclinic/api/owners
+==

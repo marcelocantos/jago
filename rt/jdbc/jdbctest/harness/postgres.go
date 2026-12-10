@@ -54,7 +54,8 @@ const (
 )
 
 // Tables are dumped after every scenario, in this order.
-var Tables = []string{"account", "entry", "deferred_ref", "typed", "audit", "person"}
+var Tables = []string{"account", "entry", "deferred_ref", "typed", "audit", "person",
+	"types", "owners", "pets", "visits", "gadget", "side.gadget", "side.only_here"}
 
 // Postgres is one running PostgreSQL container.
 type Postgres struct {
@@ -83,12 +84,19 @@ func TestdataDir() string {
 
 // StartPostgres runs a fresh PostgreSQL container with statement logging on and
 // applies the schema. The caller must call Close.
+// ExtraLabels are further labels for the containers StartPostgres
+// starts: another pack that borrows this harness marks its own.
+var ExtraLabels []string
+
 func StartPostgres(ctx context.Context) (*Postgres, error) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		return nil, fmt.Errorf("jdbctest: docker is required: %w", err)
 	}
-	out, err := exec.CommandContext(ctx, "docker", "run", "-d", "--rm",
-		"--label", Label,
+	run := []string{"run", "-d", "--rm", "--label", Label}
+	for _, l := range ExtraLabels {
+		run = append(run, "--label", l)
+	}
+	out, err := exec.CommandContext(ctx, "docker", append(run,
 		"-e", "POSTGRES_USER="+user, "-e", "POSTGRES_PASSWORD="+password, "-e", "POSTGRES_DB="+database,
 		"-p", "127.0.0.1::5432",
 		Image,
@@ -97,7 +105,7 @@ func StartPostgres(ctx context.Context) (*Postgres, error) {
 		"-c", "log_rotation_age=0", "-c", "log_rotation_size=0",
 		"-c", "log_statement=all", "-c", "log_min_error_statement=panic",
 		"-c", "max_connections=50",
-	).CombinedOutput()
+	)...).CombinedOutput()
 	if err != nil {
 		return nil, fmt.Errorf("jdbctest: docker run: %v: %s", err, out)
 	}

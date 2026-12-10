@@ -23,7 +23,8 @@ import (
 //	authentication  authentication.name  authentication.principal[.property...]
 //	principal[.property...]
 //	#argument[.property...]   returnObject[.property...]   (method security)
-//	@bean.method(arguments)                                  (method security)
+//	@bean.method(arguments)   @bean.property                 (method security)
+//	hasRole(@bean.property)   hasAuthority(#argument)        (method security)
 //
 // Anything else is refused when the expression is compiled, naming the
 // construct: it is never evaluated approximately.
@@ -410,20 +411,33 @@ func (p *exprParser) parseBean() (*exprNode, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := p.expectOp("."); err != nil {
-		return nil, err
+	if !p.expr.args.Method {
+		return nil, p.fail("the bean reference @" + bean + " (bean references are supported in method security only)")
 	}
-	method, err := p.ident()
+	if err := p.expectOp("."); err != nil {
+		return nil, p.fail("the bean @" + bean + " used as a value")
+	}
+	member, err := p.ident()
 	if err != nil {
 		return nil, err
 	}
-	if !p.expr.args.Method || p.expr.args.Beans == nil {
-		return nil, p.fail("the bean reference @" + bean + "." + method + "(...) (the generated code supplies no bean dispatcher)")
+	if !p.isOp("(") {
+		// A property or field of a bean, @roles.OWNER_ADMIN: the
+		// generated code supplies it like an argument's property, under
+		// the path "@roles.OWNER_ADMIN".
+		path, err := p.dottedPath()
+		if err != nil {
+			return nil, err
+		}
+		full := "@" + strings.Join(append([]string{bean, member}, path...), ".")
+		p.addPath(full)
+		return &exprNode{kind: exprVariable, name: full}, nil
 	}
-	if err := p.expectOp("("); err != nil {
-		return nil, err
+	if p.expr.args.Beans == nil {
+		return nil, p.fail("the bean reference @" + bean + "." + member + "(...) (the generated code supplies no bean dispatcher)")
 	}
-	node := &exprNode{kind: exprBean, name: bean, op: method}
+	p.pos++
+	node := &exprNode{kind: exprBean, name: bean, op: member}
 	for !p.isOp(")") {
 		arg, err := p.parseOr()
 		if err != nil {
@@ -440,9 +454,9 @@ func (p *exprParser) parseBean() (*exprNode, error) {
 		return nil, err
 	}
 	if p.isOp(".") {
-		return nil, p.fail("a property of the result of @" + bean + "." + method + "(...)")
+		return nil, p.fail("a property of the result of @" + bean + "." + member + "(...)")
 	}
-	p.expr.beans = append(p.expr.beans, BeanCall{Bean: bean, Method: method, Arguments: len(node.operands)})
+	p.expr.beans = append(p.expr.beans, BeanCall{Bean: bean, Method: member, Arguments: len(node.operands)})
 	return node, nil
 }
 
@@ -460,18 +474,32 @@ func (p *exprParser) parseName() (*exprNode, error) {
 			node := &exprNode{kind: exprFunction, name: name}
 			for !p.isOp(")") {
 				t := p.peek()
-				if t.kind != "string" {
-					return nil, p.fail("an argument of " + name + "() that is not a string literal")
+				var arg *exprNode
+				switch {
+				case t.kind == "string":
+					p.pos++
+					arg = &exprNode{kind: exprLiteral, value: t.text}
+				case p.isOp("#"), p.isOp("@"):
+					// A value the generated code supplies: an argument, or
+					// a property of a bean.
+					var err error
+					if arg, err = p.parsePrimary(); err != nil {
+						return nil, err
+					}
+					if arg.kind != exprVariable {
+						return nil, p.fail("an argument of " + name + "() that is a bean call")
+					}
+				default:
+					return nil, p.fail("an argument of " + name + "() that is not a string literal, an argument or a bean property")
 				}
-				p.pos++
-				node.strings = append(node.strings, t.text)
+				node.operands = append(node.operands, arg)
 				if p.isOp(",") {
 					p.pos++
 				}
 			}
 			p.pos++
-			if len(node.strings) == 0 || (name == "hasRole" || name == "hasAuthority") && len(node.strings) != 1 {
-				return nil, p.fail(name + "() with " + strconv.Itoa(len(node.strings)) + " arguments")
+			if len(node.operands) == 0 || (name == "hasRole" || name == "hasAuthority") && len(node.operands) != 1 {
+				return nil, p.fail(name + "() with " + strconv.Itoa(len(node.operands)) + " arguments")
 			}
 			return node, nil
 		}
@@ -634,7 +662,16 @@ func (e *Expression) function(n *exprNode, env *exprEnv) bool {
 	if n.name == "hasRole" || n.name == "hasAnyRole" {
 		prefix = "ROLE_"
 	}
-	for _, want := range n.strings {
+	for _, operand := range n.operands {
+		value := e.eval(operand, env)
+		if value == nil {
+			// A null role or authority matches nothing.
+			continue
+		}
+		want, ok := value.(string)
+		if !ok {
+			panic(e.evaluationFailure())
+		}
 		if prefix != "" && !strings.HasPrefix(want, prefix) {
 			want = prefix + want
 		}

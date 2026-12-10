@@ -21,8 +21,8 @@ alongside and replays every case.
 
 | Line | Mapper | Profiles | Cases | Types refused by name | Compared |
 |---|---|---|---|---|---|
-| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, jackson-b, jackson-c | 4,704 | 8 cases | everything |
-| `boot-4.0` | Jackson 3.0.4 | default, jackson-a | 2,500 | 453 cases | everything except the wording of 668 failures (below) |
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, jackson-b, jackson-c | 4,781 | 8 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | default, jackson-a | 2,576 | 453 cases | everything except the wording of 671 failures (below) |
 
 Per case the test compares: whether Jackson reads the input; when it
 does, the text written back, byte for byte; when it does not, which
@@ -74,7 +74,7 @@ Declared gaps on Jackson 3, both kept honest by the test:
   backticks, formats spelled out, different exception classes for
   wrapped parser errors). This package words a failure as Jackson 2
   does. That the input is rejected, and Spring's exception, agree; the
-  text does not for 668 recorded cases, listed in
+  text does not for 671 recorded cases, listed in
   [testdata/jackson3-wording.txt](testdata/jackson3-wording.txt). The
   list is a ratchet: a case that starts to differ, or stops differing,
   fails the test until the list is regenerated on purpose

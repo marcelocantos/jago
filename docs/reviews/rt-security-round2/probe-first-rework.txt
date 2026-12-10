@@ -1,0 +1,5 @@
+=== RUN   TestProbeTranslatesAndBuilds
+    probe_test.go:106: 3 probe classes translated to 2 files
+--- PASS: TestProbeTranslatesAndBuilds (6.37s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/security	6.748s

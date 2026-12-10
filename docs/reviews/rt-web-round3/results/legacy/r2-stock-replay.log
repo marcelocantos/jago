@@ -1,0 +1,84 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/boot-3.5/async
+    fixture_test.go:718: boot-3.5/async: 6 exchanges, 0 differ, 5 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/bodyadvice
+    fixture_test.go:718: boot-3.5/bodyadvice: 7 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/compress
+    fixture_test.go:633: boot-3.5/compress refused: web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented
+=== RUN   TestFixtures/boot-3.5/errcfg
+    fixture_test.go:718: boot-3.5/errcfg: 10 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/headerlimit
+    fixture_test.go:718: boot-3.5/headerlimit: 8 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/jackson-zone
+    fixture_test.go:633: boot-3.5/jackson-zone refused: json: not implemented: SerializationFeature.WRITE_DATES_WITH_ZONE_ID
+=== RUN   TestFixtures/boot-3.5/latin
+    fixture_test.go:633: boot-3.5/latin refused: web: not implemented: server.servlet.encoding.charset=ISO-8859-1: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented
+=== RUN   TestFixtures/boot-3.5/reasons
+    fixture_test.go:718: boot-3.5/reasons: 38 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/removed
+    fixture_test.go:718: boot-3.5/removed: 5 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/rvbind
+    fixture_test.go:718: boot-3.5/rvbind: 14 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/rvjson
+    fixture_test.go:718: boot-3.5/rvjson: 44 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/viewadvice
+    fixture_test.go:633: boot-3.5/viewadvice refused: advice recorder.rv.Advice$View: web: not implemented: view resolution: public java.lang.String recorder.rv.Advice$View.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute
+=== RUN   TestFixtures/boot-3.5/views
+    fixture_test.go:718: boot-3.5/views: 16 exchanges, 0 differ, 8 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/whitelabel
+    fixture_test.go:633: boot-3.5/whitelabel refused: web: not implemented: server.error.whitelabel.enabled=false: without the whitelabel page an HTML error is the view "error", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented
+=== RUN   TestFixtures/boot-4.0/async
+    fixture_test.go:718: boot-4.0/async: 6 exchanges, 0 differ, 5 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/bodyadvice
+    fixture_test.go:718: boot-4.0/bodyadvice: 7 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/compress
+    fixture_test.go:633: boot-4.0/compress refused: web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented
+=== RUN   TestFixtures/boot-4.0/errcfg
+    fixture_test.go:718: boot-4.0/errcfg: 10 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/headerlimit
+    fixture_test.go:718: boot-4.0/headerlimit: 8 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/latin
+    fixture_test.go:633: boot-4.0/latin refused: web: not implemented: spring.servlet.encoding.charset=ISO-8859-1: a response and request character encoding other than UTF-8, or forcing it, is not implemented
+=== RUN   TestFixtures/boot-4.0/reasons
+    fixture_test.go:718: boot-4.0/reasons: 38 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/removed
+    fixture_test.go:718: boot-4.0/removed: 5 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/rvbind
+    fixture_test.go:718: boot-4.0/rvbind: 14 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/rvjson
+    fixture_test.go:718: boot-4.0/rvjson: 44 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/viewadvice
+    fixture_test.go:633: boot-4.0/viewadvice refused: advice recorder.rv.Advice$View: web: not implemented: view resolution: public java.lang.String recorder.rv.Advice$View.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute
+=== RUN   TestFixtures/boot-4.0/views
+    fixture_test.go:718: boot-4.0/views: 16 exchanges, 0 differ, 8 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/whitelabel
+    fixture_test.go:633: boot-4.0/whitelabel refused: web: not implemented: spring.web.error.whitelabel.enabled=false: without the whitelabel page an HTML error is the view "error", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented
+--- PASS: TestFixtures (0.45s)
+    --- PASS: TestFixtures/boot-3.5/async (0.02s)
+    --- PASS: TestFixtures/boot-3.5/bodyadvice (0.01s)
+    --- PASS: TestFixtures/boot-3.5/compress (0.00s)
+    --- PASS: TestFixtures/boot-3.5/errcfg (0.01s)
+    --- PASS: TestFixtures/boot-3.5/headerlimit (0.01s)
+    --- PASS: TestFixtures/boot-3.5/jackson-zone (0.00s)
+    --- PASS: TestFixtures/boot-3.5/latin (0.00s)
+    --- PASS: TestFixtures/boot-3.5/reasons (0.01s)
+    --- PASS: TestFixtures/boot-3.5/removed (0.01s)
+    --- PASS: TestFixtures/boot-3.5/rvbind (0.01s)
+    --- PASS: TestFixtures/boot-3.5/rvjson (0.15s)
+    --- PASS: TestFixtures/boot-3.5/viewadvice (0.00s)
+    --- PASS: TestFixtures/boot-3.5/views (0.01s)
+    --- PASS: TestFixtures/boot-3.5/whitelabel (0.01s)
+    --- PASS: TestFixtures/boot-4.0/async (0.01s)
+    --- PASS: TestFixtures/boot-4.0/bodyadvice (0.01s)
+    --- PASS: TestFixtures/boot-4.0/compress (0.01s)
+    --- PASS: TestFixtures/boot-4.0/errcfg (0.01s)
+    --- PASS: TestFixtures/boot-4.0/headerlimit (0.01s)
+    --- PASS: TestFixtures/boot-4.0/latin (0.00s)
+    --- PASS: TestFixtures/boot-4.0/reasons (0.02s)
+    --- PASS: TestFixtures/boot-4.0/removed (0.01s)
+    --- PASS: TestFixtures/boot-4.0/rvbind (0.01s)
+    --- PASS: TestFixtures/boot-4.0/rvjson (0.06s)
+    --- PASS: TestFixtures/boot-4.0/viewadvice (0.01s)
+    --- PASS: TestFixtures/boot-4.0/views (0.01s)
+    --- PASS: TestFixtures/boot-4.0/whitelabel (0.01s)
+PASS

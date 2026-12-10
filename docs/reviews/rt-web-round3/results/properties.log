@@ -1,0 +1,26 @@
+=== RUN   TestEveryBindablePropertyIsClassified
+    properties_test.go:89: properties by class: map[3.5:map[honoured:31 harmless:130 refused:159] 4.0:map[honoured:29 harmless:130 refused:121]]
+--- PASS: TestEveryBindablePropertyIsClassified (0.00s)
+=== RUN   TestRefusedPropertiesAreRefusedByName
+--- PASS: TestRefusedPropertiesAreRefusedByName (0.01s)
+=== RUN   TestHonouredPropertiesHaveEffect
+--- PASS: TestHonouredPropertiesHaveEffect (0.16s)
+=== RUN   TestRemovedPropertiesAreIgnored
+--- PASS: TestRemovedPropertiesAreIgnored (0.00s)
+=== RUN   TestReviewedSilentAcceptances
+--- PASS: TestReviewedSilentAcceptances (0.00s)
+=== RUN   TestHarmlessPropertiesChangeNothing
+=== RUN   TestHarmlessPropertiesChangeNothing/boot-3.5
+    harmless_replay_test.go:88: boot-3.5: 708 exchanges compared, 708 identical with the harmless properties set; 2 belong to operations left on Java
+=== RUN   TestHarmlessPropertiesChangeNothing/boot-4.0
+    harmless_replay_test.go:88: boot-4.0: 708 exchanges compared, 708 identical with the harmless properties set; 2 belong to operations left on Java
+--- PASS: TestHarmlessPropertiesChangeNothing (0.48s)
+    --- PASS: TestHarmlessPropertiesChangeNothing/boot-3.5 (0.28s)
+    --- PASS: TestHarmlessPropertiesChangeNothing/boot-4.0 (0.20s)
+=== RUN   TestConvertersAreChecked
+--- PASS: TestConvertersAreChecked (0.20s)
+=== RUN   TestSessionRefusals
+--- PASS: TestSessionRefusals (0.00s)
+=== RUN   TestErrorTimestampFollowsTheBootLine
+--- PASS: TestErrorTimestampFollowsTheBootLine (0.00s)
+PASS

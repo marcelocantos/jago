@@ -1,0 +1,17 @@
+=== RUN   TestSecuritySeam
+=== RUN   TestSecuritySeam/basic
+    seam_test.go:416: basic: 155 exchanges, 0 differ; 0 carry the error body Boot negotiates from Accept; 2 were refused by Go's HTTP server itself
+=== RUN   TestSecuritySeam/extra
+    seam_test.go:416: extra: 86 exchanges, 0 differ; 4 carry the error body Boot negotiates from Accept; 0 were refused by Go's HTTP server itself
+--- PASS: TestSecuritySeam (4.13s)
+    --- PASS: TestSecuritySeam/basic (3.13s)
+    --- PASS: TestSecuritySeam/extra (1.00s)
+=== RUN   TestFilterWrappers
+=== RUN   TestFilterWrappers/boot-4.1
+    wrap_test.go:290: boot-4.1: 28 exchanges, 0 differ
+=== RUN   TestFilterWrappers/boot-4.2
+    wrap_test.go:290: boot-4.2: 28 exchanges, 0 differ
+--- PASS: TestFilterWrappers (0.11s)
+    --- PASS: TestFilterWrappers/boot-4.1 (0.01s)
+    --- PASS: TestFilterWrappers/boot-4.2 (0.10s)
+PASS

@@ -1,0 +1,35 @@
+{
+ "property": "spring.mvc.contentnegotiation.media-types.review=text/plain",
+ "goExit": 1,
+ "goLog": "2026/12/11 05:09:38 web: not implemented: spring.mvc.contentnegotiation.media-types.review=text/plain: content negotiation by parameter, default types and media type mappings are not implemented\n",
+ "spring": {
+  "status": 200,
+  "headers": [
+   [
+    "Last-Modified",
+    "Wed, 01 Jan 2020 00:00:00 GMT"
+   ],
+   [
+    "ETag",
+    "\"rev,7\""
+   ],
+   [
+    "Content-Type",
+    "text/plain;charset=UTF-8"
+   ],
+   [
+    "Content-Length",
+    "7"
+   ],
+   [
+    "Date",
+    "Thu, 10 Dec 2026 18:09:38 GMT"
+   ],
+   [
+    "Connection",
+    "close"
+   ]
+  ],
+  "body": "edition"
+ }
+}

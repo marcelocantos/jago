@@ -1,0 +1,650 @@
+[
+ {
+  "property": "",
+  "class": "baseline",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 42,
+  "differentResponses": [
+   "same",
+   "weak",
+   "list",
+   "star",
+   "old-unmodified",
+   "fullwidth",
+   "arabic",
+   "thin-space"
+  ],
+  "refusals": []
+ },
+ {
+  "property": "server.compression.excluded-user-agents=Review",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.compression.mime-types=text/plain",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.compression.min-response-size=1B",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.processor-cache=0",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.resource.cache-ttl=1s",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.threads.min-spare=2",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.additional-tld-skip-patterns=review*.jar",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.accesslog.buffered=false",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.mbeanregistry.enabled=true",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.async.request-timeout=2s",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.log-request-details=true",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.log-resolved-exception=true",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.servlet.load-on-startup=2",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.view.suffix=.html",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mandatory-file-encoding=US-ASCII",
+  "class": "harmless",
+  "javaExit": 1,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": null,
+  "compared": 0,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.publish-request-handled-events=false",
+  "class": "harmless",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.context-path=/recheck",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session",
+   "redirect",
+   "missing",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.name=R3",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.domain=review.example",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.path=/reading",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.secure=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.http-only=false",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.max-age=3m",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.timeout=7m",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.tomcat.use-relative-redirects=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "redirect"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.mvc.problemdetails.enabled=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.max-http-request-header-size=12KB",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "medium-head"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.error.include-path=never",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.error.include-message=always",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "error-path",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.error.include-exception=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.error.include-binding-errors=always",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.error.path=/issue",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "error-path",
+   "custom-error-path"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.date-format=yyyy/MM/dd",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "error-path",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.default-property-inclusion=non_null",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "named",
+   "blank-invoice",
+   "unknown"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.deserialization.fail-on-unknown-properties=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "named",
+   "unknown"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.mapper.accept-case-insensitive-properties=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "unknown"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.property-naming-strategy=KEBAB_CASE",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "invoice",
+   "named",
+   "blank-invoice",
+   "unknown"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.serialization.indent-output=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "error-path",
+   "custom-error-path",
+   "wrong-number",
+   "invoice",
+   "named",
+   "blank-invoice",
+   "unknown"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.time-zone=Asia/Tokyo",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "missing",
+   "error-path",
+   "custom-error-path",
+   "wrong-number"
+  ],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.default-leniency=false",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [
+   "invoice",
+   "named",
+   "blank-invoice",
+   "unknown"
+  ],
+  "refusals": [
+   "2026/12/11 04:52:24 route /invoice: read json: not implemented for review3.ReviewApp$Invoice: property unitPrice: @JsonFormat with features or leniency, write json: not implemented for review3.ReviewApp$Invoice: property unitPrice: @JsonFormat with features or leniency"
+  ]
+ },
+ {
+  "property": "spring.jackson.locale=fr_FR",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.constructor-detector=use-properties-based",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.visibility.field=any",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "server.servlet.session.cookie.partitioned=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [
+   "session"
+  ],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.generator.write-bigdecimal-as-plain=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": true,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.datatype.enum.write-enums-to-lowercase=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": null,
+  "changedJavaResponses": [],
+  "mapperChanged": false,
+  "compared": 13,
+  "differentResponses": [],
+  "refusals": []
+ },
+ {
+  "property": "spring.jackson.parser.allow-single-quotes=true",
+  "class": "honoured",
+  "javaExit": null,
+  "goExit": 1,
+  "changedJavaResponses": [],
+  "mapperChanged": true,
+  "compared": 0,
+  "differentResponses": [],
+  "refusals": [
+   "2026/12/11 04:52:32 json: not implemented: JsonParser.Feature.ALLOW_SINGLE_QUOTES = true"
+  ]
+ },
+ {
+  "property": "server.compression.enabled=true",
+  "class": "refused",
+  "javaExit": null,
+  "goExit": 1,
+  "changedJavaResponses": [
+   "missing",
+   "error-path",
+   "custom-error-path",
+   "wrong-number",
+   "invoice",
+   "named",
+   "blank-invoice",
+   "unknown",
+   "day"
+  ],
+  "mapperChanged": false,
+  "compared": 0,
+  "differentResponses": [],
+  "refusals": [
+   "2026/12/11 04:52:33 web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  ]
+ }
+]

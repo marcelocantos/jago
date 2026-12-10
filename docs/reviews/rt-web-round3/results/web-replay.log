@@ -1,0 +1,45 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/boot-3.5/default
+    fixture_test.go:718: boot-3.5/default: 103 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/errors
+    fixture_test.go:718: boot-3.5/errors: 41 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/fresh
+    fixture_test.go:718: boot-3.5/fresh: 600 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/graphs
+    fixture_test.go:718: boot-3.5/graphs: 0 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/session-ctx
+    fixture_test.go:718: boot-3.5/session-ctx: 42 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/wrap
+    fixture_test.go:626: replayed by rt/web/webjava TestFilterWrappers
+=== RUN   TestFixtures/boot-3.5/xmlroute
+    fixture_test.go:718: boot-3.5/xmlroute: 156 exchanges, 0 differ, 33 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/default
+    fixture_test.go:718: boot-4.0/default: 103 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/errors
+    fixture_test.go:718: boot-4.0/errors: 41 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/fresh
+    fixture_test.go:718: boot-4.0/fresh: 600 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/graphs
+    fixture_test.go:718: boot-4.0/graphs: 0 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/session-ctx
+    fixture_test.go:718: boot-4.0/session-ctx: 42 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/wrap
+    fixture_test.go:626: replayed by rt/web/webjava TestFilterWrappers
+=== RUN   TestFixtures/boot-4.0/xmlroute
+    fixture_test.go:718: boot-4.0/xmlroute: 156 exchanges, 0 differ, 33 belong to operations left on Java
+--- PASS: TestFixtures (0.60s)
+    --- PASS: TestFixtures/boot-3.5/default (0.06s)
+    --- PASS: TestFixtures/boot-3.5/errors (0.02s)
+    --- PASS: TestFixtures/boot-3.5/fresh (0.20s)
+    --- PASS: TestFixtures/boot-3.5/graphs (0.00s)
+    --- PASS: TestFixtures/boot-3.5/session-ctx (0.02s)
+    --- SKIP: TestFixtures/boot-3.5/wrap (0.00s)
+    --- PASS: TestFixtures/boot-3.5/xmlroute (0.03s)
+    --- PASS: TestFixtures/boot-4.0/default (0.03s)
+    --- PASS: TestFixtures/boot-4.0/errors (0.02s)
+    --- PASS: TestFixtures/boot-4.0/fresh (0.13s)
+    --- PASS: TestFixtures/boot-4.0/graphs (0.01s)
+    --- PASS: TestFixtures/boot-4.0/session-ctx (0.01s)
+    --- SKIP: TestFixtures/boot-4.0/wrap (0.00s)
+    --- PASS: TestFixtures/boot-4.0/xmlroute (0.06s)
+PASS

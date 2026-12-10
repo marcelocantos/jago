@@ -1,0 +1,94 @@
+[
+  {
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Last-Modified",
+          "Wed, 01 Jan 2020 00:00:00 GMT"
+        ],
+        [
+          "ETag",
+          "\"rev,7\""
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "7"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:50 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "edition"
+    },
+    "converters": [
+      {
+        "class": "org.springframework.http.converter.ByteArrayHttpMessageConverter",
+        "mediaTypes": [
+          "application/octet-stream",
+          "*/*"
+        ]
+      },
+      {
+        "class": "review3.Extra$ReviewConverter",
+        "mediaTypes": [
+          "text/plain",
+          "*/*"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.StringHttpMessageConverter",
+        "mediaTypes": [
+          "text/plain",
+          "*/*"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.ResourceHttpMessageConverter",
+        "mediaTypes": [
+          "*/*"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.ResourceRegionHttpMessageConverter",
+        "mediaTypes": [
+          "*/*"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter",
+        "mediaTypes": [
+          "application/x-www-form-urlencoded",
+          "multipart/form-data",
+          "multipart/mixed",
+          "multipart/related"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.json.MappingJackson2HttpMessageConverter",
+        "mediaTypes": [
+          "application/json",
+          "application/*+json"
+        ]
+      },
+      {
+        "class": "org.springframework.http.converter.json.MappingJackson2HttpMessageConverter",
+        "mediaTypes": [
+          "application/json",
+          "application/*+json"
+        ]
+      }
+    ],
+    "goExit": 1,
+    "goLog": "2026/12/11 04:53:50 web: not implemented: the message converter review3.Extra$ReviewConverter (media types text/plain, */*): a request that accepts them would be answered by it, and not by this pack\n"
+  }
+]

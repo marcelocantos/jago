@@ -1,0 +1,150 @@
+[
+  {
+    "id": "P01",
+    "kind": "mismatch",
+    "note": "upstream missing Proxy-Authorization: Basic eHl6",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P01b",
+    "kind": "mismatch",
+    "note": "request bytes were normalised (padded Content-Length or header spacing)",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P02",
+    "kind": "mismatch",
+    "note": "Host was rewritten",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P03a",
+    "kind": "mismatch",
+    "note": "a client X-Forwarded-* header was dropped",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P03b",
+    "kind": "ok",
+    "note": "no forwarding header added",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P04",
+    "kind": "mismatch",
+    "note": "chunked request or trailers changed",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P05",
+    "kind": "mismatch",
+    "note": "chunked response was rewritten",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P06a",
+    "kind": "mismatch",
+    "note": "100-continue path did not forward the body or the statuses",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P06b",
+    "kind": "mismatch",
+    "note": "417 was not returned: HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P07",
+    "kind": "mismatch",
+    "note": "status 501"
+  },
+  {
+    "id": "P08",
+    "kind": "mismatch",
+    "note": "close-delimited response changed",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P09",
+    "kind": "ok",
+    "note": "stalled upstream surfaced an error: HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P10",
+    "kind": "mismatch",
+    "note": "reset response was HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P11",
+    "kind": "mismatch",
+    "note": "request was buffered: the upstream saw nothing until the body finished. upstream had a request before the rest of the body: false; upstream bytes 0; client bytes 404; response missing",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P12",
+    "kind": "ok",
+    "note": "HEAD forwarded, no body",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\n"
+  },
+  {
+    "id": "P13a",
+    "kind": "mismatch",
+    "note": "103/200 became HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P13b",
+    "kind": "mismatch",
+    "note": "299 response was rewritten",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P13c",
+    "kind": "mismatch",
+    "note": "204 handling was HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P13d",
+    "kind": "mismatch",
+    "note": "304 was HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P14",
+    "kind": "mismatch",
+    "note": "HTTP/1.0 response became HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P15",
+    "kind": "mismatch",
+    "note": "target became ",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P16",
+    "kind": "mismatch",
+    "note": "HTTP/1.0 request became ",
+    "client": "HTTP/1.0 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P17",
+    "kind": "mismatch",
+    "note": "response headers were rewritten: HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  },
+  {
+    "id": "P18",
+    "kind": "mismatch",
+    "note": "pipelined: upstream saw 0, client HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\n\\r\\njago: not implemented: this r…"
+  },
+  {
+    "id": "P19",
+    "kind": "mismatch",
+    "note": "slow body was HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:30 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: no…",
+    "client": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:30 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  }
+]

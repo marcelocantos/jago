@@ -1,0 +1,12 @@
+=== RUN   TestReviewNegotiation
+=== RUN   TestReviewNegotiation/3.5
+=== RUN   TestReviewNegotiation/4.0
+=== RUN   TestReviewNegotiation/4.1
+=== RUN   TestReviewNegotiation/4.2
+--- PASS: TestReviewNegotiation (0.02s)
+    --- PASS: TestReviewNegotiation/3.5 (0.01s)
+    --- PASS: TestReviewNegotiation/4.0 (0.00s)
+    --- PASS: TestReviewNegotiation/4.1 (0.00s)
+    --- PASS: TestReviewNegotiation/4.2 (0.00s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/security	0.427s

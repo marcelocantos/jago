@@ -1,0 +1,106 @@
+[
+ {
+  "path": "/greeting",
+  "spring": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Date",
+     "Thu, 10 Dec 2026 18:04:00 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+  },
+  "goExit": null,
+  "go": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Date",
+     "Thu, 10 Dec 2026 18:04:00 GMT"
+    ],
+    [
+     "Content-Length",
+     "36"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+  }
+ },
+ {
+  "path": "/env",
+  "spring": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Content-Length",
+     "5"
+    ],
+    [
+     "Date",
+     "Thu, 10 Dec 2026 18:04:00 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "Hello"
+  },
+  "goExit": null,
+  "go": {
+   "status": 501,
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain; charset=utf-8"
+    ],
+    [
+     "X-Content-Type-Options",
+     "nosniff"
+    ],
+    [
+     "X-Jago-Not-Converted",
+     "the proxy"
+    ],
+    [
+     "Date",
+     "Thu, 10 Dec 2026 18:04:00 GMT"
+    ],
+    [
+     "Content-Length",
+     "188"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"
+  }
+ }
+]

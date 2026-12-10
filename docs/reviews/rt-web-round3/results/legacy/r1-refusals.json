@@ -1,0 +1,163 @@
+[
+  {
+    "name": "include-message",
+    "boot": "3.5",
+    "keys": "server.error.include-message",
+    "outcome": "honoured",
+    "detail": "includeMessage=always problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "include-stacktrace",
+    "boot": "3.5",
+    "keys": "server.error.include-stacktrace",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.error.include-stacktrace=always: a stack trace in Boot's error body is not implemented"
+  },
+  {
+    "name": "pathmatch",
+    "boot": "3.5",
+    "keys": "spring.mvc.pathmatch.matching-strategy",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.pathmatch.matching-strategy=ant_path_matcher: only the path pattern parser is implemented"
+  },
+  {
+    "name": "servlet-path",
+    "boot": "3.5",
+    "keys": "spring.mvc.servlet.path",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.servlet.path=/api: the dispatcher servlet is mapped at /"
+  },
+  {
+    "name": "favor-parameter",
+    "boot": "3.5",
+    "keys": "spring.mvc.contentnegotiation.favor-parameter",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.contentnegotiation.favor-parameter=true: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "name": "no-handler",
+    "boot": "3.5",
+    "keys": "spring.mvc.throw-exception-if-no-handler-found",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "forward",
+    "boot": "3.5",
+    "keys": "server.forward-headers-strategy",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.forward-headers-strategy=native: X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)"
+  },
+  {
+    "name": "compression",
+    "boot": "3.5",
+    "keys": "server.compression.enabled, server.compression.mime-types, server.compression.min-response-size",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "name": "encoding",
+    "boot": "3.5",
+    "keys": "server.servlet.encoding.charset, server.servlet.encoding.force",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.servlet.encoding.charset=ISO-8859-1: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"
+  },
+  {
+    "name": "tomcat-max",
+    "boot": "3.5",
+    "keys": "server.tomcat.max-http-form-post-size, server.tomcat.max-swallow-size",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.tomcat.max-http-form-post-size=1MB: Tomcat's limit on a form body (2MB by default) is reproduced only at its default"
+  },
+  {
+    "name": "mvc-format",
+    "boot": "3.5",
+    "keys": "spring.mvc.format.date, spring.mvc.format.date-time",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-dates",
+    "boot": "3.5",
+    "keys": "spring.jackson.serialization.write-dates-as-timestamps",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-inclusion",
+    "boot": "3.5",
+    "keys": "spring.jackson.default-property-inclusion",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-zone",
+    "boot": "3.5",
+    "keys": "spring.jackson.serialization.write-dates-with-zone-id",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "hidden-method",
+    "boot": "3.5",
+    "keys": "spring.mvc.hiddenmethod.filter.enabled",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.hiddenmethod.filter.enabled=true: the hidden HTTP method filter is not implemented"
+  },
+  {
+    "name": "async-timeout",
+    "boot": "3.5",
+    "keys": "spring.mvc.async.request-timeout",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "log-resolved",
+    "boot": "3.5",
+    "keys": "spring.mvc.log-resolved-exception",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "locale",
+    "boot": "3.5",
+    "keys": "spring.web.locale",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.web.locale=fr: locale resolution beyond Accept-Language is not implemented"
+  },
+  {
+    "name": "boot4-ignores-server-error",
+    "boot": "4.0",
+    "keys": "server.error.include-message",
+    "outcome": "ignored-as-documented",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "boot4-spring-web-error",
+    "boot": "4.0",
+    "keys": "spring.web.error.include-message",
+    "outcome": "honoured",
+    "detail": "includeMessage=always problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "boot3-ignores-spring-web-error",
+    "boot": "3.5",
+    "keys": "spring.web.error.include-message",
+    "outcome": "ignored-as-documented",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "context-path",
+    "boot": "3.5",
+    "keys": "server.servlet.context-path",
+    "outcome": "honoured",
+    "detail": "includeMessage=never problem=false context=\"/rvapp\" forward=false"
+  },
+  {
+    "name": "problemdetails",
+    "boot": "3.5",
+    "keys": "spring.mvc.problemdetails.enabled",
+    "outcome": "honoured",
+    "detail": "includeMessage=never problem=true context=\"\" forward=false"
+  }
+]

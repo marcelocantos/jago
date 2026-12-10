@@ -1,0 +1,70 @@
+[
+  {
+    "name": "converted-stays",
+    "note": "a converted handler is not proxied",
+    "match": true,
+    "detail": "status 200 body \"go\" upstreamRequests 0"
+  },
+  {
+    "name": "get-query-repeated",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "GET /miss?a=1\u0026b=2\u0026a=3 HTTP/1.1\r\nHost: recorder.test\r\nX-Custom: z\r\nX-Multi: a\r\nX-Multi: b\r\n\r\n"
+  },
+  {
+    "name": "encoded-path",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "GET /a%2Fb/c?x=%20 HTTP/1.1\r\nHost: recorder.test\r\n\r\n"
+  },
+  {
+    "name": "post-body",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n\r\nhello"
+  },
+  {
+    "name": "hop-by-hop",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\nKeep-Alive: timeout=5\r\nTE: trailers\r\nTrailer: X-Trail\r\nUpgrade: websocket\r\nProxy-Authorization: Basic eHl6\r\nX-Custom: keep\r\nContent-Length: 2\r\n\r\nok"
+  },
+  {
+    "name": "chunked",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+  },
+  {
+    "name": "expect-100",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nExpect: 100-continue\r\nContent-Length: 4\r\n\r\n"
+  },
+  {
+    "name": "expect-100-body",
+    "note": "body follows 100-continue; interim=HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Conve…(256 bytes) rest=ot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keep…(148 bytes)",
+    "match": false,
+    "detail": "interim \"HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:52:55 GMT\\r\\nContent-Length: 188\\r\\nConnection: close\\r\\n\\r\\njago: not implemented: this request cann\"",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nExpect: 100-continue\r\nContent-Length: 4\r\n\r\nbody"
+  },
+  {
+    "name": "upgrade",
+    "note": "upstream saw nothing",
+    "match": false,
+    "detail": "status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n",
+    "request": "GET /miss HTTP/1.1\r\nHost: recorder.test\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+  },
+  {
+    "name": "response-passthrough",
+    "note": "status, repeated Set-Cookie and body",
+    "match": false,
+    "detail": "status 501 head \"HTTP/1.1 501 Not Implemented\\r\\nContent-Type: text/plain; charset=utf-8\\r\\nX-Content-Type-Options: nosniff\\r\\nX-Jago-Not-Converted: the proxy\\r\\nDate: Thu, 10 Dec 2026 17:53:00 GMT\\r\\nContent-Length: 188\" body \"jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\\n\""
+  }
+]

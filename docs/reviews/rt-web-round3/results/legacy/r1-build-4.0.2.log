@@ -1,0 +1,16 @@
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :startScripts
+> Task :installDist
+
+[Incubating] Problems report is available at: file:///Volumes/Storage/worktrees/jago-review-web3-work.BvE8NK/r1-build-4.0.2/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4s
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html

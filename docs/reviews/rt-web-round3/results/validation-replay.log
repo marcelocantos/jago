@@ -1,0 +1,15 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/boot-3.5/hp-base
+    fixture_test.go:718: boot-3.5/hp-base: 24 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/hp-error-binding
+    fixture_test.go:718: boot-3.5/hp-error-binding: 24 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/hp-base
+    fixture_test.go:718: boot-4.0/hp-base: 24 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/hp-error-binding
+    fixture_test.go:718: boot-4.0/hp-error-binding: 24 exchanges, 0 differ, 0 belong to operations left on Java
+--- PASS: TestFixtures (0.07s)
+    --- PASS: TestFixtures/boot-3.5/hp-base (0.02s)
+    --- PASS: TestFixtures/boot-3.5/hp-error-binding (0.01s)
+    --- PASS: TestFixtures/boot-4.0/hp-base (0.01s)
+    --- PASS: TestFixtures/boot-4.0/hp-error-binding (0.03s)
+PASS

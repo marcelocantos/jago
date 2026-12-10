@@ -1,0 +1,298 @@
+[
+ {
+  "line": "boot-3.5",
+  "case": "get-plain",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "header-order-and-case",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "repeated-headers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "header-comma-list",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "asterisk-options",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": false,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "get-plain",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "header-order-and-case",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "repeated-headers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "header-comma-list",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "asterisk-options",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": false,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "post-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "post-content-length-leading-zeros",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "post-trailer-with-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "head-request",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "pipelined-gets-keep-alive",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "response-204",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "response-304",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "response-trailers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-3.5",
+  "case": "response-reason-and-headers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "post-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "post-content-length-leading-zeros",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "post-trailer-with-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "head-request",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "pipelined-gets-keep-alive",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "response-204",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "response-304",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "response-trailers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.0",
+  "case": "response-reason-and-headers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "post-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "post-content-length-leading-zeros",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "post-trailer-with-content-length",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "head-request",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "pipelined-gets-keep-alive",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "response-204",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "response-304",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "response-trailers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ },
+ {
+  "line": "boot-4.2",
+  "case": "response-reason-and-headers",
+  "literalEqual": false,
+  "afterClockMask": true,
+  "directEqualsProxied": true,
+  "changedPaths": []
+ }
+]

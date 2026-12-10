@@ -1,0 +1,27 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/boot-3.5/headerlimit
+    fixture_test.go:718: boot-3.5/headerlimit: 8 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-3.5/rvjson
+    fixture_test.go:718: boot-3.5/rvjson: 44 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/headerlimit
+    fixture_test.go:718: boot-4.0/headerlimit: 8 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/rvjson
+    fixture_test.go:718: boot-4.0/rvjson: 44 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.0/session-ctx
+    fixture_test.go:718: boot-4.0/session-ctx: 42 exchanges, 0 differ, 0 belong to operations left on Java
+=== RUN   TestFixtures/boot-4.2/session-ctx
+    fixture_test.go:718: boot-4.2/session-ctx: 42 exchanges, 0 differ, 0 belong to operations left on Java
+--- PASS: TestFixtures (0.27s)
+    --- PASS: TestFixtures/boot-3.5/headerlimit (0.02s)
+    --- PASS: TestFixtures/boot-3.5/rvjson (0.13s)
+    --- PASS: TestFixtures/boot-4.0/headerlimit (0.01s)
+    --- PASS: TestFixtures/boot-4.0/rvjson (0.07s)
+    --- PASS: TestFixtures/boot-4.0/session-ctx (0.02s)
+    --- PASS: TestFixtures/boot-4.2/session-ctx (0.02s)
+PASS
+=== RUN   TestFilterWrappers
+=== RUN   TestFilterWrappers/boot-4.2
+    wrap_test.go:290: boot-4.2: 28 exchanges, 0 differ
+--- PASS: TestFilterWrappers (0.05s)
+    --- PASS: TestFilterWrappers/boot-4.2 (0.05s)
+PASS

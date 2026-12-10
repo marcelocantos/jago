@@ -1,0 +1,85 @@
+=== RUN   TestFixtures
+=== RUN   TestFixtures/boot-3.5/fresh
+    fixture_test.go:154: 1434 cases, of which 10 are of types the pack refuses by name and 0 fail with a message this pack words as Jackson 2 does
+=== RUN   TestFixtures/boot-3.5/graphs
+    fixture_test.go:154: 0 cases, of which 0 are of types the pack refuses by name and 0 fail with a message this pack words as Jackson 2 does
+=== RUN   TestFixtures/boot-4.0/fresh
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:103: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:130: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:137: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:140: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:144: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:200: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:376: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:388: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:395: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:572: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:586: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:591: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:592: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:593: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:594: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:600: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:610: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:611: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:619: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:639: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:640: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:645: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:649: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:650: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:655: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:656: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:657: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:668: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:673: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:677: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:679: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:687: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-62891.txt:737: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:105: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:111: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:118: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:124: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:134: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:136: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:139: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:144: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:147: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:237: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:271: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:374: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:569: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:591: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:596: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:598: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:605: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:609: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:625: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:636: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:643: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:65: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:650: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:657: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:668: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:683: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:735: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:739: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:331: boot-4.0/fresh new-84317.txt:756: the wording differs from Jackson 3's and the case is not in testdata/jackson3-wording.txt
+    fixture_test.go:154: 1434 cases, of which 168 are of types the pack refuses by name and 62 fail with a message this pack words as Jackson 2 does
+=== RUN   TestFixtures/boot-4.0/graphs
+    fixture_test.go:154: 0 cases, of which 0 are of types the pack refuses by name and 0 fail with a message this pack words as Jackson 2 does
+--- FAIL: TestFixtures (0.06s)
+    --- PASS: TestFixtures/boot-3.5/fresh (0.04s)
+    --- PASS: TestFixtures/boot-3.5/graphs (0.00s)
+    --- FAIL: TestFixtures/boot-4.0/fresh (0.02s)
+    --- PASS: TestFixtures/boot-4.0/graphs (0.00s)
+=== RUN   TestGraphsFailAsJacksonDoes
+=== RUN   TestGraphsFailAsJacksonDoes/boot-3.5
+    graphs_test.go:167: boot-3.5: 14 graphs, 12 fail
+=== RUN   TestGraphsFailAsJacksonDoes/boot-4.0
+    graphs_test.go:167: boot-4.0: 14 graphs, 14 fail
+--- PASS: TestGraphsFailAsJacksonDoes (0.16s)
+    --- PASS: TestGraphsFailAsJacksonDoes/boot-3.5 (0.10s)
+    --- PASS: TestGraphsFailAsJacksonDoes/boot-4.0 (0.06s)
+FAIL

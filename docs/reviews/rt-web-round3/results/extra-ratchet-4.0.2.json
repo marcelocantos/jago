@@ -1,0 +1,1205 @@
+[
+  {
+    "path": "/dispatch",
+    "spring": {
+      "status": 418,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.161Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"edition\",\"path\":\"/dispatch\"}"
+    },
+    "go": {
+      "status": 418,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "115"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.168Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"edition\",\"path\":\"/dispatch\"}"
+    }
+  },
+  {
+    "path": "/advice",
+    "spring": {
+      "status": 409,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "8"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "review-9"
+    },
+    "go": {
+      "status": 409,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "8"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "review-9"
+    }
+  },
+  {
+    "path": "/error",
+    "spring": {
+      "status": 500,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.188Z\",\"status\":999,\"error\":\"None\",\"message\":\"No message available\"}"
+    },
+    "go": {
+      "status": 500,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "101"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.196Z\",\"status\":999,\"error\":\"None\",\"message\":\"No message available\"}"
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen gen.txt:4916",
+    "path": "/list",
+    "type": "java.util.List<java.lang.String>",
+    "inputBase64": "77u/WyJhIiw=",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.343Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Array entries\",\"path\":\"/list\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "173"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.348Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Array entries\",\"path\":\"/list\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected end-of-input within/between Array entries",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.ArrayList[1])",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.ArrayList[1])"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen gen.txt:5022",
+    "path": "/map",
+    "type": "java.util.Map<java.lang.String,java.lang.Object>",
+    "inputBase64": "eyJhIjoxLH14",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.357Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name\",\"path\":\"/map\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "205"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.360Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start field name\",\"path\":\"/map\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen gen.txt:5315",
+    "path": "/integer",
+    "type": "java.lang.Integer",
+    "inputBase64": "MWUzMDg=",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.367Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (1e308) out of range of `int` (-2147483648 - 2147483647)\",\"path\":\"/integer\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "192"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.369Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (1e308) out of range of int (-2147483648 - 2147483647)\",\"path\":\"/integer\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Numeric value (1e308) out of range of `int` (-2147483648 - 2147483647)",
+        "cause": "tools.jackson.core.exc.InputCoercionException",
+        "causeMessage": "Numeric value (1e308) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]",
+        "root": "tools.jackson.core.exc.InputCoercionException",
+        "rootMessage": "Numeric value (1e308) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen gen.txt:8019",
+    "path": "/day",
+    "type": "java.time.LocalDate",
+    "inputBase64": "LTFlMzA5",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.373Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Expected array or string.\",\"path\":\"/day\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "144"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.374Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Expected array or string\",\"path\":\"/day\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Expected array or string.",
+        "cause": "tools.jackson.databind.exc.MismatchedInputException",
+        "causeMessage": "Expected array or string.\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+        "root": "tools.jackson.databind.exc.MismatchedInputException",
+        "rootMessage": "Expected array or string.\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen2 gen2.txt:3084",
+    "path": "/list",
+    "type": "java.util.List<java.lang.String>",
+    "inputBase64": "WyIjYSIgImIiXQ==",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.381Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "205"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.382Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: java.util.ArrayList[1])",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: java.util.ArrayList[1])"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen2 gen2.txt:3163",
+    "path": "/map",
+    "type": "java.util.Map<java.lang.String,java.lang.Object>",
+    "inputBase64": "eyJhIjoxfXt4",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.387Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.Map`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\",\"path\":\"/map\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "320"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.390Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.LinkedHashMap<java.lang.String,java.lang.Object>`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\",\"path\":\"/map\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.Map`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+        "cause": "tools.jackson.databind.exc.MismatchedInputException",
+        "causeMessage": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.Map`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "root": "tools.jackson.databind.exc.MismatchedInputException",
+        "rootMessage": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.Map`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen3 gen3.txt:3084",
+    "path": "/list",
+    "type": "java.util.List<java.lang.String>",
+    "inputBase64": "WyJhIiAiYiJde30=",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.399Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "205"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.400Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen3 gen3.txt:3150",
+    "path": "/map",
+    "type": "java.util.Map<java.lang.String,java.lang.Object>",
+    "inputBase64": "e2EAOjF9",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.404Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('a' (code 97)): was expecting double-quote to start property name\",\"path\":\"/map\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "204"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.405Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('a' (code 97)): was expecting double-quote to start field name\",\"path\":\"/map\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('a' (code 97)): was expecting double-quote to start property name",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('a' (code 97)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('a' (code 97)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen3 gen3.txt:3328",
+    "path": "/integer",
+    "type": "java.lang.Integer",
+    "inputBase64": "MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkw",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.409Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (123456789012345678901234567890) out of range of `int` (-2147483648 - 2147483647)\",\"path\":\"/integer\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "217"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.410Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (123456789012345678901234567890) out of range of int (-2147483648 - 2147483647)\",\"path\":\"/integer\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Numeric value (123456789012345678901234567890) out of range of `int` (-2147483648 - 2147483647)",
+        "cause": "tools.jackson.core.exc.InputCoercionException",
+        "causeMessage": "Numeric value (123456789012345678901234567890) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]",
+        "root": "tools.jackson.core.exc.InputCoercionException",
+        "rootMessage": "Numeric value (123456789012345678901234567890) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen3 gen3.txt:5047",
+    "path": "/day",
+    "type": "java.time.LocalDate",
+    "inputBase64": "Ingi",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.415Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"x\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\",\"path\":\"/day\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "318"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.415Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"x\\\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\",\"path\":\"/day\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0",
+        "cause": "tools.jackson.databind.exc.InvalidFormatException",
+        "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+        "root": "java.time.format.DateTimeParseException",
+        "rootMessage": "Text 'x' could not be parsed at index 0"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen4 gen4.txt:2940",
+    "path": "/list",
+    "type": "java.util.List<java.lang.String>",
+    "inputBase64": "WyJhIiAiYiJde30=",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.419Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "205"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.420Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('\\\"' (code 34)): was expecting comma to separate Array entries\",\"path\":\"/list\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen4 gen4.txt:3005",
+    "path": "/map",
+    "type": "java.util.Map<java.lang.String,java.lang.Object>",
+    "inputBase64": "eyJhIjoxLH14",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.425Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name\",\"path\":\"/map\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "205"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.426Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start field name\",\"path\":\"/map\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name",
+        "cause": "tools.jackson.core.exc.StreamReadException",
+        "causeMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "root": "tools.jackson.core.exc.StreamReadException",
+        "rootMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]"
+      }
+    }
+  },
+  {
+    "ratchet": "boot-4.0/gen4 gen4.txt:5053",
+    "path": "/day",
+    "type": "java.time.LocalDate",
+    "inputBase64": "MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkw",
+    "spring": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.430Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (123456789012345678901234567890) out of range of `long` (-9223372036854775808 - 9223372036854775807)\",\"path\":\"/day\"}"
+    },
+    "go": {
+      "status": 400,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Content-Length",
+          "232"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-10T17:53:55.431Z\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"JSON parse error: Numeric value (123456789012345678901234567890) out of range of long (-9223372036854775808 - 9223372036854775807)\",\"path\":\"/day\"}"
+    },
+    "converter": {
+      "read": {
+        "ok": false,
+        "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+        "message": "JSON parse error: Numeric value (123456789012345678901234567890) out of range of `long` (-9223372036854775808 - 9223372036854775807)",
+        "cause": "tools.jackson.core.exc.InputCoercionException",
+        "causeMessage": "Numeric value (123456789012345678901234567890) out of range of `long` (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]",
+        "root": "tools.jackson.core.exc.InputCoercionException",
+        "rootMessage": "Numeric value (123456789012345678901234567890) out of range of `long` (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]"
+      }
+    }
+  },
+  {
+    "path": "/bag",
+    "type": "review3.Shapes$Bag",
+    "input": "{\"label\":\"ink\",\"sheets\":80}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"label\":\"ink\",\"sheets\":80}"
+    }
+  },
+  {
+    "path": "/flat",
+    "type": "review3.Shapes$Flat",
+    "input": "{\"title\":\"one\"}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"title\":\"one\"}"
+    }
+  },
+  {
+    "path": "/medium",
+    "type": "review3.Shapes$Medium",
+    "input": "{\"kind\":\"print\",\"edition\":\"first\"}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"kind\":\"print\",\"edition\":\"first\"}"
+    }
+  },
+  {
+    "path": "/code",
+    "type": "review3.Shapes$Code",
+    "input": "\"14\"",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "\"id-14\""
+    }
+  },
+  {
+    "path": "/view",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:53:55 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"caption\":\"hello\"}"
+    }
+  },
+  {
+    "mapper": [
+      {
+        "error": "json: not implemented for review3.Shapes$Bag: @JsonAnySetter",
+        "id": "/bag",
+        "readRefusal": "json: not implemented for review3.Shapes$Bag: @JsonAnySetter",
+        "type": "review3.Shapes$Bag",
+        "writeRefusal": "json: not implemented for review3.Shapes$Bag: property label: no accessor field:label"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Flat: @JsonUnwrapped",
+        "id": "/flat",
+        "readRefusal": "json: not implemented for review3.Shapes$Flat: @JsonUnwrapped",
+        "type": "review3.Shapes$Flat",
+        "writeRefusal": "json: not implemented for review3.Shapes$Flat: property detail: property writer com.fasterxml.jackson.databind.ser.impl.UnwrappingBeanPropertyWriter"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)",
+        "id": "/medium",
+        "readRefusal": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)",
+        "type": "review3.Shapes$Medium",
+        "writeRefusal": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Code: a creator that takes a scalar",
+        "id": "/code",
+        "readRefusal": "json: not implemented for review3.Shapes$Code: a creator that takes a scalar",
+        "type": "review3.Shapes$Code",
+        "writeRefusal": "json: not implemented for review3.Shapes$Code: serializer com.fasterxml.jackson.databind.ser.std.JsonValueSerializer"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.JsonMappingException",
+        "definition": false,
+        "id": "boot-4.0/gen gen.txt:4916",
+        "message": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.ArrayList[1])",
+        "original": "Unexpected end-of-input within/between Array entries",
+        "type": "java.util.List<java.lang.String>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.JsonParseException",
+        "definition": false,
+        "id": "boot-4.0/gen gen.txt:5022",
+        "message": "Unexpected character ('}' (code 125)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "original": "Unexpected character ('}' (code 125)): was expecting double-quote to start field name",
+        "type": "java.util.Map<java.lang.String,java.lang.Object>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.exc.InputCoercionException",
+        "definition": false,
+        "id": "boot-4.0/gen gen.txt:5315",
+        "message": "Numeric value (1e308) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5]",
+        "original": "Numeric value (1e308) out of range of int (-2147483648 - 2147483647)",
+        "type": "java.lang.Integer"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+        "definition": false,
+        "id": "boot-4.0/gen gen.txt:8019",
+        "message": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+        "original": "Expected array or string",
+        "type": "java.time.LocalDate"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.JsonMappingException",
+        "definition": false,
+        "id": "boot-4.0/gen2 gen2.txt:3084",
+        "message": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: java.util.ArrayList[1])",
+        "original": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "type": "java.util.List<java.lang.String>"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+        "definition": false,
+        "id": "boot-4.0/gen2 gen2.txt:3163",
+        "message": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.LinkedHashMap<java.lang.String,java.lang.Object>`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "original": "Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `java.util.LinkedHashMap<java.lang.String,java.lang.Object>`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`",
+        "type": "java.util.Map<java.lang.String,java.lang.Object>"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.JsonMappingException",
+        "definition": false,
+        "id": "boot-4.0/gen3 gen3.txt:3084",
+        "message": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+        "original": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "type": "java.util.List<java.lang.String>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.JsonParseException",
+        "definition": false,
+        "id": "boot-4.0/gen3 gen3.txt:3150",
+        "message": "Unexpected character ('a' (code 97)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+        "original": "Unexpected character ('a' (code 97)): was expecting double-quote to start field name",
+        "type": "java.util.Map<java.lang.String,java.lang.Object>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.exc.InputCoercionException",
+        "definition": false,
+        "id": "boot-4.0/gen3 gen3.txt:3328",
+        "message": "Numeric value (123456789012345678901234567890) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]",
+        "original": "Numeric value (123456789012345678901234567890) out of range of int (-2147483648 - 2147483647)",
+        "type": "java.lang.Integer"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+        "definition": false,
+        "id": "boot-4.0/gen3 gen3.txt:5047",
+        "message": "Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+        "original": "Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0",
+        "type": "java.time.LocalDate"
+      },
+      {
+        "class": "com.fasterxml.jackson.databind.JsonMappingException",
+        "definition": false,
+        "id": "boot-4.0/gen4 gen4.txt:2940",
+        "message": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: java.util.ArrayList[1])",
+        "original": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+        "type": "java.util.List<java.lang.String>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.JsonParseException",
+        "definition": false,
+        "id": "boot-4.0/gen4 gen4.txt:3005",
+        "message": "Unexpected character ('}' (code 125)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7]",
+        "original": "Unexpected character ('}' (code 125)): was expecting double-quote to start field name",
+        "type": "java.util.Map<java.lang.String,java.lang.Object>"
+      },
+      {
+        "class": "com.fasterxml.jackson.core.exc.InputCoercionException",
+        "definition": false,
+        "id": "boot-4.0/gen4 gen4.txt:5053",
+        "message": "Numeric value (123456789012345678901234567890) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #30]",
+        "original": "Numeric value (123456789012345678901234567890) out of range of long (-9223372036854775808 - 9223372036854775807)",
+        "type": "java.time.LocalDate"
+      }
+    ]
+  }
+]

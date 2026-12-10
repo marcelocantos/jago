@@ -1,0 +1,30 @@
+=== RUN   TestContextCookie
+=== RUN   TestContextCookie/3.5
+=== RUN   TestContextCookie/4.0
+=== RUN   TestContextCookie/4.1
+=== RUN   TestContextCookie/4.2
+--- PASS: TestContextCookie (0.01s)
+    --- PASS: TestContextCookie/3.5 (0.00s)
+    --- PASS: TestContextCookie/4.0 (0.00s)
+    --- PASS: TestContextCookie/4.1 (0.00s)
+    --- PASS: TestContextCookie/4.2 (0.00s)
+=== RUN   TestFormRuntime
+=== RUN   TestFormRuntime/3.5
+    login_test.go:37: web startup [server.forward-headers-strategy server.servlet.session.cookie.same-site server.servlet.context-path]: web: not implemented: server.forward-headers-strategy=native: X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)
+    login_test.go:37: web startup [server.servlet.session.cookie.same-site]: web: not implemented: server.servlet.session.cookie.same-site=lax: the SameSite attribute of the session cookie (recorded in the session-samesite profile) is not implemented
+=== RUN   TestFormRuntime/4.0
+    login_test.go:37: web startup [server.forward-headers-strategy server.servlet.session.cookie.same-site server.servlet.context-path]: web: not implemented: server.forward-headers-strategy=native: X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)
+    login_test.go:37: web startup [server.servlet.session.cookie.same-site]: web: not implemented: server.servlet.session.cookie.same-site=lax: the SameSite attribute of the session cookie (recorded in the session-samesite profile) is not implemented
+=== RUN   TestFormRuntime/4.1
+    login_test.go:37: web startup [server.forward-headers-strategy server.servlet.session.cookie.same-site server.servlet.context-path]: web: not implemented: server.forward-headers-strategy=native: X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)
+    login_test.go:37: web startup [server.servlet.session.cookie.same-site]: web: not implemented: server.servlet.session.cookie.same-site=lax: the SameSite attribute of the session cookie (recorded in the session-samesite profile) is not implemented
+=== RUN   TestFormRuntime/4.2
+    login_test.go:37: web startup [server.forward-headers-strategy server.servlet.session.cookie.same-site server.servlet.context-path]: web: not implemented: server.forward-headers-strategy=native: X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)
+    login_test.go:37: web startup [server.servlet.session.cookie.same-site]: web: not implemented: server.servlet.session.cookie.same-site=lax: the SameSite attribute of the session cookie (recorded in the session-samesite profile) is not implemented
+--- PASS: TestFormRuntime (0.25s)
+    --- PASS: TestFormRuntime/3.5 (0.06s)
+    --- PASS: TestFormRuntime/4.0 (0.06s)
+    --- PASS: TestFormRuntime/4.1 (0.06s)
+    --- PASS: TestFormRuntime/4.2 (0.06s)
+PASS
+ok  	review3.local/legacy	0.590s

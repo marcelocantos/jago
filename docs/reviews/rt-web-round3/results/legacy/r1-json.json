@@ -1,0 +1,22 @@
+[
+  {
+    "profile": "boot-3.5/default",
+    "total": 89,
+    "refused": 40
+  },
+  {
+    "profile": "boot-3.5/jackson-zone",
+    "total": 0,
+    "refused": 0,
+    "build": "json: not implemented: SerializationFeature.WRITE_DATES_WITH_ZONE_ID"
+  },
+  {
+    "profile": "boot-4.0/default",
+    "total": 89,
+    "refused": 40,
+    "jackson3Wording": [
+      "review.json.txt:58",
+      "review.json.txt:106"
+    ]
+  }
+]

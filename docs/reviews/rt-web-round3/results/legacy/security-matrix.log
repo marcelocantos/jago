@@ -1,0 +1,16 @@
+=== RUN   TestMatrix
+=== RUN   TestMatrix/3.5
+    matrix_test.go:147: MATCH=400 MISMATCH=0
+=== RUN   TestMatrix/4.0
+    matrix_test.go:147: MATCH=400 MISMATCH=0
+=== RUN   TestMatrix/4.1
+    matrix_test.go:147: MATCH=400 MISMATCH=0
+=== RUN   TestMatrix/4.2
+    matrix_test.go:147: MATCH=400 MISMATCH=0
+--- PASS: TestMatrix (133.84s)
+    --- PASS: TestMatrix/3.5 (27.86s)
+    --- PASS: TestMatrix/4.0 (49.04s)
+    --- PASS: TestMatrix/4.1 (27.95s)
+    --- PASS: TestMatrix/4.2 (28.99s)
+PASS
+ok  	review3.local/legacy	133.964s

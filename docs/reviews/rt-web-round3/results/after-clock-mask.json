@@ -1,0 +1,776 @@
+[
+ {
+  "group": "maker-http",
+  "file": "boot-3.5/xmlroute/xmlroute.json",
+  "cases": [
+   {
+    "id": "xmlroute.txt:186",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:201",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:216",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:228",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:234",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "maker-http",
+  "file": "boot-4.0/wrap/wrap.json",
+  "cases": [
+   {
+    "id": "wrap.txt:29",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   },
+   {
+    "id": "wrap.txt:32",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "maker-http",
+  "file": "boot-4.0/xmlroute/xmlroute.json",
+  "cases": [
+   {
+    "id": "xmlroute.txt:25",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:29",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:37",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:49",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:53",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:85",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:89",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:97",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:101",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:109",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:113",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:121",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:125",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:133",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:137",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:145",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:149",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:157",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:161",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:167",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:170",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:186",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:201",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:216",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:228",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "xmlroute.txt:234",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "validation",
+  "file": "boot-3.5/hp-error-binding/validation.json",
+  "cases": [
+   {
+    "id": "validation.txt:9",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:24",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:34",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:39",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:44",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:49",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:54",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:69",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:81",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:109",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:114",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "validation",
+  "file": "boot-4.0/hp-error-binding/validation.json",
+  "cases": [
+   {
+    "id": "validation.txt:9",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:39",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:44",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:49",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:54",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:69",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:81",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:99",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:109",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:114",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round2-stock",
+  "file": "boot-3.5/compress/compress.json",
+  "cases": [
+   {
+    "id": "compress.txt:24",
+    "fields": [
+     "/response/bodyBase64"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round2-stock",
+  "file": "boot-4.0/compress/compress.json",
+  "cases": [
+   {
+    "id": "compress.txt:24",
+    "fields": [
+     "/response/bodyBase64"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-3.5/compress/wire.json",
+  "cases": [
+   {
+    "id": "wire.txt:17",
+    "fields": [
+     "/response/bodyBase64"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-3.5/default/routing.json",
+  "cases": [
+   {
+    "id": "routing.txt:148",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   },
+   {
+    "id": "routing.txt:152",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   },
+   {
+    "id": "routing.txt:262",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "routing.txt:310",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "routing.txt:321",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-3.5/errors/errors.json",
+  "cases": [
+   {
+    "id": "errors.txt:139",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-3.5/errors/validation.json",
+  "cases": [
+   {
+    "id": "validation.txt:12",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:16",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:20",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:28",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:36",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:44",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:108",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:112",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:180",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:184",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:212",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:236",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:240",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:244",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:248",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:280",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:308",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:312",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:332",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:336",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-3.5/problem/bind.json",
+  "cases": [
+   {
+    "id": "bind.txt:186",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-4.0/compress/wire.json",
+  "cases": [
+   {
+    "id": "wire.txt:17",
+    "fields": [
+     "/response/bodyBase64"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-4.0/default/routing.json",
+  "cases": [
+   {
+    "id": "routing.txt:148",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   },
+   {
+    "id": "routing.txt:152",
+    "fields": [
+     "/response/headers/Allow/0"
+    ]
+   },
+   {
+    "id": "routing.txt:262",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "routing.txt:310",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   },
+   {
+    "id": "routing.txt:321",
+    "fields": [
+     "/response/headers/Accept/0"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-4.0/errors/errors.json",
+  "cases": [
+   {
+    "id": "errors.txt:139",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-4.0/errors/validation.json",
+  "cases": [
+   {
+    "id": "validation.txt:12",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:16",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:20",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:24",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:32",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:40",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:44",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:48",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:60",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:168",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:196",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:244",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:280",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:296",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:308",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:312",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:316",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:320",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:332",
+    "fields": [
+     "/response/body"
+    ]
+   },
+   {
+    "id": "validation.txt:336",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ },
+ {
+  "group": "round1-http",
+  "file": "boot-4.0/problem/bind.json",
+  "cases": [
+   {
+    "id": "bind.txt:186",
+    "fields": [
+     "/response/body"
+    ]
+   }
+  ]
+ }
+]

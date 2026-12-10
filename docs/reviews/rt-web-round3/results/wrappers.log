@@ -1,0 +1,11 @@
+=== RUN   TestFilterWrappers
+=== RUN   TestFilterWrappers/boot-3.5
+    wrap_test.go:290: boot-3.5: 28 exchanges, 0 differ
+=== RUN   TestFilterWrappers/boot-4.0
+    wrap_test.go:290: boot-4.0: 28 exchanges, 0 differ
+--- PASS: TestFilterWrappers (0.05s)
+    --- PASS: TestFilterWrappers/boot-3.5 (0.01s)
+    --- PASS: TestFilterWrappers/boot-4.0 (0.04s)
+=== RUN   TestFilterRegistration
+--- PASS: TestFilterRegistration (0.00s)
+PASS

@@ -1,0 +1,100 @@
+[
+  {
+    "framing": "length",
+    "bodyBytes": 262179,
+    "sha256": "95723f30a8f24d0b6ec9e562f46c8045e43fa46a7068b7290a750b45c5c1ff03",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:57:06 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"unitPrice\":\"12.30\",\"batchNumber\":5}"
+    },
+    "go": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:57:06 GMT"
+        ],
+        [
+          "Content-Length",
+          "37"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"unitPrice\":\"12.30\",\"batchNumber\":5}"
+    }
+  },
+  {
+    "framing": "chunked",
+    "bodyBytes": 262179,
+    "sha256": "95723f30a8f24d0b6ec9e562f46c8045e43fa46a7068b7290a750b45c5c1ff03",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:57:06 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"unitPrice\":\"12.30\",\"batchNumber\":5}"
+    },
+    "go": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Thu, 10 Dec 2026 17:57:06 GMT"
+        ],
+        [
+          "Content-Length",
+          "37"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"unitPrice\":\"12.30\",\"batchNumber\":5}"
+    }
+  }
+]

@@ -1,0 +1,14 @@
+boot-4.0/compress: 0 exchanges, 0 disagree, 1 named refusals, 0 send errors
+panic: advice review.advice.HighAdvice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute
+
+goroutine 1 [running]:
+github.com/marcelocantos/jago/rt/web/webtest.(*World).Advice(...)
+	/Volumes/Storage/worktrees/jago-review-web3/rt/web/webtest/adapter.go:133
+main.buildProfile({0x6303f44b4410, 0x50}, {0x100d40a37, 0x3})
+	/Volumes/Storage/worktrees/jago-review-web3/docs/reviews/rt-web/harness/build.go:205 +0x9d0
+main.replayDir({0x6303f44b4410, 0x50}, {0x6303f44b4454, 0x8})
+	/Volumes/Storage/worktrees/jago-review-web3/docs/reviews/rt-web/harness/replay.go:104 +0x164
+main.cmdReplay({0x6303f43f6120, 0x6, 0x6})
+	/Volumes/Storage/worktrees/jago-review-web3/docs/reviews/rt-web/harness/replay.go:42 +0x358
+main.main()
+	/Volumes/Storage/worktrees/jago-review-web3/docs/reviews/rt-web/harness/main.go:21 +0x210

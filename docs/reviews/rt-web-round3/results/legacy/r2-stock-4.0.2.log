@@ -1,0 +1,15 @@
+boot-4.0 views: 16
+boot-4.0 viewadvice: 7
+boot-4.0 bodyadvice: 7
+boot-4.0 async: 6
+boot-4.0 rvbind: 14
+boot-4.0 rvjson: 44
+boot-4.0 headerlimit: 8
+boot-4.0 errcfg: 10
+boot-4.0 reasons: 38
+boot-4.0 removed: 5
+boot-4.0 compress: 9
+boot-4.0 latin: 6
+boot-4.0 whitelabel: 5
+jackson-zone: not recorded on Boot 4 (its properties are Boot 3's)
+recorded 175 exchanges and cases over 14 profiles

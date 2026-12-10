@@ -1,0 +1,9 @@
+tomcat bad-percent: spring 400 go 400
+tomcat bad-percent-path: spring 400 go 400
+tomcat encoded-slash: spring 400 go 400
+tomcat backslash: spring 400 go 400
+tomcat nul: spring 400 go 400
+tomcat fragment: spring 400 go 400
+tomcat trace: spring 405 go 405
+tomcat no-version: spring 0 go 400
+tomcat huge-header: spring 400 go 400

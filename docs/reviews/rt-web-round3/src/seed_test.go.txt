@@ -1,0 +1,31 @@
+package build
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Build the repository's ordinary two-lane seed. Keep an unedited copy of
+// the runnable jar and executable for a direct and through-Go HTTP comparison.
+func TestReviewRuntimeEntry(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, dir := manifest(t, seed.jar, decisionsFile(""))
+	result, err := Build(m, &Options{Version: "review", Provisional: true, Output: filepath.Join(dir, "out")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range result.State.Plan.Operations {
+		t.Log(op.Name, op.Lane)
+	}
+	for dest, src := range map[string]string{"seed.jar": seed.jar, "seed-server": result.Binary} {
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(os.Getenv("W"), dest), data, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

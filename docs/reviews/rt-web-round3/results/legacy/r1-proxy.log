@@ -1,0 +1,17 @@
+proxy converted-stays: match=true status 200 body "go" upstreamRequests 0
+proxy get-query-repeated: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy encoded-path: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy post-body: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy hop-by-hop: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy chunked: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy expect-100: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy expect-100-body: match=false interim "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:52:55 GMT\r\nContent-Length: 188\r\nConnection: close\r\n\r\njago: not implemented: this request cann"
+proxy upgrade: match=false status 501 body jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived
+
+proxy response-passthrough: match=false status 501 head "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Jago-Not-Converted: the proxy\r\nDate: Thu, 10 Dec 2026 17:53:00 GMT\r\nContent-Length: 188" body "jago: not implemented: this request cannot be forwarded to the Java service as received: the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived\n"

@@ -1,0 +1,9 @@
+qualified inner 7: init-Inner outer arg Inner(7)
+anonymous anon 8: init-Base arg Base(8)
+local 5 6: init-Local arg
+ctor ref made: 
+ctor ref called 9: init-Made Made()
+lambda made: 
+lambda called 4: init-Lazy after
+broken 0 java.lang.ExceptionInInitializerError: null cause java.lang.NumberFormatException: init-Broken
+broken 1 java.lang.NoClassDefFoundError: Could not initialize class cases.clinit_forms.Main$Broken cause java.lang.ExceptionInInitializerError: 

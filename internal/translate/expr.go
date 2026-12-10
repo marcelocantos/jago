@@ -957,6 +957,19 @@ type lvalue struct {
 	// vol marks a volatile field: loads and stores go through
 	// java.VGet and java.VSet.
 	vol bool
+	// late marks a static field whose class the store initialises
+	// (putstatic, JLS 12.4.1): the right-hand side is evaluated first.
+	late bool
+}
+
+// initsAtUse reports whether using the static field s from this code
+// triggers its class's initialisation (staticRef's accessor).
+func (f *fn) initsAtUse(s *frontend.Symbol) bool {
+	if s == nil || !s.Static {
+		return false
+	}
+	c := f.tr.classes[s.Owner]
+	return c != nil && c.hasClinit && c != f.cls
 }
 
 // load reads the Go lvalue target of lv.
@@ -1013,7 +1026,7 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			return lvalue{typ: t, simple: true, code: code}
 		}
 		code, t, vol := f.rawFieldRef(n, nil)
-		return lvalue{typ: t, simple: true, code: code, vol: vol}
+		return lvalue{typ: t, simple: true, code: code, vol: vol, late: f.initsAtUse(n.Sym)}
 	case "MEMBER_SELECT":
 		s := n.Sym
 		qual := n.Child("expression")
@@ -1032,7 +1045,7 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			q, ok := f.staticQualifier(qual)
 			code, t, vol := f.rawFieldRef(n, nil)
 			if !ok {
-				return lvalue{typ: t, simple: true, code: code, vol: vol}
+				return lvalue{typ: t, simple: true, code: code, vol: vol, late: f.initsAtUse(s)}
 			}
 			return lvalue{typ: t, vol: vol, parts: []lvPart{{q, qual}}, build: func(names []string) string {
 				return "(*java.After[any](" + names[0] + ", &" + code + "))"
@@ -1172,7 +1185,7 @@ func (f *fn) assignStmt(n *frontend.Node) string {
 	v, e := n.Child("variable"), n.Child("expression")
 	lv := f.lvalueOf(v, true)
 	rhs := f.exprAs(e, lv.typ)
-	if lv.simple || f.effectFree(e) {
+	if (lv.simple && !lv.late) || f.effectFree(e) {
 		return lv.store(lv.direct(), rhs)
 	}
 	// The target's parts are evaluated before the right-hand side, and

@@ -1395,7 +1395,20 @@ func (f *fn) newApp(c *call, owner *classInfo, enclosing *frontend.Node) (string
 	f.callees[methodKey(owner.name, "<clinit>", "()V")] = true
 	args, _ := f.convertArgs(c, m.params)
 	args = append(f.hiddenArgs(owner, m, enclosing, c.n), args...)
-	return "New_" + owner.goName + m.suffix + "(" + strings.Join(args, ", ") + ")", t
+	code := "New_" + owner.goName + m.suffix + "(" + strings.Join(args, ", ") + ")"
+	// The new instruction initialises the class before the arguments
+	// (and the outer instance) are evaluated (JLS 12.4.1, 15.9.4); New_
+	// initialises it on entry, after Go has evaluated them.
+	if init := tr.clinitCall(owner); init != "" && owner != f.cls {
+		pure := f.effectFree(enclosing)
+		for _, a := range c.args {
+			pure = pure && f.effectFree(a.node)
+		}
+		if !pure {
+			code = "func() *" + owner.goName + " { " + strings.TrimSpace(init) + "; return " + code + " }()"
+		}
+	}
+	return code, t
 }
 
 // hiddenArgs are the leading arguments every constructor of a class

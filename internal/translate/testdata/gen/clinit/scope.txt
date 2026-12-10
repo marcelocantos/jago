@@ -1,0 +1,3 @@
+# Class initialisation order (no model types; the language rule, JLS 12.4.1).
+java/lang/ExceptionInInitializerError
+java/lang/NoClassDefFoundError

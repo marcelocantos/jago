@@ -38,6 +38,12 @@ type Args struct {
 	OutDir string
 	// Release is the --release value; empty lets javac use its default.
 	Release string
+	// JavacArgs are extra javac arguments the application's own build
+	// passes and that change what is compiled: annotation-processor
+	// options above all (-Amapstruct.defaultComponentModel=spring).
+	// The model's cross-check against the built classes fails when
+	// they are missing.
+	JavacArgs []string
 	// WorkDir holds the compiled plugin and javac's class output.
 	WorkDir string
 }
@@ -117,6 +123,7 @@ func Export(args *Args) (*Summary, error) {
 		plugin += " " + abs
 	}
 	argv = append(argv, plugin)
+	argv = append(argv, args.JavacArgs...)
 	if args.Release != "" {
 		argv = append(argv, "--release", args.Release)
 	}

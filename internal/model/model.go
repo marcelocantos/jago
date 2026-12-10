@@ -489,10 +489,22 @@ func (m *Model) CrossCheck() (checked int, missing []string) {
 				// Method references compile to bootstrap arguments.
 				_ = meth
 			}
-			for _, bm := range oc.Decl.Bootstrap {
-				for _, a := range bm.Args {
-					if h, ok := a.(classfile.MethodHandle); ok {
-						have[callKey(Call{Owner: h.Ref.Owner, Name: h.Ref.Name, Desc: h.Ref.Descriptor})]++
+			// Method references compile to bootstrap arguments. Count
+			// them per call site: javac shares one bootstrap entry
+			// between identical references.
+			for _, meth := range oc.Methods {
+				if meth.Decl.Code == nil {
+					continue
+				}
+				for i := range meth.Decl.Code.Refs {
+					r := &meth.Decl.Code.Refs[i]
+					if r.Dynamic == nil || r.Dynamic.Bootstrap >= len(oc.Decl.Bootstrap) {
+						continue
+					}
+					for _, a := range oc.Decl.Bootstrap[r.Dynamic.Bootstrap].Args {
+						if h, ok := a.(classfile.MethodHandle); ok {
+							have[callKey(Call{Owner: h.Ref.Owner, Name: h.Ref.Name, Desc: h.Ref.Descriptor})]++
+						}
 					}
 				}
 			}

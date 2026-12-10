@@ -37,6 +37,8 @@ func runModel(args []string) error {
 	cpFile := fs.String("classpath-file", "", "file listing the compile class path (needed with sources)")
 	work := fs.String("work", "", "work directory for the exported trees (required with sources)")
 	release := fs.String("release", "", "javac --release value")
+	var javacArgs multiFlag
+	fs.Var(&javacArgs, "javac-arg", "an extra javac argument the application's build uses (repeatable), such as -Amapstruct.defaultComponentModel=spring")
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago model [flags] <app.jar> [source root ...]")
 		fmt.Fprintln(fs.Output(), "With no source roots the model is built from class files alone.")
@@ -52,7 +54,7 @@ func runModel(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("model: no application given")
 	}
-	m, sum, err := buildModel(fs.Arg(0), fs.Args()[1:], *cpFile, *work, *release)
+	m, sum, err := buildModel(fs.Arg(0), fs.Args()[1:], *cpFile, *work, *release, javacArgs)
 	if err != nil {
 		return err
 	}
@@ -97,7 +99,7 @@ func runModel(args []string) error {
 
 // buildModel loads the application and, when source roots are given,
 // runs the front end over them.
-func buildModel(jar string, roots []string, cpFile, work, release string) (*model.Model, *frontend.Summary, error) {
+func buildModel(jar string, roots []string, cpFile, work, release string, javacArgs []string) (*model.Model, *frontend.Summary, error) {
 	app, err := appjar.Load(jar, nil)
 	if err != nil {
 		return nil, nil, err
@@ -118,7 +120,7 @@ func buildModel(jar string, roots []string, cpFile, work, release string) (*mode
 		return nil, nil, err
 	}
 	trees := work + "/trees"
-	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Classpath: cp, OutDir: trees, WorkDir: work, Release: release})
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: roots, Classpath: cp, OutDir: trees, WorkDir: work, Release: release, JavacArgs: javacArgs})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -127,4 +129,14 @@ func buildModel(jar string, roots []string, cpFile, work, release string) (*mode
 		return nil, nil, err
 	}
 	return model.Build(app, units), sum, nil
+}
+
+// multiFlag is a repeatable string flag.
+type multiFlag []string
+
+func (m *multiFlag) String() string { return fmt.Sprint([]string(*m)) }
+
+func (m *multiFlag) Set(v string) error {
+	*m = append(*m, v)
+	return nil
 }

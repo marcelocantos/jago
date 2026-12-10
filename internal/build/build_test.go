@@ -86,7 +86,7 @@ func seedApp(t *testing.T) {
 			seed.dir = dir
 			src, _ := filepath.Abs(filepath.Join("testdata", "seedapp"))
 			gradle := func(variant, out string) error {
-				args := []string{"-q", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
+				args := []string{"-q", "--no-daemon", "-p", src, "bootJar", "printClasspath", "-PseedBuildDir=" + out,
 					"--project-cache-dir", filepath.Join(dir, "gradle-project-"+variant), "-g", filepath.Join(dir, "gradle-home")}
 				if variant != "" {
 					args = append(args, "-Pvariant="+variant)

@@ -49,7 +49,7 @@ func probeClasspath(t *testing.T) []string {
 	}
 	t.Cleanup(func() { os.RemoveAll(dir) })
 	src, _ := filepath.Abs(filepath.Join("testdata", "probe"))
-	cmd := exec.Command("gradle", "-q", "-p", src, "printClasspath", "-PprobeBuildDir="+filepath.Join(dir, "build"),
+	cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", src, "printClasspath", "-PprobeBuildDir="+filepath.Join(dir, "build"),
 		"--project-cache-dir", filepath.Join(dir, "gradle-project"), "-g", filepath.Join(dir, "gradle-home"))
 	cmd.Env = append(os.Environ(), "JAVA_HOME="+home)
 	if data, err := cmd.CombinedOutput(); err != nil {

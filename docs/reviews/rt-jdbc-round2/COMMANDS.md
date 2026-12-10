@@ -71,3 +71,21 @@ GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/jd
 JAGO_JDBC_BOOT_LINE=4.2 GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/jdbcr2
 # 7/17 PASS, 10/17 FAIL (Boot 4.2.0)
 ```
+
+## Step 4: Model Files Translate, Build, and Live JVM vs Translated Go Execution
+
+```sh
+JAVA_HOME="$(/usr/libexec/java_home -v 21)" \
+R2_GRADLE_HOME="$(scratch-root)/jago-review-jdbc-r2-record/gradle-home" \
+GOWORK=off go test -v -count=1 -tags jagoreview ./docs/reviews/rt-jdbc-round2/modelr2
+# TestModelProbeR2TranslateBuildAndRunLive: PASS (0 translator diagnostics, CheckBuild PASS on Boot 3.5.16 & 4.2.0; 31/31 live Postgres checks matched JVM byte-for-byte across 169 distinct modelled members)
+# TestPreparedStatementAsStatementWidening: PASS (0 diagnostics, CheckBuild PASS)
+```
+
+## Step 5 & Hygiene Verification / Cleanup
+
+```sh
+GOWORK=off go build ./docs/reviews/rt-jdbc-round2/...
+rm -rf "$(scratch-root)"/jago-review-jdbc-r2-*
+docker ps -a --filter label=jago-review
+```

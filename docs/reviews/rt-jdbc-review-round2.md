@@ -9,7 +9,34 @@
 
 ---
 
-## Verdict: *(IN PROGRESS)*
+## Verdict: **REJECT**
+
+*(Judgement grounded in the measured findings below.)*
+
+The rework (`b36492e`, `12239a9`) made substantial, genuine progress: **8 of 9 Round 1 required changes are fully fixed** (with the 9th mostly fixed aside from doc drift), **all 21 re-recorded Round 1 fix fixtures are genuine** against real Spring Boot 3.5.16, **`rt/tx` passed 5/5 new adversarial transaction scenarios on both Boot lines and 12/12 unchanged Round 1 tests**, and **`packs/models/spring-{jdbc,tx}.yaml` translated 169 distinct modelled members with 0 diagnostics, built on both Boot 3.5.16 and Boot 4.2.0, and matched the real JVM 31/31 byte-for-byte against PostgreSQL**.
+
+However, **`rt/jdbc` cannot be accepted** under `docs/design/runtime-packs.md` ("what a pack does not implement fails loudly by name and never silently behaves differently"). Our 22 new pre-committed adversarial scenarios exposed **10 distinct `rt/jdbc` mismatches** (affecting both Boot 3.5.16 and Boot 4.2.0) — including **silent data loss** on batch generated keys, **silent default-deny violations** on `Optional<T>` `NULL` mapping and `initialization-fail-timeout`, **silent execution of rejected multi-statement batches** (which also diverges between Boot 3.5 / pgjdbc 42.7.11 and Boot 4.2 / pgjdbc 42.7.14), and **direct defects in both new code paths introduced by commit `12239a9`** (Hikari's thread-bag fallback popping LIFO instead of FIFO and leaking Thread A's session state into Thread B; and post-`prepareThreshold` binary getters crashing on `numeric` `Infinity`, shifting `time '24:00:00'` by 24 hours, and returning raw text for `timetz`, `bytea`, and arrays).
+
+### Required Changes for Round 3 Acceptance
+
+1. **R2-1 (Critical — silent data loss): Batch generated keys (`jdbc/r2-batch-generated-keys`).** Populate `st.keys` from returned rows in `pgwire/statement.go` `ExecuteBatch` for both `Statement.RETURN_GENERATED_KEYS` and named key columns (or refuse batch + generated keys by name, never return an empty `ResultSet`).
+2. **R2-2 (Critical — rework `12239a9` pool thread-bag bug): Fix non-owner borrow order in `pgwire/pool.go:275-283` (`jdbc/r2-pool-session-state-and-thread-bag`, `jdbc/r2-exception-translation-exhaustive`).** Match HikariCP's `ConcurrentBag.borrow()`: check the borrower's thread-local list LIFO, then scan the shared idle list **FIFO from index 0** (oldest created connection first) rather than popping `p.idle[len-1]`, so a new thread does not steal another thread's just-returned connection and inherit its session state.
+3. **R2-3 (Critical — rework `12239a9` binary getters): Fix post-`prepareThreshold` getters and `numeric`/`timetz` extremes (`jdbc/r2-binary-threshold-numeric-floats`, `jdbc/r2-binary-threshold-temporal`, `jdbc/r2-binary-threshold-bytea-uuid-arrays-bool`).**
+   - Handle `numeric` `Infinity` and `-Infinity` both pre-threshold (`getObject()` returns `Double`) and post-threshold (no `NumberFormatException` in `binary.go:70`; match pgjdbc's `getString`/`getBoolean`/`getByte..getLong`/`getObject`).
+   - Fix `time '24:00:00'` post-threshold (currently 24 hours off: `1970-01-02` instead of `1970-01-01`).
+   - Implement pgjdbc's binary `getString` formatting (or refuse binary transfer on those types by name) for `timetz` (JVM zone conversion + `DateTimeException` on `24:00:00+00`; also fix pre-threshold `24:00:00+00` `OffsetTime` to `OffsetTime.MAX`), `bytea` (`[B@...`), and arrays (`int2[]`/`int4[]`/`int8[]`/`float4[]`/`float8[]`/`text[]` element quoting + Java float formatting), plus binary `float4`/`int2`/`int4`/`int8` coercion error formatting.
+4. **R2-4 (High — default-deny violation): `Optional<T>` mapping on SQL `NULL` (`jdbc/r2-bean-property-row-mapper-edges`).** In `BeanPropertyRowMapper` and `SimplePropertyRowMapper`, either implement `java.util.Optional` conversion for both non-null values (`Optional.of`) and SQL `NULL` (`Optional.empty`), OR refuse `Optional` properties by name **on `NULL` as well as non-null** (never silently set `null`).
+5. **R2-5 (High — silent batch divergence across Boot lines): `executeBatch` on `SELECT`/`RETURNING` and multi-statement `Statement.addBatch` (`jdbc/r2-batch-returning-and-multi`).**
+   - Return `0` (not `1`) for `PreparedStatement.executeBatch()` entries that return rows (`SELECT`, `INSERT ... RETURNING`).
+   - Do not silently execute and commit multi-statement SQL passed to `Statement.addBatch(...)`; match pgjdbc 42.7.11 (`BatchUpdateException(0100E, [-3, -3])`) on Boot 3.5 and pgjdbc 42.7.14 (`PSQLException(0A000)` before execution) on Boot 4.2, or refuse multi-statement `addBatch` by name.
+6. **R2-6 (Medium — silent Spring/pgjdbc mismatches):**
+   - `BeanPropertySqlParameterSource` on null intermediate path (`:inner.label` when `inner == null`) must throw `org.springframework.beans.NullValueInNestedPathException` instead of `InvalidDataAccessApiUsageException` (`jdbc/r2-named-params-parsing-and-expansion`).
+   - `JdbcClient.sql("   ")` must check `len(sql) == 0` (`Assert.hasLength`), not `TrimSpace`, so whitespace SQL reaches Postgres and produces `DataIntegrityViolationException` (`PSQLException(02000)`), and either make `JdbcClient.stream()` hold the connection until `Stream.close()` or document/refuse unclosed lazy streaming (`jdbc/r2-jdbc-client-edges`).
+   - `PGobject.Equals` must compare `value` only (matching pgjdbc's `PGobject.equals`, `jdbc/r2-pgobject-interval-money-arrays-enums`).
+7. **R2-7 (Medium — config holes & README drift):**
+   - Refuse or implement `spring.datasource.hikari.initialization-fail-timeout=0` and `>1` (`datasource.go:263-267`), `gssEncMode=prefer` (`url.go:124`), and `assumeMinServerVersion` (`url.go:98`).
+   - Preserve or canonicalise mixed-case pgjdbc property names under `SPRING_DATASOURCE_HIKARI_DATA_SOURCE_PROPERTIES_*` env vars (`config.go:116`) instead of failing valid properties like `ApplicationName` as unknown.
+   - Update `rt/jdbc/README.md` to match the actual implementation (`connection-test-query`, `initialization-fail-timeout`, `spring.jdbc.template.*`, `Statement.setMaxRows`, `noEffect` keys, and supported/ignored URL properties).
 
 ---
 
@@ -113,10 +140,35 @@ Audited via [`configr2/r2_config_audit_test.go`](/Users/marcelo/work/github.com/
 
 ## 4. Step 4: Model Files End-to-End Translation, Build, and Runtime Behaviour
 
-*(Pending)*
+We wrote [`modelr2/ModelProbeR2.java`](/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-jdbc-round2/modelr2/ModelProbeR2.java) exercising **169 distinct modelled members** across [`packs/models/spring-jdbc.yaml`](/Users/marcelo/work/github.com/marcelocantos/jago/packs/models/spring-jdbc.yaml) and [`packs/models/spring-tx.yaml`](/Users/marcelo/work/github.com/marcelocantos/jago/packs/models/spring-tx.yaml) — including **every single exception accessor broken in Round 1** (`SQLException.getSQLState`/`getErrorCode`/`getNextException`/`setNextException`, `BatchUpdateException.getUpdateCounts`, `AggregatedBatchUpdateException.getSuccessfulUpdateCounts`/`getOriginalException`, `NestedRuntimeException.getRootCause`/`getMostSpecificCause`/`contains`, `IncorrectResultSizeDataAccessException.getExpectedSize`/`getActualSize`, `BadSqlGrammarException.getSql`/`getSQLException`, `UncategorizedSQLException.getSql`/`getSQLException`, `IncorrectResultSetColumnCountException.getExpectedCount`/`getActualCount`, `InvalidTimeoutException.getTimeout`, `CannotGetJdbcConnectionException(String, SQLException)`, `TransactionSystemException.initApplicationException`/`getApplicationException`/`getOriginalException`), plus `JdbcTemplate`, `JdbcOperations`, `NamedParameterJdbcTemplate`, `JdbcClient` (`StatementSpec`, `ResultQuerySpec`, `MappedQuerySpec`), `SimpleJdbcInsert`, `SingleColumnRowMapper`, `ColumnMapRowMapper`, `BatchPreparedStatementSetter` (anonymous subclass), `ParameterizedPreparedStatementSetter`, `MapSqlParameterSource`, `SqlParameterValue`, `GeneratedKeyHolder`/`KeyHolder`, `DataSource`, `Connection`, `PreparedStatement`, `ResultSet`, `ResultSetMetaData`, `Timestamp`/`Date`/`Time`/`Types`/`PGobject`, `PlatformTransactionManager`/`DataSourceTransactionManager`/`JdbcTransactionManager`, `DefaultTransactionDefinition`/`TransactionDefinition`, `TransactionStatus`/`SavepointManager`, `TransactionTemplate` (`execute` & `executeWithoutResult`), `TransactionSynchronizationManager`, and an application class `RecordingSync` implementing `TransactionSynchronization`.
+
+Driver: [`modelr2/model_probe_r2_test.go`](/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-jdbc-round2/modelr2/model_probe_r2_test.go).
+
+| Check | Result | Evidence kind |
+|---|---|---|
+| Translate `ModelProbeR2` (+ `ModelProbeR2$1`, `ModelProbeR2$RecordingSync`) with `jago` and `translate.CheckBuild` on **Boot 3.5.16** | **PASS** — 0 translator diagnostics, 0 `NotEmitted`, 0 `go build` errors | Measured |
+| Translate `ModelProbeR2` (+ nested classes) with `jago` and `translate.CheckBuild` on **Boot 4.2.0** | **PASS** — 0 translator diagnostics, 0 `NotEmitted`, 0 `go build` errors | Measured |
+| `TestPreparedStatementAsStatementWidening` (`Statement st = con.prepareStatement("SELECT 1")`) | **PASS** — 0 translator diagnostics, 0 `go build` errors | Measured |
+| **Live PostgreSQL 16 execution:** Real JVM (JDK 21 + Spring Boot 3.5.16 + pgjdbc 42.7.11) vs **jago-translated Go binary** (`ModelProbeR2.runLive`, 31 live checks exercising 145 modelled members) | **31/31 MATCH byte-for-byte** (checks `01-tpl-settings` through `30-jdbc-ops`, including live `EmptyResultDataAccessException`, `IncorrectResultSetColumnCountException`, `BadSqlGrammarException`, `DuplicateKeyException`, `BatchUpdateException`, `AggregatedBatchUpdateException`, `InvalidTimeoutException`, savepoints, `TransactionSynchronization` callbacks, `TransactionTemplate.executeWithoutResult`, and manual `PlatformTransactionManager` commit/rollback) | Measured |
+| Maker's `packs/probes/springjdbc` (`TestModelProbe`) on Boot 3.5.16 & Boot 4.2.0 | **PASS** on both (733 modelled members of 112 classes) | Measured |
 
 ---
 
 ## 5. Step 5: Both Boot Lines (Boot 3.5.16 and Boot 4.2.0)
 
-*(Pending)*
+`rt/jdbc/README.md` claims fidelity on two Boot lines: **Boot 3.5** (Spring Boot 3.5.16, Spring Framework 6.2.19, HikariCP 6.3.3, pgjdbc 42.7.11) and **Boot 4.2** (Spring Boot 4.2.0, Spring Framework 7.1.0, HikariCP 7.0.2, pgjdbc 42.7.14).
+
+| Suite / Probe | Boot 3.5.16 | Boot 4.2.0 | Evidence kind |
+|---|---|---|---|
+| Maker's `rt/jdbc` + `rt/tx` fixture suites (70 JDBC + 58 TX) | **128/128 PASS** | **128/128 PASS** | Measured |
+| Maker's `packs/probes/springjdbc` (733 members / 112 classes) | **PASS** | **PASS** | Measured |
+| Review Step 4 `ModelProbeR2` (169 members translate + build) | **PASS** | **PASS** | Measured |
+| Review Step 3 TX scenarios (5 new scenarios) | **5/5 MATCH** | **5/5 MATCH** | Measured |
+| Review Step 3 JDBC scenarios (17 new scenarios) | **6 MATCH, 10 MISMATCH, 1 transcript-only conn-ID mismatch** | **7 MATCH, 10 MISMATCH** | Measured |
+
+**Notable Boot 3.5 vs Boot 4.2 divergence uncovered (`jdbc/r2-batch-returning-and-multi`, step `static-batch-multi-stmt`):**
+- On **Boot 3.5.16 (pgjdbc 42.7.11)**, `Statement.addBatch("INSERT INTO audit (what) VALUES ('ms1'); INSERT INTO audit (what) VALUES ('ms2')")` followed by `addBatch("INSERT ... ('ms3')")` and `executeBatch()` sends all 3 statements and then fails with `DataIntegrityViolationException` wrapping `BatchUpdateException(sql_state=0100E, update_counts=[-3, -3], "Batch entry 2 <unknown> was aborted: Too many update results were returned.")` (leaving `ms1..ms3` committed in autocommit).
+- On **Boot 4.2.0 (pgjdbc 42.7.14)**, pgjdbc rejects the multi-statement `addBatch` call client-side with `UncategorizedSQLException` wrapping `PSQLException(sql_state=0A000, "Multi-statement SQL is not supported in Statement.addBatch(); call addBatch() once per statement instead.")`, **never sending or inserting `ms1..ms3`**.
+- **`rt/jdbc` misses both**: it silently executes all 3 statements and returns `[1, 1, 1]` on both Boot lines.
+
+*(Repo hygiene check: `GOWORK=off go build ./docs/reviews/rt-jdbc-round2/...` verified clean with zero errors — all `docs/reviews/rt-jdbc-round2/` Go packages are isolated one package per directory under `//go:build jagoreview`. All `$(scratch-root)/jago-review-jdbc-r2-*` scratch directories and `jago-review`-labeled Docker containers have been removed.)*

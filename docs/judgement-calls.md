@@ -1865,3 +1865,53 @@ for request shapes such as a conditional GET).
 findings (rejected: finding 8 breaks the hybrid outright).
 
 **Reversal cost.** None.
+
+## J41. The security pack is rejected a third time, on an authorization bypass; the cycle ends and the bypass goes back once
+
+**Question.** The third review of `rt/security` (Grok 4.7,
+`docs/reviews/rt-security-review-round3.md`, fb6a8d64, on the tree
+frozen at 5f52606f) says REJECT on one required change. J35 ends the
+cycle. What is done with it?
+
+**What the review measured.** The round 2 reviewer's whole corpus now
+matches: 1,785 of 1,785 exchanges on four lines (267 differed in round
+2), with 40 refused by name; re-recorded fixtures are byte-identical;
+two fresh path-generator seeds give no admit or deny disagreement. On
+an unseen thirteen-chain configuration run through the translator and
+the shipping web container, 80 exchanges per line: Boot 4.0, 4.1 and
+4.2 each give 77 matches, 2 other differences and **1 request Go
+admits that Spring denies**; Boot 3.5 gives 10 matches and 70 other
+differences (68 of them an extra `Vary` header), no admit, no deny.
+One cause: the pack installs `CorsFilter` on every chain when a CORS
+source bean exists, on the strength of a code comment about what
+Spring does; Spring installs it only on chains created after the bean
+is first instantiated, two of the thirteen here. On Framework 7 the
+filter answers a preflight for an unconfigured path with 200 and stops
+the chain, so an unauthenticated `OPTIONS` to a protected path is 401
+in Spring and 200 in Go. Not run by the reviewer: the two encoder
+differentials (a 22-row sample instead), a third path seed (the
+generator panicked on it), and the round 2 servlet-wrapper case.
+
+**Choice.** The verdict stands; no fourth review. The bypass goes back
+once to the pack's Opus 5.5 maker, with the class it belongs to: every
+place Spring Security's behaviour depends on which beans exist, their
+declared type or creation order is to be listed, and each row either
+recorded from Spring or refused by name. The check is the reviewer's
+configuration and request list, unmodified, rerun by someone other
+than the maker. Reported as "repaired after rejection, not
+re-reviewed".
+
+**Why this one matters more than its size.** A converted service whose
+security layer admits what the original denied is the failure this
+project exists to prevent, and this is the third round in which a
+reviewer's first unseen configuration found a difference. Until a
+repaired tree passes an independent review, no conversion of a secured
+operation should be called safe on this pack, and the final report
+says so. The demonstration service's three operations are reached
+through this pack.
+
+**Alternatives.** A fourth review (rejected: J35, though of all the
+pieces this is the one I would send back for review first in a second
+pass); leaving the bypass (rejected).
+
+**Reversal cost.** None.

@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 )
 
@@ -90,10 +91,8 @@ func (ix *Index) Operations() []Operation {
 			if !ix.IsA(name, iface) {
 				continue
 			}
-			for _, m := range ix.declaredAndInherited(name) {
-				if m.Name == method && m.Access&classfile.AccAbstract == 0 {
-					out = append(out, Operation{Name: "message " + name + "." + m.Name, Kind: "listener", Class: name, Method: m.Name + m.Descriptor})
-				}
+			for _, m := range ix.callbackMethods(name, iface, method) {
+				out = append(out, Operation{Name: "message " + name + "." + m.Name, Kind: "listener", Class: name, Method: m.Name + m.Descriptor})
 			}
 		}
 
@@ -175,6 +174,75 @@ var messageCallbacks = map[string]string{
 	"org/springframework/web/socket/handler/AbstractWebSocketHandler": "handleTextMessage",
 	"org/springframework/messaging/MessageHandler":                    "handleMessage",
 	"org/eclipse/paho/client/mqttv3/MqttCallback":                     "messageArrived",
+}
+
+// callbackMethods returns the methods of an application class that a
+// framework calls through one method of an interface. Only code the
+// application wrote is an entry point: a concrete method inherited from
+// a framework class (TextWebSocketHandler.handleMessage, which
+// dispatches to handleTextMessage) is the framework's. Of several
+// methods of that name, the one with the interface method's own
+// descriptor is the one called; a typed overload beside it is a
+// template the callback calls, not a second entry point. Where no
+// method has the interface's descriptor (a generic interface, whose
+// erased method the class implements through a bridge), the methods
+// with as many parameters as the interface's method stand for it.
+func (ix *Index) callbackMethods(class, iface, method string) []*classfile.Member {
+	var named []*classfile.Member
+	seen := map[string]bool{}
+	for e, ok := ix.App.Classes[class]; ok && e.Origin == appjar.OriginApp; e, ok = ix.App.Classes[e.Class.Super] {
+		for _, m := range e.Class.Methods {
+			if m.Name != method || m.Access&(classfile.AccAbstract|classfile.AccSynthetic|classfile.AccBridge|classfile.AccStatic) != 0 || seen[m.Descriptor] {
+				continue
+			}
+			seen[m.Descriptor] = true
+			named = append(named, m)
+		}
+	}
+	declared := map[string]bool{}
+	arity := map[int]bool{}
+	if e, ok := ix.App.Classes[iface]; ok {
+		for _, m := range e.Class.Methods {
+			if m.Name == method {
+				declared[m.Descriptor] = true
+				arity[len(parameters(m.Descriptor))] = true
+			}
+		}
+	}
+	if len(declared) == 0 {
+		return named
+	}
+	var exact, sameArity []*classfile.Member
+	for _, m := range named {
+		if declared[m.Descriptor] {
+			exact = append(exact, m)
+		} else if arity[len(parameters(m.Descriptor))] {
+			sameArity = append(sameArity, m)
+		}
+	}
+	if len(exact) > 0 {
+		return exact
+	}
+	return sameArity
+}
+
+// parameters splits a method descriptor's parameter list into its
+// field descriptors.
+func parameters(desc string) []string {
+	var out []string
+	i := strings.IndexByte(desc, '(') + 1
+	for i < len(desc) && desc[i] != ')' {
+		start := i
+		for desc[i] == '[' {
+			i++
+		}
+		if desc[i] == 'L' {
+			i += strings.IndexByte(desc[i:], ';')
+		}
+		i++
+		out = append(out, desc[start:i])
+	}
+	return out
 }
 
 // declaredAndInherited returns a class's methods, those it inherits

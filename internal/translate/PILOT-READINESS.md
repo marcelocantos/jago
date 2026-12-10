@@ -8,51 +8,33 @@ Front end: 119 units, 23885 of 23885 expressions typed, 2590 of 2590 calls resol
 
 | Operation | Handler | Closure methods | Translated | Stubbed | Tainted |
 | --- | --- | --- | --- | --- | --- |
-| `GET /api/owners` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.listOwners(Ljava/lang/String;)Lorg/springframework/http/ResponseEntity;` | 189 | 165 | 15 | 4 |
-| `POST /api/owners` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.addOwner(Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;` | 180 | 163 | 10 | 2 |
-| `POST /api/owners/{ownerId}/pets/{petId}/visits` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.addVisitToOwner(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;` | 126 | 110 | 9 | 2 |
+| `GET /api/owners` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.listOwners(Ljava/lang/String;)Lorg/springframework/http/ResponseEntity;` | 185 | 175 | 2 | 3 |
+| `POST /api/owners` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.addOwner(Lorg/springframework/samples/petclinic/rest/dto/OwnerFieldsDto;)Lorg/springframework/http/ResponseEntity;` | 176 | 168 | 1 | 2 |
+| `POST /api/owners/{ownerId}/pets/{petId}/visits` | `org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1.addVisitToOwner(Ljava/lang/Integer;Ljava/lang/Integer;Lorg/springframework/samples/petclinic/rest/dto/VisitFieldsDto;)Lorg/springframework/http/ResponseEntity;` | 122 | 114 | 1 | 2 |
 
-Union of the closures: 49 classes with source, 229 methods requested; 201 translated clean, 20 stubbed (a diagnostic in the body), 8 tainted (translated, but reaching a stub).
+Union of the closures: 48 classes with source, 225 methods requested; 213 translated clean, 4 stubbed (a diagnostic in the body), 8 tainted (translated, but reaching a stub).
 
 A method counts as translated when it has a Go body and nothing it can reach is a stub. Advised methods (transactional, secured) were not marked: the generators pass that list, and it changes only which calls go through `__proxy`.
 
 ## Closures of the operations: diagnostics
 
-46 diagnostics.
+11 diagnostics.
 
 ### The translator's: language constructs (0 kinds)
 
 None.
 
-### The packs': constructs waiting on a framework type (2 kinds)
+### The packs': constructs waiting on a framework type (0 kinds)
 
 The translator encodes these constructs; each is refused here because the framework type it involves has no model entry yet, or one that does not say how (no `embed` for a base class, no functional method or `lambda:` entry for a callback interface).
 
-- 1 × **org.springframework.data.*: unsupported-construct**
-  - `org/springframework/samples/petclinic/repository/jdbc/JdbcPetVisitExtractor.java:29` class extends org.springframework.data.jdbc.core.OneToManyResultSetExtractor, which no pack models as extendable
-- 1 × **spring-jdbc: unsupported-construct: conversion**
-  - `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:142` conversion: org.springframework.samples.petclinic.repository.jdbc.JdbcPetVisitExtractor as org.springframework.jdbc.core.ResultSetExtractor: no implementation of extractData(Ljava/sql/ResultSet;)Ljava/lang/Object; found
+None.
 
 ### The translator's: JDK members and types not modelled (0)
 
 None.
 
-### The packs': framework members and types not modelled (30)
-
-**io.swagger.v3.*** (12 members, 14 uses)
-
-- 2 × `type io.swagger.v3.oas.models.info.Contact` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:54`)
-- 2 × `type io.swagger.v3.oas.models.info.License` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:62`)
-- 1 × `io.swagger.v3.oas.models.OpenAPI.info(Lio.swagger.v3.oas.models.info.Info;)Lio.swagger.v3.oas.models.OpenAPI;` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:41`)
-- 1 × `io.swagger.v3.oas.models.info.Contact()V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:55`)
-- 1 × `io.swagger.v3.oas.models.info.Contact.setEmail(Ljava.lang.String;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:57`)
-- 1 × `io.swagger.v3.oas.models.info.Contact.setName(Ljava.lang.String;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:56`)
-- 1 × `io.swagger.v3.oas.models.info.Contact.setUrl(Ljava.lang.String;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:58`)
-- 1 × `io.swagger.v3.oas.models.info.License()V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:63`)
-- 1 × `io.swagger.v3.oas.models.info.License.setExtensions(Ljava.util.Map;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:66`)
-- 1 × `io.swagger.v3.oas.models.info.License.setName(Ljava.lang.String;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:64`)
-- 1 × `io.swagger.v3.oas.models.info.License.setUrl(Ljava.lang.String;)V` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:65`)
-- 1 × `type io.swagger.v3.oas.models.OpenAPI` (first at `org/springframework/samples/petclinic/config/SwaggerConfig.java:39`)
+### The packs': framework members and types not modelled (6)
 
 **jakarta.persistence.EntityManager.*** (3 members, 6 uses)
 
@@ -66,61 +48,34 @@ None.
 - 2 × `type jakarta.persistence.Query` (first at `org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl.java:63`)
 - 1 × `jakarta.persistence.Query.setParameter(Ljava.lang.String;Ljava.lang.Object;)Ljakarta.persistence.Query;` (first at `org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl.java:64`)
 
-**org.slf4j.Logger.*** (4 members, 4 uses)
-
-- 1 × `org.slf4j.Logger.debug(Ljava.lang.String;Ljava.lang.Throwable;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:104`)
-- 1 × `org.slf4j.Logger.debug(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:140`)
-- 1 × `org.slf4j.Logger.error(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:83`)
-- 1 × `org.slf4j.Logger.warn(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:100`)
-
-**org.slf4j.LoggerFactory.*** (1 members, 1 uses)
-
-- 1 × `org.slf4j.LoggerFactory.getLogger(Ljava.lang.Class;)Lorg.slf4j.Logger;` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:50`)
-
-**org.springframework.jdbc.*** (5 members, 12 uses)
-
-- 3 × `org.springframework.jdbc.core.BeanPropertyRowMapper.newInstance(Ljava.lang.Class;)Lorg.springframework.jdbc.core.BeanPropertyRowMapper;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:88`)
-- 3 × `type org.springframework.jdbc.core.BeanPropertyRowMapper` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:88`)
-- 2 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.executeAndReturnKey(Lorg.springframework.jdbc.core.namedparam.SqlParameterSource;)Ljava.lang.Number;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:155`)
-- 2 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.usingGeneratedKeyColumns([Ljava.lang.String;)Lorg.springframework.jdbc.core.simple.SimpleJdbcInsert;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:67`)
-- 2 × `type org.springframework.jdbc.core.simple.SimpleJdbcInsert` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:67`)
-
-**org.springframework.orm.*** (2 members, 2 uses)
-
-- 1 × `org.springframework.orm.ObjectRetrievalFailureException(Ljava.lang.Class;Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/util/EntityUtils.java:51`)
-- 1 × `type org.springframework.orm.ObjectRetrievalFailureException` (first at `org/springframework/samples/petclinic/util/EntityUtils.java:51`)
-
 
 ## Go build of the emitted closure
 
-The emitted package compiles against this repository's runtime packages (`go build`, stubs included).
+failed to run: translate: go build failed:
+# github.com/marcelocantos/jago/rt/jdbc/internal/pgwire
+/Users/marcelo/work/github.com/marcelocantos/jago/rt/jdbc/internal/pgwire/conn.go:97:8: undefined: warmCache
+/Users/marcelo/work/github.com/marcelocantos/jago/rt/jdbc/internal/pgwire/conn.go:138:69: undefined: newWarmCache
+/Users/marcelo/work/github.com/marcelocantos/jago/rt/jdbc/internal/pgwire/querycache.go:125:21: f.Format undefined (type Field has no field or method Format)
+
 
 # Whole application
 
-Every class with source (123 classes), every method: 837 methods emitted, 135 stubbed, 66 tainted. This is wider than the pilot needs; it shows what the next operations will meet.
+Every class with source (123 classes), every method: 837 methods emitted, 93 stubbed, 65 tainted. This is wider than the pilot needs; it shows what the next operations will meet.
 
 ## Whole application: diagnostics
 
-661 diagnostics.
+560 diagnostics.
 
 ### The translator's: language constructs (0 kinds)
 
 None.
 
-### The packs': constructs waiting on a framework type (7 kinds)
+### The packs': constructs waiting on a framework type (3 kinds)
 
 The translator encodes these constructs; each is refused here because the framework type it involves has no model entry yet, or one that does not say how (no `embed` for a base class, no functional method or `lambda:` entry for a callback interface).
 
-- 2 × **org.springframework.jdbc.*: unsupported-construct**
-  - `org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl.java:91` class extends org.springframework.jdbc.core.BeanPropertyRowMapper, which no pack models as extendable
 - 1 × **org.springframework.boot.*: unsupported-construct**
   - `org/springframework/samples/petclinic/PetClinicApplication.java:7` class extends org.springframework.boot.web.servlet.support.SpringBootServletInitializer, which no pack models as extendable
-- 1 × **org.springframework.data.*: unsupported-construct**
-  - `org/springframework/samples/petclinic/repository/jdbc/JdbcPetVisitExtractor.java:29` class extends org.springframework.data.jdbc.core.OneToManyResultSetExtractor, which no pack models as extendable
-- 1 × **org.springframework.orm.*: unsupported-construct: catch**
-  - `org/springframework/samples/petclinic/service/ClinicServiceImpl.java:260` catch: a catch of Lorg/springframework/orm/ObjectRetrievalFailureException;
-- 1 × **spring-jdbc: unsupported-construct: conversion**
-  - `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:142` conversion: org.springframework.samples.petclinic.repository.jdbc.JdbcPetVisitExtractor as org.springframework.jdbc.core.ResultSetExtractor: no implementation of extractData(Ljava/sql/ResultSet;)Ljava/lang/Object; found
 - 1 × **tools.jackson.core.*: unsupported-construct: cast**
   - `org/springframework/samples/petclinic/rest/controller/BindingErrorsResponse.java:88` cast: a cast to Ltools/jackson/core/JacksonException;
 - 1 × **tools.jackson.core.*: unsupported-construct: catch**
@@ -130,7 +85,7 @@ The translator encodes these constructs; each is refused here because the framew
 
 None.
 
-### The packs': framework members and types not modelled (85)
+### The packs': framework members and types not modelled (70)
 
 **io.swagger.v3.*** (12 members, 14 uses)
 
@@ -195,17 +150,6 @@ None.
 - 2 × `org.aspectj.lang.ProceedingJoinPoint.proceed()Ljava.lang.Object;` (first at `org/springframework/samples/petclinic/util/CallMonitoringAspect.java:84`)
 - 1 × `type org.aspectj.lang.ProceedingJoinPoint` (first at `org/springframework/samples/petclinic/util/CallMonitoringAspect.java:78`)
 
-**org.slf4j.Logger.*** (4 members, 4 uses)
-
-- 1 × `org.slf4j.Logger.debug(Ljava.lang.String;Ljava.lang.Throwable;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:104`)
-- 1 × `org.slf4j.Logger.debug(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:140`)
-- 1 × `org.slf4j.Logger.error(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:83`)
-- 1 × `org.slf4j.Logger.warn(Ljava.lang.String;[Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:100`)
-
-**org.slf4j.LoggerFactory.*** (1 members, 1 uses)
-
-- 1 × `org.slf4j.LoggerFactory.getLogger(Ljava.lang.Class;)Lorg.slf4j.Logger;` (first at `org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java:50`)
-
 **org.springframework.boot.*** (1 members, 1 uses)
 
 - 1 × `org.springframework.boot.SpringApplication.run(Ljava.lang.Class;[Ljava.lang.String;)Lorg.springframework.context.ConfigurableApplicationContext;` (first at `org/springframework/samples/petclinic/PetClinicApplication.java:11`)
@@ -234,22 +178,6 @@ None.
 - 129 × `org.springframework.http.MediaType.isCompatibleWith(Lorg.springframework.http.MediaType;)Z` (first at `org/springframework/samples/petclinic/rest/api/OopsApi.java:81`)
 - 37 × `org.springframework.http.MediaType.parseMediaTypes(Ljava.lang.String;)Ljava.util.List;` (first at `org/springframework/samples/petclinic/rest/api/OopsApi.java:80`)
 - 37 × `type org.springframework.http.MediaType` (first at `org/springframework/samples/petclinic/rest/api/OopsApi.java:80`)
-
-**org.springframework.jdbc.*** (8 members, 73 uses)
-
-- 26 × `type org.springframework.jdbc.core.BeanPropertyRowMapper` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:88`)
-- 25 × `org.springframework.jdbc.core.BeanPropertyRowMapper.newInstance(Ljava.lang.Class;)Lorg.springframework.jdbc.core.BeanPropertyRowMapper;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:88`)
-- 7 × `type org.springframework.jdbc.core.simple.SimpleJdbcInsert` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:67`)
-- 6 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.executeAndReturnKey(Lorg.springframework.jdbc.core.namedparam.SqlParameterSource;)Ljava.lang.Number;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:155`)
-- 6 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.usingGeneratedKeyColumns([Ljava.lang.String;)Lorg.springframework.jdbc.core.simple.SimpleJdbcInsert;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:67`)
-- 1 × `org.springframework.jdbc.core.BeanPropertyRowMapper(Ljava.lang.Class;)V` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcSpecialtyRepositoryImpl.java:83`)
-- 1 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.execute(Lorg.springframework.jdbc.core.namedparam.SqlParameterSource;)I` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcUserRepositoryImpl.java:43`)
-- 1 × `org.springframework.jdbc.core.simple.SimpleJdbcInsert.withTableName(Ljava.lang.String;)Lorg.springframework.jdbc.core.simple.SimpleJdbcInsert;` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcUserRepositoryImpl.java:31`)
-
-**org.springframework.orm.*** (2 members, 18 uses)
-
-- 9 × `org.springframework.orm.ObjectRetrievalFailureException(Ljava.lang.Class;Ljava.lang.Object;)V` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:130`)
-- 9 × `type org.springframework.orm.ObjectRetrievalFailureException` (first at `org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java:130`)
 
 **org.springframework.util.*** (5 members, 5 uses)
 

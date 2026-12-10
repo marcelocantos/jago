@@ -51,11 +51,13 @@ Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
   `TestWordBreaksAgainstJDK` (18,775), `TestFdlibmHasNoFusedMultiplyAdd`
   (the compiler's output for a fused instruction).
 - [PILOT-READINESS.md](PILOT-READINESS.md): the pilot service
-  (spring-petclinic-rest), as measured by the first maker. It has not
-  been run again since the repairs; the repairs refuse more than before
-  (a `==` on two `Object`s, a narrower array passed to an application
-  varargs method, a constant region zone id), so its numbers can only
-  have gone down.
+  (spring-petclinic-rest), run again after the repairs: in the closures
+  of its three operations and in the whole application no diagnostic is
+  the translator's (the refusals added by the repairs reach none of its
+  code); of the 225 methods in the three closures 213 are translated
+  clean, the rest wait on framework members the packs have yet to model.
+  The emitted closure compiles (`go build`) against this repository's
+  runtime.
 
 The recorded outputs are never edited by hand:
 

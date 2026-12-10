@@ -32,9 +32,18 @@ type Report struct {
 	SeamTypes    []SeamType    `json:"seam_types"`
 	SeamMembers  []SeamMember  `json:"seam_members"`
 	Participants []Participant `json:"participants"`
-	KeptLibrary  []string      `json:"kept_library_classes"`
-	Missing      []string      `json:"missing_classes"`
-	Skipped      []string      `json:"unparsed_class_files"`
+	// JDKMembers are the JDK fields and methods kept code uses. The
+	// JDK is default-denied like a framework: a member with no model
+	// entry is open. The primitives above are the members known to
+	// load or choose code; this list is what makes the sweep complete
+	// for the ones nobody has classified. A JDK member is matched by
+	// the owner named at the call, so a member inherited from a
+	// modelled supertype is reported open: over-reporting, never the
+	// reverse.
+	JDKMembers  []SeamMember `json:"jdk_members"`
+	KeptLibrary []string     `json:"kept_library_classes"`
+	Missing     []string     `json:"missing_classes"`
+	Skipped     []string     `json:"unparsed_class_files"`
 }
 
 // Summary counts the report.
@@ -46,6 +55,7 @@ type Summary struct {
 	SeamTypes          map[string]int `json:"seam_types_by_status"`
 	SeamMembers        map[string]int `json:"seam_members_by_status"`
 	SeamByFramework    map[string]int `json:"seam_types_by_framework"`
+	JDKMembers         map[string]int `json:"jdk_members_by_status"`
 	Participants       map[string]int `json:"participants_by_kind"`
 	OpenSites          int            `json:"open_sites"`
 }
@@ -110,12 +120,13 @@ type Participant struct {
 }
 
 type sweeper struct {
-	benign  map[string]bool
-	app     *appjar.App
-	cat     *packs.Catalog
-	model   *packs.Model
-	kept    map[string]bool
-	missing map[string]bool
+	jdkMembers map[string]*SeamMember
+	benign     map[string]bool
+	app        *appjar.App
+	cat        *packs.Catalog
+	model      *packs.Model
+	kept       map[string]bool
+	missing    map[string]bool
 }
 
 // Run sweeps a loaded application.
@@ -148,6 +159,7 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 	typeUses := map[string]map[string]bool{}
 	typeBy := map[string]map[string]bool{}
 	members := map[string]*SeamMember{}
+	s.jdkMembers = map[string]*SeamMember{}
 	noteType := func(from, name, use string) {
 		name = elementClass(name)
 		if name == "" {
@@ -240,6 +252,14 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		sort.Slice(m.Sites, func(i, j int) bool { return m.Sites[i].key() < m.Sites[j].key() })
 		rep.SeamMembers = append(rep.SeamMembers, *m)
 	}
+	for _, m := range s.jdkMembers {
+		sort.Slice(m.Sites, func(i, j int) bool { return m.Sites[i].key() < m.Sites[j].key() })
+		rep.JDKMembers = append(rep.JDKMembers, *m)
+	}
+	if rep.JDKMembers == nil {
+		rep.JDKMembers = []SeamMember{}
+	}
+	sort.Slice(rep.JDKMembers, func(i, j int) bool { return rep.JDKMembers[i].Member < rep.JDKMembers[j].Member })
 	sort.Slice(rep.SeamTypes, func(i, j int) bool { return rep.SeamTypes[i].Type < rep.SeamTypes[j].Type })
 	sort.Slice(rep.SeamMembers, func(i, j int) bool { return rep.SeamMembers[i].Member < rep.SeamMembers[j].Member })
 	sort.Slice(rep.Primitives, func(i, j int) bool {
@@ -453,7 +473,12 @@ func (s *sweeper) memberRef(m classfile.MemberRef, w Where, members map[string]*
 	}
 	fw := s.frameworkOf(owner)
 	if fw == "" {
-		return
+		if _, onPath := s.app.Classes[owner]; onPath || !isJDK(owner) || s.kept[owner] {
+			return
+		}
+		// The JDK, default-denied.
+		fw = "jdk"
+		members = s.jdkMembers
 	}
 	key := m.String()
 	sm := members[key]
@@ -824,6 +849,10 @@ func (s *sweeper) summarise(rep *Report) {
 	}
 	for _, p := range rep.Participants {
 		sum.Participants[p.Kind]++
+	}
+	sum.JDKMembers = map[string]int{}
+	for _, m := range rep.JDKMembers {
+		sum.JDKMembers[m.Status]++
 	}
 	rep.Summary = sum
 }

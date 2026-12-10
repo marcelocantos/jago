@@ -265,6 +265,15 @@ primitives:
   - {owner: java/io/ObjectInputStream, name: readObject, category: deserialisation, static: never}
   - {owner: java/io/ObjectInputStream, name: readUnshared, category: deserialisation, static: never}
   - {owner: java/beans/XMLDecoder, name: <init>, category: deserialisation, static: never}
+  # Found by round 4 of the T4 review.
+  - {owner: javax/xml/parsers/DocumentBuilderFactory, name: newNSInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/parsers/SAXParserFactory, name: newNSInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/sql/rowset/RowSetProvider, name: newFactory, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: org/xml/sax/helpers/XMLReaderFactory, name: createXMLReader, category: class-load, static: never, when: ["(Ljava/lang/String;)"]}
+  - {owner: javax/swing/UIManager, name: setLookAndFeel, category: class-load, static: never, when: ["(Ljava/lang/String;)"]}
+  - {owner: java/awt/datatransfer/DataFlavor, name: <init>, category: class-load, static: never, when: ["(Ljava/lang/String;)", "(Ljava/lang/String;Ljava/lang/String;)", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/crypto/SealedObject, name: getObject, category: deserialisation, static: never}
+  - {owner: java/security/SignedObject, name: getObject, category: deserialisation, static: never}
   # JAXP factories: only the overloads that take an implementation
   # class name load code by name.
   - {owner: javax/xml/parsers/DocumentBuilderFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
@@ -290,6 +299,7 @@ dynamic_types:
   - javax/management/loading/MLet
   - javax/management/loading/PrivateMLet
   - java/util/ResourceBundle$Control
+  - java/util/spi/AbstractResourceBundleProvider
   - java/lang/Module
   - java/lang/ModuleLayer
   - java/util/ServiceLoader

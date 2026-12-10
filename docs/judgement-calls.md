@@ -244,16 +244,34 @@ the JAXP factory overloads that take an implementation class name,
 `java.lang.foreign` library lookups, and `defaultReadObject` and
 `readFields`, which had been listed as benign. All are now reported.
 
-**Still true and still a limit, by name** (round 3 judged these
-disclosed limits, not defects): other `java.lang.Class` methods
+**After round 4 (`docs/reviews/T4-review-round4.md`),** which found
+seven more (`newNSInstance`, `RowSetProvider.newFactory`,
+`XMLReaderFactory.createXMLReader`, `UIManager.setLookAndFeel`,
+`DataFlavor(String)`, `AbstractResourceBundleProvider`, `SealedObject`
+and `SignedObject.getObject`): these are now reported as primitives.
+Four rounds each found entry points a list had missed, so the sweep
+no longer relies on the list for completeness. **The JDK is now
+default-denied like a framework**: the report has a fourth list,
+`jdk_members`, of every JDK field and method kept code uses, each
+resolved by a pack (the JDK model the translator maintains in
+`packs/models/jdk-*.yaml`) or open. The primitives list is the
+classified part (it says what kind of entry point a call is and when
+a constant resolves it); `jdk_members` is what guarantees that a JDK
+call nobody has classified is still reported. It over-reports: a JDK
+member is matched by the owner named at the call, so a member
+inherited from a modelled supertype shows as open.
+
+**Entry points the primitives list does not classify, by name**
+(round 3 and round 4 judged these disclosed limits; each now appears
+in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods
 (`getNestHost`, `getPermittedSubclasses`, `getClasses`,
 `getClassLoader` and the like); context class loaders;
 `Charset.forName`; `MessageDigest`, `KeyFactory` and
 `Cipher.getInstance`; `DriverManager`; the no-argument JAXP factories
 and factory ids set through system properties; `System.setProperty`
 of provider keys; `ToolProvider.findFirst`; `ObjectInputFilter`; URL
-handlers; XSLT extension functions inside a stylesheet. The sweep does
-not flag these. Service providers that a dependency jar registers under `META-INF/services`
+handlers; XSLT extension functions inside a stylesheet (the last is
+data, not a call, and is not reported at all). Service providers that a dependency jar registers under `META-INF/services`
 are not pulled into kept code; the `ServiceLoader` call that would run
 them is what is reported.
 

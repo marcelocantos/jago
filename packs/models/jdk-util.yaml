@@ -410,6 +410,7 @@ types:
       "hash([Ljava/lang/Object;)I": {go: "java.ObjectsHash($0)"}
       "hashCode(Ljava/lang/Object;)I": {go: "java.ObjectsHashCode($0)"}
       "toString(Ljava/lang/Object;)Ljava/lang/String;": {go: "java.Str($0)"}
+      "toString(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;": {go: "java.ObjectsToStringOr($0, $1)"}
       "isNull(Ljava/lang/Object;)Z": {go: "($0 == nil)"}
       "nonNull(Ljava/lang/Object;)Z": {go: "($0 != nil)"}
       "requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;": {go: "java.RequireNonNull($0)"}
@@ -600,3 +601,46 @@ types:
     members:
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
       "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+
+  java/net/URI:
+    go: "*java.URI"
+    is: "*java.URI"
+    members:
+      "<init>(Ljava/lang/String;)V": {go: "java.NewURI($0)"}
+      "create(Ljava/lang/String;)Ljava/net/URI;": {go: "java.URICreate($0)"}
+      "getScheme()Ljava/lang/String;": {go: GetScheme}
+      "getSchemeSpecificPart()Ljava/lang/String;": {go: GetSchemeSpecificPart}
+      "getRawSchemeSpecificPart()Ljava/lang/String;": {go: GetRawSchemeSpecificPart}
+      "getAuthority()Ljava/lang/String;": {go: GetAuthority}
+      "getRawAuthority()Ljava/lang/String;": {go: GetRawAuthority}
+      "getUserInfo()Ljava/lang/String;": {go: GetUserInfo}
+      "getRawUserInfo()Ljava/lang/String;": {go: GetRawUserInfo}
+      "getHost()Ljava/lang/String;": {go: GetHost}
+      "getPort()I": {go: GetPort}
+      "getPath()Ljava/lang/String;": {go: GetPath}
+      "getRawPath()Ljava/lang/String;": {go: GetRawPath}
+      "getQuery()Ljava/lang/String;": {go: GetQuery}
+      "getRawQuery()Ljava/lang/String;": {go: GetRawQuery}
+      "getFragment()Ljava/lang/String;": {go: GetFragment}
+      "getRawFragment()Ljava/lang/String;": {go: GetRawFragment}
+      "isAbsolute()Z": {go: IsAbsolute}
+      "isOpaque()Z": {go: IsOpaque}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "toASCIIString()Ljava/lang/String;": {go: ToASCIIString}
+      "resolve(Ljava/net/URI;)Ljava/net/URI;": {go: Resolve}
+      "resolve(Ljava/lang/String;)Ljava/net/URI;": {go: ResolveString}
+      "normalize()Ljava/net/URI;": {go: Normalize}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "compareTo(Ljava/net/URI;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+
+  java/net/URISyntaxException:
+    go: java.Throwable
+    embed: java.URISyntaxException
+    supers: [java/lang/Exception]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitIR}
+      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitIRI}
+      "getInput()Ljava/lang/String;": {go: "$recv.(*java.URISyntaxException).GetInput()"}
+      "getReason()Ljava/lang/String;": {go: "$recv.(*java.URISyntaxException).GetReason()"}
+      "getIndex()I": {go: "$recv.(*java.URISyntaxException).GetIndex()"}

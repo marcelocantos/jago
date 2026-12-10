@@ -532,6 +532,9 @@ types:
       "isRecord()Z": {go: IsRecord}
       "toString()Ljava/lang/String;": {go: ToString}
       "getEnumConstants()[Ljava/lang/Object;": {go: GetEnumConstants}
+      "isInstance(Ljava/lang/Object;)Z": {go: IsInstance}
+      "cast(Ljava/lang/Object;)Ljava/lang/Object;": {go: Cast}
+      "getSuperclass()Ljava/lang/Class;": {go: GetSuperclass}
 
   java/lang/Enum:
     go: java.EnumValue

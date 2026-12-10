@@ -142,6 +142,9 @@ func tryBuild(t *testing.T, dir string, adjust func(cfg *web.Config)) (*applicat
 		return nil, err
 	}
 	cfg.JSON, cfg.Java, cfg.ResponseStatus = mapper, recorder.Java(), recorder.ResponseStatus
+	if cfg.Converters, err = mvc.ConverterPlan(); err != nil {
+		return nil, err
+	}
 	world := &webtest.World{
 		JDK:        jdk,
 		Type:       func(java string) *json.Type { return built.Types[java] },
@@ -627,7 +630,33 @@ func TestFixtures(t *testing.T) {
 			if by, ok := replayedElsewhere[filepath.Base(dir)]; ok {
 				t.Skipf("replayed by %s", by)
 			}
-			a, err := tryBuild(t, dir, nil)
+			// The profile with converters this pack does not model has an
+			// upstream standing in for Java: what the pack does not answer
+			// reaches it, and says so.
+			var adjust func(cfg *web.Config)
+			var unmodelled []web.MediaType
+			if filepath.Base(dir) == "converters" {
+				standIn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.Header().Set("X-Stand-In", "java")
+				}))
+				defer standIn.Close()
+				adjust = func(cfg *web.Config) { cfg.Upstream = standIn.URL }
+				mvc, err := web.LoadMVCDump(filepath.Join(dir, "witness-mvc.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				plan, _ := mvc.ConverterPlan()
+				for _, c := range plan {
+					if !c.Modelled {
+						for _, m := range c.MediaTypes {
+							if mt, err := web.ParseMediaType(m); err == nil {
+								unmodelled = append(unmodelled, mt)
+							}
+						}
+					}
+				}
+			}
+			a, err := tryBuild(t, dir, adjust)
 			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
 				if err == nil || !strings.Contains(err.Error(), want) {
 					t.Fatalf("the profile is refused by name with %q: got %v", want, err)
@@ -652,7 +681,7 @@ func TestFixtures(t *testing.T) {
 			defer server.Close()
 			addr := strings.TrimPrefix(server.URL, "http://")
 			files, _ := filepath.Glob(filepath.Join(dir, "*.json"))
-			total, failed, skipped := 0, 0, 0
+			total, failed, skipped, forwarded := 0, 0, 0, 0
 			for _, file := range files {
 				if strings.HasPrefix(filepath.Base(file), "witness-") {
 					continue
@@ -690,6 +719,23 @@ func TestFixtures(t *testing.T) {
 						skipped++
 						continue
 					}
+					if len(got.Headers["X-Stand-In"]) > 0 {
+						// Forwarded to Java. That is always allowed; what is not is
+						// answering what an unmodelled converter answered.
+						forwarded++
+						continue
+					}
+					if filepath.Base(dir) == "converters" {
+						// Answered here: Spring's answer must not be one an unmodelled
+						// converter wrote or read.
+						ct, _ := web.ParseMediaType(strings.Join(e.Response.Headers["Content-Type"], ""))
+						for _, u := range unmodelled {
+							if ct.Type != "" && !u.EqualsTypeAndSubtype(web.MediaAll) && ct.EqualsTypeAndSubtype(u) {
+								failed++
+								t.Errorf("%s: %s %s %v: answered here, but Spring wrote it with a converter this pack does not model (%s)", e.Request.ID, e.Request.Method, e.Request.Path, e.Request.Headers, ct)
+							}
+						}
+					}
 					if method := got.Headers[web.NotConvertedHeader]; len(method) > 0 {
 						if _, ok := refused[webtest.Key(method[0])]; !ok {
 							failed++
@@ -722,7 +768,7 @@ func TestFixtures(t *testing.T) {
 					}
 				}
 			}
-			t.Logf("%s: %d exchanges, %d differ, %d belong to operations left on Java", profile, total, failed, skipped)
+			t.Logf("%s: %d exchanges, %d differ, %d belong to operations left on Java, %d forwarded to the stand-in for Java", profile, total, failed, skipped, forwarded)
 		})
 	}
 }

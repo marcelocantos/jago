@@ -689,6 +689,9 @@ type BodyArg struct {
 func RequestBody(c *Ctx, b *BodyArg) any {
 	r := c.Request
 	body := c.readBody()
+	if fb, ok := c.formPostBody(); ok {
+		body = fb
+	}
 	ctHeader := r.Header.Get("Content-Type")
 	noContentType := ctHeader == ""
 	ct := MediaOctet
@@ -806,4 +809,62 @@ func readFailure(t *json.Type, err error) any {
 		return newConversion("Type definition error: [simple type, class "+t.Class+"]", jerr)
 	}
 	return newNotReadable("JSON parse error: "+jerr.Original, jerr)
+}
+
+// formPostBody is ServletServerHttpRequest.getBody for a form post with no
+// query string: the container has read the body as parameters, and what a
+// reader of the body sees is the parameters encoded again (URLEncoder, the
+// request's charset or UTF-8), not the bytes that were sent.
+func (c *Ctx) formPostBody() ([]byte, bool) {
+	r := c.Request
+	if r.Method != http.MethodPost || !strings.Contains(r.Header.Get("Content-Type"), "application/x-www-form-urlencoded") || c.req.hasQuery {
+		return nil, false
+	}
+	c.loadForm()
+	charset := "UTF-8"
+	if c.q.contentType != nil {
+		if cs, ok := c.q.contentType.Param("charset"); ok {
+			charset = strings.ToUpper(strings.Trim(cs, "\""))
+		}
+	}
+	var out []byte
+	for i, name := range c.paramNames {
+		values := c.params[name]
+		for j, v := range values {
+			out = append(out, javaURLEncode(name, charset)...)
+			out = append(out, '=')
+			out = append(out, javaURLEncode(v, charset)...)
+			if j < len(values)-1 {
+				out = append(out, '&')
+			}
+		}
+		if i < len(c.paramNames)-1 {
+			out = append(out, '&')
+		}
+	}
+	return out, true
+}
+
+// javaURLEncode is java.net.URLEncoder.encode(s, charset): letters, digits
+// and ".-*_" as they are, a space as '+', every other byte of the text in the
+// charset as %XX.
+func javaURLEncode(s, charset string) string {
+	var bytes []byte
+	if charset == "ISO-8859-1" || charset == "US-ASCII" {
+		bytes = latin1(s)
+	} else {
+		bytes = []byte(s)
+	}
+	var b strings.Builder
+	for _, c := range bytes {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', c == '.', c == '-', c == '*', c == '_':
+			b.WriteByte(c)
+		case c == ' ':
+			b.WriteByte('+')
+		default:
+			fmt.Fprintf(&b, "%%%02X", c)
+		}
+	}
+	return b.String()
 }

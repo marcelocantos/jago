@@ -91,6 +91,16 @@ func rvMethods() map[string]webtest.Method {
 			return web.EntityStatus(201).ETag("\"v1\"").Header("Last-Modified", lastModified).Body("edition")
 		},
 	})
+	out["recorder.conv.ConvController.text"] = text("hello")
+	for _, name := range []string{"person", "personJson", "personYaml", "personEither"} {
+		out["recorder.conv.ConvController."+name] = func(*c, []any) any { return sample() }
+	}
+	out["recorder.conv.ConvController.bytes"] = func(*c, []any) any { return []int8{1, 2, 3} }
+	out["recorder.conv.ConvController.nothing"] = func(*c, []any) any { return nil }
+	out["recorder.conv.ConvController.personIn"] = func(_ *c, a []any) any { return cat("in:", a[0].(*rec.Person).Name) }
+	out["recorder.conv.ConvController.personInJson"] = func(_ *c, a []any) any { return cat("json:", a[0].(*rec.Person).Name) }
+	out["recorder.conv.ConvController.textIn"] = func(_ *c, a []any) any { return cat("text:", a[0]) }
+	out["recorder.conv.ConvController.noBody"] = text("ok")
 	add("XmlRouteController", map[string]m{
 		"consJson":        text("json"),
 		"consXml":         text("xml"),

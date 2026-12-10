@@ -17,10 +17,18 @@ def bootMajor = bootVersion.tokenize('.')[0]
 // that touch Jackson have a source tree per Jackson line.
 def jacksonLine = bootMajor.toInteger() >= 4 ? '3' : '2'
 
+// -Pconverters=true builds the recorder with a YAML and a JAXB message
+// converter beside Jackson's (profile "converters"): the class path of the
+// other recordings stays as it was, so their converter list does not change.
+def converters = providers.gradleProperty('converters').isPresent()
+
 sourceSets {
     main {
         java {
             srcDirs = ['src/main/java', "src/jackson${jacksonLine}/java"]
+            if (converters) {
+                srcDirs += ['src/converters/java', "src/converters-j${jacksonLine}/java"]
+            }
         }
     }
 }
@@ -35,6 +43,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     // DataIntegrityViolationException, which the pilot-shaped controller raises.
     implementation 'org.springframework:spring-tx'
+    if (converters) {
+        implementation(jacksonLine == '3' ? 'tools.jackson.dataformat:jackson-dataformat-yaml' : 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml')
+        implementation 'jakarta.xml.bind:jakarta.xml.bind-api'
+        runtimeOnly 'org.glassfish.jaxb:jaxb-runtime'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

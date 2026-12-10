@@ -103,6 +103,14 @@ type Config struct {
 	Locale string
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
+	// Converters is the application's ordered list of HttpMessageConverters
+	// (MVCDump.ConverterPlan). A converter this pack does not model may be
+	// selected by Spring to read a body or to write a result; a request to
+	// a converted operation for which that cannot be ruled out goes to the
+	// Upstream instead (without one it is refused by name, 501). Empty
+	// when the application has only the modelled converters, or the list
+	// was not given.
+	Converters []MessageConverter
 	// Session is server.servlet.session.*.
 	Session SessionProperties
 	// RelativeRedirects is server.tomcat.use-relative-redirects; nil
@@ -273,12 +281,16 @@ type FilterHook func(th any, request *ServletRequest, response *ServletResponse,
 
 // App is the converted application's web layer.
 type App struct {
-	cfg      Config
-	routes   []*Route
-	direct   map[string][]*Route
-	advice   []*Advice
-	proxy    *proxy
-	sessions *sessions
+	cfg    Config
+	routes []*Route
+	direct map[string][]*Route
+	advice []*Advice
+	proxy  *proxy
+	// foreign are the media types of the converters this pack does not
+	// model, and foreignNames their classes.
+	foreign      []MediaType
+	foreignNames []string
+	sessions     *sessions
 	// conditionHeaders are the header names the mappings' headers
 	// conditions read.
 	conditionHeaders map[string]bool
@@ -325,6 +337,7 @@ func New(cfg *Config) (*App, error) {
 		a.advice = append(a.advice, problemDetailsAdvice())
 	}
 	sort.SliceStable(a.advice, func(i, j int) bool { return a.advice[i].Order < a.advice[j].Order })
+	a.foreign, a.foreignNames = foreignOf(cfg.Converters)
 	if cfg.Classpath != nil && cfg.Upstream == "" {
 		if err := CheckStaticResources(cfg.Classpath); err != nil {
 			return nil, err
@@ -422,10 +435,13 @@ type Ctx struct {
 	// Thread is the request's logical thread.
 	Thread any
 
-	q       *request
-	route   *Route
-	vars    map[string]string
-	pattern string
+	q *request
+	// foreignWhy says why a converted operation is not answered here: an
+	// unmodelled message converter may be selected (converters.go).
+	foreignWhy string
+	route      *Route
+	vars       map[string]string
+	pattern    string
 
 	paramNames []string
 	params     map[string][]string
@@ -779,7 +795,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	c.lk = lk
 	multipart := isMultipart(r)
 	converted := lk == nil || lk.match == nil || lk.match.route.Handler != nil
-	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil && !multipart) {
+	if converted && lk != nil && lk.match != nil && len(a.foreign) > 0 {
+		if why := a.foreignConverter(q, lk.match.route); why != "" {
+			converted = false
+			c.foreignWhy = why
+		}
+	}
+	if a.proxy != nil && (!converted || !(lk != nil && lk.match != nil && lk.match.route.Handler != nil && !multipart)) {
 		switch {
 		case rc == nil:
 			refuse(w, "the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived")
@@ -851,6 +873,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.res.status = http.StatusNotImplemented
 		c.res.header.Set(NotConvertedHeader, lk.match.route.Method)
 		c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
+		if c.foreignWhy != "" {
+			c.res.body = []byte("jago: " + lk.match.route.Method + " is converted, but " + c.foreignWhy + " and no upstream is configured")
+			break
+		}
 		c.res.body = []byte("jago: " + lk.match.route.Method + " is not converted and no upstream is configured")
 	default:
 		thrown := a.filtered(c, func() {

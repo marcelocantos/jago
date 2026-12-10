@@ -1,0 +1,7135 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "converters",
+  "profiles": "converters",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "converters.txt:4",
+    "method": "GET",
+    "path": "/rv/conv/text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:6",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:9",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:12",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:15",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:18",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:21",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:24",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:27",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:30",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:33",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:36",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/x-yaml;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:39",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/yaml;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:42",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:45",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:48",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:51",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "image/png;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:54",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:57",
+    "method": "GET",
+    "path": "/rv/conv/text",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"hello\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:60",
+    "method": "GET",
+    "path": "/rv/conv/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:62",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:65",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:68",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:71",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:74",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:77",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:80",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:83",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:86",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:89",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:92",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:95",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:98",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:101",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:104",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:107",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:110",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:113",
+    "method": "GET",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:116",
+    "method": "GET",
+    "path": "/rv/conv/person-json"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:118",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:121",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:124",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680909\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:127",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:130",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:133",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:136",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:139",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:142",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:145",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:148",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:151",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:154",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:157",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:160",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:163",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:166",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:169",
+    "method": "GET",
+    "path": "/rv/conv/person-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680923\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:172",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:174",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:177",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:20.926+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:180",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:183",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:186",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:189",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:192",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:195",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:198",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:201",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:20.934+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:204",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:207",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:210",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:213",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:20.938+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:216",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:219",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:222",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:225",
+    "method": "GET",
+    "path": "/rv/conv/person-yaml",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:228",
+    "method": "GET",
+    "path": "/rv/conv/person-either"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:230",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:233",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:236",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:239",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:242",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:245",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:248",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:251",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:254",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:257",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:260",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:263",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:266",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:269",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:272",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:275",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:278",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/yaml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:281",
+    "method": "GET",
+    "path": "/rv/conv/person-either",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\nid: 7\nname: \"Ada\"\nage: 36\nactive: true\nbalance: 12.50\nborn:\n- 1815\n- 12\n- 10\nfavourite: \"GREEN\"\naddress:\n  street: \"1 Main St\"\n  city: \"London\"\n  postcode: \"N1\"\ntags:\n- \"a\"\n- \"b\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:284",
+    "method": "GET",
+    "path": "/rv/conv/bytes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:286",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:289",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:292",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:295",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/xml"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:298",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:301",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:304",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:307",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:310",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/octet-stream, application/json, application/*+json, */*"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:313",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/xml"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:316",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/x-yaml"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:319",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/yaml"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:322",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/octet-stream"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:325",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:328",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:331",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "image/png"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "\u0001\u0002\u0003"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:334",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:337",
+    "method": "GET",
+    "path": "/rv/conv/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- !!binary |-\n  AQID\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:340",
+    "method": "GET",
+    "path": "/rv/conv/void"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:342",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:345",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:348",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:351",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:354",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:357",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0.9, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:360",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/yaml;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:363",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:366",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:369",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:372",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/x-yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:375",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "text/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:378",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/octet-stream"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:381",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:384",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:387",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:390",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:393",
+    "method": "GET",
+    "path": "/rv/conv/void",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:396",
+    "method": "HEAD",
+    "path": "/rv/conv/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:398",
+    "method": "HEAD",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:401",
+    "method": "HEAD",
+    "path": "/rv/conv/person",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:404",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680986\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:407",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680987\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:411",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:20.988+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:415",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680989\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:418",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934680990\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:422",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:20.991+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:426",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:429",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:433",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:437",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:440",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:444",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:449",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "in:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:454",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"json:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:458",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"json:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:463",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "json:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:468",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:472",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:477",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:482",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:486",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:490",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:495",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "in:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:500",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"json:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:504",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"json:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:509",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "json:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:514",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:518",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:523",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:528",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:532",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:536",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:541",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "in:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:546",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681030\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:550",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681031\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:555",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.032+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:560",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:564",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:569",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:574",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:578",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681035\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:582",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681036\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:587",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.037+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:592",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681038\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:596",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681038\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:601",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.039+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:606",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:610",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:615",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:620",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:624",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681042\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:628",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681043\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:633",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.044+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:638",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681045\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:642",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681046\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:647",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.047+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:652",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:656",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:661",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:666",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:670",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681051\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:674",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681052\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:679",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.053+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:684",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681054\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:688",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681055\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:693",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.056+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:698",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:702",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:707",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:712",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:716",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681059\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:720",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681060\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:725",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.061+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:730",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681062\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:734",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681063\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:739",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.064+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:744",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:748",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:753",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:758",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:762",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681068\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:766",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681069\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:771",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.070+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:776",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681071\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:780",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681072\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:785",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.073+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:790",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain+text=\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:794",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain+text=\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:799",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "16"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 16,
+    "body": "text:plain+text="
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:804",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:808",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681078\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:812",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681079\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:817",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.080+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:822",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681081\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:826",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681082\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:831",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.082+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:836",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681084\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:840",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681085\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:845",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.086+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/text-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:850",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:854",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:858",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:863",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "in:Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:868",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681089\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:872",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681090\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:877",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.091+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:882",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:886",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:891",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:896",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.x+json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:900",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681094\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:904",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681094\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:909",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.095+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:914",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681096\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:918",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681097\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:923",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.098+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:928",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:932",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"text:plain text\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:937",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "text:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:942",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "image/png"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:946",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681101\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:950",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681102\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:955",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.103+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:960",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681104\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:964",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681105\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:969",
+    "method": "POST",
+    "path": "/rv/conv/person-in-json",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"age\":36}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.106+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:974",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, text/plain, application/json, application/*+json, */*"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681107\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:978",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, text/plain, application/json, application/*+json, */*"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681107\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:983",
+    "method": "POST",
+    "path": "/rv/conv/text-in",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, text/plain, application/json, application/*+json, */*"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.108+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/text-in\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:988",
+    "method": "POST",
+    "path": "/rv/conv/no-body",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:992",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "body": "name: Ada\nage: 36"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"in:Ada\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:996",
+    "method": "POST",
+    "path": "/rv/conv/person-in",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "\u003cperson\u003e\u003cname\u003eAda\u003c/name\u003e\u003c/person\u003e"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/yaml, application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681110\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:1000",
+    "method": "POST",
+    "path": "/rv/conv/no-body"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ]
+    },
+    "framing": "chunked",
+    "body": "--- \"ok\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:1002",
+    "method": "GET",
+    "path": "/rv/conv/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681113\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:1005",
+    "method": "GET",
+    "path": "/rv/conv/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:31:21.114+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/conv/missing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:1008",
+    "method": "GET",
+    "path": "/rv/conv/missing"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/yaml"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "---\ntimestamp: 1796934681115\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
+   }
+  },
+  {
+   "request": {
+    "id": "converters.txt:1010",
+    "method": "GET",
+    "path": "/rv/conv/person?x=%zz",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   }
+  }
+ ]
+}

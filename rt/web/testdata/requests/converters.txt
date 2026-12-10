@@ -1,0 +1,1012 @@
+# YAML and JAXB message converters installed beside Jackson (recorder.conv, -Pconverters): which requests they take over.
+@@ profiles=converters
+
+GET /rv/conv/text
+
+GET /rv/conv/text
+Accept: */*
+
+GET /rv/conv/text
+Accept: application/json
+
+GET /rv/conv/text
+Accept: application/yaml
+
+GET /rv/conv/text
+Accept: application/xml
+
+GET /rv/conv/text
+Accept: text/plain
+
+GET /rv/conv/text
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/text
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/text
+Accept: application/*
+
+GET /rv/conv/text
+Accept: text/*
+
+GET /rv/conv/text
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/text
+Accept: application/x-yaml
+
+GET /rv/conv/text
+Accept: text/yaml
+
+GET /rv/conv/text
+Accept: application/octet-stream
+
+GET /rv/conv/text
+Accept: application/*+json
+
+GET /rv/conv/text
+Accept: application/json, application/yaml
+
+GET /rv/conv/text
+Accept: image/png
+
+GET /rv/conv/text
+Accept: not a type
+
+GET /rv/conv/text
+Accept: application/yaml;q=0
+
+GET /rv/conv/person
+
+GET /rv/conv/person
+Accept: */*
+
+GET /rv/conv/person
+Accept: application/json
+
+GET /rv/conv/person
+Accept: application/yaml
+
+GET /rv/conv/person
+Accept: application/xml
+
+GET /rv/conv/person
+Accept: text/plain
+
+GET /rv/conv/person
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/person
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/person
+Accept: application/*
+
+GET /rv/conv/person
+Accept: text/*
+
+GET /rv/conv/person
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/person
+Accept: application/x-yaml
+
+GET /rv/conv/person
+Accept: text/yaml
+
+GET /rv/conv/person
+Accept: application/octet-stream
+
+GET /rv/conv/person
+Accept: application/*+json
+
+GET /rv/conv/person
+Accept: application/json, application/yaml
+
+GET /rv/conv/person
+Accept: image/png
+
+GET /rv/conv/person
+Accept: not a type
+
+GET /rv/conv/person
+Accept: application/yaml;q=0
+
+GET /rv/conv/person-json
+
+GET /rv/conv/person-json
+Accept: */*
+
+GET /rv/conv/person-json
+Accept: application/json
+
+GET /rv/conv/person-json
+Accept: application/yaml
+
+GET /rv/conv/person-json
+Accept: application/xml
+
+GET /rv/conv/person-json
+Accept: text/plain
+
+GET /rv/conv/person-json
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/person-json
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/person-json
+Accept: application/*
+
+GET /rv/conv/person-json
+Accept: text/*
+
+GET /rv/conv/person-json
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/person-json
+Accept: application/x-yaml
+
+GET /rv/conv/person-json
+Accept: text/yaml
+
+GET /rv/conv/person-json
+Accept: application/octet-stream
+
+GET /rv/conv/person-json
+Accept: application/*+json
+
+GET /rv/conv/person-json
+Accept: application/json, application/yaml
+
+GET /rv/conv/person-json
+Accept: image/png
+
+GET /rv/conv/person-json
+Accept: not a type
+
+GET /rv/conv/person-json
+Accept: application/yaml;q=0
+
+GET /rv/conv/person-yaml
+
+GET /rv/conv/person-yaml
+Accept: */*
+
+GET /rv/conv/person-yaml
+Accept: application/json
+
+GET /rv/conv/person-yaml
+Accept: application/yaml
+
+GET /rv/conv/person-yaml
+Accept: application/xml
+
+GET /rv/conv/person-yaml
+Accept: text/plain
+
+GET /rv/conv/person-yaml
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/person-yaml
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/person-yaml
+Accept: application/*
+
+GET /rv/conv/person-yaml
+Accept: text/*
+
+GET /rv/conv/person-yaml
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/person-yaml
+Accept: application/x-yaml
+
+GET /rv/conv/person-yaml
+Accept: text/yaml
+
+GET /rv/conv/person-yaml
+Accept: application/octet-stream
+
+GET /rv/conv/person-yaml
+Accept: application/*+json
+
+GET /rv/conv/person-yaml
+Accept: application/json, application/yaml
+
+GET /rv/conv/person-yaml
+Accept: image/png
+
+GET /rv/conv/person-yaml
+Accept: not a type
+
+GET /rv/conv/person-yaml
+Accept: application/yaml;q=0
+
+GET /rv/conv/person-either
+
+GET /rv/conv/person-either
+Accept: */*
+
+GET /rv/conv/person-either
+Accept: application/json
+
+GET /rv/conv/person-either
+Accept: application/yaml
+
+GET /rv/conv/person-either
+Accept: application/xml
+
+GET /rv/conv/person-either
+Accept: text/plain
+
+GET /rv/conv/person-either
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/person-either
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/person-either
+Accept: application/*
+
+GET /rv/conv/person-either
+Accept: text/*
+
+GET /rv/conv/person-either
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/person-either
+Accept: application/x-yaml
+
+GET /rv/conv/person-either
+Accept: text/yaml
+
+GET /rv/conv/person-either
+Accept: application/octet-stream
+
+GET /rv/conv/person-either
+Accept: application/*+json
+
+GET /rv/conv/person-either
+Accept: application/json, application/yaml
+
+GET /rv/conv/person-either
+Accept: image/png
+
+GET /rv/conv/person-either
+Accept: not a type
+
+GET /rv/conv/person-either
+Accept: application/yaml;q=0
+
+GET /rv/conv/bytes
+
+GET /rv/conv/bytes
+Accept: */*
+
+GET /rv/conv/bytes
+Accept: application/json
+
+GET /rv/conv/bytes
+Accept: application/yaml
+
+GET /rv/conv/bytes
+Accept: application/xml
+
+GET /rv/conv/bytes
+Accept: text/plain
+
+GET /rv/conv/bytes
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/bytes
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/bytes
+Accept: application/*
+
+GET /rv/conv/bytes
+Accept: text/*
+
+GET /rv/conv/bytes
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/bytes
+Accept: application/x-yaml
+
+GET /rv/conv/bytes
+Accept: text/yaml
+
+GET /rv/conv/bytes
+Accept: application/octet-stream
+
+GET /rv/conv/bytes
+Accept: application/*+json
+
+GET /rv/conv/bytes
+Accept: application/json, application/yaml
+
+GET /rv/conv/bytes
+Accept: image/png
+
+GET /rv/conv/bytes
+Accept: not a type
+
+GET /rv/conv/bytes
+Accept: application/yaml;q=0
+
+GET /rv/conv/void
+
+GET /rv/conv/void
+Accept: */*
+
+GET /rv/conv/void
+Accept: application/json
+
+GET /rv/conv/void
+Accept: application/yaml
+
+GET /rv/conv/void
+Accept: application/xml
+
+GET /rv/conv/void
+Accept: text/plain
+
+GET /rv/conv/void
+Accept: application/yaml;q=0.9, application/json;q=0.5
+
+GET /rv/conv/void
+Accept: application/json;q=0.9, application/yaml;q=0.5
+
+GET /rv/conv/void
+Accept: application/*
+
+GET /rv/conv/void
+Accept: text/*
+
+GET /rv/conv/void
+Accept: application/xml, application/json;q=0.5
+
+GET /rv/conv/void
+Accept: application/x-yaml
+
+GET /rv/conv/void
+Accept: text/yaml
+
+GET /rv/conv/void
+Accept: application/octet-stream
+
+GET /rv/conv/void
+Accept: application/*+json
+
+GET /rv/conv/void
+Accept: application/json, application/yaml
+
+GET /rv/conv/void
+Accept: image/png
+
+GET /rv/conv/void
+Accept: not a type
+
+GET /rv/conv/void
+Accept: application/yaml;q=0
+
+HEAD /rv/conv/person
+
+HEAD /rv/conv/person
+Accept: application/json
+
+HEAD /rv/conv/person
+Accept: application/yaml
+
+POST /rv/conv/person-in
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+>> "plain text"
+
+POST /rv/conv/text-in
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/json
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/json
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/json
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/json
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/json;charset=UTF-8
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/json;charset=UTF-8
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/json;charset=UTF-8
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json;charset=UTF-8
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json;charset=UTF-8
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/json;charset=UTF-8
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/json;charset=UTF-8
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/json;charset=UTF-8
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/json;charset=UTF-8
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/json;charset=UTF-8
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/yaml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/yaml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/yaml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/yaml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/yaml
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/yaml
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/yaml
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/xml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/xml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/xml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/xml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/xml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/xml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/xml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/xml
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/xml
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/xml
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: text/xml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: text/xml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: text/xml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/xml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/xml
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/xml
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: text/xml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: text/xml
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: text/xml
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: text/xml
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: text/plain
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: text/plain
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: text/plain
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/plain
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/plain
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: text/plain
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: text/plain
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: text/plain
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: text/plain
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: text/plain
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/octet-stream
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/octet-stream
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/octet-stream
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/octet-stream
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/octet-stream
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/octet-stream
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/octet-stream
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/octet-stream
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/octet-stream
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/octet-stream
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/x-www-form-urlencoded
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/x-www-form-urlencoded
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/x-www-form-urlencoded
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/x-www-form-urlencoded
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/x-www-form-urlencoded
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/x-www-form-urlencoded
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/x-www-form-urlencoded
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/*+json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/*+json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/*+json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/*+json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/*+json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/*+json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/*+json
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/*+json
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/*+json
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/*+json
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/vnd.x+json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/vnd.x+json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: application/vnd.x+json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/vnd.x+json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/vnd.x+json
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: application/vnd.x+json
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: application/vnd.x+json
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/vnd.x+json
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: application/vnd.x+json
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: application/vnd.x+json
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: image/png
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: image/png
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: image/png
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: image/png
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: image/png
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: image/png
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: image/png
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: image/png
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: image/png
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: image/png
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: not a type
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: not a type
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in
+Content-Type: not a type
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: not a type
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: not a type
+Accept: application/yaml
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/person-in-json
+Content-Type: not a type
+Accept: application/json
+>> "{\"name\":\"Ada\",\"age\":36}"
+
+POST /rv/conv/text-in
+Content-Type: not a type
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: not a type
+Accept: application/yaml
+>> "plain text"
+
+POST /rv/conv/text-in
+Content-Type: not a type
+Accept: application/json
+>> "plain text"
+
+POST /rv/conv/no-body
+Content-Type: not a type
+>> "x"
+
+POST /rv/conv/person-in
+Content-Type: application/yaml
+>> "name: Ada\nage: 36"
+
+POST /rv/conv/person-in
+Content-Type: application/xml
+>> "<person><name>Ada</name></person>"
+
+POST /rv/conv/no-body
+
+GET /rv/conv/missing
+Accept: application/yaml
+
+GET /rv/conv/missing
+Accept: application/json
+
+GET /rv/conv/missing
+
+GET /rv/conv/person?x=%zz
+Accept: application/json
+

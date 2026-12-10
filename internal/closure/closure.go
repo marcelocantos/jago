@@ -363,6 +363,27 @@ func (a *Analysis) findMethod(class, name, desc string) *found {
 	return nil
 }
 
+// declaringSuper returns the first supertype outside kept code that
+// declares a method, when a kept type inherits it; "" when none on the
+// class path does.
+func (a *Analysis) declaringSuper(class, name, desc string) string {
+	for _, n := range a.Ix.Supers(class) {
+		if a.kept[n] {
+			continue
+		}
+		e, ok := a.App.Classes[n]
+		if !ok {
+			continue
+		}
+		for _, m := range e.Class.Methods {
+			if m.Name == name && m.Descriptor == desc {
+				return n
+			}
+		}
+	}
+	return ""
+}
+
 func (w *walker) block(b Blocker) {
 	k := b.Kind + "\x00" + b.Name
 	if w.seenB[k] {
@@ -620,6 +641,14 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
 		if f != nil {
 			w.enqueue(f.class, f.method)
+		}
+		if f == nil {
+			// The kept type inherits the method from a framework type
+			// (an application repository interface extending Spring
+			// Data's): the use is of that framework member.
+			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
+				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+			}
 		}
 		if virtual {
 			// Class-hierarchy analysis: every kept override may run.

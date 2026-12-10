@@ -271,6 +271,17 @@ from a JDK or framework type and called through a kept subclass
 four are fixed: inherited members are attributed to the supertype
 that declares them, and a `java.*` name is always the JDK's.
 
+**After round 6 (`docs/reviews/T4-review-round6.md`):** two more
+escapes, both fixed. A class in any package that a JDK module owns
+(`org.w3c.dom`, `org.xml.sax`, `com.sun.net.httpserver` and the rest,
+not only `java.*`) is the JDK's even when a jar ships it; and a
+dynamic constant nested inside an `invokedynamic` bootstrap's
+arguments is followed to any depth. The review also showed inherited
+members being attributed to `Object`; they are now attributed to the
+supertype on the class path that declares them, and the closure
+analysis, which had the same gap for framework members inherited by
+application types, got the same fix.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

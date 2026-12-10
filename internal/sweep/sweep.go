@@ -315,6 +315,26 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 			}
 		case classfile.Dynamic:
 			rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "constant-dynamic " + k.Name, Category: "dynamic-constant", Status: StatusOpen})
+			seen := map[int]bool{}
+			for q := []classfile.Dynamic{k}; len(q) > 0; q = q[1:] {
+				d := q[0]
+				if d.Bootstrap >= len(c.Bootstrap) || seen[d.Bootstrap] {
+					continue
+				}
+				seen[d.Bootstrap] = true
+				bm := c.Bootstrap[d.Bootstrap]
+				for _, a := range append([]any{bm.Handle}, bm.Args...) {
+					switch x := a.(type) {
+					case classfile.MethodHandle:
+						if p := s.primitiveFor(x.Ref, prims); p != nil {
+							rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: p.Owner + "." + p.Name + " (inside a dynamic constant)", Category: p.Category, Status: StatusOpen})
+						}
+						s.memberRef(x.Ref, w, members, noteType, nil)
+					case classfile.Dynamic:
+						q = append(q, x)
+					}
+				}
+			}
 		}
 	case r.Dynamic != nil:
 		for _, t := range classfile.DescriptorClasses(r.Dynamic.Descriptor) {
@@ -325,7 +345,22 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 			if !knownBoot[bm.Handle.Ref.Owner] {
 				rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "invokedynamic " + bm.Handle.Ref.Owner + "." + bm.Handle.Ref.Name, Category: "invokedynamic", Status: StatusOpen})
 			}
-			for _, a := range bm.Args {
+			// A bootstrap argument may itself be a dynamic constant
+			// with its own bootstrap and arguments, to any depth.
+			args := append([]any{}, bm.Args...)
+			seenBoot := map[int]bool{r.Dynamic.Bootstrap: true}
+			for i := 0; i < len(args); i++ {
+				if d, ok := args[i].(classfile.Dynamic); ok {
+					rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "constant-dynamic " + d.Name + " (bootstrap argument)", Category: "dynamic-constant", Status: StatusOpen})
+					if d.Bootstrap < len(c.Bootstrap) && !seenBoot[d.Bootstrap] {
+						seenBoot[d.Bootstrap] = true
+						inner := c.Bootstrap[d.Bootstrap]
+						args = append(args, inner.Handle)
+						args = append(args, inner.Args...)
+					}
+				}
+			}
+			for _, a := range args {
 				switch k := a.(type) {
 				case classfile.MethodHandle:
 					// The target of a lambda or method reference. A
@@ -483,24 +518,54 @@ func (s *sweeper) memberRef(m classfile.MemberRef, w Where, members map[string]*
 		// (nothing to report) or in the first framework or JDK
 		// supertype, which is then the owner that matters.
 		declared := false
-		real := ""
-		for _, n := range append([]string{owner}, s.supers(owner)...) {
-			if s.kept[n] {
-				c := s.app.Classes[n].Class
-				for _, list := range [][]*classfile.Member{c.Methods, c.Fields} {
-					for _, mem := range list {
-						if mem.Name == m.Name && mem.Descriptor == m.Descriptor {
-							declared = true
-						}
+		real, firstJDK, firstOther := "", "", ""
+		declares := func(c *classfile.Class) bool {
+			for _, list := range [][]*classfile.Member{c.Methods, c.Fields} {
+				for _, mem := range list {
+					if mem.Name == m.Name && mem.Descriptor == m.Descriptor {
+						return true
 					}
 				}
-				if declared {
+			}
+			return false
+		}
+		for _, n := range append([]string{owner}, s.supers(owner)...) {
+			if s.kept[n] {
+				if declares(s.app.Classes[n].Class) {
+					declared = true
 					break
 				}
 				continue
 			}
-			real = n
-			break
+			if e, onPath := s.app.Classes[n]; onPath && !s.isJDKClass(n) {
+				// A framework or library type on the class path: it is
+				// the owner only if it declares the member.
+				if declares(e.Class) {
+					real = n
+					break
+				}
+				if firstOther == "" {
+					firstOther = n
+				}
+				continue
+			}
+			// A JDK type, which is not on the class path to inspect.
+			if firstJDK == "" && n != "java/lang/Object" {
+				firstJDK = n
+			}
+		}
+		if !declared && real == "" {
+			// No type that can be inspected declares it: it comes from
+			// the JDK part of the hierarchy, or from a type that is
+			// missing.
+			switch {
+			case firstJDK != "":
+				real = firstJDK
+			case firstOther != "":
+				real = firstOther
+			default:
+				real = "java/lang/Object"
+			}
 		}
 		if declared || real == "" {
 			return
@@ -784,7 +849,7 @@ func (s *sweeper) closeKept() {
 				}
 				continue
 			}
-			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" || strings.HasPrefix(ref, "java/") {
+			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" || jdkPackage(ref) {
 				continue
 			}
 			s.kept[ref] = true
@@ -805,7 +870,7 @@ func (s *sweeper) keptNames() []string {
 // frameworkOf returns the framework of a class that kept code refers
 // to: "" for kept code and for the JDK.
 func (s *sweeper) frameworkOf(name string) string {
-	if s.kept[name] || strings.HasPrefix(name, "java/") {
+	if s.kept[name] || jdkPackage(name) {
 		return ""
 	}
 	if _, ok := s.app.Classes[name]; !ok {
@@ -823,16 +888,41 @@ func (s *sweeper) frameworkOf(name string) string {
 }
 
 // isJDKClass reports whether a name is a JDK class as the JVM resolves
-// it. A java.* class is the JDK's even when a dependency jar ships a
-// class of that name: the boot loader wins.
+// it. A class in a package the JDK's own modules define is the JDK's
+// even when a dependency jar ships a class of that name: a platform
+// module's package cannot be loaded from the class path.
 func (s *sweeper) isJDKClass(name string) bool {
-	if strings.HasPrefix(name, "java/") {
+	if jdkPackage(name) {
 		return true
 	}
 	if _, onPath := s.app.Classes[name]; onPath {
 		return false
 	}
 	return isJDK(name)
+}
+
+// jdkPackage reports whether a class name is in a package that belongs
+// to a JDK module. It is narrower than isJDK, which also guesses for
+// names that are on no class path (com.sun.* is the JDK's or JavaMail's).
+func jdkPackage(name string) bool {
+	for _, p := range []string{
+		"java/", "jdk/", "sun/", "org/w3c/dom/", "org/xml/sax/", "org/ietf/jgss/",
+		"com/sun/net/httpserver/", "com/sun/management/", "com/sun/jdi/", "com/sun/source/", "com/sun/tools/",
+		"com/sun/security/", "com/sun/nio/", "com/sun/java/", "com/sun/crypto/", "com/sun/jndi/", "com/sun/naming/",
+		"com/sun/org/apache/", "com/sun/beans/", "com/sun/rowset/", "com/sun/jmx/",
+	} {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
+		for _, p := range jdkJavax {
+			if strings.HasPrefix(rest, p+"/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // supers returns every supertype of a class, transitively, in a

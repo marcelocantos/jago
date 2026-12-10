@@ -244,6 +244,13 @@ func (c *Class) code(r *reader) *Code {
 				st.push(sval{})
 			}
 		case op == 0x14:
+			// ldc2_w loads a long or double; a dynamic constant of
+			// either type runs a bootstrap exactly as ldc's does.
+			if k, ok := c.constant(u2(operand)).(Dynamic); ok {
+				ref.Op = OpLdc
+				ref.Const = k
+				emit = true
+			}
 			st.push(sval{wide: true})
 		case op == 0x15, op == 0x17, op == 0x19:
 			st.push(sval{})

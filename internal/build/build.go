@@ -128,6 +128,7 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 		return nil, err
 	}
 	st.contextPaths = contextPaths(refs)
+	st.jpaProvider = jpaProvider(refs)
 	universe := st.Analysis.Ix.Candidates()
 	inactive, registered, participants, err := inactiveSources(st, universe, refs)
 	if err != nil {
@@ -331,6 +332,23 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			constrained[k] = vs
 		}
 	}
+	// With a JPA provider registered, spring.jpa.open-in-view keeps the
+	// reference configurations' values: changing it registers an
+	// EntityManager bound to each request that a JDBC-only transaction
+	// would join (DECISIONS.md G4).
+	if st.jpaProvider != "" {
+		if _, ok := constrained[jpaOpenInView]; !ok {
+			var vs []string
+			for _, r := range a.refs {
+				v, ok := r.env.Get(jpaOpenInView)
+				if !ok {
+					v = "(unset)"
+				}
+				vs = union(vs, []string{v})
+			}
+			constrained[jpaOpenInView] = vs
+		}
+	}
 	st.finishPlan()
 	if len(st.Plan.Questions) > 0 {
 		return &Result{State: st}, &QuestionsError{Questions: st.Plan.Questions}
@@ -502,6 +520,28 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		result.Binary = bin
 	}
 	return result, nil
+}
+
+const jpaOpenInView = "spring.jpa.open-in-view"
+
+// jpaProvider names the JPA provider bean (an EntityManagerFactory) a
+// reference configuration registers, or "".
+func jpaProvider(refs []*referenceEnv) string {
+	for _, r := range refs {
+		for _, name := range sortedKeys(r.facts.Beans) {
+			b := r.facts.Beans[name]
+			if b.FactoryMethod == "entityManagerFactory" || strings.Contains(b.Type, "EntityManagerFactory") || strings.Contains(b.DefinitionClass, "EntityManagerFactory") {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// jpaRefusals says what the binary refuses when a JPA provider bean is
+// registered (DECISIONS.md G4); the operation questions repeat it.
+func jpaRefusals(provider string) string {
+	return fmt.Sprintf("the reference configurations register the JPA provider bean %s. Go converts only operations whose transactions touch JDBC alone, and the binary refuses at startup, naming the key: spring.jpa.hibernate.ddl-auto other than none or validate, spring.jpa.generate-ddl=true (the provider must not manage the schema), any value of spring.jpa.open-in-view other than the reference configurations' (it binds an EntityManager to each request), and whatever rt/tx refuses by name that a JDBC-only transaction could observe from JPA", provider)
 }
 
 // reproducibleEnv is the environment stage 6 compiles in: the binary is

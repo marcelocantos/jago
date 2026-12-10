@@ -91,12 +91,15 @@ jdbcBoot ?= 3.5.16
     go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0
 
 # The build pipeline and generators (internal/build, internal/gen,
-# internal/witness, cmd/jago; owned by the generator maker). gen-test
-# builds the seeded application with Gradle and boots it under the
-# witness (JDK 21), so it takes a few minutes.
+# internal/decisions, internal/spring, rt/wiring, packs, cmd/jago; owned
+# by the generator maker). gen-test builds the seeded applications with
+# Gradle and boots them under the witness (JDK 21), and checks the
+# participants model against the pilots' witness facts and the census
+# jars (JAGO_PILOT_INPUTS, default the census work directory), so it
+# takes a few minutes.
 !gen-test [pool: default]:
-    go vet ./internal/build/... ./internal/gen/... ./internal/witness/... ./internal/closure/... ./cmd/jago/... ./rt/log/...
-    go test -count=1 -timeout 30m ./internal/build/... ./internal/gen/... ./internal/closure/... ./rt/log/...
+    go vet ./internal/build/... ./internal/gen/... ./internal/decisions/... ./internal/spring/... ./internal/witness/... ./internal/closure/... ./cmd/jago/... ./rt/log/... ./rt/wiring/... ./packs/...
+    go test -count=1 -timeout 30m ./internal/build/... ./internal/gen/... ./internal/decisions/... ./internal/spring/... ./internal/closure/... ./rt/log/... ./rt/wiring/... ./packs/...
 
 # spring-petclinic-rest through jago build and the oracle (pilots/
 # petclinic-rest/README.md). petclinic-replay replays the clerk's suite
@@ -111,11 +114,18 @@ jdbcBoot ?= 3.5.16
         --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json \
         --report "$$out/report.json"
 
-# reitti (the pilot) built by its recipe for the readiness run
-# (pilots/reitti/READINESS.md): JDK 25 and Maven from the census tools,
-# a private Maven cache, the checkout at its pin under the scratch root
-# (cloned beforehand into $(scratch-root)/jago-gen-reitti/src).
+# reitti's compile class path for the pilot's manifest
+# (pilots/reitti/README.md): Maven on a JDK 25 over the census checkout
+# and its private Maven cache. JAGO_INPUTS names the census inputs and
+# JAGO_JDK25 a JDK 25 home; MVN a Maven, by default the census's.
 !reitti-build [pool: default]:
-    r="$$(scratch-root)/jago-gen-reitti" && cd "$$r/src" && \
-    JAVA_HOME=/Volumes/Storage/worktrees/jago-jdk25/jdk/Contents/Home /Volumes/Storage/worktrees/jago-census/tools/maven/bin/mvn -B -q -DskipTests package -Dmaven.repo.local="$$r/m2" && \
-    JAVA_HOME=/Volumes/Storage/worktrees/jago-jdk25/jdk/Contents/Home /Volumes/Storage/worktrees/jago-census/tools/maven/bin/mvn -B -q dependency:build-classpath -Dmdep.outputFile="$$r/cp.txt" -Dmaven.repo.local="$$r/m2"
+    test -n "$$JAGO_INPUTS" && test -n "$$JAGO_JDK25"
+    cd "$$JAGO_INPUTS/reitti/src" && JAVA_HOME="$$JAGO_JDK25" "$${MVN:-$$JAGO_INPUTS/tools/maven/bin/mvn}" -B -q dependency:build-classpath -Dmdep.outputFile="$$JAGO_INPUTS/reitti/cp.txt" -Dmaven.repo.local="$$JAGO_INPUTS/reitti/cache/m2"
+
+# The pilots' witness facts (pilots/*/README.md), in containers labelled
+# jago-gen and removed at the end; the same variables.
+!reitti-witness [pool: default]:
+    pilots/reitti/witness.sh
+
+!petclinic-witness [pool: default]:
+    pilots/petclinic-rest/witness-variants.sh

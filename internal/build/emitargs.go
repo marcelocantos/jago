@@ -468,7 +468,8 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			a.ResponseStatus[strings.ReplaceAll(n, "/", ".")] = [2]string{code, rs.Attrs.String("reason")}
 		}
 	}
-	_, a.JPA = st.App.Classes["org/hibernate/SessionFactory"]
+	_, hibernate := st.App.Classes["org/hibernate/SessionFactory"]
+	a.JPA = hibernate || st.jpaProvider != ""
 	a.Identity = st.identity
 	a.InactiveWhy = in.wplan.InactiveRefusals(in.region)
 	a.Region = st.regionDoc(in, a)
@@ -627,6 +628,9 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 	}
 	if a.JPA {
 		d.Refusals = append(d.Refusals, "`spring.jpa.hibernate.ddl-auto` set to anything but `none` or `validate`, or `spring.jpa.generate-ddl=true`: the JPA provider on the class path must not manage the schema (internal/gen/DECISIONS.md G4).")
+		if st.jpaProvider != "" {
+			d.Refusals = append(d.Refusals, "a value of `spring.jpa.open-in-view` other than the reference configurations' (listed with the keys above): the JPA provider bean `"+st.jpaProvider+"` is registered, and open-in-view binds an EntityManager to each request that a JDBC-only transaction would join; and whatever `rt/tx` refuses by name that a JDBC-only transaction could observe from JPA (G4).")
+		}
 	}
 	if in.single != nil {
 		d.Refusals = append(d.Refusals, "any consulted key whose value differs from the single reference configuration's.")

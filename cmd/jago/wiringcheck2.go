@@ -69,6 +69,7 @@ var cglibSuffix = regexp.MustCompile(`\$\$SpringCGLIB\$\$\d+$|\$\$EnhancerBySpri
 
 func runWiringCheck(args []string) error {
 	fs0 := flag.NewFlagSet("wiringcheck", flag.ContinueOnError)
+	inputs := inputsFlag(fs0)
 	provisional := fs0.Bool("provisional", false, "as jago build -provisional")
 	bin := fs0.String("bin", "", "the binary jago build made from the same manifest: compare its --jago.beans (the form that counts); without it the wiring is evaluated in this process, as a convenience")
 	out := fs0.String("o", "", "write the comparison as JSON to this file")
@@ -81,6 +82,9 @@ func runWiringCheck(args []string) error {
 		if err == flag.ErrHelp {
 			return nil
 		}
+		return err
+	}
+	if err := inputs(); err != nil {
 		return err
 	}
 	if fs0.NArg() < 2 {

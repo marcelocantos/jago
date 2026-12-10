@@ -88,9 +88,39 @@ swagger-annotations 3.0.0, read with `javap` from the jars.
 **Alternatives.** The literal rule (no spring-petclinic-rest operation
 could ever convert); refusing JPA on the class path outright.
 
+**Revised after the first review.** The review judged that refusing only
+schema management departs from the contract's "a JPA provider bean
+stops the binary". The JPA transaction manager for JDBC-only
+operations is being added to `rt/tx` (recorded from real Spring; it
+makes anything a JDBC-only transaction could observe from JPA a refusal
+by name). Aligned with it, when a reference configuration registers a
+JPA provider bean (the witness sees an `EntityManagerFactory`, as
+`entityManagerFactory` from `HibernateJpaConfiguration` under
+spring-petclinic-rest's `jdbc` profile), the binary refuses at startup,
+naming the key:
+
+- `spring.jpa.hibernate.ddl-auto` other than `none` or `validate`, and
+  `spring.jpa.generate-ddl=true`: the provider must not manage the
+  schema (as before, also whenever Hibernate is on the class path);
+- any value of `spring.jpa.open-in-view` other than the reference
+  configurations' (a constrained key): it binds an `EntityManager` to
+  each request, which a JDBC-only transaction under the JPA transaction
+  manager would join (the review measured that turning it on adds
+  `openEntityManagerInViewInterceptor` and two more beans);
+- whatever `rt/tx` refuses by name that a JDBC-only transaction could
+  observe from JPA (rt/tx's README, once that work lands).
+
+Go converts only operations whose closure touches JDBC alone: every
+`EntityManager` member stays unmodelled, so code that uses one is a
+blocker. Every operation question says this when a JPA provider bean is
+registered (`observed.jpa`), and `REGION.md` lists the refusals. Until
+`rt/tx` implements the JPA transaction manager, an operation whose
+transactions need it is sent back at stage 3 (the bean is not
+implemented), as spring-petclinic-rest's are.
+
 **Risk.** A JPA provider can do other things at startup (an
-`Integrator`, entity listeners on a schema-validation path). Judgement;
-**worth review**, since it departs from the contract's wording.
+`Integrator`, entity listeners on a schema-validation path) that no
+refusal above names. Judgement; still **worth review**.
 
 **Reversal cost.** Low.
 

@@ -20,6 +20,7 @@ func init() {
 
 func runBuild(args []string) error {
 	fs := flag.NewFlagSet("build", flag.ContinueOnError)
+	inputs := inputsFlag(fs)
 	provisional := fs.Bool("provisional", false, "honour replacement and assertion decisions that have no accepted oracle evidence; the output and the binary's startup banner say so")
 	out := fs.String("o", "", "output directory (default: the manifest's output)")
 	work := fs.String("work", "", "work directory for the source front end (default: <output>.work)")
@@ -33,6 +34,9 @@ func runBuild(args []string) error {
 		if err == flag.ErrHelp {
 			return nil
 		}
+		return err
+	}
+	if err := inputs(); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {

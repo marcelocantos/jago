@@ -29,6 +29,7 @@ func (e errQuestions) Error() string {
 
 func runPlan(args []string) error {
 	fs := flag.NewFlagSet("plan", flag.ContinueOnError)
+	inputs := inputsFlag(fs)
 	out := fs.String("o", "", "write the plan to this file (default: standard output)")
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago plan [-o FILE] <jago.yaml>")
@@ -38,6 +39,9 @@ func runPlan(args []string) error {
 		if err == flag.ErrHelp {
 			return nil
 		}
+		return err
+	}
+	if err := inputs(); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
@@ -67,6 +71,7 @@ func runPlan(args []string) error {
 
 func runDecide(args []string) error {
 	fs := flag.NewFlagSet("decide", flag.ContinueOnError)
+	inputs := inputsFlag(fs)
 	by := fs.String("by", "", "who is deciding (required)")
 	reason := fs.String("reason", "", "why (required with -keep-open-on-java)")
 	keep := fs.Bool("keep-open-on-java", false, "answer every open question that permits keep-on-java with keep-on-java")
@@ -80,6 +85,9 @@ func runDecide(args []string) error {
 		if err == flag.ErrHelp {
 			return nil
 		}
+		return err
+	}
+	if err := inputs(); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 || *keep == *refresh || *by == "" || (*keep && *reason == "") {

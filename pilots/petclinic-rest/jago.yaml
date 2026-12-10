@@ -3,15 +3,16 @@
 #
 # spring-petclinic-rest, a corpus service (not the pilot: J20), at
 # 476026ae8bc519b197bc70d55f936b3c6449972d, carried through jago build as
-# a demonstration. Inputs are the census checkout (read only) and its jar;
-# the output goes under the scratch root, never into this repository.
-# README.md in this directory has the commands.
+# a demonstration. Inputs are the census checkout (read only) and its jar
+# under ${JAGO_INPUTS} (jago build -inputs DIR, or the environment); the
+# output goes there too, never into this repository. README.md in this
+# directory has the commands that recreate the inputs.
 name: petclinic
-jar: /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar
+jar: ${JAGO_INPUTS}/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar
 source_roots:
-  - /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/src/main/java
-  - /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/generated-sources/openapi/src/main/java
-classpath_file: /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/cp.txt
+  - ${JAGO_INPUTS}/spring-petclinic-rest/src/src/main/java
+  - ${JAGO_INPUTS}/spring-petclinic-rest/src/target/generated-sources/openapi/src/main/java
+classpath_file: ${JAGO_INPUTS}/spring-petclinic-rest/cp.txt
 release: "17"
 javac_args: [-Amapstruct.defaultComponentModel=spring]
 external_code: [none]
@@ -30,6 +31,6 @@ reference_configs:
       POSTGRES_USER: petclinic
       POSTGRES_PASS: petclinic
 decisions: decisions.yaml
-output: /Volumes/Storage/worktrees/jago-gen-petclinic/out
+output: ${JAGO_INPUTS}/jago-out/petclinic
 go_module: example.com/petclinic
 facts: facts

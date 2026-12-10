@@ -67,16 +67,24 @@ same beans under the reference configuration and under
 
 ## Commands
 
+The inputs live under `${JAGO_INPUTS}` ([../README.md](../README.md)):
+the census checkout at the pin, built by its recipe, under
+`$JAGO_INPUTS/spring-petclinic-rest/src`.
+
 ```sh
-# facts (needs PostgreSQL with corpus/suites/spring-petclinic-rest/schema.sql and data.sql)
-POSTGRES_URL=jdbc:postgresql://127.0.0.1:<port>/petclinic POSTGRES_USER=petclinic POSTGRES_PASS=petclinic \
-JAVA_HOME=$(/usr/libexec/java_home -v 21) bin/jago witness -work <scratch>/w -config reference \
-  -o pilots/petclinic-rest/facts/reference.json <jar> \
-  --spring.profiles.active=postgres,jdbc --petclinic.security.enable=true \
-  --spring.docker.compose.enabled=false --spring.sql.init.mode=never --server.port=0
+# The compile class path, with the census's private Maven cache (JDK 21).
+cd "$JAGO_INPUTS/spring-petclinic-rest/src" && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -B -q \
+    dependency:build-classpath -Dmdep.outputFile="$JAGO_INPUTS/spring-petclinic-rest/cp.txt" \
+    -Dmaven.repo.local="$JAGO_INPUTS/spring-petclinic-rest/cache/m2"
 
-JAVA_HOME=$(/usr/libexec/java_home -v 21) bin/jago build pilots/petclinic-rest/jago.yaml
+# The witness facts of the reference configuration and of the four
+# configurations the wiring check compares (PostgreSQL 18.3 in a
+# container labelled jago-gen, loaded with the suite's schema and data):
+JAGO_INPUTS=... pilots/petclinic-rest/witness-variants.sh   # or: cv -d -label petclinic-witness petclinic-witness
+cp pilots/petclinic-rest/facts/variants/reference.json pilots/petclinic-rest/facts/reference.json
 
-PILOT_JAR=<jar> JAVA_HOME=<JDK 21> PETCLINIC_GO=<output>/bin/petclinic \
-  cv -d -label petclinic-replay petclinic-replay
+JAVA_HOME=$(/usr/libexec/java_home -v 21) bin/jago build -inputs "$JAGO_INPUTS" pilots/petclinic-rest/jago.yaml
+
+PILOT_JAR="$JAGO_INPUTS/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar" JAVA_HOME=<JDK 21> \
+  PETCLINIC_GO="$JAGO_INPUTS/jago-out/petclinic/bin/petclinic" cv -d -label petclinic-replay petclinic-replay
 ```

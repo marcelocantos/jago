@@ -91,6 +91,9 @@ type State struct {
 	contextPaths []string
 	// witnessGuards are the guards stage 2 answered from the witness.
 	witnessGuards map[string]string
+	// jpaProvider names the JPA provider bean a reference configuration
+	// registers (DECISIONS.md G4).
+	jpaProvider string
 }
 
 // MakePlan analyses the application and resolves every open decision
@@ -214,6 +217,9 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 			first := ""
 			if res.First != nil {
 				first = res.First.Kind + " " + res.First.Name
+			}
+			if st.jpaProvider != "" {
+				observed["jpa"] = jpaRefusals(st.jpaProvider)
 			}
 			if lb != nil {
 				observed["closes"] = res.Closes

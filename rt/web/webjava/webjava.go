@@ -66,36 +66,41 @@ var (
 
 // Request and Response give a handler the servlet objects as
 // rt/security's interfaces, for translated code that takes an
-// HttpServletRequest or HttpServletResponse parameter.
+// HttpServletRequest or HttpServletResponse parameter: the ones the
+// filters passed on (a wrapper, as the servlet specification has the
+// controller see it), or the container's own when none wrapped them.
 func Request(c *web.Ctx) security.HttpServletRequest {
+	if in, ok := c.ServletIn().(security.HttpServletRequest); ok {
+		return in
+	}
 	req, _ := c.Servlet()
 	return request{req}
 }
 
 func Response(c *web.Ctx) security.HttpServletResponse {
+	if out, ok := c.ServletOut().(security.HttpServletResponse); ok {
+		return out
+	}
 	_, res := c.Servlet()
 	return response{res}
 }
 
 // Hook runs servlet filters in front of rt/web's dispatcher, in order:
 // springSecurityFilterChain first, then the application's Filter beans,
-// as Boot registers them. The request and response the last filter
-// passes on reach the dispatcher.
+// as Boot registers them, each for every dispatcher type and URL. The
+// request and response the last filter passes on reach the dispatcher
+// and the controller. HookRegistered honours a registration's order,
+// dispatcher types and URL patterns.
 func Hook(filters ...security.Filter) web.FilterHook {
-	return func(th any, rq *web.ServletRequest, rs *web.ServletResponse, next func(request, response any)) {
-		thread := th.(*java.Thread)
-		var run func(i int, q security.HttpServletRequest, s security.HttpServletResponse)
-		run = func(i int, q security.HttpServletRequest, s security.HttpServletResponse) {
-			if i == len(filters) {
-				next(q, s)
-				return
-			}
-			filters[i].DoFilter(thread, q, s, security.FilterChainFunc(func(_ *java.Thread, q security.HttpServletRequest, s security.HttpServletResponse) {
-				run(i+1, q, s)
-			}))
-		}
-		run(0, request{rq}, response{rs})
+	regs := make([]Registered, len(filters))
+	for i, f := range filters {
+		regs[i] = Registered{Filter: f}
 	}
+	hook, err := HookRegistered(regs...)
+	if err != nil {
+		panic(err) // unreachable: no registration to refuse
+	}
+	return hook
 }
 
 // ---- what model templates need of rt/java

@@ -1,0 +1,666 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "session-ctx-root",
+  "profiles": "session-ctx-root,session",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "session-ctx-root.txt:4",
+    "method": "GET",
+    "path": "/rv/session/new"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=6212DD3542F050EB59972FDC0487EF59; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:6",
+    "method": "GET",
+    "path": "/rv/session/new",
+    "headers": [
+     [
+      "Cookie",
+      "JSESSIONID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=5E14BDD021C6A060AE35B45964748E34; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:9",
+    "method": "GET",
+    "path": "/rv/session/new",
+    "headers": [
+     [
+      "Cookie",
+      "SID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=590A4CD6D85BCE24EBAF5B77F1846B5F; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:12",
+    "method": "GET",
+    "path": "/rv/session/peek"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:14",
+    "method": "GET",
+    "path": "/rv/session/peek",
+    "headers": [
+     [
+      "Cookie",
+      "JSESSIONID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:17",
+    "method": "GET",
+    "path": "/rv/session/cookie"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "25"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=DA0D8D8C23B5D3EFD38BB5FB32EDF3E1; Path=/; HttpOnly"
+     ]
+    },
+    "body": "id-length=32 secure=false"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:19",
+    "method": "POST",
+    "path": "/rv/session/set?v=1",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=113427EF9730FBB005F964BAE971948F; Path=/; HttpOnly"
+     ]
+    },
+    "body": "set"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:22",
+    "method": "GET",
+    "path": "/rv/session/invalidate"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:24",
+    "method": "GET",
+    "path": "/rv/session/change"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=5E7AF2878E1E6340F1ABC6CD77A37117; Path=/; HttpOnly"
+     ]
+    },
+    "body": "changed"
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:26",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:28",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/b?x=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/b?x=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:30",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:32",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=./c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "./c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:34",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=../d"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "../d"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:36",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=../../e"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "../../e"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:38",
+    "method": "GET",
+    "path": "/rv/session/redirect?to="
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      ""
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:40",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=?q=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "?q=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:42",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=%23frag"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "#frag"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:44",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=http://other.test/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://other.test/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:46",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=https://other.test:8443/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "https://other.test:8443/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:48",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=//other.test/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "//other.test/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:50",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%20b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:52",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=a%20b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "a b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:54",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%20b%20c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a b c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:56",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/./b/../c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/./b/../c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:58",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=//"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "//"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:60",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:62",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:64",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=%20"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      ""
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:66",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=mailto:a@b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "mailto:a@b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:68",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a;jsessionid=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a;jsessionid=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session-ctx-root.txt:70",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%3Fb"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a?b"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

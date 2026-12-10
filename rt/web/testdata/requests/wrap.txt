@@ -1,0 +1,77 @@
+# A filter that wraps the request and the response, on the request and on
+# the error dispatch.
+@@ profiles=wrap
+
+GET /rv/wrap/echo
+
+GET /rv/wrap/echo
+X-Wrap: abc
+
+GET /rv/wrap/echo
+X-Wrap: abc
+X-Wrap: def
+
+GET /rv/wrap/echo
+X-Wrap: 
+
+POST /rv/wrap/echo
+X-Wrap: abc
+
+GET /rv/wrap/entity
+
+GET /rv/wrap/created
+
+POST /rv/wrap/m
+
+POST /rv/wrap/m
+X-Method-Override: PUT
+
+POST /rv/wrap/m
+X-Method-Override: DELETE
+
+POST /rv/wrap/m
+X-Method-Override: GET
+
+PUT /rv/wrap/m
+X-Method-Override: POST
+
+GET /rv/wrap/missing
+
+GET /rv/wrap/missing
+Accept: application/json
+
+GET /rv/wrap/missing
+Accept: text/html
+
+GET /rv/wrap/missing
+Accept: text/plain
+
+GET /rv/wrap/teapot
+
+GET /rv/wrap/teapot
+Accept: text/html
+
+POST /rv/wrap/post-fail
+
+POST /rv/wrap/post-fail
+Accept: text/html
+
+POST /rv/wrap/post-fail
+Accept: application/json
+> x
+
+GET /rv/wrap/nothing
+
+POST /rv/wrap/nothing
+
+PUT /rv/wrap/nothing
+Content-Type: application/json
+> {}
+
+DELETE /rv/wrap/echo
+
+HEAD /rv/wrap/echo
+
+HEAD /rv/wrap/missing
+
+OPTIONS /rv/wrap/echo

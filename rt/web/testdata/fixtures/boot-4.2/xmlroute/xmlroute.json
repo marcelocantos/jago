@@ -1,0 +1,3923 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "xmlroute",
+  "profiles": "xmlroute",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "xmlroute.txt:5",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:9",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "two"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:13",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plus-json"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:17",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "xml"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:21",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.096Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:25",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.127Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:29",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.145Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:33",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "two"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:37",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.176Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:41",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:45",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.181Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:49",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.183Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:53",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.acme+xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.186Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:57",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.acme+xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.188Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:61",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.acme+xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plus-xml"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:65",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:69",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "two"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:73",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plus-json"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:77",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "xml"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:81",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.200Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:85",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml;charset=UTF-8"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.206Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:89",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.212Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:93",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.214Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:97",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.217Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:101",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "*/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.219Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:105",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "*/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.222Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:109",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "*/*"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.227Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:113",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/html"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.230Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:117",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "text/html"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.232Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:121",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "text/html"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.234Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:125",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.235Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:129",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.237Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:133",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.239Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:137",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "multipart/form-data;boundary=x"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.247Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:141",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "multipart/form-data;boundary=x"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.250Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:145",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "multipart/form-data;boundary=x"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.251Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:149",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.254Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:153",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.256Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:157",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "headers": [
+     [
+      "Content-Type",
+      "not a type"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.258Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:161",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.260Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:164",
+    "method": "POST",
+    "path": "/rv/route/c2",
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.263Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:167",
+    "method": "POST",
+    "path": "/rv/route/c3",
+    "body": "b"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/vnd.acme+xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.266Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:170",
+    "method": "POST",
+    "path": "/rv/route/c"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/plain, application/xml, application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.268Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:172",
+    "method": "PUT",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "b"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.271Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:176",
+    "method": "GET",
+    "path": "/rv/route/c"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.273Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:178",
+    "method": "GET",
+    "path": "/rv/route/p"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:180",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:183",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:186",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:189",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "p"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:192",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:195",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:198",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "p"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:201",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain, application/xml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:204",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:207",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:210",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.2, application/xml;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:213",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:216",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:219",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/*+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:222",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:225",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:228",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:231",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"p\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:234",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:237",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml,application/json,text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:240",
+    "method": "GET",
+    "path": "/rv/route/mixed"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:242",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:245",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:248",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "text/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:251",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:254",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:257",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:260",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:263",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:266",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:269",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:272",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.2, application/xml;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:275",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:278",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:281",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/*+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:284",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:287",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:290",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:293",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:296",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:299",
+    "method": "GET",
+    "path": "/rv/route/mixed",
+    "headers": [
+     [
+      "Accept",
+      "application/xml,application/json,text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "mixed"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:302",
+    "method": "GET",
+    "path": "/rv/route/only-xml"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cx/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:304",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.373Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:307",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:310",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "text/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cx/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:313",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:316",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cx/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:319",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.388Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:322",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cx/\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:325",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:328",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.397Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:331",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.400Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:334",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.2, application/xml;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.403Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:337",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:340",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:343",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/*+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:346",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.410Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:349",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:352",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:355",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.416Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:358",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:361",
+    "method": "GET",
+    "path": "/rv/route/only-xml",
+    "headers": [
+     [
+      "Accept",
+      "application/xml,application/json,text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/xml"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.419Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/route/only-xml\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:364",
+    "method": "GET",
+    "path": "/rv/route/bean"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:366",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:369",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:372",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "text/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:375",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:378",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:381",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:384",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:387",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:36:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:390",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:393",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:396",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.2, application/xml;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:399",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:402",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:405",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/*+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:408",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:411",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:414",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:417",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:420",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:423",
+    "method": "GET",
+    "path": "/rv/route/bean",
+    "headers": [
+     [
+      "Accept",
+      "application/xml,application/json,text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:426",
+    "method": "GET",
+    "path": "/rv/route/plain"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:428",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:431",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:434",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "text/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:437",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:440",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:443",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:446",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:449",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:452",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:455",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:458",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.2, application/xml;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:461",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:464",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/vnd.acme+xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:467",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/*+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/plain, application/json, application/*+json, */*"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:470",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/json, application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:473",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:476",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "image/png;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:479",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:482",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "not a type"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:485",
+    "method": "GET",
+    "path": "/rv/route/plain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml,application/json,text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:488",
+    "method": "HEAD",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:491",
+    "method": "HEAD",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:494",
+    "method": "OPTIONS",
+    "path": "/rv/route/p"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:496",
+    "method": "OPTIONS",
+    "path": "/rv/route/c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:498",
+    "method": "DELETE",
+    "path": "/rv/route/p"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T13:36:50.481Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/p\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "xmlroute.txt:500",
+    "method": "GET",
+    "path": "/rv/route/p?x=1",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "\u003cp/\u003e"
+   }
+  }
+ ]
+}

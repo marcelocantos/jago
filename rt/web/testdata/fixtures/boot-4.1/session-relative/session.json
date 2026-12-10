@@ -1,0 +1,862 @@
+{
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "session-relative",
+  "profiles": "session-relative,session",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "session.txt:4",
+    "method": "GET",
+    "path": "/rv/session/new"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=3BB83031CA451965BDE29CE09F39996D; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:6",
+    "method": "GET",
+    "path": "/rv/session/new",
+    "headers": [
+     [
+      "Cookie",
+      "JSESSIONID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=BF3A582647D67749D885ECFD8BAE033D; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:9",
+    "method": "GET",
+    "path": "/rv/session/new",
+    "headers": [
+     [
+      "Cookie",
+      "SID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=B9F463E775544B2E94E20D6C057F426B; Path=/; HttpOnly"
+     ]
+    },
+    "body": "new=true max=1800"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:12",
+    "method": "GET",
+    "path": "/rv/session/peek"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:14",
+    "method": "GET",
+    "path": "/rv/session/peek",
+    "headers": [
+     [
+      "Cookie",
+      "JSESSIONID=UNKNOWNSESSIONID"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:17",
+    "method": "GET",
+    "path": "/rv/session/cookie"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "25"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=2BA5F5F07169552BC7D6554E41366472; Path=/; HttpOnly"
+     ]
+    },
+    "body": "id-length=32 secure=false"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:19",
+    "method": "POST",
+    "path": "/rv/session/set?v=1",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=041C9FC430B0969283DBA40F39C8D6FF; Path=/; HttpOnly"
+     ]
+    },
+    "body": "set"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:22",
+    "method": "GET",
+    "path": "/rv/session/invalidate"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:24",
+    "method": "GET",
+    "path": "/rv/session/change"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=2110A7C230F2EC2F4CF9125793C079A7; Path=/; HttpOnly"
+     ]
+    },
+    "body": "changed"
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:26",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:28",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/b?x=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/b?x=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:30",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:32",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=./c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "./c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:34",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=../d"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "../d"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:36",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=../../e"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "../../e"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:38",
+    "method": "GET",
+    "path": "/rv/session/redirect?to="
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      ""
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:40",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=?q=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "?q=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:42",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=%23frag"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "#frag"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:44",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=http://other.test/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://other.test/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:46",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=https://other.test:8443/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "https://other.test:8443/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:48",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=//other.test/x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "//other.test/x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:50",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%20b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:52",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=a%20b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "a b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:54",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%20b%20c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a b c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:56",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/./b/../c"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/./b/../c"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:58",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=//"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "//"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:60",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:62",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:64",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=%20"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      ""
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:66",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=mailto:a@b"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "mailto:a@b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:68",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a;jsessionid=1"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a;jsessionid=1"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:70",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a%3Fb"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a?b"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:72",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=../../../x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "../../../x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:74",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/../x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/../x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:76",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/../../x"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/../../x"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:78",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/../b/.."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/../b/.."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:80",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/b/.."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/b/.."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:82",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a/."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/a/."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:84",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/."
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "/."
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:86",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=x/../../../y"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "x/../../../y"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:88",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=/a",
+    "options": {
+     "raw": "\"GET /rv/session/redirect?to=/a HTTP/1.0\\r\\nHost: recorder.test\\r\\n\\r\\n\""
+    }
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/a"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "session.txt:91",
+    "method": "GET",
+    "path": "/rv/session/redirect?to=b",
+    "options": {
+     "raw": "\"GET /rv/session/redirect?to=b HTTP/1.0\\r\\nHost: recorder.test\\r\\n\\r\\n\""
+    }
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/rv/session/b"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

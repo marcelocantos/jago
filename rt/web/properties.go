@@ -99,6 +99,14 @@ var propertyRules = []propRule{
 	{match: "spring.web.error.path", lines: boot4, class: classHonoured, evidence: "errcfg", why: "where the error page is dispatched"},
 	{match: "spring.web.error.whitelabel.enabled", lines: boot4, class: classRefused, why: "without the whitelabel page an HTML error is the view \"error\", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented"},
 	{match: "server.max-http-request-header-size", class: classHonoured, evidence: "headerlimit", why: "Tomcat's limit on the request line and headers, 400 past it"},
+	{match: "server.servlet.session.timeout", class: classHonoured, evidence: "session-timeout", why: "getMaxInactiveInterval, and the session's expiry (recorded: the interval; the expiry is Tomcat's StandardSession.isValid, tested with a clock)"},
+	{match: "server.servlet.session.cookie.name", class: classHonoured, evidence: "session-name", why: "the session cookie's name"},
+	{match: "server.servlet.session.cookie.domain", class: classHonoured, evidence: "session-domain", why: "the session cookie's Domain"},
+	{match: "server.servlet.session.cookie.path", class: classHonoured, evidence: "session-path", why: "the session cookie's Path"},
+	{match: "server.servlet.session.cookie.secure", class: classHonoured, evidence: "session-secure", why: "the session cookie's Secure"},
+	{match: "server.servlet.session.cookie.http-only", class: classHonoured, evidence: "session-httponly", why: "the session cookie's HttpOnly"},
+	{match: "server.servlet.session.cookie.max-age", class: classHonoured, evidence: "session-maxage", why: "the session cookie's Max-Age and Expires"},
+	{match: "server.servlet.session.cookie.partitioned", class: classHonoured, evidence: "session-partitioned", why: "Partitioned on Tomcat 10.1; Tomcat 11 writes none (recorded on each line)"},
 	// The JSON mapper's own configuration reaches the pack through the
 	// witness, which reads the application's ObjectMapper after startup
 	// and records every feature, the date format, the time zone, the
@@ -121,7 +129,7 @@ var propertyRules = []propRule{
 	{match: "server.tomcat.uri-encoding", class: classRefused, why: "request paths and queries are decoded as UTF-8"},
 	{match: "server.tomcat.relaxed-", class: classRefused, why: "Tomcat's rules for which characters a request target may carry are reproduced only at their default"},
 	{match: "server.tomcat.redirect-context-root", class: classRefused, why: "the redirect of the bare context path is reproduced only when it is on"},
-	{match: "server.tomcat.use-relative-redirects", class: classRefused, why: "redirects are made absolute, as Tomcat does by default"},
+	{match: "server.tomcat.use-relative-redirects", class: classHonoured, evidence: "session-relative", why: "sendRedirect leaves its location as given (true) or makes it absolute (false)"},
 	{match: "server.tomcat.remoteip.", class: classRefused, why: "the remote address, scheme and port a proxy's headers would set are not implemented"},
 	{match: "server.tomcat.max-part-", class: classHarmless, why: "limits of multipart parsing; multipart requests are refused (answered 501 or proxied)"},
 	{match: "server.tomcat.accesslog.", class: classHarmless, why: "writes an access log; no response changes"},
@@ -149,7 +157,12 @@ var propertyRules = []propRule{
 	{match: "server.forward-headers-strategy", class: classRefused, why: "X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)"},
 	{match: "server.use-forward-headers", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
 	{match: "server.servlet.path", class: classRefused, why: "the dispatcher servlet is mapped at /"},
-	{match: "server.servlet.session.", class: classRefused, why: "session timeout, cookie attributes and persistence are reproduced only at their defaults"},
+	{match: "server.servlet.session.cookie.same-site", class: classRefused, why: "the SameSite attribute of the session cookie (recorded in the session-samesite profile) is not implemented"},
+	{match: "server.servlet.session.cookie.comment", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "server.servlet.session.tracking-modes", class: classRefused, why: "only the cookie tracking mode is implemented (URL rewriting and SSL session ids are not)"},
+	{match: "server.servlet.session.persistent", class: classRefused, why: "sessions are not persisted across restarts"},
+	{match: "server.servlet.session.store-dir", class: classRefused, why: "sessions are not persisted across restarts"},
+	{match: "server.servlet.session.", class: classRefused, why: "a session setting this pack does not reproduce"},
 	{match: "server.servlet.context-parameters", class: classRefused, why: "servlet context parameters are not modelled"},
 	{match: "server.servlet.register-default-servlet", class: classRefused, why: "Tomcat's default servlet would serve static files"},
 	{match: "server.servlet.jsp.", class: classHarmless, why: "configures the JSP servlet; view resolution, which JSPs need, is refused"},
@@ -351,6 +364,10 @@ func refusedAtValue(name, value string) bool {
 		return value == "/"
 	case "server.forward-headers-strategy":
 		return strings.EqualFold(value, "none")
+	case "server.servlet.session.tracking-modes":
+		return strings.EqualFold(strings.TrimSpace(value), "cookie")
+	case "server.servlet.session.persistent":
+		return strings.EqualFold(strings.TrimSpace(value), "false")
 	case "server.servlet.encoding.charset", "spring.servlet.encoding.charset":
 		return strings.EqualFold(value, "UTF-8")
 	case "server.servlet.encoding.enabled", "spring.servlet.encoding.enabled":

@@ -207,7 +207,12 @@ func (w *World) Register(app *web.App, d *web.MVCDump) {
 			handler = nil
 		}
 		route.Handler = handler
-		app.Handle(route)
+		// A mapping that produces or consumes XML is registered without
+		// its handler and refused by name: Spring's choice among
+		// mappings needs it.
+		if err := app.Register(route); err != nil {
+			w.Refused[Key(r.Method)] = err
+		}
 	}
 }
 
@@ -295,8 +300,20 @@ func (w *World) argument(index int, p *web.MVCParameter) (func(c *web.Ctx) any, 
 		}
 	}
 	if ann == nil {
+		if p.Type == "jakarta.servlet.http.HttpServletRequest" {
+			return func(c *web.Ctx) any {
+				if in := c.ServletIn(); in != nil {
+					return in
+				}
+				req, _ := c.Servlet()
+				return req
+			}, nil
+		}
 		if p.Type == "jakarta.servlet.http.HttpServletResponse" {
 			return func(c *web.Ctx) any {
+				if out := c.ServletOut(); out != nil {
+					return out
+				}
 				_, res := c.Servlet()
 				return res
 			}, nil

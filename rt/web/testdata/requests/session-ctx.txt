@@ -1,0 +1,92 @@
+# The session cookie and sendRedirect under the context path /store.
+@@ profiles=session-ctx,session-all,session-relative-ctx
+
+GET /store/rv/session/new
+
+GET /store/rv/session/new
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /store/rv/session/new
+Cookie: SID=UNKNOWNSESSIONID
+
+GET /store/rv/session/peek
+
+GET /store/rv/session/peek
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /store/rv/session/cookie
+
+POST /store/rv/session/set?v=1
+Content-Type: application/x-www-form-urlencoded
+
+GET /store/rv/session/invalidate
+
+GET /store/rv/session/change
+
+GET /store/rv/session/redirect?to=/a
+
+GET /store/rv/session/redirect?to=/a/b?x=1
+
+GET /store/rv/session/redirect?to=b
+
+GET /store/rv/session/redirect?to=./c
+
+GET /store/rv/session/redirect?to=../d
+
+GET /store/rv/session/redirect?to=../../e
+
+GET /store/rv/session/redirect?to=
+
+GET /store/rv/session/redirect?to=?q=1
+
+GET /store/rv/session/redirect?to=%23frag
+
+GET /store/rv/session/redirect?to=http://other.test/x
+
+GET /store/rv/session/redirect?to=https://other.test:8443/x
+
+GET /store/rv/session/redirect?to=//other.test/x
+
+GET /store/rv/session/redirect?to=/a%20b
+
+GET /store/rv/session/redirect?to=a%20b
+
+GET /store/rv/session/redirect?to=/a%20b%20c
+
+GET /store/rv/session/redirect?to=/a/./b/../c
+
+GET /store/rv/session/redirect?to=//
+
+GET /store/rv/session/redirect?to=/
+
+GET /store/rv/session/redirect?to=.
+
+GET /store/rv/session/redirect?to=%20
+
+GET /store/rv/session/redirect?to=mailto:a@b
+
+GET /store/rv/session/redirect?to=/a;jsessionid=1
+
+GET /store/rv/session/redirect?to=/a%3Fb
+
+GET /store/rv/session/redirect?to=../../../x
+
+GET /store/rv/session/redirect?to=/../x
+
+GET /store/rv/session/redirect?to=/a/../../x
+
+GET /store/rv/session/redirect?to=/a/../b/..
+
+GET /store/rv/session/redirect?to=/a/b/..
+
+GET /store/rv/session/redirect?to=/a/.
+
+GET /store/rv/session/redirect?to=/.
+
+GET /store/rv/session/redirect?to=x/../../../y
+
+GET /store/rv/session/redirect?to=/a
+@ raw="GET /store/rv/session/redirect?to=/a HTTP/1.0\r\nHost: recorder.test\r\n\r\n"
+
+GET /store/rv/session/redirect?to=b
+@ raw="GET /store/rv/session/redirect?to=b HTTP/1.0\r\nHost: recorder.test\r\n\r\n"

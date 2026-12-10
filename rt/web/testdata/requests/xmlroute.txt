@@ -1,0 +1,501 @@
+# Mappings that consume or produce XML beside siblings that do not. The
+# recorder has no XML message converter; Spring chooses by conditions alone.
+@@ profiles=xmlroute
+
+POST /rv/route/c
+Content-Type: application/json
+> b
+
+POST /rv/route/c2
+Content-Type: application/json
+> b
+
+POST /rv/route/c3
+Content-Type: application/json
+> b
+
+POST /rv/route/c
+Content-Type: application/xml
+> b
+
+POST /rv/route/c2
+Content-Type: application/xml
+> b
+
+POST /rv/route/c3
+Content-Type: application/xml
+> b
+
+POST /rv/route/c
+Content-Type: text/xml
+> b
+
+POST /rv/route/c2
+Content-Type: text/xml
+> b
+
+POST /rv/route/c3
+Content-Type: text/xml
+> b
+
+POST /rv/route/c
+Content-Type: text/plain
+> b
+
+POST /rv/route/c2
+Content-Type: text/plain
+> b
+
+POST /rv/route/c3
+Content-Type: text/plain
+> b
+
+POST /rv/route/c
+Content-Type: application/vnd.acme+xml
+> b
+
+POST /rv/route/c2
+Content-Type: application/vnd.acme+xml
+> b
+
+POST /rv/route/c3
+Content-Type: application/vnd.acme+xml
+> b
+
+POST /rv/route/c
+Content-Type: application/json;charset=UTF-8
+> b
+
+POST /rv/route/c2
+Content-Type: application/json;charset=UTF-8
+> b
+
+POST /rv/route/c3
+Content-Type: application/json;charset=UTF-8
+> b
+
+POST /rv/route/c
+Content-Type: application/xml;charset=UTF-8
+> b
+
+POST /rv/route/c2
+Content-Type: application/xml;charset=UTF-8
+> b
+
+POST /rv/route/c3
+Content-Type: application/xml;charset=UTF-8
+> b
+
+POST /rv/route/c
+Content-Type: application/*
+> b
+
+POST /rv/route/c2
+Content-Type: application/*
+> b
+
+POST /rv/route/c3
+Content-Type: application/*
+> b
+
+POST /rv/route/c
+Content-Type: */*
+> b
+
+POST /rv/route/c2
+Content-Type: */*
+> b
+
+POST /rv/route/c3
+Content-Type: */*
+> b
+
+POST /rv/route/c
+Content-Type: text/html
+> b
+
+POST /rv/route/c2
+Content-Type: text/html
+> b
+
+POST /rv/route/c3
+Content-Type: text/html
+> b
+
+POST /rv/route/c
+Content-Type: application/x-www-form-urlencoded
+> b
+
+POST /rv/route/c2
+Content-Type: application/x-www-form-urlencoded
+> b
+
+POST /rv/route/c3
+Content-Type: application/x-www-form-urlencoded
+> b
+
+POST /rv/route/c
+Content-Type: multipart/form-data;boundary=x
+> b
+
+POST /rv/route/c2
+Content-Type: multipart/form-data;boundary=x
+> b
+
+POST /rv/route/c3
+Content-Type: multipart/form-data;boundary=x
+> b
+
+POST /rv/route/c
+Content-Type: not a type
+> b
+
+POST /rv/route/c2
+Content-Type: not a type
+> b
+
+POST /rv/route/c3
+Content-Type: not a type
+> b
+
+POST /rv/route/c
+> b
+
+POST /rv/route/c2
+> b
+
+POST /rv/route/c3
+> b
+
+POST /rv/route/c
+
+PUT /rv/route/c
+Content-Type: application/xml
+> b
+
+GET /rv/route/c
+
+GET /rv/route/p
+
+GET /rv/route/p
+Accept: application/json
+
+GET /rv/route/p
+Accept: application/xml
+
+GET /rv/route/p
+Accept: text/xml
+
+GET /rv/route/p
+Accept: text/plain
+
+GET /rv/route/p
+Accept: */*
+
+GET /rv/route/p
+Accept: application/*
+
+GET /rv/route/p
+Accept: text/*
+
+GET /rv/route/p
+Accept: text/html
+
+GET /rv/route/p
+Accept: application/xml, application/json;q=0.1
+
+GET /rv/route/p
+Accept: application/xml;q=0.5, application/json
+
+GET /rv/route/p
+Accept: application/json;q=0.2, application/xml;q=0.9
+
+GET /rv/route/p
+Accept: application/xml, text/plain
+
+GET /rv/route/p
+Accept: application/vnd.acme+xml
+
+GET /rv/route/p
+Accept: application/*+xml
+
+GET /rv/route/p
+Accept: application/json, application/xml
+
+GET /rv/route/p
+Accept: application/xml;charset=UTF-8
+
+GET /rv/route/p
+Accept: image/png
+
+GET /rv/route/p
+Accept: application/json;q=0
+
+GET /rv/route/p
+Accept: not a type
+
+GET /rv/route/p
+Accept: application/xml,application/json,text/plain
+
+GET /rv/route/mixed
+
+GET /rv/route/mixed
+Accept: application/json
+
+GET /rv/route/mixed
+Accept: application/xml
+
+GET /rv/route/mixed
+Accept: text/xml
+
+GET /rv/route/mixed
+Accept: text/plain
+
+GET /rv/route/mixed
+Accept: */*
+
+GET /rv/route/mixed
+Accept: application/*
+
+GET /rv/route/mixed
+Accept: text/*
+
+GET /rv/route/mixed
+Accept: text/html
+
+GET /rv/route/mixed
+Accept: application/xml, application/json;q=0.1
+
+GET /rv/route/mixed
+Accept: application/xml;q=0.5, application/json
+
+GET /rv/route/mixed
+Accept: application/json;q=0.2, application/xml;q=0.9
+
+GET /rv/route/mixed
+Accept: application/xml, text/plain
+
+GET /rv/route/mixed
+Accept: application/vnd.acme+xml
+
+GET /rv/route/mixed
+Accept: application/*+xml
+
+GET /rv/route/mixed
+Accept: application/json, application/xml
+
+GET /rv/route/mixed
+Accept: application/xml;charset=UTF-8
+
+GET /rv/route/mixed
+Accept: image/png
+
+GET /rv/route/mixed
+Accept: application/json;q=0
+
+GET /rv/route/mixed
+Accept: not a type
+
+GET /rv/route/mixed
+Accept: application/xml,application/json,text/plain
+
+GET /rv/route/only-xml
+
+GET /rv/route/only-xml
+Accept: application/json
+
+GET /rv/route/only-xml
+Accept: application/xml
+
+GET /rv/route/only-xml
+Accept: text/xml
+
+GET /rv/route/only-xml
+Accept: text/plain
+
+GET /rv/route/only-xml
+Accept: */*
+
+GET /rv/route/only-xml
+Accept: application/*
+
+GET /rv/route/only-xml
+Accept: text/*
+
+GET /rv/route/only-xml
+Accept: text/html
+
+GET /rv/route/only-xml
+Accept: application/xml, application/json;q=0.1
+
+GET /rv/route/only-xml
+Accept: application/xml;q=0.5, application/json
+
+GET /rv/route/only-xml
+Accept: application/json;q=0.2, application/xml;q=0.9
+
+GET /rv/route/only-xml
+Accept: application/xml, text/plain
+
+GET /rv/route/only-xml
+Accept: application/vnd.acme+xml
+
+GET /rv/route/only-xml
+Accept: application/*+xml
+
+GET /rv/route/only-xml
+Accept: application/json, application/xml
+
+GET /rv/route/only-xml
+Accept: application/xml;charset=UTF-8
+
+GET /rv/route/only-xml
+Accept: image/png
+
+GET /rv/route/only-xml
+Accept: application/json;q=0
+
+GET /rv/route/only-xml
+Accept: not a type
+
+GET /rv/route/only-xml
+Accept: application/xml,application/json,text/plain
+
+GET /rv/route/bean
+
+GET /rv/route/bean
+Accept: application/json
+
+GET /rv/route/bean
+Accept: application/xml
+
+GET /rv/route/bean
+Accept: text/xml
+
+GET /rv/route/bean
+Accept: text/plain
+
+GET /rv/route/bean
+Accept: */*
+
+GET /rv/route/bean
+Accept: application/*
+
+GET /rv/route/bean
+Accept: text/*
+
+GET /rv/route/bean
+Accept: text/html
+
+GET /rv/route/bean
+Accept: application/xml, application/json;q=0.1
+
+GET /rv/route/bean
+Accept: application/xml;q=0.5, application/json
+
+GET /rv/route/bean
+Accept: application/json;q=0.2, application/xml;q=0.9
+
+GET /rv/route/bean
+Accept: application/xml, text/plain
+
+GET /rv/route/bean
+Accept: application/vnd.acme+xml
+
+GET /rv/route/bean
+Accept: application/*+xml
+
+GET /rv/route/bean
+Accept: application/json, application/xml
+
+GET /rv/route/bean
+Accept: application/xml;charset=UTF-8
+
+GET /rv/route/bean
+Accept: image/png
+
+GET /rv/route/bean
+Accept: application/json;q=0
+
+GET /rv/route/bean
+Accept: not a type
+
+GET /rv/route/bean
+Accept: application/xml,application/json,text/plain
+
+GET /rv/route/plain
+
+GET /rv/route/plain
+Accept: application/json
+
+GET /rv/route/plain
+Accept: application/xml
+
+GET /rv/route/plain
+Accept: text/xml
+
+GET /rv/route/plain
+Accept: text/plain
+
+GET /rv/route/plain
+Accept: */*
+
+GET /rv/route/plain
+Accept: application/*
+
+GET /rv/route/plain
+Accept: text/*
+
+GET /rv/route/plain
+Accept: text/html
+
+GET /rv/route/plain
+Accept: application/xml, application/json;q=0.1
+
+GET /rv/route/plain
+Accept: application/xml;q=0.5, application/json
+
+GET /rv/route/plain
+Accept: application/json;q=0.2, application/xml;q=0.9
+
+GET /rv/route/plain
+Accept: application/xml, text/plain
+
+GET /rv/route/plain
+Accept: application/vnd.acme+xml
+
+GET /rv/route/plain
+Accept: application/*+xml
+
+GET /rv/route/plain
+Accept: application/json, application/xml
+
+GET /rv/route/plain
+Accept: application/xml;charset=UTF-8
+
+GET /rv/route/plain
+Accept: image/png
+
+GET /rv/route/plain
+Accept: application/json;q=0
+
+GET /rv/route/plain
+Accept: not a type
+
+GET /rv/route/plain
+Accept: application/xml,application/json,text/plain
+
+HEAD /rv/route/p
+Accept: application/xml
+
+HEAD /rv/route/p
+Accept: application/json
+
+OPTIONS /rv/route/p
+
+OPTIONS /rv/route/c
+
+DELETE /rv/route/p
+
+GET /rv/route/p?x=1
+Accept: application/xml, text/plain

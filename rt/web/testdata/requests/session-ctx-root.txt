@@ -1,0 +1,70 @@
+# The root context path / configured explicitly.
+@@ profiles=session-ctx-root
+
+GET /rv/session/new
+
+GET /rv/session/new
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /rv/session/new
+Cookie: SID=UNKNOWNSESSIONID
+
+GET /rv/session/peek
+
+GET /rv/session/peek
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /rv/session/cookie
+
+POST /rv/session/set?v=1
+Content-Type: application/x-www-form-urlencoded
+
+GET /rv/session/invalidate
+
+GET /rv/session/change
+
+GET /rv/session/redirect?to=/a
+
+GET /rv/session/redirect?to=/a/b?x=1
+
+GET /rv/session/redirect?to=b
+
+GET /rv/session/redirect?to=./c
+
+GET /rv/session/redirect?to=../d
+
+GET /rv/session/redirect?to=../../e
+
+GET /rv/session/redirect?to=
+
+GET /rv/session/redirect?to=?q=1
+
+GET /rv/session/redirect?to=%23frag
+
+GET /rv/session/redirect?to=http://other.test/x
+
+GET /rv/session/redirect?to=https://other.test:8443/x
+
+GET /rv/session/redirect?to=//other.test/x
+
+GET /rv/session/redirect?to=/a%20b
+
+GET /rv/session/redirect?to=a%20b
+
+GET /rv/session/redirect?to=/a%20b%20c
+
+GET /rv/session/redirect?to=/a/./b/../c
+
+GET /rv/session/redirect?to=//
+
+GET /rv/session/redirect?to=/
+
+GET /rv/session/redirect?to=.
+
+GET /rv/session/redirect?to=%20
+
+GET /rv/session/redirect?to=mailto:a@b
+
+GET /rv/session/redirect?to=/a;jsessionid=1
+
+GET /rv/session/redirect?to=/a%3Fb

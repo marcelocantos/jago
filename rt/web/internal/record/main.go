@@ -119,6 +119,10 @@ func run(a *args) error {
 	if err != nil {
 		return err
 	}
+	graphs, err := readGraphs(filepath.Join(a.jsonDir, "graphs.txt"))
+	if err != nil {
+		return err
+	}
 
 	profiles := map[string]bool{}
 	for _, l := range lists {
@@ -130,6 +134,9 @@ func run(a *args) error {
 		for _, p := range c.profiles {
 			profiles[p] = true
 		}
+	}
+	for _, p := range graphs.profiles {
+		profiles[p] = true
 	}
 	var order []string
 	for p := range profiles {
@@ -152,7 +159,7 @@ func run(a *args) error {
 			fmt.Printf("%s: not recorded on Boot %s (its properties are Boot %s's)\n", profile, major, only)
 			continue
 		}
-		n, err := recordProfile(a, profile, lists, cases, witness)
+		n, err := recordProfile(a, profile, lists, cases, witness, graphs)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "record: profile %s: %v\n", profile, err)
 			failed = append(failed, profile)
@@ -277,7 +284,7 @@ func has(list []string, s string) bool {
 	return false
 }
 
-func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases, witness *witnessList) (int, error) {
+func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases, witness *witnessList, graphs *graphList) (int, error) {
 	app, err := start(a, profile)
 	if err != nil {
 		return 0, err
@@ -358,6 +365,32 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 		}
 		out := map[string]any{"recorded": info, "cases": recorded}
 		if err := fixture.SaveJSON(filepath.Join(jsonOut, c.name+".json"), out); err != nil {
+			return 0, err
+		}
+		count += len(recorded)
+	}
+	if has(graphs.profiles, profile) && len(graphs.names) > 0 {
+		if err := os.MkdirAll(jsonOut, 0o755); err != nil {
+			return 0, err
+		}
+		type recordedGraph struct {
+			ID    string          `json:"id"`
+			Graph string          `json:"graph"`
+			Write json.RawMessage `json:"write"`
+		}
+		var recorded []recordedGraph
+		for i, g := range graphs.names {
+			body, _ := json.Marshal(map[string]string{"graph": g})
+			var res struct {
+				Write json.RawMessage `json:"write"`
+			}
+			if err := app.post("/__rec/json/write", body, &res); err != nil {
+				return 0, fmt.Errorf("graph %s: %w", g, err)
+			}
+			recorded = append(recorded, recordedGraph{fmt.Sprintf("graphs.txt:%d", i+1), g, res.Write})
+		}
+		out := map[string]any{"recorded": info, "graphs": recorded}
+		if err := fixture.SaveJSON(filepath.Join(jsonOut, "graphs.json"), out); err != nil {
 			return 0, err
 		}
 		count += len(recorded)
@@ -543,4 +576,34 @@ func save(path string, resp *http.Response, file string) error {
 		return fmt.Errorf("%s: %s: %s", path, resp.Status, data)
 	}
 	return os.WriteFile(file, append(data, '\n'), 0o644)
+}
+
+// graphList is rt/json/testdata/graphs.txt: the names of the object
+// graphs the recorder builds itself (they cannot come from JSON) and
+// writes, to record how Jackson fails or succeeds.
+type graphList struct {
+	profiles []string
+	names    []string
+}
+
+func readGraphs(path string) (*graphList, error) {
+	g := &graphList{profiles: []string{"default"}}
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return &graphList{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		switch {
+		case line == "", strings.HasPrefix(line, "#"):
+		case strings.HasPrefix(line, "@@ profiles="):
+			g.profiles = strings.Split(strings.TrimPrefix(line, "@@ profiles="), ",")
+		default:
+			g.names = append(g.names, line)
+		}
+	}
+	return g, nil
 }

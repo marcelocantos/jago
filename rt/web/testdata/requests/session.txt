@@ -1,0 +1,92 @@
+# The session cookie and sendRedirect with no context path.
+@@ profiles=session,session-name,session-domain,session-path,session-secure,session-httponly,session-maxage,session-partitioned,session-timeout,session-samesite,session-tracking,session-relative,session-absolute,session-timeout-short
+
+GET /rv/session/new
+
+GET /rv/session/new
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /rv/session/new
+Cookie: SID=UNKNOWNSESSIONID
+
+GET /rv/session/peek
+
+GET /rv/session/peek
+Cookie: JSESSIONID=UNKNOWNSESSIONID
+
+GET /rv/session/cookie
+
+POST /rv/session/set?v=1
+Content-Type: application/x-www-form-urlencoded
+
+GET /rv/session/invalidate
+
+GET /rv/session/change
+
+GET /rv/session/redirect?to=/a
+
+GET /rv/session/redirect?to=/a/b?x=1
+
+GET /rv/session/redirect?to=b
+
+GET /rv/session/redirect?to=./c
+
+GET /rv/session/redirect?to=../d
+
+GET /rv/session/redirect?to=../../e
+
+GET /rv/session/redirect?to=
+
+GET /rv/session/redirect?to=?q=1
+
+GET /rv/session/redirect?to=%23frag
+
+GET /rv/session/redirect?to=http://other.test/x
+
+GET /rv/session/redirect?to=https://other.test:8443/x
+
+GET /rv/session/redirect?to=//other.test/x
+
+GET /rv/session/redirect?to=/a%20b
+
+GET /rv/session/redirect?to=a%20b
+
+GET /rv/session/redirect?to=/a%20b%20c
+
+GET /rv/session/redirect?to=/a/./b/../c
+
+GET /rv/session/redirect?to=//
+
+GET /rv/session/redirect?to=/
+
+GET /rv/session/redirect?to=.
+
+GET /rv/session/redirect?to=%20
+
+GET /rv/session/redirect?to=mailto:a@b
+
+GET /rv/session/redirect?to=/a;jsessionid=1
+
+GET /rv/session/redirect?to=/a%3Fb
+
+GET /rv/session/redirect?to=../../../x
+
+GET /rv/session/redirect?to=/../x
+
+GET /rv/session/redirect?to=/a/../../x
+
+GET /rv/session/redirect?to=/a/../b/..
+
+GET /rv/session/redirect?to=/a/b/..
+
+GET /rv/session/redirect?to=/a/.
+
+GET /rv/session/redirect?to=/.
+
+GET /rv/session/redirect?to=x/../../../y
+
+GET /rv/session/redirect?to=/a
+@ raw="GET /rv/session/redirect?to=/a HTTP/1.0\r\nHost: recorder.test\r\n\r\n"
+
+GET /rv/session/redirect?to=b
+@ raw="GET /rv/session/redirect?to=b HTTP/1.0\r\nHost: recorder.test\r\n\r\n"

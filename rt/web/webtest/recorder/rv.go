@@ -62,6 +62,64 @@ func rvMethods() map[string]webtest.Method {
 		"star":         func(_ *c, a []any) any { return cat("star:", a[0]) },
 		"dollar":       func(_ *c, a []any) any { return cat("dollar:", a[0]) },
 	})
+	add("XmlRouteController", map[string]m{
+		"consJson":         text("json"),
+		"consXml":          text("xml"),
+		"consText":         text("text"),
+		"consTwo":          text("two"),
+		"consPlus":         text("plus-xml"),
+		"consPlusSibling":  text("plus-json"),
+		"prodJson":         text("{\"p\":1}"),
+		"prodXml":          text("<p/>"),
+		"prodText":         text("p"),
+		"mixed":            text("mixed"),
+		"onlyXml":          text("<x/>"),
+		"bean":             func(*c, []any) any { return jt.LinkedMap("a", jt.Ptr(int32(1))) },
+		"plain":            text("plain"),
+	})
+	add("SessionController", map[string]m{
+		"create": func(_ *c, a []any) any {
+			s := a[0].(*web.ServletRequest).GetSession(true)
+			return cat("new=", s.IsNew(), " max=", s.GetMaxInactiveInterval())
+		},
+		"peek": func(_ *c, a []any) any {
+			s := a[0].(*web.ServletRequest).GetSession(false)
+			if s == nil {
+				return "none"
+			}
+			attr := "null"
+			if v, ok := s.GetAttribute("v").(string); ok {
+				attr = v
+			}
+			return cat("have max=", s.GetMaxInactiveInterval(), " attr=", attr)
+		},
+		"set": func(_ *c, a []any) any {
+			a[0].(*web.ServletRequest).GetSession(true).SetAttribute("v", a[1])
+			return "set"
+		},
+		"invalidate": func(_ *c, a []any) any {
+			s := a[0].(*web.ServletRequest).GetSession(false)
+			if s == nil {
+				return "none"
+			}
+			s.Invalidate()
+			return "invalidated"
+		},
+		"change": func(_ *c, a []any) any {
+			r := a[0].(*web.ServletRequest)
+			r.GetSession(true)
+			r.ChangeSessionId()
+			return "changed"
+		},
+		"redirect": func(_ *c, a []any) any {
+			a[0].(*web.ServletResponse).SendRedirect(a[1].(string))
+			return nil
+		},
+		"cookie": func(_ *c, a []any) any {
+			r := a[0].(*web.ServletRequest)
+			return cat("id-length=", int32(len(r.GetSession(true).GetId())), " secure=", r.IsSecure())
+		},
+	})
 	add("JsonController", map[string]m{
 		"cycle": func(*c, []any) any {
 			n := &rec.Cyc{Name: "a"}

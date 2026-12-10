@@ -103,6 +103,12 @@ type Config struct {
 	Locale string
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
+	// Session is server.servlet.session.*.
+	Session SessionProperties
+	// RelativeRedirects is server.tomcat.use-relative-redirects; nil
+	// is Boot's default for the line (false up to Boot 4.1, true from
+	// Boot 4.2).
+	RelativeRedirects *bool
 }
 
 // defaultMaxRequestHeaderSize is Tomcat's maxHttpHeaderSize, and
@@ -192,6 +198,13 @@ func ConfigFromSource(boot string, src *PropertySource) (*Config, error) {
 			return nil, fmt.Errorf("web: server.servlet.context-path=%s must start with '/'", v)
 		}
 	}
+	if err := sessionConfig(cfg, get); err != nil {
+		return nil, err
+	}
+	if v, ok := get("server.tomcat.use-relative-redirects"); ok {
+		b := strings.EqualFold(strings.TrimSpace(v), "true")
+		cfg.RelativeRedirects = &b
+	}
 	if err := checkProperties(propertyLine(boot), src); err != nil {
 		return nil, err
 	}
@@ -266,6 +279,9 @@ type App struct {
 	advice   []*Advice
 	proxy    http.Handler
 	sessions *sessions
+	// conditionHeaders are the header names the mappings' headers
+	// conditions read.
+	conditionHeaders map[string]bool
 	// boot4 selects what Boot 4 (Spring Framework 7, Tomcat 11) does
 	// differently from Boot 3.
 	boot4 bool
@@ -273,7 +289,7 @@ type App struct {
 
 // New checks the configuration and returns an App without routes.
 func New(cfg *Config) (*App, error) {
-	a := &App{cfg: *cfg, direct: map[string][]*Route{}, sessions: &sessions{byID: map[string]*Session{}}}
+	a := &App{cfg: *cfg, direct: map[string][]*Route{}, conditionHeaders: map[string]bool{}, sessions: &sessions{byID: map[string]*Session{}}}
 	if a.cfg.JSON == nil {
 		return nil, fmt.Errorf("web: Config.JSON is required")
 	}
@@ -285,7 +301,7 @@ func New(cfg *Config) (*App, error) {
 	case strings.HasPrefix(a.cfg.Boot, "4."):
 		a.boot4 = true
 	default:
-		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5 and 4.0)", a.cfg.Boot)
+		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5, 4.0, 4.1 and 4.2)", a.cfg.Boot)
 	}
 	UseBoot(a.cfg.Boot)
 	e := &a.cfg.Error
@@ -334,26 +350,37 @@ func (a *App) Handle(r *Route) {
 }
 
 // Register registers a mapping, or refuses it by name: a mapping this
-// package cannot express, or a converted one (with a Handler) that
-// produces or consumes XML, which no converter here reads or writes.
+// package cannot express (nothing is registered), or a converted one
+// (with a Handler) that produces or consumes XML, which no converter
+// here reads or writes. The XML mapping is still registered, without
+// its Handler, and returned as the refusal: Spring's choice among
+// mappings, its 405, 406 and 415 answers and their Allow and Accept
+// headers depend on every mapping, so the one left on Java must take
+// part (README.md, "For the generator").
 func (a *App) Register(r *Route) error {
 	if err := r.compile(); err != nil {
 		return err
 	}
+	var refusal error
 	if r.Handler != nil {
 		for _, m := range append(append([]mediaExpr{}, r.consumes...), r.produces...) {
 			if m.media.Subtype == "xml" || strings.HasSuffix(m.media.Subtype, "+xml") {
-				return fmt.Errorf("web: not implemented: XML (%s %s): no XML message converter is implemented", m.media.String(), r.Method)
+				refusal = fmt.Errorf("web: not implemented: XML (%s %s): no XML message converter is implemented", m.media.String(), r.Method)
+				r.Handler = nil
+				break
 			}
 		}
 	}
 	a.routes = append(a.routes, r)
+	for _, h := range r.headers {
+		a.conditionHeaders[h.name] = true
+	}
 	for _, p := range r.patterns {
 		if lit, ok := p.literal(); ok {
 			a.direct[lit] = append(a.direct[lit], r)
 		}
 	}
-	return nil
+	return refusal
 }
 
 func (a *App) javaException(class, message string) any {
@@ -418,8 +445,22 @@ type Ctx struct {
 	// resolving is set once exception resolution has begun.
 	resolving bool
 	// out is the response the filter chain passed on, when it is a
-	// wrapper: sendError goes through it, as a servlet's would.
+	// wrapper: what Spring does through the response (sendError,
+	// setStatus, addHeader, setContentType) goes through it, as a
+	// servlet's would.
 	out any
+	// in is the request the filter chain passed on, when it is a
+	// wrapper: the controller is handed it, and Request is derived from
+	// what it answers (README.md, "The filter hook"). orig is the
+	// container's own request, which the base servlet request reports.
+	in   any
+	orig *http.Request
+	// lk is what Spring's handler mapping chose, looked up again after
+	// the filters when a wrapper changed what the mapping reads.
+	lk *lookup
+	// refused is set when the request was answered by a refusal of
+	// what a filter's wrapper did (wrapped).
+	refused bool
 }
 
 // Servlet returns the container's request and response objects.
@@ -541,6 +582,7 @@ func (c *Ctx) param(name string) ([]string, bool) {
 		panic(c.badParam)
 	}
 	v, ok := c.params[name]
+	c.checkParameter(name, v, ok)
 	return v, ok
 }
 
@@ -611,13 +653,39 @@ func tomcatErrorPage(status int) string {
 		`.line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>` + title + `</h1></body></html>`
 }
 
+// readConditions reads what the request conditions of a mapping look at
+// from the request: its content type, whether it has a body, what it
+// accepts.
+func readConditions(q *request, r *http.Request) {
+	q.contentType, q.badContent, q.badAccept = nil, false, false
+	if ct := r.Header.Get("Content-Type"); ct != "" {
+		if m, err := ParseMediaType(ct); err == nil {
+			q.contentType = &m
+		} else {
+			q.badContent = true
+		}
+	}
+	q.hasBody = r.Header.Get("Transfer-Encoding") != "" || r.ContentLength > 0 || len(r.TransferEncoding) > 0
+	q.accept = []MediaType{MediaAll}
+	if values := r.Header.Values("Accept"); len(values) > 0 {
+		types, err := ParseMediaTypes(strings.Join(values, ", "))
+		switch {
+		case err != nil || len(types) > 50:
+			q.badAccept = true
+		case len(types) > 0:
+			sortBySpecificity(types)
+			q.accept = types
+		}
+	}
+}
+
 // ServeHTTP answers a request, or proxies it to the Java service.
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path, query := splitTarget(r.RequestURI)
 	if r.RequestURI == "" {
 		path, query = r.URL.EscapedPath(), r.URL.RawQuery
 	}
-	c := &Ctx{app: a, Request: r, params: map[string][]string{}, uri: path}
+	c := &Ctx{app: a, Request: r, orig: r, params: map[string][]string{}, uri: path}
 	c.res = &ServletResponse{app: a, status: http.StatusOK, header: http.Header{}}
 	// The context: Tomcat redirects its bare root, and answers a request
 	// outside every context itself.
@@ -642,25 +710,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"] has been ignored. Note that the name and value quoted here may be corrupted due to the failed decoding. "+
 			"Use debug level logging to see the original, non-corrupted values.")
 	}
-	if ct := r.Header.Get("Content-Type"); ct != "" {
-		if m, err := ParseMediaType(ct); err == nil {
-			q.contentType = &m
-		} else {
-			q.badContent = true
-		}
-	}
-	q.hasBody = r.Header.Get("Transfer-Encoding") != "" || r.ContentLength > 0 || len(r.TransferEncoding) > 0
-	q.accept = []MediaType{MediaAll}
-	if values := r.Header.Values("Accept"); len(values) > 0 {
-		types, err := ParseMediaTypes(strings.Join(values, ", "))
-		switch {
-		case err != nil || len(types) > 50:
-			q.badAccept = true
-		case len(types) > 0:
-			sortBySpecificity(types)
-			q.accept = types
-		}
-	}
+	readConditions(q, r)
 
 	var lk *lookup
 	connect := r.Method == http.MethodConnect
@@ -677,6 +727,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// upstream too (Spring parses its parts into parameters before the
 	// handler, and this pack does not); without one, dispatch refuses it
 	// after the filters have run.
+	c.lk = lk
 	multipart := isMultipart(r)
 	converted := lk == nil || lk.match == nil || lk.match.route.Handler != nil
 	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil && !multipart) {
@@ -690,13 +741,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		attributes: map[string]any{}, dispatch: DispatchRequest}
 	c.req.secure = r.TLS != nil || (a.cfg.ForwardHeaders && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"))
 	c.res.base = c.req.GetScheme() + "://" + r.Host
-	if ck, err := r.Cookie("JSESSIONID"); err == nil {
+	c.res.req = c.req
+	if ck, err := r.Cookie(a.sessionName()); err == nil {
 		c.req.requested = ck.Value
-		a.sessions.mu.Lock()
-		if s := a.sessions.byID[ck.Value]; s != nil && s.valid {
-			c.req.session = s
-		}
-		a.sessions.mu.Unlock()
+		c.req.session = a.sessionAccess(ck.Value)
 	}
 
 	if slots, ok := c.Thread.(threadSlots); ok {
@@ -741,7 +789,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
 		c.res.body = []byte("jago: " + lk.match.route.Method + " is not converted and no upstream is configured")
 	default:
-		thrown := a.filtered(c, func() { a.dispatch(c, lk) })
+		thrown := a.filtered(c, func() {
+			if !c.refused {
+				a.dispatch(c, c.lk)
+			}
+		})
 		if thrown != nil && !c.res.committed {
 			c.exception = thrown
 			status := http.StatusInternalServerError
@@ -795,8 +847,15 @@ func (a *App) filtered(c *Ctx, rest func()) (thrown any) {
 		return nil
 	}
 	a.cfg.Filter(c.Thread, c.req, c.res, func(request, response any) {
-		if response != any(c.res) {
+		c.out = nil
+		if response != nil && response != any(c.res) {
 			c.out = response
+		}
+		c.in = nil
+		c.Request = c.orig
+		if request != nil && request != any(c.req) {
+			c.in = request
+			c.wrapped(request)
 		}
 		rest()
 	})
@@ -816,7 +875,7 @@ func (c *Ctx) flush(w http.ResponseWriter) {
 	if !statusAllowsBody(c.res.status) {
 		body = nil
 	}
-	if c.Request.Method == http.MethodHead {
+	if c.orig.Method == http.MethodHead {
 		h.Set("Content-Length", fmt.Sprint(len(body)))
 		body = nil
 	}
@@ -892,8 +951,12 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 			}
 			return
 		}
-		c.res.header.Set("Allow", strings.Join(allowHeader(lk.allowed), ","))
+		query := a.boot4 && a.bootMinor() >= 2
+		c.res.header.Set("Allow", strings.Join(allowHeader(lk.allowed, query), ","))
 		c.res.header.Set("Accept-Patch", joinMedia(lk.patch))
+		if query {
+			c.res.header.Set("Accept-Query", joinMedia(lk.query))
+		}
 	case lk.allowed != nil || (lk.pathMatch && lk.consumed == nil && lk.producible == nil && lk.params == nil && q.method == http.MethodOptions):
 		panic(newMethodNotSupported(q.method, lk.allowed))
 	case lk.consumed != nil:
@@ -1129,4 +1192,86 @@ func problemDetailsAdvice() *Advice {
 			},
 		}},
 	}
+}
+
+// bootMinor is the minor version of the Boot line ("4.2.0" is 2).
+func (a *App) bootMinor() int {
+	parts := strings.Split(a.cfg.Boot, ".")
+	if len(parts) < 2 {
+		return 0
+	}
+	n, _ := strconv.Atoi(parts[1])
+	return n
+}
+
+// relativeRedirects reports whether sendRedirect leaves its location as
+// given: server.tomcat.use-relative-redirects, which Boot 4.2 no longer
+// turns off by default.
+func (a *App) relativeRedirects() bool {
+	if a.cfg.RelativeRedirects != nil {
+		return *a.cfg.RelativeRedirects
+	}
+	return a.boot4 && a.bootMinor() >= 2
+}
+
+// sessionConfig reads server.servlet.session.*; what it does not
+// implement is refused by name.
+func sessionConfig(cfg *Config, get func(string) (string, bool)) error {
+	const p = "server.servlet.session."
+	s := &cfg.Session
+	boolean := func(key string) (*bool, error) {
+		v, ok := get(key)
+		if !ok {
+			return nil, nil
+		}
+		switch strings.ToLower(strings.TrimSpace(v)) {
+		case "true":
+			t := true
+			return &t, nil
+		case "false":
+			f := false
+			return &f, nil
+		}
+		return nil, fmt.Errorf("web: %s=%s is not a boolean", key, v)
+	}
+	var err error
+	if v, ok := get(p + "timeout"); ok {
+		d, err := parseDuration(v, time.Second)
+		if err != nil {
+			return fmt.Errorf("web: %stimeout: %v", p, err)
+		}
+		if d <= 0 {
+			return fmt.Errorf("web: not implemented: %stimeout=%s: a session that never expires or expires at once is not implemented", p, v)
+		}
+		s.Timeout = d
+	}
+	if v, ok := get(p + "cookie.name"); ok {
+		s.Cookie.Name = strings.TrimSpace(v)
+	}
+	if v, ok := get(p + "cookie.domain"); ok {
+		s.Cookie.Domain = strings.TrimSpace(v)
+	}
+	if v, ok := get(p + "cookie.path"); ok {
+		s.Cookie.Path = strings.TrimSpace(v)
+	}
+	if s.Cookie.Secure, err = boolean(p + "cookie.secure"); err != nil {
+		return err
+	}
+	if s.Cookie.HTTPOnly, err = boolean(p + "cookie.http-only"); err != nil {
+		return err
+	}
+	if s.Cookie.Partitioned, err = boolean(p + "cookie.partitioned"); err != nil {
+		return err
+	}
+	if v, ok := get(p + "cookie.max-age"); ok {
+		d, err := parseDuration(v, time.Second)
+		if err != nil {
+			return fmt.Errorf("web: %scookie.max-age: %v", p, err)
+		}
+		if d <= 0 {
+			return fmt.Errorf("web: not implemented: %scookie.max-age=%s: a cookie that expires at once is not implemented", p, v)
+		}
+		s.Cookie.MaxAge = &d
+	}
+	return nil
 }

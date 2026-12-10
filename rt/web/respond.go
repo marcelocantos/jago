@@ -23,7 +23,7 @@ func (c *Ctx) ResponseStatus(code int, reason string) {
 		c.res.handled = true
 		return
 	}
-	c.res.status = code
+	c.setStatus(code)
 }
 
 // Text writes a String return value; a null String writes nothing.
@@ -49,7 +49,7 @@ func (c *Ctx) Problem(p *ProblemDetail) {
 	}
 	// A ProblemDetail returned from a handler sets the response status.
 	if p.Status != 0 {
-		c.res.status = p.Status
+		c.setStatus(p.Status)
 	}
 	c.writeProblem(p)
 }
@@ -63,17 +63,19 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 	}
 	e.Headers.Each(func(name string, values []string) {
 		key := http.CanonicalHeaderKey(name)
-		if key == "Vary" {
+		if key == "Vary" || c.out != nil {
+			// ServletServerHttpResponse adds each value through the
+			// response, a wrapper's included.
 			for _, v := range values {
-				c.res.header.Add(key, v)
+				c.addResponseHeader(key, v)
 			}
 			return
 		}
 		c.res.header[key] = append([]string{}, values...)
 	})
-	c.res.status = e.Status
+	c.setStatus(e.Status)
 	if e.Status == http.StatusOK && (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) && c.notModified() {
-		c.res.status = http.StatusNotModified
+		c.setStatus(http.StatusNotModified)
 		return
 	}
 	if e.Body == nil || c.app.cfg.JSON.IsNull(e.Body) {
@@ -313,7 +315,7 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 // commit sets the content type and body, with the Content-Disposition
 // Spring adds against reflected file download.
 func (c *Ctx) commit(m MediaType, body []byte) {
-	c.res.header.Set("Content-Type", m.String())
+	c.setContentType(m.String())
 	c.contentDisposition()
 	c.res.body = body
 }
@@ -448,7 +450,25 @@ func (a *App) renderError(c *Ctx) {
 		return
 	}
 	status := c.res.status
-	direct := c.exception == nil && !c.res.hasMessage && c.q.rawPath == a.cfg.Error.Path && c.route == nil
+	hasMessage, errMessage, path := c.res.hasMessage, c.res.message, c.uri
+	if c.in != nil {
+		// The error mapping reads the error attributes through the
+		// request the filters passed on, as Boot's does.
+		if v, ok := c.errorAttribute(ErrorStatusCodeAttribute).(int32); ok {
+			status = int(v)
+		}
+		hasMessage, errMessage = false, ""
+		if v, ok := c.errorAttribute(ErrorMessageAttribute).(string); ok && v != "" {
+			hasMessage, errMessage = true, v
+		}
+		if v, ok := c.errorAttribute(ErrorRequestURIAttribute).(string); ok {
+			path = v
+		}
+	}
+	direct := c.exception == nil && !hasMessage && c.q.rawPath == a.cfg.Error.Path && c.route == nil
+	// BasicErrorController sets the status through the response (a
+	// ResponseEntity's, or errorHtml's): the filters' wrapper sees it.
+	c.setStatus(status)
 	if status == http.StatusNoContent {
 		return
 	}
@@ -492,15 +512,15 @@ func (a *App) renderError(c *Ctx) {
 		switch {
 		case result != nil:
 			message = fmt.Sprintf("Validation failed for object='%s'. Error count: %d", result.ObjectName, len(result.Errors))
-		case c.res.hasMessage:
-			message = c.res.message
+		case hasMessage:
+			message = errMessage
 		case msg != NullString && msg != "":
 			message = msg
 		default:
 			message = "No message available"
 		}
-	} else if c.res.hasMessage {
-		message = c.res.message
+	} else if hasMessage {
+		message = errMessage
 	} else {
 		message = "No message available"
 	}
@@ -517,7 +537,7 @@ func (a *App) renderError(c *Ctx) {
 			b.WriteString("<div>" + html.EscapeString(message) + "</div>")
 		}
 		b.WriteString("</body></html>")
-		c.res.header.Set("Content-Type", "text/html;charset=UTF-8")
+		c.setContentType("text/html;charset=UTF-8")
 		c.res.header.Set("Content-Language", a.locale(c))
 		c.res.body = []byte(b.String())
 		return
@@ -551,7 +571,7 @@ func (a *App) renderError(c *Ctx) {
 		jdk.Put(m, "errors", result.errorAttributes(jdk, a.boot4))
 	}
 	if showPath && !direct {
-		jdk.Put(m, "path", c.uri)
+		jdk.Put(m, "path", path)
 	}
 	body, err := a.cfg.JSON.Write(json.ObjectType, m)
 	if err != nil {

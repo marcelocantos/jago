@@ -622,7 +622,7 @@ func RequestParam(c *Ctx, p *Param, conv *Converter) any {
 
 // RequestHeader binds a @RequestHeader.
 func RequestHeader(c *Ctx, p *Param, conv *Converter) any {
-	values := c.Request.Header.Values(p.Name)
+	values := c.headers(p.Name)
 	return c.bind(p, conv, values, len(values) > 0, &source{missing: func(n, t string, after bool) any { return newMissingHeader(n, t, after) }})
 }
 

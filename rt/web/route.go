@@ -416,6 +416,7 @@ type lookup struct {
 	allowed    []string    // 405: the methods the path supports
 	options    bool        // an OPTIONS request Spring answers itself
 	patch      []MediaType // Accept-Patch for that answer
+	query      []MediaType // Accept-Query, on Boot 4.2 and later
 	consumed   []MediaType // 415: what could have been consumed
 	producible []MediaType // 406
 	params     [][]string  // 400: the unmet params conditions
@@ -489,16 +490,20 @@ func (a *App) find(q *request) *lookup {
 		if q.method == http.MethodOptions {
 			res.options = true
 			for _, r := range partial {
-				patches := false
+				patches, queries := false, false
 				for _, m := range r.Methods {
 					patches = patches || m == http.MethodPatch
-				}
-				if !patches {
-					continue
+					queries = queries || m == "QUERY"
 				}
 				for _, e := range r.consumes {
-					if !e.negated {
+					if e.negated {
+						continue
+					}
+					if patches {
 						res.patch = append(res.patch, e.media)
+					}
+					if queries {
+						res.query = append(res.query, e.media)
 					}
 				}
 			}
@@ -541,8 +546,12 @@ func (a *App) find(q *request) *lookup {
 }
 
 // allowHeader is the Allow header of Spring's own OPTIONS answer.
-func allowHeader(declared []string) []string {
+func allowHeader(declared []string, query bool) []string {
 	if len(declared) == 0 {
+		if query {
+			// Spring 7.1 knows the QUERY method.
+			return []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "QUERY"}
+		}
 		return []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 	}
 	out := append([]string{}, declared...)

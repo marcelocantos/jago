@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // The servlet container's side of a request: what Tomcat gives a
@@ -41,7 +42,22 @@ type Session struct {
 	id     string
 	values map[string]any
 	valid  bool
+	// accessed is the last time a request used the session
+	// (thisAccessedTime), maxInactive its timeout in seconds, and fresh
+	// is set until a request has presented its id (isNew).
+	accessed    time.Time
+	maxInactive int32
+	fresh       bool
 }
+
+// IsNew is isNew(): the client has not yet joined the session.
+func (s *Session) IsNew() bool { return s.fresh }
+
+// GetMaxInactiveInterval is getMaxInactiveInterval(), in seconds.
+func (s *Session) GetMaxInactiveInterval() int32 { return s.maxInactive }
+
+// SetMaxInactiveInterval is setMaxInactiveInterval(seconds).
+func (s *Session) SetMaxInactiveInterval(seconds int32) { s.maxInactive = seconds }
 
 type sessions struct {
 	mu   sync.Mutex
@@ -99,7 +115,14 @@ type ServletRequest struct {
 	secure     bool
 }
 
-func (r *ServletRequest) GetMethod() string      { return r.c.Request.Method }
+// GetMethod is getMethod(): on the error dispatch Tomcat 10.1 keeps the
+// request's method and Tomcat 11 (Servlet 6.1) makes it GET.
+func (r *ServletRequest) GetMethod() string {
+	if r.dispatch == DispatchError && r.c.app.boot4 {
+		return http.MethodGet
+	}
+	return r.c.orig.Method
+}
 func (r *ServletRequest) GetRequestURI() string  { return r.uri }
 func (r *ServletRequest) GetContextPath() string { return r.c.app.cfg.ContextPath }
 
@@ -119,10 +142,10 @@ func (r *ServletRequest) GetQueryString() string {
 }
 
 func (r *ServletRequest) GetHeader(name string) string {
-	vs := r.c.Request.Header.Values(name)
+	vs := r.c.orig.Header.Values(name)
 	if len(vs) == 0 {
-		if strings.EqualFold(name, "Host") && r.c.Request.Host != "" {
-			return r.c.Request.Host
+		if strings.EqualFold(name, "Host") && r.c.orig.Host != "" {
+			return r.c.orig.Host
 		}
 		return NullString
 	}
@@ -155,12 +178,12 @@ func hostPort(host string) (string, string) {
 }
 
 func (r *ServletRequest) GetServerName() string {
-	name, _ := hostPort(r.c.Request.Host)
+	name, _ := hostPort(r.c.orig.Host)
 	return name
 }
 
 func (r *ServletRequest) GetServerPort() int32 {
-	if _, port := hostPort(r.c.Request.Host); port != "" {
+	if _, port := hostPort(r.c.orig.Host); port != "" {
 		n, _ := strconv.Atoi(port)
 		return int32(n)
 	}
@@ -173,9 +196,9 @@ func (r *ServletRequest) GetServerPort() int32 {
 func (r *ServletRequest) IsSecure() bool { return r.secure }
 
 func (r *ServletRequest) GetRemoteAddr() string {
-	host, _, err := net.SplitHostPort(r.c.Request.RemoteAddr)
+	host, _, err := net.SplitHostPort(r.c.orig.RemoteAddr)
 	if err != nil {
-		return r.c.Request.RemoteAddr
+		return r.c.orig.RemoteAddr
 	}
 	return host
 }
@@ -199,12 +222,13 @@ func (r *ServletRequest) GetSession(create bool) *Session {
 		panic(r.c.app.javaException("java.lang.IllegalStateException", "Cannot create a session after the response has been committed"))
 	}
 	store := r.c.app.sessions
-	s := &Session{store: store, id: newSessionID(), values: map[string]any{}, valid: true}
+	s := &Session{store: store, id: newSessionID(), values: map[string]any{}, valid: true,
+		accessed: r.c.app.cfg.Now(), maxInactive: r.c.app.maxInactive(), fresh: true}
 	store.mu.Lock()
 	store.byID[s.id] = s
 	store.mu.Unlock()
 	r.session = s
-	res.sessionCookie(s.id)
+	res.sessionCookie(s.id, r.secure)
 	return s
 }
 
@@ -229,7 +253,7 @@ func (r *ServletRequest) ChangeSessionId() string {
 	r.session.id = newSessionID()
 	store.byID[r.session.id] = r.session
 	store.mu.Unlock()
-	r.c.res.sessionCookie(r.session.id)
+	r.c.res.sessionCookie(r.session.id, r.secure)
 	return r.session.id
 }
 
@@ -259,12 +283,15 @@ type ServletResponse struct {
 	// value is not written.
 	handled    bool
 	writerUsed bool
+	// req is the request the response answers.
+	req *ServletRequest
 }
 
-func (w *ServletResponse) sessionCookie(id string) {
+func (w *ServletResponse) sessionCookie(id string, secure bool) {
+	prefix := w.app.sessionName() + "="
 	var kept []string
 	for _, c := range w.header.Values("Set-Cookie") {
-		if !strings.HasPrefix(c, "JSESSIONID=") {
+		if !strings.HasPrefix(c, prefix) {
 			kept = append(kept, c)
 		}
 	}
@@ -272,7 +299,7 @@ func (w *ServletResponse) sessionCookie(id string) {
 	for _, c := range kept {
 		w.header.Add("Set-Cookie", c)
 	}
-	w.header.Add("Set-Cookie", "JSESSIONID="+id+"; Path=/; HttpOnly")
+	w.header.Add("Set-Cookie", w.app.sessionCookieHeader(id, secure))
 }
 
 func (w *ServletResponse) SetStatus(sc int32) {
@@ -301,17 +328,27 @@ func (w *ServletResponse) SendError(sc int32, message string) {
 	w.committed = true
 }
 
-// SendRedirect is sendRedirect: Tomcat 10 makes a relative location
-// absolute.
+// SendRedirect is sendRedirect: Tomcat makes a location absolute
+// (Response.toAbsolute) unless relative redirects are on (Boot 4.2's
+// default) and the client speaks HTTP/1.1; a location that climbs out
+// of the host leaves the status 404 and the response finished, with no
+// error page.
 func (w *ServletResponse) SendRedirect(location string) {
 	if w.committed {
 		panic(w.app.javaException("java.lang.IllegalStateException", "Cannot call sendRedirect() after the response has been committed"))
 	}
 	w.body = nil
-	w.status = http.StatusFound
-	if strings.HasPrefix(location, "/") && w.base != "" {
-		location = w.base + location
+	if !w.app.relativeRedirects() || !w.req.c.orig.ProtoAtLeast(1, 1) {
+		r := w.req
+		abs, ok := toAbsolute(location, r.GetScheme(), r.GetServerName(), r.GetServerPort(), r.c.app.cfg.ContextPath+r.path)
+		if !ok {
+			w.status = http.StatusNotFound
+			w.committed = true
+			return
+		}
+		location = abs
 	}
+	w.status = http.StatusFound
 	w.header.Set("Location", location)
 	w.committed = true
 }

@@ -88,6 +88,19 @@ func tryBuild(t *testing.T, dir string, adjust func(cfg *web.Config)) (*applicat
 		t.Fatal(err)
 	}
 	built, err := witness.Build(dump, jdk, acc)
+	if err != nil && strings.Contains(err.Error(), "a feature this pack has no record of") && isJackson31Line(dir) {
+		// Boot 4.1 and 4.2 hold Jackson 3.1, whose nine new features
+		// rt/json has no recording of: it is held to 3.0.4. Their
+		// profiles here record the container (the session cookie,
+		// redirects, a filter's wrappers, mapping selection), and are
+		// replayed with the 4.0 profile's mapper; a JSON body that
+		// differed would fail the replay.
+		dump, err = witness.Load(filepath.Join("testdata/fixtures/boot-4.0", filepath.Base(dir), "witness-json.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		built, err = witness.Build(dump, jdk, acc)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,6 +182,11 @@ func tryBuild(t *testing.T, dir string, adjust func(cfg *web.Config)) (*applicat
 	return &application{app: app, world: world, boot: cfg.Boot}, nil
 }
 
+func isJackson31Line(dir string) bool {
+	line := filepath.Base(filepath.Dir(dir))
+	return line == "boot-4.1" || line == "boot-4.2"
+}
+
 func fixtureDirs(t *testing.T) []string {
 	dirs, err := filepath.Glob("testdata/fixtures/boot-*/*")
 	if err != nil || len(dirs) == 0 {
@@ -196,7 +214,33 @@ func tokens(values []string) string {
 	return strings.Join(out, ",")
 }
 
+// What differs between two runs of a session cookie: the id and the
+// date Expires gives (the clock plus Max-Age, checked on its own in
+// TestSessionCookieExpires).
+var (
+	cookieID      = regexp.MustCompile(`=[0-9A-F]{32}`)
+	cookieExpires = regexp.MustCompile(`Expires=[A-Z][a-z]{2}, \d\d [A-Z][a-z]{2} \d{4} \d\d:\d\d:\d\d GMT`)
+)
+
+func maskCookies(h map[string][]string) map[string][]string {
+	cookies, ok := h["Set-Cookie"]
+	if !ok {
+		return h
+	}
+	out := make(map[string][]string, len(h))
+	for k, v := range h {
+		out[k] = v
+	}
+	masked := make([]string, len(cookies))
+	for i, c := range cookies {
+		masked[i] = cookieExpires.ReplaceAllString(cookieID.ReplaceAllString(c, "=<id>"), "Expires=<date>")
+	}
+	out["Set-Cookie"] = masked
+	return out
+}
+
 func compareHeaders(want, got map[string][]string) []string {
+	want, got = maskCookies(want), maskCookies(got)
 	var diffs []string
 	names := map[string]bool{}
 	for k := range want {
@@ -511,6 +555,16 @@ var refused = map[string]string{
 	"recorder.rv.AsyncController.future":   "asynchronous handling",
 	"recorder.rv.AsyncController.stream":   "asynchronous handling",
 	"recorder.rv.AsyncController.sse":      "asynchronous handling",
+	// Mappings that consume or produce XML: registered without a handler,
+	// so that Spring's choice among mappings, and its 405, 406 and 415
+	// answers, stay as they are; an exchange that Spring answers with one
+	// of them is left on Java.
+	"recorder.rv.XmlRouteController.consXml":         "XML",
+	"recorder.rv.XmlRouteController.consTwo":         "XML",
+	"recorder.rv.XmlRouteController.consPlus":        "XML",
+	"recorder.rv.XmlRouteController.prodXml":         "XML",
+	"recorder.rv.XmlRouteController.mixed":           "XML",
+	"recorder.rv.XmlRouteController.onlyXml":         "XML",
 }
 
 // residue is what Go's HTTP server answers, before any handler, to the
@@ -540,6 +594,14 @@ var refusedProfiles = map[string]string{
 	"latin":      "encoding.charset=ISO-8859-1",
 	// Jackson 2's WRITE_DATES_WITH_ZONE_ID, which rt/json refuses.
 	"jackson-zone": "WRITE_DATES_WITH_ZONE_ID",
+	// The SameSite attribute of the session cookie.
+	"session-samesite": "server.servlet.session.cookie.same-site=lax",
+}
+
+// replayedElsewhere are the recorded profiles another test replays
+// (they need a filter, which this one does not install).
+var replayedElsewhere = map[string]string{
+	"wrap": "rt/web/webjava TestFilterWrappers",
 }
 
 // TestFixtures replays every recorded exchange of every recorded profile.
@@ -547,6 +609,9 @@ func TestFixtures(t *testing.T) {
 	for _, dir := range fixtureDirs(t) {
 		profile := filepath.Base(filepath.Dir(dir)) + "/" + filepath.Base(dir)
 		t.Run(profile, func(t *testing.T) {
+			if by, ok := replayedElsewhere[filepath.Base(dir)]; ok {
+				t.Skipf("replayed by %s", by)
+			}
 			a, err := tryBuild(t, dir, nil)
 			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
 				if err == nil || !strings.Contains(err.Error(), want) {

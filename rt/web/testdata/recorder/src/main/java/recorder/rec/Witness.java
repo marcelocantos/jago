@@ -302,6 +302,28 @@ final class Witness {
             }
         }
         out.put("exceptionTypes", exceptionTypes);
+        out.put("messageConverters", messageConverters(ctx));
+        return out;
+    }
+
+    /**
+     * The message converters Spring MVC writes and reads bodies with, in order, with the media
+     * types each supports: negotiation depends on the list, so the pack must see it.
+     */
+    private static List<Map<String, Object>> messageConverters(ApplicationContext ctx) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter adapter =
+                ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
+        for (org.springframework.http.converter.HttpMessageConverter<?> c : adapter.getMessageConverters()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("class", c.getClass().getName());
+            List<String> types = new ArrayList<>();
+            for (org.springframework.http.MediaType t : c.getSupportedMediaTypes()) {
+                types.add(t.toString());
+            }
+            m.put("mediaTypes", types);
+            out.add(m);
+        }
         return out;
     }
 

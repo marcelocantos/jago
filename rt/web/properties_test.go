@@ -177,13 +177,13 @@ func TestRelaxedAndMapProperties(t *testing.T) {
 		"server.Compression.Enabled":                             "true",
 		"spring.mvc.contentnegotiation.media-types.xml":          "application/xml",
 		"spring.mvc.contentnegotiation.mediaTypes.yaml":          "text/yaml",
-		"server.servlet.session.cookie.name":                     "SID",
+		"server.servlet.session.cookie.same-site":                "lax",
 		"spring.jackson.serialization.write-dates-as-timestamps": "false",
 	}
 	for key, want := range map[string]string{
 		"server.Compression.Enabled":                    "server.compression.enabled",
 		"spring.mvc.contentnegotiation.media-types.xml": "spring.mvc.contentnegotiation.media-types.xml",
-		"server.servlet.session.cookie.name":            "server.servlet.session.cookie.name",
+		"server.servlet.session.cookie.same-site":       "server.servlet.session.cookie.same-site",
 	} {
 		only := map[string]string{key: values[key]}
 		src := &PropertySource{

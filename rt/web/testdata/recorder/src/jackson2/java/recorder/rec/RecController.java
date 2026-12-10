@@ -135,6 +135,37 @@ public class RecController {
         return out;
     }
 
+    public static class WriteGraph {
+        public String graph;
+    }
+
+    /** Writes a named object graph (one that cannot come from JSON) through Spring's converter. */
+    @PostMapping(value = "/json/write", produces = "application/json")
+    public String writeGraph(@RequestBody String body) throws Exception {
+        WriteGraph in = PLAIN.readValue(body, WriteGraph.class);
+        Map<String, Object> out = new LinkedHashMap<>();
+        Object value = Graphs.build(in.graph);
+        java.lang.reflect.Type type = Graphs.type(in.graph);
+        try {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            HttpHeaders headers = new HttpHeaders();
+            converter.write(value, type, MediaType.APPLICATION_JSON, new HttpOutputMessage() {
+                @Override
+                public OutputStream getBody() { return buf; }
+
+                @Override
+                public HttpHeaders getHeaders() { return headers; }
+            });
+            Map<String, Object> w = new LinkedHashMap<>();
+            w.put("ok", true);
+            w.put("text", buf.toString(StandardCharsets.UTF_8));
+            out.put("write", w);
+        } catch (Exception e) {
+            out.put("write", failure(e));
+        }
+        return PLAIN.writeValueAsString(out);
+    }
+
     private static Map<String, Object> failure(Exception e) {
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("ok", false);

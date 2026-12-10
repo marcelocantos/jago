@@ -1,0 +1,18 @@
+# Object graphs the recorder builds itself, written through Spring's JSON
+# converter: a graph that refers to itself, and one deeper than the
+# nesting limit. Jackson's own text of each failure is recorded.
+@@ profiles=graphs
+self
+self-below
+self-below-2
+two-cycle
+three-cycle
+map-cycle
+map-holds-cycle
+list-cycle
+node-self-in-list
+node-self-in-list-deep
+chain-999
+chain-1000
+chain-1001
+chain-1200

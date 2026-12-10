@@ -533,22 +533,22 @@ types:
 
   java/lang/Math:
     members:
-      "sin(D)D": {go: "math.Sin($0)"}
-      "cos(D)D": {go: "math.Cos($0)"}
-      "tan(D)D": {go: "math.Tan($0)"}
-      "asin(D)D": {go: "math.Asin($0)"}
-      "acos(D)D": {go: "math.Acos($0)"}
-      "atan(D)D": {go: "math.Atan($0)"}
-      "sinh(D)D": {go: "math.Sinh($0)"}
-      "cosh(D)D": {go: "math.Cosh($0)"}
-      "tanh(D)D": {go: "math.Tanh($0)"}
-      "exp(D)D": {go: "math.Exp($0)"}
-      "log(D)D": {go: "math.Log($0)"}
-      "log10(D)D": {go: "math.Log10($0)"}
-      "cbrt(D)D": {go: "math.Cbrt($0)"}
-      "log1p(D)D": {go: "math.Log1p($0)"}
-      "expm1(D)D": {go: "math.Expm1($0)"}
-      "atan2(DD)D": {go: "math.Atan2($0, $1)"}
+      "sin(D)D": {go: "java.FdSin($0)"}
+      "cos(D)D": {go: "java.FdCos($0)"}
+      "tan(D)D": {go: "java.FdTan($0)"}
+      "asin(D)D": {go: "java.FdAsin($0)"}
+      "acos(D)D": {go: "java.FdAcos($0)"}
+      "atan(D)D": {go: "java.FdAtan($0)"}
+      "sinh(D)D": {go: "java.FdSinh($0)"}
+      "cosh(D)D": {go: "java.FdCosh($0)"}
+      "tanh(D)D": {go: "java.FdTanh($0)"}
+      "exp(D)D": {go: "java.FdExp($0)"}
+      "log(D)D": {go: "java.FdLog($0)"}
+      "log10(D)D": {go: "java.FdLog10($0)"}
+      "cbrt(D)D": {go: "java.FdCbrt($0)"}
+      "log1p(D)D": {go: "java.FdLog1p($0)"}
+      "expm1(D)D": {go: "java.FdExpm1($0)"}
+      "atan2(DD)D": {go: "java.FdAtan2($0, $1)"}
       "toDegrees(D)D": {go: "java.MathToDegrees($0)"}
       "toRadians(D)D": {go: "java.MathToRadians($0)"}
       "signum(F)F": {go: "float32(java.MathSignum(float64($0)))"}
@@ -591,7 +591,7 @@ types:
       "min(JJ)J": {go: "min($0, $1)"}
       "min(DD)D": {go: "java.MathMin($0, $1)"}
       "min(FF)F": {go: "float32(java.MathMin(float64($0), float64($1)))"}
-      "pow(DD)D": {go: "java.MathPow($0, $1)"}
+      "pow(DD)D": {go: "java.FdPow($0, $1)"}
       "sqrt(D)D": {go: "math.Sqrt($0)"}
       "floor(D)D": {go: "math.Floor($0)"}
       "ceil(D)D": {go: "math.Ceil($0)"}
@@ -599,7 +599,7 @@ types:
       "round(D)J": {go: "java.MathRound($0)"}
       "round(F)I": {go: "java.MathRoundF($0)"}
       "signum(D)D": {go: "java.MathSignum($0)"}
-      "hypot(DD)D": {go: "math.Hypot($0, $1)"}
+      "hypot(DD)D": {go: "java.FdHypot($0, $1)"}
       "floorDiv(II)I": {go: "java.MathFloorDiv($0, $1)"}
       "floorMod(II)I": {go: "java.MathFloorMod($0, $1)"}
       "floorDiv(JJ)J": {go: "java.MathFloorDivLong($0, $1)"}
@@ -855,10 +855,27 @@ types:
 
   java/lang/StrictMath:
     members:
+      "sin(D)D": {go: "java.FdSin($0)"}
+      "cos(D)D": {go: "java.FdCos($0)"}
+      "tan(D)D": {go: "java.FdTan($0)"}
+      "asin(D)D": {go: "java.FdAsin($0)"}
+      "acos(D)D": {go: "java.FdAcos($0)"}
+      "atan(D)D": {go: "java.FdAtan($0)"}
+      "sinh(D)D": {go: "java.FdSinh($0)"}
+      "cosh(D)D": {go: "java.FdCosh($0)"}
+      "tanh(D)D": {go: "java.FdTanh($0)"}
+      "exp(D)D": {go: "java.FdExp($0)"}
+      "log(D)D": {go: "java.FdLog($0)"}
+      "log10(D)D": {go: "java.FdLog10($0)"}
+      "cbrt(D)D": {go: "java.FdCbrt($0)"}
+      "log1p(D)D": {go: "java.FdLog1p($0)"}
+      "expm1(D)D": {go: "java.FdExpm1($0)"}
+      "atan2(DD)D": {go: "java.FdAtan2($0, $1)"}
+      "hypot(DD)D": {go: "java.FdHypot($0, $1)"}
       "sqrt(D)D": {go: "math.Sqrt($0)"}
       "abs(I)I": {go: "java.MathAbsInt($0)"}
       "abs(D)D": {go: "math.Abs($0)"}
-      "pow(DD)D": {go: "java.MathPow($0, $1)"}
+      "pow(DD)D": {go: "java.FdPow($0, $1)"}
       "floor(D)D": {go: "math.Floor($0)"}
       "ceil(D)D": {go: "math.Ceil($0)"}
       "max(II)I": {go: "max($0, $1)"}

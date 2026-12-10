@@ -902,44 +902,8 @@ func MathSignum(d float64) float64 {
 	return d
 }
 
-// MathPow is Math.pow.
-func MathPow(a, b float64) float64 {
-	// Java: pow(x, NaN) is NaN except pow(x, 0); pow(1, NaN) is NaN,
-	// where C and Go give 1.
-	if b != b || (a != a && b != 0) {
-		return math.NaN()
-	}
-	if (a == 1 || a == -1) && math.IsInf(b, 0) {
-		return math.NaN()
-	}
-	// A whole exponent: the power is computed exactly and rounded
-	// once. Go's math.Pow squares repeatedly in double precision and
-	// drifts by many units in the last place for large exponents,
-	// where the JDK's result is within one.
-	if b == math.Trunc(b) && math.Abs(b) <= 1<<20 && a != 0 && !math.IsInf(a, 0) && a == a {
-		n := int64(math.Abs(b))
-		base := new(big.Float).SetPrec(320).SetFloat64(a)
-		r := new(big.Float).SetPrec(320).SetInt64(1)
-		for ; n > 0; n >>= 1 {
-			if n&1 == 1 {
-				r.Mul(r, base)
-			}
-			base.Mul(base, base)
-			if base.IsInf() || r.IsInf() {
-				return math.Pow(a, b)
-			}
-		}
-		if b < 0 {
-			if r.Sign() == 0 {
-				return math.Pow(a, b)
-			}
-			r.Quo(new(big.Float).SetPrec(320).SetInt64(1), r)
-		}
-		v, _ := r.Float64()
-		return v
-	}
-	return math.Pow(a, b)
-}
+// MathPow is Math.pow: fdlibm's, as StrictMath.pow is (FdPow).
+func MathPow(a, b float64) float64 { return FdPow(a, b) }
 
 // MathRint is Math.rint.
 func MathRint(d float64) float64 { return math.RoundToEven(d) }

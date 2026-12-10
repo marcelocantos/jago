@@ -690,3 +690,34 @@ amended by D27.
 - **Residue.** The locale-dependent mappings (`tr`, `az`, `lt`) are not
   modelled: only the no-argument methods are.
 - **Reversal.** Low.
+
+## D35. `Math` transcendental functions are fdlibm's, ported (K5; supersedes D25)
+
+- **Question.** `Math.pow` (fractional exponent), `exp`, `log10`, `sin`,
+  `tan` and `cbrt` differed from the JVM in the last digit because they
+  were Go's `math`, and D25 patched only whole exponents of `pow`.
+- **Measurement.** `rt/java/gen/fdlibm/Measure.java` compares `Math.f`
+  with `StrictMath.f` on 200,000 inputs of each function (Temurin
+  21.0.13 on arm64): **no difference** for `tan asin acos atan exp log
+  log10 cbrt sinh cosh tanh expm1 log1p pow atan2 hypot`; `sin` differs
+  on 7.1% of inputs and `cos` on 6.7%, by at most one unit in the last
+  place (they are HotSpot intrinsics).
+- **Choice.** Port fdlibm 5.3, from Sun's C sources, for every function
+  that matches (`rt/java/fdlibm.go`, one function per C file, the file
+  named in the header), and use it for `Math` and `StrictMath` alike.
+  `sin` and `cos` also use the fdlibm port: it is what `StrictMath`
+  returns, so the result is within one ulp of the JVM's `Math.sin` and
+  differs from it on about 7% of inputs; that is a **named known
+  difference** in the README. Go's compiler fuses multiplications and
+  additions on arm64 and a few shapes survive an explicit `float64()`,
+  so every product that feeds a sum goes through a non-inlined `mul`,
+  and `TestFdlibmHasNoFusedMultiplyAdd` reads the compiler's assembly for a fused
+  instruction.
+- **Evidence.** Measured: `TestFdlibmAgainstJDK`, 46,000 recorded inputs
+  (`rt/java/testdata/fdlibm`, written by `gen/fdlibm/Gen.java` from
+  `StrictMath`), all bit-equal; cases `math_fdlibm` and the reviewer's
+  `math_ulps_reviewer`.
+- **Residue.** `Math.sin` and `Math.cos` on a JVM whose intrinsics differ
+  (x86-64 uses another implementation) may differ from the port in the
+  last digit on some inputs; `StrictMath` never does.
+- **Reversal.** Low: the model entries and `fdlibm.go`.

@@ -1724,3 +1724,70 @@ are the reviewer's. The maker has also reported its own run of the
 same cases (all match except the two the reviewer built to differ);
 that run is the maker's and counts for nothing here. A deviation from
 my own earlier wording, not from a target.
+
+## J39. The build pipeline is rejected a second time; its review cycle ends, 🎯T8 and 🎯T9 stay open, and the findings go back once
+
+**Question.** The second review of the build pipeline and generators
+(GPT-6.2 Astra, `docs/reviews/gen-review-round2.md`, 73ad1bb9, on the
+tree frozen at 9980a0a0) says 🎯T8 NOT ACHIEVED and 🎯T9 NOT ACHIEVED.
+J35 allows each rejected piece one more rework and one more review.
+Both have now happened. What next?
+
+**What the review measured.** For 🎯T9: byte-identical output (214 Go
+files, 225 output files) and the decision count by kind are MET;
+structured questions, fingerprints and the evidence gate are NOT MET.
+For 🎯T8 on the named pilot, reitti: criterion 1 NOT MET (the build
+emits no wiring; all 295 operations stay on Java with 295 open
+questions) and criteria 2 to 5 NOT JUDGEABLE, because there is no
+reitti binary. Nine findings. The ones that are silent wrong
+behaviour: an `ApplicationContextInitializer` installed from `main`
+changed Spring's bean graph and an HTTP answer, and the build converted
+the operation with no question (default-deny broken); the wiring check
+on the binary reported three of three beans equal while Spring built
+`review.Red` and Go ran the other branch; the checker dropped the
+reference configuration and exited 0 on a refusal; a changed key reader
+and a changed message resource left their decisions honoured; a changed
+Go module name changed the executable and not the build identity. The
+committed petclinic wiring report was stale by one bean (43 against 0,
+not 42). Confirmed: every probe of the first review now gets the right
+answer; 749 reitti and 502 petclinic bean names reproduce from fresh
+JVM boots; and a non-provisional assertion was accepted on the maker's
+seed through a genuine two-route oracle replay, the first risky
+decision honoured without `-provisional` (the reviewer did this; the
+maker had said it had never happened).
+
+**Choice.** The verdict stands and there is no third review. 🎯T8 and
+🎯T9 stay open as worded; no criterion is changed. As with the JDBC
+pack (J38), the findings go back to the same Opus 5.5 maker once, as a
+bounded repair alongside its work on the petclinic demonstration,
+because findings 1, 2, 3 and 8 would make any demonstration result
+untrustworthy. The check is the reviewer's probes, unmodified, rerun on
+the repaired commit by someone other than the maker. The outcome is
+reported as "repaired after rejection, not re-reviewed", never as
+accepted.
+
+**Finding 5 is partly the architect's.** The evidence gate reads the
+reviewer's identity from a string in the decision and the covered
+operation from a label in the oracle's report. The reviewer is right
+that neither is authenticated. Within one repository worked by agents
+the owner directs, who ran and who accepted a report is a matter of
+record (`docs/roles.md`, the commit history), not of cryptography, and
+I leave it so for this pass: it is a trust assumption, now stated. The
+label is different: the oracle can check it against the requests a
+case dispatched, and I have asked the oracle's maker to do that as a
+narrow addition to its current repairs.
+
+**Also noted for the reading of 🎯T8.** The target names reitti as its
+pilot, and reitti converts nothing (J28). Criteria 2 to 5 cannot be
+judged on it until something converts, so 🎯T8 cannot be achieved in
+this pass whatever the generator's quality. Progress on it is measured
+on seeds and on spring-petclinic-rest and reported as such.
+
+**Alternatives.** A third review after the repair (rejected: J35);
+stopping at the verdict (rejected: the demonstration, the one place the
+whole chain meets the oracle, would rest on a wiring check that can say
+"equal" when it is not); filing a new target for the residue (not
+needed: 🎯T8 and 🎯T9 stay open and their criteria already say what is
+missing).
+
+**Reversal cost.** None; the verdict is not changed by the repair.

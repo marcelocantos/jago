@@ -412,6 +412,9 @@ func (m *resourceManager) DoCleanupAfterCompletion(th *java.Thread, transaction 
 	o.holder.clear()
 }
 
+// daoKeys is what Spring Boot binds below spring.dao.
+var daoKeys = &keyTable{prefix: "spring.dao", implemented: []string{"exceptiontranslation.enabled"}}
+
 // transactionKeys is what the pack knows below spring.transaction
 // (Spring Boot's TransactionProperties).
 var transactionKeys = &keyTable{
@@ -447,11 +450,17 @@ func NewTransactionManagerArgs(args *TransactionManagerArgs) (*tx.Manager, error
 		// translation is switched off
 		// (DataSourceTransactionManagerAutoConfiguration reads the one
 		// property; nothing else under spring.dao is bound).
-		if v, ok := args.Env.Get("spring.dao.exceptiontranslation.enabled"); ok && strings.TrimSpace(v) != "" {
+		dao, err := daoKeys.bind(args.Env)
+		if err != nil {
+			return nil, err
+		}
+		if v, ok := dao.get("exceptiontranslation.enabled"); ok && strings.TrimSpace(v) != "" {
 			on, ok := springBool(v)
 			if !ok {
 				return nil, fmtError("spring.dao.exceptiontranslation.enabled=%s is not a boolean", v)
 			}
+			// false: Boot registers a plain DataSourceTransactionManager
+			// (fixture tx/review-commit-exception).
 			rm.translating = on
 		}
 		conf, err := transactionKeys.bind(args.Env)

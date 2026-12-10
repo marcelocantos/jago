@@ -1,0 +1,227 @@
+# The configuration audit (rt/jdbc/audit_test.go). Every property Spring
+# Boot binds under spring.datasource, spring.jdbc, spring.transaction,
+# spring.dao, spring.sql.init and spring.jpa (spring-configuration-metadata),
+# every HikariConfig property (as spring.datasource.hikari.<dashed>) and
+# every pgjdbc driver property (PGProperty; in the URL or under
+# data-source-properties), on Boot 3.5 and 4.2, is in exactly one class:
+#
+#   honoured: [fixtures that show it]
+#   harmless: reason it changes nothing a service or the database observes
+#   refused:  reason; accepts lists values still accepted because they are
+#             the pack's own behaviour (the defaults)
+#
+# value: the value the test sets; lines: Boot lines that have the key
+# when not both.
+
+groups:
+  # Boot binds these only onto the pool spring.datasource.type selects;
+  # with HikariCP (the only type the pack accepts) they are ignored.
+  spring.datasource.dbcp2: &otherpool {harmless: "settings of another pool, which Spring Boot ignores when the pool is HikariCP"}
+  spring.datasource.tomcat: *otherpool
+  spring.datasource.oracleucp: *otherpool
+
+spring:
+  # --- spring.datasource -------------------------------------------------
+  spring.datasource.url: {honoured: [jdbc/r3-config-keys, jdbc/session], value: "jdbc:postgresql://localhost:5432/app"}
+  spring.datasource.username: {honoured: [jdbc/r3-config-keys, jdbc/session]}
+  spring.datasource.password: {honoured: [jdbc/r3-config-keys, jdbc/session]}
+  spring.datasource.driver-class-name: {refused: "only the PostgreSQL driver", accepts: [org.postgresql.Driver]}
+  spring.datasource.type: {refused: "only HikariCP", accepts: [com.zaxxer.hikari.HikariDataSource]}
+  spring.datasource.name: {harmless: "names an embedded database; the pack has none"}
+  spring.datasource.generate-unique-name: {harmless: "names an embedded database; the pack has none"}
+  spring.datasource.embedded-database-connection: {refused: "embedded databases are not supported"}
+  spring.datasource.jndi-name: {refused: "a JNDI data source is not supported"}
+  spring.datasource.connection-fetch: {refused: "lazy wraps the pool in LazyConnectionDataSourceProxy, not implemented", accepts: [eager], value: lazy, lines: ["4.2"]}
+  spring.datasource.xa.data-source-class-name: {refused: "XA is not supported"}
+  spring.datasource.xa.properties: {refused: "XA is not supported"}
+  # Deprecated with level error: Boot no longer binds them, so Java ignores
+  # them; refused so that a service relying on one is noticed.
+  spring.datasource.continue-on-error: &gone {refused: "deprecated and no longer bound by Spring Boot"}
+  spring.datasource.data: *gone
+  spring.datasource.data-password: *gone
+  spring.datasource.data-username: *gone
+  spring.datasource.initialization-mode: *gone
+  spring.datasource.jmx-enabled: *gone
+  spring.datasource.platform: *gone
+  spring.datasource.schema: *gone
+  spring.datasource.schema-password: *gone
+  spring.datasource.schema-username: *gone
+  spring.datasource.separator: *gone
+  spring.datasource.sql-script-encoding: *gone
+
+  # --- spring.datasource.hikari ------------------------------------------
+  spring.datasource.hikari.jdbc-url: {honoured: [jdbc/r3-config-keys], value: "jdbc:postgresql://localhost:5432/app"}
+  spring.datasource.hikari.username: {honoured: [jdbc/r3-config-keys]}
+  spring.datasource.hikari.password: {honoured: [jdbc/r3-config-keys]}
+  spring.datasource.hikari.driver-class-name: {refused: "only the PostgreSQL driver", accepts: [org.postgresql.Driver]}
+  spring.datasource.hikari.maximum-pool-size: {honoured: [jdbc/datasource-relaxed-keys, jdbc/r3-pool-size-one]}
+  spring.datasource.hikari.connection-timeout: {honoured: [jdbc/datasource-relaxed-keys, jdbc/r3-config-keys], value: "1000"}
+  spring.datasource.hikari.pool-name: {honoured: [jdbc/datasource-relaxed-keys]}
+  spring.datasource.hikari.auto-commit: {honoured: [jdbc/datasource-relaxed-keys]}
+  spring.datasource.hikari.read-only: {honoured: [jdbc/datasource-relaxed-keys]}
+  spring.datasource.hikari.transaction-isolation: {honoured: [jdbc/datasource-relaxed-keys], value: TRANSACTION_SERIALIZABLE}
+  spring.datasource.hikari.connection-init-sql: {honoured: [jdbc/datasource-relaxed-keys, jdbc/review-datasource-pool-options]}
+  spring.datasource.hikari.schema: {honoured: [jdbc/datasource-relaxed-keys, jdbc/review-datasource-pool-options]}
+  spring.datasource.hikari.initialization-fail-timeout: {refused: "a value above 1 retries the first connection for that long, not implemented; 1, 0 and negative values are honoured (jdbc/r3-config-keys)", accepts: ["1", "0", "-1"], value: "7"}
+  spring.datasource.hikari.validation-timeout: {refused: "bounds the alive check of a connection that does not answer; no fixture measures another value", accepts: ["5000"], value: "3000"}
+  spring.datasource.hikari.minimum-idle: &housekeeping {harmless: "pool housekeeping: when connections are opened and retired, not what a statement does; the pack opens on demand and never retires (DECISIONS D12)"}
+  spring.datasource.hikari.idle-timeout: *housekeeping
+  spring.datasource.hikari.max-lifetime: *housekeeping
+  spring.datasource.hikari.keepalive-time: *housekeeping
+  spring.datasource.hikari.leak-detection-threshold: {harmless: "a warning in HikariCP's log"}
+  spring.datasource.hikari.login-timeout: {harmless: "HikariDataSource.setLoginTimeout before the pool starts sets nothing the pool uses"}
+  spring.datasource.hikari.register-mbeans: {refused: "JMX beans are not registered", accepts: ["false"]}
+  spring.datasource.hikari.allow-pool-suspension: {refused: "pool suspension is not implemented", accepts: ["false"]}
+  spring.datasource.hikari.isolate-internal-queries: {refused: "not implemented", accepts: ["false"]}
+  spring.datasource.hikari.catalog: {refused: "not implemented"}
+  spring.datasource.hikari.connection-test-query: {refused: "the pack checks with isValid, as HikariCP does without it"}
+  spring.datasource.hikari.data-source-class-name: {refused: "only the driver's own data source path (jdbcUrl)"}
+  spring.datasource.hikari.data-source-j-n-d-i: {refused: "JNDI is not supported"}
+  spring.datasource.hikari.data-source: {refused: "an object, not configuration"}
+  spring.datasource.hikari.exception-override-class-name: {refused: "not implemented"}
+  spring.datasource.hikari.exception-override: {refused: "an object, not configuration"}
+  spring.datasource.hikari.credentials-provider-class-name: {refused: "not implemented"}
+  spring.datasource.hikari.credentials: {refused: "an object, not configuration"}
+  spring.datasource.hikari.credentials-provider: {refused: "an object, not configuration", lines: ["4.2"]}
+  spring.datasource.hikari.health-check-properties: {refused: "health checks are not implemented"}
+  spring.datasource.hikari.health-check-registry: {refused: "an object, not configuration"}
+  spring.datasource.hikari.metric-registry: {refused: "an object, not configuration"}
+  spring.datasource.hikari.metrics-tracker-factory: {refused: "an object, not configuration"}
+  spring.datasource.hikari.scheduled-executor: {refused: "an object, not configuration"}
+  spring.datasource.hikari.thread-factory: {refused: "an object, not configuration"}
+  spring.datasource.hikari.data-source-properties: {harmless: "a map: its entries are pgjdbc properties, audited below"}
+
+  # --- spring.jdbc, spring.transaction, spring.dao -------------------------
+  spring.jdbc.template.max-rows: {honoured: [jdbc/r3-config-keys]}
+  spring.jdbc.template.fetch-size: {honoured: [jdbc/r3-config-keys]}
+  spring.jdbc.template.query-timeout: {honoured: [jdbc/r3-config-keys]}
+  spring.jdbc.template.ignore-warnings: {refused: "SQL warnings are not reported", accepts: ["true"]}
+  spring.jdbc.template.skip-results-processing: {refused: "stored procedures are not modelled", accepts: ["false"]}
+  spring.jdbc.template.skip-undeclared-results: {refused: "stored procedures are not modelled", accepts: ["false"]}
+  spring.jdbc.template.results-map-case-insensitive: {refused: "not implemented", accepts: ["false"]}
+  spring.transaction.default-timeout: {honoured: [tx/review-default-timeout-manager, tx/default-timeout-edges]}
+  spring.transaction.rollback-on-commit-failure: {honoured: [jdbc/r3-config-keys]}
+  spring.dao.exceptiontranslation.enabled: {honoured: [tx/review-commit-exception], value: "false"}
+
+  # --- spring.sql.init -----------------------------------------------------
+  spring.sql.init.mode: {refused: "always runs scripts, which is not implemented; never and embedded (against a database that is not embedded) run none", accepts: [never, embedded], value: always}
+  spring.sql.init.enabled: *gone
+  spring.sql.init.schema-locations: &scripts {harmless: "read only when scripts run, which needs mode always (refused)"}
+  spring.sql.init.data-locations: *scripts
+  spring.sql.init.platform: *scripts
+  spring.sql.init.username: *scripts
+  spring.sql.init.password: *scripts
+  spring.sql.init.continue-on-error: *scripts
+  spring.sql.init.separator: *scripts
+  spring.sql.init.encoding: {harmless: "read only when scripts run, which needs mode always (refused)", value: UTF-8}
+
+  # --- spring.jpa (JpaTransactionManager, DECISIONS D24) -------------------
+  spring.jpa.open-in-view: {refused: "true registers OpenEntityManagerInViewInterceptor, not implemented", accepts: ["false"], value: "true"}
+  spring.jpa.hibernate.ddl-auto: {refused: "schema generation is not implemented", accepts: [none], value: update}
+  spring.jpa.generate-ddl: {refused: "schema generation is not implemented", accepts: ["false"]}
+  spring.jpa.defer-datasource-initialization: {refused: "SQL initialisation is not implemented", accepts: ["false"]}
+  spring.jpa.bootstrap: {refused: "async bootstraps the EntityManagerFactory in the background, not implemented", accepts: [default], value: async, lines: ["4.2"]}
+  spring.jpa.show-sql: {harmless: "logs the SQL Hibernate generates; JDBC-only work generates none"}
+  spring.jpa.database: {refused: "Hibernate's dialect choice is not modelled"}
+  spring.jpa.database-platform: {refused: "Hibernate's dialect choice is not modelled"}
+  spring.jpa.mapping-resources: {refused: "entity mappings are not modelled"}
+  spring.jpa.properties: {refused: "Hibernate properties are not modelled"}
+  spring.jpa.hibernate.naming.implicit-strategy: {refused: "entity mappings are not modelled"}
+  spring.jpa.hibernate.naming.physical-strategy: {refused: "entity mappings are not modelled"}
+  spring.jpa.hibernate.use-new-id-generator-mappings: *gone
+
+pgjdbc:
+  user: {honoured: [jdbc/r3-config-keys]}
+  password: {honoured: [jdbc/r3-config-keys]}
+  ApplicationName: {honoured: [jdbc/r3-config-keys]}
+  currentSchema: {honoured: [jdbc/r3-config-keys], value: side}
+  options: {honoured: [jdbc/r3-config-keys], value: "-c work_mem=7MB"}
+  connectTimeout: {honoured: [jdbc/r3-config-keys], value: "5"}
+  loginTimeout: {honoured: [jdbc/r3-config-keys], value: "5"}
+  sslmode: {refused: "verify-ca and verify-full need the server's certificates, not measured; disable, allow, prefer and require are honoured (jdbc/r3-config-keys)", accepts: [disable, allow, prefer, require], value: verify-full}
+  ssl: {refused: "true means verify-full", accepts: ["false"], value: "true"}
+  sslrootcert: &tls {refused: "TLS certificates are not measured"}
+  sslcert: *tls
+  sslkey: *tls
+  sslpassword: *tls
+  sslpasswordcallback: *tls
+  sslfactory: *tls
+  sslfactoryarg: *tls
+  sslhostnameverifier: *tls
+  sslNegotiation: *tls
+  sslResponseTimeout: *tls
+  prepareThreshold: {honoured: [jdbc/r2-binary-threshold-bytea-uuid-arrays-bool, jdbc/r3-config-keys], value: "1"}
+  preparedStatementCacheQueries: {honoured: [jdbc/r2-binary-threshold-bytea-uuid-arrays-bool], value: "2"}
+  binaryTransfer: {honoured: [jdbc/r2-binary-threshold-bytea-uuid-arrays-bool], value: "false"}
+  stringtype: {refused: "only varchar and unspecified (jdbc/review-datasource-pool-options)", accepts: [varchar, unspecified]}
+  assumeMinServerVersion: {harmless: "decides whether application_name and extra_float_digits go in the startup packet or in statements after it; the session ends the same (DECISIONS D13); a value that is not a version is refused", value: "9.4"}
+  loggerLevel: &logging {harmless: "the driver's own logging"}
+  loggerFile: *logging
+  logUnclosedConnections: *logging
+  tcpKeepAlive: &socket {harmless: "socket tuning with no effect on what is sent or answered"}
+  tcpNoDelay: *socket
+  sendBufferSize: *socket
+  receiveBufferSize: *socket
+  databaseMetadataCacheFields: &metadata {harmless: "a cache of DatabaseMetaData, which is not modelled"}
+  databaseMetadataCacheFieldsMiB: *metadata
+  # Accepted at the pack's own behaviour only.
+  reWriteBatchedInserts: {refused: "batches are not rewritten", accepts: ["false"]}
+  preferQueryMode: {refused: "only the extended protocol", accepts: [extended]}
+  autosave: {refused: "not implemented", accepts: [never]}
+  readOnlyMode: {refused: "not implemented", accepts: [transaction]}
+  defaultRowFetchSize: {refused: "cursors are not implemented", accepts: ["0"]}
+  targetServerType: {refused: "one host only", accepts: [any]}
+  readOnly: {refused: "not implemented", accepts: ["false"]}
+  escapeSyntaxCallMode: {refused: "stored procedures are not modelled", accepts: [select]}
+  quoteReturningIdentifiers: {refused: "not implemented", accepts: ["true"]}
+  socketTimeout: {refused: "not implemented", accepts: ["0"]}
+  binaryTransferEnable: {refused: "only pgjdbc's default set of binary types", accepts: [""]}
+  binaryTransferDisable: {refused: "only pgjdbc's default set of binary types", accepts: [""]}
+  preparedStatementCacheSizeMiB: {refused: "the cache's size bound is only the default", accepts: ["5"]}
+  cancelSignalTimeout: {refused: "not implemented", accepts: ["10"]}
+  logServerErrorDetail: {refused: "error details are always in messages", accepts: ["true"]}
+  gssEncMode: {refused: "prefer and require send a GSSENCRequest first", accepts: [allow, disable], value: prefer}
+  disableColumnSanitiser: {refused: "not implemented", accepts: ["false"]}
+  # Everything else pgjdbc reads.
+  adaptiveFetch: &unimpl {refused: "not implemented"}
+  adaptiveFetchMaximum: *unimpl
+  adaptiveFetchMinimum: *unimpl
+  allowEncodingChanges: *unimpl
+  authenticationPluginClassName: *unimpl
+  channelBinding: *unimpl
+  classLoaderStrategy: *unimpl
+  cleanupSavepoints: *unimpl
+  connectExecutor: *unimpl
+  connectExecutorArg: *unimpl
+  convertBooleanToNumeric: *unimpl
+  flushCacheOnDdl: *unimpl
+  groupStartupParameters: *unimpl
+  gsslib: *unimpl
+  gssResponseTimeout: *unimpl
+  gssUseDefaultCreds: *unimpl
+  hideUnprivilegedObjects: *unimpl
+  hostRecheckSeconds: *unimpl
+  jaasApplicationName: *unimpl
+  jaasLogin: *unimpl
+  kerberosServerName: *unimpl
+  loadBalanceHosts: *unimpl
+  localSocketAddress: *unimpl
+  maxResultBuffer: *unimpl
+  maxSendBufferSize: *unimpl
+  pemKeyAlgorithm: *unimpl
+  PGDBNAME: {refused: "taken from the URL"}
+  PGHOST: {refused: "taken from the URL"}
+  PGPORT: {refused: "taken from the URL"}
+  protocolVersion: *unimpl
+  queryTimeout: *unimpl
+  replication: *unimpl
+  requireAuth: *unimpl
+  reWriteBatchedInsertsSize: *unimpl
+  scramMaxIterations: *unimpl
+  service: *unimpl
+  socketFactory: *unimpl
+  socketFactoryArg: *unimpl
+  sspiServiceClass: *unimpl
+  unknownLength: *unimpl
+  useSpnego: *unimpl
+  xmlFactoryFactory: *unimpl

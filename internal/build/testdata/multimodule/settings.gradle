@@ -1,0 +1,8 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// A two-module seeded application (internal/build's module test): the
+// executable jar packages the library module as a jar under
+// BOOT-INF/lib, as every multi-module Spring Boot build does.
+rootProject.name = 'multimodule'
+include 'lib', 'app'

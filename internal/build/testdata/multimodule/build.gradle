@@ -1,0 +1,31 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+plugins {
+    id 'org.springframework.boot' version '4.0.2' apply false
+}
+
+def bootVersion = '4.0.2'
+subprojects {
+    apply plugin: 'java'
+    group = 'seedmm'
+    version = '1.0'
+    java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+        options.compilerArgs << '-parameters'
+    }
+    repositories { mavenCentral() }
+    dependencies {
+        implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+        implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+        // The witness's MVC dump needs Jakarta Validation on the class path.
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
+    }
+    if (rootProject.hasProperty('seedBuildDir')) {
+        layout.buildDirectory = file("${rootProject.property('seedBuildDir')}/${project.name}")
+    }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+}

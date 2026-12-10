@@ -503,3 +503,36 @@ registrar variant (`TestT9UnmodelledParticipantIsAQuestion`) asks
 filter or registrar.
 
 **Reversal cost.** Low: data.
+
+## G24. The project's own modules, from the manifest
+
+**Question.** A multi-module project packages every module but the one
+holding the main class as a jar under `BOOT-INF/lib`; the census counts
+them as the application's code from a built checkout
+(docs/judgement-calls.md J24). How does a build know them?
+
+**Choice.** The manifest's `modules:` lists file-name patterns of those
+jars (`shop-core-*.jar`). `newState` adopts them right after loading
+the jar (`appjar.App.AdoptModules`), before anything else reads the
+application, so every stage sees their classes as the application's:
+the sweep and the closure (operations, blockers, fingerprints), the
+candidate universe (scanning), the inactive beans, the wiring and the
+translation. A pattern that matches no jar is an error, so a typo
+cannot silently leave a module to be read as a library. The patterns
+are part of the build identity, and `REGION.md` lists the modules
+adopted.
+
+**Alternative.** Deriving them from a built checkout as the census does
+(`census.ProjectClasses`, `OwnModule`): it needs the checkout's class
+output directories, which a build's inputs do not otherwise include,
+and it would make the manifest depend on a build tool's layout. The
+patterns state the same fact as data the owner can read.
+
+**Measured.** `TestModulesAreTheApplicationsCode` on
+`testdata/multimodule` (an application module and a library module
+holding a controller and the service both operations call): without
+`modules:` the library's controller is no operation; with it both
+operations close, convert and compile; a pattern that matches nothing
+fails the build.
+
+**Reversal cost.** Low.

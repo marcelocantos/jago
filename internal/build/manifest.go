@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 
@@ -18,7 +19,9 @@ import (
 )
 
 // Manifest names the inputs of a build (docs/design/principles.md
-// section 2). Paths are relative to the manifest file.
+// section 2). Paths are relative to the manifest file, and may name
+// environment variables as ${NAME} (the pilots root theirs at
+// ${JAGO_INPUTS}).
 type Manifest struct {
 	// Name of the application; also the Go binary's name.
 	Name string `yaml:"name"`
@@ -84,6 +87,29 @@ func LoadManifest(path string) (*Manifest, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	m.dir = filepath.Dir(path)
+	// Paths may name ${VARIABLE}s (the pilots' ${JAGO_INPUTS}): a
+	// manifest is then relative to roots given by the environment, and
+	// an unset variable is an error, not an empty string.
+	var missing []string
+	expand := func(p string) string {
+		return os.Expand(p, func(v string) string {
+			val, ok := os.LookupEnv(v)
+			if !ok || val == "" {
+				missing = append(missing, v)
+			}
+			return val
+		})
+	}
+	m.Jar, m.ClasspathFile, m.Decisions, m.Output, m.Facts = expand(m.Jar), expand(m.ClasspathFile), expand(m.Decisions), expand(m.Output), expand(m.Facts)
+	for i := range m.SourceRoots {
+		m.SourceRoots[i] = expand(m.SourceRoots[i])
+	}
+	for i := range m.ReferenceConfigs {
+		m.ReferenceConfigs[i].Dir = expand(m.ReferenceConfigs[i].Dir)
+	}
+	if len(missing) > 0 {
+		return nil, fmt.Errorf("%s: the manifest's paths name %s, which the environment does not set (jago build -inputs DIR sets JAGO_INPUTS)", path, strings.Join(dedupeSorted(missing), ", "))
+	}
 	switch {
 	case m.Name == "":
 		return nil, fmt.Errorf("%s: name is required", path)

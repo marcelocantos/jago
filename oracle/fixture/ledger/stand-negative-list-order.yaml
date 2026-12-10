@@ -19,6 +19,6 @@ command:
   - --ledger.list-order=reversed
 ready:
   http: /
-  timeout: 300s
+  timeout: 600s
 stop:
   timeout: 60s

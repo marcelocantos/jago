@@ -500,9 +500,10 @@ timeout):
   a service has work scheduled.
 - Bounds that expire under load make a run an error, never a pass, but a
   gate that errors under load is no gate. The fixture's stands now allow
-  300s to start and 60s to stop, and the suite 120s per request,
-  `settleMax` 180s and `messagesMax` 120s. Measured on 10 December 2026:
-  a JVM took 108s to start and a GET five seconds.
+  600s to start and 60s to stop, and the suite 120s per request,
+  `settleMax` 180s and `messagesMax` 120s. Measured on 10 December 2026,
+  with the load average between 160 and 300: a JVM took up to 173s to
+  start, a GET five seconds, and a case of the self-test up to 230s.
 
 **Cost.** `broker-down` takes ten seconds longer, plus the request.
 Suites that used `brokerDown` with `downFor` alone must add `downAfter`

@@ -21,6 +21,6 @@ command:
   - --spring.kafka.producer.properties.delivery.timeout.ms=60000
 ready:
   http: /
-  timeout: 300s
+  timeout: 600s
 stop:
   timeout: 60s

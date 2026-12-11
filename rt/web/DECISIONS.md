@@ -588,13 +588,19 @@ where an unmodelled converter the witness has no fact about is taken to read
 or write the type, and not to. What differs between worlds, or reaches an
 unmodelled converter (it writes, it reads, a 406 or a 415 lists it), is
 forwarded. An answer decided at run time (a Content-Type the handler set, the
-error it raised, Boot's error body, which Spring negotiates without the
-mapping's `produces`: YAML for a client that says nothing, when a YAML
-converter is first) is checked where it is written, and refused by name when
-an unmodelled converter would write it: the handler has run.
+error it raised, Boot's error body) is checked where it is written, and
+refused by name when an unmodelled converter would write it: the handler has
+run. Boot's error body is negotiated without the mapping's `produces`, and
+with a YAML converter first Spring writes it as YAML when the client says
+nothing. A ProblemDetail is not that body (W50).
 **Measured.** `converters` on all four lines, 554 requests (273 + 281): 153
 answered here (before: 29 of the first 273, now 85), all equal to Spring's; 396
 forwarded (214 for a converter); 5 refused by name. **Cost.** Without facts
 the plan forwards what depends on what JAXB or YAML can write; and a handler
 that sets a Content-Type an unmodelled converter writes is refused, not
 forwarded.
+
+## W50. A ProblemDetail is not a YAML or JAXB body
+
+**Choice.** `getProducibleMediaTypes` adds `getSupportedMediaTypes(valueClass)` from each converter that can write the class (`AbstractMessageConverterMethodProcessor`, 6.2.19 lines 421-443, 7.0.3 and 7.0.10 lines 421-443, 7.1.0 lines 543-566). For a `ProblemDetail`, Jackson's `getSupportedMediaTypes(Class)` returns `getMediaTypesForProblemDetail` (`AbstractJackson2HttpMessageConverter` 6.2.19 line 209; `AbstractJacksonHttpMessageConverter` 7.0.3, 7.0.10 and 7.1.0 line 245). The JSON converters override that with `application/problem+json` (6.2.19 line 98; 7.0.3, 7.0.10 and 7.1.0 line 119). The YAML converters do not, so the base method's empty list stands (6.2.19 line 221; 7.0.3, 7.0.10 and 7.1.0 line 257) and they contribute nothing. JAXB's `canWrite` is false (`Jaxb2RootElementHttpMessageConverter` 6.2.19 line 126, 7.1.0 line 125): `ProblemDetail` has no `@XmlRootElement`. When nothing the client accepts intersects the producible list, `writeWithMessageConverters` tries the problem media types against that list (6.2.19 line 282, 7.0.3 line 280, 7.0.10 line 279, 7.1.0 line 402), which is how `Accept: application/yaml` on a `ProblemDetail` is still `application/problem+json`. A witness fact that says the YAML converter writes a `ProblemDetail` as `application/yaml` is `canWrite(type, null)` against the class-less media types; the pack does not treat it as a media type a `ProblemDetail` can be written as. An unknown converter class is unchanged: a request it may answer is forwarded, or refused by name once the handler has run. A declared return that is not a `ProblemDetail` (a String, a bean, Boot's error map) is still YAML's when the client says nothing and the YAML converter is first, and that request is forwarded or refused by name.
+**Measured.** `problemneg` and `problemnegc`, 162 requests on each of 3.5.16, 4.0.2, 4.1.2 and 4.2.0. The content type does not differ across the lines. `problemneg` is compared in full (0 differ). On `problemnegc`, on every line, 101 are answered here and match, 57 are forwarded and 4 are refused by name (the rows Spring writes as YAML, and the rows a 406 would name the YAML or JAXB converter). The `converters` counts are unchanged: 153 answered, 396 forwarded, 5 refused.

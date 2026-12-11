@@ -630,31 +630,32 @@ func TestFixtures(t *testing.T) {
 			if by, ok := replayedElsewhere[filepath.Base(dir)]; ok {
 				t.Skipf("replayed by %s", by)
 			}
-			// The profile with converters this pack does not model has an
-			// upstream standing in for Java: what the pack does not answer
-			// reaches it, and says so.
+			// A profile whose witness lists a converter this pack does not
+			// model has an upstream standing in for Java: what the pack
+			// does not answer reaches it. converters and problemnegc are
+			// those profiles.
 			var adjust func(cfg *web.Config)
-			var unmodelled []web.MediaType
-			if filepath.Base(dir) == "converters" {
-				standIn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					w.Header().Set("X-Stand-In", "java")
-				}))
-				defer standIn.Close()
-				adjust = func(cfg *web.Config) { cfg.Upstream = standIn.URL }
-				mvc, err := web.LoadMVCDump(filepath.Join(dir, "witness-mvc.json"))
+			hasForeign := false
+			witness := filepath.Join(dir, "witness-mvc.json")
+			if st, err := os.Stat(witness); err == nil && !st.IsDir() {
+				mvc, err := web.LoadMVCDump(witness)
 				if err != nil {
 					t.Fatal(err)
 				}
 				plan, _ := mvc.ConverterPlan()
 				for _, c := range plan {
 					if !c.Modelled {
-						for _, m := range c.MediaTypes {
-							if mt, err := web.ParseMediaType(m); err == nil {
-								unmodelled = append(unmodelled, mt)
-							}
-						}
+						hasForeign = true
+						break
 					}
 				}
+			}
+			if hasForeign {
+				standIn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.Header().Set("X-Stand-In", "java")
+				}))
+				defer standIn.Close()
+				adjust = func(cfg *web.Config) { cfg.Upstream = standIn.URL }
 			}
 			a, err := tryBuild(t, dir, adjust)
 			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
@@ -733,7 +734,7 @@ func TestFixtures(t *testing.T) {
 						perList[listName] = n
 						continue
 					}
-					if filepath.Base(dir) == "converters" && len(got.Headers[web.NotConvertedHeader]) > 0 && strings.Contains(string(got.Body), "message converter") {
+					if hasForeign && len(got.Headers[web.NotConvertedHeader]) > 0 && strings.Contains(string(got.Body), "message converter") {
 						// An answer an unmodelled converter would write, which the
 						// handler's own run (an error it raised, a Content-Type it
 						// set) decided: refused by name, not handed to Java.

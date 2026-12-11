@@ -1,0 +1,3748 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "problemneg",
+  "profiles": "problemneg",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "problemneg.txt:4",
+    "method": "GET",
+    "path": "/pn/dto"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:6",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:9",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:12",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:15",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/dto\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:18",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/dto\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:21",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:24",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:27",
+    "method": "GET",
+    "path": "/pn/dto",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/dto\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:30",
+    "method": "GET",
+    "path": "/pn/dto-json"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:32",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:35",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:38",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/dto-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:41",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/dto-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:44",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/dto-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:47",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:50",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":null,\"address\":null,\"age\":36,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":7,\"name\":\"Ada\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:53",
+    "method": "GET",
+    "path": "/pn/dto-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/dto-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:56",
+    "method": "GET",
+    "path": "/pn/problem"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:58",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:61",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:64",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:67",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:70",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:73",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:76",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:79",
+    "method": "GET",
+    "path": "/pn/problem",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:82",
+    "method": "GET",
+    "path": "/pn/problem-json"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem-json\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:84",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem-json\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:87",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem-json\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:90",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/problem-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:93",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/problem-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:96",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/problem-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:99",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem-json\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:102",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/pn/problem-json\",\"status\":409,\"title\":\"clash\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:105",
+    "method": "GET",
+    "path": "/pn/problem-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/problem-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:108",
+    "method": "GET",
+    "path": "/pn/entity"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:110",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:113",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:116",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:119",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:122",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:125",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:128",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:131",
+    "method": "GET",
+    "path": "/pn/entity",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:134",
+    "method": "GET",
+    "path": "/pn/entity-json"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity-json\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:136",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity-json\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:139",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity-json\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:142",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/entity-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:145",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/entity-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:148",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/entity-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:151",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity-json\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:154",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/pn/entity-json\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:157",
+    "method": "GET",
+    "path": "/pn/entity-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/entity-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:160",
+    "method": "GET",
+    "path": "/pn/ere"
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:162",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:165",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:168",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:171",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:174",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:177",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:180",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:183",
+    "method": "GET",
+    "path": "/pn/ere",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:186",
+    "method": "GET",
+    "path": "/pn/ere-json"
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere-json\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:188",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere-json\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:191",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere-json\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:194",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/ere-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:197",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/ere-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:200",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/ere-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:203",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere-json\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:206",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"pay first\",\"instance\":\"/pn/ere-json\",\"status\":402,\"title\":\"Payment needed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:209",
+    "method": "GET",
+    "path": "/pn/ere-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/ere-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:212",
+    "method": "GET",
+    "path": "/pn/advice"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:214",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:217",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:220",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:223",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:226",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:229",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:232",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:235",
+    "method": "GET",
+    "path": "/pn/advice",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:238",
+    "method": "GET",
+    "path": "/pn/advice-json"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice-json\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:240",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice-json\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:243",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice-json\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:246",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/advice-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:249",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/advice-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:252",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/advice-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:255",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice-json\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:258",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad argument\",\"instance\":\"/pn/advice-json\",\"status\":400,\"title\":\"argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:261",
+    "method": "GET",
+    "path": "/pn/advice-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/advice-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:264",
+    "method": "GET",
+    "path": "/pn/advice-produced"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:266",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:269",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:272",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:275",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:278",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:281",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:284",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:287",
+    "method": "GET",
+    "path": "/pn/advice-produced",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"bad state\",\"instance\":\"/pn/advice-produced\",\"status\":409,\"title\":\"state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:290",
+    "method": "GET",
+    "path": "/pn/missing"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:292",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:295",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:298",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:301",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:304",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:307",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:310",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:313",
+    "method": "GET",
+    "path": "/pn/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:316",
+    "method": "GET",
+    "path": "/pn/missing-json"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing-json\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:318",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing-json\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:321",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing-json\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:324",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/missing-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:327",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/missing-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:330",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/missing-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:333",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing-json\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:336",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Required parameter 'need' is not present.\",\"instance\":\"/pn/missing-json\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:339",
+    "method": "GET",
+    "path": "/pn/missing-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/missing-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:342",
+    "method": "GET",
+    "path": "/pn/boom"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.836Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:344",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.839Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:347",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.841Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:350",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.843Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:353",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:356",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:359",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.851Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:362",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.854Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:365",
+    "method": "GET",
+    "path": "/pn/boom",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:368",
+    "method": "GET",
+    "path": "/pn/boom-json"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.861Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:370",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.864Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:373",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.866Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:376",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/boom-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:379",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/boom-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:382",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/boom-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:385",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.871Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:388",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T02:23:15.873Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/pn/boom-json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:391",
+    "method": "GET",
+    "path": "/pn/boom-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/boom-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:394",
+    "method": "GET",
+    "path": "/pn/times"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:396",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:399",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:402",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:405",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/times\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:408",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/times\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:411",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:414",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:417",
+    "method": "GET",
+    "path": "/pn/times",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json, application/*+json].\",\"instance\":\"/pn/times\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:420",
+    "method": "GET",
+    "path": "/pn/props"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:422",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:425",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:428",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:431",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:434",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:437",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:440",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:443",
+    "method": "GET",
+    "path": "/pn/props",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:446",
+    "method": "GET",
+    "path": "/pn/props-json"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props-json\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:448",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props-json\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:451",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props-json\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:454",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/props-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:457",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/props-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:460",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/yaml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/props-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:463",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props-json\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:466",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json;q=0.9, application/json;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"when\",\"instance\":\"/pn/props-json\",\"status\":400,\"title\":\"when\",\"instant0\":\"2020-01-02T03:04:05Z\",\"instant3\":\"2020-01-02T03:04:05.123Z\",\"instant6\":\"2020-01-02T03:04:05.123456Z\",\"instant9\":\"2020-01-02T03:04:05.123456789Z\",\"offset0\":\"2020-01-02T03:04:05Z\",\"offset3\":\"2020-01-02T03:04:05.123+01:00\",\"offset6\":\"2020-01-02T03:04:05.123456+01:00\",\"offset9\":\"2020-01-02T03:04:05.123456789+01:00\",\"zoned0\":\"2020-01-02T03:04:05+01:00\",\"zoned3\":\"2020-01-02T03:04:05.123+01:00\",\"zoned6\":\"2020-01-02T03:04:05.123456+01:00\",\"zoned9\":\"2020-01-02T03:04:05.123456789+01:00\",\"ldt0\":\"2020-01-02T03:04:05\",\"ldt3\":\"2020-01-02T03:04:05.123\",\"ldt6\":\"2020-01-02T03:04:05.123456\",\"ldt9\":\"2020-01-02T03:04:05.123456789\",\"lt0\":\"03:04:00\",\"ltSec\":\"03:04:05\",\"lt3\":\"03:04:05.123\",\"lt6\":\"03:04:05.123456\",\"lt9\":\"03:04:05.123456789\",\"date\":\"2020-01-02T03:04:05.123Z\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "problemneg.txt:469",
+    "method": "GET",
+    "path": "/pn/props-json",
+    "headers": [
+     [
+      "Accept",
+      "application/toml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/pn/props-json\",\"status\":406,\"title\":\"Not Acceptable\"}"
+   }
+  }
+ ]
+}

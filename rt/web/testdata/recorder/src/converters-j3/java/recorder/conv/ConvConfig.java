@@ -9,9 +9,9 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.yaml.JacksonYamlHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** A YAML converter installed first, as petclinic-rest's is. The JAXB one is Spring MVC's own, from the class path. */
+/** A YAML converter installed first. The JAXB one is Spring MVC's own, from the class path. problemnegc is the same install for the problem-negotiation profile. */
 @Configuration
-@Profile("converters")
+@Profile({"converters", "problemnegc"})
 public class ConvConfig implements WebMvcConfigurer {
     @Override
     public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {

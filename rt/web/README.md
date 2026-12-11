@@ -115,6 +115,7 @@ stated; the profiles are Spring Boot profiles of the same recorder):
 | `dispatch` | a `Filter` bean, `FilterRegistrationBean`s with and without dispatcher types and URL patterns, `OncePerRequestFilter`s (default and with `shouldNotFilterErrorDispatch` false) as beans and registrations, a `DelegatingFilterProxyRegistrationBean`, each appending the dispatcher type it saw, against REQUEST, ERROR by `sendError`, ERROR by an exception, ERROR by no mapping, and a direct `/error`: 16 requests | `rt/web/webjava` `TestFilterDispatch` |
 | `corserr` | a preflight request denied with `sendError` by a filter and by a handler, for a mapping with and without CORS configuration, with 401, 403, 404 and 500, and the simple requests beside it: 115 requests | `rt/web/webjava` `TestCorsErrorDispatch` |
 | `converters` | a YAML and a JAXB converter installed beside Jackson (the recorder built with `-Pconverters`: Spring's own `MappingJackson2YamlHttpMessageConverter` / `JacksonYamlHttpMessageConverter` and `Jaxb2RootElementHttpMessageConverter`), handlers returning a String, a bean, bytes and nothing, with no `produces`, `produces` JSON, YAML and both, and bodies read as a bean and as text, each with `Accept` (none, `*/*`, JSON, YAML, XML, `text/*`, quality values, an unparseable one) and `Content-Type` (none, JSON, YAML, XML, text, a form, `+json`, unparseable): 273 requests, and 281 more (`converters2`) for `produces` and `consumes` in every combination and the errors of `boom` | an upstream stands in for Java; what the pack answers equals Spring's, the rest is forwarded or refused by name (`TestFixtures` logs the counts per list, `TestForeignConverterWithoutUpstream`, `TestForeignConverterFacts`) |
+| `problemneg`, `problemnegc` (all four lines) | a `ProblemDetail` returned by a handler, by `ResponseEntity`, by an `@ExceptionHandler` and by Boot's problem-details handler for an `ErrorResponseException` and a missing parameter, beside an ordinary bean, a map of fixed temporal values and Boot's error body; each mapping with and without `produces=application/json`, against `Accept` absent, `*/*`, JSON, `application/problem+json`, XML, YAML, two quality lists and an unsupported type: 162 requests. `problemnegc` is the same application built `-Pconverters` | compared. A `ProblemDetail` is `application/problem+json` for every `Accept` when the mapping declares no `produces`, and `application/json` when it declares JSON and `Accept` is compatible, with or without the YAML converter. On `problemnegc` an ordinary bean, the temporal map and Boot's error body are YAML when the client says nothing; those requests are forwarded or refused by name (`TestProblemNegContentType`) |
 | `scalars` | the scalar generator (below): 6,000 requests | compared |
 | `harmless-3-r1` to `r6`, and the same for `harmless-4`, `harmless-41`, `harmless-42` | six rounds of values for every property classed harmless ("Configuration properties"), over `harmless-sample.txt` (177 requests) | compared with `default` |
 | `gen4`, `gen5` | two more seeds of the request generator | compared |
@@ -498,18 +499,22 @@ it is a `501` with `X-Jago-Not-Converted`, naming the converter.
 
 **What only the run decides** is checked where the answer is written
 (`Ctx.foreignWrite`, in `selectMediaType` and Boot's error body): a
-`Content-Type` the handler set, the error it raised (Boot's error body and
-`ProblemDetail` are negotiated without the mapping's `produces`: with a YAML
-converter first, real Spring writes them as YAML when the client says
-nothing). The handler has run by then, so the request cannot be handed to
-Java: it is refused by name, `501` with `X-Jago-Not-Converted` and the
-converter in the text. A handler that sets a `Content-Type` an unmodelled
-converter writes is therefore refused, not forwarded (declared residue:
-it is not known before the handler runs).
+`Content-Type` the handler set, the error it raised. Boot's error body is
+negotiated without the mapping's `produces`: with a YAML converter first,
+real Spring writes that body as YAML when the client says nothing. A
+`ProblemDetail` is negotiated without the mapping's `produces` too, and a
+YAML converter contributes no media type for it
+(`getMediaTypesForProblemDetail` is empty), so the answer stays
+`application/problem+json`. The handler has run by then, so the request
+cannot be handed to Java: it is refused by name, `501` with
+`X-Jago-Not-Converted` and the converter in the text. A handler that sets a
+`Content-Type` an unmodelled converter writes is therefore refused, not
+forwarded (declared residue: it is not known before the handler runs).
 
 **Measured** (`converters`, recorded on all four lines with the recorder
-built `-Pconverters`; the YAML converter first, as petclinic-rest's is, the
-JAXB one last): `converters.json` 273 requests, `converters2.json` 281
+built `-Pconverters`; the recorder inserts the YAML converter first and JAXB
+last — petclinic-rest's order is the opposite, Jackson then its own YAML
+converter then JAXB): `converters.json` 273 requests, `converters2.json` 281
 (`converters2.gen.py`: mappings that declare `produces` and `consumes` in
 every combination of JSON only, JSON and YAML, YAML only and none, against
 `Accept` absent, `*/*`, JSON, YAML, JSON and YAML with quality values in

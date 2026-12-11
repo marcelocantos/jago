@@ -1,0 +1,470 @@
+# ProblemDetail content negotiation and Jackson temporal text.
+@@ profiles=problemneg,problemnegc
+
+GET /pn/dto
+
+GET /pn/dto
+Accept: */*
+
+GET /pn/dto
+Accept: application/json
+
+GET /pn/dto
+Accept: application/problem+json
+
+GET /pn/dto
+Accept: application/xml
+
+GET /pn/dto
+Accept: application/yaml
+
+GET /pn/dto
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/dto
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/dto
+Accept: application/toml
+
+GET /pn/dto-json
+
+GET /pn/dto-json
+Accept: */*
+
+GET /pn/dto-json
+Accept: application/json
+
+GET /pn/dto-json
+Accept: application/problem+json
+
+GET /pn/dto-json
+Accept: application/xml
+
+GET /pn/dto-json
+Accept: application/yaml
+
+GET /pn/dto-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/dto-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/dto-json
+Accept: application/toml
+
+GET /pn/problem
+
+GET /pn/problem
+Accept: */*
+
+GET /pn/problem
+Accept: application/json
+
+GET /pn/problem
+Accept: application/problem+json
+
+GET /pn/problem
+Accept: application/xml
+
+GET /pn/problem
+Accept: application/yaml
+
+GET /pn/problem
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/problem
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/problem
+Accept: application/toml
+
+GET /pn/problem-json
+
+GET /pn/problem-json
+Accept: */*
+
+GET /pn/problem-json
+Accept: application/json
+
+GET /pn/problem-json
+Accept: application/problem+json
+
+GET /pn/problem-json
+Accept: application/xml
+
+GET /pn/problem-json
+Accept: application/yaml
+
+GET /pn/problem-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/problem-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/problem-json
+Accept: application/toml
+
+GET /pn/entity
+
+GET /pn/entity
+Accept: */*
+
+GET /pn/entity
+Accept: application/json
+
+GET /pn/entity
+Accept: application/problem+json
+
+GET /pn/entity
+Accept: application/xml
+
+GET /pn/entity
+Accept: application/yaml
+
+GET /pn/entity
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/entity
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/entity
+Accept: application/toml
+
+GET /pn/entity-json
+
+GET /pn/entity-json
+Accept: */*
+
+GET /pn/entity-json
+Accept: application/json
+
+GET /pn/entity-json
+Accept: application/problem+json
+
+GET /pn/entity-json
+Accept: application/xml
+
+GET /pn/entity-json
+Accept: application/yaml
+
+GET /pn/entity-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/entity-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/entity-json
+Accept: application/toml
+
+GET /pn/ere
+
+GET /pn/ere
+Accept: */*
+
+GET /pn/ere
+Accept: application/json
+
+GET /pn/ere
+Accept: application/problem+json
+
+GET /pn/ere
+Accept: application/xml
+
+GET /pn/ere
+Accept: application/yaml
+
+GET /pn/ere
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/ere
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/ere
+Accept: application/toml
+
+GET /pn/ere-json
+
+GET /pn/ere-json
+Accept: */*
+
+GET /pn/ere-json
+Accept: application/json
+
+GET /pn/ere-json
+Accept: application/problem+json
+
+GET /pn/ere-json
+Accept: application/xml
+
+GET /pn/ere-json
+Accept: application/yaml
+
+GET /pn/ere-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/ere-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/ere-json
+Accept: application/toml
+
+GET /pn/advice
+
+GET /pn/advice
+Accept: */*
+
+GET /pn/advice
+Accept: application/json
+
+GET /pn/advice
+Accept: application/problem+json
+
+GET /pn/advice
+Accept: application/xml
+
+GET /pn/advice
+Accept: application/yaml
+
+GET /pn/advice
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/advice
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/advice
+Accept: application/toml
+
+GET /pn/advice-json
+
+GET /pn/advice-json
+Accept: */*
+
+GET /pn/advice-json
+Accept: application/json
+
+GET /pn/advice-json
+Accept: application/problem+json
+
+GET /pn/advice-json
+Accept: application/xml
+
+GET /pn/advice-json
+Accept: application/yaml
+
+GET /pn/advice-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/advice-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/advice-json
+Accept: application/toml
+
+GET /pn/advice-produced
+
+GET /pn/advice-produced
+Accept: */*
+
+GET /pn/advice-produced
+Accept: application/json
+
+GET /pn/advice-produced
+Accept: application/problem+json
+
+GET /pn/advice-produced
+Accept: application/xml
+
+GET /pn/advice-produced
+Accept: application/yaml
+
+GET /pn/advice-produced
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/advice-produced
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/advice-produced
+Accept: application/toml
+
+GET /pn/missing
+
+GET /pn/missing
+Accept: */*
+
+GET /pn/missing
+Accept: application/json
+
+GET /pn/missing
+Accept: application/problem+json
+
+GET /pn/missing
+Accept: application/xml
+
+GET /pn/missing
+Accept: application/yaml
+
+GET /pn/missing
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/missing
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/missing
+Accept: application/toml
+
+GET /pn/missing-json
+
+GET /pn/missing-json
+Accept: */*
+
+GET /pn/missing-json
+Accept: application/json
+
+GET /pn/missing-json
+Accept: application/problem+json
+
+GET /pn/missing-json
+Accept: application/xml
+
+GET /pn/missing-json
+Accept: application/yaml
+
+GET /pn/missing-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/missing-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/missing-json
+Accept: application/toml
+
+GET /pn/boom
+
+GET /pn/boom
+Accept: */*
+
+GET /pn/boom
+Accept: application/json
+
+GET /pn/boom
+Accept: application/problem+json
+
+GET /pn/boom
+Accept: application/xml
+
+GET /pn/boom
+Accept: application/yaml
+
+GET /pn/boom
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/boom
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/boom
+Accept: application/toml
+
+GET /pn/boom-json
+
+GET /pn/boom-json
+Accept: */*
+
+GET /pn/boom-json
+Accept: application/json
+
+GET /pn/boom-json
+Accept: application/problem+json
+
+GET /pn/boom-json
+Accept: application/xml
+
+GET /pn/boom-json
+Accept: application/yaml
+
+GET /pn/boom-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/boom-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/boom-json
+Accept: application/toml
+
+GET /pn/times
+
+GET /pn/times
+Accept: */*
+
+GET /pn/times
+Accept: application/json
+
+GET /pn/times
+Accept: application/problem+json
+
+GET /pn/times
+Accept: application/xml
+
+GET /pn/times
+Accept: application/yaml
+
+GET /pn/times
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/times
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/times
+Accept: application/toml
+
+GET /pn/props
+
+GET /pn/props
+Accept: */*
+
+GET /pn/props
+Accept: application/json
+
+GET /pn/props
+Accept: application/problem+json
+
+GET /pn/props
+Accept: application/xml
+
+GET /pn/props
+Accept: application/yaml
+
+GET /pn/props
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/props
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/props
+Accept: application/toml
+
+GET /pn/props-json
+
+GET /pn/props-json
+Accept: */*
+
+GET /pn/props-json
+Accept: application/json
+
+GET /pn/props-json
+Accept: application/problem+json
+
+GET /pn/props-json
+Accept: application/xml
+
+GET /pn/props-json
+Accept: application/yaml
+
+GET /pn/props-json
+Accept: application/json;q=0.9, application/problem+json;q=0.8, application/yaml;q=0.1
+
+GET /pn/props-json
+Accept: application/problem+json;q=0.9, application/json;q=0.2
+
+GET /pn/props-json
+Accept: application/toml

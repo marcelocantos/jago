@@ -119,14 +119,41 @@ func (c MessageConverter) writes(b bodyType, assume bool) (can bool, types []Med
 			return b.kind == kindString, mediaList(c.MediaTypes)
 		case isJacksonConverter(c):
 			if b.kind == kindProblem {
-				// AbstractJackson2HttpMessageConverter.getMediaTypesForProblemDetail.
+				// MappingJackson2HttpMessageConverter and JacksonJsonHttpMessageConverter
+				// override getMediaTypesForProblemDetail with application/problem+json
+				// (6.2.19 line 98; 7.0.3, 7.0.10 and 7.1.0 line 119).
 				return true, []MediaType{MediaProblemJSON}
 			}
 			return b.kind != kindForm, mediaList(c.MediaTypes)
 		}
 		return false, mediaList(c.MediaTypes)
 	}
+	if b.kind == kindProblem && omitsProblemDetail(c) {
+		return false, nil
+	}
 	return c.fact(c.CanWrite, b, assume)
+}
+
+// omitsProblemDetail is a converter that contributes nothing a ProblemDetail
+// can be written as. getProducibleMediaTypes adds getSupportedMediaTypes(valueClass)
+// only from a converter that can write the class (AbstractMessageConverterMethodProcessor:
+// 6.2.19 lines 421-443, 7.0.3 and 7.0.10 lines 421-443, 7.1.0 lines 543-566).
+// AbstractJackson2HttpMessageConverter.getSupportedMediaTypes (6.2.19 line 209) and
+// AbstractJacksonHttpMessageConverter.getSupportedMediaTypes (7.0.3, 7.0.10 and 7.1.0
+// line 245) return getMediaTypesForProblemDetail for a ProblemDetail, and that base
+// method returns an empty list (6.2.19 line 221; 7.0.3, 7.0.10 and 7.1.0 line 257).
+// The YAML converters do not override it. Jaxb2RootElementHttpMessageConverter.canWrite
+// (6.2.19 line 126, 7.1.0 line 125) is false: ProblemDetail has no @XmlRootElement. A witness fact that
+// says one of these writes a ProblemDetail is canWrite(type, null) against the
+// class-less media types. The class-specific list is empty, and every recorded line
+// writes the ProblemDetail as application/problem+json.
+func omitsProblemDetail(c MessageConverter) bool {
+	switch simpleName(c.Class) {
+	case "JacksonYamlHttpMessageConverter", "MappingJackson2YamlHttpMessageConverter",
+		"Jaxb2RootElementHttpMessageConverter":
+		return true
+	}
+	return false
 }
 
 // supported is getSupportedMediaTypes(type) of an unmodelled converter: the
@@ -135,6 +162,9 @@ func (c MessageConverter) writes(b bodyType, assume bool) (can bool, types []Med
 // what a 406 or a 415 lists. The witness's fact for the type answers it; with
 // none the converter is assumed to read and write it.
 func (c MessageConverter) supported(b bodyType, assume bool) []MediaType {
+	if b.kind == kindProblem && omitsProblemDetail(c) {
+		return nil
+	}
 	w, wok := c.CanWrite[b.typ]
 	r, rok := c.CanRead[b.typ]
 	if b.typ == "" || !wok && !rok {

@@ -832,8 +832,10 @@ func decodeText(body []byte, charset string) string {
 func readFailure(t *json.Type, err error) any {
 	jerr, ok := err.(*json.Error)
 	if !ok {
-		// A type or input this pack refuses.
-		return newConversion(err.Error(), err)
+		// A type or input this pack refuses (Type.Unreadable, an
+		// encoding or a member name it does not read): the pack's gap,
+		// not an exception of Jackson's.
+		return packRefusal{err.Error()}
 	}
 	if jerr.NotImplemented {
 		// The JSON pack's own gap: refused by name, not raised as an

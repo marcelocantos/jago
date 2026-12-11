@@ -343,8 +343,9 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 			}
 			panic(newNotWritable("Could not write JSON: "+we.Message, err))
 		}
-		// A type this pack refuses: the operation should not have been converted.
-		panic(newNotWritable(err.Error(), err))
+		// A type this pack refuses (Type.Unwritable and its kin): the
+		// pack's gap, not an exception of Jackson's.
+		panic(packRefusal{err.Error()})
 	}
 	c.commit(m, body)
 	c.jsonWritten()
@@ -684,7 +685,10 @@ func (a *App) renderError(c *Ctx) {
 	}
 	body, err := mapper.Write(json.ObjectType, m)
 	if err != nil {
-		panic(err)
+		// Boot's error body is maps, lists, strings and numbers of the
+		// pack's own making, and Jackson writes those: a failure here is
+		// the pack's, whatever its class.
+		panic(packRefusal{"Boot's error body: " + err.Error()})
 	}
 	selected := MediaJSON
 	for _, t := range accept {

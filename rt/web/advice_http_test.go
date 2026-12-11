@@ -5,6 +5,7 @@ package web_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -117,8 +118,10 @@ func pilotExchange(t *testing.T, line string, status int, match func(map[string]
 // told of it: the fourth oracle replay of petclinic). Jackson would
 // have written the value, so this is not an exception of Jackson's and
 // no resolver may answer for it: before, exception resolution dropped
-// it and the client received Boot's error page with status 400. The
-// request is refused by name.
+// it and went on with the original exception (in petclinic the client
+// then received Boot's error page; with this test's exception, which
+// carries no status, the server failed). The request is refused by
+// name.
 func TestAGapOfTheJSONPackIsRefusedByName(t *testing.T) {
 	mapper := adviceMapper(t, false)
 	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
@@ -364,5 +367,80 @@ func compareProblem(t *testing.T, resp *http.Response, body []byte, status int, 
 		gj, _ := json.Marshal(got)
 		wj, _ := json.Marshal(want)
 		t.Fatalf("body\n got %s\nwant %s", gj, wj)
+	}
+}
+
+// TestATypeThePackRefusesIsRefusedByName: a type the JSON pack marks as
+// one it cannot write or read (Type.Unwritable, Type.Unreadable: a
+// serializer it does not implement, @JsonAnySetter) fails with an error
+// that is not Jackson's. It used to be raised as
+// HttpMessageNotWritableException or HttpMessageConversionException,
+// which an exception handler answers (docs/reviews/j47-review.md,
+// required change 1). Here the advice would answer any exception with a
+// 200; the request is refused by name instead.
+func TestATypeThePackRefusesIsRefusedByName(t *testing.T) {
+	refused := &rtjson.Type{Java: "com.example.Custom", Class: "com.example.Custom", Kind: rtjson.KindBean,
+		Unwritable: errors.New("json: not implemented for com.example.Custom: serializer com.example.CustomSerializer"),
+		Unreadable: errors.New("json: not implemented for com.example.Custom: @JsonAnySetter")}
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
+		t.Run(line, func(t *testing.T) {
+			cfg, err := web.ConfigFromProperties(line, func(string) (string, bool) { return "", false })
+			if err != nil {
+				t.Fatal(err)
+			}
+			cfg.JSON = adviceMapper(t, false)
+			cfg.Java = webjava.Java()
+			cfg.Advice = []*web.Advice{{
+				Class: "com.example.Advice",
+				Handlers: []*web.ExceptionHandler{{
+					Matches: func(any) bool { return true },
+					Handle:  func(c *web.Ctx, _ *web.Raised) { c.Text("the advice answered") },
+				}},
+			}}
+			app, err := web.New(cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			app.Handle(&web.Route{
+				Method: "Things.write()", Methods: []string{"GET"}, Paths: []string{"/things"},
+				Handler: func(c *web.Ctx) { c.Body(refused, struct{}{}) },
+			})
+			app.Handle(&web.Route{
+				Method: "Things.read()", Methods: []string{"POST"}, Paths: []string{"/things"},
+				Handler: func(c *web.Ctx) {
+					web.RequestBody(c, &web.BodyArg{Type: refused, Required: true})
+					c.Text("read")
+				},
+			})
+			srv := httptest.NewServer(app)
+			defer srv.Close()
+			for name, req := range map[string]func() (*http.Request, error){
+				"write": func() (*http.Request, error) { return http.NewRequest(http.MethodGet, srv.URL+"/things", nil) },
+				"read": func() (*http.Request, error) {
+					r, err := http.NewRequest(http.MethodPost, srv.URL+"/things", strings.NewReader(`{}`))
+					if err == nil {
+						r.Header.Set("Content-Type", "application/json")
+					}
+					return r, err
+				},
+			} {
+				r, err := req()
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp, err := http.DefaultClient.Do(r)
+				if err != nil {
+					t.Fatalf("%s: %v", name, err)
+				}
+				raw, _ := io.ReadAll(resp.Body)
+				resp.Body.Close()
+				if resp.StatusCode != http.StatusNotImplemented || resp.Header.Get(web.NotConvertedHeader) == "" {
+					t.Errorf("%s: status %d, %s %q, body %s", name, resp.StatusCode, web.NotConvertedHeader, resp.Header.Get(web.NotConvertedHeader), raw)
+				}
+				if !strings.Contains(string(raw), "com.example.Custom") {
+					t.Errorf("%s: the refusal does not name the type: %s", name, raw)
+				}
+			}
+		})
 	}
 }

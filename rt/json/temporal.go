@@ -400,7 +400,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 		if f.Pattern != "" && t.Kind != KindDuration {
 			pf, err := compilePattern(f.Pattern, t.Kind == KindDate)
 			if err != nil {
-				return &WriteError{Class: ClassDefinition, Message: "json: " + err.Error()}
+				return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: "json: " + err.Error()}
 			}
 			formatter = pf
 			if f.Shape == ShapeAny || f.Shape == ShapeString {
@@ -607,7 +607,7 @@ func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {
 	if f != nil && f.Pattern != "" && t.Kind != KindDuration {
 		pf, err := compilePattern(f.Pattern, t.Kind == KindDate)
 		if err != nil {
-			return nil, r.at(&Error{Class: ClassDefinition, Original: "json: " + err.Error()})
+			return nil, r.at(&Error{Class: ClassDefinition, NotImplemented: true, Original: "json: " + err.Error()})
 		}
 		formatter = pf
 	}

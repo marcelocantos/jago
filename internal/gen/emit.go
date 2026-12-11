@@ -89,6 +89,11 @@ type EmitArgs struct {
 	// JSONBeans, JSONEnums are the bean and enum types of the JSON dump
 	// by Java name, with the members it reads.
 	JSONBeans map[string]*JSONBean
+	// JSONDescribed are the manifest's describe list as the dump keys
+	// them: types converted code writes as JSON where no handler
+	// signature says so. The emitted start refuses one rt/json cannot
+	// write.
+	JSONDescribed []string
 	// ValidationProps are the properties the validation dump reads, by
 	// class.
 	ValidationProps map[string][]string
@@ -1797,7 +1802,27 @@ func (e *emitter) json() string {
 	a := e.a
 	e.imports = map[string]bool{}
 	var b strings.Builder
-	b.WriteString(`//go:embed jago_json.json
+	// The manifest's describe list is held at start as handler body
+	// types are (jagoWeb.writer): a type rt/json cannot write stops the
+	// start by name, before a request can meet it.
+	described := ""
+	if len(a.JSONDescribed) > 0 {
+		var names []string
+		for _, n := range a.JSONDescribed {
+			names = append(names, strconv.Quote(n))
+		}
+		described = `	for _, name := range []string{` + strings.Join(names, ", ") + `} {
+		t := built.Type(name)
+		if t == nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which the JSON dump does not describe", name)
+		}
+		if t.Unwritable != nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)
+		}
+	}
+`
+	}
+	b.WriteString(strings.Replace(`//go:embed jago_json.json
 var jagoJSONDump []byte
 
 // jagoJSON builds the application's ObjectMapper from the witness's
@@ -1831,7 +1856,7 @@ func jagoJSON() (*rtjson.Mapper, func(string) *rtjson.Type, error) {
 func jagoAccessors() *witness.Accessors {
 	return &witness.Accessors{
 		Beans: map[string]*witness.BeanAccessors{
-`)
+`, "\treturn mapper, built.Type, nil\n", described+"\treturn mapper, built.Type, nil\n", 1))
 	for _, class := range sortedKeys(a.JSONBeans) {
 		jb := a.JSONBeans[class]
 		internal := strings.ReplaceAll(class, ".", "/")

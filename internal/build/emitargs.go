@@ -422,7 +422,13 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 				return nil, fmt.Errorf("stage 5: the manifest's describe list names %s, which the witness facts of %s do not describe: witness again with -describe %s", d, first.rc.Name, d)
 			}
 			bodyTypes = append(bodyTypes, jsonNorm(d))
+			for k := range dump.Types {
+				if jsonNorm(k) == jsonNorm(d) {
+					a.JSONDescribed = append(a.JSONDescribed, k)
+				}
+			}
 		}
+		sort.Strings(a.JSONDescribed)
 		keep := pruneDump(dump, bodyTypes)
 		pruned := &jsonwitness.Dump{Format: dump.Format, Jackson: dump.Jackson, Mapper: dump.Mapper, Types: map[string]*jsonwitness.TypeInfo{}}
 		for _, r := range dump.Roots {

@@ -166,6 +166,9 @@ func argument(jdk *json.JDK, a any, jackson3 bool) any {
 // rejected is a rejected value as the error body can carry it: a Java
 // array (a Go slice) is written as a list.
 func rejected(jdk *json.JDK, v any) any {
+	if nullRejected(v) {
+		return nil
+	}
 	rv := reflect.ValueOf(v)
 	if !rv.IsValid() || rv.Kind() != reflect.Slice {
 		return v

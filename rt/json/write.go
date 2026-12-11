@@ -275,7 +275,7 @@ func (w *writer) value(t *Type, v any, f *Format) error {
 	case KindEnum:
 		c := t.Enum.constant(v)
 		if c == nil {
-			return &WriteError{Class: ClassDefinition, Message: fmt.Sprintf("json: value %v is not a constant of %s", v, t.Enum.Class)}
+			return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: value %v is not a constant the mapper knows of %s", v, t.Enum.Class)}
 		}
 		w.str(c.JSON)
 	case KindBean:
@@ -433,8 +433,11 @@ func (w *writer) bean(t *Type, v any) error {
 	// A property declared as a supertype is written as what it holds.
 	if gt := reflect.TypeOf(v); t.GoType != nil && gt != t.GoType {
 		dt := m.byGo[gt]
-		if dt == nil || dt.Kind != KindBean {
+		if dt == nil {
 			return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: a value of Go type %v was found where %s is declared, and the mapper has no description of it (name its class in the manifest's describe list and witness again)", gt, t.Java)}
+		}
+		if dt.Kind != KindBean {
+			return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: a value of Go type %v (%s, not a bean) was found where the bean %s is declared", gt, dt.Java, t.Java)}
 		}
 		t = dt
 	}
@@ -752,7 +755,7 @@ func (w *writer) key(t *Type, k any) (string, any, error) {
 	case KindEnum:
 		c := t.Enum.constant(k)
 		if c == nil {
-			return "", nil, &WriteError{Class: ClassDefinition, Message: fmt.Sprintf("json: value %v is not a constant of %s", k, t.Enum.Class)}
+			return "", nil, &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: map key %v is not a constant the mapper knows of %s", k, t.Enum.Class)}
 		}
 		ordinal := int64(0)
 		for i, x := range t.Enum.Constants {

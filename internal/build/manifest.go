@@ -60,11 +60,12 @@ type Manifest struct {
 	// (internal/gen/DECISIONS.md G24). Each pattern must match a jar.
 	Modules []string `yaml:"modules"`
 	// Describe names JSON types (canonical Java names) that converted
-	// code writes or reads as JSON where no handler signature says so:
-	// a value an advice method stores in a ProblemDetail property, say.
-	// The witness describes them when told to (`jago witness
-	// -describe`), and the build keeps them in the mapper it generates.
-	// A listed type the facts do not describe stops the build.
+	// code writes as JSON where no handler signature says so: a value
+	// an advice method stores in a ProblemDetail property, say. The
+	// witness describes them when told to (`jago witness -describe`),
+	// and the build keeps them in the mapper it generates. A listed
+	// type the facts do not describe stops the build; one rt/json
+	// cannot write stops the generated program's start, by name.
 	Describe []string `yaml:"describe"`
 
 	dir string

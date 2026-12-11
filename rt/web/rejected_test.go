@@ -21,6 +21,10 @@ func TestRejectedValueOfANullPropertyIsNull(t *testing.T) {
 	if got := (&FieldError{RejectedValue: "x"}).GetRejectedValue(); got != "x" {
 		t.Errorf("getRejectedValue() = %#v, want \"x\"", got)
 	}
+	// The same value in Boot's error body ("errors"[i].rejectedValue).
+	if got := rejected(nil, NullString); got != nil {
+		t.Errorf("the error body's rejectedValue = %#v, want nil", got)
+	}
 	n := int32(7)
 	if got := (&FieldError{RejectedValue: &n}).GetRejectedValue(); got != any(&n) {
 		t.Errorf("getRejectedValue() = %#v, want the box", got)

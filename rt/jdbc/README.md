@@ -383,8 +383,8 @@ Counted separately, per Boot line (3.5 and 4.2 are the same):
   scenario recorded alone afterwards with its command.
 - **Test events.** 318 passing named test events per line in
   `go test -v ./rt/jdbc/... ./rt/tx/...` (fixture subtests, their
-  parent tests, and the unit and audit tests), none failing.These count Go test functions and
-  subtests, not fixtures.
+  parent tests, and the unit and audit tests), none failing. These count
+  Go test functions and subtests, not fixtures.
 - **Not covered.** The limits above; operations that stay on Java
   (not modelled); refusals.
 

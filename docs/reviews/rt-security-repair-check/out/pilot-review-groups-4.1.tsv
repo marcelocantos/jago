@@ -1,0 +1,6 @@
+id	method	path	kind	spring	go	note
+pilot-review-groups.txt:1	GET	/api/catalogue	MATCH	200	200	
+pilot-review-groups.txt:4	GET	/api/catalogue	MATCH	403	403	
+pilot-review-groups.txt:7	GET	/api/catalogue	MATCH	401	401	
+pilot-review-groups.txt:10	GET	/api/catalogue	MATCH	401	401	
+pilot-review-groups.txt:13	GET	/api/browse	MATCH	200	200	

@@ -1,0 +1,4 @@
+id	method	path	kind	spring	go	note
+review-cookie.txt:1	GET	/store/a/session/create	MATCH	200	200	
+review-cookie.txt:3	GET	/store/b/session/create	MATCH	200	200	
+review-cookie.txt:5	GET	/store/c/session/create	MATCH	200	200	

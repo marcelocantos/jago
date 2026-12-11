@@ -1,0 +1,11 @@
+id	method	path	kind	spring	go	note
+review-login.txt:2	GET	/a/home	MATCH	302	302	
+review-login.txt:5	GET	/a/form	MATCH	200	200	
+review-login.txt:7	GET	/a/csrf	MATCH	200	200	
+review-login.txt:10	POST	/a/enter	MATCH	302	302	
+review-login.txt:14	GET	/a/landing	MATCH	200	200	
+review-login.txt:16	GET	/a/form	MATCH	200	200	
+review-login.txt:18	GET	/a/csrf	MATCH	200	200	
+review-login.txt:21	POST	/a/exit	MATCH	302	302	
+review-login.txt:25	GET	/a/form?finished	MATCH	200	200	
+review-login.txt:28	GET	/a/home	MATCH	302	302	

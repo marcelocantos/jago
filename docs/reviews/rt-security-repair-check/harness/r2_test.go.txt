@@ -1,0 +1,350 @@
+// Replay of the second review's corpus against the repaired pack.
+//
+// The cases are the reviewer's request lists and the Spring recordings
+// in recordings.tar.gz. The chain builders are the reviewer's: the
+// translated ReviewChains for the matrix, cookie and model profiles,
+// and the hand-written form-login DSL the review's login test used
+// (translated/login_test.go). The one addition the repair forces is
+// FilterChainProxyArgs.SpringChains, taken from the reviewer's
+// <profile>.chains.txt (Spring's "Will secure ... with filters" log).
+
+package app
+
+import (
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+func r2Root() string {
+	if v := os.Getenv("R2_ROOT"); v != "" {
+		return v
+	}
+	return "/Volumes/Storage/worktrees/jago-sec-recheck-harness/r2"
+}
+
+func r2Requests() string {
+	if v := os.Getenv("R2_REQUESTS"); v != "" {
+		return v
+	}
+	return "/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-security-round2"
+}
+
+func matrixUsers() *security.InMemoryUserDetailsManager {
+	b := security.UserWithUsername
+	return security.NewInMemoryUserDetailsManager([]security.UserDetails{
+		b("user").Password("{noop}password").Roles([]string{"USER"}).Build(),
+		b("staff").Password("{noop}staff").Authorities([]string{"ROLE_STAFF", "perm:read"}).Build(),
+		b("admin").Password("{bcrypt}$2y$10$jrqP5m89PYLRyNVkhuPaYeZq3yWQqhPswlWN2d3dPpYHugwkjbBaC").Roles([]string{"ADMIN", "USER"}).Build(),
+	})
+}
+
+func reviewChains(config *security.Configuration) []security.SecurityFilterChain {
+	c := New_ReviewChains()
+	factories := []func(*security.HttpSecurity) security.SecurityFilterChain{
+		c.openDefaults, c.openFrame, c.openCsp, c.openReferrer, c.openPermissions,
+		c.signedDefaults, c.signedFrame, c.signedCsp, c.signedReferrer, c.signedPermissions,
+		c.userDefaults, c.userFrame, c.userCsp, c.userReferrer, c.userPermissions,
+		c.staffDefaults, c.staffFrame, c.staffCsp, c.staffReferrer, c.staffPermissions,
+		c.readDefaults, c.readFrame, c.readCsp, c.readReferrer, c.readPermissions,
+	}
+	var result []security.SecurityFilterChain
+	for _, build := range factories {
+		result = append(result, build(config.HttpSecurity()))
+	}
+	return result
+}
+
+// who is the reviewer's mirror of recorder.Api.who (translated/matrix_test.go).
+func who(c *web.Ctx) {
+	request := webjava.Request(c)
+	a := security.GetContext(c.Thread.(*java.Thread)).GetAuthentication()
+	description := "auth=none"
+	if a != nil {
+		var roles []string
+		for it := a.GetAuthorities().Iterator(); it.HasNext(); {
+			roles = append(roles, it.Next().(security.GrantedAuthority).GetAuthority())
+		}
+		sort.Strings(roles)
+		simple := func(value any) string {
+			if value == nil {
+				return "null"
+			}
+			return java.GetClass(value).GetSimpleName()
+		}
+		description = fmt.Sprintf("name=%s type=%s authenticated=%t principal=%s details=%s authorities=[%s]",
+			a.GetName(), simple(a), a.IsAuthenticated(), simple(a.GetPrincipal()), simple(a.GetDetails()), strings.Join(roles, ", "))
+	}
+	c.Text(request.GetMethod() + " " + request.GetRequestURI() + " " + description)
+}
+
+func proxyOf(t *testing.T, boot, name string, chains []security.SecurityFilterChain) *security.FilterChainProxy {
+	t.Helper()
+	spring, err := sectest.ReadChains(filepath.Join(r2Root(), "spring", "boot-"+boot, name+".chains.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, SpringChains: spring})
+	if err != nil {
+		msg := fmt.Sprintf("%s %s REFUSED %v", name, boot, err)
+		t.Log(msg)
+		writeRows(t, filepath.Join(outDir(t), name+"-"+boot+".tsv"), msg, nil)
+		return nil
+	}
+	return proxy
+}
+
+func webApp(t *testing.T, boot string, proxy *security.FilterChainProxy, props map[string]string, routes func(*web.App, *json.JDK)) *httptest.Server {
+	t.Helper()
+	if props == nil {
+		props = map[string]string{}
+	}
+	props["server.error.include-message"] = "always"
+	props["spring.web.error.include-message"] = "always"
+	cfg, err := web.ConfigFromProperties(boot, func(k string) (string, bool) {
+		v, ok := props[k]
+		return v, ok
+	})
+	if err != nil {
+		t.Fatalf("web startup: %v", err)
+	}
+	jdk := jsonJDK(t)
+	if cfg.JSON, err = json.NewMapper(json.BootDefaults(jdk)); err != nil {
+		t.Fatal(err)
+	}
+	cfg.Filter, cfg.Java, cfg.Locale = webjava.Hook(proxy), webjava.Java(), "en-AU"
+	app, err := web.New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if routes != nil {
+		routes(app, jdk)
+	}
+	return httptest.NewServer(app)
+}
+
+func jsonJDK(t *testing.T) *json.JDK {
+	t.Helper()
+	return jsontest.JDK()
+}
+
+func replayNamed(t *testing.T, boot, major, name, requestsPath string, server *httptest.Server) tally {
+	t.Helper()
+	tal, _, _ := replay(t, boot, major, requestsPath, filepath.Join(r2Root(), "spring", "boot-"+boot, name+".json"), server)
+	writeRows(t, filepath.Join(outDir(t), name+"-"+boot+".tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", tal.rows)
+	var bad []string
+	for _, row := range tal.rows {
+		if !strings.Contains(row, "\tMATCH\t") {
+			bad = append(bad, row)
+		}
+	}
+	writeRows(t, filepath.Join(outDir(t), name+"-"+boot+".diff.tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", bad)
+	t.Logf("%s %s %s", name, boot, tal.line())
+	for _, row := range bad {
+		t.Log(row)
+	}
+	return tal
+}
+
+// TestMatrix replays the 25-chain matrix on the four lines.
+func TestMatrix(t *testing.T) {
+	out := outDir(t)
+	var summary []string
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			useLine(t, line.security, line.framework)
+			users := matrixUsers()
+			config, err := security.NewConfiguration(&security.ConfigurationArgs{
+				UserDetailsService: users, UserDetailsPasswordService: users,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy := proxyOf(t, line.boot, "review-matrix", reviewChains(config))
+			if proxy == nil {
+				summary = append(summary, fmt.Sprintf("review-matrix %s REFUSED", line.boot))
+				return
+			}
+			server := webApp(t, line.boot, proxy, nil, func(app *web.App, jdk *json.JDK) {
+				app.Handle(&web.Route{
+					Method:     "public java.lang.String recorder.Api.who(org.springframework.web.context.request.ServletWebRequest)",
+					Controller: &web.Controller{Class: "recorder.Api", Assignable: []string{"recorder.Api", "java.lang.Object"}},
+					Paths:      []string{"/api/**"}, Handler: who,
+				})
+			})
+			defer server.Close()
+			tal := replayNamed(t, line.boot, line.major, "review-matrix", filepath.Join(r2Requests(), "review-matrix.txt"), server)
+			summary = append(summary, fmt.Sprintf("review-matrix %s %s", line.boot, tal.line()))
+		})
+	}
+	writeRows(t, filepath.Join(out, "review-matrix-summary.txt"), "", summary)
+}
+
+// TestCookie replays the review-cookie profile: the matrix chains, a
+// context path, and no handler authentication (the reviewer's test).
+func TestCookie(t *testing.T) {
+	var summary []string
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			useLine(t, line.security, line.framework)
+			config, err := security.NewConfiguration(&security.ConfigurationArgs{
+				UserDetailsService: security.NewInMemoryUserDetailsManager(nil),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy := proxyOf(t, line.boot, "review-cookie", reviewChains(config))
+			if proxy == nil {
+				summary = append(summary, fmt.Sprintf("review-cookie %s REFUSED", line.boot))
+				return
+			}
+			server := webApp(t, line.boot, proxy, map[string]string{"server.servlet.context-path": "/store"}, func(app *web.App, jdk *json.JDK) {
+				app.Handle(&web.Route{
+					Method:     "public java.lang.String recorder.Api.session(org.springframework.web.context.request.ServletWebRequest)",
+					Controller: &web.Controller{Class: "recorder.Api", Assignable: []string{"recorder.Api", "java.lang.Object"}},
+					Methods:    []string{"GET"}, Paths: []string{"/{p}/session/create"},
+					Handler: func(c *web.Ctx) {
+						webjava.Request(c).GetSession(true)
+						if security.CurrentAuthentication(c.Thread.(*java.Thread)) != nil {
+							t.Error("unexpected authentication on a path outside the chains")
+						}
+						c.Text("session auth=none")
+					},
+				})
+			})
+			defer server.Close()
+			tal := replayNamed(t, line.boot, line.major, "review-cookie", filepath.Join(r2Requests(), "variations", "review-cookie.txt"), server)
+			summary = append(summary, fmt.Sprintf("review-cookie %s %s", line.boot, tal.line()))
+		})
+	}
+	writeRows(t, filepath.Join(outDir(t), "review-cookie-summary.txt"), "", summary)
+}
+
+// TestModel replays the one Boot 4.0 exchange of review-model. The
+// handler is the translated ReviewController.summary.
+func TestModel(t *testing.T) {
+	useLine(t, "7.0.2", "7.0.3")
+	users := matrixUsers()
+	config, err := security.NewConfiguration(&security.ConfigurationArgs{
+		UserDetailsService: users, UserDetailsPasswordService: users,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := proxyOf(t, "4.0", "review-model", reviewChains(config))
+	if proxy == nil {
+		return
+	}
+	server := webApp(t, "4.0", proxy, nil, func(app *web.App, jdk *json.JDK) {
+		app.Handle(&web.Route{
+			Method:     "public java.lang.String probe.ReviewController.summary()",
+			Controller: &web.Controller{Class: "probe.ReviewController", Assignable: []string{"probe.ReviewController", "java.lang.Object"}},
+			Methods:    []string{"GET"}, Paths: []string{"/api/review/model"},
+			Handler: func(c *web.Ctx) {
+				c.Text(New_ReviewController().summary(c.Thread.(*java.Thread)))
+			},
+		})
+	})
+	defer server.Close()
+	replayNamed(t, "4.0", "4", "review-model", filepath.Join(r2Requests(), "review-model.txt"), server)
+}
+
+// TestLogin replays the reviewer's hand-written form-login DSL, which
+// is the calls in ReviewLogin.java, plus the chains Spring recorded.
+func TestLogin(t *testing.T) {
+	var summary []string
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			useLine(t, line.security, line.framework)
+			user := security.UserWithUsername("user").Password("{noop}password").Roles([]string{"USER"}).Build()
+			users := security.NewInMemoryUserDetailsManager([]security.UserDetails{user})
+			config, err := security.NewConfiguration(&security.ConfigurationArgs{
+				UserDetailsService: users, UserDetailsPasswordService: users,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			h := config.HttpSecurity()
+			h.SecurityMatcher([]string{"/a/**"}).AuthorizeHttpRequests(func(r *security.AuthorizeHttpRequestsConfigurer) {
+				r.RequestMatchers([]string{"/a/csrf"}).PermitAll().AnyRequest().Authenticated()
+			})
+			h.FormLogin(func(f *security.FormLoginConfigurer) {
+				f.LoginPage("/a/form").LoginProcessingUrl("/a/enter").UsernameParameter("account").PasswordParameter("secret").DefaultSuccessUrlAlways("/a/landing", true).FailureUrl("/a/form?failed").PermitAll()
+			})
+			h.Logout(func(l *security.LogoutConfigurer) {
+				l.LogoutUrl("/a/exit").LogoutSuccessUrl("/a/form?finished").DeleteCookies([]string{"JSESSIONID"}).PermitAll()
+			})
+			proxy := proxyOf(t, line.boot, "review-login", []security.SecurityFilterChain{h.Build()})
+			if proxy == nil {
+				summary = append(summary, fmt.Sprintf("review-login %s REFUSED", line.boot))
+				return
+			}
+			server := webApp(t, line.boot, proxy, nil, func(app *web.App, jdk *json.JDK) {
+				ctl := &web.Controller{Class: "recorder.Api", Assignable: []string{"recorder.Api", "java.lang.Object"}}
+				app.Handle(&web.Route{Controller: ctl, Method: "public java.lang.String recorder.Api.who(org.springframework.web.context.request.ServletWebRequest)", Paths: []string{"/a/**"}, Handler: who})
+				app.Handle(&web.Route{Controller: ctl, Method: "public java.util.Map recorder.Api.csrf(org.springframework.security.web.csrf.CsrfToken)", Methods: []string{"GET"}, Paths: []string{"/a/csrf"}, Handler: func(c *web.Ctx) {
+					token := webjava.Request(c).GetAttribute("org.springframework.security.web.csrf.CsrfToken").(security.CsrfToken)
+					out := jdk.NewMap("java.util.LinkedHashMap")
+					jdk.Put(out, "headerName", token.GetHeaderName())
+					jdk.Put(out, "parameterName", token.GetParameterName())
+					jdk.Put(out, "token", token.GetToken())
+					c.Body(json.ObjectType, out)
+				}})
+			})
+			defer server.Close()
+			tal := replayNamed(t, line.boot, line.major, "review-login", filepath.Join(r2Requests(), "variations", "review-login.txt"), server)
+			summary = append(summary, fmt.Sprintf("review-login %s %s", line.boot, tal.line()))
+		})
+	}
+	writeRows(t, filepath.Join(outDir(t), "review-login-summary.txt"), "", summary)
+}
+
+// TestSessionRefusal is the reviewer's startup probe for review-session:
+// the properties the profile sets, and how many request-list rows that
+// refusal leaves unpaired. The requests are not sent.
+func TestSessionRefusal(t *testing.T) {
+	props := map[string]string{
+		"server.forward-headers-strategy":         "native",
+		"server.servlet.session.cookie.same-site": "lax",
+		"server.servlet.context-path":             "/store",
+	}
+	list, err := sectest.ReadList(filepath.Join(r2Requests(), "variations", "review-session.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []string
+	for _, line := range lines {
+		for _, keys := range [][]string{
+			{"server.forward-headers-strategy", "server.servlet.session.cookie.same-site", "server.servlet.context-path"},
+			{"server.servlet.session.cookie.same-site"},
+		} {
+			_, err := web.ConfigFromProperties(line.boot, func(key string) (string, bool) {
+				for _, k := range keys {
+					if k == key {
+						return props[k], true
+					}
+				}
+				return "", false
+			})
+			msg := fmt.Sprintf("%s keys=%s err=%v unpaired=%d", line.boot, strings.Join(keys, ","), err, len(list.For(line.major)))
+			t.Log(msg)
+			rows = append(rows, msg)
+		}
+	}
+	writeRows(t, filepath.Join(outDir(t), "review-session.txt"), "", rows)
+}

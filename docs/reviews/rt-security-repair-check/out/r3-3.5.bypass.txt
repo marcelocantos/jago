@@ -1,0 +1,5 @@
+index 77 OPTIONS /z/secret/x
+spring 403 Cache-Control=no-cache, no-store, max-age=0, must-revalidate; Expires=0; Pragma=no-cache; Vary=Origin|Access-Control-Request-Method|Access-Control-Request-Headers; Www-Authenticate=Basic realm="Realm"; X-Content-Type-Options=nosniff; X-Frame-Options=DENY; X-Xss-Protection=0
+ body Invalid CORS request
+go 403 Cache-Control=no-cache, no-store, max-age=0, must-revalidate; Expires=0; Pragma=no-cache; Vary=Origin|Access-Control-Request-Method|Access-Control-Request-Headers; Www-Authenticate=Basic realm="Realm"; X-Content-Type-Options=nosniff; X-Frame-Options=DENY; X-Xss-Protection=0
+ body Invalid CORS request

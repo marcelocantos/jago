@@ -1,0 +1,9 @@
+id	method	path	kind	spring	go	note
+adv-logout.txt:1	GET	/after-logout	MATCH	200	200	
+adv-logout.txt:3	HEAD	/after-logout	MATCH	200	200	
+adv-logout.txt:5	GET	/after-logout	MATCH	200	200	
+adv-logout.txt:8	GET	/after-logout	MATCH	200	200	
+adv-logout.txt:11	GET	/keep/done	MATCH	200	200	
+adv-logout.txt:13	HEAD	/keep/done	MATCH	200	200	
+adv-logout.txt:15	GET	/keep/done	MATCH	200	200	
+adv-logout.txt:18	GET	/keep/done	MATCH	200	200	

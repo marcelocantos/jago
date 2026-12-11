@@ -1,0 +1,136 @@
+// Translate the reviewer's Java with the translator at this checkout.
+// Run from the repository root of the detached worktree:
+//
+//	GOWORK=off go run ./docs/reviews/rt-security-repair-check-run -boot 4.2.0 -src <dir> -prefix recorder/config/ -out <dir>
+//
+// One Boot line per process. The caller runs the lines one after another.
+
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/frontend"
+	"github.com/marcelocantos/jago/internal/jdk"
+	"github.com/marcelocantos/jago/internal/model"
+	"github.com/marcelocantos/jago/internal/translate"
+	"github.com/marcelocantos/jago/packs"
+	"github.com/marcelocantos/jago/rt/security/sectest"
+)
+
+func main() {
+	boot := flag.String("boot", "", "Spring Boot version, for example 4.2.0")
+	src := flag.String("src", "", "source root (package directories underneath)")
+	prefix := flag.String("prefix", "", "internal-name prefix of the classes to emit")
+	out := flag.String("out", "", "directory for the emitted Go files")
+	flag.Parse()
+	if *boot == "" || *src == "" || *prefix == "" || *out == "" {
+		fmt.Fprintln(os.Stderr, "translate: -boot, -src, -prefix and -out are required")
+		os.Exit(2)
+	}
+	if _, err := jdk.Home(); err != nil {
+		fmt.Fprintf(os.Stderr, "translate: JDK: %v\n", err)
+		os.Exit(1)
+	}
+	repo, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	lib, err := sectest.RecorderLib(filepath.Join(repo, "rt", "security", "testdata", "recorder"), *boot)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "translate: recorder classpath: %v\n", err)
+		os.Exit(1)
+	}
+	jars, err := filepath.Glob(filepath.Join(lib, "*.jar"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	var cp []string
+	for _, j := range jars {
+		if filepath.Base(j) != "recorder.jar" {
+			cp = append(cp, j)
+		}
+	}
+	work, err := os.MkdirTemp("", "jago-r3-translate-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer os.RemoveAll(work)
+	trees := filepath.Join(work, "trees")
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{*src}, Classpath: cp, OutDir: trees, WorkDir: filepath.Join(work, "javac")})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "translate: javac export: %v\n", err)
+		os.Exit(1)
+	}
+	if len(sum.Unresolved) > 0 {
+		fmt.Fprintf(os.Stderr, "translate: javac left %d expressions unresolved: %v\n", len(sum.Unresolved), sum.Unresolved)
+		os.Exit(1)
+	}
+	units, err := frontend.Load(trees)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	app, err := appjar.Load(filepath.Join(work, "javac", "classes"), cp)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	m := model.Build(app, units)
+	pm, err := packs.LoadModel()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	var classes []string
+	for _, n := range m.Names {
+		if strings.HasPrefix(n, *prefix) && m.Classes[n].Tree != nil {
+			classes = append(classes, n)
+		}
+	}
+	sort.Strings(classes)
+	if len(classes) == 0 {
+		fmt.Fprintf(os.Stderr, "translate: no classes under %s\n", *prefix)
+		os.Exit(1)
+	}
+	args := &translate.Args{Model: m, Packs: pm, Module: "github.com/marcelocantos/jago", Package: "app", Classes: classes}
+	res, err := translate.Translate(args)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "translate: %v\n", err)
+		os.Exit(1)
+	}
+	if err := os.MkdirAll(*out, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	names := make([]string, 0, len(res.Files))
+	var total int
+	for name, src := range res.Files {
+		names = append(names, name)
+		total += len(src)
+		if err := os.WriteFile(filepath.Join(*out, name), src, 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+	sort.Strings(names)
+	fmt.Printf("boot %s classes %d files %d bytes %d diagnostics %d\n", *boot, len(classes), len(names), total, len(res.Diagnostics))
+	for _, n := range names {
+		fmt.Printf("file %s %d\n", n, len(res.Files[n]))
+	}
+	for _, d := range res.Diagnostics {
+		fmt.Printf("diagnostic %s\n", d)
+	}
+	if len(res.Diagnostics) > 0 {
+		os.Exit(3)
+	}
+}

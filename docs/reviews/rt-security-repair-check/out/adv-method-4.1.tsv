@@ -1,0 +1,7 @@
+id	method	path	kind	spring	go	note
+adv-method.txt:1	GET	/method/preArgOwner?owner=reader	MATCH	200	200	
+adv-method.txt:4	GET	/method/preArgOwner?owner=user	MATCH	403	403	
+adv-method.txt:7	GET	/method/postOwner?owner=reader	MATCH	200	200	
+adv-method.txt:10	GET	/method/preNestedProp?owner=reader&level=8	MATCH	200	200	
+adv-method.txt:13	GET	/method/securedPrefixed	MATCH	200	200	
+adv-method.txt:16	GET	/method/preBeanRoleUser	MATCH	200	200	

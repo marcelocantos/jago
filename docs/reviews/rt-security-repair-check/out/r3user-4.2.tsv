@@ -1,0 +1,6 @@
+id	method	path	kind	spring	go	note
+r3user.txt:3	GET	/api/hello	MATCH	401	401	
+r3user.txt:5	GET	/api/hello	MATCH	200	200	
+r3user.txt:8	GET	/api/hello	MATCH	401	401	
+r3user.txt:11	GET	/admin/hello	MATCH	403	403	
+r3user.txt:14	GET	/public/hello	MATCH	200	200	

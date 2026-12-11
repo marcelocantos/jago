@@ -1,0 +1,5 @@
+id	method	path	kind	spring	go	note
+adv-basic.txt:1	GET	/api/data	MATCH	401	401	
+adv-basic.txt:4	GET	/api/data	MATCH	401	401	
+adv-basic.txt:7	GET	/api/data	MATCH	401	401	
+adv-basic.txt:10	GET	/api/data	MATCH	401	401	

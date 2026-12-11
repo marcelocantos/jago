@@ -1,0 +1,7 @@
+id	method	path	kind	spring	go	note
+adv-jdbc.txt:1	GET	/admin/review	MATCH	200	200	
+adv-jdbc.txt:4	GET	/api/review	MATCH	200	200	
+adv-jdbc.txt:7	GET	/admin/review	MATCH	403	403	
+adv-jdbc.txt:10	GET	/admin/review	MATCH	401	401	
+adv-jdbc.txt:13	GET	/api/review	MATCH	401	401	
+adv-jdbc.txt:16	GET	/admin/review	MATCH	200	200	

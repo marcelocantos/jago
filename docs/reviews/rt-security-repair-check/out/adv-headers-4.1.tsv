@@ -1,0 +1,5 @@
+id	method	path	kind	spring	go	note
+adv-headers.txt:1	GET	/hdr/cached	MATCH	200	200	
+adv-headers.txt:3	HEAD	/hdr/cached	MATCH	200	200	
+adv-headers.txt:5	GET	/hdr/cached?view=compact	MATCH	200	200	
+adv-headers.txt:8	GET	/hdr/cached	MATCH	200	200	

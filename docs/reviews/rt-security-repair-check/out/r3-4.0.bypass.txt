@@ -1,0 +1,5 @@
+index 77 OPTIONS /z/secret/x
+spring 401 Cache-Control=no-cache, no-store, max-age=0, must-revalidate; Content-Type=application/json; Expires=0; Pragma=no-cache; Www-Authenticate=Basic realm="Realm"; X-Content-Type-Options=nosniff; X-Frame-Options=DENY; X-Xss-Protection=0
+ body {"timestamp":"<instant>","status":401,"error":"Unauthorized","message":"Unauthorized","path":"/z/secret/x"}
+go 401 Cache-Control=no-cache, no-store, max-age=0, must-revalidate; Content-Type=application/json; Expires=0; Pragma=no-cache; Www-Authenticate=Basic realm="Realm"; X-Content-Type-Options=nosniff; X-Frame-Options=DENY; X-Xss-Protection=0
+ body {"timestamp":"<instant>","status":401,"error":"Unauthorized","message":"Unauthorized","path":"/z/secret/x"}

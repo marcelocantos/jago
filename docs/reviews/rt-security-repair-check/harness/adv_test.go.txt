@@ -1,0 +1,476 @@
+// The round 2 adv and groups profiles. The chains are the calls in the
+// reviewer's verifier (later rt/security/adv_test.go and pack/groups_test.go).
+// SpringChains come from the reviewer's recordings. adv-basic and
+// adv-logout run on rt/web, as the review did. adv-headers, adv-method,
+// adv-jdbc and the groups profile run on sectest.Container, as the review
+// did, because rt/web refuses native forwarded headers and the method
+// and JDBC handlers are the container's.
+
+package app
+
+import (
+	"context"
+	"net/http/httptest"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/jdbc"
+	"github.com/marcelocantos/jago/rt/jdbc/jdbctest"
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+func advUsers() *security.InMemoryUserDetailsManager {
+	b := security.UserWithUsername
+	return security.NewInMemoryUserDetailsManager([]security.UserDetails{
+		b("user").Password("{noop}password").Roles([]string{"USER"}).Build(),
+		b("admin").Password("{noop}adminpw").Roles([]string{"ADMIN", "USER"}).Build(),
+		b("bareadmin").Password("{noop}barepw").Authorities([]string{"ADMIN"}).Build(),
+		b("empty").Password("{noop}").Roles([]string{"USER"}).Build(),
+		b("colon").Password("{noop}pa:ss").Roles([]string{"USER"}).Build(),
+		b("colon2").Password("{noop}a:b:c").Roles([]string{"USER"}).Build(),
+		b("jürgen").Password("{noop}päss").Roles([]string{"USER"}).Build(),
+		b("reader").Password("{noop}readpw").Authorities([]string{"perm:read"}).Build(),
+		b("disabled").Password("{noop}dispw").Roles([]string{"USER"}).Disabled(true).Build(),
+	})
+}
+
+func advDescribe(a security.Authentication) string {
+	if a == nil {
+		return "auth=none"
+	}
+	var names []string
+	for it := a.GetAuthorities().Iterator(); it.HasNext(); {
+		names = append(names, it.Next().(security.GrantedAuthority).GetAuthority())
+	}
+	sortStringsLocal(names)
+	return "name=" + a.GetName() + " type=" + java.GetClass(a).GetSimpleName() + " authenticated=" + java.BooleanToString(a.IsAuthenticated()) +
+		" principal=" + simpleOf(a.GetPrincipal()) + " authorities=[" + strings.Join(names, ", ") + "]"
+}
+
+func simpleOf(v any) string {
+	if v == nil {
+		return "null"
+	}
+	return java.GetClass(v).GetSimpleName()
+}
+
+func sortStringsLocal(a []string) {
+	for i := 1; i < len(a); i++ {
+		for j := i; j > 0 && a[j] < a[j-1]; j-- {
+			a[j], a[j-1] = a[j-1], a[j]
+		}
+	}
+}
+
+func csrfOff(c *security.CsrfConfigurer) { c.Disable() }
+
+func sessionPolicy(p *security.SessionCreationPolicy) func(*security.SessionManagementConfigurer) {
+	return func(s *security.SessionManagementConfigurer) { s.SessionCreationPolicy(p) }
+}
+
+func advConfig(t *testing.T, line struct{ boot, major, security, framework string }) *security.Configuration {
+	t.Helper()
+	useLine(t, line.security, line.framework)
+	users := advUsers()
+	config, err := security.NewConfiguration(&security.ConfigurationArgs{
+		UserDetailsService: users, UserDetailsPasswordService: users, FilterRegistrationApplied: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return config
+}
+
+func basicChains(config *security.Configuration) []security.SecurityFilterChain {
+	basic := security.WithDefaults[*security.HttpBasicConfigurer]()
+	c1 := config.HttpSecurity()
+	c1.SecurityMatcher([]string{"/stateless/**"}).Csrf(csrfOff).
+		SessionManagement(sessionPolicy(security.SessionStateless)).
+		AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) { a.AnyRequest().Authenticated() }).
+		HttpBasic(func(b *security.HttpBasicConfigurer) { b.RealmName("StatelessRealm") })
+	c2 := config.HttpSecurity()
+	c2.Csrf(csrfOff).
+		AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+			a.RequestMatchers([]string{"/error"}).PermitAll().AnyRequest().Authenticated()
+		}).HttpBasic(basic)
+	return []security.SecurityFilterChain{c1.Build(), c2.Build()}
+}
+
+func logoutChains(config *security.Configuration) []security.SecurityFilterChain {
+	basic := security.WithDefaults[*security.HttpBasicConfigurer]()
+	c1 := config.HttpSecurity()
+	c1.SecurityMatcher([]string{"/keep/**"}).
+		SessionManagement(sessionPolicy(security.SessionIfRequired)).
+		Logout(func(l *security.LogoutConfigurer) {
+			l.LogoutUrl("/keep/out").LogoutSuccessUrl("/keep/done").InvalidateHttpSession(false).ClearAuthentication(false).PermitAll()
+		}).
+		AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+			a.RequestMatchers([]string{"/keep/csrf"}).PermitAll().AnyRequest().Authenticated()
+		}).HttpBasic(basic)
+	c2 := config.HttpSecurity()
+	c2.Csrf(csrfOff).
+		SessionManagement(sessionPolicy(security.SessionIfRequired)).
+		Logout(func(l *security.LogoutConfigurer) {
+			l.LogoutUrl("/signout").LogoutSuccessUrl("/after-logout").PermitAll()
+		}).
+		AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+			a.RequestMatchers([]string{"/error"}).PermitAll().AnyRequest().Authenticated()
+		}).HttpBasic(basic)
+	return []security.SecurityFilterChain{c1.Build(), c2.Build()}
+}
+
+func headersChain(config *security.Configuration) []security.SecurityFilterChain {
+	basic := security.WithDefaults[*security.HttpBasicConfigurer]()
+	h := config.HttpSecurity()
+	h.AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+		a.RequestMatchers([]string{"/error", "/hdr/**"}).PermitAll().AnyRequest().Authenticated()
+	}).HttpBasic(basic).Csrf(csrfOff).
+		Headers(func(hc *security.HeadersConfigurer) {
+			hc.DefaultsDisabled().
+				ContentTypeOptions(security.WithDefaults[*security.ContentTypeOptionsConfig]()).
+				CacheControl(security.WithDefaults[*security.CacheControlConfig]()).
+				FrameOptions(func(f *security.FrameOptionsConfig) { f.Deny() }).
+				HttpStrictTransportSecurity(func(s *security.HstsConfig) { s.MaxAgeInSeconds(3600).IncludeSubDomains(false).Preload(true) }).
+				ContentSecurityPolicy(func(c *security.ContentSecurityPolicyConfig) { c.PolicyDirectives("default-src 'none'").ReportOnly() }).
+				ReferrerPolicy(func(r *security.ReferrerPolicyConfig) { r.Policy("STRICT_ORIGIN_WHEN_CROSS_ORIGIN") }).
+				PermissionsPolicyHeader(func(p *security.PermissionsPolicyConfig) { p.Policy("geolocation=()") }).
+				CrossOriginOpenerPolicy(func(c *security.CrossOriginPolicyConfig) { c.Policy("SAME_ORIGIN") }).
+				CrossOriginEmbedderPolicy(func(c *security.CrossOriginPolicyConfig) { c.Policy("REQUIRE_CORP") }).
+				CrossOriginResourcePolicy(func(c *security.CrossOriginPolicyConfig) { c.Policy("SAME_SITE") })
+		}).
+		Headers(func(hc *security.HeadersConfigurer) {
+			hc.FrameOptions(func(f *security.FrameOptionsConfig) { f.SameOrigin() })
+		})
+	return []security.SecurityFilterChain{h.Build()}
+}
+
+func methodChain(config *security.Configuration) []security.SecurityFilterChain {
+	basic := security.WithDefaults[*security.HttpBasicConfigurer]()
+	h := config.HttpSecurity()
+	h.Csrf(csrfOff).
+		AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+			a.RequestMatchers([]string{"/error", "/method/**"}).PermitAll().
+				RequestMatchers([]string{"/guarded/**"}).HasRole("ADMIN").
+				AnyRequest().Authenticated()
+		}).HttpBasic(basic)
+	return []security.SecurityFilterChain{h.Build()}
+}
+
+func registered(t *testing.T, boot string, proxy *security.FilterChainProxy, registration *security.FilterRegistration, routes func(*web.App, *json.JDK)) *httptest.Server {
+	t.Helper()
+	return listen(t, boot, nil, proxy, registration, routes)
+}
+
+// TestAdvWeb replays adv-basic and adv-logout on rt/web.
+func TestAdvWeb(t *testing.T) {
+	for _, spec := range []struct {
+		name, list string
+		chains     func(*security.Configuration) []security.SecurityFilterChain
+		routes     bool
+	}{
+		{"adv-basic", "adv-basic.txt", basicChains, false},
+		{"adv-logout", "adv-logout.txt", logoutChains, true},
+	} {
+		for _, line := range lines {
+			spec, line := spec, line
+			t.Run(spec.name+"/"+line.boot, func(t *testing.T) {
+				config := advConfig(t, line)
+				proxy := proxyOf(t, line.boot, spec.name, spec.chains(config))
+				if proxy == nil {
+					return
+				}
+				server := registered(t, line.boot, proxy, config.FilterRegistration(), func(app *web.App, jdk *json.JDK) {
+					if !spec.routes {
+						return
+					}
+					app.Handle(&web.Route{
+						Method:     "public java.lang.String adv.AdvApi.catchAll(org.springframework.web.context.request.ServletWebRequest)",
+						Controller: &web.Controller{Class: "adv.AdvApi", Assignable: []string{"adv.AdvApi", "java.lang.Object"}},
+						Paths:      []string{"/**"},
+						Handler: func(c *web.Ctx) {
+							r := webjava.Request(c)
+							c.Text(r.GetMethod() + " " + r.GetRequestURI() + " " + advDescribe(security.GetContext(c.Thread.(*java.Thread)).GetAuthentication()))
+						},
+					})
+				})
+				defer server.Close()
+				replayNamed(t, line.boot, line.major, spec.name, filepath.Join(r2Requests(), "variations", spec.list), server)
+			})
+		}
+	}
+}
+
+func containerServer(t *testing.T, line struct{ boot, major, security, framework string }, proxy *security.FilterChainProxy, registration *security.FilterRegistration, forward bool, handler func(*java.Thread, security.HttpServletRequest, security.HttpServletResponse)) *httptest.Server {
+	t.Helper()
+	c := &sectest.Container{
+		Filter: proxy, Handler: handler, IncludeMessage: true, ForwardHeaders: forward,
+		Tomcat11: line.major == "4", Boot4: line.major == "4", RelativeRedirects: line.boot == "4.2",
+		Registration: registration,
+	}
+	return httptest.NewServer(c)
+}
+
+func cachedHandler(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+	out := sectest.Output(req)
+	if req.GetMethod() == "GET" || req.GetMethod() == "HEAD" {
+		if req.GetServletPath() == "/hdr/cached" {
+			res.SetHeader("Cache-Control", "max-age=60")
+			res.SetHeader("X-Frame-Options", "CUSTOM")
+			out.WriteBody("text/plain;charset=UTF-8", "cached")
+			return
+		}
+	}
+	out.WriteBody("text/plain;charset=UTF-8", req.GetMethod()+" "+req.GetRequestURI())
+}
+
+// TestAdvHeaders replays the four header exchanges on the test container.
+func TestAdvHeaders(t *testing.T) {
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			config := advConfig(t, line)
+			proxy := proxyOf(t, line.boot, "adv-headers", headersChain(config))
+			if proxy == nil {
+				return
+			}
+			server := containerServer(t, line, proxy, config.FilterRegistration(), true, cachedHandler)
+			defer server.Close()
+			replayNamed(t, line.boot, line.major, "adv-headers", filepath.Join(r2Requests(), "variations", "adv-headers.txt"), server)
+		})
+	}
+}
+
+var advRoleBeans = map[string]string{"ADMIN": "ROLE_ADMIN", "BARE": "ADMIN", "USER": "USER"}
+
+func methodRule(t *testing.T, name string, args security.MethodRuleArgs) *security.MethodRule {
+	t.Helper()
+	args.Method = "AdvMethodService." + name
+	r, err := security.NewMethodRule(&args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func methodHandler(t *testing.T) func(*java.Thread, security.HttpServletRequest, security.HttpServletResponse) {
+	t.Helper()
+	rules := map[string]*security.MethodRule{
+		"preArgOwner":     methodRule(t, "preArgOwner", security.MethodRuleArgs{PreAuthorize: "#owner == authentication.name"}),
+		"preNestedProp":   methodRule(t, "preNestedProp", security.MethodRuleArgs{PreAuthorize: "#item.meta.owner == authentication.name and #item.level >= 5"}),
+		"preBeanRoleUser": methodRule(t, "preBeanRoleUser", security.MethodRuleArgs{PreAuthorize: "hasRole(@advRoles.USER)"}),
+		"postOwner":       methodRule(t, "postOwner", security.MethodRuleArgs{PostAuthorize: "returnObject.owner == authentication.name"}),
+		"securedPrefixed": methodRule(t, "securedPrefixed", security.MethodRuleArgs{Secured: []string{"ROLE_ADMIN"}}),
+	}
+	return func(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+		out := sectest.Output(req)
+		path := req.GetServletPath()
+		name := strings.TrimPrefix(path, "/method/")
+		owner := ""
+		if v := req.GetParameter("owner"); v != java.NullString {
+			owner = v
+		}
+		var level int32
+		if v := req.GetParameter("level"); v != java.NullString && v != "" {
+			n, _ := strconv.Atoi(v)
+			level = int32(n)
+		}
+		rule := rules[name]
+		var body string
+		switch name {
+		case "preArgOwner":
+			rule.Before(th, func(string) any { return java.SAny(owner) })
+			body = "ok:preArgOwner:" + owner
+		case "preNestedProp":
+			rule.Before(th, func(p string) any {
+				if p == "item.level" {
+					v := level
+					return &v
+				}
+				return java.SAny(owner)
+			})
+			body = "ok:preNestedProp:" + owner + ":" + strconv.Itoa(int(level))
+		case "preBeanRoleUser":
+			rule.Before(th, func(p string) any { return java.SAny(advRoleBeans[strings.TrimPrefix(p, "@advRoles.")]) })
+			body = "ok:" + name
+		case "securedPrefixed":
+			rule.Before(th, nil)
+			body = "ok:" + name
+		case "postOwner":
+			rule.After(th, func(string) any { return java.SAny(owner) })
+			body = owner
+		default:
+			body = "unknown:" + name
+		}
+		out.WriteBody("text/plain;charset=UTF-8", body)
+	}
+}
+
+// TestAdvMethod replays the six method-security exchanges on the container.
+func TestAdvMethod(t *testing.T) {
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			config := advConfig(t, line)
+			proxy := proxyOf(t, line.boot, "adv-method", methodChain(config))
+			if proxy == nil {
+				return
+			}
+			server := containerServer(t, line, proxy, config.FilterRegistration(), false, methodHandler(t))
+			defer server.Close()
+			replayNamed(t, line.boot, line.major, "adv-method", filepath.Join(r2Requests(), "variations", "adv-method.txt"), server)
+		})
+	}
+}
+
+func echoAdv(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+	sectest.Output(req).WriteBody("text/plain;charset=UTF-8", req.GetMethod()+" "+req.GetRequestURI()+" "+advDescribe(security.GetContext(th).GetAuthentication()))
+}
+
+func echoDetails(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse) {
+	sectest.Output(req).WriteBody("text/plain;charset=UTF-8", req.GetMethod()+" "+req.GetRequestURI()+" "+describe(security.GetContext(th).GetAuthentication()))
+}
+
+func withDatabase(t *testing.T, dir, set string, fn func(*sectest.Database)) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	db, err := sectest.StartDatabase(ctx, dir, set)
+	if err != nil {
+		t.Fatalf("database %s: %v", set, err)
+	}
+	defer db.Close()
+	fn(db)
+}
+
+func replayDB(t *testing.T, boot, major, name, list string, server *httptest.Server, db *sectest.Database) {
+	t.Helper()
+	f, err := sectest.Load(filepath.Join(r2Root(), "spring", "boot-"+boot, name+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	requests, err := sectest.ReadList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := sectest.RunWith(server.Listener.Addr().String(), requests.For(major), db.Hooks())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tal tally
+	sqlDiff := 0
+	for i := range f.Exchange {
+		kind, note := classify(f.Exchange[i].Response, got[i].Response)
+		if !reflect.DeepEqual(f.Exchange[i].SQL, got[i].SQL) {
+			sqlDiff++
+			if note != "" {
+				note += " "
+			}
+			note += "sql"
+			if kind == "MATCH" {
+				kind = "OTHER"
+			}
+		}
+		tal.add(requests.For(major)[i].ID, requests.For(major)[i].Method, requests.For(major)[i].Path, kind, note, f.Exchange[i].Response.Status, got[i].Response.Status)
+	}
+	writeRows(t, filepath.Join(outDir(t), name+"-"+boot+".tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", tal.rows)
+	t.Logf("%s %s %s sqlDiff=%d", name, boot, tal.line(), sqlDiff)
+	for _, row := range tal.rows {
+		if !strings.Contains(row, "\tMATCH\t") {
+			t.Log(row)
+		}
+	}
+}
+
+// TestAdvJdbc replays the six JDBC-authentication exchanges.
+func TestAdvJdbc(t *testing.T) {
+	withDatabase(t, "/Volumes/Storage/worktrees/jago-sec-recheck/rt/security/testdata", "adv-jdbc", func(db *sectest.Database) {
+		for _, line := range lines {
+			line := line
+			t.Run(line.boot, func(t *testing.T) {
+				useLine(t, line.security, line.framework)
+				ds, err := jdbc.NewDataSource(jdbctest.Env{
+					"spring.datasource.url": db.JDBCURL(), "spring.datasource.username": db.User, "spring.datasource.password": db.Password,
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer ds.Close()
+				config, err := security.NewConfiguration(&security.ConfigurationArgs{
+					PasswordEncoder: security.CreateDelegatingPasswordEncoder(), FilterRegistrationApplied: true,
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				config.AuthenticationManagerBuilder().JdbcAuthentication().DataSource(ds).
+					UsersByUsernameQuery("select uname, pwd, active from sec_users where uname = ?").
+					AuthoritiesByUsernameQuery("select uname, auth from sec_auths where uname = ?")
+				h := config.HttpSecurity()
+				h.Csrf(csrfOff).AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+					a.RequestMatchers([]string{"/error"}).PermitAll().
+						RequestMatchers([]string{"/admin/**"}).HasRole("ADMIN").
+						RequestMatchers([]string{"/perm/**"}).HasAuthority("perm:read").
+						AnyRequest().Authenticated()
+				}).HttpBasic(security.WithDefaults[*security.HttpBasicConfigurer]())
+				proxy := proxyOf(t, line.boot, "adv-jdbc", []security.SecurityFilterChain{h.Build()})
+				if proxy == nil {
+					return
+				}
+				server := containerServer(t, line, proxy, config.FilterRegistration(), false, echoAdv)
+				defer server.Close()
+				replayDB(t, line.boot, line.major, "adv-jdbc", filepath.Join(r2Requests(), "variations", "adv-jdbc.txt"), server, db)
+			})
+		}
+	})
+}
+
+// TestGroups replays the five group-authority exchanges.
+func TestGroups(t *testing.T) {
+	// The pack's testdata/pilot schema is the petclinic users/roles tables.
+	// GroupConfig.java queries accounts, direct_grants, teams and
+	// team_members, which is the reviewer's groups/schema.sql.
+	withDatabase(t, "/Volumes/Storage/worktrees/jago-sec-recheck-harness/sql", "groups", func(db *sectest.Database) {
+		for _, line := range lines {
+			line := line
+			t.Run(line.boot, func(t *testing.T) {
+				useLine(t, line.security, line.framework)
+				ds, err := jdbc.NewDataSource(jdbctest.Env{
+					"spring.datasource.url": db.JDBCURL(), "spring.datasource.username": db.User, "spring.datasource.password": db.Password,
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer ds.Close()
+				config, err := security.NewConfiguration(&security.ConfigurationArgs{FilterRegistrationApplied: true})
+				if err != nil {
+					t.Fatal(err)
+				}
+				config.AuthenticationManagerBuilder().JdbcAuthentication().DataSource(ds).
+					UsersByUsernameQuery("SELECT login, secret, active, locked, expired, stale FROM accounts WHERE login = ?").
+					AuthoritiesByUsernameQuery("SELECT login, authority FROM direct_grants WHERE login = ?").
+					GroupAuthoritiesByUsername("SELECT t.id, t.name, t.authority FROM teams t JOIN team_members m ON m.team_id = t.id WHERE m.login = ?")
+				h := config.HttpSecurity()
+				h.Csrf(csrfOff).AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+					a.RequestMatchers([]string{"/error"}).PermitAll().
+						RequestMatchers([]string{"/api/catalogue"}).HasAuthority("CATALOGUE").
+						AnyRequest().Authenticated()
+				}).HttpBasic(security.WithDefaults[*security.HttpBasicConfigurer]())
+				proxy := proxyOf(t, line.boot, "pilot-review-groups", []security.SecurityFilterChain{h.Build()})
+				if proxy == nil {
+					return
+				}
+				server := containerServer(t, line, proxy, config.FilterRegistration(), false, echoDetails)
+				defer server.Close()
+				replayDB(t, line.boot, line.major, "pilot-review-groups", filepath.Join(r2Requests(), "groups", "pilot-review-groups.txt"), server, db)
+			})
+		}
+	})
+}

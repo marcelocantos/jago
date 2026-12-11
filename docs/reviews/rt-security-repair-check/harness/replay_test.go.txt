@@ -1,0 +1,631 @@
+// Replay of the third security review's cases against the repaired pack.
+//
+// The reviewer's harness was not committed. This one is the replacement.
+// The cases (Java, request lists, recordings) are the reviewer's files,
+// unmodified. Two things are written here because the reviewer's harness
+// was not, and because the repair requires them:
+//
+//   - The routes are the reviewer's R3Api and the recorder's csrf mapping,
+//     called the way rt/web's own replay calls them (webjava.HookRegistered).
+//   - NewFilterChainProxy now refuses to start unless it is given the
+//     chains real Spring built (FilterChainProxyArgs.SpringChains, S32).
+//     Those lists are the reviewer's spring/<line>/*.chains.txt, which the
+//     recorder wrote from Spring's "Will secure ... with filters" log.
+//
+// R3Config itself is the translator's output, compiled in this package.
+// R3UserConfig and R3CookieConfig are built by the same calls the Java
+// makes: the review's user probe did that (DefaultUserDetailsManager with
+// the three property keys, no PasswordEncoder), and both classes are a
+// single chain.
+
+package app
+
+import (
+	"bytes"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/rt/config"
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+// The four lines the review recorded. security and framework are the
+// versions the recorder wrote into r3.json.
+var lines = []struct {
+	boot, major, security, framework string
+}{
+	{"3.5", "3", "6.5.11", "6.2.19"},
+	{"4.0", "4", "7.0.2", "7.0.3"},
+	{"4.1", "4", "7.1.2", "7.0.10"},
+	{"4.2", "4", "7.2.0", "7.1.0"},
+}
+
+func reviewRoot() string {
+	if v := os.Getenv("R3_REVIEW"); v != "" {
+		return v
+	}
+	return "/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-security-round3"
+}
+
+func outDir(t *testing.T) string {
+	t.Helper()
+	dir := os.Getenv("R3_OUT")
+	if dir == "" {
+		dir = t.TempDir()
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func recorderUsers() *security.InMemoryUserDetailsManager {
+	b := security.UserWithUsername
+	return security.NewInMemoryUserDetailsManager([]security.UserDetails{
+		b("user").Password("{noop}password").Roles([]string{"USER"}).Build(),
+		b("admin").Password("{bcrypt}$2y$10$jrqP5m89PYLRyNVkhuPaYeZq3yWQqhPswlWN2d3dPpYHugwkjbBaC").Roles([]string{"ADMIN", "USER"}).Build(),
+		b("staff").Password("{noop}staff").Authorities([]string{"ROLE_STAFF", "perm:read"}).Build(),
+	})
+}
+
+func describe(a security.Authentication) string {
+	if a == nil {
+		return "auth=none"
+	}
+	var names []string
+	for it := a.GetAuthorities().Iterator(); it.HasNext(); {
+		names = append(names, it.Next().(security.GrantedAuthority).GetAuthority())
+	}
+	sort.Strings(names)
+	simple := func(v any) string {
+		if v == nil {
+			return "null"
+		}
+		return java.GetClass(v).GetSimpleName()
+	}
+	return "name=" + a.GetName() + " type=" + simple(a) + " authenticated=" + java.BooleanToString(a.IsAuthenticated()) +
+		" principal=" + simple(a.GetPrincipal()) + " details=" + simple(a.GetDetails()) +
+		" authorities=[" + strings.Join(names, ", ") + "]"
+}
+
+var apiController = &web.Controller{Class: "recorder.Api", Assignable: []string{"recorder.Api", "java.lang.Object"}}
+var r3Controller = &web.Controller{Class: "recorder.R3Api", Assignable: []string{"recorder.R3Api", "java.lang.Object"}}
+
+// r3Routes is R3Api plus the recorder's csrf mapping, which the request
+// list calls at /csrfses/csrf, /csrfck/csrf and /login/csrf.
+func r3Routes(app *web.App, jdk *json.JDK) {
+	app.Handle(&web.Route{Method: "public org.springframework.http.ResponseEntity recorder.R3Api.cached()",
+		Controller: r3Controller, Methods: []string{"GET"}, Paths: []string{"/hdr/cached"}, Handler: func(c *web.Ctx) {
+			c.Entity(web.EntityStatus(200).CacheControl("max-age=60").Body("cached-by-handler"), nil)
+		}})
+	app.Handle(&web.Route{Method: "public java.util.Map recorder.Api.csrf(org.springframework.security.web.csrf.CsrfToken)",
+		Controller: apiController, Methods: []string{"GET"}, Paths: []string{"/csrf", "/{p}/csrf"}, Handler: func(c *web.Ctx) {
+			token := webjava.Request(c).GetAttribute("org.springframework.security.web.csrf.CsrfToken").(security.CsrfToken)
+			out := jdk.NewMap("java.util.LinkedHashMap")
+			jdk.Put(out, "headerName", token.GetHeaderName())
+			jdk.Put(out, "parameterName", token.GetParameterName())
+			jdk.Put(out, "token", token.GetToken())
+			c.Body(json.ObjectType, out)
+		}})
+	app.Handle(&web.Route{Method: "public java.lang.String recorder.R3Api.who(org.springframework.web.context.request.ServletWebRequest,jakarta.servlet.http.HttpServletResponse)",
+		Controller: r3Controller, Paths: []string{"/**"}, Handler: func(c *web.Ctx) {
+			r := webjava.Request(c)
+			if r.GetRequestURI() == "/hdr/set" {
+				webjava.Response(c).SetHeader("X-Frame-Options", "CUSTOM")
+			}
+			c.Text(r.GetMethod() + " " + r.GetRequestURI() + " " + describe(security.GetContext(c.Thread.(*java.Thread)).GetAuthentication()))
+		}})
+}
+
+func userRoutes(app *web.App, jdk *json.JDK) {
+	app.Handle(&web.Route{Method: "public java.lang.String recorder.Api.who(org.springframework.web.context.request.ServletWebRequest)",
+		Controller: apiController, Paths: []string{"/api/**", "/admin/**", "/public/**"}, Handler: func(c *web.Ctx) {
+			r := webjava.Request(c)
+			c.Text(r.GetMethod() + " " + r.GetRequestURI() + " " + describe(security.GetContext(c.Thread.(*java.Thread)).GetAuthentication()))
+		}})
+}
+
+func listen(t *testing.T, boot string, props map[string]string, proxy *security.FilterChainProxy, registration *security.FilterRegistration, routes func(*web.App, *json.JDK)) *httptest.Server {
+	t.Helper()
+	if props == nil {
+		props = map[string]string{}
+	}
+	props["server.error.include-message"] = "always"
+	props["spring.web.error.include-message"] = "always"
+	cfg, err := web.ConfigFromProperties(boot, func(k string) (string, bool) {
+		v, ok := props[k]
+		return v, ok
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	jdk := jsontest.JDK()
+	if cfg.JSON, err = json.NewMapper(json.BootDefaults(jdk)); err != nil {
+		t.Fatal(err)
+	}
+	hook, err := webjava.HookRegistered(webjava.Registered{
+		Filter:       proxy,
+		Registration: webjava.RegistrationOf(registration, "/*"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Filter, cfg.Java, cfg.Locale = hook, webjava.Java(), "en-AU"
+	app, err := web.New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if routes != nil {
+		routes(app, jdk)
+	}
+	return httptest.NewServer(app)
+}
+
+func useLine(t *testing.T, securityVersion, frameworkVersion string) {
+	t.Helper()
+	if err := security.UseVersion(securityVersion); err != nil {
+		t.Fatal(err)
+	}
+	if err := security.UseFrameworkVersion(frameworkVersion); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func chainText(chains []security.SecurityFilterChain) string {
+	var b strings.Builder
+	for _, c := range chains {
+		d := c.(*security.DefaultSecurityFilterChain)
+		var names []string
+		for _, full := range d.FilterClassNames() {
+			names = append(names, full[strings.LastIndexAny(full, ".$")+1:])
+		}
+		b.WriteString(strings.Join(names, " "))
+		b.WriteByte('\n')
+	}
+	return b.String()
+}
+
+// ignored response headers are the ones the review's comparison drops.
+var ignoredHeader = map[string]bool{
+	"Content-Length": true, "Transfer-Encoding": true,
+	"Date": true, "Connection": true, "Keep-Alive": true,
+}
+
+func comparable(h map[string][]string) map[string][]string {
+	out := map[string][]string{}
+	for k, v := range h {
+		if !ignoredHeader[k] {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+func denyStatus(code int) bool { return code == 401 || code == 403 }
+
+// classify is the review's rule. 401 against 403 is OTHER. A 2xx where
+// the other side sent 401 or 403 is an admit or a deny.
+func classify(spring, got sectest.Response) (kind, note string) {
+	sh, gh := comparable(spring.Headers), comparable(got.Headers)
+	same := spring.Status == got.Status && bytes.Equal(spring.Body, got.Body) && reflect.DeepEqual(sh, gh)
+	if same {
+		return "MATCH", ""
+	}
+	var parts []string
+	if spring.Status != got.Status {
+		parts = append(parts, fmt.Sprintf("status %d/%d", spring.Status, got.Status))
+	}
+	if !bytes.Equal(spring.Body, got.Body) {
+		parts = append(parts, "body")
+	}
+	onlyGo, onlySpring, diff := headerDelta(sh, gh)
+	if onlyGo != "" {
+		parts = append(parts, "only-go="+onlyGo)
+	}
+	if onlySpring != "" {
+		parts = append(parts, "only-spring="+onlySpring)
+	}
+	if diff != "" {
+		parts = append(parts, "diff="+diff)
+	}
+	note = strings.Join(parts, " ")
+	switch {
+	case got.Status/100 == 2 && denyStatus(spring.Status):
+		return "ADMITS", note
+	case spring.Status/100 == 2 && denyStatus(got.Status):
+		return "DENIES", note
+	default:
+		return "OTHER", note
+	}
+}
+
+func headerDelta(spring, got map[string][]string) (onlyGo, onlySpring, diff string) {
+	keys := map[string]bool{}
+	for k := range spring {
+		keys[k] = true
+	}
+	for k := range got {
+		keys[k] = true
+	}
+	var goOnly, springOnly, both []string
+	for k := range keys {
+		_, s := spring[k]
+		_, g := got[k]
+		switch {
+		case s && g && !reflect.DeepEqual(spring[k], got[k]):
+			both = append(both, k)
+		case s && !g:
+			springOnly = append(springOnly, k)
+		case g && !s:
+			goOnly = append(goOnly, k)
+		}
+	}
+	sort.Strings(goOnly)
+	sort.Strings(springOnly)
+	sort.Strings(both)
+	return strings.Join(goOnly, ","), strings.Join(springOnly, ","), strings.Join(both, ",")
+}
+
+type tally struct {
+	match, other, admits, denies int
+	rows                         []string
+}
+
+func (tally *tally) add(id, method, path, kind, note string, spring, got int) {
+	switch kind {
+	case "MATCH":
+		tally.match++
+	case "OTHER":
+		tally.other++
+	case "ADMITS":
+		tally.admits++
+	case "DENIES":
+		tally.denies++
+	}
+	tally.rows = append(tally.rows, fmt.Sprintf("%s\t%s\t%s\t%s\t%d\t%d\t%s", id, method, path, kind, spring, got, note))
+}
+
+func (tally *tally) line() string {
+	return fmt.Sprintf("match=%d other=%d admits=%d denies=%d", tally.match, tally.other, tally.admits, tally.denies)
+}
+
+func replay(t *testing.T, boot, major, requestsPath, fixturePath string, server *httptest.Server) (tally, []sectest.Exchange, []sectest.Exchange) {
+	t.Helper()
+	f, err := sectest.Load(fixturePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := sectest.ReadList(requestsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requests := list.For(major)
+	if len(requests) != len(f.Exchange) {
+		t.Fatalf("%s: request list %d, recording %d", boot, len(requests), len(f.Exchange))
+	}
+	got, err := sectest.Run(server.Listener.Addr().String(), requests)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tal tally
+	for i := range f.Exchange {
+		kind, note := classify(f.Exchange[i].Response, got[i].Response)
+		tal.add(requests[i].ID, requests[i].Method, requests[i].Path, kind, note, f.Exchange[i].Response.Status, got[i].Response.Status)
+	}
+	return tal, f.Exchange, got
+}
+
+func writeRows(t *testing.T, path, header string, rows []string) {
+	t.Helper()
+	var b strings.Builder
+	b.WriteString(header)
+	if !strings.HasSuffix(header, "\n") {
+		b.WriteByte('\n')
+	}
+	for _, r := range rows {
+		b.WriteString(r)
+		b.WriteByte('\n')
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func r3Chains(config *security.Configuration) []security.SecurityFilterChain {
+	c := New_R3Config()
+	http := func() *security.HttpSecurity { return config.HttpSecurity() }
+	return []security.SecurityFilterChain{
+		c.zSecret(http()), c.zOpen(http()), c.rules(http()), c.paths(http()), c.authz(http()),
+		c.headers(http()), c.csrfSession(http()), c.csrfCookie(http()), c.form(http()),
+		c.stateless(http()), c.always(http()), c.cors(http()), c.rest(http()),
+	}
+}
+
+// TestR3 replays the reviewer's r3 configuration on the four recorded lines.
+func TestR3(t *testing.T) {
+	root := reviewRoot()
+	out := outDir(t)
+	var summary []string
+	for _, line := range lines {
+		line := line
+		t.Run(line.boot, func(t *testing.T) {
+			useLine(t, line.security, line.framework)
+			users := recorderUsers()
+			appCfg := New_R3Config()
+			source := appCfg.corsConfigurationSource()
+			_, concreteURL := source.(*security.UrlBasedCorsConfigurationSource)
+			t.Logf("corsConfigurationSource dynamic type is UrlBased: %t", concreteURL)
+			// R3Config.corsConfigurationSource returns CorsConfigurationSource
+			// and constructs an UrlBasedCorsConfigurationSource. Declared stays
+			// false: Spring's getBeanNamesForType(UrlBased...) does not see a
+			// bean whose method returns the interface, until something
+			// instantiates it. The pack takes the consequence from SpringChains.
+			config, err := security.NewConfiguration(&security.ConfigurationArgs{
+				UserDetailsService:              users,
+				UserDetailsPasswordService:      users,
+				CorsConfigurationSource:         source,
+				UrlBasedCorsConfigurationSource: true,
+				FilterRegistrationApplied:       true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			built := r3Chains(config)
+			springPath := filepath.Join(root, "recordings", "spring", "boot-"+line.boot, "r3.chains.txt")
+			spring, err := sectest.ReadChains(springPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: built, SpringChains: spring})
+			gotFilters := ""
+			if err == nil {
+				gotFilters = chainText(proxyChains(built))
+			}
+			springText, _ := os.ReadFile(springPath)
+			if err := os.WriteFile(filepath.Join(out, "r3-"+line.boot+".chains-go.txt"), []byte(gotFilters), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err != nil {
+				msg := fmt.Sprintf("boot %s REFUSED %v", line.boot, err)
+				t.Log(msg)
+				summary = append(summary, msg)
+				writeRows(t, filepath.Join(out, "r3-"+line.boot+".tsv"), "refused\t"+err.Error(), nil)
+				return
+			}
+			if strings.TrimSpace(gotFilters) != strings.TrimSpace(string(springText)) {
+				t.Logf("boot %s filter text differs from the recording after the proxy accepted it\n go:\n%s spring:\n%s", line.boot, gotFilters, springText)
+			}
+			server := listen(t, line.boot, nil, proxy, config.FilterRegistration(), r3Routes)
+			defer server.Close()
+			tal, springEx, got := replay(t, line.boot, line.major,
+				filepath.Join(root, "requests", "r3.txt"),
+				filepath.Join(root, "recordings", "spring", "boot-"+line.boot, "r3.json"),
+				server)
+			writeRows(t, filepath.Join(out, "r3-"+line.boot+".tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", tal.rows)
+			if err := sectest.Save(filepath.Join(out, "r3-"+line.boot+".json"), &sectest.File{Exchange: got}); err != nil {
+				t.Fatal(err)
+			}
+			writeBypass(t, filepath.Join(out, "r3-"+line.boot+".bypass.txt"), springEx, got)
+			lineSum := fmt.Sprintf("boot %s %s", line.boot, tal.line())
+			t.Log(lineSum)
+			for _, row := range tal.rows {
+				if strings.Contains(row, "\tADMITS\t") || strings.Contains(row, "\tDENIES\t") {
+					t.Log(row)
+				}
+			}
+			summary = append(summary, lineSum)
+		})
+	}
+	writeRows(t, filepath.Join(out, "r3-summary.txt"), "", summary)
+}
+
+func proxyChains(built []security.SecurityFilterChain) []security.SecurityFilterChain {
+	return built
+}
+
+func writeBypass(t *testing.T, path string, spring, got []sectest.Exchange) {
+	t.Helper()
+	var b strings.Builder
+	for i := range spring {
+		req := spring[i].Request
+		if req.Method != "OPTIONS" || req.Path != "/z/secret/x" {
+			continue
+		}
+		fmt.Fprintf(&b, "index %d %s %s\n", i, req.Method, req.Path)
+		fmt.Fprintf(&b, "spring %d %s\n body %s\n", spring[i].Response.Status, headerText(spring[i].Response.Headers), spring[i].Response.Body)
+		fmt.Fprintf(&b, "go %d %s\n body %s\n", got[i].Response.Status, headerText(got[i].Response.Headers), got[i].Response.Body)
+	}
+	if b.Len() == 0 {
+		b.WriteString("no OPTIONS /z/secret/x exchange\n")
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func headerText(h map[string][]string) string {
+	keys := make([]string, 0, len(h))
+	for k := range h {
+		if !ignoredHeader[k] {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	var parts []string
+	for _, k := range keys {
+		parts = append(parts, k+"="+strings.Join(h[k], "|"))
+	}
+	return strings.Join(parts, "; ")
+}
+
+// TestR3User replays the review's user-property probe (status and body,
+// Boot 3.5 and 4.2). The full header comparison is recorded too.
+func TestR3User(t *testing.T) {
+	root := reviewRoot()
+	out := outDir(t)
+	props := filepath.Join(root, "sources", "application-r3user.properties")
+	for _, boot := range []string{"3.5", "4.2"} {
+		boot := boot
+		t.Run(boot, func(t *testing.T) {
+			line := lineByBoot(t, boot)
+			useLine(t, line.security, line.framework)
+			dir := t.TempDir()
+			data, err := os.ReadFile(props)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "application.properties"), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			env, err := config.Load(&config.Args{Dir: dir})
+			if err != nil {
+				t.Fatal(err)
+			}
+			users := security.DefaultUserDetailsManager(env, nil)
+			config, err := security.NewConfiguration(&security.ConfigurationArgs{
+				UserDetailsService: users, UserDetailsPasswordService: users, Env: env, FilterRegistrationApplied: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			// R3UserConfig.r3user, the calls in the Java.
+			h := config.HttpSecurity()
+			h.Csrf(func(c *security.CsrfConfigurer) { c.Disable() })
+			h.AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+				a.RequestMatchers([]string{"/public/**", "/error"}).PermitAll()
+				a.RequestMatchers([]string{"/admin/**"}).HasRole("OPS")
+				a.AnyRequest().Authenticated()
+			})
+			h.HttpBasic(func(*security.HttpBasicConfigurer) {})
+			built := h.Build()
+			spring, err := sectest.ReadChains(filepath.Join(root, "recordings", "spring", "boot-"+boot, "r3user.chains.txt"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []security.SecurityFilterChain{built}, SpringChains: spring})
+			if err != nil {
+				msg := fmt.Sprintf("r3user %s REFUSED %v", boot, err)
+				t.Log(msg)
+				writeRows(t, filepath.Join(out, "r3user-"+boot+".tsv"), msg, nil)
+				return
+			}
+			server := listen(t, boot, nil, proxy, config.FilterRegistration(), userRoutes)
+			defer server.Close()
+			tal, springEx, got := replay(t, boot, line.major,
+				filepath.Join(root, "requests", "r3user.txt"),
+				filepath.Join(root, "recordings", "spring", "boot-"+boot, "r3user.json"),
+				server)
+			writeRows(t, filepath.Join(out, "r3user-"+boot+".tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", tal.rows)
+			t.Logf("r3user %s full %s; status+body %s", boot, tal.line(), statusBodyTally(springEx, got))
+		})
+	}
+}
+
+// TestR3Cookie replays r3cookie and r3plain. The review compared status
+// and Set-Cookie, on 3.5 and 4.2. There is no handler, as in the recording
+// (the status is 404).
+func TestR3Cookie(t *testing.T) {
+	root := reviewRoot()
+	out := outDir(t)
+	for _, name := range []string{"r3cookie", "r3plain"} {
+		for _, boot := range []string{"3.5", "4.2"} {
+			name, boot := name, boot
+			t.Run(name+"/"+boot, func(t *testing.T) {
+				line := lineByBoot(t, boot)
+				useLine(t, line.security, line.framework)
+				config, err := security.NewConfiguration(&security.ConfigurationArgs{FilterRegistrationApplied: true})
+				if err != nil {
+					t.Fatal(err)
+				}
+				// R3CookieConfig.cookie.
+				h := config.HttpSecurity()
+				h.Csrf(func(c *security.CsrfConfigurer) { c.Disable() })
+				h.SessionManagement(func(s *security.SessionManagementConfigurer) {
+					s.SessionCreationPolicy(security.SessionAlways)
+				})
+				h.AuthorizeHttpRequests(func(a *security.AuthorizeHttpRequestsConfigurer) {
+					a.AnyRequest().PermitAll()
+				})
+				built := h.Build()
+				spring, err := sectest.ReadChains(filepath.Join(root, "recordings", "spring", "boot-"+boot, name+".chains.txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []security.SecurityFilterChain{built}, SpringChains: spring})
+				if err != nil {
+					msg := fmt.Sprintf("%s %s REFUSED %v\n go filters: %s", name, boot, err, chainText([]security.SecurityFilterChain{built}))
+					t.Log(msg)
+					writeRows(t, filepath.Join(out, name+"-"+boot+".tsv"), msg, nil)
+					return
+				}
+				props := map[string]string{}
+				if name == "r3cookie" {
+					data, err := os.ReadFile(filepath.Join(root, "sources", "application-r3cookie.properties"))
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, row := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+						k, v, ok := strings.Cut(row, "=")
+						if ok {
+							props[k] = v
+						}
+					}
+				}
+				server := listen(t, boot, props, proxy, config.FilterRegistration(), nil)
+				defer server.Close()
+				tal, springEx, got := replay(t, boot, line.major,
+					filepath.Join(root, "requests", name+".txt"),
+					filepath.Join(root, "recordings", "spring", "boot-"+boot, name+".json"),
+					server)
+				writeRows(t, filepath.Join(out, name+"-"+boot+".tsv"), "id\tmethod\tpath\tkind\tspring\tgo\tnote", tal.rows)
+				narrow := cookieTally(springEx, got)
+				t.Logf("%s %s full %s; status+Set-Cookie %s", name, boot, tal.line(), narrow)
+			})
+		}
+	}
+}
+
+func lineByBoot(t *testing.T, boot string) struct{ boot, major, security, framework string } {
+	t.Helper()
+	for _, line := range lines {
+		if line.boot == boot {
+			return line
+		}
+	}
+	t.Fatalf("no line %s", boot)
+	return lines[0]
+}
+
+func statusBodyTally(spring, got []sectest.Exchange) string {
+	match := 0
+	for i := range spring {
+		if spring[i].Response.Status == got[i].Response.Status && bytes.Equal(spring[i].Response.Body, got[i].Response.Body) {
+			match++
+		}
+	}
+	return fmt.Sprintf("match=%d of %d", match, len(spring))
+}
+
+func cookieTally(spring, got []sectest.Exchange) string {
+	match := 0
+	for i := range spring {
+		ss := spring[i].Response.Headers["Set-Cookie"]
+		gs := got[i].Response.Headers["Set-Cookie"]
+		if spring[i].Response.Status == got[i].Response.Status && reflect.DeepEqual(ss, gs) {
+			match++
+		}
+	}
+	return fmt.Sprintf("match=%d of %d", match, len(spring))
+}

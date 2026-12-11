@@ -1,0 +1,2 @@
+id	method	path	kind	spring	go	note
+review-model.txt:1	GET	/api/review/model	MATCH	200	200	

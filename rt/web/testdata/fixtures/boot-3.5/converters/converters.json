@@ -728,7 +728,7 @@
     },
     "framing": "length",
     "contentLength": 280,
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eFri Dec 11 01:16:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -1036,7 +1036,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680909\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
+    "body": "---\ntimestamp: 1796951810979\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
    }
   },
   {
@@ -1190,7 +1190,7 @@
     },
     "framing": "length",
     "contentLength": 280,
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eFri Dec 11 01:16:50 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -1415,7 +1415,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680923\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
+    "body": "---\ntimestamp: 1796951811009\nstatus: 406\nerror: \"Not Acceptable\"\npath: \"/rv/conv/person-json\"\n"
    }
   },
   {
@@ -1481,7 +1481,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:20.926+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.016+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
    }
   },
   {
@@ -1658,7 +1658,7 @@
     },
     "framing": "length",
     "contentLength": 280,
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eFri Dec 11 01:16:51 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -1684,7 +1684,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:20.934+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.032+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
    }
   },
   {
@@ -1788,7 +1788,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:20.938+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.039+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/rv/conv/person-yaml\"}"
    }
   },
   {
@@ -2126,7 +2126,7 @@
     },
     "framing": "length",
     "contentLength": 280,
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eFri Dec 11 01:16:51 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -2598,7 +2598,7 @@
     },
     "framing": "length",
     "contentLength": 280,
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:31:20 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eFri Dec 11 01:16:51 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -3348,7 +3348,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680986\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811133\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -3375,7 +3375,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680987\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811135\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -3402,7 +3402,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:20.988+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.136+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -3423,7 +3423,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680989\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811137\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -3450,7 +3450,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934680990\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811139\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -3477,7 +3477,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:20.991+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.141+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -4228,7 +4228,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681030\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811209\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4259,7 +4259,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681031\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811212\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4290,7 +4290,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.032+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.214+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -4425,7 +4425,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681035\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811221\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -4456,7 +4456,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681036\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811223\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -4487,7 +4487,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.037+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.225+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -4514,7 +4514,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681038\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811227\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4545,7 +4545,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681038\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811230\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4576,7 +4576,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.039+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.232+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -4711,7 +4711,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681042\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811241\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -4742,7 +4742,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681043\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811243\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -4773,7 +4773,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.044+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.245+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -4800,7 +4800,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681045\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811248\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4831,7 +4831,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681046\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811252\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -4862,7 +4862,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.047+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.254+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -4997,7 +4997,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681051\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811262\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5028,7 +5028,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681052\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811264\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5059,7 +5059,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.053+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.266+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -5086,7 +5086,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681054\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811268\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5117,7 +5117,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681055\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811272\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5148,7 +5148,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.056+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.274+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -5283,7 +5283,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681059\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811281\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5314,7 +5314,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681060\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811283\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5345,7 +5345,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.061+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.284+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -5372,7 +5372,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681062\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811287\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5403,7 +5403,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681063\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811290\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5434,7 +5434,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.064+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.292+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -5569,7 +5569,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681068\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811300\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5600,7 +5600,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681069\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811302\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5631,7 +5631,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.070+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.304+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -5658,7 +5658,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681071\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811307\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5689,7 +5689,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681072\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811309\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5720,7 +5720,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.073+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.310+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -5852,7 +5852,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681078\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811318\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5880,7 +5880,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681079\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811321\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -5908,7 +5908,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.080+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.324+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -5935,7 +5935,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681081\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811326\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5966,7 +5966,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681082\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811328\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -5997,7 +5997,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.082+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.331+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -6021,7 +6021,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681084\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
+    "body": "---\ntimestamp: 1796951811333\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
    }
   },
   {
@@ -6049,7 +6049,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681085\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
+    "body": "---\ntimestamp: 1796951811336\nstatus: 500\nerror: \"Internal Server Error\"\npath: \"/rv/conv/text-in\"\n"
    }
   },
   {
@@ -6077,7 +6077,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.086+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/text-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.338+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/conv/text-in\"}"
    }
   },
   {
@@ -6212,7 +6212,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681089\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811344\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6243,7 +6243,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681090\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811346\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6274,7 +6274,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.091+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.348+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -6409,7 +6409,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681094\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811355\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -6440,7 +6440,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681094\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811357\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -6471,7 +6471,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.095+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.359+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -6498,7 +6498,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681096\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811360\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6529,7 +6529,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681097\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811361\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6560,7 +6560,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.098+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.363+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -6695,7 +6695,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681101\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811371\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -6726,7 +6726,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681102\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811373\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -6757,7 +6757,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.103+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.375+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in\"}"
    }
   },
   {
@@ -6784,7 +6784,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681104\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811377\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6815,7 +6815,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681105\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
+    "body": "---\ntimestamp: 1796951811379\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in-json\"\n"
    }
   },
   {
@@ -6846,7 +6846,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.106+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.384+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/person-in-json\"}"
    }
   },
   {
@@ -6873,7 +6873,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681107\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
+    "body": "---\ntimestamp: 1796951811386\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
    }
   },
   {
@@ -6904,7 +6904,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681107\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
+    "body": "---\ntimestamp: 1796951811388\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/text-in\"\n"
    }
   },
   {
@@ -6935,7 +6935,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.108+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/text-in\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.390+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/conv/text-in\"}"
    }
   },
   {
@@ -7010,7 +7010,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681110\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
+    "body": "---\ntimestamp: 1796951811395\nstatus: 415\nerror: \"Unsupported Media Type\"\npath: \"/rv/conv/person-in\"\n"
    }
   },
   {
@@ -7055,7 +7055,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681113\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
+    "body": "---\ntimestamp: 1796951811400\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
    }
   },
   {
@@ -7083,7 +7083,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "{\"timestamp\":\"2026-12-10T20:31:21.114+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/conv/missing\"}"
+    "body": "{\"timestamp\":\"2026-12-11T01:16:51.404+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/conv/missing\"}"
    }
   },
   {
@@ -7105,7 +7105,7 @@
      ]
     },
     "framing": "chunked",
-    "body": "---\ntimestamp: 1796934681115\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
+    "body": "---\ntimestamp: 1796951811407\nstatus: 404\nerror: \"Not Found\"\npath: \"/rv/conv/missing\"\n"
    }
   },
   {

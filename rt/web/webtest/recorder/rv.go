@@ -101,6 +101,14 @@ func rvMethods() map[string]webtest.Method {
 	out["recorder.conv.ConvController.personInJson"] = func(_ *c, a []any) any { return cat("json:", a[0].(*rec.Person).Name) }
 	out["recorder.conv.ConvController.textIn"] = func(_ *c, a []any) any { return cat("text:", a[0]) }
 	out["recorder.conv.ConvController.noBody"] = text("ok")
+	out["recorder.conv.ConvController.textJson"] = text("hello")
+	boom := func(*c, []any) any { panic(web.NewResponseStatusException(400, "boom", nil)) }
+	out["recorder.conv.ConvController.boom"] = boom
+	out["recorder.conv.ConvController.boomJson"] = boom
+	out["recorder.conv.ConvController.personInEither"] = func(_ *c, a []any) any { return cat("either:", a[0].(*rec.Person).Name) }
+	out["recorder.conv.ConvController.personInYaml"] = func(_ *c, a []any) any { return cat("yaml:", a[0].(*rec.Person).Name) }
+	out["recorder.conv.ConvController.personEcho"] = func(_ *c, a []any) any { return a[0] }
+	out["recorder.conv.ConvController.personEchoEither"] = func(_ *c, a []any) any { return a[0] }
 	add("XmlRouteController", map[string]m{
 		"consJson":        text("json"),
 		"consXml":         text("xml"),

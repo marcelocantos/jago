@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import recorder.web.Address;
 import recorder.web.Color;
 import recorder.web.Person;
@@ -72,4 +74,28 @@ public class ConvController {
     /** No body is read: the Content-Type of the request is not looked at. */
     @PostMapping("/no-body")
     public String noBody() { return "ok"; }
+
+    // Mappings that declare produces and consumes, for the plan of the converters
+    // (README, "Message converters"): JSON only, JSON and YAML, YAML only, none.
+
+    @GetMapping(path = "/text-json", produces = "application/json")
+    public String textJson() { return "hello"; }
+
+    @GetMapping("/boom")
+    public String boom() { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "boom"); }
+
+    @GetMapping(path = "/boom-json", produces = "application/json")
+    public String boomJson() { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "boom"); }
+
+    @PostMapping(path = "/person-in-either", consumes = {"application/json", "application/yaml"})
+    public String personInEither(@RequestBody Person p) { return "either:" + p.getName(); }
+
+    @PostMapping(path = "/person-in-yaml", consumes = "application/yaml")
+    public String personInYaml(@RequestBody Person p) { return "yaml:" + p.getName(); }
+
+    @PostMapping(path = "/person-echo", consumes = "application/json", produces = "application/json")
+    public Person personEcho(@RequestBody Person p) { return p; }
+
+    @PostMapping(path = "/person-echo-either", consumes = {"application/json", "application/yaml"}, produces = {"application/json", "application/yaml"})
+    public Person personEchoEither(@RequestBody Person p) { return p; }
 }

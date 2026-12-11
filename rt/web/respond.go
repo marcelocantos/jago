@@ -160,7 +160,8 @@ func (c *Ctx) acceptable() []MediaType {
 
 // selectMediaType chooses the media type for a body given what the
 // converters can produce for it.
-func (c *Ctx) selectMediaType(producible []MediaType, fallback []MediaType) MediaType {
+func (c *Ctx) selectMediaType(b bodyType, producible []MediaType, fallback []MediaType) MediaType {
+	c.foreignWrite(b)
 	if ct := c.res.header.Get("Content-Type"); ct != "" {
 		if m, err := ParseMediaType(ct); err == nil && m.Concrete() {
 			return m
@@ -233,7 +234,7 @@ func (c *Ctx) write(v any, t *json.Type) {
 	switch x := v.(type) {
 	case string:
 		preset := c.res.header.Get("Content-Type") != ""
-		m := c.selectMediaType(stringProducible, nil)
+		m := c.selectMediaType(bodyType{kindString, typeString}, stringProducible, nil)
 		if m.EqualsTypeAndSubtype(MediaOctet) && !preset {
 			// AbstractHttpMessageConverter.addDefaultHeaders: a converter
 			// writes its own default type where the negotiated one is
@@ -253,7 +254,7 @@ func (c *Ctx) write(v any, t *json.Type) {
 		c.res.explicitLength = true
 	case []int8:
 		// ByteArrayHttpMessageConverter writes for any media type.
-		m := c.selectMediaType(bytesProducible, nil)
+		m := c.selectMediaType(bodyType{kindBytes, typeBytes}, bytesProducible, nil)
 		raw := make([]byte, len(x))
 		for i, b := range x {
 			raw[i] = byte(b)
@@ -261,12 +262,23 @@ func (c *Ctx) write(v any, t *json.Type) {
 		c.commit(m, raw)
 		c.res.explicitLength = true
 	default:
-		m := c.selectMediaType(jsonProducible, nil)
+		m := c.selectMediaType(bodyType{kindJSON, jsonTypeName(t)}, jsonProducible, nil)
 		if !jsonCompatible(m) {
 			panic(newNotWritable("No converter for ["+className(t)+"] with preset Content-Type '"+c.res.header.Get("Content-Type")+"'", nil))
 		}
 		c.writeJSON(m, v, t)
 	}
+}
+
+// jsonTypeName is the declared type of a value Jackson writes, as the dump
+// spells it, for an unmodelled converter's facts: the witness records them
+// for the types of the handlers, the error body and ProblemDetail, and a
+// type it has none for is written as one the converter may write.
+func jsonTypeName(t *json.Type) string {
+	if t == nil {
+		return ""
+	}
+	return t.Java
 }
 
 func className(t *json.Type) string {
@@ -472,7 +484,7 @@ func (c *Ctx) writeProblem(p *ProblemDetail) {
 	for _, prop := range p.Properties {
 		jdk.Put(m, prop.Name, prop.Value)
 	}
-	media := c.selectMediaType(problemTypes, problemTypes)
+	media := c.selectMediaType(bodyType{kindProblem, TypeProblemDetail}, problemTypes, problemTypes)
 	c.writeJSON(media, m, json.ObjectType)
 }
 
@@ -622,6 +634,9 @@ func (a *App) renderError(c *Ctx) {
 		c.res.body = []byte(b.String())
 		return
 	}
+	// Boot's error body is written by the converters Spring has, in the order
+	// it has them: an unmodelled one may be the one that writes it.
+	c.foreignWrite(bodyType{kindJSON, TypeErrorBody})
 	// The JSON body, when the client accepts JSON at all.
 	acceptsJSON := !c.q.badAccept
 	if acceptsJSON {

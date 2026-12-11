@@ -649,7 +649,3 @@ func removeSemicolonContent(path string) string {
 	}
 	return b.String()
 }
-
-// BodyAny is a Route.BodyType for a mapping whose body may be read through
-// the converters as a type the facts cannot name.
-const BodyAny = "*"

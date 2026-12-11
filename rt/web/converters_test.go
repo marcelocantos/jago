@@ -39,14 +39,19 @@ func TestForeignConverterWithoutUpstream(t *testing.T) {
 				b, _ := io.ReadAll(resp.Body)
 				return resp.StatusCode, resp.Header.Get(web.NotConvertedHeader), string(b)
 			}
-			for _, accept := range []string{"", "*/*", "application/yaml", "application/xml", "application/json, application/yaml"} {
+			for _, accept := range []string{"", "*/*", "application/yaml", "application/xml"} {
 				status, header, body := get(accept)
 				if status != 501 || header == "" || !strings.Contains(body, "message converter") {
 					t.Errorf("Accept %q: got %d %q %q; want a named 501 for the converter", accept, status, header, body)
 				}
 			}
-			if status, header, body := get("application/json"); status != 200 || header != "" || !strings.Contains(body, `"name":"Ada"`) {
-				t.Errorf("Accept application/json: got %d %q %q; want Spring's JSON", status, header, body)
+			// Spring selects JSON for these (recorded in converters.json): the
+			// YAML converter is consulted for the second type only if it has
+			// the better quality, which it has not.
+			for _, accept := range []string{"application/json", "application/json, application/yaml", "application/json;q=0.9, application/yaml;q=0.5"} {
+				if status, header, body := get(accept); status != 200 || header != "" || !strings.Contains(body, `"name":"Ada"`) {
+					t.Errorf("Accept %s: got %d %q %q; want Spring's JSON", accept, status, header, body)
+				}
 			}
 		})
 	}
@@ -120,7 +125,8 @@ func TestForeignConverterFacts(t *testing.T) {
 				a := build(t, dir, func(cfg *web.Config) {
 					for i := range cfg.Converters {
 						if !cfg.Converters[i].Modelled {
-							cfg.Converters[i].CanWrite = map[string]web.MVCConverterType{returns: tc.fact}
+							// The answer and, on the error dispatch, Boot's error body.
+							cfg.Converters[i].CanWrite = map[string]web.MVCConverterType{returns: tc.fact, web.TypeErrorBody: tc.fact}
 						}
 					}
 				})

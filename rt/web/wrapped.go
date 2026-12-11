@@ -209,6 +209,25 @@ func (c *Ctx) refuseWrapped(what string) {
 	c.res.body = []byte("jago: not implemented: a filter's request wrapper changes what the dispatcher reads: " + what)
 }
 
+// refuseForeign answers a request whose answer an unmodelled converter would
+// write, after the handler has run (so it cannot be handed to Java), by name.
+func (c *Ctx) refuseForeign(why string) {
+	c.refused = true
+	c.res.status = http.StatusNotImplemented
+	c.res.header = http.Header{}
+	c.res.header.Set(NotConvertedHeader, c.foreignHeader())
+	c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
+	c.res.body = []byte("jago: not implemented: " + why + ", and the handler has run, so the request cannot be handed to the Java service")
+	c.res.error, c.res.flushed, c.res.explicitLength, c.res.committed = false, false, false, false
+}
+
+func (c *Ctx) foreignHeader() string {
+	if c.route != nil {
+		return c.route.Method
+	}
+	return "a message converter this pack does not model"
+}
+
 // checkParameter refuses a request parameter a wrapper answers
 // differently from the container's.
 func (c *Ctx) checkParameter(name string, values []string, ok bool) {

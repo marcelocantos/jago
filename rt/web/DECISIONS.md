@@ -572,3 +572,29 @@ request, `GetAttribute` the request's attribute map, `GetRequestURI`,
 `GetQueryString` and `GetServletPath` fixed fields, `GetSession` the
 request's session; the container's request has no body reader. The test calls
 each through a delegating wrapper.
+
+## W49. The converter plan is Spring's selection, in every possible world
+
+**Choice.** The plan that forwards a request to Java for an unmodelled
+converter was a union test (an acceptable type compatible with a converter's
+media types), which forwarded every request with no `Accept` header or `*/*`
+whatever the mapping produced. It is now the Framework's own steps
+(`writeWithMessageConverters`: acceptable types, producible types from the
+mapping or the converters, compatible intersection by specificity, first
+concrete, first converter that can write it; `readWithMessageConverters`),
+ported from the source of 6.2.19, 7.0.3, 7.0.10 and 7.1.0 (the same text; 7.1
+adds `QUERY` to the methods that must find a reader), and run in every world
+where an unmodelled converter the witness has no fact about is taken to read
+or write the type, and not to. What differs between worlds, or reaches an
+unmodelled converter (it writes, it reads, a 406 or a 415 lists it), is
+forwarded. An answer decided at run time (a Content-Type the handler set, the
+error it raised, Boot's error body, which Spring negotiates without the
+mapping's `produces`: YAML for a client that says nothing, when a YAML
+converter is first) is checked where it is written, and refused by name when
+an unmodelled converter would write it: the handler has run.
+**Measured.** `converters` on all four lines, 554 requests (273 + 281): 153
+answered here (before: 29 of the first 273, now 85), all equal to Spring's; 396
+forwarded (214 for a converter); 5 refused by name. **Cost.** Without facts
+the plan forwards what depends on what JAXB or YAML can write; and a handler
+that sets a Content-Type an unmodelled converter writes is refused, not
+forwarded.

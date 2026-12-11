@@ -20,6 +20,42 @@
     }
   }, {
     "controller" : "recorder.conv.ConvController",
+    "method" : "public java.lang.String recorder.conv.ConvController.boom()",
+    "paths" : [ "/rv/conv/boom" ],
+    "methods" : [ "GET" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ ],
+    "produces" : [ ],
+    "responseStatus" : null,
+    "parameters" : [ ],
+    "returns" : "java.lang.String",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
+    "method" : "public java.lang.String recorder.conv.ConvController.boomJson()",
+    "paths" : [ "/rv/conv/boom-json" ],
+    "methods" : [ "GET" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ ],
+    "produces" : [ "application/json" ],
+    "responseStatus" : null,
+    "parameters" : [ ],
+    "returns" : "java.lang.String",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
     "method" : "public java.lang.String recorder.conv.ConvController.noBody()",
     "paths" : [ "/rv/conv/no-body" ],
     "methods" : [ "POST" ],
@@ -68,12 +104,72 @@
     }
   }, {
     "controller" : "recorder.conv.ConvController",
+    "method" : "public java.lang.String recorder.conv.ConvController.personInEither(recorder.web.Person)",
+    "paths" : [ "/rv/conv/person-in-either" ],
+    "methods" : [ "POST" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ "application/json", "application/yaml" ],
+    "produces" : [ ],
+    "responseStatus" : null,
+    "parameters" : [ {
+      "name" : "p",
+      "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
+      "annotations" : [ {
+        "type" : "org.springframework.web.bind.annotation.RequestBody",
+        "attributes" : {
+          "required" : true
+        }
+      } ]
+    } ],
+    "returns" : "java.lang.String",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
     "method" : "public java.lang.String recorder.conv.ConvController.personInJson(recorder.web.Person)",
     "paths" : [ "/rv/conv/person-in-json" ],
     "methods" : [ "POST" ],
     "params" : [ ],
     "headers" : [ ],
     "consumes" : [ "application/json" ],
+    "produces" : [ ],
+    "responseStatus" : null,
+    "parameters" : [ {
+      "name" : "p",
+      "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
+      "annotations" : [ {
+        "type" : "org.springframework.web.bind.annotation.RequestBody",
+        "attributes" : {
+          "required" : true
+        }
+      } ]
+    } ],
+    "returns" : "java.lang.String",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
+    "method" : "public java.lang.String recorder.conv.ConvController.personInYaml(recorder.web.Person)",
+    "paths" : [ "/rv/conv/person-in-yaml" ],
+    "methods" : [ "POST" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ "application/yaml" ],
     "produces" : [ ],
     "responseStatus" : null,
     "parameters" : [ {
@@ -146,6 +242,24 @@
     }
   }, {
     "controller" : "recorder.conv.ConvController",
+    "method" : "public java.lang.String recorder.conv.ConvController.textJson()",
+    "paths" : [ "/rv/conv/text-json" ],
+    "methods" : [ "GET" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ ],
+    "produces" : [ "application/json" ],
+    "responseStatus" : null,
+    "parameters" : [ ],
+    "returns" : "java.lang.String",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
     "method" : "public recorder.web.Person recorder.conv.ConvController.person()",
     "paths" : [ "/rv/conv/person" ],
     "methods" : [ "GET" ],
@@ -155,6 +269,66 @@
     "produces" : [ ],
     "responseStatus" : null,
     "parameters" : [ ],
+    "returns" : "recorder.web.Person",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
+    "method" : "public recorder.web.Person recorder.conv.ConvController.personEcho(recorder.web.Person)",
+    "paths" : [ "/rv/conv/person-echo" ],
+    "methods" : [ "POST" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ "application/json" ],
+    "produces" : [ "application/json" ],
+    "responseStatus" : null,
+    "parameters" : [ {
+      "name" : "p",
+      "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
+      "annotations" : [ {
+        "type" : "org.springframework.web.bind.annotation.RequestBody",
+        "attributes" : {
+          "required" : true
+        }
+      } ]
+    } ],
+    "returns" : "recorder.web.Person",
+    "responseBody" : true,
+    "cors" : null,
+    "methodValidation" : {
+      "mode" : "none",
+      "parameters" : [ ]
+    }
+  }, {
+    "controller" : "recorder.conv.ConvController",
+    "method" : "public recorder.web.Person recorder.conv.ConvController.personEchoEither(recorder.web.Person)",
+    "paths" : [ "/rv/conv/person-echo-either" ],
+    "methods" : [ "POST" ],
+    "params" : [ ],
+    "headers" : [ ],
+    "consumes" : [ "application/json", "application/yaml" ],
+    "produces" : [ "application/json", "application/yaml" ],
+    "responseStatus" : null,
+    "parameters" : [ {
+      "name" : "p",
+      "type" : "recorder.web.Person",
+      "qualifiedType" : "recorder.web.Person",
+      "typeDescriptor" : "@org.springframework.web.bind.annotation.RequestBody recorder.web.Person",
+      "nestedTypeDescriptor" : null,
+      "annotations" : [ {
+        "type" : "org.springframework.web.bind.annotation.RequestBody",
+        "attributes" : {
+          "required" : true
+        }
+      } ]
+    } ],
     "returns" : "recorder.web.Person",
     "responseBody" : true,
     "cors" : null,

@@ -294,6 +294,7 @@ type App struct {
 	proxy  *proxy
 	// foreign are the media types of the converters this pack does not
 	// model, and foreignNames their classes.
+	converters   []MessageConverter
 	foreign      []MessageConverter
 	foreignNames []string
 	sessions     *sessions
@@ -343,6 +344,7 @@ func New(cfg *Config) (*App, error) {
 		a.advice = append(a.advice, problemDetailsAdvice())
 	}
 	sort.SliceStable(a.advice, func(i, j int) bool { return a.advice[i].Order < a.advice[j].Order })
+	a.converters = cfg.Converters
 	a.foreign, a.foreignNames = foreignOf(cfg.Converters)
 	if cfg.Classpath != nil && cfg.Upstream == "" {
 		if err := CheckStaticResources(cfg.Classpath); err != nil {
@@ -947,6 +949,10 @@ func (a *App) filtered(c *Ctx, rest func()) (thrown any) {
 		if r := recover(); r != nil {
 			if w, ok := r.(wrapperRefusal); ok {
 				c.refuseWrapped(w.what)
+				return
+			}
+			if f, ok := r.(foreignRefusal); ok {
+				c.refuseForeign(f.why)
 				return
 			}
 			if _, _, _, ok := a.describe(r); !ok {

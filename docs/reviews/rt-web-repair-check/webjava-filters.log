@@ -1,0 +1,18 @@
+=== RUN   TestFilterWrappers
+=== RUN   TestFilterWrappers/boot-3.5
+    wrap_test.go:312: boot-3.5: 28 exchanges, 0 differ
+=== RUN   TestFilterWrappers/boot-4.0
+    wrap_test.go:312: boot-4.0: 28 exchanges, 0 differ
+=== RUN   TestFilterWrappers/boot-4.1
+    wrap_test.go:312: boot-4.1: 28 exchanges, 0 differ
+=== RUN   TestFilterWrappers/boot-4.2
+    wrap_test.go:312: boot-4.2: 28 exchanges, 0 differ
+--- PASS: TestFilterWrappers (0.03s)
+    --- PASS: TestFilterWrappers/boot-3.5 (0.01s)
+    --- PASS: TestFilterWrappers/boot-4.0 (0.01s)
+    --- PASS: TestFilterWrappers/boot-4.1 (0.01s)
+    --- PASS: TestFilterWrappers/boot-4.2 (0.01s)
+=== RUN   TestFilterRegistration
+--- PASS: TestFilterRegistration (0.00s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/web/webjava	0.367s

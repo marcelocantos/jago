@@ -1,0 +1,324 @@
+[
+  {
+    "path": "/dispatch",
+    "spring": {
+      "status": 418,
+      "headers": [
+        [
+          "X-R3-Dispatch",
+          "REQUEST"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-11T08:48:46.946Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"edition\",\"path\":\"/dispatch\"}"
+    },
+    "go": {
+      "status": 418,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "X-R3-Dispatch",
+          "REQUEST"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-11T08:48:46.948Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"edition\",\"path\":\"/dispatch\"}"
+    }
+  },
+  {
+    "path": "/advice",
+    "spring": {
+      "status": 409,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Content-Length",
+          "8"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "review-9"
+    },
+    "go": {
+      "status": 409,
+      "headers": [
+        [
+          "Content-Length",
+          "8"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "review-9"
+    }
+  },
+  {
+    "path": "/error",
+    "spring": {
+      "status": 500,
+      "headers": [
+        [
+          "X-R3-Dispatch",
+          "REQUEST"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-11T08:48:46.951Z\",\"status\":999,\"error\":\"None\",\"message\":\"No message available\"}"
+    },
+    "go": {
+      "status": 500,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "X-R3-Dispatch",
+          "REQUEST"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ]
+      ],
+      "body": "{\"timestamp\":\"2026-12-11T08:48:46.952Z\",\"status\":999,\"error\":\"None\",\"message\":\"No message available\"}"
+    }
+  },
+  {
+    "path": "/bag",
+    "type": "review3.Shapes$Bag",
+    "input": "{\"label\":\"ink\",\"sheets\":80}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"label\":\"ink\",\"sheets\":80}"
+    }
+  },
+  {
+    "path": "/flat",
+    "type": "review3.Shapes$Flat",
+    "input": "{\"title\":\"one\"}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"title\":\"one\"}"
+    }
+  },
+  {
+    "path": "/medium",
+    "type": "review3.Shapes$Medium",
+    "input": "{\"kind\":\"print\",\"edition\":\"first\"}",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"kind\":\"print\",\"edition\":\"first\"}"
+    }
+  },
+  {
+    "path": "/code",
+    "type": "review3.Shapes$Code",
+    "input": "\"14\"",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "\"id-14\""
+    }
+  },
+  {
+    "path": "/view",
+    "spring": {
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "Transfer-Encoding",
+          "chunked"
+        ],
+        [
+          "Date",
+          "Fri, 11 Dec 2026 08:48:46 GMT"
+        ],
+        [
+          "Connection",
+          "close"
+        ]
+      ],
+      "body": "{\"caption\":\"hello\"}"
+    }
+  },
+  {
+    "mapper": [
+      {
+        "error": "json: not implemented for review3.Shapes$Bag: @JsonAnySetter",
+        "id": "/bag",
+        "readRefusal": "json: not implemented for review3.Shapes$Bag: @JsonAnySetter",
+        "type": "review3.Shapes$Bag",
+        "writeRefusal": "json: not implemented for review3.Shapes$Bag: property label: no accessor field:label"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Flat: @JsonUnwrapped",
+        "id": "/flat",
+        "readRefusal": "json: not implemented for review3.Shapes$Flat: @JsonUnwrapped",
+        "type": "review3.Shapes$Flat",
+        "writeRefusal": "json: not implemented for review3.Shapes$Flat: property detail: property writer com.fasterxml.jackson.databind.ser.impl.UnwrappingBeanPropertyWriter"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)",
+        "id": "/medium",
+        "readRefusal": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)",
+        "type": "review3.Shapes$Medium",
+        "writeRefusal": "json: not implemented for review3.Shapes$Medium: polymorphic type information (@JsonTypeInfo)"
+      },
+      {
+        "error": "json: not implemented for review3.Shapes$Code: a creator that takes a scalar",
+        "id": "/code",
+        "readRefusal": "json: not implemented for review3.Shapes$Code: a creator that takes a scalar",
+        "type": "review3.Shapes$Code",
+        "writeRefusal": "json: not implemented for review3.Shapes$Code: serializer com.fasterxml.jackson.databind.ser.std.JsonValueSerializer"
+      }
+    ]
+  }
+]

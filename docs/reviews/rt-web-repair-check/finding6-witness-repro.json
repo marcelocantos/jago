@@ -1,0 +1,158 @@
+{
+  "witnesses": [
+    {
+      "file": "boot-3.5/default/witness-mvc.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "132d0904bff229230e0a217220eb6ab4ed1cdb0ba82ba2237a00296252690655",
+      "committedSHA256": "132d0904bff229230e0a217220eb6ab4ed1cdb0ba82ba2237a00296252690655",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedHasMessageConverters": true,
+      "freshHasMessageConverters": true,
+      "committedConverterCount": 8,
+      "freshConverterCount": 8
+    },
+    {
+      "file": "boot-3.5/default/witness-json.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "22554ac9c014249b58ee9dc06109bf5b4c2bf0f83f84a5fdb2ee4a219bf49fb6",
+      "committedSHA256": "22554ac9c014249b58ee9dc06109bf5b4c2bf0f83f84a5fdb2ee4a219bf49fb6",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedRoots": 26,
+      "freshRoots": 26
+    },
+    {
+      "file": "boot-3.5/default/witness-validation.json",
+      "byteEqual": false,
+      "semanticEqual": false,
+      "freshSHA256": "66bf6cae1e48d115ebb3aabe31fbcbe4c0355721654e042767e6d6f53aae7053",
+      "committedSHA256": "e7f363e540c68d4d4e81e92a8f2af9bf58461e6f947c180bd0321e7b62be0e56",
+      "changedLeaves": 1,
+      "firstPaths": [
+        "/types/recorder.pilot.PartDto/properties/notes/cascaded"
+      ]
+    },
+    {
+      "file": "boot-3.5/errors/witness-mvc.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "3165baba09c84f4c841495511d725fccc779e534af652b8d1485c6104354d68e",
+      "committedSHA256": "3165baba09c84f4c841495511d725fccc779e534af652b8d1485c6104354d68e",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedHasMessageConverters": true,
+      "freshHasMessageConverters": true,
+      "committedConverterCount": 8,
+      "freshConverterCount": 8
+    },
+    {
+      "file": "boot-3.5/errors/witness-json.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "22554ac9c014249b58ee9dc06109bf5b4c2bf0f83f84a5fdb2ee4a219bf49fb6",
+      "committedSHA256": "22554ac9c014249b58ee9dc06109bf5b4c2bf0f83f84a5fdb2ee4a219bf49fb6",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedRoots": 26,
+      "freshRoots": 26
+    },
+    {
+      "file": "boot-3.5/errors/witness-validation.json",
+      "byteEqual": false,
+      "semanticEqual": false,
+      "freshSHA256": "66bf6cae1e48d115ebb3aabe31fbcbe4c0355721654e042767e6d6f53aae7053",
+      "committedSHA256": "31e54798f6a8757910fafb4b84d39d7a928f4c6bf366c01b58e03251a9f8bc24",
+      "changedLeaves": 2,
+      "firstPaths": [
+        "/types/recorder.pilot.PartDto/properties/notes/cascaded",
+        "/types/recorder.pilot.ThingDto/properties/parts/cascaded"
+      ]
+    },
+    {
+      "file": "boot-4.0/default/witness-mvc.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "9233e4c90f473549dad3ab9bdcda91c8128eda855fe229b121e55397fbfe06cb",
+      "committedSHA256": "9233e4c90f473549dad3ab9bdcda91c8128eda855fe229b121e55397fbfe06cb",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedHasMessageConverters": true,
+      "freshHasMessageConverters": true,
+      "committedConverterCount": 6,
+      "freshConverterCount": 6
+    },
+    {
+      "file": "boot-4.0/default/witness-json.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "a68330a6f55622bd4c26ee30cc1659f5c8562a9e26143f7a135b671b004093f7",
+      "committedSHA256": "a68330a6f55622bd4c26ee30cc1659f5c8562a9e26143f7a135b671b004093f7",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedRoots": 26,
+      "freshRoots": 26
+    },
+    {
+      "file": "boot-4.0/default/witness-validation.json",
+      "byteEqual": false,
+      "semanticEqual": false,
+      "freshSHA256": "66bf6cae1e48d115ebb3aabe31fbcbe4c0355721654e042767e6d6f53aae7053",
+      "committedSHA256": "31e54798f6a8757910fafb4b84d39d7a928f4c6bf366c01b58e03251a9f8bc24",
+      "changedLeaves": 2,
+      "firstPaths": [
+        "/types/recorder.pilot.PartDto/properties/notes/cascaded",
+        "/types/recorder.pilot.ThingDto/properties/parts/cascaded"
+      ]
+    },
+    {
+      "file": "boot-4.0/errors/witness-mvc.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "9233e4c90f473549dad3ab9bdcda91c8128eda855fe229b121e55397fbfe06cb",
+      "committedSHA256": "9233e4c90f473549dad3ab9bdcda91c8128eda855fe229b121e55397fbfe06cb",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedHasMessageConverters": true,
+      "freshHasMessageConverters": true,
+      "committedConverterCount": 6,
+      "freshConverterCount": 6
+    },
+    {
+      "file": "boot-4.0/errors/witness-json.json",
+      "byteEqual": true,
+      "semanticEqual": true,
+      "freshSHA256": "a68330a6f55622bd4c26ee30cc1659f5c8562a9e26143f7a135b671b004093f7",
+      "committedSHA256": "a68330a6f55622bd4c26ee30cc1659f5c8562a9e26143f7a135b671b004093f7",
+      "changedLeaves": 0,
+      "firstPaths": [],
+      "committedRoots": 26,
+      "freshRoots": 26
+    },
+    {
+      "file": "boot-4.0/errors/witness-validation.json",
+      "byteEqual": false,
+      "semanticEqual": false,
+      "freshSHA256": "bc8d0ab1b5432efdf966cd72fb2b4d3952e9c21faaff8d4b67669e0d33648aca",
+      "committedSHA256": "66bf6cae1e48d115ebb3aabe31fbcbe4c0355721654e042767e6d6f53aae7053",
+      "changedLeaves": 1,
+      "firstPaths": [
+        "/types/recorder.pilot.ThingDto/properties/parts/cascaded"
+      ]
+    }
+  ],
+  "missingConverterList": [
+    {
+      "version": "3.5.16",
+      "goExit": 1,
+      "goLog": "2026/12/11 19:51:18 web: not implemented: the MVC dump does not list the application's message converters, so it cannot be shown that they are the ones this pack models (re-record the witness)"
+    },
+    {
+      "version": "4.0.2",
+      "goExit": 1,
+      "goLog": "2026/12/11 19:51:18 web: not implemented: the MVC dump does not list the application's message converters, so it cannot be shown that they are the ones this pack models (re-record the witness)"
+    }
+  ]
+}

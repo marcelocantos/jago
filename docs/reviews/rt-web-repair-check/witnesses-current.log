@@ -1,0 +1,4 @@
+=== RUN   TestWitnessesAreCurrent
+--- PASS: TestWitnessesAreCurrent (0.97s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/web	2.066s

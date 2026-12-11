@@ -1,0 +1,45 @@
+{
+ "spring": [
+  "installed org.springframework.http.converter.ByteArrayHttpMessageConverter",
+  "installed org.springframework.http.converter.StringHttpMessageConverter",
+  "installed org.springframework.http.converter.StringHttpMessageConverter",
+  "installed org.springframework.http.converter.ResourceHttpMessageConverter",
+  "installed org.springframework.http.converter.ResourceRegionHttpMessageConverter",
+  "installed org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter",
+  "installed org.springframework.http.converter.json.MappingJackson2HttpMessageConverter",
+  "installed org.springframework.http.converter.json.MappingJackson2HttpMessageConverter",
+  "witness keys [format, routes, controllers, controllerTypes, advice, exceptionTypes, messageConverters]"
+ ],
+ "goExit": null,
+ "goResponse": {
+  "status": 200,
+  "headers": [
+   [
+    "Content-Length",
+    "7"
+   ],
+   [
+    "Content-Type",
+    "application/json"
+   ],
+   [
+    "Etag",
+    "\"rev,7\""
+   ],
+   [
+    "Last-Modified",
+    "Wed, 01 Jan 2020 00:00:00 GMT"
+   ],
+   [
+    "Date",
+    "Fri, 11 Dec 2026 08:52:09 GMT"
+   ],
+   [
+    "Connection",
+    "close"
+   ]
+  ],
+  "body": "edition"
+ },
+ "goLog": "127.0.0.1:56355\n"
+}

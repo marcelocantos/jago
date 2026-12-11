@@ -1,0 +1,113 @@
+[
+ {
+  "property": "spring.jackson.json.read.allow-single-quotes=true",
+  "spring": {
+   "exit": null,
+   "http": {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Transfer-Encoding",
+      "chunked"
+     ],
+     [
+      "Date",
+      "Fri, 11 Dec 2026 08:53:13 GMT"
+     ],
+     [
+      "Connection",
+      "close"
+     ]
+    ],
+    "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+   }
+  },
+  "go": {
+   "exit": 1,
+   "log": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: web: not implemented: spring.jackson.json.read.allow-single-quotes=true: JsonReadFeature settings change what the parser accepts, and the witness does not record them (jp-json-read: the dump is the baseline's)\n"
+  }
+ },
+ {
+  "property": "spring.mvc.contentnegotiation.media-types.review=text/plain",
+  "spring": {
+   "exit": null,
+   "http": {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Transfer-Encoding",
+      "chunked"
+     ],
+     [
+      "Date",
+      "Fri, 11 Dec 2026 08:53:14 GMT"
+     ],
+     [
+      "Connection",
+      "close"
+     ]
+    ],
+    "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+   }
+  },
+  "go": {
+   "exit": 1,
+   "log": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: web: not implemented: spring.mvc.contentnegotiation.media-types.review=text/plain: content negotiation by parameter, default types and media type mappings are not implemented\n"
+  }
+ },
+ {
+  "property": "spring.mandatory-file-encoding=US-ASCII",
+  "spring": {
+   "exit": 1,
+   "log": "ASCII).\n\tat org.springframework.boot.context.FileEncodingApplicationListener.onApplicationEvent(FileEncodingApplicationListener.java:75) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.context.FileEncodingApplicationListener.onApplicationEvent(FileEncodingApplicationListener.java:48) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.context.event.SimpleApplicationEventMulticaster.doInvokeListener(SimpleApplicationEventMulticaster.java:180) ~[spring-context-7.0.3.jar!/:7.0.3]\n\tat org.springframework.context.event.SimpleApplicationEventMulticaster.invokeListener(SimpleApplicationEventMulticaster.java:173) ~[spring-context-7.0.3.jar!/:7.0.3]\n\tat org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:151) ~[spring-context-7.0.3.jar!/:7.0.3]\n\tat org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:133) ~[spring-context-7.0.3.jar!/:7.0.3]\n\tat org.springframework.boot.context.event.EventPublishingRunListener.multicastInitialEvent(EventPublishingRunListener.java:137) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.context.event.EventPublishingRunListener.environmentPrepared(EventPublishingRunListener.java:82) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplicationRunListeners.lambda$environmentPrepared$0(SpringApplicationRunListeners.java:66) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[na:na]\n\tat org.springframework.boot.SpringApplicationRunListeners.doWithListeners(SpringApplicationRunListeners.java:123) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplicationRunListeners.doWithListeners(SpringApplicationRunListeners.java:117) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplicationRunListeners.environmentPrepared(SpringApplicationRunListeners.java:65) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplication.prepareEnvironment(SpringApplication.java:356) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplication.run(SpringApplication.java:316) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplication.run(SpringApplication.java:1365) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat org.springframework.boot.SpringApplication.run(SpringApplication.java:1354) ~[spring-boot-4.0.2.jar!/:4.0.2]\n\tat seed.SeedApplication.main(SeedApplication.java:11) ~[!/:1.0]\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]\n\tat org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:106) ~[seed.jar:1.0]\n\tat org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[seed.jar:1.0]\n\tat org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[seed.jar:1.0]\n\n"
+  },
+  "go": {
+   "exit": 1,
+   "log": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: web: not implemented: spring.mandatory-file-encoding=US-ASCII: Spring stops at startup unless the JVM's default charset is the one named (recorded: US-ASCII, ISO-8859-1, UTF-16 stop it on a UTF-8 JVM); a Go process has no file.encoding to check, so only UTF-8 is accepted\n"
+  }
+ },
+ {
+  "property": "server.compression.enabled=true",
+  "spring": {
+   "exit": null,
+   "http": {
+    "status": 200,
+    "headers": [
+     [
+      "vary",
+      "accept-encoding"
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Transfer-Encoding",
+      "chunked"
+     ],
+     [
+      "Date",
+      "Fri, 11 Dec 2026 08:53:16 GMT"
+     ],
+     [
+      "Connection",
+      "close"
+     ]
+    ],
+    "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+   }
+  },
+  "go": {
+   "exit": 1,
+   "log": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented\n"
+  }
+ }
+]

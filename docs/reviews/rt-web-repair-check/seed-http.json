@@ -1,0 +1,98 @@
+[
+ {
+  "path": "/greeting",
+  "spring": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ],
+    [
+     "Date",
+     "Fri, 11 Dec 2026 08:53:12 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+  },
+  "goExit": null,
+  "go": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Date",
+     "Fri, 11 Dec 2026 08:53:12 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ],
+    [
+     "Transfer-Encoding",
+     "chunked"
+    ]
+   ],
+   "body": "{\"text\":\"Hello, world!\",\"length\":13}"
+  }
+ },
+ {
+  "path": "/env",
+  "spring": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Content-Length",
+     "5"
+    ],
+    [
+     "Date",
+     "Fri, 11 Dec 2026 08:53:12 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "Hello"
+  },
+  "goExit": null,
+  "go": {
+   "status": 200,
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ],
+    [
+     "Content-Length",
+     "5"
+    ],
+    [
+     "Date",
+     "Fri, 11 Dec 2026 08:53:12 GMT"
+    ],
+    [
+     "Connection",
+     "close"
+    ]
+   ],
+   "body": "Hello"
+  }
+ }
+]

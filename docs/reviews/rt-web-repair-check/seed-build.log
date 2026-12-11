@@ -1,0 +1,6 @@
+=== RUN   TestReviewRuntimeEntry
+    review_runtime_entry_test.go:20: GET /env java
+    review_runtime_entry_test.go:20: GET /greeting go
+--- PASS: TestReviewRuntimeEntry (30.76s)
+PASS
+ok  	github.com/marcelocantos/jago/internal/build	31.373s

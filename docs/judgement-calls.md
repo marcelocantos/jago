@@ -2481,3 +2481,22 @@ of cac76648, build identity `f125d0a3…`, provisional;
 passed, 17 failed, 0 errors**, the same single difference in every
 case as the fifth. The rework is sent for a re-check; by the stopping
 rule (J35) that re-check is the last review of this piece.
+
+**The re-check (the last review of this piece).** A second Grok 4.7
+session, not the first reviewer's: `docs/reviews/j47-review-round2.md`,
+a7ace4a0: **cac76648 ACCEPTED, no required changes.** Measured by the
+reviewer: every rt/json error of the first review's probe that is not
+Jackson's is answered 501 and a catch-all advice does not answer it;
+the three failures Jackson itself raises (a direct self-reference, the
+array instantiator, Jackson 3's repeated creator property) are still
+`HttpMessageConversionException`; all three call sites of the error
+body answer a write failure by name; both new tests fail on the parent
+for the reason they state. It also measured that the error body's
+`rejectedValue` was already JSON null before my fourth change (the
+mapper treats the sentinel as null), so that change was tidiness and
+not a defect fixed; the first review's finding there was read, not
+measured. Residue it names, none of it changed: fixture rows where
+Jackson throws and the pack returns its own marker are counted as
+named refusals; the emitted `t == nil` branch is unreachable; the
+start check looks only at what cannot be written; on the partial-body
+path a later failure of the error body drops the partial.

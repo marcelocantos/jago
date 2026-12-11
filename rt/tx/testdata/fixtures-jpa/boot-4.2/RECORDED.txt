@@ -11,7 +11,7 @@ spring-orm: 7.1.0
 spring-tx: 7.1.0
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 64
+scenarios: 66
   txjpa/checked-exception-commits
   txjpa/commit-failure
   txjpa/connection-reuse
@@ -22,6 +22,8 @@ scenarios: 64
   txjpa/inner-fails-caught
   txjpa/inner-fails-propagates
   txjpa/isolation
+  txjpa/jpa-provider-start
+  txjpa/jpa-provider-start-pool
   txjpa/jpa-synchronizations
   txjpa/jpa-wiring
   txjpa/mandatory
@@ -76,3 +78,4 @@ scenarios: 64
   txjpa/threads
   txjpa/timeout
   txjpa/timeout-cancels-statement
+recorded alone: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0[0K -variant jpa txjpa/jpa-provider-start txjpa/jpa-provider-start-pool

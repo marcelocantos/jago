@@ -46,6 +46,8 @@ var jpaScenarios = map[string]jdbctest.Scenario{
 			c.Note(f.Name, f.Value)
 		}
 	},
+	"txjpa/jpa-provider-start":      providerStart,
+	"txjpa/jpa-provider-start-pool": providerStartPool,
 	"txjpa/jpa-synchronizations": func(c *jdbctest.Ctx) {
 		c.Step("inside", func() any {
 			return c.Tx(jdbctest.Required, func() any {

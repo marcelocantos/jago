@@ -137,6 +137,10 @@ func (p *Pool) Name() string { return p.cfg.Name }
 // MaxSize is maximumPoolSize.
 func (p *Pool) MaxSize() int { return p.cfg.MaxSize }
 
+// MinIdle is the minimumIdle HikariCP is using, which is maximumPoolSize
+// when the setting was left unset.
+func (p *Pool) MinIdle() int { return p.cfg.MinIdle }
+
 // Close closes every idle connection and refuses new borrows.
 func (p *Pool) Close() {
 	p.mu.Lock()

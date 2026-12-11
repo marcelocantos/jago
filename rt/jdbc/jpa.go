@@ -30,7 +30,9 @@ import (
 // Ported from the source of Spring Framework 6.2.19 / 7.1.0
 // (spring-orm) and Hibernate ORM 6.6.53; fixtures
 // rt/tx/testdata/fixtures-jpa/, recorded with Hibernate 6.6.53 (Boot
-// 3.5) and 7.4.15 (Boot 4.2), which behave the same in every scenario.
+// 3.5) and 7.4.15 (Boot 4.2). The two lines send the same statements
+// in the scenarios below, and different ones while the provider
+// starts (jpa_provider.go, DECISIONS D34).
 //
 // Where it differs from DataSourceTransactionManager on the wire or in
 // what the application sees (rt/tx/README.md, "JpaTransactionManager"):
@@ -630,6 +632,11 @@ func NewJpaTransactionManagerArgs(args *JpaTransactionManagerArgs) (*tx.Manager,
 		if margs.RollbackOnCommitFailure, err = conf.boolean("rollback-on-commit-failure", false); err != nil {
 			return nil, err
 		}
+	}
+	// The provider's start runs as the bean is created. A nil data
+	// source is the configuration audit, which never connects.
+	if args.DataSource != nil {
+		primeJpaProvider(args.DataSource)
 	}
 	return tx.NewManager(margs), nil
 }

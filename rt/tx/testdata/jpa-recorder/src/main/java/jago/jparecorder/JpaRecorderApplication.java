@@ -105,6 +105,7 @@ public class JpaRecorderApplication implements CommandLineRunner {
                 scenarios.put("txjpa/" + e.getKey().substring(3), e.getValue());
             }
         }
+        ProviderStart.register(scenarios, url, username, password);
         scenarios.put("txjpa/jpa-wiring", c -> {
             c.note("transaction-manager-class", tm.getClass().getName());
             for (Class<?> type : List.of(PlatformTransactionManager.class, TransactionManager.class,

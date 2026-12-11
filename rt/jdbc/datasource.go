@@ -414,6 +414,10 @@ func (ds *DataSource) GetHikariPoolMXBean() *HikariPoolMXBean {
 // GetMaximumPoolSize is HikariDataSource.getMaximumPoolSize.
 func (ds *DataSource) GetMaximumPoolSize() int32 { return int32(ds.pool.MaxSize()) }
 
+// GetMinimumIdle is HikariDataSource.getMinimumIdle, after HikariCP has
+// applied its default (minimumIdle defaults to maximumPoolSize).
+func (ds *DataSource) GetMinimumIdle() int32 { return int32(ds.pool.MinIdle()) }
+
 func (m *HikariPoolMXBean) GetTotalConnections() int32 {
 	t, _, _, _ := m.pool.Counts()
 	return int32(t)

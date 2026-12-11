@@ -20,6 +20,10 @@ import (
 //     generated key column; 6.2 builds the statement and fails later.
 //   - The message of a failed String to Character conversion has two
 //     spaces before "has length" in 6.2 and one in 7.1.
+//   - Hibernate's start (6.6 on Boot 3.5, 7.4 on Boot 4.2) asks the
+//     schema twice on 6.6 and once on 7.4, and 7.4 also reads the
+//     default isolation from pg_settings and SHOW. Both cache the
+//     catalog on the one connection they borrow (DECISIONS D34).
 //
 // pgjdbc 42.7.11 and 42.7.14:
 //   - where a long batch is cut into groups sent before a Sync.

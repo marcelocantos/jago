@@ -67,6 +67,7 @@ func run(boot, java, gradle, variant string, only []string) error {
 		packs = []string{"txjpa"}
 		recorderName = "jpa-recorder"
 		extraArgs = []string{"--spring.jpa.hibernate.ddl-auto=none", "--spring.jpa.open-in-view=false"}
+		harness.ExtraLabels = append(harness.ExtraLabels, "jago-jdbc-jpa")
 	}
 
 	// Build and work files live under the scratch root, not in the

@@ -569,3 +569,36 @@ classification (empty validation query, `SET extra_float_digits`, `SET
 application_name`, catalogue lookups) stays, and an application query
 with exactly one of those texts is set aside with it: that, and a wrong
 victim PID, are named limits in the README rather than fixed.
+
+## D34. The JPA provider's start caches the catalog on one connection
+
+**Question.** A Boot application with spring-boot-starter-data-jpa
+sends `select current_catalog` once, at startup, on one pooled
+connection. pgjdbc caches the name on that connection, so a later
+`SimpleJdbcInsert` there does not ask again. The same insert on a
+connection the provider never borrowed asks between `getTables` and
+`getColumns`. Hibernate 6.6 and 7.4 do not send the same statements
+around that ask. An application without the provider sends none of
+this at startup.
+
+**Choice.** `NewJpaTransactionManager`, given a data source, borrows
+one connection after the pool's own first `SHOW TRANSACTION ISOLATION
+LEVEL` and runs the rest of what that line's provider sends, then
+returns the connection with the catalog cached. Spring Framework 6
+(Hibernate 6.6): `getSQLKeywords`, `select version()`,
+`select current_catalog`, `select current_schema()` twice. Spring
+Framework 7 (Hibernate 7.4): `getSQLKeywords`, `select version()`,
+`select current_schema()` once, `select current_catalog`, the
+`pg_settings` read of `default_transaction_isolation`, and `SHOW
+TRANSACTION ISOLATION LEVEL` again. `UseLibraryVersions` selects the
+line. Only the one connection is warmed: a second borrower still asks.
+A nil data source does not connect. Generated startup does this by
+creating the bean. Fixtures: `txjpa/jpa-provider-start` and
+`txjpa/jpa-provider-start-pool`, on both Boot lines.
+
+The pack's comparison sets `select current_catalog` aside with the
+other housekeeping. The fixture's note is what holds the cache: exactly
+one connection has it, the statement cache and the type-lookup
+statements and the field-metadata cache are empty, and the server
+parameters stored at connect match across the pool. The oracle
+classifies `select current_catalog` as a read.

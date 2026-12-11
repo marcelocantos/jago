@@ -72,6 +72,76 @@ it, the known keys are probed in kebab-case and camelCase.
   isolation are restored. A connection that raised SQL state `08xxx` (or
   one of HikariCP's other eviction states) is dropped.
 
+## What a framework's start leaves in the pool
+
+A request later depends on state a framework component left on a pooled
+connection at startup. Each of these is recorded and reproduced, or
+refused by name. What was not recorded is named that way.
+
+Recorded and reproduced:
+
+- **Hibernate's start**, when the application has the JPA provider.
+  `jdbc.NewJpaTransactionManager` borrows one connection and runs the
+  statements that start sends, then returns it with the catalog cached
+  (DECISIONS D34). A later `SimpleJdbcInsert` on that connection does
+  not send `select current_catalog`; the same insert on a connection
+  the provider never borrowed sends it between `getTables` and
+  `getColumns`. A new thread, with both connections idle, is given the
+  warmed one. An application without the provider does not do this: a
+  nil data source is not connected, and `NewTransactionManager` is
+  unchanged. Generated startup does this by creating the bean. There
+  is no second call.
+  Fixtures: `txjpa/jpa-provider-start` (HikariCP's default pool of 10)
+  and `txjpa/jpa-provider-start-pool` (a pool of two, then the first
+  insert, query and transaction on the warmed connection and on one it
+  did not use). Boot 3.5 is Hibernate 6.6.53; Boot 4.2 is Hibernate
+  7.4.15. After the pool's own first `SHOW TRANSACTION ISOLATION
+  LEVEL`, 6.6 sends `getSQLKeywords`, `select version()`,
+  `select current_catalog`, then `select current_schema()` twice. 7.4
+  sends `getSQLKeywords`, `select version()`, `select current_schema()`
+  once, `select current_catalog`, `SELECT setting FROM
+  pg_catalog.pg_settings WHERE name='default_transaction_isolation'`,
+  and `SHOW TRANSACTION ISOLATION LEVEL` again. On both lines exactly
+  one connection has the catalog cached (`jago` on this database).
+  Schema is not cached. The type-lookup statements, the field-metadata
+  cache and the statement cache are empty. The server parameters
+  stored at connect are the same on every connection.
+  `UseLibraryVersions` selects the line. The fixture tests call it.
+  Nothing in the generated startup does, so a Boot 4.2 service that
+  never calls it sends the 6.6 sequence. Both sequences cache the
+  catalog. The statements that differ are housekeeping to the oracle.
+- **HikariCP `connection-init-sql`**, already, on each new connection
+  (`jdbc/review-datasource-pool-options`).
+- **HikariCP's `isValid` check**, the empty validation query. It is
+  housekeeping, so a fixture does not compare it. Java sends it during
+  connection setup, before the first `SHOW`; the pool sends that
+  `SHOW` inside `open` and skips `isValid` while the connection is
+  younger than 500ms. Both texts are set aside.
+- **`SimpleJdbcInsert`'s metadata**, cached on the instance
+  (`compile`), so a later use of the same instance sends only the
+  insert. The catalog cache is per physical connection, which is the
+  state a new instance on a later request depends on.
+
+Refused by name, in `testdata/config/audit.yaml`:
+
+- `spring.sql.init.mode=always` (script initialisation is not
+  implemented). `never`, and `embedded` against a database that is not
+  embedded, run no scripts, so the script locations and the rest of
+  `spring.sql.init.*` do nothing unless mode is `always`.
+- `spring.datasource.hikari.connection-test-query`. The pack checks
+  with `isValid`.
+- `spring.datasource.hikari.health-check-properties`. Health checks
+  are not implemented.
+
+Not recorded:
+
+- **Flyway and Liquibase.** They are not on the JPA recorder's
+  classpath. `packs/catalog.yaml` names them as a migration framework
+  and gives them no model, and these packs do not run their statements.
+- **Actuator's `DataSourceHealthIndicator`.** It is not on the
+  recorder's classpath and not implemented here. A validation query
+  from the actuator is not reproduced.
+
 **On the wire** (`internal/pgwire`), as pgjdbc:
 
 - `?` placeholders become `$n` with pgjdbc's own parser (quotes,
@@ -219,7 +289,7 @@ JDBC scenarios: 175 `jdbc/` fixtures on each Boot line
 names the library versions and every scenario recorded alone, and
 `REFUSED.txt` lists the steps refused by name). The transaction
 scenarios (62, and the same 62 again with JpaTransactionManager plus
-two of its own) are described in [../tx/README.md](../tx/README.md).
+four of its own) are described in [../tx/README.md](../tx/README.md).
 The counts are under "What the acceptance claim rests on" below.
 
 Among them are matrices: `jdbc/r3-binary-matrix-*` (71 column types,
@@ -267,6 +337,12 @@ a match:
 - **Victim PIDs.** A wrong process id passed to `pg_terminate_backend`
   passes the comparison; what the transcript shows of the connection
   afterwards is the only check.
+- **`select current_catalog`.** The pack's comparison sets this text
+  aside with the other housekeeping, on both sides, including the ask
+  a connection makes the first time something needs the catalog.
+  `txjpa/jpa-provider-start` records which connections have it cached
+  after the provider's start, and that note is compared. The oracle
+  classifies the statement as a read and compares it.
 - **Pool timing.** The pool's housekeeper, connection lifetimes and
   keepalive checks follow HikariCP's schedule and its random variances,
   drawn independently: a Go and a Java pool do not retire or check a
@@ -291,8 +367,8 @@ a match:
 
 Counted separately, per Boot line (3.5 and 4.2 are the same):
 
-- **Fixtures.** 301 recorded fixtures per line: 175 `jdbc/`
-  (`testdata/fixtures/boot-<line>/`), 62 `tx/` and 64 `txjpa/`
+- **Fixtures.** 303 recorded fixtures per line: 175 `jdbc/`
+  (`testdata/fixtures/boot-<line>/`), 62 `tx/` and 66 `txjpa/`
   (`../tx/testdata/fixtures*/`). The getter matrix is 71 of the
   `jdbc/` fixtures, 22,540 steps.
 - **Matching values and named refusals.** Every fixture replays with no
@@ -305,7 +381,7 @@ Counted separately, per Boot line (3.5 and 4.2 are the same):
 - **Provenance.** Each fixture directory's `RECORDED.txt` names the
   library versions, the command of the full recording, and every
   scenario recorded alone afterwards with its command.
-- **Test events.** 316 passing named test events per line in
+- **Test events.** 318 passing named test events per line in
   `go test -v ./rt/jdbc/... ./rt/tx/...` (fixture subtests, their
   parent tests, and the unit and audit tests), none failing.These count Go test functions and
   subtests, not fixtures.

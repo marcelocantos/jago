@@ -55,10 +55,15 @@ A service with spring-boot-starter-data-jpa and an entity gets
 `JdbcTemplate`, `NamedParameterJdbcTemplate` and `JdbcClient` work runs
 on the connection of the transaction's Hibernate session.
 `jdbc.NewJpaTransactionManager(dataSource, env)` reproduces that path
-(rt/jdbc/jpa.go; DECISIONS D24). Every `tx/` scenario is recorded again
-with it as `txjpa/` (testdata/fixtures-jpa/), plus `txjpa/jpa-wiring`
-(the manager's settings and the beans beside it) and
-`txjpa/jpa-synchronizations`.
+(rt/jdbc/jpa.go; DECISIONS D24). Building it also runs the statements
+Hibernate's start runs on one pooled connection and caches that
+connection's catalog (rt/jdbc DECISIONS D34; the two lines differ, and
+the README there lists what else a framework's start leaves behind).
+Generated startup does this by creating the bean. Every `tx/` scenario
+is recorded again with it as `txjpa/` (testdata/fixtures-jpa/), plus
+`txjpa/jpa-wiring` (the manager's settings and the beans beside it),
+`txjpa/jpa-synchronizations`, `txjpa/jpa-provider-start` and
+`txjpa/jpa-provider-start-pool`.
 
 On the wire and in what the application sees, it is the same as
 `DataSourceTransactionManager` in the scenarios that do not touch the
@@ -102,9 +107,10 @@ None of these is modelled: an operation that uses one stays on Java.
 ## Evidence
 
 **Measured against real Spring**: 62 `tx/` scenarios on each Boot
-line (`testdata/fixtures/boot-3.5/` and `boot-4.2/`), and 64 `txjpa/`
+line (`testdata/fixtures/boot-3.5/` and `boot-4.2/`), and 66 `txjpa/`
 scenarios (the same 62 with JpaTransactionManager, plus
-`txjpa/jpa-wiring` and `txjpa/jpa-synchronizations`;
+`txjpa/jpa-wiring`, `txjpa/jpa-synchronizations`,
+`txjpa/jpa-provider-start` and `txjpa/jpa-provider-start-pool`;
 `testdata/fixtures-jpa/`, recorded with Hibernate ORM 6.6.53 on Boot
 3.5 and 7.4.15 on Boot 4.2), replayed by `go test ./rt/tx/...` through
 this pack and rt/jdbc against PostgreSQL in Docker and compared with

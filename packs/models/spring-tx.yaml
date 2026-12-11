@@ -276,7 +276,11 @@ beans:
   # JpaTransactionManager; DataSourceTransactionManagerAutoConfiguration
   # then backs off (@ConditionalOnMissingBean(TransactionManager)).
   # NewJpaTransactionManager refuses spring.jpa.open-in-view other than
-  # false and the spring.jpa keys it does not implement.
+  # false and the spring.jpa keys it does not implement. Building it
+  # also runs the provider's startup statements on one pooled
+  # connection and caches that connection's catalog (rt/jdbc
+  # DECISIONS D34). Generated startup does this by creating the bean;
+  # there is no second call.
   - type: org/springframework/transaction/PlatformTransactionManager
     go_type: "*tx.Manager"
     go: "jdbc.NewJpaTransactionManager($dep(javax/sql/DataSource), $env)"

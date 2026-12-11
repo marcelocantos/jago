@@ -2166,3 +2166,84 @@ translator's paused repair, the independent reruns of the reviewers'
 cases and the oracle's candidate-identity field, which need Claude or
 Codex sessions, wait for a window. That is a constraint on this pass's
 reach, recorded as such, not a judgement that the work is done.
+
+## J46. The third petclinic replay: the rt/jdbc fix was right for a service with no JVM left and wrong for the hybrid, and the oracle's housekeeping list is where the question belongs
+
+**What happened (measured).** After the two fixes of J45 landed
+(rt/jdbc 35110f6e, rt/web 5344819e) I rebuilt petclinic from 87d58ae4
+(build identity `41ae8374…`, provisional, all three operations
+converted) and ran the oracle's replay myself (cv job 2139; report
+`pilots/petclinic-rest/reports/replay-2026-12-11c.json`): **ERROR, 0
+passed, 16 failed, 1 error.** Worse than the second replay's 4 of 17.
+- Eleven cases fail first on the SQL channel, nine of them at
+  startup: reads expected 1, actual 2. `select current_catalog` is now
+  sent twice before the first request.
+- Five fail first on the HTTP channel exactly as before:
+  `application/json` where Spring writes `application/problem+json`.
+  The same exchanges have 118 further differences, among them a
+  `timestamp` printed to nine digits.
+- One case errored: the implementation exited before it was ready
+  (not yet diagnosed; one of seventeen starts).
+
+**Why the SQL result got worse, and what it shows.** The hybrid stand
+runs two processes against one database: the original JVM, which still
+boots in full and whose JPA provider still asks for the catalog at
+startup, and the Go binary, which has a connection pool of its own.
+The rt/jdbc fix made the Go pool do at startup what the provider does.
+For a service converted in full, with no JVM left, that is what the
+JVM did and it is right. In the hybrid it is a second copy of what
+the JVM beside it has already done. Before the fix the Go process
+asked for the catalog at its first insert, inside a request; after
+it, at startup. Either way the hybrid sends that statement once more
+than the JVM alone, because it has one more process with a driver in
+it. The generator maker's reading in J45 (and mine, in accepting it)
+was incomplete: it reasoned about the Go binary as if it replaced the
+JVM, and in this stand it stands beside it.
+
+**The question this raises.** In a strangler deployment the candidate
+always has more processes than the reference, each with its own pool
+and driver. What their drivers say to the database to set a session
+up cannot be compared one for one with a single JVM's. The oracle
+already sets such statements aside as housekeeping (`SET
+application_name`, the empty validity check, `SHOW TRANSACTION
+ISOLATION LEVEL`, `select current_schema()`, `select version()`: the
+Go pool's own start sent those in every replay and none was reported).
+`select current_catalog` is the one statement of that family it
+classes as a read and compares. It is pgjdbc's `getCatalog()`: it
+reads no relation, changes nothing, and what it returns is the
+database name the connection was opened with.
+
+**My ruling, and why I am not acting on it now.** I judge that
+`select current_catalog` belongs with its siblings in the oracle's
+housekeeping class, listed in the report's leniencies like them. But
+I am the architect of the thing the oracle is failing, the ruling
+would turn eleven FAILs into something else, and it changes the one
+authority the day after its review. So: nothing in the oracle is
+changed in this pass. The eleven SQL failures stand in the record as
+failures. The ruling goes to the oracle's maker as an item of 🎯T17,
+whose last criterion is an independent review that is not the maker's
+model; that reviewer is to be told the conflict of interest and asked
+whether a wrong port could hide behind the statement. If the owner
+or the reviewer disagrees, the alternative is for the hybrid's Go
+process to avoid the statement altogether (take the catalog from the
+connection URL, which is where the driver's answer comes from), which
+would be a deliberate departure from the driver's behaviour in rt/jdbc
+and would need its own evidence.
+
+**The rt/jdbc change stays.** It is recorded from real Spring on both
+lines, it is what a full conversion needs, and it does not make the
+hybrid's count worse than it was, only earlier.
+
+**The HTTP failures** are unchanged by the rt/web fix, whose maker had
+warned that the pack already answered correctly for petclinic's shape
+when called directly. So the cause is on the path the emitted binary
+takes and the pack's tests do not. Sent back to that maker with the
+replay's exchanges, with leave to follow it into the generator's web
+glue.
+
+**Reading.** Two replays, two fixes, and the count of passing cases
+went from 4 to 0. That is not regress: the second replay's four passes
+included cases that passed only because nothing they touched had been
+looked at yet. It is what closing in on a real service looks like when
+the judge is strict, and it is the reason the design puts the oracle
+ahead of everything else.

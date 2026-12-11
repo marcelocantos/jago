@@ -2500,3 +2500,61 @@ Jackson throws and the pack returns its own marker are counted as
 named refusals; the emitted `t == nil` branch is unreachable; the
 start check looks only at what cannot be written; on the partial-body
 path a later failure of the error body drops the partial.
+
+## J49. The security repair, checked against the reviewer's own cases by someone else: the bypass is closed; the check the repair added refuses two cases the review had served
+
+**What was done (measured, by a Grok 4.7 delegate that is not the
+repair's author; `docs/reviews/rt-security-repair-check.md`,
+c936ae9c, on tree 2d15bcaf).** The third reviewer's unmodified Java
+configuration, request lists and real-Spring recordings, replayed
+through the translator, rt/security and rt/web as they are now. The
+reviewer's harness had not been committed; the checker rebuilt one
+and lists every line it wrote. The application's chains given to the
+proxy (S32) came from the reviewer's own recorded `chains.txt` files,
+not from the Go side.
+
+- **r3, 80 exchanges on each of Boot 3.5, 4.0, 4.1, 4.2: 78 match, 2
+  other, 0 where Go admits what Spring denies, 0 the other way**, on
+  every line. The review had 77, 2 and 1 admit on the 4.x lines and
+  10 match, 70 other on 3.5. The bypass exchange (`r3.txt:211`,
+  `OPTIONS /z/secret/x` from a foreign origin) now answers as Spring
+  does on all four lines (403 on 3.5; 401 with Spring's body and
+  `WWW-Authenticate` on 4.x).
+- The two that still differ, neither an admit nor a deny: `GET /error`
+  (the harness's catch-all answers what Boot's error controller
+  answers; the review classed it as harness routing) and `OPTIONS
+  /z/other`: same status on each line, but on 3.5 Spring sends its
+  security headers on the 403 and Go only `Vary`, and on 4.x Go's
+  `Allow` lacks `TRACE` (and on 4.2 is ordered differently). **That
+  second one is a silent header difference, in rt/web's answer to
+  OPTIONS; it is not fixed.**
+- r3user, r3cookie, r3plain: all match on the two lines recorded.
+- Round 2 corpus: every exchange sent matches (1,379), SQL included,
+  with the same 40 refused by name as before. **Two profiles the
+  review had served are now refused at start on Boot 4.2 and their
+  406 exchanges were not sent:** `review-matrix` (Go builds a
+  `ContentSecurityPolicyNonceGeneratingFilter` on the chain for
+  `/api/review/open/csp/**` that Spring 7.2 did not build; the review
+  had measured that insertion and the answers still matched, 400 of
+  400) and `adv-method` (the reviewer's chains file for that line is
+  empty, so there is no witness to hold the proxy to).
+- The reviewer's configuration translates at master byte for byte as
+  it did then, with no diagnostic.
+
+**Reading.** The one required change of the third review is closed on
+the reviewer's own cases. The repair's central choice (J43: the proxy
+is held to the chains real Spring built, and refuses to start
+otherwise) did what it is for on `review-matrix`: it turned a filter
+the pack builds and Spring does not into a refusal by name. That
+filter did not change an answer in 400 exchanges, so the refusal
+costs coverage the pack had; it also names a real difference in how
+the pack decides when Spring Security 7.2 installs that filter, which
+is not diagnosed. `adv-method` is the price of requiring a witness:
+with none, nothing starts.
+
+**Status.** rt/security: repaired after rejection, checked against
+the reviewer's cases, not re-reviewed. The verdict of record stays
+REJECTED (J41). Not rerun: the path-pattern and encoder differentials
+(the repair's author reported them, J43). Named and not fixed: the
+7.2 nonce-filter decision; `Allow` and the 403's headers on `OPTIONS`
+(rt/web).

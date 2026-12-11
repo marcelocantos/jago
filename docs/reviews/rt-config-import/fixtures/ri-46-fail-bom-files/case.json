@@ -1,0 +1,9 @@
+{
+ "description": "Imported .properties and .yaml files starting with UTF-8 BOM",
+ "queries": [
+  "k",
+  "bom.prop",
+  "after.bom",
+  "bom.yaml"
+ ]
+}

@@ -1,0 +1,13 @@
+spring:
+  config:
+    activate:
+      on-cloud-platform: kubernetes
+cloud:
+  k8s: yes
+---
+spring:
+  config:
+    activate:
+      on-cloud-platform: cloud_foundry
+cloud:
+  cf: yes

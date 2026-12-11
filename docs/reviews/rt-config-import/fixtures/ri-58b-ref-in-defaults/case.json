@@ -1,0 +1,9 @@
+{
+ "description": "Refused kind optional:sm://my-secret declared in defaultProperties",
+ "defaults": {
+  "spring.config.import": "optional:sm://my-secret"
+ },
+ "queries": [
+  "k"
+ ]
+}

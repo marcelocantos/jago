@@ -1,0 +1,8 @@
+{
+ "description": "Relative classpath directory import inside a jar chaining to inner relative file",
+ "queries": [
+  "k",
+  "inner"
+ ],
+ "classpath_jar": true
+}

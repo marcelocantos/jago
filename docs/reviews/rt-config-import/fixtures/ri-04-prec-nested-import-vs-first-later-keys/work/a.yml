@@ -1,0 +1,6 @@
+spring:
+  config:
+    import: b.yml
+k1: a
+k2: a
+k3: a

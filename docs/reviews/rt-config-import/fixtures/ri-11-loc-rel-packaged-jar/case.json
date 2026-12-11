@@ -1,0 +1,11 @@
+{
+ "description": "Relative import inside a jar from spring.config.location=classpath:/sub/app.properties",
+ "args": [
+  "--spring.config.location=classpath:/sub/app.properties"
+ ],
+ "queries": [
+  "k",
+  "peer"
+ ],
+ "classpath_jar": true
+}

@@ -1,0 +1,11 @@
+{
+ "description": "Relative imports from a file reached via spring.config.location",
+ "args": [
+  "--spring.config.location=file:./custom/base.properties"
+ ],
+ "queries": [
+  "k",
+  "peer",
+  "other"
+ ]
+}

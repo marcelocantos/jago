@@ -1,0 +1,12 @@
+{
+ "description": "Import declared in application-dev.properties vs application.properties",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k",
+  "base.only",
+  "dev.only",
+  "extra.only"
+ ]
+}

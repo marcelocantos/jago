@@ -1,0 +1,17 @@
+{
+ "description": "on-profile on importing documents and inside imported multi-doc YAML",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k.dev",
+  "k.notdev",
+  "k.qa",
+  "k.base"
+ ],
+ "profile_exprs": [
+  "dev",
+  "!dev",
+  "qa"
+ ]
+}

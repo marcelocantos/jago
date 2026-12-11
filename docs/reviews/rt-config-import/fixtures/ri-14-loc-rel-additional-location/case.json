@@ -1,0 +1,11 @@
+{
+ "description": "Relative and classpath imports from a file reached via spring.config.additional-location",
+ "args": [
+  "--spring.config.additional-location=file:./add/"
+ ],
+ "queries": [
+  "k",
+  "local",
+  "cp"
+ ]
+}

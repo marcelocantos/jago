@@ -1,0 +1,6 @@
+{
+ "description": "Optional import with undefined placeholder (no default) and one with default",
+ "queries": [
+  "k"
+ ]
+}

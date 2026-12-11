@@ -1,0 +1,9 @@
+{
+ "description": "Missing mandatory import via defaultProperties",
+ "defaults": {
+  "spring.config.import": "nope.properties"
+ },
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "description": "on-cloud-platform on importing docs and inside imported YAML",
+ "environ": [
+  "KUBERNETES_SERVICE_HOST=10.0.0.1",
+  "KUBERNETES_SERVICE_PORT=443"
+ ],
+ "queries": [
+  "cloud.k8s",
+  "cloud.cf",
+  "cloud.base"
+ ]
+}

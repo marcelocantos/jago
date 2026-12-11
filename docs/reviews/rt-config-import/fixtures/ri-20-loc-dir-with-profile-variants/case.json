@@ -1,0 +1,12 @@
+{
+ "description": "Directory import containing base and two profile-specific files (properties and yml)",
+ "args": [
+  "--spring.profiles.active=dev,prod"
+ ],
+ "queries": [
+  "k",
+  "only.base",
+  "only.dev",
+  "only.prod"
+ ]
+}

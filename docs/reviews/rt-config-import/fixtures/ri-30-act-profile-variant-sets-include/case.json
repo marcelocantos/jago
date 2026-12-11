@@ -1,0 +1,9 @@
+{
+ "description": "Profile-specific variant of imported file sets spring.profiles.include (Boot rejects)",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

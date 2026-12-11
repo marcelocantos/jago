@@ -1,0 +1,12 @@
+{
+ "description": "Import declared in defaultProperties vs packaged application.properties",
+ "defaults": {
+  "shared": "def",
+  "spring.config.import": "from-def.properties"
+ },
+ "queries": [
+  "shared",
+  "only.cp",
+  "only.def"
+ ]
+}

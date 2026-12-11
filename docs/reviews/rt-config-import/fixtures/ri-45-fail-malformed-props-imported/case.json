@@ -1,0 +1,6 @@
+{
+ "description": "Import of a malformed .properties file with invalid unicode escape",
+ "queries": [
+  "k"
+ ]
+}

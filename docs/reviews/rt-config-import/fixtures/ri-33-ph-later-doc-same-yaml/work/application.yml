@@ -1,0 +1,6 @@
+spring:
+  config:
+    import: ${target.file}
+k: doc1
+---
+target.file: from-doc2.properties

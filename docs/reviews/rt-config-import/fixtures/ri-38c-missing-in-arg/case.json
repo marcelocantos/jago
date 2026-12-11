@@ -1,0 +1,9 @@
+{
+ "description": "Missing mandatory import via CLI argument",
+ "args": [
+  "--spring.config.import=nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

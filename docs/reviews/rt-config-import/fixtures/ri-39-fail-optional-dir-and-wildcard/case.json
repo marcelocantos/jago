@@ -1,0 +1,6 @@
+{
+ "description": "optional: on missing directory and missing wildcard directory",
+ "queries": [
+  "k"
+ ]
+}

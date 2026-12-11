@@ -1,0 +1,4 @@
+spring:
+  config:
+    import: "dir with space/café résumé.yaml"
+k: base

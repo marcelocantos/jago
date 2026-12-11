@@ -1,0 +1,11 @@
+{
+ "description": "Precedence of file import, env: import, and OS environment variable",
+ "environ": [
+  "EXTRA_CFG=shared=env-import\nk.env=env-import\n",
+  "K_ENV=os-env"
+ ],
+ "queries": [
+  "shared",
+  "k.env"
+ ]
+}

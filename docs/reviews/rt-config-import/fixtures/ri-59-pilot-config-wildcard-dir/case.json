@@ -1,0 +1,8 @@
+{
+ "description": "Pilot shape with oidc.properties only under ./config/*/ (./config/oidc/oidc.properties)",
+ "queries": [
+  "oidc.client-id",
+  "app"
+ ],
+ "classpath_jar": true
+}

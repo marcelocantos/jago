@@ -1,0 +1,24 @@
+{
+ "description": "Full precedence matrix across packaged, external doc1/doc2, profile file, imported file, imported profile variant, env, and CLI arg",
+ "args": [
+  "--spring.profiles.active=dev",
+  "--k.all=cli"
+ ],
+ "environ": [
+  "K_ALL=env",
+  "K_NOARG=env"
+ ],
+ "queries": [
+  "k.all",
+  "k.noarg",
+  "k.noenv",
+  "k.imp-vs-prof",
+  "k.imp-vs-doc2",
+  "k.doc2-vs-prof",
+  "k.impprof-vs-appprof",
+  "k.only-cp"
+ ],
+ "subs": [
+  "k"
+ ]
+}

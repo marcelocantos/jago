@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.on-not-found=ignore set in SPRING_APPLICATION_JSON",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"config\":{\"on-not-found\":\"ignore\"}}}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

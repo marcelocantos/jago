@@ -1,0 +1,8 @@
+{
+ "description": "Profile variant of imported file activated via spring.profiles.default=fallback",
+ "queries": [
+  "k",
+  "from.fb",
+  "from.def"
+ ]
+}

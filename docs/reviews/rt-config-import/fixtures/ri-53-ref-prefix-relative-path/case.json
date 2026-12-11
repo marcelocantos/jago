@@ -1,0 +1,6 @@
+{
+ "description": "Refused prefix followed by a relative path (optional:vault:relative/path)",
+ "queries": [
+  "k"
+ ]
+}

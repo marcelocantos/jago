@@ -1,0 +1,8 @@
+{
+ "description": "spring.config.import with spaces around commas",
+ "queries": [
+  "k",
+  "a",
+  "b"
+ ]
+}

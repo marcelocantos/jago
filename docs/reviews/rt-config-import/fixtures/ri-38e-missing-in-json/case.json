@@ -1,0 +1,9 @@
+{
+ "description": "Missing mandatory import via SPRING_APPLICATION_JSON",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"config\":{\"import\":\"nope.properties\"}}}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

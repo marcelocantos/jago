@@ -1,0 +1,6 @@
+{
+ "description": "Double optional prefix optional:optional:vault://secret/app",
+ "queries": [
+  "k"
+ ]
+}

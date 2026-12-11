@@ -1,0 +1,14 @@
+cloud:
+  base: 1
+---
+spring:
+  config:
+    activate:
+      on-cloud-platform: kubernetes
+    import: k8s.yml
+---
+spring:
+  config:
+    activate:
+      on-cloud-platform: heroku
+    import: missing-heroku.yml

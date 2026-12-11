@@ -1,0 +1,6 @@
+{
+ "description": "Optional import of a malformed YAML file must fail",
+ "queries": [
+  "k"
+ ]
+}

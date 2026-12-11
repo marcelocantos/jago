@@ -1,0 +1,9 @@
+{
+ "description": "Uppercase scheme optional:ENV:MY_CFG",
+ "environ": [
+  "MY_CFG=k=env\n"
+ ],
+ "queries": [
+  "k"
+ ]
+}

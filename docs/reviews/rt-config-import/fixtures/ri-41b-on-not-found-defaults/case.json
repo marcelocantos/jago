@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.on-not-found=ignore set in defaultProperties",
+ "defaults": {
+  "spring.config.on-not-found": "ignore"
+ },
+ "queries": [
+  "k"
+ ]
+}

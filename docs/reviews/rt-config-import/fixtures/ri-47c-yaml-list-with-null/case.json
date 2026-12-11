@@ -1,0 +1,8 @@
+{
+ "description": "YAML list import containing a null element between two valid imports",
+ "queries": [
+  "k",
+  "a",
+  "b"
+ ]
+}

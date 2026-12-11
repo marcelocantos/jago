@@ -1,0 +1,6 @@
+{
+ "description": "Uppercase prefix optional:RESOURCE:vault://secret/app",
+ "queries": [
+  "k"
+ ]
+}

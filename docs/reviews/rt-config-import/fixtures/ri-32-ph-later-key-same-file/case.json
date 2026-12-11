@@ -1,0 +1,7 @@
+{
+ "description": "Import placeholder referencing key defined later in the same properties file",
+ "queries": [
+  "k",
+  "target.file"
+ ]
+}

@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: a.yml
+k1: doc1
+---
+k1: doc2
+k2: doc2

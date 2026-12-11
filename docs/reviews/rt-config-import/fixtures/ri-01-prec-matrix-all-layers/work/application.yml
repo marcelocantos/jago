@@ -1,0 +1,18 @@
+spring:
+  config:
+    import: imp.yaml
+k:
+  all: ext-doc1
+  noarg: ext-doc1
+  noenv: ext-doc1
+  imp-vs-prof: ext-doc1
+  imp-vs-doc2: ext-doc1
+  doc2-vs-prof: ext-doc1
+  impprof-vs-appprof: ext-doc1
+---
+k:
+  all: ext-doc2
+  noarg: ext-doc2
+  noenv: ext-doc2
+  imp-vs-doc2: ext-doc2
+  doc2-vs-prof: ext-doc2

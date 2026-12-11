@@ -1,0 +1,16 @@
+{
+ "description": "[.yaml] hint on extensionless file and misleading .properties file with active profile dev",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k",
+  "raw.val",
+  "fake.base",
+  "fake.variant"
+ ],
+ "subs": [
+  "raw",
+  "fake"
+ ]
+}

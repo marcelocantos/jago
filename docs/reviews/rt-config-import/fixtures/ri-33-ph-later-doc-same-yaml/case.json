@@ -1,0 +1,7 @@
+{
+ "description": "Import placeholder in doc1 referencing key defined in unconditional doc2 of same YAML",
+ "queries": [
+  "k",
+  "target.file"
+ ]
+}

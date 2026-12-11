@@ -1,0 +1,7 @@
+{
+ "description": "Same file imported via 5 different path spellings",
+ "queries": [
+  "k",
+  "mid"
+ ]
+}

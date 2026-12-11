@@ -1,0 +1,8 @@
+{
+ "description": "Two imports b then a setting the same key",
+ "queries": [
+  "shared",
+  "only.a",
+  "only.b"
+ ]
+}

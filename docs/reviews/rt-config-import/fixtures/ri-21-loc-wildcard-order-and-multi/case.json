@@ -1,0 +1,10 @@
+{
+ "description": "*/ wildcard directory import with multiple subdirs (c, a, b, .hidden) checking sort order and dot-dirs",
+ "queries": [
+  "k",
+  "only.a",
+  "only.b",
+  "only.c",
+  "only.hidden"
+ ]
+}

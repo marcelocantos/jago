@@ -1,0 +1,6 @@
+{
+ "description": "spring.config.on-not-found=ignore set in an imported file before a missing mandatory import",
+ "queries": [
+  "k"
+ ]
+}

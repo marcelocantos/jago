@@ -1,0 +1,8 @@
+{
+ "description": "Pilot shape with oidc.properties only inside the jar at classpath:/config/oidc.properties",
+ "queries": [
+  "oidc.client-id",
+  "app"
+ ],
+ "classpath_jar": true
+}

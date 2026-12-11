@@ -1,0 +1,8 @@
+{
+ "description": "Relative imports from external ./config/application.properties including subdir and ..",
+ "queries": [
+  "k",
+  "sub",
+  "root"
+ ]
+}

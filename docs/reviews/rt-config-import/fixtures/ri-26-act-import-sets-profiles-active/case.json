@@ -1,0 +1,8 @@
+{
+ "description": "Non-profile imported file sets spring.profiles.active=dev and activates imp-dev.properties",
+ "queries": [
+  "k",
+  "from.impdev",
+  "from.appdev"
+ ]
+}

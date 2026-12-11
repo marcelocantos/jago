@@ -1,0 +1,8 @@
+{
+ "description": "Non-profile imported file sets spring.profiles.include=extra and activates imp-extra.properties",
+ "queries": [
+  "k",
+  "from.impextra",
+  "from.appextra"
+ ]
+}

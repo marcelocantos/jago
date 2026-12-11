@@ -1,0 +1,9 @@
+{
+ "description": "Imported multi-doc YAML where doc1 imports b.yml and doc2 overrides k",
+ "queries": [
+  "k",
+  "only.a1",
+  "only.a2",
+  "only.b"
+ ]
+}

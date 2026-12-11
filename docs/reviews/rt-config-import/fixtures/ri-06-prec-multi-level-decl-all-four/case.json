@@ -1,0 +1,16 @@
+{
+ "description": "Imports declared at arg, env, external file, and packaged file simultaneously",
+ "args": [
+  "--spring.config.import=arg-imp.properties"
+ ],
+ "environ": [
+  "SPRING_CONFIG_IMPORT=env-imp.properties"
+ ],
+ "queries": [
+  "shared",
+  "from.arg",
+  "from.env",
+  "from.ext",
+  "from.cp"
+ ]
+}

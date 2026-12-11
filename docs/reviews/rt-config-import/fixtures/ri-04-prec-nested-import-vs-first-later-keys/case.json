@@ -1,0 +1,8 @@
+{
+ "description": "Nested import declared in doc1 vs later doc2 keys of the first file",
+ "queries": [
+  "k1",
+  "k2",
+  "k3"
+ ]
+}

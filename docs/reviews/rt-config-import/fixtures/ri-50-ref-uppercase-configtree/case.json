@@ -1,0 +1,6 @@
+{
+ "description": "Uppercase scheme optional:CONFIGTREE:/run/secrets/",
+ "queries": [
+  "k"
+ ]
+}

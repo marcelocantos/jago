@@ -1,0 +1,9 @@
+{
+ "description": "Three-file import cycle a -\u003e b -\u003e c -\u003e a",
+ "queries": [
+  "shared",
+  "only.a",
+  "only.b",
+  "only.c"
+ ]
+}

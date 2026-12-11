@@ -1,0 +1,10 @@
+{
+ "description": "Import placeholder with default where target key is only defined in application-dev.properties",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k",
+  "from.prof"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "Missing mandatory import via SPRING_CONFIG_IMPORT environment variable",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

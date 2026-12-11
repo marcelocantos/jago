@@ -1,0 +1,7 @@
+k:
+  all: app-dev
+  noarg: app-dev
+  noenv: app-dev
+  imp-vs-prof: app-dev
+  doc2-vs-prof: app-dev
+  impprof-vs-appprof: app-dev

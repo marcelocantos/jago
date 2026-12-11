@@ -1,0 +1,10 @@
+{
+ "description": "Directory import via ../../shared/ from a nested spring.config.location",
+ "args": [
+  "--spring.config.location=file:./a/b/"
+ ],
+ "queries": [
+  "k",
+  "shared"
+ ]
+}

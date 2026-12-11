@@ -1,0 +1,6 @@
+{
+ "description": "Uppercase scheme optional:VAULT://secret/app",
+ "queries": [
+  "k"
+ ]
+}

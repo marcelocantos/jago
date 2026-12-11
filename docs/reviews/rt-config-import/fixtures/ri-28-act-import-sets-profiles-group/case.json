@@ -1,0 +1,11 @@
+{
+ "description": "Non-profile imported file defines spring.profiles.group.prod=db,cache",
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "k",
+  "from.db",
+  "from.cache"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "Refused kind declared inside an imported file that is itself optional",
+ "queries": [
+  "k",
+  "sub"
+ ]
+}

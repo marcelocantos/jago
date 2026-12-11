@@ -1,0 +1,10 @@
+{
+ "description": "Nested placeholder in import value combining file key and environment variable",
+ "environ": [
+  "NAME=nested"
+ ],
+ "queries": [
+  "k",
+  "outer"
+ ]
+}

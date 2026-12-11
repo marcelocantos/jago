@@ -1,0 +1,9 @@
+{
+ "description": "on-profile document imports file that sets spring.profiles.active (Boot rejects)",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

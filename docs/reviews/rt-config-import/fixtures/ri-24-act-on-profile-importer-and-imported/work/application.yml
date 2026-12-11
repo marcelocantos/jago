@@ -1,0 +1,14 @@
+k:
+  base: 1
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: imp.yml
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+    import: missing-prod.yml

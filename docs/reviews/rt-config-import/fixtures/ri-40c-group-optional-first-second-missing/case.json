@@ -1,0 +1,6 @@
+{
+ "description": "Semicolon group optional:present.properties;missing.properties (second member missing without own optional:)",
+ "queries": [
+  "k"
+ ]
+}

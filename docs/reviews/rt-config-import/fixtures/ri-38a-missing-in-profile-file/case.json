@@ -1,0 +1,9 @@
+{
+ "description": "Missing mandatory import in application-dev.properties",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

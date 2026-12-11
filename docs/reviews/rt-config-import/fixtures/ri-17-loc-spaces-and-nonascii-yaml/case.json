@@ -1,0 +1,7 @@
+{
+ "description": "Import path with spaces and non-ASCII UTF-8 characters declared in YAML",
+ "queries": [
+  "k",
+  "accent"
+ ]
+}

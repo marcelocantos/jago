@@ -2437,3 +2437,47 @@ leaves out. Both say the same thing: the handler's own code is the
 small part, and the strategy stands or falls on how cheaply what
 surrounds it can be shown not to matter. That re-examination is the
 owner's, with these two results in hand.
+
+**Addendum to J47: the review, the rework and the sixth replay.** I
+gave the changes of items 1, 2 and 4 to a reviewer that is not their
+author's model (Grok 4.7, a fresh session; the routing table's first
+choices, GPT-6.2 Astra and Claude Sonnet, were both in hot windows):
+`docs/reviews/j47-review.md`, 3478d508. **60be5358 REJECTED and
+e91211d8 REJECTED**, the two test and record commits accepted. The
+refusal I had written closed the path the oracle found and left its
+neighbours open, which the reviewer measured with a probe of every
+definition-error site:
+
+1. An rt/json error that is neither a `*WriteError` nor a `*json.Error`
+   (`Type.Unwritable`, `Type.Unreadable`, an encoding, a member name, a
+   creator fallback, an extended year) was still raised as a Java
+   exception that a handler can answer.
+2. Four definition errors that are the pack's own (an unimplemented
+   pattern letter on write and on read, an enum value or map key the
+   mapper does not know) were not marked.
+3. A failure writing Boot's error body was a raw panic, not a refusal.
+4. The error body's `rejectedValue` still carried the null String's
+   sentinel.
+
+It also found that a described type the pack cannot write (an
+interface, a bean with an unsupported property) was kept by the build
+and met only at run time. All of it is fixed in cac76648, with tests
+for items 1 and 4, and the generated program now refuses at start a
+described type rt/json cannot write. My J47 text above claimed more
+than the first commits did ("a gap is refused by name"); with cac76648
+it is true of every site the reviewer enumerated. The reviewer also
+confirmed what holds: a refusal cannot be recovered and turned into
+another answer between where it is raised and where it is answered
+(the transaction aspect can replace a non-Java panic only when
+rollback itself throws, and JSON is not written inside it); nothing
+depended on the removed synthesis; the describe list is in the build
+identity.
+
+Suites on a clean checkout of cac76648: `web-test` (cv job 2171) and
+`gen-test` (cv job 2172) pass, and the security pack's replay on the
+web container passes. **Sixth replay** (cv job 2174, clean checkout
+of cac76648, build identity `f125d0a3…`, provisional;
+`pilots/petclinic-rest/reports/replay-2026-12-11f.json`): **FAIL, 0
+passed, 17 failed, 0 errors**, the same single difference in every
+case as the fifth. The rework is sent for a re-check; by the stopping
+rule (J35) that re-check is the last review of this piece.

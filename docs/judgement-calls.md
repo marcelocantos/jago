@@ -2558,3 +2558,49 @@ REJECTED (J41). Not rerun: the path-pattern and encoder differentials
 (the repair's author reported them, J43). Named and not fixed: the
 7.2 nonce-filter decision; `Allow` and the 403's headers on `OPTIONS`
 (rt/web).
+
+## J50. The pipeline's repair, checked against the reviewer's own probes by someone else: seven findings closed on the reviewer's cases, two no longer reachable by them
+
+**What was done (measured, by a Grok 4.7 delegate that is not the
+repair's author; `docs/reviews/gen-repair-check.md`, 8ed0c9ce, on tree
+468ce91c).** The second reviewer's probe drivers under
+`docs/reviews/gen-round2/`, unmodified in what they check, against a
+jago built from master. Per finding of `gen-review-round2.md`:
+
+| Finding | On the frozen tree | Now |
+|---|---|---|
+| 1. An initializer installed from `main` | converted with no question; Go answered differently from Java | CLOSED: the build stops with questions naming the initializer |
+| 2. Wiring check says equal for different factory products | exit 0, "equal 3" | CHANGED: the reviewer's fixture installs that same initializer, so the build stops and writes no binary; the wiring check is never reached |
+| 3. Wiring check drops the reference configuration and exits 0 | exit 0 after refusing | CHANGED: not reached, for the same reason |
+| 4. Fingerprints survive the change that decides the answer | zero decisions voided | CLOSED |
+| 5. A report accepted without a recorded candidate build | accepted | CLOSED |
+| 6. Module name outside the build identity | same identity | CLOSED |
+| 7. An independent route listed as affected | listed | CLOSED |
+| 8. Petclinic's committed wiring report stale | 43 against 0 | CLOSED: the check starts the binary and reports 23 differences, exit 1 |
+| 9. The replacement question's observed field | an instruction | CLOSED |
+
+**Reading.** Nothing is still open on the reviewer's cases. For
+findings 2 and 3 that is weaker than it sounds: the wrong outcomes no
+longer occur because the fixtures cannot get as far as a binary, so
+the maker's fixes to the wiring check itself (it compares concrete
+products; it starts the binary as the witness started Spring) were
+not exercised by the reviewer's probes. They rest on the maker's own
+tests. I did not ask the checker to alter the fixtures to reach them:
+that would have been a new case, not the reviewer's.
+
+**What finding 8's rerun also says.** On petclinic the wiring check
+now runs against the real binary and reports 23 differences between
+what Spring registers and what the Go binary does. That is 🎯T8's
+question answered honestly for the demonstration service: not equal.
+
+**Not rerun.** The three generator and witness findings of the web
+packs' third review (the bare listener, map-shaped keys, the
+converters in the production witness); the review's two extra
+petclinic boots; four of its secondary drivers. The petclinic replays
+of J45 to J47 exercise the first of those three (Java-lane requests
+are served through the binary in every case) without being the
+reviewer's case for it.
+
+**Status.** Build pipeline and generators: repaired after rejection,
+checked against the reviewer's cases, not re-reviewed. 🎯T8 and 🎯T9
+stay NOT ACHIEVED (J39).

@@ -1,0 +1,22 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferEvents.java b/src/main/java/jago/fixture/ledger/TransferEvents.java
+--- a/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-11 13:26:33
+@@ -84,11 +84,17 @@
+         value.put("amount", t.amount());
+         value.put("createdAt", t.createdAt());
+         try {
++            String payload = json.writeValueAsString(value);
+             ProducerRecord<String, String> record =
+-                new ProducerRecord<>(props.topic(), null, t.from(), json.writeValueAsString(value));
++                new ProducerRecord<>(props.topic(), null, t.from(), payload);
+             record.headers().add("event-type", "transfer.completed".getBytes(StandardCharsets.UTF_8));
+             record.headers().add("tenant", t.tenant().getBytes(StandardCharsets.UTF_8));
+             kafka.send(record);
++            ProducerRecord<String, String> copy =
++                new ProducerRecord<>(props.topic(), null, t.to(), payload);
++            copy.headers().add("event-type", "transfer.completed".getBytes(StandardCharsets.UTF_8));
++            copy.headers().add("tenant", t.tenant().getBytes(StandardCharsets.UTF_8));
++            kafka.send(copy);
+         } catch (JsonProcessingException | RuntimeException e) {
+             log.warn("transfer {} committed but its event was not published: {}", t.id(), e.toString());
+         }

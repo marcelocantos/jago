@@ -1,0 +1,9 @@
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.7s ok
+jago-oracle: get-account                        4.7s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    4.3s ok
+jago-oracle: admin-list                         4.4s ok
+jago-oracle: transfer-ok                      1237.6s ERROR: the service was still active after 10m0s (timeouts.settleMax): 1 statements in flight

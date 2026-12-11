@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerStore.java b/src/main/java/jago/fixture/ledger/LedgerStore.java
+--- a/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-11 13:26:45
+@@ -62,7 +62,7 @@
+ 
+     /** Locks both accounts of a transfer in id order, so opposing transfers cannot deadlock. */
+     List<Account> lockAccounts(String tenant, String a, String b) {
+-        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? AND id IN (?, ?) ORDER BY id FOR UPDATE")
++        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? AND id IN (?, ?) ORDER BY id")
+             .param(tenant).param(a).param(b)
+             .query(LedgerStore::account).list();
+     }

@@ -1,0 +1,11 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:47
+@@ -97,6 +97,7 @@
+             throw new LedgerException.AccountNotFound(req.to());
+         }
+ 
++        store.findAccount(tenant, from.id());
+         Instant now = Instant.now().plus(clockSkew).truncatedTo(clockUnit);
+         Transfer t = new Transfer(newId(tenant, req), tenant, from.id(), to.id(), amount, "COMPLETED", now);
+         store.insertTransfer(t);

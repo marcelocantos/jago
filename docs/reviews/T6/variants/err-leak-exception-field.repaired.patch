@@ -1,0 +1,16 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/ErrorMapping.java b/src/main/java/jago/fixture/ledger/ErrorMapping.java
+--- a/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 13:26:39
+@@ -68,7 +68,11 @@
+     ResponseEntity<Map<String, Object>> storage(Exception e) {
+         // Logged: a store failure the oracle did not induce must be explainable from the log.
+         LoggerFactory.getLogger(ErrorMapping.class).warn("storage failure mapped to 503: {}", e.toString());
+-        return body(HttpStatus.SERVICE_UNAVAILABLE, "storage_unavailable", "the ledger store did not confirm the operation");
++        Map<String, Object> b = new LinkedHashMap<>();
++        b.put("error", "storage_unavailable");
++        b.put("message", "the ledger store did not confirm the operation");
++        b.put("exception", e.getClass().getSimpleName());
++        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(b);
+     }
+ 
+     private static ResponseEntity<Map<String, Object>> body(HttpStatus status, String code, String message) {

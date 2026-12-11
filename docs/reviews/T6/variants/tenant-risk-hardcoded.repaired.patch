@@ -1,0 +1,21 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/RiskClient.java b/src/main/java/jago/fixture/ledger/RiskClient.java
+--- a/src/main/java/jago/fixture/ledger/RiskClient.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/RiskClient.java	2026-12-11 13:26:29
+@@ -34,7 +34,7 @@
+ 
+     void check(String tenant, String from, String to, BigDecimal amount) {
+         Map<String, Object> body = new LinkedHashMap<>();
+-        body.put("tenant", tenant);
++        body.put("tenant", "t1");
+         body.put("from", from);
+         body.put("to", to);
+         body.put("amount", amount);
+@@ -43,7 +43,7 @@
+             answer = client.post()
+                 .uri("/risk/check")
+                 .contentType(MediaType.APPLICATION_JSON)
+-                .header(Tenants.HEADER, tenant)
++                .header(Tenants.HEADER, "t1")
+                 .body(body)
+                 .retrieve()
+                 .body(Answer.class);

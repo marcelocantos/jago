@@ -1,0 +1,46 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:32
+@@ -99,6 +99,22 @@
+ 
+         Instant now = Instant.now().plus(clockSkew).truncatedTo(clockUnit);
+         Transfer t = new Transfer(newId(tenant, req), tenant, from.id(), to.id(), amount, "COMPLETED", now);
++        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
++            @Override
++            public void afterCommit() {
++                Cache cache = caches.getCache(AccountQueries.CACHE);
++                if (cache != null) {
++                    for (String id : List.of(t.from(), t.to())) {
++                        cache.evict(AccountQueries.key(tenant, id));
++                    }
++                }
++            }
++
++            @Override
++            public void afterCompletion(int status) {
++                events.completed(t);
++            }
++        });
+         store.insertTransfer(t);
+ 
+         BigDecimal fromBalance = from.balance().subtract(amount);
+@@ -115,19 +131,6 @@
+         if (fromBalance.signum() < 0) {
+             throw new LedgerException.InsufficientFunds(from.id());
+         }
+-
+-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+-            @Override
+-            public void afterCommit() {
+-                Cache cache = caches.getCache(AccountQueries.CACHE);
+-                if (cache != null) {
+-                    for (String id : List.of(t.from(), t.to())) {
+-                        cache.evict(AccountQueries.key(tenant, id));
+-                    }
+-                }
+-                events.completed(t);
+-            }
+-        });
+         return t;
+     }
+ 

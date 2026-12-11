@@ -1,0 +1,17 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/ErrorMapping.java b/src/main/java/jago/fixture/ledger/ErrorMapping.java
+--- a/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 13:26:40
+@@ -41,7 +41,12 @@
+ 
+     @ExceptionHandler(LedgerException.AccountNotFound.class)
+     ResponseEntity<Map<String, Object>> accountNotFound(LedgerException e) {
+-        return body(HttpStatus.NOT_FOUND, "account_not_found", e.getMessage());
++        Map<String, Object> b = new LinkedHashMap<>();
++        b.put("error", "account_not_found");
++        b.put("message", e.getMessage());
++        return ResponseEntity.status(HttpStatus.NOT_FOUND)
++            .header("X-Error-Code", "account_not_found")
++            .body(b);
+     }
+ 
+     @ExceptionHandler(LedgerException.TransferNotFound.class)

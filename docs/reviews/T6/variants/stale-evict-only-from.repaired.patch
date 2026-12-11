@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:13
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-11 13:26:35
+@@ -121,7 +121,7 @@
+             public void afterCommit() {
+                 Cache cache = caches.getCache(AccountQueries.CACHE);
+                 if (cache != null) {
+-                    for (String id : List.of(t.from(), t.to())) {
++                    for (String id : List.of(t.from())) {
+                         cache.evict(AccountQueries.key(tenant, id));
+                     }
+                 }

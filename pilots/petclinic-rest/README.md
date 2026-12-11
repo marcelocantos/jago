@@ -20,29 +20,28 @@ clerk's suite and reference are in
 
 ## Result
 
-Measured on 11 December 2026 (`jago build -provisional -plan plan.json
-pilots/petclinic-rest/jago.yaml` with `JAGO_INPUTS` set, JDK 21, tree
-d17e9cce, build identity `cc526634…`; provisional because of the
+Measured on 11 December 2026 from tree 94314ff1 (`jago build -provisional
+-plan plan.json pilots/petclinic-rest/jago.yaml`, `JAGO_INPUTS` set, JDK
+21; build identity `4459ee99…`; provisional because of the 16
 participant assertions in [decisions.yaml](decisions.yaml)): the three
-operations under study convert. The binary is built and, started on the
-default port behind `jago hybrid` (a diagnostic, never given to the
-oracle), answers `POST /api/owners` and the visit operation in Go when
-the request accepts JSON only.
+operations under study convert and the binary serves them behind
+`jago hybrid`.
 
-| Operation | Stage reached | Stops, in order, with their owner |
+**Oracle.** `cv -d -label jago-gen-petclinic-replay2 petclinic-replay`
+(job 2085; `PILOT_JAR`, `JAVA_HOME`, `PETCLINIC_GO` set): the reference
+recorded again from the suite (17 cases), noise from three runs, then
+the replay against [stand-go.yaml](stand-go.yaml): **FAIL, 4 passed,
+13 failed, 0 errors**
+([reports/replay-2026-12-11b.json](reports/replay-2026-12-11b.json)).
+PASS: `owner-create-auth`, `owner-create-trailing-slash`,
+`owners-denied`, `owners-denied-variants`. Every FAIL's first diverging
+item is one of two:
+
+| Cases | First diverging item (oracle) | Reading |
 |---|---|---|
-| `GET /api/owners` | converted (stage 5); the binary builds | 1. **rt/web**: the binary refuses to start on Boot 4.2 for any `server.port` other than the default (`web: not implemented: server.port=…: no recording on Boot 4.2 shows it harmless for every value`; rt/web W45: the `harmless-4` family is not recorded on 4.1 or 4.2). 2. **rt/web**: a request that accepts YAML (no `Accept`, or `*/*`) goes to Java, although the mapping produces JSON only (`foreignConverter` matches the unmodelled converters' types against what the client accepts, not against what the mapping can produce); the suite sends no `Accept`. 3. **rt/web and rt/security**: binding `lastName` behind the security filter's request wrapper recurses until the stack overflows (`ServletRequest.GetParameter` → `Ctx.param` → `checkParameter` → the firewall's wrapper → `ServletRequest.GetParameter`). |
-| `POST /api/owners` | converted; served in Go with `Accept: application/json` (201, row written) | 1 and 2 as above |
-| `POST /api/owners/{ownerId}/pets/{petId}/visits` | converted; served in Go with `Accept: application/json` (201; 404 for a missing pet) | 1 and 2 as above |
-
-**Oracle.** `cv -d -label jago-gen-petclinic-replay petclinic-replay`
-(job 2035; `PILOT_JAR`, `JAVA_HOME`, `PETCLINIC_GO` set): the reference
-recorded again from the suite after its relabelling (corpus 02cad250),
-17 cases, noise from three runs, then the replay against
-[stand-go.yaml](stand-go.yaml): **ERROR, 0 passed, 0 failed, 17
-errors**, every case "the implementation exited before it was ready",
-the Go binary refusing `server.port` (stop 1). The report is
-[reports/replay-2026-12-11.json](reports/replay-2026-12-11.json).
+| `owner-create`, `visit-rollback` | sql, item 3, at `/sql`: expected the `INSERT … RETURNING "id"`, actual `"select current_catalog"` | The reference sends `select current_catalog` at startup (step -1, connection 1, every case: measured in the recording): the JPA provider's start asks pgjdbc the catalog on a pooled connection, so the request's insert finds it cached. The Go binary's pool never went through that start, and rt/jdbc (faithful to pgjdbc) asks at the first insert. This refutes the provisional assertion `participant:…HibernateJpaConfiguration#entityManagerFactory` (the provider changes something the operations observe); the fix belongs to rt/jdbc (the pool as the provider's start leaves it, G4), or the operations stay on Java. |
+| `owner-create-readback`, `owner-create-unknown-field`, `owner-create-content-type`, `visit-ok`, `visit-unknown-owner`, `owner-create-concurrent` | sql, at `/reads`: expected 2 (4), actual 3 (5) | the same extra `select current_catalog` |
+| `owner-create-invalid`, `owner-create-forbidden`, `visit-invalid`, `owner-create-ack-lost`, `owner-create-commit-dropped` | http, item 0, at `/headers/Content-Type`: expected `"application/problem+json"`, actual `"application/json"` | the advice's `ResponseEntity<ProblemDetail>`, written by rt/web (`Ctx.Entity` → `writeProblem` → `selectMediaType`) for a request with no `Accept`: Spring's Jackson converter produces `application/problem+json` for a ProblemDetail. rt/web. Also on these: the body's `timestamp` (the advice's `Instant.now()`) has millisecond precision written with nine digits (`…17.687000000Z`) where the reference has six: rt/java's clock and rt/json's instant format. |
 
 ## The wiring check (T8)
 

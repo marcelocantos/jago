@@ -2107,3 +2107,62 @@ while the security pack's web replay ran against it (it passed; the
 replay's result follows that package's state, as S31 already says).
 
 **Reversal cost.** None.
+
+## J45. The first oracle verdict on converted code is FAIL, 4 of 17, and that is the result the design wanted to be able to produce
+
+**What happened (measured).** On 11 December the build converted three
+operations of spring-petclinic-rest (`GET /api/owners`,
+`POST /api/owners`, `POST /api/owners/{ownerId}/pets/{petId}/visits`),
+the Go binary served them behind the hybrid stand with the other 34
+operations on Java, and the oracle replayed the frozen suite's 17
+cases against a reference recorded again from the relabelled suite
+(cv job 2085; report `pilots/petclinic-rest/reports/replay-2026-12-11b.json`;
+build identity `4459ee99…`, made with `-provisional`). Verdict: **FAIL,
+4 passed, 13 failed, 0 errors.** The first replay, hours earlier, was
+ERROR on all 17 (the binary did not start).
+
+**What the failures are.** Two causes account for all thirteen first
+diverging items.
+- Eight cases, SQL channel: Go sends `select current_catalog` before
+  its first insert; the JVM sent it once at startup, when the JPA
+  provider asked the driver for the catalog on a pooled connection,
+  and never again. This refutes a decision: the generator's maker had
+  asserted, provisionally, that the JPA provider's `entityManagerFactory`
+  changes nothing these operations observe. The oracle says it does.
+- Five cases, HTTP channel: the application's exception handler
+  returns a `ProblemDetail` and Spring writes it as
+  `application/problem+json`; Go wrote `application/json`.
+- Behind those, not yet anyone's first item: the error body's
+  timestamp has millisecond precision printed to nine digits where the
+  JVM's has six.
+
+**How I read it.** Not as the product working: no converted operation
+has passed its cases, 🎯T10 and 🎯T1 are nowhere near achieved, and
+sixteen provisional assertions by one maker stood behind the build
+with no independent check (one of them is now refuted, which is what
+provisional was for). But it is the first time the whole chain ran on
+a real service (witness, sweep, decisions, translator, packs,
+generator, hybrid stand, oracle) and the first time the one authority
+judged converted code. It judged it wrong in two specific, small,
+attributable ways that no pack's own tests and no review had found,
+on the same day that four independent reviews rejected four pieces on
+cases of their own. Both facts point the same way: per-operation
+replay against the real JVM is what tells the truth here, and the
+packs' own evidence does not stand in for it.
+
+**Choice.** Nothing was changed to make a case pass. The two causes go
+to the owners of the pieces: the pool's state after the JPA provider's
+start to `rt/jdbc`, the `ProblemDetail` content type to `rt/web`. The
+refuted assertion stays in the decisions file as recorded until the
+pack reproduces the provider's effect; then it is re-examined, not
+re-asserted.
+
+**Allowance.** At this point the Claude plan's weekly window turned
+hot (85%, resetting 14 December) and Codex's had been hot since the
+morning. The owner's routing rule says to skip a hot provider. The two
+fixes therefore go to Grok 4.7 makers, fresh to those packages, each
+with the oracle's own diverging item as its reproduction; the
+translator's paused repair, the independent reruns of the reviewers'
+cases and the oracle's candidate-identity field, which need Claude or
+Codex sessions, wait for a window. That is a constraint on this pass's
+reach, recorded as such, not a judgement that the work is done.

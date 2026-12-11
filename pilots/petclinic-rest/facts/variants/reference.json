@@ -13967,15 +13967,15 @@
   "Management Server"
  ],
  "properties": {
-  "local.management.port": "62788",
-  "local.server.port": "62788",
+  "local.management.port": "64768",
+  "local.server.port": "64768",
   "logging.level.org.springframework": "INFO",
   "petclinic.security.enable": "true",
   "server.port": "0",
   "server.servlet.context-path": "/petclinic/",
-  "spring.application.pid": "59967",
+  "spring.application.pid": "38696",
   "spring.datasource.password": "petclinic",
-  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34282/petclinic",
+  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34459/petclinic",
   "spring.datasource.username": "petclinic",
   "spring.docker.compose.enabled": "false",
   "spring.docker.compose.profiles.active": "postgres",
@@ -41402,7 +41402,39 @@
        "*/*"
       ]
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41410,75 +41442,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41541,7 +41537,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41549,75 +41577,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41679,7 +41671,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41687,75 +41711,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41817,7 +41805,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41825,75 +41845,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41955,7 +41939,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -41963,75 +41979,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -42095,7 +42075,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -42103,75 +42115,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },
@@ -42237,7 +42213,63 @@
        "application/*+json"
       ]
      },
+     "java.lang.Void": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": true,
       "mediaTypes": [
        "application/json",
@@ -42247,128 +42279,67 @@
      "org.springframework.http.ProblemDetail": {
       "supported": true,
       "mediaTypes": [
-       "application/problem+json"
+       "application/json",
+       "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
        "application/*+json"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/problem+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/json",
-       "application/*+json"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": true,
       "mediaTypes": [
        "application/json",
@@ -42468,7 +42439,55 @@
        "application/yaml"
       ]
      },
+     "java.lang.Void": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
@@ -42476,109 +42495,59 @@
      },
      "org.springframework.http.ProblemDetail": {
       "supported": true,
-      "mediaTypes": []
+      "mediaTypes": [
+       "application/yaml"
+      ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
       ]
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": true,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": true,
-      "mediaTypes": [
-       "application/yaml"
-      ]
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": true,
       "mediaTypes": [
        "application/yaml"
@@ -42666,7 +42635,39 @@
       "supported": false,
       "mediaTypes": []
      },
+     "java.lang.Void": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
      "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springdoc.api.ErrorMessage": {
       "supported": false,
       "mediaTypes": []
      },
@@ -42674,75 +42675,39 @@
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
       "supported": false,
       "mediaTypes": []
      },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
-      "supported": false,
-      "mediaTypes": []
-     },
-     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
       "supported": false,
       "mediaTypes": []
      },

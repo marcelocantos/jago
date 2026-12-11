@@ -684,12 +684,13 @@ func jagoRun(args []string) (status int) {
 	if err := w.register(app, mvc); err != nil {
 		return jagoRefuse("%v", err)
 	}
-	port := "8080"
-	if v, ok := env.Get("server.port"); ok && v != "" {
-		port = v
+	// The listener honours server.port and server.address (rt/web's
+	// ListenAddress rejects a port Boot's binder would).
+	addr, err := web.ListenAddress(env.Get)
+	if err != nil {
+		return jagoRefuse("%v", err)
 	}
-	host, _ := env.Get("server.address")
-	ln, err := net.Listen("tcp", net.JoinHostPort(host, port))
+	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return jagoRefuse("%v", err)
 	}

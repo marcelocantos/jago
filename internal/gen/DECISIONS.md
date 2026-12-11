@@ -844,6 +844,18 @@ docs/reviews/rt-web-review-round3.md), in the generator's paths:
   its body, an `Optional` body about its content), and
   `getSupportedMediaTypes(class)`. **Limit:** Spring asks about the
   returned value's runtime class, the witness about the declared one.
+  **Keys (corrected):** the facts are keyed as rt/web looks them up,
+  with `ResponseEntity`/`HttpEntity` taken off a return type and
+  `Optional`/`HttpEntity`/`RequestEntity` off a body type, repeatedly,
+  from the type's spelling; the first version keyed them by the whole
+  declared type, so a wrapped type's fact was never found.
+  `TestConverterFactKeysAreWhatTheWebPackReads` (seed variant `advice`:
+  a converter carrying the witness's facts under the keys it wrote is
+  consulted for `ResponseEntity<List<Greeting>>` and an `Optional<String>`
+  body; it fails on the old keys).
+- **The listener.** The emitted main listens where `web.ListenAddress`
+  says (`server.port`, `server.address`), which refuses a port Boot's
+  binder would (`TestListenAddressRefusesABadPort`).
   `TestConverterInventoryIsRequiredAndChecked`: the seed's witness
   records Jackson writing `Greeting` as JSON and the String converter
   not writing it; with an XML converter added and no facts, `Accept:

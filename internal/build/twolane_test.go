@@ -217,7 +217,10 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 	if status, why := ask(nil); status != http.StatusNotImplemented || !strings.Contains(why, "MappingJackson2XmlHttpMessageConverter") {
 		t.Errorf("Accept: application/xml with no facts: %d %q, want a 501 whose body names the converter", status, why)
 	}
-	if status, why := ask(map[string]any{"seed.web.Greeting": map[string]any{"supported": false, "mediaTypes": []any{}}}); status == http.StatusNotImplemented || why != "" {
+	cannot := map[string]any{"supported": false, "mediaTypes": []any{}}
+	// The answer to Accept: application/xml is a 406, whose error body
+	// the converter could also write unless the facts say it cannot.
+	if status, why := ask(map[string]any{"seed.web.Greeting": cannot, "java.util.Map<java.lang.String, java.lang.Object>": cannot, "org.springframework.http.ProblemDetail": cannot}); status == http.StatusNotImplemented || why != "" {
 		t.Errorf("Accept: application/xml when the converter cannot write the type: %d %q, want an answer from Go", status, why)
 	}
 }
@@ -286,6 +289,128 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 		gs, gb := get(t, goPort, path)
 		if js != gs || jb != gb {
 			t.Errorf("%s: JVM %d %q, Go %d %q\n%s", path, js, jb, gs, gb, stderr.String())
+		}
+	}
+}
+
+// TestConverterFactKeysAreWhatTheWebPackReads: the witness keys its
+// converter facts as rt/web looks them up (a ResponseEntity return and an
+// Optional body with the wrapper taken off). An unmodelled converter
+// added to the advice variant's facts carries, under the keys the witness
+// wrote, the String converter's canWrite (it cannot write
+// List<Greeting>) and the byte-array converter's canRead (it cannot read
+// a String): rt/web then answers both requests itself, where without the
+// facts, or with facts under other keys, it would send them to Java (a
+// 501 with no Java service).
+func TestConverterFactKeysAreWhatTheWebPackReads(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	adviceSeed.build(t, "advice")
+	data, err := os.ReadFile(filepath.Join(adviceSeed.facts, "default.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var facts map[string]any
+	json.Unmarshal(data, &facts)
+	byClass := map[string]map[string]any{}
+	for _, c := range facts["mvc"].(map[string]any)["messageConverters"].([]any) {
+		cm := c.(map[string]any)
+		byClass[cm["class"].(string)] = cm
+	}
+	stringConv := byClass["org.springframework.http.converter.StringHttpMessageConverter"]
+	bytesConv := byClass["org.springframework.http.converter.ByteArrayHttpMessageConverter"]
+	if _, ok := stringConv["canWrite"].(map[string]any)["java.util.List<seed.web.Greeting>"]; !ok {
+		t.Fatalf("the witness has no canWrite fact keyed java.util.List<seed.web.Greeting>: %v", stringConv["canWrite"])
+	}
+	if _, ok := bytesConv["canRead"].(map[string]any)["java.lang.String"]; !ok {
+		t.Fatalf("the witness has no canRead fact keyed java.lang.String: %v", bytesConv["canRead"])
+	}
+	root, _ := filepath.Abs(filepath.Join("testdata", "seedapp", "src", "advice", "java"))
+	statuses := func(withFacts bool) (int, int) {
+		var f map[string]any
+		json.Unmarshal(data, &f)
+		mvc := f["mvc"].(map[string]any)
+		c := map[string]any{"class": "org.example.FakeXmlHttpMessageConverter", "mediaTypes": []any{"application/xml"}}
+		if withFacts {
+			c["canWrite"], c["canRead"] = stringConv["canWrite"], bytesConv["canRead"]
+		}
+		// Ahead of the others, so that Spring would consult it first.
+		mvc["messageConverters"] = append([]any{c}, mvc["messageConverters"].([]any)...)
+		dir := t.TempDir()
+		out, _ := json.Marshal(f)
+		os.WriteFile(filepath.Join(dir, "default.json"), out, 0o644)
+		mk := func(dec string) *Manifest {
+			m, _ := manifest(t, adviceSeed.jar, dec)
+			m.Facts = dir
+			m.SourceRoots = append(m.SourceRoots, root)
+			return m
+		}
+		_, err := Build(mk(decisionsFile("")), &Options{Version: "test", Provisional: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) || questionByID(qe.Questions, "op:GET /env") == nil {
+			t.Fatalf("want the GET /env question, got %v", err)
+		}
+		res, err := Build(mk(strings.Replace(decisionsFile(""), seed.envFP, questionByID(qe.Questions, "op:GET /env").Fingerprint, 1)), &Options{Version: "test", Provisional: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, op := range res.State.Plan.Operations {
+			if (op.Name == "GET /entity" || op.Name == "POST /echo") && op.Lane != "go" {
+				t.Fatalf("%s did not convert: %s", op.Name, op.Reason)
+			}
+		}
+		port := freePort(t)
+		bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", port))
+		bin.Dir = t.TempDir()
+		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
+		if err := bin.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer bin.Process.Kill()
+		waitPort(t, port, time.Minute)
+		do := func(req *http.Request) int {
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp.Body.Close()
+			if resp.StatusCode == http.StatusNotImplemented && resp.Header.Get("X-Jago-Not-Converted") == "" {
+				t.Fatalf("a 501 that does not say it was not converted")
+			}
+			return resp.StatusCode
+		}
+		get, _ := http.NewRequest("GET", fmt.Sprintf("http://127.0.0.1:%d/entity", port), nil)
+		get.Header.Set("Accept", "application/xml")
+		post, _ := http.NewRequest("POST", fmt.Sprintf("http://127.0.0.1:%d/echo", port), strings.NewReader("<x/>"))
+		post.Header.Set("Content-Type", "application/xml")
+		return do(get), do(post)
+	}
+	if w, r := statuses(false); w != http.StatusNotImplemented || r != http.StatusNotImplemented {
+		t.Errorf("with no facts: GET /entity %d, POST /echo %d; want both sent to Java (501)", w, r)
+	}
+	if w, r := statuses(true); w == http.StatusNotImplemented || r == http.StatusNotImplemented {
+		t.Errorf("with the witness's facts: GET /entity %d, POST /echo %d; want both answered here (the facts' keys are not the ones rt/web reads)", w, r)
+	}
+}
+
+// TestListenAddressRefusesABadPort: the emitted main listens where
+// rt/web's ListenAddress says, which refuses a server.port Boot's binder
+// would (the inline version passed it to net.Listen).
+func TestListenAddressRefusesABadPort(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, _ := manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, port := range []string{"http", "70000"} {
+		cmd := exec.Command(res.Binary, "--server.port="+port)
+		cmd.Dir = t.TempDir()
+		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
+		out, err := cmd.CombinedOutput()
+		if err == nil || !strings.Contains(string(out), "is not a port number") {
+			t.Errorf("--server.port=%s: %v\n%s", port, err, out)
 		}
 	}
 }

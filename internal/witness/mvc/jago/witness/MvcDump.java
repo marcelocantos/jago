@@ -239,11 +239,10 @@ public final class MvcDump {
             }
             r.put("parameters", params);
             r.put("returns", hm.getMethod().getGenericReturnType().getTypeName());
-            types.writes.put(hm.getMethod().getGenericReturnType().getTypeName(), hm.getMethod().getGenericReturnType());
+            types.write(hm.getMethod().getGenericReturnType());
             for (MethodParameter mp : hm.getMethodParameters()) {
                 if (mp.hasParameterAnnotation(org.springframework.web.bind.annotation.RequestBody.class)) {
-                    types.reads.put(mp.getGenericParameterType().getTypeName(), mp.getGenericParameterType());
-                    types.readContext.put(mp.getGenericParameterType().getTypeName(), hm.getBeanType());
+                    types.read(mp.getGenericParameterType(), hm.getBeanType());
                 }
             }
             types.handlerReturns(hm.getBeanType());
@@ -344,10 +343,49 @@ public final class MvcDump {
             }
         }
 
+        /**
+         * A return type, keyed as rt/web looks it up: ResponseEntity and HttpEntity taken off,
+         * repeatedly, from the type's spelling (rt/web returnKinds, nestedType).
+         */
+        void write(java.lang.reflect.Type t) {
+            org.springframework.core.ResolvableType rt = org.springframework.core.ResolvableType.forType(t);
+            String key = t.getTypeName();
+            for (String inner; (inner = nested(key, "org.springframework.http.ResponseEntity", "org.springframework.http.HttpEntity")) != null; ) {
+                key = inner;
+                rt = rt.as(org.springframework.http.HttpEntity.class).getGeneric(0);
+            }
+            writes.put(key, rt.getType());
+        }
+
+        /**
+         * A @RequestBody type, keyed as rt/web looks it up: Optional, HttpEntity and
+         * RequestEntity taken off, repeatedly (rt/web readKinds).
+         */
+        void read(java.lang.reflect.Type t, Class<?> context) {
+            org.springframework.core.ResolvableType rt = org.springframework.core.ResolvableType.forType(t);
+            String key = t.getTypeName();
+            for (String inner; (inner = nested(key, "java.util.Optional", "org.springframework.http.HttpEntity", "org.springframework.http.RequestEntity")) != null; ) {
+                key = inner;
+                rt = rt.getGeneric(0);
+            }
+            reads.put(key, rt.getType());
+            readContext.put(key, context);
+        }
+
+        /** The type argument of a spelling "C<T>" for one of the classes, else null. */
+        static String nested(String t, String... classes) {
+            for (String c : classes) {
+                if (t.startsWith(c + "<") && t.endsWith(">")) {
+                    return t.substring(c.length() + 1, t.length() - 1).trim();
+                }
+            }
+            return null;
+        }
+
         void handlerReturns(Class<?> type) {
             for (Method m : type.getMethods()) {
                 if (AnnotatedElementUtils.findMergedAnnotation(m, ExceptionHandler.class) != null) {
-                    writes.put(m.getGenericReturnType().getTypeName(), m.getGenericReturnType());
+                    write(m.getGenericReturnType());
                 }
             }
         }
@@ -463,9 +501,8 @@ public final class MvcDump {
     /**
      * Whether a converter can write (or read) a type, as Spring MVC 6.2 and 7 ask it: a
      * GenericHttpMessageConverter with the generic type and the class, a SmartHttpMessageConverter
-     * with the ResolvableType, any other with the class; a ResponseEntity or HttpEntity asked about
-     * its body type, an Optional @RequestBody about its content. The media types are
-     * getSupportedMediaTypes(class). Spring asks about the
+     * with the ResolvableType, any other with the class; the type arrives with its entity or
+     * Optional wrapper taken off (ConverterTypes). The media types are getSupportedMediaTypes(class). Spring asks about the
      * returned value's runtime class; this asks about the declared one. Null when the converter
      * throws: the fact is then absent and rt/web assumes the converter's own media types.
      */
@@ -473,12 +510,6 @@ public final class MvcDump {
     private static Map<String, Object> converterFact(org.springframework.http.converter.HttpMessageConverter c, java.lang.reflect.Type type, Class<?> context, boolean write) {
         try {
             org.springframework.core.ResolvableType rt = org.springframework.core.ResolvableType.forType(type);
-            if (write && org.springframework.http.HttpEntity.class.isAssignableFrom(rt.toClass())) {
-                rt = rt.as(org.springframework.http.HttpEntity.class).getGeneric(0);
-            }
-            if (!write && rt.toClass() == java.util.Optional.class) {
-                rt = rt.getGeneric(0); // an optional @RequestBody is read as its content
-            }
             java.lang.reflect.Type target = rt.getType();
             Class<?> raw = rt.toClass();
             boolean supported;

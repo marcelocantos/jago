@@ -604,7 +604,19 @@ func (c *Ctx) readBody() []byte {
 	return c.body
 }
 
+// param is a request parameter as the dispatcher reads it: through the
+// wrapper a filter passed on, which may answer differently (refused).
 func (c *Ctx) param(name string) ([]string, bool) {
+	v, ok := c.containerParam(name)
+	c.checkParameter(name, v, ok)
+	return v, ok
+}
+
+// containerParam is a request parameter as the container's own request
+// answers it. It never asks a wrapper: the wrapper may delegate to the
+// container's request (getParameter of ServletRequest), and the dispatcher's
+// read through the wrapper is the one checkParameter compares with this.
+func (c *Ctx) containerParam(name string) ([]string, bool) {
 	if c.badParam != nil && c.route != nil {
 		// Read by a handler's argument: the container's exception.
 		panic(c.badParam)
@@ -614,7 +626,6 @@ func (c *Ctx) param(name string) ([]string, bool) {
 		panic(c.badParam)
 	}
 	v, ok := c.params[name]
-	c.checkParameter(name, v, ok)
 	return v, ok
 }
 
@@ -934,6 +945,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (a *App) filtered(c *Ctx, rest func()) (thrown any) {
 	defer func() {
 		if r := recover(); r != nil {
+			if w, ok := r.(wrapperRefusal); ok {
+				c.refuseWrapped(w.what)
+				return
+			}
 			if _, _, _, ok := a.describe(r); !ok {
 				panic(r)
 			}

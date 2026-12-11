@@ -600,6 +600,10 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   `X-Jago-Not-Converted`, naming the wrapper method); a filter
   registration whose dispatcher types, order or URL patterns the hook
   cannot honour fails at registration (`webjava.Registration`);
+  a wrapper that **delegates** `getParameter` to the container's request
+  (rt/security's firewall wrapper) is fine: the container's request answers
+  from the container's parameters and never asks the wrapper back
+  (`TestWrapperDelegatesGetParameter`, DECISIONS W48);
 - **configuration**: every property under a prefix the packs own that is
   neither honoured nor on the harmless list, set to anything but Spring's
   default ("Configuration properties", below);

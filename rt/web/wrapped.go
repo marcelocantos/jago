@@ -193,6 +193,11 @@ func (c *Ctx) wrapped(in any) {
 	c.lk = lk
 }
 
+// wrapperRefusal is what a read through a request wrapper panics with when
+// the wrapper answers differently from the container (checkParameter): the
+// request is then refused by name (filtered).
+type wrapperRefusal struct{ what string }
+
 // refuseWrapped answers a request whose wrapper changes what this
 // package reads from the container's request, by name.
 func (c *Ctx) refuseWrapped(what string) {
@@ -219,7 +224,7 @@ func (c *Ctx) checkParameter(name string, values []string, ok bool) {
 		want = values[0]
 	}
 	if got := g.GetParameter(name); got != want {
-		panic(fmt.Errorf("web: not implemented: a filter's request wrapper answers getParameter(%q) with %q where the container's request has %q", name, got, want))
+		panic(wrapperRefusal{fmt.Sprintf("getParameter(%q) answers %q, the container's request has %q", name, got, want)})
 	}
 }
 

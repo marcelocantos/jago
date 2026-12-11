@@ -156,7 +156,7 @@ func (r *ServletRequest) GetParameter(name string) string {
 	if r.dispatch == DispatchError {
 		return NullString
 	}
-	vs, ok := r.c.param(name)
+	vs, ok := r.c.containerParam(name)
 	if !ok || len(vs) == 0 {
 		return NullString
 	}

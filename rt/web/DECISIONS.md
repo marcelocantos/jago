@@ -555,3 +555,20 @@ harmless / refused: 3.5 33/119/168, 4.0 31/121/128, 4.1 32/119/137,
 4.2 32/119/144. **Residue.** The probes record that Spring listens where it is
 told; that the generated main does is the generator's to check against
 `ListenAddress`.
+
+## W48. The container's request answers getParameter from the container
+
+**Choice.** `ServletRequest.GetParameter` answers from the container's
+parameters (`Ctx.containerParam`) and never asks the wrapper a filter passed
+on; only the dispatcher's own read (`Ctx.param`, argument binding and
+conditions) goes through the wrapper and is compared with the container's
+answer (`checkParameter`). A wrapper that delegates, as rt/security's
+firewalled request does, used to come straight back to `GetParameter`:
+`TestWrapperDelegatesGetParameter` reproduced the stack overflow, on all four
+lines. A wrapper that answers differently is refused by name: 501 with
+`X-Jago-Not-Converted` and the parameter in the text (it was a bare panic).
+**Swept** (no other re-entry): `GetHeader` and `GetMethod` read the original
+request, `GetAttribute` the request's attribute map, `GetRequestURI`,
+`GetQueryString` and `GetServletPath` fixed fields, `GetSession` the
+request's session; the container's request has no body reader. The test calls
+each through a delegating wrapper.

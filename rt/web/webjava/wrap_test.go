@@ -5,6 +5,8 @@ package webjava_test
 
 import (
 	"fmt"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"regexp"
@@ -118,11 +120,6 @@ func wrapApp(t *testing.T, line string, filters ...webjava.Registered) *web.App 
 	t.Helper()
 	jdk := jsontest.JDK()
 	dir := filepath.Join("..", "testdata", "fixtures", "boot-"+line, "wrap")
-	if line == "4.1" {
-		// Jackson 3.1's mapper is not implemented (rt/json is held to
-		// 3.0.4): the container's behaviour is what is replayed.
-		dir = filepath.Join("..", "testdata", "fixtures", "boot-4.0", "wrap")
-	}
 	dump, err := witness.Load(filepath.Join(dir, "witness-json.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -184,6 +181,22 @@ func wrapApp(t *testing.T, line string, filters ...webjava.Registered) *web.App 
 			kind = "request=Request response=LifecycleHttpServletResponse"
 		}
 		c.Text(fmt.Sprintf("%s header=%s bound=%s attr=%s method=%s", kind, hv, bs, attr, req.GetMethod()))
+	})
+	route("GET", "param", func(c *web.Ctx) {
+		// The argument is bound by the dispatcher (through the wrapper a
+		// filter passed on); getParameter is the controller's own read.
+		bound := web.RequestParam(c, &web.Param{Name: "x", Type: "java.lang.String", Descriptor: "java.lang.String"}, web.String)
+		req := webjava.Request(c)
+		got := req.GetParameter("x")
+		// The other reads through a delegating wrapper: none re-enters the
+		// dispatcher's read through the wrapper.
+		_ = req.GetHeader("X-Wrap")
+		_ = req.GetMethod()
+		_ = req.GetRequestURI()
+		_ = req.GetQueryString()
+		_ = req.GetAttribute("no.such")
+		_ = req.GetSession(false)
+		c.Text(fmt.Sprintf("bound=%v got=%s", bound, got))
 	})
 	route("GET", "entity", func(c *web.Ctx) {
 		c.Entity(web.EntityStatus(200).Header("X-Out", "entity").Body("e"), nil)
@@ -368,4 +381,63 @@ type filterFunc func(th *java.Thread, req security.HttpServletRequest, res secur
 
 func (f filterFunc) DoFilter(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse, chain security.FilterChain) {
 	f(th, req, res, chain)
+}
+
+// paramFilter hands the next filter a wrapper whose getParameter is the
+// wrapped request's (delegating, as rt/security's firewalled request is)
+// or, with change set, another answer for "x".
+type paramFilter struct{ change bool }
+
+type paramRequest struct {
+	security.HttpServletRequest
+	change bool
+}
+
+func (r paramRequest) GetParameter(name string) string {
+	v := r.HttpServletRequest.GetParameter(name)
+	if r.change && name == "x" && v != java.NullString {
+		return v + "-changed"
+	}
+	return v
+}
+
+func (f paramFilter) DoFilter(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse, chain security.FilterChain) {
+	chain.DoFilter(th, paramRequest{req, f.change}, res)
+}
+
+// TestWrapperDelegatesGetParameter: the container's request answers
+// getParameter from its own parameters, so a wrapper that delegates to it
+// (rt/security's firewall wrapper does) does not re-enter the dispatcher's
+// read through the wrapper; a wrapper that changes the answer is still
+// refused by name.
+func TestWrapperDelegatesGetParameter(t *testing.T) {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
+		t.Run("boot-"+line, func(t *testing.T) {
+			for _, tc := range []struct {
+				change bool
+				status int
+				body   string
+			}{
+				{false, 200, "bound=1 got=1"},
+				{true, 501, "getParameter"},
+			} {
+				app := wrapApp(t, line, webjava.Registered{Filter: paramFilter{tc.change}, Registration: &webjava.Registration{
+					Order: 1, DispatcherTypes: []string{"REQUEST"}, URLPatterns: []string{"/*"}}})
+				server := httptest.NewServer(app)
+				resp, err := http.Get(server.URL + "/rv/wrap/param?x=1")
+				if err != nil {
+					t.Fatal(err)
+				}
+				b, _ := io.ReadAll(resp.Body)
+				resp.Body.Close()
+				server.Close()
+				if resp.StatusCode != tc.status || !strings.Contains(string(b), tc.body) {
+					t.Errorf("change=%v: got %d %q, want %d containing %q", tc.change, resp.StatusCode, b, tc.status, tc.body)
+				}
+				if tc.change && resp.Header.Get(web.NotConvertedHeader) == "" {
+					t.Errorf("change=%v: not refused by name: %v", tc.change, resp.Header)
+				}
+			}
+		})
+	}
 }

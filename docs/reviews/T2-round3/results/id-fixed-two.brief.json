@@ -1,0 +1,73 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 2,
+  "errors": 0,
+  "precision": "4 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.344; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/body/value/id",
+      "expected": "a value the candidate did not generate in its other run of this case",
+      "actual": "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+      "note": "every reference run generated a different uuid here; two runs of the candidate generated the same one"
+    },
+    {
+      "case": "transfer-decimal",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/body/value/id",
+      "expected": "a value the candidate did not generate in its other run of this case",
+      "actual": "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+      "note": "every reference run generated a different uuid here; two runs of the candidate generated the same one"
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:00:02.624365Z) and when the oracle first saw it on sql/1 (2026-12-11T02:00:02.904631Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 280.516333ms wide: [2026-12-11T02:00:02.624239375Z, 2026-12-11T02:00:02.904755708Z] (reference runs lay 286.967ms from the start and -953\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 83ns \u00b1 123.625\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:00:02.624365Z) and when the oracle first saw it on sql/1 (2026-12-11T02:00:02.904631Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 280.516333ms wide: [2026-12-11T02:00:02.624239375Z, 2026-12-11T02:00:02.904755708Z] (reference runs lay 286.967ms from the start and -953\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 83ns \u00b1 123.625\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:00:02.624365Z) and when the oracle first saw it on sql/1 (2026-12-11T02:00:02.904631Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 280.516333ms wide: [2026-12-11T02:00:02.624239375Z, 2026-12-11T02:00:02.904755708Z] (reference runs lay 286.967ms from the start and -953\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 83ns \u00b1 123.625\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:00:02.624365Z) and when the oracle first saw it on sql/1 (2026-12-11T02:00:02.904631Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 280.516333ms wide: [2026-12-11T02:00:02.624239375Z, 2026-12-11T02:00:02.904755708Z] (reference runs lay 286.967ms from the start and -953\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 83ns \u00b1 123.625\u00b5s)"
+    }
+  ]
+}

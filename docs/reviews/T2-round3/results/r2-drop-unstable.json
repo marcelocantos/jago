@@ -1,0 +1,28 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/ref-ok)",
+  "candidate": "ledger-review-drop-message (/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/rec-r2-drop-unstable)",
+  "result": "error",
+  "passed": 0,
+  "failed": 0,
+  "errors": 1,
+  "cases": [
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "error",
+      "error": "the noise file marks message unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
+    }
+  ],
+  "repeat": "/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/rec-r2-drop-unstable.repeat",
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "limits": [
+    "in-process state (caches, sessions, pools), logs, metrics, timing and latency: seen only through what they change on a compared channel",
+    "database work after the service stops, outbound calls to anything but a declared HTTP stub, non-HTTP protocols, HTTPS, other brokers",
+    "connection numbers, prepared-statement names, and whether a statement used the simple or extended protocol (a statement with its values written into its text differs by text)",
+    "the kind of a transport failure beyond refused, closed without an answer, or timed out",
+    "interleavings other than the one each parallel group took and the ones held schedules fix",
+    "work the service schedules more than timeouts.settleQuiet after its last observed activity (the service is stopped)"
+  ]
+}

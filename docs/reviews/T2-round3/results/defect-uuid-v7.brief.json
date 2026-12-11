@@ -1,0 +1,116 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.19; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/headers/Location",
+      "expected": "/transfers/2385bbc3-e144-408c-b764-8b2856996e75",
+      "actual": "/transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003",
+      "note": "a generated UUID of version 4 became \"01a262cf-6c6d-7003-9ec2-75e1d3675003\""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 1,
+      "path": "/params/0",
+      "expected": "uuid:2385bbc3-e144-408c-b764-8b2856996e75",
+      "actual": "uuid:01a262cf-6c6d-7003-9ec2-75e1d3675003",
+      "note": "a generated UUID of version 4 became \"01a262cf-6c6d-7003-9ec2-75e1d3675003\""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "message",
+      "index": 0,
+      "path": "/value/value/transferId",
+      "expected": "2385bbc3-e144-408c-b764-8b2856996e75",
+      "actual": "01a262cf-6c6d-7003-9ec2-75e1d3675003",
+      "note": "a generated UUID of version 4 became \"01a262cf-6c6d-7003-9ec2-75e1d3675003\""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "state",
+      "index": 7,
+      "path": "/row/transfer_id",
+      "expected": "uuid:2385bbc3-e144-408c-b764-8b2856996e75",
+      "actual": "uuid:01a262cf-6c6d-7003-9ec2-75e1d3675003",
+      "note": "a generated UUID of version 4 became \"01a262cf-6c6d-7003-9ec2-75e1d3675003\""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:54:50.260009Z) and when the oracle first saw it on sql/1 (2026-12-11T01:54:50.606862Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 347.147966ms wide: [2026-12-11T01:54:50.259859356Z, 2026-12-11T01:54:50.607007322Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -3.322\u00b5s \u00b1 144.322\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:54:50.260009Z) and when the oracle first saw it on sql/1 (2026-12-11T01:54:50.606862Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 347.147966ms wide: [2026-12-11T01:54:50.259859356Z, 2026-12-11T01:54:50.607007322Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -3.322\u00b5s \u00b1 144.322\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:54:50.260009Z) and when the oracle first saw it on sql/1 (2026-12-11T01:54:50.606862Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 347.147966ms wide: [2026-12-11T01:54:50.259859356Z, 2026-12-11T01:54:50.607007322Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -3.322\u00b5s \u00b1 144.322\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:54:50.260009Z) and when the oracle first saw it on sql/1 (2026-12-11T01:54:50.606862Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 347.147966ms wide: [2026-12-11T01:54:50.259859356Z, 2026-12-11T01:54:50.607007322Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -3.322\u00b5s \u00b1 144.322\u00b5s)"
+    }
+  ]
+}

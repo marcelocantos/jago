@@ -1,0 +1,11 @@
+REPLAY1_START Fri Dec 11 12:15:14 AEDT 2026
+12:15  up 2 days,  6:19, 1 user, load averages: 84.43 76.44 82.80
+JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+neighbours:
+ID  STATE      EXIT  POOL  STARTED           LABEL                                                                     DIR                                                              ARGS
+2039  running    -   -  2026-12-11 11:59  gouml parity t3/fix-ledger-boundary-checks @87304d81                    /Users/marcelo/.t3/worktrees/gouml/t3-49afa307-3ed45218007d8daf                   -- make parity
+2047  running    -   -  2026-12-11 12:10  pigeon: TestTamper loop (LAN flake hunt, debug build)                   /Users/marcelo/.t3/worktrees/pigeon/t3-26fd4276-18d6db698f171cd7/c/test/csdke2e   -- /tmp/pigeon-t99-loop.sh
+2049  running    -   -  2026-12-11 12:12  pigeon: kotlin-c dg-dup-all flake hunt                                  /Users/marcelo/.t3/worktrees/pigeon/t3-26fd4276-18d6db698f171cd7                  -- /tmp/pigeon-t99-kdup.sh
+2050  running    -   -  2026-12-11 12:12  gouml verify e86bff10 T28 guard + T1.4.20                               /Users/marcelo/work/github.com/marcelocantos/gouml                                -f /Users/marcelo/.local/share/gouml-coordinator/gouml.cvfile -B verify
+REPLAY1_POLL Fri Dec 11 12:25:04 AEDT 2026
+12:25  up 2 days,  6:29, 1 user, load averages: 62.69 106.33 110.81

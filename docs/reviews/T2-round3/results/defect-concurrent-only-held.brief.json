@@ -1,0 +1,47 @@
+{
+  "exit": 0,
+  "result": "pass",
+  "passed": 1,
+  "failed": 0,
+  "errors": 0,
+  "precision": "3 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.271; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "concurrent-held",
+      "op": "POST /transfers",
+      "result": "pass",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers"
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "case": "concurrent-held",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:interleaved began (2026-12-11T01:57:32.527894Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:32.817255Z); precision: 6 fractional digits in some reference run, 5 here (tested across the replay, ",
+      "residual": "window 289.617001ms wide: [2026-12-11T01:57:32.527771833Z, 2026-12-11T01:57:32.817388834Z] (reference runs lay 287.529ms from the start and -868\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 12.667\u00b5s \u00b1 120.167\u00b5s)"
+    },
+    {
+      "case": "concurrent-held",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:interleaved began (2026-12-11T01:57:32.527894Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:32.817255Z); precision: 6 fractional digits in some reference run, 5 here (tested across the replay, ",
+      "residual": "window 289.617001ms wide: [2026-12-11T01:57:32.527771833Z, 2026-12-11T01:57:32.817388834Z] (reference runs lay 287.529ms from the start and -868\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 12.667\u00b5s \u00b1 120.167\u00b5s)"
+    },
+    {
+      "case": "concurrent-held",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:interleaved began (2026-12-11T01:57:32.527894Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:32.817255Z); precision: 6 fractional digits in some reference run, 5 here (tested across the replay, ",
+      "residual": "window 289.617001ms wide: [2026-12-11T01:57:32.527771833Z, 2026-12-11T01:57:32.817388834Z] (reference runs lay 287.529ms from the start and -868\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 12.667\u00b5s \u00b1 120.167\u00b5s)"
+    },
+    {
+      "case": "concurrent-held",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:interleaved began (2026-12-11T01:57:32.527894Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:32.817255Z); precision: 6 fractional digits in some reference run, 5 here (tested across the replay, ",
+      "residual": "window 289.617001ms wide: [2026-12-11T01:57:32.527771833Z, 2026-12-11T01:57:32.817388834Z] (reference runs lay 287.529ms from the start and -868\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 12.667\u00b5s \u00b1 120.167\u00b5s)"
+    }
+  ]
+}

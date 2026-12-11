@@ -1,0 +1,45 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "rows": [
+    {
+      "case": "list-accounts",
+      "op": "GET /accounts",
+      "result": "fail",
+      "covered": [
+        "GET /accounts"
+      ],
+      "dispatched": [
+        "GET /accounts"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/body/value/0/balance",
+      "expected": "100.0",
+      "actual": "5.0",
+      "note": ""
+    },
+    {
+      "case": "list-accounts",
+      "op": "GET /accounts",
+      "result": "fail",
+      "covered": [
+        "GET /accounts"
+      ],
+      "dispatched": [
+        "GET /accounts"
+      ],
+      "channel": "sql",
+      "index": 0,
+      "path": "/sql",
+      "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 ORDER BY id",
+      "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1",
+      "note": ""
+    }
+  ],
+  "windows": []
+}

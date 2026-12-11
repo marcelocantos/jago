@@ -1,0 +1,11 @@
+# Apply patches onto a copy of oracle/fixture/ledger (the frozen tree at
+# d17e9cce), then:
+#   JAVA_HOME=$(/usr/libexec/java_home -v 21) gradle bootJar
+# Stands under stands/ pass the jar as ${env:DEFECT_JAR} or ${env:STOCK_JAR}.
+# Record a narrow reference with the stock stand first, derive noise, then:
+#   jago-oracle replay --suite oracle/fixture/ledger/suite.yaml \
+#     --stand stands/<stand>.yaml --ref <ref> --noise <noise> \
+#     --report <report>.json
+# D27 suites are stands/suite-mislabel.yaml and stands/suite-broad.yaml.
+# They need schema.sql and seed.sql in the same directory (copied from the fixture).
+# A mislabelled case is an error (exit 2). GET /{a}/{b} on get-account passes (exit 0).

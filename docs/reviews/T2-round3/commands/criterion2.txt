@@ -1,0 +1,25 @@
+# Frozen tree d17e9cce, binary built with GOWORK=off into the scratch dir.
+# JAVA_HOME is Temurin 21. Load was recorded in results/*-start.txt.
+
+# record (cv 2036, exit 0, 24 cases)
+jago-oracle record \
+  --suite oracle/fixture/ledger/suite.yaml \
+  --stand oracle/fixture/ledger/stand-jvm.yaml \
+  --out rec/ref
+
+# noise, two controls (cv 2041, exit 0)
+jago-oracle noise \
+  --suite oracle/fixture/ledger/suite.yaml \
+  --stand oracle/fixture/ledger/stand-jvm.yaml \
+  --ref rec/ref --out rec/noise.json
+
+# one full replay (cv 2051, exit 0, 24 passed)
+jago-oracle replay \
+  --suite oracle/fixture/ledger/suite.yaml \
+  --stand oracle/fixture/ledger/stand-jvm.yaml \
+  --ref rec/ref --noise rec/noise.json \
+  --report results/replay1.json --recording rec/replay1
+
+# two at once (cv 2064 and 2065, both exit 0, 24 passed, broker-down included)
+jago-oracle replay ... --report results/replayA.json --recording rec/replayA
+jago-oracle replay ... --report results/replayB.json --recording rec/replayB

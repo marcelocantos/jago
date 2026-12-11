@@ -1,0 +1,112 @@
+--- /Volumes/Storage/worktrees/jago-review-oracle3/oracle/fixture/ledger/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-11 11:48:19
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-11 12:01:56
+@@ -9,6 +9,7 @@
+ import java.time.Instant;
+ import java.time.OffsetDateTime;
+ import java.time.ZoneOffset;
++import java.time.temporal.ChronoUnit;
+ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.List;
+@@ -33,10 +34,12 @@
+     private static final String ACCOUNT_COLUMNS = "SELECT id, tenant, owner, balance, updated_at FROM accounts";
+     private final JdbcClient jdbc;
+     private final boolean reversed;
++    private final Defects defects;
+ 
+-    public LedgerStore(JdbcClient jdbc, @Value("${ledger.list-order:asc}") String listOrder) {
++    public LedgerStore(JdbcClient jdbc, @Value("${ledger.list-order:asc}") String listOrder, Defects defects) {
+         this.jdbc = jdbc;
+         this.reversed = "reversed".equals(listOrder);
++        this.defects = defects;
+     }
+ 
+     Optional<Account> findAccount(String tenant, String id) {
+@@ -46,27 +49,63 @@
+     }
+ 
+     List<Account> listAccounts(String tenant) {
+-        List<Account> out = new ArrayList<>(jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? ORDER BY id")
+-            .param(tenant)
+-            .query(LedgerStore::account).list());
+-        if (reversed) {
++        // list-free: the application no longer imposes an order, and the rows
++        // are handed back reversed so the change is not an accident of the heap.
++        String sql = defects.is("list-free")
++            ? ACCOUNT_COLUMNS + " WHERE tenant = ?"
++            : ACCOUNT_COLUMNS + " WHERE tenant = ? ORDER BY id";
++        List<Account> out = new ArrayList<>(jdbc.sql(sql).param(tenant).query(LedgerStore::account).list());
++        if (reversed || defects.is("list-free")) {
+             Collections.reverse(out);
+         }
+         return out;
+     }
+ 
+     List<Account> allAccounts() {
+-        return jdbc.sql(ACCOUNT_COLUMNS + " ORDER BY tenant, id")
+-            .query(LedgerStore::account).list();
++        List<Account> out = new ArrayList<>(jdbc.sql(ACCOUNT_COLUMNS + " ORDER BY tenant, id")
++            .query(LedgerStore::account).list());
++        // admin-order: SQL still imposes tenant, id order; the response does not.
++        if (defects.is("admin-order")) {
++            Collections.reverse(out);
++        }
++        return out;
+     }
+ 
+     /** Locks both accounts of a transfer in id order, so opposing transfers cannot deadlock. */
+-    List<Account> lockAccounts(String tenant, String a, String b) {
+-        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? AND id IN (?, ?) ORDER BY id FOR UPDATE")
+-            .param(tenant).param(a).param(b)
+-            .query(LedgerStore::account).list();
++    List<Account> lockAccounts(String tenant, String a, String b, boolean swapBinds, boolean noLock) {
++        if (swapBinds) {
++            String tmp = a;
++            a = b;
++            b = tmp;
++        }
++        String sql = ACCOUNT_COLUMNS + " WHERE tenant = ? AND id IN (?, ?) ORDER BY id";
++        if (!noLock) {
++            sql += " FOR UPDATE";
++        }
++        return jdbc.sql(sql).param(tenant).param(a).param(b).query(LedgerStore::account).list();
+     }
+ 
++    /** An extra read inside the caller's transaction. The rows are discarded. */
++    void peek(String tenant, String id) {
++        jdbc.sql("SELECT id FROM accounts WHERE tenant = ? AND id = ?").param(tenant).param(id).query(String.class).list();
++    }
++
++    /** The statement the oracle classifies as driver housekeeping. */
++    void selectOne() {
++        jdbc.sql("SELECT 1").query(Integer.class).list();
++    }
++
++    /** First statement of the open transaction: repeatable read instead of read committed. */
++    void setRepeatableRead() {
++        jdbc.sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ").update();
++    }
++
++    /** Rewrites a column the transfer response never carries. */
++    void tamperEntryTenant(UUID transfer, String account) {
++        jdbc.sql("UPDATE entries SET tenant = ? WHERE transfer_id = ? AND account_id = ?")
++            .param("tampered").param(transfer).param(account).update();
++    }
++
+     void insertTransfer(Transfer t) {
+         jdbc.sql("INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) "
+                 + "VALUES (?, ?, ?, ?, ?, ?, ?)")
+@@ -106,7 +145,11 @@
+         return rs.getObject(column, OffsetDateTime.class).toInstant();
+     }
+ 
+-    private static OffsetDateTime odt(Instant i) {
+-        return OffsetDateTime.ofInstant(i, ZoneOffset.UTC);
++    private OffsetDateTime odt(Instant i) {
++        if (defects.is("zone-shift")) {
++            i = i.plus(10, ChronoUnit.HOURS);
++        }
++        ZoneOffset zone = defects.is("zone-same") ? ZoneOffset.ofHours(10) : ZoneOffset.UTC;
++        return OffsetDateTime.ofInstant(i, zone);
+     }
+ }

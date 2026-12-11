@@ -1,0 +1,46 @@
+{
+  "exit": 0,
+  "result": "pass",
+  "passed": 1,
+  "failed": 0,
+  "errors": 0,
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "rows": [
+    {
+      "case": "get-account",
+      "op": "GET /accounts/{id}",
+      "result": "pass",
+      "covered": [
+        "GET /accounts/a1",
+        "GET /accounts/b1",
+        "GET /accounts/zz"
+      ],
+      "dispatched": [
+        "GET /accounts/a1",
+        "GET /accounts/b1",
+        "GET /accounts/zz"
+      ],
+      "info": [
+        {
+          "channel": "sql",
+          "path": "/session/TimeZone",
+          "expected": "Australia/Melbourne",
+          "actual": ""
+        },
+        {
+          "channel": "sql",
+          "path": "/session/DateStyle",
+          "expected": "ISO",
+          "actual": ""
+        },
+        {
+          "channel": "sql",
+          "path": "/session/client_encoding",
+          "expected": "UTF8",
+          "actual": ""
+        }
+      ]
+    }
+  ],
+  "windows": []
+}

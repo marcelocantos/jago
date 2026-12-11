@@ -1,0 +1,56 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.19; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/b6ef1a54-0632-49f4-ba56-a38f0f966891",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 0,
+      "path": "/params/1",
+      "expected": "text:a1",
+      "actual": "text:a2",
+      "note": ""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:01:48.136655Z) and when the oracle first saw it on sql/1 (2026-12-11T02:01:48.417744Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 281.588071ms wide: [2026-12-11T02:01:48.136413928Z, 2026-12-11T02:01:48.418001999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 17.927\u00b5s \u00b1 239.072\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:01:48.136655Z) and when the oracle first saw it on sql/1 (2026-12-11T02:01:48.417744Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 281.588071ms wide: [2026-12-11T02:01:48.136413928Z, 2026-12-11T02:01:48.418001999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 17.927\u00b5s \u00b1 239.072\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:01:48.136655Z) and when the oracle first saw it on sql/1 (2026-12-11T02:01:48.417744Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 281.588071ms wide: [2026-12-11T02:01:48.136413928Z, 2026-12-11T02:01:48.418001999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 17.927\u00b5s \u00b1 239.072\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:01:48.136655Z) and when the oracle first saw it on sql/1 (2026-12-11T02:01:48.417744Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 281.588071ms wide: [2026-12-11T02:01:48.136413928Z, 2026-12-11T02:01:48.418001999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 17.927\u00b5s \u00b1 239.072\u00b5s)"
+    }
+  ]
+}

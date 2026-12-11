@@ -1,0 +1,25 @@
+--- /Volumes/Storage/worktrees/jago-review-oracle3/oracle/fixture/ledger/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 11:48:19
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-11 12:01:17
+@@ -19,9 +19,11 @@
+ @RestControllerAdvice
+ public class ErrorMapping {
+     private final LedgerProperties props;
++    private final Defects defects;
+ 
+-    public ErrorMapping(LedgerProperties props) {
++    public ErrorMapping(LedgerProperties props, Defects defects) {
+         this.props = props;
++        this.defects = defects;
+     }
+ 
+     @ExceptionHandler(LedgerException.MissingTenant.class)
+@@ -51,7 +53,8 @@
+ 
+     @ExceptionHandler(LedgerException.InsufficientFunds.class)
+     ResponseEntity<Map<String, Object>> insufficientFunds(LedgerException e) {
+-        return body(HttpStatus.CONFLICT, props.insufficientFundsCode(), e.getMessage());
++        HttpStatus status = defects.is("status-error") ? HttpStatus.BAD_REQUEST : HttpStatus.CONFLICT;
++        return body(status, props.insufficientFundsCode(), e.getMessage());
+     }
+ 
+     @ExceptionHandler(LedgerException.RiskRejected.class)

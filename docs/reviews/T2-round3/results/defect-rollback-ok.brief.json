@@ -1,0 +1,150 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/status",
+      "expected": "201",
+      "actual": "409",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 1,
+      "path": "/params/6",
+      "expected": "tstz:2026-12-11T01:41:22.322171Z",
+      "actual": "tstz:2026-12-11T01:55:27.918207Z",
+      "note": "must equal the value generated at http/3/body/value/updatedAt#0 (2026-01-01T00:00:00.000000000Z): the reference uses one value at both"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "tx",
+      "index": 0,
+      "path": "/outcome",
+      "expected": "commit",
+      "actual": "rollback",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "message",
+      "index": 0,
+      "path": "",
+      "expected": "{'headers': [['event-type', 'transfer.completed'], ['tenant', 't1']], 'key': 'a1', 'partition': 2, 'timestamp': '2026-12-11T01:41:22.337Z', 'topic': 'ledger.transfers', 'value': {'kind': 'json', 'value': {'amount': 30.0,",
+      "actual": "None",
+      "note": "missing in the candidate"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "state",
+      "index": 1,
+      "path": "/row/balance",
+      "expected": "num:130.00",
+      "actual": "num:100.00",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "peer",
+      "index": 0,
+      "path": "/outcome",
+      "expected": "commit",
+      "actual": "rollback",
+      "note": ""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:55:27.5822Z) and when the oracle first saw it on sql/1 (2026-12-11T01:55:27.919262Z); precision: 6 fractional digits in some reference run, 0 here (tested across the replay, false",
+      "residual": "window 337.334843ms wide: [2026-12-11T01:55:27.582059438Z, 2026-12-11T01:55:27.919394281Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -7.281\u00b5s \u00b1 131.281\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:55:27.5822Z) and when the oracle first saw it on sql/1 (2026-12-11T01:55:27.919262Z); precision: 6 fractional digits in some reference run, 0 here (tested across the replay, false",
+      "residual": "window 337.334843ms wide: [2026-12-11T01:55:27.582059438Z, 2026-12-11T01:55:27.919394281Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -7.281\u00b5s \u00b1 131.281\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:55:27.5822Z) and when the oracle first saw it on sql/1 (2026-12-11T01:55:27.919262Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false",
+      "residual": "window 337.334843ms wide: [2026-12-11T01:55:27.582059438Z, 2026-12-11T01:55:27.919394281Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -7.281\u00b5s \u00b1 131.281\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:55:27.5822Z) and when the oracle first saw it on sql/1 (2026-12-11T01:55:27.919262Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false",
+      "residual": "window 337.334843ms wide: [2026-12-11T01:55:27.582059438Z, 2026-12-11T01:55:27.919394281Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -7.281\u00b5s \u00b1 131.281\u00b5s)"
+    }
+  ]
+}

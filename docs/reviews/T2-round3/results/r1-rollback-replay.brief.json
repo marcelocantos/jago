@@ -1,0 +1,96 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 0 digits in all; a candidate with the reference's precision loses that many or more with probability 1; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/e66b1d10-cb09-4d3d-ba42-b82ff8d2dd90",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 6,
+      "path": "/sql",
+      "expected": "SELECT id, tenant, from_account, to_account, amount, status, created_at FROM transfers WHERE tenant = $1 AND id = $2",
+      "actual": "SELECT setval('entries_id_seq', 1, false)",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/e66b1d10-cb09-4d3d-ba42-b82ff8d2dd90",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "tx",
+      "index": 0,
+      "path": "/outcome",
+      "expected": "commit",
+      "actual": "rollback",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/e66b1d10-cb09-4d3d-ba42-b82ff8d2dd90",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "peer",
+      "index": 0,
+      "path": "/outcome",
+      "expected": "commit",
+      "actual": "rollback",
+      "note": ""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:02:34.699098Z) and when the oracle first saw it on sql/1 (2026-12-11T02:02:34.984533Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 285.680125ms wide: [2026-12-11T02:02:34.698977875Z, 2026-12-11T02:02:34.984658Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.875\u00b5s \u00b1 118.125\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:02:34.699098Z) and when the oracle first saw it on sql/1 (2026-12-11T02:02:34.984533Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 285.680125ms wide: [2026-12-11T02:02:34.698977875Z, 2026-12-11T02:02:34.984658Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.875\u00b5s \u00b1 118.125\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:02:34.699098Z) and when the oracle first saw it on sql/1 (2026-12-11T02:02:34.984533Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 285.680125ms wide: [2026-12-11T02:02:34.698977875Z, 2026-12-11T02:02:34.984658Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.875\u00b5s \u00b1 118.125\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:02:34.699098Z) and when the oracle first saw it on sql/1 (2026-12-11T02:02:34.984533Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 285.680125ms wide: [2026-12-11T02:02:34.698977875Z, 2026-12-11T02:02:34.984658Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.875\u00b5s \u00b1 118.125\u00b5s)"
+    }
+  ]
+}

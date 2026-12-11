@@ -1,0 +1,58 @@
+--- /Volumes/Storage/worktrees/jago-review-oracle3/oracle/fixture/ledger/src/main/java/jago/fixture/ledger/RiskClient.java	2026-12-11 11:48:19
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/RiskClient.java	2026-12-11 12:01:17
+@@ -19,8 +19,10 @@
+ @Component
+ public class RiskClient {
+     private final RestClient client;
++    private final Defects defects;
+ 
+-    public RiskClient(RestClient.Builder builder, LedgerProperties props) {
++    public RiskClient(RestClient.Builder builder, LedgerProperties props, Defects defects) {
++        this.defects = defects;
+         HttpClient http = HttpClient.newBuilder()
+             .version(HttpClient.Version.HTTP_1_1)
+             .connectTimeout(Duration.ofSeconds(60))
+@@ -37,16 +39,17 @@
+         body.put("tenant", tenant);
+         body.put("from", from);
+         body.put("to", to);
+-        body.put("amount", amount);
++        if (defects.is("outbound-body")) {
++            body.put("amount", amount.add(new BigDecimal("0.01")));
++        } else {
++            body.put("amount", amount);
++        }
+         Answer answer;
+         try {
+-            answer = client.post()
+-                .uri("/risk/check")
+-                .contentType(MediaType.APPLICATION_JSON)
+-                .header(Tenants.HEADER, tenant)
+-                .body(body)
+-                .retrieve()
+-                .body(Answer.class);
++            answer = call(tenant, body);
++            if (defects.is("outbound-twice")) {
++                call(tenant, body);
++            }
+         } catch (RestClientException e) {
+             // Logged: a risk failure the oracle did not induce must be explainable from the log.
+             org.slf4j.LoggerFactory.getLogger(RiskClient.class).warn("risk call failed: {}", e.toString());
+@@ -60,6 +63,17 @@
+         }
+     }
+ 
++    private Answer call(String tenant, Map<String, Object> body) {
++        var spec = client.post()
++            .uri("/risk/check")
++            .contentType(MediaType.APPLICATION_JSON)
++            .header(Tenants.HEADER, tenant);
++        if (defects.is("outbound-header")) {
++            spec = spec.header("X-Review", "tampered");
++        }
++        return spec.body(body).retrieve().body(Answer.class);
++    }
++
+     record Answer(boolean approved, String reason) {
+     }
+ }

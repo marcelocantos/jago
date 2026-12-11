@@ -1,0 +1,19 @@
+name: defect-extra-select1
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:DEFECT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+  - --ledger.defect=extra-select1
+ready:
+  http: /
+  timeout: 600s
+stop:
+  timeout: 60s

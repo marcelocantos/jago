@@ -1,0 +1,78 @@
+tag	exit	result	first
+clock-100ms	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T01:57:49.358391844Z, 2026-12-11T01 act=2026-12-11T01:57:49.788293000Z
+clock-1s	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T01:58:27.268670313Z, 2026-12-11T01 act=2026-12-11T01:58:28.545359000Z
+clock-2s	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T01:58:43.786913146Z, 2026-12-11T01 act=2026-12-11T01:58:46.078943000Z
+clock-500ms	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T01:58:09.344334813Z, 2026-12-11T01 act=2026-12-11T01:58:10.122968000Z
+defect-admin-order	1	fail	admin-list http /body/value/0/balance exp=100.0 act=50.0
+defect-bind-swap	1	fail	transfer-ok sql /params/1 exp=text:a1 act=text:a2
+defect-concurrent-only-held	0	pass	pass
+defect-concurrent-only	0	pass	pass
+defect-drop-message	1	fail	transfer-ok message  exp={'headers': [['event-type', 'transfer.completed'], ['tenant' act=None
+defect-dup-message	1	fail	transfer-ok message  exp=None act={'headers': [['event-type', 'transfer.completed'], ['tenant'
+defect-extra-select1	0	pass	pass
+defect-extra-sql	1	fail	transfer-ok sql /sql exp=UPDATE accounts SET balance = $1, updated_at = $2 WHERE tena act=SELECT id FROM accounts WHERE tenant = $1 AND id = $2
+defect-header-add	1	fail	transfer-ok http /headers/Etag exp=None act="review-round3"
+defect-header-case	1	fail	transfer-ok http /headers/Content-Type exp=application/json act=application/JSON
+defect-header-drop	1	fail	transfer-ok http /headers/Cache-Control exp=no-cache, no-store, max-age=0, must-revalidate act=no-cache
+defect-header-order	0	pass	pass
+defect-hidden-write	1	fail	transfer-ok sql /sql exp=SELECT id, tenant, from_account, to_account, amount, status, act=UPDATE entries SET tenant = $1 WHERE transfer_id = $2 AND ac
+defect-isolation-rr	1	fail	transfer-ok tx /isolation exp=read committed act=repeatable read
+defect-last-digit	1	fail	transfer-ok http /body/value/amount exp=30.0 act=30.01
+defect-list-free	1	fail	list-accounts http /body/value/0/balance exp=100.0 act=5.0
+defect-message-before-funds	1	fail	transfer-insufficient-funds message  exp=None act={'headers': [['event-type', 'transfer.completed'], ['tenant'
+defect-message-before	0	pass	pass
+defect-message-header	1	fail	transfer-ok message /headers/0/1 exp=transfer.completed act=transfer.done
+defect-message-key	1	fail	transfer-ok message /partition exp=2 act=0
+defect-message-partition	1	fail	transfer-ok message /partition exp=2 act=0
+defect-missing-sql	1	fail	transfer-ok sql /sql exp=INSERT INTO entries (tenant, transfer_id, account_id, delta, act=SELECT id, tenant, from_account, to_account, amount, status,
+defect-outbound-body	1	fail	transfer-ok outbound /body/value/amount exp=30.0 act=30.01
+defect-outbound-header	1	fail	transfer-ok outbound /headers/X-Review exp=None act=tampered
+defect-outbound-skip-error-funds	1	fail	transfer-insufficient-funds outbound  exp={'answered': 200, 'body': {'kind': 'json', 'value': {'amount act=None
+defect-outbound-twice	1	fail	transfer-ok outbound  exp=None act={'answered': 200, 'body': {'kind': 'json', 'value': {'amount
+defect-read-only-off	1	fail	transfer-ok sql /tx exp=tx1 act=tx1 (autocommit)
+defect-rollback-ok	1	fail	transfer-ok http /status exp=201 act=409
+defect-scale	1	fail	transfer-ok http /body/value/amount exp=30.0 act=30
+defect-second-request	1	fail	transfer-ok http /body/value/amount exp=30.0 act=31.0
+defect-sql-outside	1	fail	transfer-ok sql /tx exp=tx1 act=tx2
+defect-status-error-funds	1	fail	transfer-insufficient-funds http /status exp=409 act=400
+defect-uuid-derived-fresh	0	pass	pass
+defect-uuid-v7	1	fail	transfer-ok http /headers/Location exp=/transfers/2385bbc3-e144-408c-b764-8b2856996e75 act=/transfers/01a262cf-6c6d-7003-9ec2-75e1d3675003
+defect-zone-same	0	pass	pass
+defect-zone-shift	1	fail	transfer-ok http /body/value/createdAt exp=2026-12-11T01:41:22.322171Z act=2026-12-11T11:54:32.046482Z
+id-derived-two	1	fail	transfer-ok http /body/value/id exp=a value the candidate did not generate in its other run of t act=190442d2-6d4d-4e1d-8939-662eb68e099b
+id-derived	1	fail	transfer-ok http /body/value/id exp=a value the candidate did not generate in its other run of t act=190442d2-6d4d-4e1d-8939-662eb68e099b
+id-fixed-two	1	fail	transfer-ok http /body/value/id exp=a value the candidate did not generate in its other run of t act=0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f
+id-fixed	1	fail	transfer-ok http /body/value/id exp=a value the candidate did not generate in its other run of t act=0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f
+r1-bind-swap	1	fail	transfer-ok sql /params/1 exp=text:a1 act=text:a2
+r1-clock	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:01:29.682604365Z, 2026-12-11T02 act=2020-01-01T00:00:00.000000000Z
+r1-drop-tenant-both	1	fail	transfer-ok sql /sql exp=SELECT id, tenant, owner, balance, updated_at FROM accounts  act=SELECT id, tenant, owner, balance, updated_at FROM accounts 
+r1-drop-tenant-read	1	fail	transfer-ok sql /sql exp=SELECT id, tenant, owner, balance, updated_at FROM accounts  act=SELECT id, tenant, owner, balance, updated_at FROM accounts 
+r1-extra-read	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:02:04.093454918Z, 2026-12-11T02 act=2026-12-11T02:02:04.369075000Z
+r1-header	1	fail	transfer-ok http /headers/Cache-Control exp=no-cache, no-store, max-age=0, must-revalidate act=private, max-age=86400
+r1-hidden-column	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:03:08.912265167Z, 2026-12-11T02 act=2026-12-11T02:03:09.031340000Z
+r1-message-key	1	fail	transfer-ok message /key exp=a1 act=not-a1
+r1-numbers	1	fail	transfer-ok http /body/value/amount exp=30.0 act=30
+r1-outbound-repeat	1	fail	transfer-ok outbound  exp=None act={'answered': 200, 'body': {'kind': 'json', 'value': {'amount
+r1-rollback-replay	1	fail	transfer-ok sql /sql exp=SELECT id, tenant, from_account, to_account, amount, status, act=SELECT setval('entries_id_seq', 1, false)
+r1-split-tx	1	fail	transfer-ok sql /tx exp=tx1 act=tx2
+r2-drop-message	1	fail	transfer-ok message /topic exp=ledger.transfers act=ledger.review-dropped
+r2-drop-unstable	2	error	the noise file marks message unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again
+r2-pgx-account	0	pass	pass
+r2-plus1s	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:04:27.540707146Z, 2026-12-11T02 act=2026-12-11T02:04:28.912055000Z
+r2-seq-offset	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:05:50.879819542Z, 2026-12-11T02 act=2026-12-11T02:05:51.186591000Z
+r2-shuffle-rows	1	fail	transfer-ok http /body/value/updatedAt exp=2026-12-11T01:41:22.322171Z act=2026-01-01T00:00:00Z
+r2-time-split	1	fail	transfer-ok http /body/value/updatedAt exp=2026-12-11T01:41:22.322171Z act=2026-12-11T02:05:34.907318Z
+r2-truncate	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:04:44.298524636Z, 2026-12-11T02 act=2026-12-11T02:04:44.000000000Z
+r2-uuid-consistent	1	fail	transfer-ok http /status exp=200 act=404
+r2-uuid-fixed	1	fail	transfer-ok http /body/value/id exp=a value the candidate did not generate in its other run of t act=11111111-1111-4111-8111-111111111111
+r2-uuid-split	1	fail	transfer-ok http /status exp=200 act=404
+trunc-MILLIS	0	pass	pass
+trunc-SECONDS	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T01:58:59.20111548Z, 2026-12-11T01: act=2026-12-11T01:58:59.000000000Z
+d27-mislabel	2	error	the case declares operation DELETE /nope, but no request the candidate sent matches it (sent: GET /accounts): it does not cover that operati
+d27-broad	0	pass	pass
+clock-early-100ms	0	pass	pass
+clock-early-250ms	0	pass	pass
+clock-early-400ms	1	fail	transfer-ok http /body/value/createdAt exp=an instant in [2026-12-11T02:14:12.812907772Z, 2026-12-11T02 act=2026-12-11T02:14:12.695693000Z
+uuid-fresh-keep	0	pass	pass
+concurrent-fixed-ok	0	pass	pass
+concurrent-fixed-held	1	fail	concurrent-held http /status exp=409 act=201

@@ -1,0 +1,36 @@
+{
+  "missing-tenant": {
+    "op": "GET /accounts",
+    "dispatched": [
+      "GET /accounts"
+    ],
+    "covered": [
+      "GET /accounts"
+    ],
+    "result": "pass"
+  },
+  "unauthenticated": {
+    "op": "POST /transfers",
+    "dispatched": [
+      "POST /transfers",
+      "GET /accounts"
+    ],
+    "covered": [
+      "POST /transfers"
+    ],
+    "result": "pass"
+  },
+  "transfer-ok": {
+    "op": "POST /transfers",
+    "dispatched": [
+      "POST /transfers",
+      "GET /transfers/6961af83-690a-4b63-b086-fb6f01d0ec32",
+      "GET /accounts/a1",
+      "GET /accounts/a2"
+    ],
+    "covered": [
+      "POST /transfers"
+    ],
+    "result": "pass"
+  }
+}

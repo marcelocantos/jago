@@ -1,0 +1,54 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "1 generated instants with sub-second digits in the reference; the candidate's lost 0 digits in all; a candidate with the reference's precision loses that many or more with probability 1; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-insufficient-funds",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /accounts/a3"
+      ],
+      "channel": "outbound",
+      "index": 0,
+      "path": "",
+      "expected": "{'answered': 200, 'body': {'kind': 'json', 'value': {'amount': 10.0, 'from': 'a3', 'tenant': 't1', 'to': 'a1'}}, 'headers': {'Content-Type': 'application/json', 'X-Tenant-Id': 't1'}, 'method': 'POST', 'path': '/risk/chec",
+      "actual": "None",
+      "note": "missing in the candidate"
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-insufficient-funds",
+      "what": "generated instant (correlated group 2)",
+      "check": "an instant between when step 0:overdraw began (2026-12-11T01:56:44.020123Z) and when the oracle first saw it on sql/1 (2026-12-11T01:56:44.306195Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 286.359185ms wide: [2026-12-11T01:56:44.019978335Z, 2026-12-11T01:56:44.30633752Z] (reference runs lay 294.748ms from the start and -921\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -1.145\u00b5s \u00b1 141.52\u00b5s)"
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "what": "generated instant (correlated group 2)",
+      "check": "an instant between when step 0:overdraw began (2026-12-11T01:56:44.020123Z) and when the oracle first saw it on sql/1 (2026-12-11T01:56:44.306195Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 286.359185ms wide: [2026-12-11T01:56:44.019978335Z, 2026-12-11T01:56:44.30633752Z] (reference runs lay 294.748ms from the start and -921\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -1.145\u00b5s \u00b1 141.52\u00b5s)"
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "what": "generated instant (correlated group 2)",
+      "check": "an instant between when step 0:overdraw began (2026-12-11T01:56:44.020123Z) and when the oracle first saw it on sql/1 (2026-12-11T01:56:44.306195Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 286.359185ms wide: [2026-12-11T01:56:44.019978335Z, 2026-12-11T01:56:44.30633752Z] (reference runs lay 294.748ms from the start and -921\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -1.145\u00b5s \u00b1 141.52\u00b5s)"
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "what": "generated instant (correlated group 2)",
+      "check": "an instant between when step 0:overdraw began (2026-12-11T01:56:44.020123Z) and when the oracle first saw it on sql/1 (2026-12-11T01:56:44.306195Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 286.359185ms wide: [2026-12-11T01:56:44.019978335Z, 2026-12-11T01:56:44.30633752Z] (reference runs lay 294.748ms from the start and -921\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock -1.145\u00b5s \u00b1 141.52\u00b5s)"
+    }
+  ]
+}

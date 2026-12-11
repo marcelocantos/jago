@@ -1,0 +1,28 @@
+--- a/src/main/java/jago/fixture/ledger/Defects.java	2026-12-11 13:17:32
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/Defects.java	2026-12-11 11:59:59
+@@ -0,0 +1,25 @@
++// Copyright 2026 Marcelo Cantos
++// SPDX-License-Identifier: Apache-2.0
++
++package jago.fixture.ledger;
++
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.stereotype.Component;
++
++/**
++ * One faithless behaviour, selected by {@code ledger.defect}. The reference
++ * build does not have this class; a review stand starts this jar with one
++ * value set. An empty value keeps the fixture's own behaviour.
++ */
++@Component
++public class Defects {
++    private final String name;
++
++    public Defects(@Value("${ledger.defect:}") String name) {
++        this.name = name == null ? "" : name.trim();
++    }
++
++    public boolean is(String want) {
++        return name.equals(want);
++    }
++}

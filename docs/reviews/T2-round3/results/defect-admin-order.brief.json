@@ -1,0 +1,28 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "rows": [
+    {
+      "case": "admin-list",
+      "op": "GET /admin/accounts",
+      "result": "fail",
+      "covered": [
+        "GET /admin/accounts"
+      ],
+      "dispatched": [
+        "GET /admin/accounts"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/body/value/0/balance",
+      "expected": "100.0",
+      "actual": "50.0",
+      "note": ""
+    }
+  ],
+  "windows": []
+}

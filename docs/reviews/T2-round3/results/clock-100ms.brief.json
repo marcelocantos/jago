@@ -1,0 +1,116 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 0 digits in all; a candidate with the reference's precision loses that many or more with probability 1; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/ce1bf75e-b362-4339-a898-0bc8148fce6d",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "http",
+      "index": 0,
+      "path": "/body/value/createdAt",
+      "expected": "an instant in [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z]",
+      "actual": "2026-12-11T01:57:49.788293000Z",
+      "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/ce1bf75e-b362-4339-a898-0bc8148fce6d",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 1,
+      "path": "/params/6",
+      "expected": "an instant in [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z]",
+      "actual": "2026-12-11T01:57:49.788293000Z",
+      "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/ce1bf75e-b362-4339-a898-0bc8148fce6d",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "message",
+      "index": 0,
+      "path": "/value/value/createdAt",
+      "expected": "an instant in [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z]",
+      "actual": "2026-12-11T01:57:49.788293000Z",
+      "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/ce1bf75e-b362-4339-a898-0bc8148fce6d",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "state",
+      "index": 1,
+      "path": "/row/updated_at",
+      "expected": "an instant in [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z]",
+      "actual": "2026-12-11T01:57:49.788293000Z",
+      "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:57:49.358568Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:49.689289Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 331.078156ms wide: [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.844\u00b5s \u00b1 174.156\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:57:49.358568Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:49.689289Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 331.078156ms wide: [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.844\u00b5s \u00b1 174.156\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:57:49.358568Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:49.689289Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 331.078156ms wide: [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.844\u00b5s \u00b1 174.156\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:57:49.358568Z) and when the oracle first saw it on sql/1 (2026-12-11T01:57:49.689289Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 331.078156ms wide: [2026-12-11T01:57:49.358391844Z, 2026-12-11T01:57:49.68947Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 5.844\u00b5s \u00b1 174.156\u00b5s)"
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The oracle's suite for the ledger fixture. Each case states what it
+# exercises; together they cover every channel the oracle compares.
+name: ledger
+# sqlMode and numbers are left at their defaults (exact): every statement,
+# reads included, by text and bind values; numbers by text and scale.
+# Spring Security's protective headers are part of the service's contract.
+extraContractHeaders: [X-Content-Type-Options, X-Frame-Options, X-XSS-Protection]
+outboundHeaders: [Content-Type, Authorization, Accept]
+# Generous bounds: the oracle must judge on a machine shared with other
+# work (load averages of 150 to 1000 were measured on 10 December 2026, when
+# a JVM took up to 270s to start and one request over 120s). A bound that
+# expires is an error, never a pass, so a larger bound costs only time.
+requestTimeout: 600s
+timeouts:
+  settleQuiet: 1s
+  messagesQuiet: 1s
+  settleMax: 600s
+  messagesMax: 300s
+
+postgres:
+  image: postgres:16
+  database: ledger
+  user: ledger
+  password: ledger-password
+  init: [schema.sql, seed.sql]
+
+kafka:
+  image: docker.redpanda.com/redpandadata/redpanda:v24.3.6
+  topics:
+    - name: ledger.transfers
+      partitions: 3
+
+stubs:
+  risk:
+    routes:
+      - method: POST
+        path: /risk/check
+        status: 200
+        json: {approved: true}
+
+defaults:
+  headers:
+    X-Tenant-Id: t1
+  auth: {user: alice, password: alice-pw}
+
+cases:
+  # --- reads and tenancy -------------------------------------------------
+  - name: list-accounts
+    operation: DELETE /nope
+    note: A tenant sees only its own accounts.
+    steps:
+      - request: {name: list, method: GET, path: /accounts, expect: {status: 200}}
+      - request: {name: list-t2, method: GET, path: /accounts, headers: {X-Tenant-Id: t2}, expect: {status: 200}}
+
+  - name: get-account
+    operation: GET /accounts/{id}
+    sqlMode: exact
+    note: Exact SQL, including the read; another tenant's account is not found.
+    steps:
+      - request: {name: own, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: other-tenant, method: GET, path: /accounts/b1, expect: {status: 404}}
+      - request: {name: unknown, method: GET, path: /accounts/zz, expect: {status: 404}}
+
+  - name: missing-tenant
+    operation: GET /accounts
+    note: The tenant header is required and checked.
+    steps:
+      - request: {name: none, method: GET, path: /accounts, headers: {X-Tenant-Id: ""}, expect: {status: 400}}
+      - request: {name: invalid, method: GET, path: /accounts, headers: {X-Tenant-Id: "T1!"}, expect: {status: 400}}
+
+  # --- security ----------------------------------------------------------
+  - name: unauthenticated
+    operation: POST /transfers
+    note: No credentials is 401 with a challenge, and nothing happens.
+    steps:
+      - request:
+          name: anonymous
+          method: POST
+          path: /transfers
+          auth: none
+          json: {from: a1, to: a2, amount: 10}
+          expect: {status: 401}
+      - request:
+          name: wrong-password
+          method: GET
+          path: /accounts
+          auth: {user: alice, password: nope}
+          expect: {status: 401}
+
+  - name: admin-forbidden
+    operation: GET /admin/accounts
+    note: A signed-in user without ADMIN is refused.
+    steps:
+      - request: {name: as-user, method: GET, path: /admin/accounts, expect: {status: 403}}
+
+  - name: admin-list
+    operation: GET /admin/accounts
+    steps:
+      - request: {name: as-admin, method: GET, path: /admin/accounts, auth: {user: root, password: root-pw}, expect: {status: 200}}
+
+  # --- the transfer ------------------------------------------------------
+  - name: transfer-ok
+    operation: POST /transfers
+    note: >
+      The whole write path: outbound risk check, locked reads, inserts and
+      updates in one transaction, commit, event, cache eviction. A peer
+      sees nothing before the commit and everything after it.
+    steps:
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a1, to: a2, amount: 30}
+          capture: {transferId: body.id}
+          expect: {status: 201}
+          during:
+            - name: before-commit
+              at: before-commit
+              sql: "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT balance FROM accounts WHERE id = 'a1') AS a1"
+            - name: after-commit
+              at: after-end
+              sql: "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT count(*) FROM entries) AS entries, (SELECT balance FROM accounts WHERE id = 'a1') AS a1"
+      - request: {name: read-back, method: GET, path: "/transfers/${transferId}", expect: {status: 200}}
+      - request: {name: other-tenant-read, method: GET, path: "/transfers/${transferId}", headers: {X-Tenant-Id: t2}, expect: {status: 404}}
+      - request: {name: balance-from, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: balance-to, method: GET, path: /accounts/a2, expect: {status: 200}}
+
+  - name: transfer-decimal
+    operation: POST /transfers
+    note: Fractional amounts survive the round trip.
+    steps:
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a2, to: a1, amount: 12.5}
+          expect: {status: 201}
+
+  - name: transfer-insufficient-funds
+    operation: POST /transfers
+    note: >
+      The overdraft is detected after the writes, so the transaction must
+      roll back. A peer after the end sees no trace; no event is sent.
+    steps:
+      - request:
+          name: overdraw
+          method: POST
+          path: /transfers
+          json: {from: a3, to: a1, amount: 10}
+          expect: {status: 409}
+          during:
+            - name: after-rollback
+              at: after-end
+              sql: "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT count(*) FROM entries) AS entries, (SELECT balance FROM accounts WHERE id = 'a3') AS a3"
+      - peer:
+          name: afterwards
+          sql: "SELECT id, balance FROM accounts WHERE tenant = 't1' ORDER BY id"
+      - request: {name: balance, method: GET, path: /accounts/a3, expect: {status: 200}}
+
+  - name: transfer-exact-balance
+    operation: POST /transfers
+    note: Emptying an account exactly is allowed (the boundary of the overdraft rule).
+    steps:
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a3, to: a1, amount: 5}
+          expect: {status: 201}
+
+  - name: transfer-cross-tenant
+    operation: POST /transfers
+    note: An account of another tenant is not found, even with a valid id.
+    steps:
+      - request:
+          name: to-other-tenant
+          method: POST
+          path: /transfers
+          json: {from: a1, to: b1, amount: 10}
+          expect: {status: 404}
+      - request:
+          name: from-other-tenant
+          method: POST
+          path: /transfers
+          headers: {X-Tenant-Id: t2}
+          json: {from: a1, to: b2, amount: 10}
+          expect: {status: 404}
+      - request:
+          name: own-tenant-t2
+          method: POST
+          path: /transfers
+          headers: {X-Tenant-Id: t2}
+          json: {from: b1, to: b2, amount: 10}
+          expect: {status: 201}
+
+  - name: transfer-unknown-account
+    operation: POST /transfers
+    steps:
+      - request:
+          name: unknown-to
+          method: POST
+          path: /transfers
+          json: {from: a1, to: zz, amount: 10}
+          expect: {status: 404}
+
+  - name: transfer-invalid
+    operation: POST /transfers
+    note: Validation happens before any effect.
+    steps:
+      - request: {name: negative, method: POST, path: /transfers, json: {from: a1, to: a2, amount: -5}, expect: {status: 400}}
+      - request: {name: zero, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 0}, expect: {status: 400}}
+      - request: {name: same-account, method: POST, path: /transfers, json: {from: a1, to: a1, amount: 5}, expect: {status: 400}}
+      - request: {name: too-precise, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 1.005}, expect: {status: 400}}
+      - request: {name: missing-field, method: POST, path: /transfers, json: {from: a1, amount: 5}, expect: {status: 400}}
+      - request: {name: malformed, method: POST, path: /transfers, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 400}}
+
+  - name: transfer-risk-rejected
+    operation: POST /transfers
+    note: The risk service says no; nothing is written.
+    stubs:
+      risk:
+        routes:
+          - method: POST
+            path: /risk/check
+            status: 200
+            json: {approved: false, reason: daily limit}
+    steps:
+      - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 422}}
+
+  - name: transfer-risk-error
+    operation: POST /transfers
+    note: The risk service fails; the error is mapped to 502.
+    stubs:
+      risk:
+        routes:
+          - method: POST
+            path: /risk/check
+            status: 503
+            body: "maintenance"
+    steps:
+      - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 502}}
+
+  - name: transfer-risk-unreachable
+    operation: POST /transfers
+    note: The risk service refuses connections for one request, then recovers.
+    steps:
+      - request:
+          name: while-down
+          method: POST
+          path: /transfers
+          json: {from: a1, to: a2, amount: 30}
+          fail: {stubDown: risk}
+          expect: {status: 502}
+      - request: {name: after-recovery, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 201}}
+
+  - name: transfer-not-found
+    operation: GET /transfers/{id}
+    steps:
+      - request: {name: unknown-uuid, method: GET, path: /transfers/00000000-0000-4000-8000-000000000000, expect: {status: 404}}
+      - request: {name: not-a-uuid, method: GET, path: /transfers/xyz, expect: {status: 404}}
+
+  # --- caching -----------------------------------------------------------
+  - name: stale-read
+    operation: GET /accounts/{id}
+    note: >
+      A cached balance must not survive a committed transfer. The reads
+      after the transfer must reach the database (query budget).
+    steps:
+      - request: {name: before, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: cached, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 25}, expect: {status: 201}}
+      - request: {name: after-from, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: after-to, method: GET, path: /accounts/a2, expect: {status: 200}}
+
+  - name: cache-tenant-isolation
+    operation: GET /accounts/{id}
+    note: A cached account of one tenant is not served to another.
+    steps:
+      - request: {name: t1-fills-cache, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: t2-asks, method: GET, path: /accounts/a1, headers: {X-Tenant-Id: t2}, expect: {status: 404}}
+
+  # --- induced failures around the commit ---------------------------------
+  - name: commit-dropped
+    operation: POST /transfers
+    note: >
+      The connection dies before COMMIT reaches the database: nothing is
+      written, the client is told the store failed, no event is sent.
+    steps:
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a1, to: a2, amount: 30}
+          fail: {commit: drop-before-commit}
+          expect: {status: 503}
+      - request: {name: balance, method: GET, path: /accounts/a1, expect: {status: 200}}
+
+  - name: commit-ack-lost
+    operation: POST /transfers
+    note: >
+      The database commits but the acknowledgement is lost. The service
+      reports failure although the transfer is durable; its after-commit
+      work (event, cache eviction) does not run, so the cached balance is
+      stale. That is the reference behaviour a port must reproduce.
+    steps:
+      - request: {name: warm-cache, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a1, to: a2, amount: 30}
+          fail: {commit: drop-commit-ack}
+          expect: {status: 503}
+      - request: {name: balance-cached, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: balance-uncached, method: GET, path: /accounts/a2, expect: {status: 200}}
+
+  - name: broker-down
+    operation: POST /transfers
+    note: >
+      The broker is unreachable from before the transfer is sent until 180
+      seconds after its answer arrives. The service hands the event to its
+      producer before it answers, and the producer gives up after
+      delivery.timeout.ms (120 seconds) or, for a send that waits on
+      metadata, max.block.ms (120 seconds, before the answer). Either way
+      the event is lost however long the request took: the outage is timed
+      from the answer, not from the request's start (D21). The transfer
+      stands.
+    steps:
+      - request:
+          name: transfer
+          method: POST
+          path: /transfers
+          json: {from: a1, to: a2, amount: 30}
+          fail: {brokerDown: true, downAfter: 180s}
+          expect: {status: 201}
+      - request: {name: after, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 5}, expect: {status: 201}}
+
+  # --- concurrency -------------------------------------------------------
+  - name: concurrent-parallel
+    operation: POST /transfers
+    note: >
+      Three requests at once on separate connections, chosen so that no
+      effect depends on which runs first: a transfer, another tenant's
+      read and a rejected transfer. (Transfers that contend for one
+      account write balances, sequence values and timestamps that depend
+      on the order; that is concurrent-held's job, with a fixed order.)
+    steps:
+      - group:
+          name: trio
+          schedule: parallel
+          requests:
+            - {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 201}}
+            - {name: other-tenant-read, method: GET, path: /accounts/b1, headers: {X-Tenant-Id: t2}, expect: {status: 200}}
+            - {name: rejected, method: POST, path: /transfers, headers: {X-Tenant-Id: t2}, json: {from: b1, to: b2, amount: 0}, expect: {status: 400}}
+      - request: {name: balance, method: GET, path: /accounts/a1, expect: {status: 200}}
+
+  - name: concurrent-held
+    operation: POST /transfers
+    note: >
+      A fixed interleaving. The first transfer is held at its commit while
+      the second starts; the second must wait for the first's row lock and
+      then see the reduced balance, so it is refused. A read-modify-write
+      without the lock would let both through (a lost update).
+    steps:
+      - group:
+          name: interleaved
+          requests:
+            - {name: first, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 60}, expect: {status: 201}}
+            - {name: second, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 50}, expect: {status: 409}}
+          schedule:
+            - hold: {id: h1, at: before-commit}
+            - start: first
+            - awaitHeld: h1
+            - start: second
+            # The second transfer must be waiting for the first's row lock
+            # before the first commits; a fixed pause raced a loaded
+            # machine (D22).
+            - awaitLockWait: 1
+            - release: h1
+            - await: first
+            - await: second
+      - peer:
+          name: final
+          sql: "SELECT id, balance FROM accounts WHERE tenant = 't1' ORDER BY id"

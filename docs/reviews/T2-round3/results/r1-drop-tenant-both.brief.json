@@ -1,0 +1,90 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 2,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.19; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/766f2174-4749-4032-8fe1-7b6443f18b7b",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 8,
+      "path": "/sql",
+      "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+      "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1",
+      "note": ""
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "op": "GET /accounts/{id}",
+      "result": "fail",
+      "covered": [
+        "GET /accounts/a1"
+      ],
+      "dispatched": [
+        "GET /accounts/a1"
+      ],
+      "channel": "http",
+      "index": 1,
+      "path": "/status",
+      "expected": "404",
+      "actual": "200",
+      "note": ""
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "op": "GET /accounts/{id}",
+      "result": "fail",
+      "covered": [
+        "GET /accounts/a1"
+      ],
+      "dispatched": [
+        "GET /accounts/a1"
+      ],
+      "channel": "sql",
+      "index": 0,
+      "path": "/sql",
+      "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+      "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1",
+      "note": ""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:03:59.236792Z) and when the oracle first saw it on sql/1 (2026-12-11T02:03:59.546366Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 310.003ms wide: [2026-12-11T02:03:59.236586Z, 2026-12-11T02:03:59.546589Z] (reference runs lay 276.922ms from the start and -933\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 18\u00b5s \u00b1 204\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:03:59.236792Z) and when the oracle first saw it on sql/1 (2026-12-11T02:03:59.546366Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 310.003ms wide: [2026-12-11T02:03:59.236586Z, 2026-12-11T02:03:59.546589Z] (reference runs lay 276.922ms from the start and -933\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 18\u00b5s \u00b1 204\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:03:59.236792Z) and when the oracle first saw it on sql/1 (2026-12-11T02:03:59.546366Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 310.003ms wide: [2026-12-11T02:03:59.236586Z, 2026-12-11T02:03:59.546589Z] (reference runs lay 276.922ms from the start and -933\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 18\u00b5s \u00b1 204\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T02:03:59.236792Z) and when the oracle first saw it on sql/1 (2026-12-11T02:03:59.546366Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 310.003ms wide: [2026-12-11T02:03:59.236586Z, 2026-12-11T02:03:59.546589Z] (reference runs lay 276.922ms from the start and -933\u00b5s from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 18\u00b5s \u00b1 204\u00b5s)"
+    }
+  ]
+}

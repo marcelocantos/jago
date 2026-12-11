@@ -1,0 +1,334 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/ref-ok)",
+  "candidate": "clock-early-400ms (/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/rec-clock-early-400ms)",
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/42ade83e-be53-422d-80c0-8c78b2ac6408",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "covered": [
+        "POST /transfers"
+      ],
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/body/value/createdAt",
+          "expected": "an instant in [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z]",
+          "actual": "2026-12-11T02:14:12.695693000Z",
+          "more": 3,
+          "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+        },
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 1,
+          "path": "/params/6",
+          "expected": "an instant in [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z]",
+          "actual": "2026-12-11T02:14:12.695693000Z",
+          "more": 4,
+          "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "/value/value/createdAt",
+          "expected": "an instant in [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z]",
+          "actual": "2026-12-11T02:14:12.695693000Z",
+          "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/updated_at",
+          "expected": "an instant in [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z]",
+          "actual": "2026-12-11T02:14:12.695693000Z",
+          "more": 4,
+          "note": "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"
+        }
+      ],
+      "lenient": [
+        "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+        "16 of them checked only for their kind of value (no window, version or partner to check against)",
+        "3 driver housekeeping statements not compared"
+      ],
+      "leniencies": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/createdAt",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/id",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 0 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/0/headers/Location",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 3 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/createdAt",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/id",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 0 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/1/path",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 3 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/message",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/2/path",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 3 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "http",
+          "path": "/3/body/value/updatedAt",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "http",
+          "path": "/4/body/value/updatedAt",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/1/params/0",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "sql",
+          "path": "/1/params/6",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/2/params/1",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/3/params/1",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/4/params/1",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "sql",
+          "path": "/4/params/4",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/5/params/1",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "sql",
+          "path": "/5/params/4",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "sql",
+          "path": "/6/params/1",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "sql",
+          "path": "/7/params/1",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "message",
+          "path": "/0/timestamp",
+          "what": "generated instant",
+          "check": "an instant between when the candidate started (2026-12-11T02:14:11.068907Z) and when the oracle first saw it on message/0 (2026-12-11T02:14:13.176808Z); precision: 3 fractional digits in some reference run, 3 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 2.109211842s wide: [2026-12-11T02:14:11.067732772Z, 2026-12-11T02:14:13.176944614Z] (reference runs lay 2.741646s from the start and -50.058ms from the first sighting at the extremes; slack: resolution 1ms, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "message",
+          "path": "/0/value/value/createdAt",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "message",
+          "path": "/0/value/value/transferId",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 0 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "state",
+          "path": "/1/row/updated_at",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "state",
+          "path": "/5/row/updated_at",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "state",
+          "path": "/7/row/created_at",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "state",
+          "path": "/7/row/transfer_id",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "state",
+          "path": "/8/row/created_at",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "state",
+          "path": "/8/row/transfer_id",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "state",
+          "path": "/10/row/created_at",
+          "what": "generated instant (correlated group 1)",
+          "check": "an instant between when step 0:transfer began (2026-12-11T02:14:12.813083Z) and when the oracle first saw it on sql/1 (2026-12-11T02:14:13.096601Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, false alarm ≤ 1e-05)",
+          "residual": "window 283.829842ms wide: [2026-12-11T02:14:12.812907772Z, 2026-12-11T02:14:13.096737614Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1µs, database clock -37.614µs ± 135.614µs)"
+        },
+        {
+          "channel": "state",
+          "path": "/10/row/id",
+          "what": "generated uuid (correlated group 2: one value wherever the group appears, distinct from other groups' values), token 2 of the text (the rest compared exactly)",
+          "check": "a UUID: version 4; not equal to another generated value of this case; not reused in another case; different in the candidate's second run",
+          "residual": "the value itself is not compared: any fresh UUID of that version passes"
+        },
+        {
+          "channel": "state",
+          "what": "row order within each table",
+          "check": "rows compared as a multiset per table, with each table's columns and row count",
+          "residual": "physical row order is not compared; the order of the statements that wrote the rows is (sql channel)"
+        },
+        {
+          "channel": "sql",
+          "what": "driver housekeeping",
+          "check": "set aside, not compared: 3 statements in the reference, 3 in the candidate",
+          "residual": "(empty statement) | SET application_name = 'PostgreSQL JDBC Driver' | SHOW TRANSACTION ISOLATION LEVEL"
+        },
+        {
+          "channel": "http",
+          "what": "response headers outside the contract set",
+          "check": "recorded, listed under info when they differ, not compared",
+          "residual": "Date"
+        },
+        {
+          "channel": "outbound",
+          "what": "outbound request headers outside the compared set",
+          "check": "not compared (they belong to the HTTP client library)",
+          "residual": "User-Agent"
+        },
+        {
+          "channel": "sql",
+          "what": "connection start-up parameters (TimeZone, DateStyle, client_encoding, …)",
+          "check": "listed under info when they differ, not compared; the SQL and values they could change are compared in canonical form"
+        },
+        {
+          "channel": "*",
+          "what": "clocks of the candidate run",
+          "check": "implementation: host: listener pid [22340] is in the implementation's process group; database: offset -37.614µs ± 135.614µs from 10 samples"
+        }
+      ]
+    }
+  ],
+  "repeat": "/Volumes/Storage/worktrees/jago-review-oracle3-work/results/batch/rec-clock-early-400ms.repeat",
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 0 digits in all; a candidate with the reference's precision loses that many or more with probability 1; reported when ≤ 1e-05",
+  "limits": [
+    "in-process state (caches, sessions, pools), logs, metrics, timing and latency: seen only through what they change on a compared channel",
+    "database work after the service stops, outbound calls to anything but a declared HTTP stub, non-HTTP protocols, HTTPS, other brokers",
+    "connection numbers, prepared-statement names, and whether a statement used the simple or extended protocol (a statement with its values written into its text differs by text)",
+    "the kind of a transport failure beyond refused, closed without an answer, or timed out",
+    "interleavings other than the one each parallel group took and the ones held schedules fix",
+    "work the service schedules more than timeouts.settleQuiet after its last observed activity (the service is stopped)"
+  ]
+}

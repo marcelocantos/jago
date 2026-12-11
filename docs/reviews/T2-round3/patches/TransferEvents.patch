@@ -1,0 +1,50 @@
+--- /Volumes/Storage/worktrees/jago-review-oracle3/oracle/fixture/ledger/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-11 11:48:19
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-11 12:01:17
+@@ -42,12 +42,14 @@
+     private final ObjectMapper json;
+     private final LedgerProperties props;
+     private final Duration delay;
++    private final Defects defects;
+ 
+     public TransferEvents(KafkaTemplate<String, String> kafka, ObjectMapper json, LedgerProperties props,
+-            @Value("${ledger.event-delay:0ms}") Duration delay) {
++            Defects defects, @Value("${ledger.event-delay:0ms}") Duration delay) {
+         this.kafka = kafka;
+         this.json = json;
+         this.props = props;
++        this.defects = defects;
+         this.delay = delay;
+     }
+ 
+@@ -76,6 +78,9 @@
+     }
+ 
+     private void publish(Transfer t) {
++        if (defects.is("drop-message")) {
++            return;
++        }
+         Map<String, Object> value = new LinkedHashMap<>();
+         value.put("transferId", t.id());
+         value.put("tenant", t.tenant());
+@@ -84,11 +89,18 @@
+         value.put("amount", t.amount());
+         value.put("createdAt", t.createdAt());
+         try {
+-            ProducerRecord<String, String> record =
+-                new ProducerRecord<>(props.topic(), null, t.from(), json.writeValueAsString(value));
+-            record.headers().add("event-type", "transfer.completed".getBytes(StandardCharsets.UTF_8));
++            String key = defects.is("message-key") ? t.to() : t.from();
++            String jsonValue = json.writeValueAsString(value);
++            ProducerRecord<String, String> record = defects.is("message-partition")
++                ? new ProducerRecord<>(props.topic(), 0, key, jsonValue)
++                : new ProducerRecord<>(props.topic(), null, key, jsonValue);
++            String eventType = defects.is("message-header") ? "transfer.done" : "transfer.completed";
++            record.headers().add("event-type", eventType.getBytes(StandardCharsets.UTF_8));
+             record.headers().add("tenant", t.tenant().getBytes(StandardCharsets.UTF_8));
+             kafka.send(record);
++            if (defects.is("dup-message")) {
++                kafka.send(record);
++            }
+         } catch (JsonProcessingException | RuntimeException e) {
+             log.warn("transfer {} committed but its event was not published: {}", t.id(), e.toString());
+         }

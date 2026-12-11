@@ -1,0 +1,86 @@
+--- /Volumes/Storage/worktrees/jago-review-oracle3/oracle/fixture/ledger/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-11 11:48:19
++++ /Volumes/Storage/worktrees/jago-review-oracle3-work/fixture/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-11 12:01:44
+@@ -3,8 +3,10 @@
+ 
+ package jago.fixture.ledger;
+ 
++import java.math.BigDecimal;
+ import java.net.URI;
+ import java.util.List;
++import java.util.concurrent.atomic.AtomicInteger;
+ 
+ import org.springframework.http.ResponseEntity;
+ import org.springframework.web.bind.annotation.GetMapping;
+@@ -25,39 +27,69 @@
+     private final LedgerStore store;
+     private final AccountQueries accounts;
+     private final TransferService transfers;
++    private final Defects defects;
++    private final AtomicInteger calls = new AtomicInteger();
+ 
+-    public LedgerController(LedgerStore store, AccountQueries accounts, TransferService transfers) {
++    public LedgerController(LedgerStore store, AccountQueries accounts, TransferService transfers, Defects defects) {
+         this.store = store;
+         this.accounts = accounts;
+         this.transfers = transfers;
++        this.defects = defects;
+     }
+ 
+     @GetMapping("/accounts")
+     List<AccountView> list(@RequestHeader(value = Tenants.HEADER, required = false) String tenant) {
++        tick();
+         return store.listAccounts(Tenants.require(tenant)).stream().map(AccountView::of).toList();
+     }
+ 
+     @GetMapping("/accounts/{id}")
+     AccountView account(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+             @PathVariable String id) {
++        tick();
+         return AccountView.of(accounts.get(Tenants.require(tenant), id));
+     }
+ 
+     @PostMapping("/transfers")
+     ResponseEntity<TransferView> transfer(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+             @RequestBody TransferRequest req) {
++        tick();
+         Transfer t = transfers.transfer(Tenants.require(tenant), req);
+-        return ResponseEntity.created(URI.create("/transfers/" + t.id())).body(TransferView.of(t));
++        return ResponseEntity.created(URI.create("/transfers/" + t.id())).body(amountView(TransferView.of(t), false));
+     }
+ 
+     @GetMapping("/transfers/{id}")
+     TransferView getTransfer(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+             @PathVariable String id) {
+-        return TransferView.of(transfers.get(Tenants.require(tenant), id));
++        boolean second = tick() == 2;
++        return amountView(TransferView.of(transfers.get(Tenants.require(tenant), id)), second);
+     }
+ 
+     @GetMapping("/admin/accounts")
+     List<AdminAccountView> all() {
++        tick();
+         return store.allAccounts().stream().map(AdminAccountView::of).toList();
+     }
++
++    private int tick() {
++        return calls.incrementAndGet();
++    }
++
++    /** scale and last-digit change the create response; second-request changes only the next one. */
++    private TransferView amountView(TransferView v, boolean second) {
++        BigDecimal amount = v.amount();
++        if (defects.is("scale")) {
++            amount = amount.setScale(0);
++        }
++        if (defects.is("last-digit")) {
++            amount = amount.add(new BigDecimal("0.01"));
++        }
++        if (defects.is("second-request") && second) {
++            amount = amount.add(new BigDecimal("1.00"));
++        }
++        if (amount.equals(v.amount())) {
++            return v;
++        }
++        return new TransferView(v.id(), v.from(), v.to(), amount, v.status(), v.createdAt());
++    }
+ }

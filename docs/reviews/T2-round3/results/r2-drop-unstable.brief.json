@@ -1,0 +1,26 @@
+{
+  "exit": 2,
+  "result": "error",
+  "passed": 0,
+  "failed": 0,
+  "errors": 1,
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "error",
+      "covered": null,
+      "dispatched": null,
+      "error": "the noise file marks message unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "error",
+      "covered": null,
+      "dispatched": null
+    }
+  ],
+  "windows": []
+}

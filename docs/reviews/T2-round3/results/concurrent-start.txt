@@ -1,0 +1,17 @@
+CONCURRENT_START Fri Dec 11 12:27:50 AEDT 2026
+12:27  up 2 days,  6:32, 1 user, load averages: 95.34 102.43 108.26
+--- running cv ---
+ID  STATE      EXIT  POOL  STARTED           LABEL                                                                     DIR                                                              ARGS
+2047  running    -   -  2026-12-11 12:10  pigeon: TestTamper loop (LAN flake hunt, debug build)                   /Users/marcelo/.t3/worktrees/pigeon/t3-26fd4276-18d6db698f171cd7/c/test/csdke2e   -- /tmp/pigeon-t99-loop.sh
+2050  running    -   -  2026-12-11 12:12  gouml verify e86bff10 T28 guard + T1.4.20                               /Users/marcelo/work/github.com/marcelocantos/gouml                                -f /Users/marcelo/.local/share/gouml-coordinator/gouml.cvfile -B verify
+2052  running    -   -  2026-12-11 12:15  pigeon master make bullseye (claims gate)                               /Users/marcelo/work/github.com/marcelocantos/pigeon                               -- env GOWORK=off ANDROID_HOME=/Users/marcelo/Library/Android/sdk make bullseye JDK21=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+2061  running    -   -  2026-12-11 12:25  jago-r6-full                                                            /Users/marcelo/work/github.com/marcelocantos/jago                                 -- bash /Volumes/Storage/worktrees/jago-web-r6/full.sh
+2063  running    -   -  2026-12-11 12:26  gouml parity t3/fix-ledger-boundary-checks @5293d5e9                    /Users/marcelo/.t3/worktrees/gouml/t3-49afa307-3ed45218007d8daf                   -- make parity
+--- oracle containers younger than 30m ---
+festive_yonath  16 hours ago
+act-CI-oracles-dc1a06a96a8573c9ca7f2e73d96dde37bf0f510d2b507a03cf7e465d52a73c62  17 hours ago
+sleepy_colden 67762 17 hours ago
+gifted_sammet 67762 17 hours ago
+cranky_hamilton 80081 18 hours ago
+CONCURRENT_POLL Fri Dec 11 12:39:08 AEDT 2026
+12:39  up 2 days,  6:43, 1 user, load averages: 128.04 173.26 153.23

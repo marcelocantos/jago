@@ -1,0 +1,76 @@
+{
+  "exit": 1,
+  "result": "fail",
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "precision": "2 generated instants with sub-second digits in the reference; the candidate's lost 0 digits in all; a candidate with the reference's precision loses that many or more with probability 1; reported when \u2264 1e-05",
+  "rows": [
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/fcf5ed8b-89ac-4fa2-a6e2-54a6600adc37",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "sql",
+      "index": 2,
+      "path": "/sql",
+      "expected": "UPDATE accounts SET balance = $1, updated_at = $2 WHERE tenant = $3 AND id = $4",
+      "actual": "SELECT id FROM accounts WHERE tenant = $1 AND id = $2",
+      "note": ""
+    },
+    {
+      "case": "transfer-ok",
+      "op": "POST /transfers",
+      "result": "fail",
+      "covered": [
+        "POST /transfers"
+      ],
+      "dispatched": [
+        "POST /transfers",
+        "GET /transfers/fcf5ed8b-89ac-4fa2-a6e2-54a6600adc37",
+        "GET /accounts/a1",
+        "GET /accounts/a2"
+      ],
+      "channel": "tx",
+      "index": 0,
+      "path": "/effects/2",
+      "expected": "UPDATE accounts",
+      "actual": "READ accounts",
+      "note": ""
+    }
+  ],
+  "windows": [
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:45:29.792808Z) and when the oracle first saw it on sql/1 (2026-12-11T01:45:30.093709Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 301.245363ms wide: [2026-12-11T01:45:29.792648636Z, 2026-12-11T01:45:30.093893999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 26.635\u00b5s \u00b1 157.364\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:45:29.792808Z) and when the oracle first saw it on sql/1 (2026-12-11T01:45:30.093709Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 301.245363ms wide: [2026-12-11T01:45:29.792648636Z, 2026-12-11T01:45:30.093893999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 26.635\u00b5s \u00b1 157.364\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:45:29.792808Z) and when the oracle first saw it on sql/1 (2026-12-11T01:45:30.093709Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 301.245363ms wide: [2026-12-11T01:45:29.792648636Z, 2026-12-11T01:45:30.093893999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 26.635\u00b5s \u00b1 157.364\u00b5s)"
+    },
+    {
+      "case": "transfer-ok",
+      "what": "generated instant (correlated group 1)",
+      "check": "an instant between when step 0:transfer began (2026-12-11T01:45:29.792808Z) and when the oracle first saw it on sql/1 (2026-12-11T01:45:30.093709Z); precision: 6 fractional digits in some reference run, 6 here (tested across the replay, fal",
+      "residual": "window 301.245363ms wide: [2026-12-11T01:45:29.792648636Z, 2026-12-11T01:45:30.093893999Z] (reference runs lay 332.345ms from the start and -1.078ms from the first sighting at the extremes; slack: resolution 1\u00b5s, database clock 26.635\u00b5s \u00b1 157.364\u00b5s)"
+    }
+  ]
+}

@@ -341,6 +341,11 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 		}
 		count += len(f.Exchange)
 	}
+	if profile == "listener" {
+		if err := listenerProbes(app, filepath.Join(webOut, "probes.txt"), info); err != nil {
+			return 0, err
+		}
+	}
 	// The witness dumps the web tests build their routes' codecs and validators from.
 	if err := app.postTo("/__rec/json/describe", witness.json, filepath.Join(webOut, "witness-json.json")); err != nil {
 		return 0, err
@@ -429,6 +434,52 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 	return count, nil
 }
 
+// listenerProbes records what server.port and server.address do. Every
+// recorder is started with --server.address=127.0.0.1 and --server.port=P;
+// the probes are whether a connection is accepted at that address and
+// port, whether an HTTP request is answered there, and whether one is
+// accepted on another port of that address and on the host's other
+// loopback address. The ports are not recorded (they differ per run), only
+// what was found.
+func listenerProbes(a *app, file string, info map[string]string) error {
+	host, port, err := net.SplitHostPort(a.addr)
+	if err != nil {
+		return err
+	}
+	dial := func(addr string) bool {
+		c, err := net.DialTimeout("tcp", addr, 2*time.Second)
+		if err != nil {
+			return false
+		}
+		c.Close()
+		return true
+	}
+	// A port nothing listens on: bind a free one and release it.
+	l, err := net.Listen("tcp", net.JoinHostPort(host, "0"))
+	if err != nil {
+		return err
+	}
+	other := l.Addr().String()
+	l.Close()
+	resp, err := http.Get("http://" + a.addr + "/__rec/info")
+	answered := err == nil && resp.StatusCode == 200
+	if err == nil {
+		resp.Body.Close()
+	}
+	type probe struct {
+		What      string `json:"what"`
+		Connected bool   `json:"connected"`
+		Want      bool   `json:"want"`
+	}
+	probes := []probe{
+		{"a connection to the address and port it was given (127.0.0.1)", dial(a.addr), true},
+		{"an HTTP request to the address and port it was given", answered, true},
+		{"a connection to another port of that address", dial(other), false},
+		{"a connection to the other loopback address ([::1]) on that port", dial(net.JoinHostPort("::1", port)), false},
+	}
+	return fixture.SaveJSON(file, map[string]any{"recorded": info, "probes": probes})
+}
+
 // app is one running recorder.
 type app struct {
 	cmd  *exec.Cmd
@@ -461,7 +512,7 @@ func bootVersion(lib string) (major, minor string) {
 }
 
 // onlyHere reports whether a profile's only-boot marker admits the line of
-// lib: "4" is the major, "4.1+" every line from 4.1 on.
+// lib: "4" is the major, "4.1" exactly that line, "4.1+" every line from 4.1 on.
 func onlyHere(marker, lib string) bool {
 	major, minor := bootVersion(lib)
 	if from, ok := strings.CutSuffix(marker, "+"); ok {
@@ -469,6 +520,9 @@ func onlyHere(marker, lib string) bool {
 		fmt.Sscanf(from, "%d.%d", &fm, &fn)
 		fmt.Sscanf(minor, "%d.%d", &m, &n)
 		return m > fm || m == fm && n >= fn
+	}
+	if strings.Contains(marker, ".") {
+		return marker == minor
 	}
 	return marker == major
 }

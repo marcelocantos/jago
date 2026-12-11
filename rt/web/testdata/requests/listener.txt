@@ -1,0 +1,4 @@
+# Records where the server listens (see internal/record, listenerProbes).
+@@ profiles=listener
+
+GET /routing

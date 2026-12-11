@@ -34,11 +34,10 @@ import (
 func TestHarmlessPropertiesChangeNothing(t *testing.T) {
 	type run struct{ line, profile string }
 	var runs []run
-	for _, line := range []string{"3.5", "4.0"} {
-		major := line[:1]
-		runs = append(runs, run{line, "harmless-" + major})
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
+		runs = append(runs, run{line, harmlessProfileName(line)})
 		for r := 1; r <= 6; r++ {
-			runs = append(runs, run{line, fmt.Sprintf("harmless-%s-r%d", major, r)})
+			runs = append(runs, run{line, fmt.Sprintf("%s-r%d", harmlessProfileName(line), r)})
 		}
 	}
 	for _, c := range runs {
@@ -98,9 +97,9 @@ func TestHarmlessPropertiesChangeNothing(t *testing.T) {
 					same++
 				}
 			}
-			if want := 150; c.profile != "harmless-"+c.line[:1] && total < want {
+			if want := 150; c.profile != harmlessProfileName(c.line) && total < want {
 				t.Errorf("only %d exchanges compared", total)
-			} else if c.profile == "harmless-"+c.line[:1] && total < 600 {
+			} else if c.profile == harmlessProfileName(c.line) && total < 600 {
 				t.Errorf("only %d exchanges compared", total)
 			}
 			t.Logf("boot-%s: %d exchanges compared, %d identical with the harmless properties set; %d belong to operations left on Java", c.line, total, same, left)
@@ -110,4 +109,16 @@ func TestHarmlessPropertiesChangeNothing(t *testing.T) {
 			}
 		})
 	}
+}
+
+// harmlessProfileName is the harmless profile of a line: harmless-3 for
+// 3.5, harmless-4 for 4.0, harmless-41 and harmless-42 (harmless_test.go).
+func harmlessProfileName(line string) string {
+	switch line {
+	case "3.5":
+		return "harmless-3"
+	case "4.0":
+		return "harmless-4"
+	}
+	return "harmless-" + strings.ReplaceAll(line, ".", "")
 }

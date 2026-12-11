@@ -1,0 +1,36 @@
+{
+ "probes": [
+  {
+   "what": "a connection to the address and port it was given (127.0.0.1)",
+   "connected": true,
+   "want": true
+  },
+  {
+   "what": "an HTTP request to the address and port it was given",
+   "connected": true,
+   "want": true
+  },
+  {
+   "what": "a connection to another port of that address",
+   "connected": false,
+   "want": false
+  },
+  {
+   "what": "a connection to the other loopback address ([::1]) on that port",
+   "connected": false,
+   "want": false
+  }
+ ],
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "listener",
+  "profiles": "listener",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ }
+}

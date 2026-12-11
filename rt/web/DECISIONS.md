@@ -540,3 +540,18 @@ record them yet: the generator's maker owns that (README, "Message
 converters"). **Measured:** only with synthetic facts
 (`TestForeignConverterFacts`); the 244 forwards of `converters` are
 unchanged until the witness records them.
+
+## W47. server.port and server.address are honoured, by whoever opens the listener
+
+**Choice.** They were harmless by a rule that said "read by the generated
+main", which on a line with no recorded harmless rounds meant refused: a
+candidate started with `--server.port=P` did not start. They are honoured,
+the component is named (`web.ListenAddress`, passed to `net.Listen`), and the
+recorded effect is the `listener` probes on every line. The harmless rounds
+were then recorded on 4.1 and 4.2 (`harmless-41`, `harmless-42` and six
+rounds each: 708 and 6 x 166 exchanges identical to `default`), so the class
+is derived by recording there as on 3.5 and 4.0. **Measured.** Honoured /
+harmless / refused: 3.5 33/119/168, 4.0 31/121/128, 4.1 32/119/137,
+4.2 32/119/144. **Residue.** The probes record that Spring listens where it is
+told; that the generated main does is the generator's to check against
+`ListenAddress`.

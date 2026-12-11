@@ -21,8 +21,8 @@ it is the default.
 |---|---|---|
 | 3.5 | 3.5.16 / 6.2.19 / 10.1.55 / 2.21.4 | every profile family (61 replayed), the property classification, the harmless rounds |
 | 4.0 | 4.0.2 / 7.0.3 / 11.0.15 / 3.0.4 | every profile family (59 replayed), the property classification, the harmless rounds |
-| 4.1 | 4.1.2 / 7.0.10 / 11.0.27 / 3.1.7 | every profile family except `harmless-4*` and `jp-removed` (52 replayed, 5 refused as a whole); the property classification, with harmless properties refused unless they are the default |
-| 4.2 | 4.2.0 / 7.1.0 / 11.0.27 / 3.1.8 | the same as 4.1 |
+| 4.1 | 4.1.2 / 7.0.10 / 11.0.27 / 3.1.7 | every profile family except `jp-removed` (52 replayed, 5 refused as a whole); the property classification, every harmless property recorded on the line (`harmless-41`) |
+| 4.2 | 4.2.0 / 7.1.0 / 11.0.27 / 3.1.8 | the same as 4.1 (`harmless-42`) |
 
 Jackson on 4.1 and 4.2 is Jackson 3.1: [rt/json](../json/README.md)
 claims it, with its nine new features and `maxStringLength` refused by
@@ -43,7 +43,7 @@ fixture is written or edited by hand.
 | `boot-4.1` | Boot 4.1.2, Spring 7.0.10, Tomcat 11.0.27, Jackson 3.1.7, Hibernate Validator 9.1.5 | 35,252, and 159 in `webjava` | 52, and 5 refused whole |
 | `boot-4.2` | Boot 4.2.0, Spring 7.1.0, Tomcat 11.0.27, Jackson 3.1.8, Hibernate Validator 9.1.6 | 35,252, and 159 in `webjava` | 52, and 5 refused whole |
 
-The counts are what `TestFixtures` replays, summed over the profile directories; the profiles it leaves to `rt/web/webjava` (`wrap` 28, `dispatch` 16, `corserr` 115 per line) are the second figure. A recording also holds rows left on Java and rows kept for comparison, which the log line of each profile counts. Every one of the 52 profiles of 4.1 and 4.2 replays with 0 exchanges differing; the profiles refused as a whole are `compress`, `latin`, `session-samesite`, `viewadvice` and `whitelabel` (the same refusals as on 3.5 and 4.0, replayed as the refusal). The 4.1 and 4.2 lines were recorded in the fifth repair, all profiles but `harmless-4*` and `jp-removed` (a property Boot 4.1 removed: the recorder does not start).
+The counts are what `TestFixtures` replays, summed over the profile directories; the profiles it leaves to `rt/web/webjava` (`wrap` 28, `dispatch` 16, `corserr` 115 per line) are the second figure. A recording also holds rows left on Java and rows kept for comparison, which the log line of each profile counts. Every one of the 52 profiles of 4.1 and 4.2 replays with 0 exchanges differing; the profiles refused as a whole are `compress`, `latin`, `session-samesite`, `viewadvice` and `whitelabel` (the same refusals as on 3.5 and 4.0, replayed as the refusal). The 4.1 and 4.2 lines were recorded in the fifth repair, all profiles but `jp-removed` (a property Boot 4.1 removed: the recorder does not start); the harmless rounds and `listener` followed in the sixth repair.
 
 **4.1 against 4.2.** The two lines were recorded separately and every difference of an exchange was kept: of 35,480 compared exchanges 137 differ in status, and the rest of what differs is headers and bodies. rt/web separates them with `Config.Boot`: Framework 7.1 (4.2) `Accept-Query` and `QUERY` on an `OPTIONS` answer, relative redirects by default, `Allow` and `Accept` listing in another order, no wildcard `Content-Type` 500, `+0x10` read as a hexadecimal integer, a form body bound to a `Map`, a JSON answer from a plain return framed by the buffer rule rather than chunked, `ProblemDetail.instance` left out, and a 302 where 4.1 answers 404 for a redirect to `/../x`. rt/json sees none of it: its 4.1 and 4.2 fixtures are identical (100 files, 0 differences once the version fields are set aside).
 
@@ -102,7 +102,8 @@ same recorder, recorded on the lines named):
 | `xmlroute` (all four lines) | `produces=application/xml` mappings beside converted ones, and the same requests with an `Accept` that names XML | the XML mapping is refused by name; every sibling route answers as Spring does |
 | `hp-*` | one error or context property at a time over `hp-base` | compared; shows each honoured property has an effect |
 | `jp-*` | one `spring.jackson.*` property at a time over `jp-base`, with rt/json's `property-effects.txt` | compared |
-| `harmless-3`, `harmless-4` | every harmless property of the line set at once (generated: `JAGO_GENERATE=1 go test -run TestHarmlessProfileIsGenerated`) | compared with `default`: identical |
+| `harmless-3`, `harmless-4`, `harmless-41`, `harmless-42` | every harmless property of the line (3.5, 4.0, 4.1, 4.2) set at once (generated: `JAGO_GENERATE=1 go test -run TestHarmlessProfileIsGenerated`); a file carries `# only-boot=<line>` | compared with `default`: identical |
+| `listener` | no property: the recorder is started with `--server.address=127.0.0.1 --server.port=P` and the driver probes it (`listener/probes.txt`: accepts a connection and an HTTP request there, none on another port of the address, none on `[::1]`) | `TestListenerPropertiesHaveEffect`, every line |
 | `gen`, `gen2`, `gen3` and the `*xml` ones | the request generator (below) | compared |
 
 The repair of the third review added these (3.5 and 4.0, except where
@@ -115,7 +116,7 @@ stated; the profiles are Spring Boot profiles of the same recorder):
 | `corserr` | a preflight request denied with `sendError` by a filter and by a handler, for a mapping with and without CORS configuration, with 401, 403, 404 and 500, and the simple requests beside it: 115 requests | `rt/web/webjava` `TestCorsErrorDispatch` |
 | `converters` | a YAML and a JAXB converter installed beside Jackson (the recorder built with `-Pconverters`: Spring's own `MappingJackson2YamlHttpMessageConverter` / `JacksonYamlHttpMessageConverter` and `Jaxb2RootElementHttpMessageConverter`), handlers returning a String, a bean, bytes and nothing, with no `produces`, `produces` JSON, YAML and both, and bodies read as a bean and as text, each with `Accept` (none, `*/*`, JSON, YAML, XML, `text/*`, quality values, an unparseable one) and `Content-Type` (none, JSON, YAML, XML, text, a form, `+json`, unparseable): 273 requests | an upstream stands in for Java; what the pack answers equals Spring's, the rest is forwarded (`TestFixtures`, `TestForeignConverterWithoutUpstream`) |
 | `scalars` | the scalar generator (below): 6,000 requests | compared |
-| `harmless-3-r1` to `r6`, `harmless-4-r1` to `r6` | six rounds of values for every property classed harmless ("Configuration properties"), over `harmless-sample.txt` (177 requests) | compared with `default` |
+| `harmless-3-r1` to `r6`, and the same for `harmless-4`, `harmless-41`, `harmless-42` | six rounds of values for every property classed harmless ("Configuration properties"), over `harmless-sample.txt` (177 requests) | compared with `default` |
 | `gen4`, `gen5` | two more seeds of the request generator | compared |
 
 `testdata/httpstatus` holds `HttpStatus` of each line, read out of the
@@ -590,9 +591,7 @@ answers 501 with `X-Jago-Not-Converted` (without one):
 - `@CrossOrigin(originPatterns)`, a headers condition this package
   cannot express, an upstream with a path prefix;
 - Boot lines other than 3.5, 4.0, 4.1 and 4.2 (`Config.Boot` takes the
-  minor); on 4.1 and 4.2 the harmless properties are refused unless they
-  are the default, because `harmless-4*` was not recorded there, and
-  `jp-removed` (a property 4.1 removed) cannot be recorded;
+  minor); `jp-removed` (a property 4.1 removed) cannot be recorded;
 - a **servlet filter** that wraps the request or the response and then
   reads a part of the wrapper no recording covers (`getRequestURI`, the
   context path, the servlet path, the query string, `getParameter`), or
@@ -764,12 +763,13 @@ Each class has its evidence:
   **differ** from the baseline's: a property that moves nothing is not
   honoured;
 - **harmless**: a one-line reason, and a falsification recording: the
-  profile `harmless-3` / `harmless-4` sets every harmless property of the
-  line at once (the file is generated from the table:
+  profile `harmless-3` / `harmless-4` / `harmless-41` / `harmless-42` sets
+  every harmless property of the line at once (the file is generated from the table:
   `TestHarmlessProfileIsGenerated`), and
   `TestHarmlessPropertiesChangeNothing` replays it against the `default`
   fixtures, identical in every exchange it does not skip (708 on each
-  line, the other 2 belong to operations left on Java). The first
+  line, the other 2 belong to operations left on Java), and six rounds of
+  other values over 177 requests (166 compared each, 11 left on Java). The first
   falsification found two silent acceptances, now refused:
   `spring.mvc.converters.preferred-json-mapper` and `spring.mvc.format.*`
   where a refused operation made them matter;
@@ -783,11 +783,18 @@ the binder's relaxed spellings) is **default-deny**. The properties the
 auto-configuration behind these packs binds are extracted from
 `META-INF/spring-configuration-metadata.json` of each line's Boot jars
 (`testdata/configmeta`, `go run ./internal/genconfig`), 320 properties on
-Boot 3.5 and 280 on Boot 4.0 under the prefixes `server.`,
+Boot 3.5, 280 on Boot 4.0, 288 on 4.1 and 295 on 4.2 under the prefixes `server.`,
 `spring.mvc.`, `spring.web.`, `spring.servlet.`, `spring.http.`,
 `spring.jackson.`, `spring.validation.`, `spring.resources.` and
 `spring.mandatory-file-encoding`. [properties.go](properties.go) puts each
-in one set:
+in one set (`TestPropertyClassCounts`):
+
+| Line | Bound | Honoured | Harmless | Refused |
+|---|---|---|---|---|
+| 3.5 | 320 | 33 | 119 | 168 |
+| 4.0 | 280 | 31 | 121 | 128 |
+| 4.1 | 288 | 32 | 119 | 137 |
+| 4.2 | 295 | 32 | 119 | 144 |
 
 - **honoured**, with a recorder profile that sets it
   (`TestHonouredPropertiesHaveRecordings`): `server.servlet.context-path`,
@@ -796,11 +803,27 @@ in one set:
   `spring.mvc.problemdetails.enabled`, the error properties
   (`server.error.*` on Boot 3, `spring.web.error.*` on Boot 4:
   `include-message`, `include-binding-errors`, `include-exception`,
-  `include-path`, `path`), `server.max-http-request-header-size`, and all
+  `include-path`, `path`), `server.max-http-request-header-size`,
+  `server.port` and `server.address` (below), and all
   of `spring.jackson.*`, which reaches the pack through the witness (the
   application's own `ObjectMapper`, whose every feature, date format, time
   zone, inclusion and naming strategy the dump records; `rt/json` refuses a
   setting it does not implement);
+- **`server.port` and `server.address`** are honoured, **by whoever opens
+  the listener**: not by `App`, which is a handler. The generated main
+  must pass `web.ListenAddress(get)` to `net.Listen` (`listen.go`: port
+  default 8080, 0 any free port, a port that is no integer 0 to 65535 an
+  error as Boot's binder is, no address every address). The generated
+  main today (internal/gen/emit.go) reads the two properties itself and
+  does the same except that it does not reject a bad port before
+  `net.Listen`; the generator's maker can check its side against
+  `ListenAddress` and `TestListenAddress`. The effect is recorded, on
+  every line, in `listener/probes.txt`: the recorded server answered on
+  the address and port it was given and nowhere else
+  (`TestListenerPropertiesHaveEffect`). They were classed harmless before,
+  which on a line without recorded harmless rounds meant refused: the
+  stand starts the candidate with `--server.port=<port>`, and the binary
+  would not start;
 - **harmless**, with a one-line reason: what only tunes the container
   (threads, connection backlog and timeouts, access log), applies to
   features that are refused anyway (`spring.mvc.async.*`,

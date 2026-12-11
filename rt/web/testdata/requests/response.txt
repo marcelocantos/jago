@@ -1,5 +1,5 @@
 # Return values, ResponseEntity, status and content negotiation of the response.
-@@ profiles=default,jackson-a,harmless-3,harmless-4
+@@ profiles=default,jackson-a,harmless-3,harmless-4,harmless-41,harmless-42
 
 GET /resp/string
 

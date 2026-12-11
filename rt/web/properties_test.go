@@ -239,6 +239,9 @@ func TestHonouredPropertiesHaveRecordings(t *testing.T) {
 			t.Errorf("%s is honoured with no evidence and baseline", r.match)
 			continue
 		}
+		if r.evidence == "listener" {
+			continue // TestListenerPropertiesHaveEffect
+		}
 		props := profileProperties(t, r.evidence)
 		found := false
 		for k := range props {
@@ -277,7 +280,7 @@ func TestHonouredPropertiesHaveRecordings(t *testing.T) {
 func TestHonouredPropertiesHaveEffect(t *testing.T) {
 	for i := range propertyRules {
 		r := &propertyRules[i]
-		if r.class != classHonoured {
+		if r.class != classHonoured || r.evidence == "listener" {
 			continue
 		}
 		for _, line := range lines {
@@ -456,4 +459,17 @@ func TestRulesAreOrdered(t *testing.T) {
 		}
 	}
 	_ = fmt.Sprint
+}
+
+// TestPropertyClassCounts logs how many bound properties each line has in
+// each class (the README's table).
+func TestPropertyClassCounts(t *testing.T) {
+	for _, line := range lines {
+		var n [4]int
+		for name := range bindable[line] {
+			c, _ := classify(line, name)
+			n[c]++
+		}
+		t.Logf("boot-%s: %d honoured, %d harmless, %d refused (%d bound)", line, n[classHonoured], n[classHarmless], n[classRefused], len(bindable[line]))
+	}
 }

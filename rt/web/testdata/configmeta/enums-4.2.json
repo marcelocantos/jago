@@ -1,0 +1,17 @@
+{
+  "enums": {
+    "com.fasterxml.jackson.annotation.JsonInclude$Include": ["ALWAYS", "NON_NULL", "NON_ABSENT", "NON_EMPTY", "NON_DEFAULT", "CUSTOM", "USE_DEFAULTS"],
+    "org.springframework.boot.autoconfigure.web.ErrorProperties$IncludeAttribute": ["NEVER", "ALWAYS", "ON_PARAM"],
+    "org.springframework.boot.autoconfigure.web.WebProperties$LocaleResolver": ["FIXED", "ACCEPT_HEADER"],
+    "org.springframework.boot.jackson.autoconfigure.JacksonProperties$ConstructorDetectorStrategy": ["DEFAULT", "USE_PROPERTIES_BASED", "USE_DELEGATING", "EXPLICIT_ONLY"],
+    "org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties$UseApr": ["ALWAYS", "WHEN_AVAILABLE", "NEVER"],
+    "org.springframework.boot.web.server.Cookie$SameSite": ["OMITTED", "NONE", "LAX", "STRICT"],
+    "org.springframework.boot.web.server.ForwardedRequestHeaders$Naming": ["X_FORWARDED", "RFC_7239"],
+    "org.springframework.boot.web.server.Shutdown": ["GRACEFUL", "IMMEDIATE"],
+    "org.springframework.boot.web.server.Ssl$ClientAuth": ["NONE", "WANT", "NEED"],
+    "org.springframework.boot.web.server.autoconfigure.ForwardedHeaderStrategy": ["WEB_SERVER", "FRAMEWORK", "NONE"],
+    "org.springframework.boot.web.server.autoconfigure.ServerProperties$ForwardHeadersStrategy": ["NATIVE", "FRAMEWORK", "NONE"],
+    "org.springframework.boot.webmvc.autoconfigure.WebMvcProperties$MatchingStrategy": ["PATH_PATTERN_PARSER"],
+    "org.springframework.validation.DefaultMessageCodesResolver$Format": ["PREFIX_ERROR_CODE", "POSTFIX_ERROR_CODE"]
+  }
+}

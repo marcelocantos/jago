@@ -88,6 +88,8 @@ var (
 // propertyRules are tried in order; the first that matches decides.
 var propertyRules = []propRule{
 	// ---- honoured, each with a recording that shows its effect
+	{match: "server.port", class: classHonoured, evidence: "listener", baseline: "listener", why: "where the server listens: the port (0: any free port). Held by whoever opens the listener, web.ListenAddress; recorded in the listener probes (testdata/fixtures/boot-*/listener/probes.txt)"},
+	{match: "server.address", class: classHonoured, evidence: "listener", baseline: "listener", why: "which address the server listens on, none meaning every address. Held by whoever opens the listener, web.ListenAddress; recorded in the listener probes"},
 	{match: "server.servlet.context-path", class: classHonoured, evidence: "pilot", baseline: "hp-base", why: "the context path; the bare path redirects, other paths are Tomcat's 404"},
 	{match: "spring.mvc.problemdetails.enabled", class: classHonoured, evidence: "problem", baseline: "default", why: "ProblemDetailsExceptionHandler"},
 	{match: "server.error.include-message", lines: boot3, class: classHonoured, evidence: "hp-error-message", baseline: "hp-base", why: "Boot's error body"},
@@ -199,8 +201,6 @@ var propertyRules = []propRule{
 	{match: "server.servlet.register-default-servlet", class: classRefused, why: "Tomcat's default servlet would serve static files"},
 	{match: "server.servlet.jsp.", class: classHarmless, why: "configures the JSP servlet; view resolution, which JSPs need, is refused"},
 	{match: "server.servlet.application-display-name", class: classHarmless, why: "the servlet context's display name"},
-	{match: "server.port", class: classHarmless, why: "which port the generated server listens on (read by the generated main)"},
-	{match: "server.address", class: classHarmless, why: "which address the generated server listens on (read by the generated main)"},
 	{match: "server.shutdown", class: classHarmless, why: "how the process stops, not what it answers"},
 	{match: "server.connection-timeout", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
 	{match: "server.max-http-header-size", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it; server.max-http-request-header-size replaced it"},
@@ -291,7 +291,7 @@ func metaFor(line, name string) (bindableProperty, bool) {
 // the line's Boot never bound is ignored too.
 // harmlessShown are the lines whose harmless properties were set to every
 // value in the recordings (harmless_test.go, six rounds).
-var harmlessShown = map[string]bool{"3.5": true, "4.0": true}
+var harmlessShown = map[string]bool{"3.5": true, "4.0": true, "4.1": true, "4.2": true}
 
 func classify(line, name string) (propClass, string) {
 	meta, known := metaFor(line, name)

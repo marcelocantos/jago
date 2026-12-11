@@ -1,5 +1,5 @@
 # Request conditions: method, params, headers, consumes, produces.
-@@ profiles=default,errors,problem,catchall,harmless-3,harmless-4
+@@ profiles=default,errors,problem,catchall,harmless-3,harmless-4,harmless-41,harmless-42
 
 GET /routing/method
 

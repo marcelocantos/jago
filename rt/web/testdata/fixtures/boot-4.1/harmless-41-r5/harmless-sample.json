@@ -1,0 +1,3986 @@
+{
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "harmless-41-r5",
+  "profiles": "harmless-41-r5",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "harmless-sample.txt:4",
+    "method": "GET",
+    "path": "/adv/illegal-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"bad state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:6",
+    "method": "GET",
+    "path": "/adv/wrapped-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"inner state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:8",
+    "method": "GET",
+    "path": "/adv/number-format"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"For input string: \\\"x1\\\"\",\"instance\":\"/adv/number-format\",\"status\":400,\"title\":\"Not a number\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:10",
+    "method": "GET",
+    "path": "/adv/string-handler",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 502,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "cast:cast"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:13",
+    "method": "GET",
+    "path": "/adv/item/x?qty=2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"id\",\"value\":\"x\",\"required\":\"int\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:15",
+    "method": "POST",
+    "path": "/adv/item/5?qty=1"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.610Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/adv/item/5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:17",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"specific\":\"Unexpected end-of-input within/between Object entries\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:21",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":\"PURPLE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"specific\":\"Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\\\"favourite\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:25",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"} extra"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"specific\":\"Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:29",
+    "method": "POST",
+    "path": "/adv/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"\",\"quantity\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:34",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/11"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":11}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:39",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/12"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\",\"parts\":[],\"id\":12}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:43",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"G3orge\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.707Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:47",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"Anne Marie de la Tour\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.709Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:51",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.712Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:55",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:58",
+    "method": "GET",
+    "path": "/api/things/101"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:60",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/notes/13"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\",\"id\":13,\"partId\":5}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:64",
+    "method": "POST",
+    "path": "/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.732Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:68",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\" \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.736Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:73",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2000-06-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.760Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:77",
+    "method": "DELETE",
+    "path": "/api/things/1"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:79",
+    "method": "OPTIONS",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "POST,GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:81",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.772Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:87",
+    "method": "PUT",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "POST, GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.779Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:92",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:96",
+    "method": "OPTIONS",
+    "path": "/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:100",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "116"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 116,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:104",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json; charset=utf-8"
+     ]
+    ],
+    "body": "{\"name\":\"spaced\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "120"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 120,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"spaced\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:108",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.802Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:111",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "null"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.805Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:115",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "body": "{\"name\":\"no content type\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.806Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:118",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{name:\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.809Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:122",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[{\"name\":\"x\"}]"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.811Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:126",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.813Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:130",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":2147483648}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.816Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:134",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":\"2024-02-30\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.818Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:138",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":\"PURPLE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.820Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:142",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"address\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.822Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:146",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":[[\"nested\"]]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.825Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:150",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":123,\"balance\":1e3}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "117"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 117,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":1E+3,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"123\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:154",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\\ud83d\\ude00 \\u00e9\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "121"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 121,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"😀 é\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:158",
+    "method": "PUT",
+    "path": "/bind/body/person/x",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"put\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.830Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:162",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[null]"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "[null]"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:166",
+    "method": "POST",
+    "path": "/bind/body/map",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"dup\":1,\"dup\":2}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "{\"dup\":2}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:170",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"kept\":\"as text\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "21"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 21,
+    "body": "18:{\"kept\":\"as text\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:174",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": ""
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.838Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/string\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:178",
+    "method": "POST",
+    "path": "/bind/body/optional",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:182",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:186",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "5.5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:190",
+    "method": "GET",
+    "path": "/bind/header/required",
+    "headers": [
+     [
+      "x-token",
+      "lower"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "[lower]"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:193",
+    "method": "GET",
+    "path": "/bind/header/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:195",
+    "method": "GET",
+    "path": "/bind/header/default",
+    "headers": [
+     [
+      "X-Level",
+      "high"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.845Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:198",
+    "method": "GET",
+    "path": "/bind/header/list",
+    "headers": [
+     [
+      "X-Tags",
+      "a, b,c"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "3:a|b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:201",
+    "method": "GET",
+    "path": "/bind/cookie"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "null/7"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:203",
+    "method": "GET",
+    "path": "/bind/cookie/required",
+    "headers": [
+     [
+      "Cookie",
+      "sid=s1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "s1"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:206",
+    "method": "GET",
+    "path": "/bind/param/required"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.852Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:208",
+    "method": "GET",
+    "path": "/bind/param/required?Name=bob"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.854Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:210",
+    "method": "GET",
+    "path": "/bind/param/optional?name="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:212",
+    "method": "GET",
+    "path": "/bind/param/default?size=abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.857Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/default\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:214",
+    "method": "GET",
+    "path": "/bind/param/named?q=find"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "find/null"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:216",
+    "method": "GET",
+    "path": "/bind/param/int?n=12"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "12"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:218",
+    "method": "GET",
+    "path": "/bind/param/int?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.861Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:220",
+    "method": "GET",
+    "path": "/bind/param/int?n=99999999999"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.863Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:222",
+    "method": "GET",
+    "path": "/bind/param/integer?n="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:224",
+    "method": "GET",
+    "path": "/bind/param/integer-required?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.866Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/integer-required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:226",
+    "method": "GET",
+    "path": "/bind/param/primitive-optional?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.867Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/primitive-optional\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:228",
+    "method": "GET",
+    "path": "/bind/param/double?n=1e400"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "Infinity"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:230",
+    "method": "GET",
+    "path": "/bind/param/double?n=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.874Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/double\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:232",
+    "method": "GET",
+    "path": "/bind/param/bool?flag="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.875Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/bool\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:234",
+    "method": "GET",
+    "path": "/bind/param/boolean-box?flag="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:236",
+    "method": "GET",
+    "path": "/bind/param/decimal?amount=1e2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "1E+2/-2"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:238",
+    "method": "GET",
+    "path": "/bind/param/uuid?id=xyz"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.878Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/uuid\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:240",
+    "method": "GET",
+    "path": "/bind/param/enum"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.880Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/enum\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:242",
+    "method": "GET",
+    "path": "/bind/param/date?day=2024-12-31"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:244",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31T23:59:59"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 19,
+    "body": "2024-12-31T23:59:59"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:246",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.883Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/datetime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:248",
+    "method": "GET",
+    "path": "/bind/param/date-plain?day=2024-12-31"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:250",
+    "method": "GET",
+    "path": "/bind/param/instant?at=1700000000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "20"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 20,
+    "body": "1970-01-20T16:13:20Z"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:252",
+    "method": "GET",
+    "path": "/bind/param/list?tag=a,b\u0026tag=c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "2:a,b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:254",
+    "method": "GET",
+    "path": "/bind/param/list"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.889Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/list\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:256",
+    "method": "GET",
+    "path": "/bind/param/intlist?id=1,2,3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "3:6"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:258",
+    "method": "GET",
+    "path": "/bind/param/array?tag=a,b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:260",
+    "method": "GET",
+    "path": "/bind/param/optional-type"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:262",
+    "method": "GET",
+    "path": "/bind/param/map"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:264",
+    "method": "GET",
+    "path": "/bind/param/multi?q=x\u0026page=2\u0026size=50\u0026desc=true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 11,
+    "body": "x/2/50/true"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:266",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=widget\u0026qty=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "widgetx3"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:270",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "qty=2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.899Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:274",
+    "method": "GET",
+    "path": "/bind/path/string/a%20b%2Bc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "[a b+c]"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:276",
+    "method": "GET",
+    "path": "/bind/path/int/-7"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "-7"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:278",
+    "method": "GET",
+    "path": "/bind/path/int/%2310"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "16"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:280",
+    "method": "GET",
+    "path": "/bind/path/int/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.903Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/path/int/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:282",
+    "method": "GET",
+    "path": "/bind/path/int/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.905Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/bind/path/int/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:284",
+    "method": "GET",
+    "path": "/bind/path/long/-0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "0"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:286",
+    "method": "GET",
+    "path": "/bind/path/short/32768"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.909Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/path/short/32768\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:288",
+    "method": "GET",
+    "path": "/bind/path/bool/yes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:290",
+    "method": "GET",
+    "path": "/bind/path/bool/no"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:292",
+    "method": "GET",
+    "path": "/bind/path/bool/%20true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:294",
+    "method": "GET",
+    "path": "/bind/path/double/-0.0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "-0.0"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:296",
+    "method": "GET",
+    "path": "/bind/path/double/123456789.123"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "1.23456789123E8"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:298",
+    "method": "GET",
+    "path": "/bind/path/decimal/1.50"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "1.50/2"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:300",
+    "method": "GET",
+    "path": "/bind/path/uuid/123e4567-e89b-12d3-a456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "36"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 36,
+    "body": "123e4567-e89b-12d3-a456-426614174000"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:302",
+    "method": "GET",
+    "path": "/bind/path/uuid/123e4567e89b12d3a456426614174000"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.932Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:304",
+    "method": "GET",
+    "path": "/bind/path/enum/%20GREEN%20"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "GREEN"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:306",
+    "method": "GET",
+    "path": "/bind/path/date/20240229"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.937Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/path/date/20240229\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:308",
+    "method": "GET",
+    "path": "/bind/path/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:310",
+    "method": "GET",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "get"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:312",
+    "method": "DELETE",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST, PUT, PATCH"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.942Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing/method\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:314",
+    "method": "GET",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "any"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:316",
+    "method": "OPTIONS",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:318",
+    "method": "OPTIONS",
+    "path": "/routing/headonly"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "HEAD,GET,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:320",
+    "method": "PUT",
+    "path": "/routing/items/5"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.948Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing/items/5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:322",
+    "method": "GET",
+    "path": "/routing/params?mode=a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "a"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:324",
+    "method": "GET",
+    "path": "/routing/params?mode=c"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.953Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/routing/params\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:326",
+    "method": "POST",
+    "path": "/routing/params?mode=a"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.955Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing/params\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:328",
+    "method": "GET",
+    "path": "/routing/headers"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.956Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/headers\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:330",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "x-api",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "v1"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:333",
+    "method": "GET",
+    "path": "/routing/headers2",
+    "headers": [
+     [
+      "X-Block",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.960Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/headers2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:336",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "\u003ca/\u003e"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.962Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/routing/consumes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:340",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "APPLICATION/JSON"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "json:2"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:344",
+    "method": "POST",
+    "path": "/routing/consumes-not",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.966Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/routing/consumes-not\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:348",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:351",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:354",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "garbage"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/plain, application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:357",
+    "method": "GET",
+    "path": "/routing/produces-csv",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/csv"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.975Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/routing/produces-csv\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:360",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:363",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.982Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:366",
+    "method": "GET",
+    "path": "/err/npe"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.984Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/npe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:368",
+    "method": "GET",
+    "path": "/err/illegal-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"bad state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:370",
+    "method": "GET",
+    "path": "/err/wrapped-not-found"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.987Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/wrapped-not-found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:372",
+    "method": "GET",
+    "path": "/err/rse?code=418\u0026reason=tea%20%22time%22"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.990Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:374",
+    "method": "GET",
+    "path": "/err/rse?code=302\u0026reason=moved"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.992Z\",\"status\":302,\"error\":\"Found\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:376",
+    "method": "GET",
+    "path": "/err/rse-cause"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"io\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:378",
+    "method": "GET",
+    "path": "/err/problem-return",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:381",
+    "method": "POST",
+    "path": "/err/runtime"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:36.999Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:383",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:386",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;charset=ISO-8859-1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:389",
+    "method": "GET",
+    "path": "/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 18,
+    "body": "héllo 世界 😀"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:391",
+    "method": "DELETE",
+    "path": "/resp/void-status"
+   },
+   "response": {
+    "status": 204,
+    "headers": {},
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:393",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:395",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/vnd.acme+json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:398",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:401",
+    "method": "GET",
+    "path": "/resp/person-null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:403",
+    "method": "GET",
+    "path": "/resp/int"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "42"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:405",
+    "method": "GET",
+    "path": "/resp/decimal"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "1E+3"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:407",
+    "method": "GET",
+    "path": "/resp/bytes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/octet-stream"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "bodyBase64": "AAEC/0E="
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:409",
+    "method": "GET",
+    "path": "/resp/produces-json-string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 12,
+    "body": "{\"raw\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:411",
+    "method": "GET",
+    "path": "/resp/produces-two",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/vnd.acme+json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:414",
+    "method": "POST",
+    "path": "/resp/entity/created-builder"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/resp/person/9"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:416",
+    "method": "GET",
+    "path": "/resp/entity/status?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"code\":404}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:418",
+    "method": "GET",
+    "path": "/resp/entity/status?code=999"
+   },
+   "response": {
+    "status": 999,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"code\":999}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:420",
+    "method": "GET",
+    "path": "/resp/entity/headers"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "max-age=60, public"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Etag": [
+      "\"abc\""
+     ],
+     "X-Custom": [
+      "one",
+      "two"
+     ],
+     "X-Other": [
+      "z"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:422",
+    "method": "GET",
+    "path": "/resp/entity/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "text body"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:424",
+    "method": "GET",
+    "path": "/resp/entity/of-empty"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:426",
+    "method": "GET",
+    "path": "/resp/entity/null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:428",
+    "method": "GET",
+    "path": "/routing"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "root"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:430",
+    "method": "GET",
+    "path": "/routing/LITERAL"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.030Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/LITERAL\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:432",
+    "method": "GET",
+    "path": "/routing/slash/"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 19,
+    "body": "declared-with-slash"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:434",
+    "method": "GET",
+    "path": "/routing/items/a+b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "item:a+b"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:436",
+    "method": "GET",
+    "path": "/routing/items/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.046Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/items/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:438",
+    "method": "GET",
+    "path": "/routing/items/7/parts/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.048Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/items/7/parts/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:440",
+    "method": "GET",
+    "path": "/routing/regex/12ab"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.051Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/regex/12ab\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:442",
+    "method": "GET",
+    "path": "/routing/wild"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "two-star"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:444",
+    "method": "GET",
+    "path": "/routing/wild/x/y"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "two-star"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:446",
+    "method": "GET",
+    "path": "/routing/wild/x/leaf/more"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "two-star"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:448",
+    "method": "GET",
+    "path": "/routing/files/a/b/c.txt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "rest:/a/b/c.txt"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:450",
+    "method": "GET",
+    "path": "/routing/ext/abc"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.057Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/ext/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:452",
+    "method": "GET",
+    "path": "/routing/glob/abc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "13"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 13,
+    "body": "glob-question"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:454",
+    "method": "GET",
+    "path": "/routing/alias2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "alias"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:456",
+    "method": "GET",
+    "path": "/routing/./literal"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.062Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/routing/./literal\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:458",
+    "method": "GET",
+    "path": "/favicon.ico"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.065Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/favicon.ico\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:460",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":false}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.076Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:465",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":\"123456789\",\"reference\":\"ab-123\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.080Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:470",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\" \",\"count\":0},\"lines\":[{\"sku\":\"a\",\"count\":1},{\"count\":0},{\"sku\":\"\"}],\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.084Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:475",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"quantity\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.086Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:479",
+    "method": "POST",
+    "path": "/val/line",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"sku\":\"\",\"count\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.090Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/line\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "harmless-sample.txt:484",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":0,\"negativeOrZero\":0.5,\"past\":\"2999-01-01\",\"pastOrPresent\":\"2999-01-01T00:00:00\",\"future\":\"2000-01-01T00:00:00Z\",\"futureOrPresent\":\"2000-01-01\",\"mustBeFalse\":true,\"mustBeNull\":\"x\",\"attributes\":{},\"sized\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"text\":\"\",\"above\":10,\"decimalMin\":4.99,\"longMax\":6,\"array\":[\"a\"]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-11T01:08:37.115Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+   }
+  }
+ ]
+}

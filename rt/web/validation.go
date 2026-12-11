@@ -109,7 +109,12 @@ func newNotValid(c *Ctx, b *BodyArg, result *BindingResult) *MethodArgumentNotVa
 	}
 	sb.WriteString(": ")
 	for _, fe := range result.Errors {
-		fmt.Fprintf(&sb, "[Field error in object '%s' on field '%s': rejected value [%v]; default message [%s]] ", fe.ObjectName, fe.Field, fe.RejectedValue, fe.DefaultMessage)
+		// ObjectUtils.nullSafeToString of the value: "null" for null.
+		var value any = "null"
+		if !nullRejected(fe.RejectedValue) {
+			value = fe.RejectedValue
+		}
+		fmt.Fprintf(&sb, "[Field error in object '%s' on field '%s': rejected value [%v]; default message [%s]] ", fe.ObjectName, fe.Field, value, fe.DefaultMessage)
 	}
 	e.message = sb.String()
 	return e

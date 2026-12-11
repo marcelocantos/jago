@@ -3,7 +3,10 @@
 
 package web
 
-import "strconv"
+import (
+	"reflect"
+	"strconv"
+)
 
 // What translated application code calls: the members
 // packs/models/spring-web.yaml and validation.yaml map Spring's and
@@ -70,10 +73,34 @@ func (r *BindingResult) GetObjectName() string { return r.ObjectName }
 
 // The getters of FieldError.
 func (e *FieldError) GetField() string          { return e.Field }
-func (e *FieldError) GetRejectedValue() any     { return e.RejectedValue }
 func (e *FieldError) GetDefaultMessage() string { return e.DefaultMessage }
 func (e *FieldError) GetObjectName() string     { return e.ObjectName }
 func (e *FieldError) GetCode() string           { return e.Code }
+
+// GetRejectedValue is getRejectedValue(): null where the pack holds a
+// null of the property's Go type (the null String, a nil pointer).
+func (e *FieldError) GetRejectedValue() any {
+	if nullRejected(e.RejectedValue) {
+		return nil
+	}
+	return e.RejectedValue
+}
+
+// nullRejected reports whether a rejected value is Java's null as the
+// pack holds it (Validator.null, with the pack's own null String).
+func nullRejected(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return true
+	case string:
+		return x == NullString
+	}
+	switch rv := reflect.ValueOf(v); rv.Kind() {
+	case reflect.Pointer, reflect.Slice, reflect.Map, reflect.Interface:
+		return rv.IsNil()
+	}
+	return false
+}
 
 // ConstraintValidator is jakarta.validation.ConstraintValidator as an
 // application class implements it: its isValid, by the erased

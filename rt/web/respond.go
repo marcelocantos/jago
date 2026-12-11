@@ -312,6 +312,11 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 	body, err := c.app.cfg.JSON.Write(t, v)
 	if err != nil {
 		if we, ok := err.(*json.WriteError); ok {
+			if we.NotImplemented {
+				// The JSON pack's own gap, not an exception of Jackson's:
+				// no exception handler may answer for it.
+				panic(packRefusal{we.Message})
+			}
 			if len(we.Partial) > tomcatOutputBuffer {
 				// The generator had written more than Tomcat buffers before it
 				// failed, so the response was committed: its status is the one

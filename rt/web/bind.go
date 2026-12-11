@@ -835,6 +835,11 @@ func readFailure(t *json.Type, err error) any {
 		// A type or input this pack refuses.
 		return newConversion(err.Error(), err)
 	}
+	if jerr.NotImplemented {
+		// The JSON pack's own gap: refused by name, not raised as an
+		// exception the application could handle.
+		return packRefusal{jerr.Original}
+	}
 	if jerr.Raw {
 		// A Java exception no Jackson code wraps escapes the converter.
 		return newJava(jerr.RootClass, jerr.RootMessage)

@@ -30,6 +30,12 @@ reference_configs:
       POSTGRES_URL: jdbc:postgresql://127.0.0.1:5432/petclinic
       POSTGRES_USER: petclinic
       POSTGRES_PASS: petclinic
+# JSON types the witness describes besides the handlers' body types:
+# ExceptionControllerAdvice puts ValidationMessageDto values in a
+# ProblemDetail property (declared Object), which no handler signature
+# names (the fourth oracle replay, J47).
+describe:
+  - org.springframework.samples.petclinic.rest.dto.ValidationMessageDto
 decisions: decisions.yaml
 output: ${JAGO_INPUTS}/jago-out/petclinic
 go_module: example.com/petclinic

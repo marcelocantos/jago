@@ -51,6 +51,14 @@ for f in schema.sql data.sql; do
 done
 export POSTGRES_URL="jdbc:postgresql://127.0.0.1:$port/petclinic" POSTGRES_USER=petclinic POSTGRES_PASS=petclinic
 
+# The JSON types the manifest's describe list names (jago.yaml): what
+# converted code writes as JSON where the witness cannot see it from a
+# handler's signature.
+describe=()
+while read -r t; do
+    [ -n "$t" ] && describe+=(-describe "$t")
+done < <(sed -n '/^describe:/,/^[^ -]/s/^  - *//p' "$here/jago.yaml")
+
 only=" $* "
 witness() {
     local config="$1"
@@ -59,7 +67,7 @@ witness() {
         return
     fi
     echo "witness $config"
-    "$jago" witness -work "$work/$config" -config "$config" -timeout 45m \
+    "$jago" witness -work "$work/$config" -config "$config" -timeout 45m ${describe[@]+"${describe[@]}"} \
         -o "$here/facts/variants/$config.json" "$jar" \
         --spring.profiles.active=postgres,jdbc --spring.docker.compose.enabled=false \
         --spring.sql.init.mode=never --server.port=0 "$@"

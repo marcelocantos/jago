@@ -52,6 +52,9 @@ func Identity(m *Manifest, version string, dec *decisions.File) string {
 	for _, mod := range m.Modules {
 		fmt.Fprintf(h, "module %s\n", mod)
 	}
+	for _, d := range m.Describe {
+		fmt.Fprintf(h, "describe %s\n", d)
+	}
 	for _, r := range m.SourceRoots {
 		fmt.Fprintf(h, "source %s\n", treeSum(m.Path(r)))
 	}

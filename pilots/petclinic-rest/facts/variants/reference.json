@@ -13967,15 +13967,15 @@
   "Management Server"
  ],
  "properties": {
-  "local.management.port": "64768",
-  "local.server.port": "64768",
+  "local.management.port": "51666",
+  "local.server.port": "51666",
   "logging.level.org.springframework": "INFO",
   "petclinic.security.enable": "true",
   "server.port": "0",
   "server.servlet.context-path": "/petclinic/",
-  "spring.application.pid": "38696",
+  "spring.application.pid": "35078",
   "spring.datasource.password": "petclinic",
-  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34459/petclinic",
+  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34885/petclinic",
   "spring.datasource.username": "petclinic",
   "spring.docker.compose.enabled": "false",
   "spring.docker.compose.profiles.active": "postgres",
@@ -42958,6 +42958,7 @@
    "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto",
    "org.springframework.samples.petclinic.rest.dto.SpecialtyDto",
    "org.springframework.samples.petclinic.rest.dto.UserDto",
+   "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
    "org.springframework.samples.petclinic.rest.dto.VetDto",
    "org.springframework.samples.petclinic.rest.dto.VisitDto",
    "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto"
@@ -49297,6 +49298,220 @@
      "ignored": [],
      "included": [],
      "anySetter": false,
+     "unwrapped": false,
+     "externalTypeId": false,
+     "objectId": false,
+     "injectables": false,
+     "views": true,
+     "caseInsensitive": false
+    }
+   },
+   "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto": {
+    "java": "`org.springframework.samples.petclinic.rest.dto.ValidationMessageDto`",
+    "raw": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+    "serializer": "tools.jackson.databind.ser.UnrolledBeanSerializer",
+    "deserializer": "tools.jackson.databind.deser.bean.BeanDeserializer",
+    "typeInfo": false,
+    "kind": "bean",
+    "ser": {
+     "properties": [
+      {
+       "name": "message",
+       "writer": "tools.jackson.databind.ser.BeanPropertyWriter",
+       "type": "java.lang.String",
+       "member": {
+        "kind": "method",
+        "params": [],
+        "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+        "name": "getMessage",
+        "static": false
+       },
+       "suppressNulls": false,
+       "suppress": "none",
+       "serializer": "tools.jackson.databind.ser.jdk.StringSerializer",
+       "format": {
+        "shape": "ANY",
+        "pattern": null,
+        "timezone": null,
+        "locale": null,
+        "lenient": null,
+        "features": {}
+       },
+       "unwrapped": false,
+       "views": false,
+       "inclusion": "USE_DEFAULTS",
+       "contentInclusion": "USE_DEFAULTS",
+       "typeInfo": false,
+       "nullSerializer": true
+      },
+      {
+       "name": "additionalProperties",
+       "writer": "tools.jackson.databind.ser.AnyGetterWriter",
+       "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+       "member": {
+        "kind": "method",
+        "params": [],
+        "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+        "name": "getAdditionalProperties",
+        "static": false
+       },
+       "suppressNulls": false,
+       "suppress": "none",
+       "serializer": null,
+       "format": {
+        "shape": "ANY",
+        "pattern": null,
+        "timezone": null,
+        "locale": null,
+        "lenient": null,
+        "features": {}
+       },
+       "unwrapped": false,
+       "views": false,
+       "inclusion": "USE_DEFAULTS",
+       "contentInclusion": "USE_DEFAULTS",
+       "typeInfo": false,
+       "nullSerializer": true
+      }
+     ],
+     "anyGetter": false,
+     "filter": false,
+     "objectId": false,
+     "shape": "ANY"
+    },
+    "deser": {
+     "creator": {
+      "kind": "properties",
+      "member": {
+       "kind": "constructor",
+       "params": [
+        "java.lang.String"
+       ],
+       "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+       "name": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+       "static": false
+      },
+      "params": [
+       {
+        "name": "message",
+        "property": "tools.jackson.databind.deser.CreatorProperty",
+        "type": "java.lang.String",
+        "member": {
+         "kind": "parameter",
+         "index": 0,
+         "owner": {
+          "kind": "constructor",
+          "params": [
+           "java.lang.String"
+          ],
+          "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+          "name": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+          "static": false
+         },
+         "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+         "name": "",
+         "static": false
+        },
+        "creatorIndex": 0,
+        "required": false,
+        "aliases": [],
+        "deserializer": "tools.jackson.databind.deser.jdk.StringDeserializer",
+        "typeInfo": false,
+        "format": {
+         "shape": "ANY",
+         "pattern": null,
+         "timezone": null,
+         "locale": null,
+         "lenient": null,
+         "features": {}
+        },
+        "nulls": null,
+        "contentNulls": null,
+        "views": true,
+        "managedReference": null,
+        "injectable": false
+       }
+      ],
+      "fromString": false,
+      "fromInt": false,
+      "fromLong": false,
+      "fromDouble": false,
+      "fromBoolean": false
+     },
+     "properties": [
+      {
+       "name": "message",
+       "property": "tools.jackson.databind.deser.CreatorProperty",
+       "type": "java.lang.String",
+       "member": {
+        "kind": "parameter",
+        "index": 0,
+        "owner": {
+         "kind": "constructor",
+         "params": [
+          "java.lang.String"
+         ],
+         "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+         "name": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+         "static": false
+        },
+        "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+        "name": "",
+        "static": false
+       },
+       "creatorIndex": 0,
+       "required": false,
+       "aliases": [],
+       "deserializer": "tools.jackson.databind.deser.jdk.StringDeserializer",
+       "typeInfo": false,
+       "format": {
+        "shape": "ANY",
+        "pattern": null,
+        "timezone": null,
+        "locale": null,
+        "lenient": null,
+        "features": {}
+       },
+       "nulls": null,
+       "contentNulls": null,
+       "views": true,
+       "managedReference": null,
+       "injectable": false
+      },
+      {
+       "name": "additionalProperties",
+       "property": "tools.jackson.databind.deser.impl.MethodProperty",
+       "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+       "member": {
+        "kind": "field",
+        "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+        "name": "additionalProperties",
+        "static": false
+       },
+       "creatorIndex": -1,
+       "required": false,
+       "aliases": [],
+       "deserializer": "tools.jackson.databind.deser.jdk.MapDeserializer",
+       "typeInfo": false,
+       "format": {
+        "shape": "ANY",
+        "pattern": null,
+        "timezone": null,
+        "locale": null,
+        "lenient": null,
+        "features": {}
+       },
+       "nulls": null,
+       "contentNulls": null,
+       "views": true,
+       "managedReference": null,
+       "injectable": false
+      }
+     ],
+     "ignoreAllUnknown": false,
+     "ignored": [],
+     "included": [],
+     "anySetter": true,
      "unwrapped": false,
      "externalTypeId": false,
      "objectId": false,

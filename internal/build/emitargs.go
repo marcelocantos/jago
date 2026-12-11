@@ -414,6 +414,15 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		dump = nil
 	}
 	if dump != nil {
+		// The manifest's describe list: types converted code writes or
+		// reads as JSON where no handler signature names them. The
+		// witness must have been told of each (jago witness -describe).
+		for _, d := range st.Manifest.Describe {
+			if !dumpDescribes(dump, jsonNorm(d)) {
+				return nil, fmt.Errorf("stage 5: the manifest's describe list names %s, which the witness facts of %s do not describe: witness again with -describe %s", d, first.rc.Name, d)
+			}
+			bodyTypes = append(bodyTypes, jsonNorm(d))
+		}
 		keep := pruneDump(dump, bodyTypes)
 		pruned := &jsonwitness.Dump{Format: dump.Format, Jackson: dump.Jackson, Mapper: dump.Mapper, Types: map[string]*jsonwitness.TypeInfo{}}
 		for _, r := range dump.Roots {
@@ -620,6 +629,17 @@ func unwrap(generic, raw string) string {
 }
 
 // pruneDump returns the type keys reachable from the roots.
+// dumpDescribes reports whether the dump describes the type whose
+// canonical name, spaces removed, is want.
+func dumpDescribes(d *jsonwitness.Dump, want string) bool {
+	for k := range d.Types {
+		if jsonNorm(k) == want {
+			return true
+		}
+	}
+	return false
+}
+
 func pruneDump(d *jsonwitness.Dump, roots []string) map[string]bool {
 	keep := map[string]bool{}
 	var visit func(k string)

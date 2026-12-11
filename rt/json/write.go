@@ -324,7 +324,7 @@ func (w *writer) value(t *Type, v any, f *Format) error {
 	case KindUUID:
 		w.quoted(formatUUID(m.jdk.UUID.Parts(v)))
 	default:
-		return &WriteError{Class: ClassDefinition, Message: "json: cannot write type " + t.Java}
+		return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: "json: not implemented: writing type " + t.Java}
 	}
 	return nil
 }
@@ -434,7 +434,7 @@ func (w *writer) bean(t *Type, v any) error {
 	if gt := reflect.TypeOf(v); t.GoType != nil && gt != t.GoType {
 		dt := m.byGo[gt]
 		if dt == nil || dt.Kind != KindBean {
-			return &WriteError{Class: ClassDefinition, Message: fmt.Sprintf("json: a value of Go type %v was found where %s is declared, and no type is registered for it", gt, t.Java)}
+			return &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: a value of Go type %v was found where %s is declared, and the mapper has no description of it (name its class in the manifest's describe list and witness again)", gt, t.Java)}
 		}
 		t = dt
 	}
@@ -771,7 +771,7 @@ func (w *writer) key(t *Type, k any) (string, any, error) {
 		n := m.jdk.BigInteger.Parts(k)
 		return n.String(), n, nil
 	}
-	return "", nil, &WriteError{Class: ClassDefinition, Message: "json: not implemented: a map key of type " + t.Java}
+	return "", nil, &WriteError{Class: ClassDefinition, NotImplemented: true, Message: "json: not implemented: a map key of type " + t.Java}
 }
 
 // The types of values that arrive as Object and need no registration.
@@ -822,5 +822,5 @@ func (m *Mapper) dynamic(v any) (*Type, error) {
 			return t, nil
 		}
 	}
-	return nil, &WriteError{Class: ClassDefinition, Message: fmt.Sprintf("json: no type is registered for a value of Go type %T found where java.lang.Object is declared", v)}
+	return nil, &WriteError{Class: ClassDefinition, NotImplemented: true, Message: fmt.Sprintf("json: not implemented: a value of Go type %T was found where java.lang.Object is declared, and the mapper has no description of it (name its class in the manifest's describe list and witness again)", v)}
 }

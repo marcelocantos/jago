@@ -291,7 +291,7 @@ func (r *reader) read(t *Type, f *Format) (any, *Error) {
 	case KindUUID:
 		return r.readUUID(t)
 	}
-	return nil, r.at(&Error{Class: ClassDefinition, Original: "json: cannot read type " + t.Java})
+	return nil, r.at(&Error{Class: ClassDefinition, NotImplemented: true, Original: "json: not implemented: reading type " + t.Java})
 }
 
 // ---- scalars
@@ -1592,7 +1592,7 @@ func (r *reader) readKey(t *Type, key string) (any, *Error) {
 		inner := fmt.Sprintf("Cannot deserialize Map key of type `%s` from String \"%s\": not one of the values accepted for Enum class: %s", t.Java, descText(key), enumKeys(e.KeyAccept))
 		return nil, problem(ClassInvalidFormat, inner)
 	}
-	return nil, r.at(&Error{Class: ClassDefinition, Original: "json: not implemented: a map key of type " + t.Java})
+	return nil, r.at(&Error{Class: ClassDefinition, NotImplemented: true, Original: "json: not implemented: a map key of type " + t.Java})
 }
 
 // readUntyped is UntypedObjectDeserializer: what Jackson builds for

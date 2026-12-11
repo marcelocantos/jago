@@ -62,6 +62,9 @@ type Error struct {
 	// as RootClass with message RootMessage. A property or element that
 	// holds it wraps it (the path then starts), and Raw is cleared.
 	Raw bool
+	// NotImplemented says the failure is this pack's and not Jackson's
+	// (a type it does not read): the caller refuses by name.
+	NotImplemented bool
 
 	// offsets is set for input read as Jackson 3 reads it: a location is
 	// then a byte offset, found from the line and column.
@@ -211,6 +214,11 @@ type WriteError struct {
 	Path []Ref
 	// Jackson is the line that wrote it: 3 for Jackson 3.
 	Jackson int
+	// NotImplemented says the failure is this pack's and not Jackson's:
+	// a type it has no description of, or does not write. Jackson would
+	// have written the value, so no exception of Jackson's stands for
+	// it; the caller refuses by name (rt/web answers 501).
+	NotImplemented bool
 }
 
 func (e *WriteError) Error() string { return e.Message }

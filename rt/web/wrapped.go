@@ -221,6 +221,24 @@ func (c *Ctx) refuseForeign(why string) {
 	c.res.error, c.res.flushed, c.res.explicitLength, c.res.committed = false, false, false, false
 }
 
+// packRefusal is what reading or writing a body panics with when a pack
+// this one uses reports a gap of its own (rt/json: a type the mapper has
+// no description of). It is not a Java throwable, so no exception
+// handler or filter of the application answers for it.
+type packRefusal struct{ what string }
+
+// refusePack answers a request a pack's gap stopped part-way: 501, by
+// name. The handler may have run, so the request is not handed on.
+func (c *Ctx) refusePack(what string) {
+	c.refused = true
+	c.res.status = http.StatusNotImplemented
+	c.res.header = http.Header{}
+	c.res.header.Set(NotConvertedHeader, c.foreignHeader())
+	c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
+	c.res.body = []byte("jago: " + what)
+	c.res.error, c.res.flushed, c.res.explicitLength, c.res.committed = false, false, false, false
+}
+
 func (c *Ctx) foreignHeader() string {
 	if c.route != nil {
 		return c.route.Method

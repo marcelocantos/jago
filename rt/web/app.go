@@ -955,6 +955,10 @@ func (a *App) filtered(c *Ctx, rest func()) (thrown any) {
 				c.refuseForeign(f.why)
 				return
 			}
+			if p, ok := r.(packRefusal); ok {
+				c.refusePack(p.what)
+				return
+			}
 			if _, _, _, ok := a.describe(r); !ok {
 				panic(r)
 			}

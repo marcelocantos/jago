@@ -46,7 +46,7 @@ const (
 // general handler, including a throwable whose superclass is not a
 // fact of this runtime.
 func TestAdviceProblemDetailMatchesTheRecording(t *testing.T) {
-	mapper := adviceMapper(t)
+	mapper := adviceMapper(t, true)
 	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		t.Run(line, func(t *testing.T) {
 			invalid := pilotExchange(t, line, 400, func(body map[string]any) bool {
@@ -112,7 +112,41 @@ func pilotExchange(t *testing.T, line string, status int, match func(map[string]
 	return pilotHit{}
 }
 
-func adviceMapper(t *testing.T) *rtjson.Mapper {
+// TestAGapOfTheJSONPackIsRefusedByName: the same advice, and a mapper
+// that has no description of the bean it writes (the witness was not
+// told of it: the fourth oracle replay of petclinic). Jackson would
+// have written the value, so this is not an exception of Jackson's and
+// no resolver may answer for it: before, exception resolution dropped
+// it and the client received Boot's error page with status 400. The
+// request is refused by name.
+func TestAGapOfTheJSONPackIsRefusedByName(t *testing.T) {
+	mapper := adviceMapper(t, false)
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
+		t.Run(line, func(t *testing.T) {
+			invalid := pilotExchange(t, line, 400, func(body map[string]any) bool {
+				errs, _ := body["schemaValidationErrors"].([]any)
+				return len(errs) == 1
+			})
+			srv := adviceServer(t, line, mapper, invalid.body, invalid.body)
+			resp, raw := advicePost(t, srv, "")
+			if resp.StatusCode != http.StatusNotImplemented {
+				t.Fatalf("status %d, body %s", resp.StatusCode, raw)
+			}
+			if resp.Header.Get(web.NotConvertedHeader) == "" {
+				t.Errorf("no %s header", web.NotConvertedHeader)
+			}
+			for _, want := range []string{"not implemented", "adviceMessage", "describe"} {
+				if !strings.Contains(string(raw), want) {
+					t.Errorf("the refusal does not say %q: %s", want, raw)
+				}
+			}
+		})
+	}
+}
+
+// adviceMapper is a mapper for the advice's answers; withBean says
+// whether it has a description of the bean in schemaValidationErrors.
+func adviceMapper(t *testing.T, withBean bool) *rtjson.Mapper {
 	t.Helper()
 	d, err := witness.Load("../json/testdata/fixtures/boot-4.0/gen/witness-json.json")
 	if err != nil {
@@ -128,6 +162,17 @@ func adviceMapper(t *testing.T) *rtjson.Mapper {
 	stringSer := d.Types["java.lang.String"].Serializer
 	shape := "ANY"
 	ser := &stringSer
+	if !withBean {
+		built, err := witness.Build(dump, webjava.JDK(), &witness.Accessors{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mapper, err := rtjson.NewMapper(built.Config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return mapper
+	}
 	dump.Types[adviceBeanClass] = &witness.TypeInfo{
 		Java: "`" + adviceBeanClass + "`", Raw: adviceBeanClass, Kind: "bean", Serializer: beanSerializer,
 		Ser: &witness.BeanSer{Shape: &shape, Properties: []witness.SerProperty{

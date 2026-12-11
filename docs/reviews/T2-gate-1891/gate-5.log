@@ -1,0 +1,88 @@
+oracle-selftest-concurrent: logs in /Volumes/Storage/worktrees/jago-oracle-concurrent.xYKoyL
+--- run a
+oracle-selftest: working in /Volumes/Storage/worktrees/jago-oracle-selftest.fst38Y
+jago-oracle: broker-down                      185.6s ok
+jago-oracle: broker-down                      185.9s ok
+jago-oracle: broker-down                      184.7s ok
+selfcheck: 525 checks, 0 missed
+oracle-selftest: replaying a fresh JVM of the same build (must show no difference)
+jago-oracle: broker-down                      185.1s ok
+jago-oracle: broker-down                      185.6s ok
+PASS  list-accounts [GET /accounts]
+PASS  get-account [GET /accounts/{id}]
+PASS  missing-tenant [GET /accounts]
+PASS  unauthenticated [POST /transfers]
+PASS  admin-forbidden [GET /admin/accounts]
+PASS  admin-list [GET /admin/accounts]
+PASS  transfer-ok [POST /transfers]
+PASS  transfer-decimal [POST /transfers]
+PASS  transfer-insufficient-funds [POST /transfers]
+PASS  transfer-exact-balance [POST /transfers]
+PASS  transfer-cross-tenant [POST /transfers]
+PASS  transfer-unknown-account [POST /transfers]
+PASS  transfer-invalid [POST /transfers]
+PASS  transfer-risk-rejected [POST /transfers]
+PASS  transfer-risk-error [POST /transfers]
+PASS  transfer-risk-unreachable [POST /transfers]
+PASS  transfer-not-found [GET /transfers/{id}]
+PASS  stale-read [GET /accounts/{id}]
+PASS  cache-tenant-isolation [GET /accounts/{id}]
+PASS  commit-dropped [POST /transfers]
+PASS  commit-ack-lost [POST /transfers]
+PASS  broker-down [POST /transfers]
+PASS  concurrent-parallel [POST /transfers]
+PASS  concurrent-held [POST /transfers]
+second candidate run (generated values must vary): /Volumes/Storage/worktrees/jago-oracle-selftest.fst38Y/replay.json.recording.repeat
+precision of generated instants: 26 generated instants with sub-second digits in the reference; the candidate's lost 5 digits in all; a candidate with the reference's precision loses that many or more with probability 0.175; reported when ≤ 1e-05
+result: PASS (24 passed, 0 failed, 0 errors)
+oracle-selftest: replaying the negative control (must show differences)
+jago-oracle: broker-down                      185.2s ok
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (22 passed, 2 failed, 0 errors)
+expected difference found: case transfer-insufficient-funds, operation POST /transfers, channel http, item 0, step 0:overdraw, at /body/value/error: expected insufficient_funds, actual funds_insufficient
+oracle-selftest: PASS
+--- run b
+oracle-selftest: working in /Volumes/Storage/worktrees/jago-oracle-selftest.mVYW43
+jago-oracle: broker-down                      185.1s ok
+jago-oracle: broker-down                      185.8s ok
+jago-oracle: broker-down                      184.9s ok
+selfcheck: 525 checks, 0 missed
+oracle-selftest: replaying a fresh JVM of the same build (must show no difference)
+jago-oracle: broker-down                      185.0s ok
+jago-oracle: broker-down                      185.5s ok
+PASS  list-accounts [GET /accounts]
+PASS  get-account [GET /accounts/{id}]
+PASS  missing-tenant [GET /accounts]
+PASS  unauthenticated [POST /transfers]
+PASS  admin-forbidden [GET /admin/accounts]
+PASS  admin-list [GET /admin/accounts]
+PASS  transfer-ok [POST /transfers]
+PASS  transfer-decimal [POST /transfers]
+PASS  transfer-insufficient-funds [POST /transfers]
+PASS  transfer-exact-balance [POST /transfers]
+PASS  transfer-cross-tenant [POST /transfers]
+PASS  transfer-unknown-account [POST /transfers]
+PASS  transfer-invalid [POST /transfers]
+PASS  transfer-risk-rejected [POST /transfers]
+PASS  transfer-risk-error [POST /transfers]
+PASS  transfer-risk-unreachable [POST /transfers]
+PASS  transfer-not-found [GET /transfers/{id}]
+PASS  stale-read [GET /accounts/{id}]
+PASS  cache-tenant-isolation [GET /accounts/{id}]
+PASS  commit-dropped [POST /transfers]
+PASS  commit-ack-lost [POST /transfers]
+PASS  broker-down [POST /transfers]
+PASS  concurrent-parallel [POST /transfers]
+PASS  concurrent-held [POST /transfers]
+second candidate run (generated values must vary): /Volumes/Storage/worktrees/jago-oracle-selftest.mVYW43/replay.json.recording.repeat
+precision of generated instants: 26 generated instants with sub-second digits in the reference; the candidate's lost 7 digits in all; a candidate with the reference's precision loses that many or more with probability 0.0356; reported when ≤ 1e-05
+result: PASS (24 passed, 0 failed, 0 errors)
+oracle-selftest: replaying the negative control (must show differences)
+jago-oracle: broker-down                      185.5s ok
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (22 passed, 2 failed, 0 errors)
+expected difference found: case transfer-insufficient-funds, operation POST /transfers, channel http, item 0, step 0:overdraw, at /body/value/error: expected insufficient_funds, actual funds_insufficient
+oracle-selftest: PASS
+oracle-selftest-concurrent: PASS

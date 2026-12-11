@@ -1,0 +1,737 @@
+oracle-selftest: working in /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.5s ok
+jago-oracle: get-account                        4.8s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.5s ok
+jago-oracle: admin-forbidden                    4.8s ok
+jago-oracle: admin-list                         4.5s ok
+jago-oracle: transfer-ok                        5.0s ok
+jago-oracle: transfer-decimal                   4.8s ok
+jago-oracle: transfer-insufficient-funds        6.3s ok
+jago-oracle: transfer-exact-balance            10.9s ok
+jago-oracle: transfer-cross-tenant             11.3s ok
+jago-oracle: transfer-unknown-account          11.3s ok
+jago-oracle: transfer-invalid                  10.0s ok
+jago-oracle: transfer-risk-rejected             7.8s ok
+jago-oracle: transfer-risk-error                6.2s ok
+jago-oracle: transfer-risk-unreachable          6.3s ok
+jago-oracle: transfer-not-found                 5.9s ok
+jago-oracle: stale-read                         6.3s ok
+jago-oracle: cache-tenant-isolation             6.3s ok
+jago-oracle: commit-dropped                     5.7s ok
+jago-oracle: commit-ack-lost                    5.7s ok
+jago-oracle: broker-down                      185.7s ok
+jago-oracle: concurrent-parallel                4.8s ok
+jago-oracle: concurrent-held                    4.7s ok
+jago-oracle: recorded 24 cases to /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/ref
+jago-oracle: control run 1 of 2 → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/noise.json.controls/control-1
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.9s ok
+jago-oracle: get-account                        4.8s ok
+jago-oracle: missing-tenant                     5.8s ok
+jago-oracle: unauthenticated                    4.8s ok
+jago-oracle: admin-forbidden                    4.4s ok
+jago-oracle: admin-list                         4.7s ok
+jago-oracle: transfer-ok                        6.7s ok
+jago-oracle: transfer-decimal                   4.9s ok
+jago-oracle: transfer-insufficient-funds        5.9s ok
+jago-oracle: transfer-exact-balance             4.9s ok
+jago-oracle: transfer-cross-tenant              4.8s ok
+jago-oracle: transfer-unknown-account           4.7s ok
+jago-oracle: transfer-invalid                   5.0s ok
+jago-oracle: transfer-risk-rejected             4.5s ok
+jago-oracle: transfer-risk-error                4.4s ok
+jago-oracle: transfer-risk-unreachable          4.7s ok
+jago-oracle: transfer-not-found                 4.5s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.5s ok
+jago-oracle: commit-dropped                     4.7s ok
+jago-oracle: commit-ack-lost                    4.8s ok
+jago-oracle: broker-down                      185.2s ok
+jago-oracle: concurrent-parallel                8.6s ok
+jago-oracle: concurrent-held                    8.2s ok
+jago-oracle: control run 2 of 2 → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/noise.json.controls/control-2
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      7.3s ok
+jago-oracle: get-account                        7.3s ok
+jago-oracle: missing-tenant                     6.0s ok
+jago-oracle: unauthenticated                    4.7s ok
+jago-oracle: admin-forbidden                    4.5s ok
+jago-oracle: admin-list                         6.4s ok
+jago-oracle: transfer-ok                        5.8s ok
+jago-oracle: transfer-decimal                   4.7s ok
+jago-oracle: transfer-insufficient-funds        4.7s ok
+jago-oracle: transfer-exact-balance             4.7s ok
+jago-oracle: transfer-cross-tenant              4.9s ok
+jago-oracle: transfer-unknown-account           4.5s ok
+jago-oracle: transfer-invalid                   4.9s ok
+jago-oracle: transfer-risk-rejected             4.5s ok
+jago-oracle: transfer-risk-error                4.5s ok
+jago-oracle: transfer-risk-unreachable          4.7s ok
+jago-oracle: transfer-not-found                 4.6s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     5.1s ok
+jago-oracle: commit-ack-lost                    4.8s ok
+jago-oracle: broker-down                      185.2s ok
+jago-oracle: concurrent-parallel                4.6s ok
+jago-oracle: concurrent-held                    4.6s ok
+jago-oracle: noise from 3 runs written to /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/noise.json
+selfcheck: 525 checks, 0 missed
+oracle-selftest: replaying a fresh JVM of the same build (must show no difference)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.6s ok
+jago-oracle: get-account                        4.7s ok
+jago-oracle: missing-tenant                     4.5s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    4.4s ok
+jago-oracle: admin-list                         4.4s ok
+jago-oracle: transfer-ok                        7.4s ok
+jago-oracle: transfer-decimal                   4.5s ok
+jago-oracle: transfer-insufficient-funds        4.8s ok
+jago-oracle: transfer-exact-balance             4.6s ok
+jago-oracle: transfer-cross-tenant              4.9s ok
+jago-oracle: transfer-unknown-account           4.7s ok
+jago-oracle: transfer-invalid                   4.9s ok
+jago-oracle: transfer-risk-rejected             4.4s ok
+jago-oracle: transfer-risk-error                5.5s ok
+jago-oracle: transfer-risk-unreachable          5.5s ok
+jago-oracle: transfer-not-found                 4.6s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     4.7s ok
+jago-oracle: commit-ack-lost                    4.9s ok
+jago-oracle: broker-down                      185.6s ok
+jago-oracle: concurrent-parallel                4.9s ok
+jago-oracle: concurrent-held                    5.0s ok
+jago-oracle: candidate recorded in 301s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/replay.json.recording
+jago-oracle: second candidate run of 14 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/replay.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: unauthenticated                    4.9s ok
+jago-oracle: admin-forbidden                    4.7s ok
+jago-oracle: transfer-ok                        5.2s ok
+jago-oracle: transfer-decimal                   6.5s ok
+jago-oracle: transfer-insufficient-funds        4.8s ok
+jago-oracle: transfer-exact-balance             4.7s ok
+jago-oracle: transfer-cross-tenant              4.9s ok
+jago-oracle: transfer-risk-unreachable          4.8s ok
+jago-oracle: stale-read                         5.1s ok
+jago-oracle: commit-dropped                     4.8s ok
+jago-oracle: commit-ack-lost                    4.8s ok
+jago-oracle: broker-down                      185.2s ok
+jago-oracle: concurrent-parallel                6.9s ok
+jago-oracle: concurrent-held                    9.9s ok
+jago-oracle: second run recorded in 263s
+PASS  list-accounts [GET /accounts]
+PASS  get-account [GET /accounts/{id}]
+PASS  missing-tenant [GET /accounts]
+PASS  unauthenticated [POST /transfers]
+PASS  admin-forbidden [GET /admin/accounts]
+PASS  admin-list [GET /admin/accounts]
+PASS  transfer-ok [POST /transfers]
+PASS  transfer-decimal [POST /transfers]
+PASS  transfer-insufficient-funds [POST /transfers]
+PASS  transfer-exact-balance [POST /transfers]
+PASS  transfer-cross-tenant [POST /transfers]
+PASS  transfer-unknown-account [POST /transfers]
+PASS  transfer-invalid [POST /transfers]
+PASS  transfer-risk-rejected [POST /transfers]
+PASS  transfer-risk-error [POST /transfers]
+PASS  transfer-risk-unreachable [POST /transfers]
+PASS  transfer-not-found [GET /transfers/{id}]
+PASS  stale-read [GET /accounts/{id}]
+PASS  cache-tenant-isolation [GET /accounts/{id}]
+PASS  commit-dropped [POST /transfers]
+PASS  commit-ack-lost [POST /transfers]
+PASS  broker-down [POST /transfers]
+PASS  concurrent-parallel [POST /transfers]
+PASS  concurrent-held [POST /transfers]
+second candidate run (generated values must vary): /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/replay.json.recording.repeat
+precision of generated instants: 26 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.935; reported when ≤ 1e-05
+result: PASS (24 passed, 0 failed, 0 errors)
+oracle-selftest: replaying the negative control (must show differences)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                     10.9s ok
+jago-oracle: get-account                       10.9s ok
+jago-oracle: missing-tenant                     7.5s ok
+jago-oracle: unauthenticated                    4.7s ok
+jago-oracle: admin-forbidden                    4.7s ok
+jago-oracle: admin-list                         4.6s ok
+jago-oracle: transfer-ok                        4.9s ok
+jago-oracle: transfer-decimal                   4.7s ok
+jago-oracle: transfer-insufficient-funds        4.7s ok
+jago-oracle: transfer-exact-balance             4.7s ok
+jago-oracle: transfer-cross-tenant              4.8s ok
+jago-oracle: transfer-unknown-account           4.6s ok
+jago-oracle: transfer-invalid                   4.9s ok
+jago-oracle: transfer-risk-rejected             4.6s ok
+jago-oracle: transfer-risk-error                4.7s ok
+jago-oracle: transfer-risk-unreachable          4.8s ok
+jago-oracle: transfer-not-found                 4.6s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     4.5s ok
+jago-oracle: commit-ack-lost                    4.7s ok
+jago-oracle: broker-down                      184.8s ok
+jago-oracle: concurrent-parallel                4.6s ok
+jago-oracle: concurrent-held                    4.5s ok
+jago-oracle: candidate recorded in 327s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative.json.recording
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (22 passed, 2 failed, 0 errors)
+expected difference found: case transfer-insufficient-funds, operation POST /transfers, channel http, item 0, step 0:overdraw, at /body/value/error: expected insufficient_funds, actual funds_insufficient
+oracle-selftest: replaying negative control nocache (must differ on sql in stale-read)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.4s ok
+jago-oracle: get-account                        4.5s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.2s ok
+jago-oracle: admin-forbidden                    4.3s ok
+jago-oracle: admin-list                         4.4s ok
+jago-oracle: transfer-ok                        4.9s ok
+jago-oracle: transfer-decimal                   5.7s ok
+jago-oracle: transfer-insufficient-funds        5.1s ok
+jago-oracle: transfer-exact-balance             9.1s ok
+jago-oracle: transfer-cross-tenant             11.4s ok
+jago-oracle: transfer-unknown-account           8.8s ok
+jago-oracle: transfer-invalid                   5.1s ok
+jago-oracle: transfer-risk-rejected             4.5s ok
+jago-oracle: transfer-risk-error                5.7s ok
+jago-oracle: transfer-risk-unreachable          4.7s ok
+jago-oracle: transfer-not-found                 4.4s ok
+jago-oracle: stale-read                         5.1s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     4.6s ok
+jago-oracle: commit-ack-lost                    4.8s ok
+jago-oracle: broker-down                      184.8s ok
+jago-oracle: concurrent-parallel                4.8s ok
+jago-oracle: concurrent-held                    4.5s ok
+jago-oracle: candidate recorded in 313s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-nocache.json.recording
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-ack-lost [POST /transfers]
+result: FAIL (22 passed, 2 failed, 0 errors)
+expected difference found: case stale-read, operation GET /accounts/{id}, channel sql, item 1, step 2:transfer, at /sql: expected SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE, actual SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2
+oracle-selftest: replaying negative control isolation (must differ on tx in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.9s ok
+jago-oracle: get-account                        6.9s ok
+jago-oracle: missing-tenant                     6.1s ok
+jago-oracle: unauthenticated                    6.1s ok
+jago-oracle: admin-forbidden                    4.5s ok
+jago-oracle: admin-list                         6.1s ok
+jago-oracle: transfer-ok                        7.1s ok
+jago-oracle: transfer-decimal                   6.1s ok
+jago-oracle: transfer-insufficient-funds        4.6s ok
+jago-oracle: transfer-exact-balance             4.5s ok
+jago-oracle: transfer-cross-tenant              4.7s ok
+jago-oracle: transfer-unknown-account           4.5s ok
+jago-oracle: transfer-invalid                   4.9s ok
+jago-oracle: transfer-risk-rejected             4.5s ok
+jago-oracle: transfer-risk-error                4.4s ok
+jago-oracle: transfer-risk-unreachable          4.7s ok
+jago-oracle: transfer-not-found                 4.6s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.7s ok
+jago-oracle: commit-dropped                     5.9s ok
+jago-oracle: commit-ack-lost                    7.0s ok
+jago-oracle: broker-down                      187.6s ok
+jago-oracle: concurrent-parallel                4.6s ok
+jago-oracle: concurrent-held                    4.6s ok
+jago-oracle: candidate recorded in 314s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-isolation.json.recording
+FAIL  list-accounts [GET /accounts]
+FAIL  get-account [GET /accounts/{id}]
+FAIL  admin-list [GET /admin/accounts]
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-unknown-account [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  transfer-not-found [GET /transfers/{id}]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  cache-tenant-isolation [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (6 passed, 18 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel tx, item 0, step 0:transfer, at /isolation: expected read committed, actual serializable
+oracle-selftest: replaying negative control partitioner (must differ on message in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.6s ok
+jago-oracle: get-account                        4.5s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    4.3s ok
+jago-oracle: admin-list                         4.5s ok
+jago-oracle: transfer-ok                        4.8s ok
+jago-oracle: transfer-decimal                   4.5s ok
+jago-oracle: transfer-insufficient-funds        4.6s ok
+jago-oracle: transfer-exact-balance             4.4s ok
+jago-oracle: transfer-cross-tenant              4.6s ok
+jago-oracle: transfer-unknown-account           4.5s ok
+jago-oracle: transfer-invalid                   4.8s ok
+jago-oracle: transfer-risk-rejected             4.4s ok
+jago-oracle: transfer-risk-error                4.4s ok
+jago-oracle: transfer-risk-unreachable          4.6s ok
+jago-oracle: transfer-not-found                 4.5s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     4.5s ok
+jago-oracle: commit-ack-lost                    5.0s ok
+jago-oracle: broker-down                      185.0s ok
+jago-oracle: concurrent-parallel                4.6s ok
+jago-oracle: concurrent-held                    4.7s ok
+jago-oracle: candidate recorded in 295s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-partitioner.json.recording
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (15 passed, 9 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel message, item 0, step , at /partition: expected 2, actual 1
+oracle-selftest: replaying negative control riskpath (must differ on outbound in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      8.5s ok
+jago-oracle: get-account                        7.6s ok
+jago-oracle: missing-tenant                     8.5s ok
+jago-oracle: unauthenticated                    8.9s ok
+jago-oracle: admin-forbidden                    7.7s ok
+jago-oracle: admin-list                         7.7s ok
+jago-oracle: transfer-ok                        5.4s ok
+jago-oracle: transfer-decimal                   5.4s ok
+jago-oracle: transfer-insufficient-funds        5.4s ok
+jago-oracle: transfer-exact-balance             4.9s ok
+jago-oracle: transfer-cross-tenant              6.1s ok
+jago-oracle: transfer-unknown-account           4.8s ok
+jago-oracle: transfer-invalid                   5.1s ok
+jago-oracle: transfer-risk-rejected             4.7s ok
+jago-oracle: transfer-risk-error                4.7s ok
+jago-oracle: transfer-risk-unreachable          4.8s ok
+jago-oracle: transfer-not-found                 4.8s ok
+jago-oracle: stale-read                         5.3s ok
+jago-oracle: cache-tenant-isolation             5.4s ok
+jago-oracle: commit-dropped                     5.0s ok
+jago-oracle: commit-ack-lost                    5.2s ok
+jago-oracle: broker-down                      185.6s ok
+jago-oracle: concurrent-parallel                4.6s ok
+jago-oracle: concurrent-held                  124.1s ok
+jago-oracle: candidate recorded in 444s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-riskpath.json.recording
+FAIL  unauthenticated [POST /transfers]
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-unknown-account [POST /transfers]
+FAIL  transfer-risk-rejected [POST /transfers]
+FAIL  transfer-risk-error [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (8 passed, 16 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel outbound, item 0, step 0:transfer, at /path: expected /risk/check, actual /v2/risk/check
+oracle-selftest: replaying negative control retry (must differ on message in broker-down)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.5s ok
+jago-oracle: get-account                        4.6s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    4.4s ok
+jago-oracle: admin-list                         4.5s ok
+jago-oracle: transfer-ok                        4.8s ok
+jago-oracle: transfer-decimal                   4.5s ok
+jago-oracle: transfer-insufficient-funds        4.6s ok
+jago-oracle: transfer-exact-balance             4.6s ok
+jago-oracle: transfer-cross-tenant              4.7s ok
+jago-oracle: transfer-unknown-account           4.8s ok
+jago-oracle: transfer-invalid                   4.8s ok
+jago-oracle: transfer-risk-rejected             4.8s ok
+jago-oracle: transfer-risk-error                4.5s ok
+jago-oracle: transfer-risk-unreachable          5.3s ok
+jago-oracle: transfer-not-found                 4.9s ok
+jago-oracle: stale-read                         4.9s ok
+jago-oracle: cache-tenant-isolation             4.6s ok
+jago-oracle: commit-dropped                     4.7s ok
+jago-oracle: commit-ack-lost                    5.1s ok
+jago-oracle: broker-down                      185.3s ok
+jago-oracle: concurrent-parallel                5.5s ok
+jago-oracle: concurrent-held                    4.5s ok
+jago-oracle: candidate recorded in 297s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-retry.json.recording
+FAIL  broker-down [POST /transfers]
+result: FAIL (23 passed, 1 failed, 0 errors)
+expected difference found: case broker-down, operation POST /transfers, channel message, item 1, step , at : expected <nil>, actual map[headers:[[event-type transfer.completed] [tenant t1]] key:a1 partition:2 timestamp:2026-12-10T23:49:35.721Z topic:ledger.transfers value:map[kind:json value:map[amount:30.00 createdAt:2026-12-10T23:49:35.709103Z from:a1 tenant:t1 to:a2 transferId:796864b8-7cac-4a20-9995-0d8c13643551]] ~seen:2026-12-10T23:52:36.315142Z]
+oracle-selftest: replaying negative control clock-plus1s (must differ on http in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.6s ok
+jago-oracle: get-account                        4.6s ok
+jago-oracle: missing-tenant                     4.5s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    5.8s ok
+jago-oracle: admin-list                         4.4s ok
+jago-oracle: transfer-ok                        4.9s ok
+jago-oracle: transfer-decimal                   4.4s ok
+jago-oracle: transfer-insufficient-funds        4.5s ok
+jago-oracle: transfer-exact-balance             4.6s ok
+jago-oracle: transfer-cross-tenant              4.7s ok
+jago-oracle: transfer-unknown-account           4.6s ok
+jago-oracle: transfer-invalid                   4.9s ok
+jago-oracle: transfer-risk-rejected             4.4s ok
+jago-oracle: transfer-risk-error                4.4s ok
+jago-oracle: transfer-risk-unreachable          4.6s ok
+jago-oracle: transfer-not-found                 4.5s ok
+jago-oracle: stale-read                         4.6s ok
+jago-oracle: cache-tenant-isolation             4.5s ok
+jago-oracle: commit-dropped                     4.6s ok
+jago-oracle: commit-ack-lost                    4.7s ok
+jago-oracle: broker-down                      185.2s ok
+jago-oracle: concurrent-parallel                4.7s ok
+jago-oracle: concurrent-held                    4.6s ok
+jago-oracle: candidate recorded in 295s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-clock-plus1s.json.recording
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (12 passed, 12 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/createdAt: expected an instant in [2026-12-10T23:53:22.111221802Z, 2026-12-10T23:53:22.389198188Z], actual 2026-12-10T23:53:23.388096000Z
+oracle-selftest: replaying negative control clock-truncate (must differ on http in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      4.6s ok
+jago-oracle: get-account                        4.7s ok
+jago-oracle: missing-tenant                     4.4s ok
+jago-oracle: unauthenticated                    4.3s ok
+jago-oracle: admin-forbidden                    4.3s ok
+jago-oracle: admin-list                         4.5s ok
+jago-oracle: transfer-ok                        5.2s ok
+jago-oracle: transfer-decimal                   4.8s ok
+jago-oracle: transfer-insufficient-funds        4.7s ok
+jago-oracle: transfer-exact-balance             4.8s ok
+jago-oracle: transfer-cross-tenant              5.2s ok
+jago-oracle: transfer-unknown-account           4.7s ok
+jago-oracle: transfer-invalid                   5.0s ok
+jago-oracle: transfer-risk-rejected             5.9s ok
+jago-oracle: transfer-risk-error                5.0s ok
+jago-oracle: transfer-risk-unreachable          4.8s ok
+jago-oracle: transfer-not-found                 4.7s ok
+jago-oracle: stale-read                         5.0s ok
+jago-oracle: cache-tenant-isolation             4.9s ok
+jago-oracle: commit-dropped                     4.8s ok
+jago-oracle: commit-ack-lost                    4.9s ok
+jago-oracle: broker-down                      185.2s ok
+jago-oracle: concurrent-parallel                5.5s ok
+jago-oracle: concurrent-held                    5.5s ok
+jago-oracle: candidate recorded in 302s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-clock-truncate.json.recording
+FAIL  unauthenticated [POST /transfers]
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (11 passed, 13 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/createdAt: expected an instant in [2026-12-10T23:58:17.16075873Z, 2026-12-10T23:58:17.470723874Z], actual 2026-12-10T23:58:17.000000000Z
+oracle-selftest: replaying negative control clock-millis (must differ on http in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.4s ok
+jago-oracle: get-account                        5.5s ok
+jago-oracle: missing-tenant                     5.4s ok
+jago-oracle: unauthenticated                    4.9s ok
+jago-oracle: admin-forbidden                    5.1s ok
+jago-oracle: admin-list                         5.4s ok
+jago-oracle: transfer-ok                        6.6s ok
+jago-oracle: transfer-decimal                   6.8s ok
+jago-oracle: transfer-insufficient-funds        6.8s ok
+jago-oracle: transfer-exact-balance             5.6s ok
+jago-oracle: transfer-cross-tenant              6.1s ok
+jago-oracle: transfer-unknown-account           5.7s ok
+jago-oracle: transfer-invalid                   6.0s ok
+jago-oracle: transfer-risk-rejected             5.6s ok
+jago-oracle: transfer-risk-error                5.4s ok
+jago-oracle: transfer-risk-unreachable          5.6s ok
+jago-oracle: transfer-not-found                 5.6s ok
+jago-oracle: stale-read                         5.9s ok
+jago-oracle: cache-tenant-isolation             5.6s ok
+jago-oracle: commit-dropped                     5.7s ok
+jago-oracle: commit-ack-lost                    6.0s ok
+jago-oracle: broker-down                      185.8s ok
+jago-oracle: concurrent-parallel                5.0s ok
+jago-oracle: concurrent-held                    5.9s ok
+jago-oracle: candidate recorded in 322s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-clock-millis.json.recording
+FAIL  unauthenticated [POST /transfers]
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (11 passed, 13 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/createdAt: expected an instant with 6 fractional-second digits, as in the reference, actual 2026-12-11T00:03:26.057000000Z
+oracle-selftest: replaying negative control uuid-fixed (must differ on http in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.5s ok
+jago-oracle: get-account                        5.6s ok
+jago-oracle: missing-tenant                     5.3s ok
+jago-oracle: unauthenticated                    5.0s ok
+jago-oracle: admin-forbidden                    5.8s ok
+jago-oracle: admin-list                         5.7s ok
+jago-oracle: transfer-ok                        6.3s ok
+jago-oracle: transfer-decimal                   5.9s ok
+jago-oracle: transfer-insufficient-funds        5.6s ok
+jago-oracle: transfer-exact-balance             5.5s ok
+jago-oracle: transfer-cross-tenant              6.6s ok
+jago-oracle: transfer-unknown-account           5.4s ok
+jago-oracle: transfer-invalid                   5.6s ok
+jago-oracle: transfer-risk-rejected             7.5s ok
+jago-oracle: transfer-risk-error                5.4s ok
+jago-oracle: transfer-risk-unreachable          5.5s ok
+jago-oracle: transfer-not-found                 5.5s ok
+jago-oracle: stale-read                         5.7s ok
+jago-oracle: cache-tenant-isolation             5.3s ok
+jago-oracle: commit-dropped                     5.6s ok
+jago-oracle: commit-ack-lost                    5.8s ok
+jago-oracle: broker-down                      185.4s ok
+jago-oracle: concurrent-parallel                4.5s ok
+jago-oracle: concurrent-held                    4.7s ok
+jago-oracle: candidate recorded in 319s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-uuid-fixed.json.recording
+jago-oracle: second candidate run of 14 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-uuid-fixed.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: unauthenticated                    4.2s ok
+jago-oracle: admin-forbidden                    4.4s ok
+jago-oracle: transfer-ok                        5.9s ok
+jago-oracle: transfer-decimal                   4.8s ok
+jago-oracle: transfer-insufficient-funds        4.7s ok
+jago-oracle: transfer-exact-balance             5.7s ok
+jago-oracle: transfer-cross-tenant              5.0s ok
+jago-oracle: transfer-risk-unreachable          5.0s ok
+jago-oracle: stale-read                         5.1s ok
+jago-oracle: commit-dropped                     6.1s ok
+jago-oracle: commit-ack-lost                    4.8s ok
+jago-oracle: broker-down                      184.7s ok
+jago-oracle: concurrent-parallel                5.9s ok
+jago-oracle: concurrent-held                    5.0s ok
+jago-oracle: second run recorded in 256s
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (12 passed, 12 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/id: expected a value the candidate did not generate in its other run of this case, actual 0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f
+oracle-selftest: replaying negative control uuid-derived (must differ on http in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.6s ok
+jago-oracle: get-account                        5.2s ok
+jago-oracle: missing-tenant                     5.6s ok
+jago-oracle: unauthenticated                    5.1s ok
+jago-oracle: admin-forbidden                    5.2s ok
+jago-oracle: admin-list                         4.5s ok
+jago-oracle: transfer-ok                        4.9s ok
+jago-oracle: transfer-decimal                   4.6s ok
+jago-oracle: transfer-insufficient-funds        4.7s ok
+jago-oracle: transfer-exact-balance             4.6s ok
+jago-oracle: transfer-cross-tenant              4.9s ok
+jago-oracle: transfer-unknown-account           4.5s ok
+jago-oracle: transfer-invalid                   5.6s ok
+jago-oracle: transfer-risk-rejected             4.9s ok
+jago-oracle: transfer-risk-error                4.5s ok
+jago-oracle: transfer-risk-unreachable          5.0s ok
+jago-oracle: transfer-not-found                 5.8s ok
+jago-oracle: stale-read                         5.3s ok
+jago-oracle: cache-tenant-isolation             6.1s ok
+jago-oracle: commit-dropped                     6.2s ok
+jago-oracle: commit-ack-lost                    5.5s ok
+jago-oracle: broker-down                      185.9s ok
+jago-oracle: concurrent-parallel                5.5s ok
+jago-oracle: concurrent-held                    5.9s ok
+jago-oracle: candidate recorded in 314s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-uuid-derived.json.recording
+jago-oracle: second candidate run of 14 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-uuid-derived.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: unauthenticated                    9.7s ok
+jago-oracle: admin-forbidden                    9.1s ok
+jago-oracle: transfer-ok                       12.1s ok
+jago-oracle: transfer-decimal                   8.0s ok
+jago-oracle: transfer-insufficient-funds        9.5s ok
+jago-oracle: transfer-exact-balance             7.3s ok
+jago-oracle: transfer-cross-tenant              7.9s ok
+jago-oracle: transfer-risk-unreachable          7.3s ok
+jago-oracle: stale-read                         6.9s ok
+jago-oracle: commit-dropped                     6.6s ok
+jago-oracle: commit-ack-lost                    6.7s ok
+jago-oracle: broker-down                      186.6s ok
+jago-oracle: concurrent-parallel                6.2s ok
+jago-oracle: concurrent-held                    6.0s ok
+jago-oracle: second run recorded in 316s
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (12 passed, 12 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/id: expected a value the candidate did not generate in its other run of this case, actual 190442d2-6d4d-4e1d-8939-662eb68e099b
+oracle-selftest: replaying negative control entry-order (must differ on sql in transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      6.8s ok
+jago-oracle: get-account                        5.6s ok
+jago-oracle: missing-tenant                     5.5s ok
+jago-oracle: unauthenticated                    5.4s ok
+jago-oracle: admin-forbidden                    6.7s ok
+jago-oracle: admin-list                         5.0s ok
+jago-oracle: transfer-ok                        5.5s ok
+jago-oracle: transfer-decimal                   5.3s ok
+jago-oracle: transfer-insufficient-funds        5.4s ok
+jago-oracle: transfer-exact-balance             5.1s ok
+jago-oracle: transfer-cross-tenant              5.2s ok
+jago-oracle: transfer-unknown-account           5.2s ok
+jago-oracle: transfer-invalid                   5.3s ok
+jago-oracle: transfer-risk-rejected             4.8s ok
+jago-oracle: transfer-risk-error                5.0s ok
+jago-oracle: transfer-risk-unreachable          5.1s ok
+jago-oracle: transfer-not-found                 5.0s ok
+jago-oracle: stale-read                         5.3s ok
+jago-oracle: cache-tenant-isolation             4.9s ok
+jago-oracle: commit-dropped                     5.0s ok
+jago-oracle: commit-ack-lost                    5.2s ok
+jago-oracle: broker-down                      185.8s ok
+jago-oracle: concurrent-parallel                5.0s ok
+jago-oracle: concurrent-held                    5.5s ok
+jago-oracle: candidate recorded in 313s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-entry-order.json.recording
+FAIL  transfer-ok [POST /transfers]
+FAIL  transfer-decimal [POST /transfers]
+FAIL  transfer-insufficient-funds [POST /transfers]
+FAIL  transfer-exact-balance [POST /transfers]
+FAIL  transfer-cross-tenant [POST /transfers]
+FAIL  transfer-risk-unreachable [POST /transfers]
+FAIL  stale-read [GET /accounts/{id}]
+FAIL  commit-dropped [POST /transfers]
+FAIL  commit-ack-lost [POST /transfers]
+FAIL  broker-down [POST /transfers]
+FAIL  concurrent-parallel [POST /transfers]
+FAIL  concurrent-held [POST /transfers]
+result: FAIL (12 passed, 12 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel sql, item 4, step 0:transfer, at /params/2: expected text:a1, actual text:a2
+expected difference found: case concurrent-parallel, operation POST /transfers, channel sql, item 5, step 0:trio, at /params/2: expected text:a1, actual text:a2
+oracle-selftest: replaying negative control list-order (must differ on http in list-accounts)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.1s ok
+jago-oracle: get-account                        5.4s ok
+jago-oracle: missing-tenant                     6.2s ok
+jago-oracle: unauthenticated                    4.7s ok
+jago-oracle: admin-forbidden                    4.9s ok
+jago-oracle: admin-list                         5.0s ok
+jago-oracle: transfer-ok                        5.5s ok
+jago-oracle: transfer-decimal                   5.0s ok
+jago-oracle: transfer-insufficient-funds        5.1s ok
+jago-oracle: transfer-exact-balance             5.1s ok
+jago-oracle: transfer-cross-tenant              5.9s ok
+jago-oracle: transfer-unknown-account           5.5s ok
+jago-oracle: transfer-invalid                   5.5s ok
+jago-oracle: transfer-risk-rejected             5.6s ok
+jago-oracle: transfer-risk-error                6.0s ok
+jago-oracle: transfer-risk-unreachable          6.2s ok
+jago-oracle: transfer-not-found                 6.9s ok
+jago-oracle: stale-read                         6.5s ok
+jago-oracle: cache-tenant-isolation             8.0s ok
+jago-oracle: commit-dropped                     9.2s ok
+jago-oracle: commit-ack-lost                    6.3s ok
+jago-oracle: broker-down                      185.8s ok
+jago-oracle: concurrent-parallel                6.5s ok
+jago-oracle: concurrent-held                    6.0s ok
+jago-oracle: candidate recorded in 327s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/negative-list-order.json.recording
+FAIL  list-accounts [GET /accounts]
+result: FAIL (23 passed, 1 failed, 0 errors)
+expected difference found: case list-accounts, operation GET /accounts, channel http, item 0, step 0:list, at /body/value/0/balance: expected 100.00, actual 5.00
+oracle-selftest: replaying the late-event control (must show no difference)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: list-accounts                      5.3s ok
+jago-oracle: get-account                        5.9s ok
+jago-oracle: missing-tenant                     5.3s ok
+jago-oracle: unauthenticated                    6.9s ok
+jago-oracle: admin-forbidden                    5.2s ok
+jago-oracle: admin-list                         5.1s ok
+jago-oracle: transfer-ok                        5.5s ok
+jago-oracle: transfer-decimal                   5.6s ok
+jago-oracle: transfer-insufficient-funds        5.0s ok
+jago-oracle: transfer-exact-balance             5.3s ok
+jago-oracle: transfer-cross-tenant              5.5s ok
+jago-oracle: transfer-unknown-account           4.9s ok
+jago-oracle: transfer-invalid                   5.3s ok
+jago-oracle: transfer-risk-rejected             4.9s ok
+jago-oracle: transfer-risk-error                4.9s ok
+jago-oracle: transfer-risk-unreachable          5.3s ok
+jago-oracle: transfer-not-found                 4.9s ok
+jago-oracle: stale-read                         5.4s ok
+jago-oracle: cache-tenant-isolation             4.9s ok
+jago-oracle: commit-dropped                     5.2s ok
+jago-oracle: commit-ack-lost                    5.2s ok
+jago-oracle: broker-down                      185.4s ok
+jago-oracle: concurrent-parallel                9.1s ok
+jago-oracle: concurrent-held                    9.7s ok
+jago-oracle: candidate recorded in 325s → /Volumes/Storage/worktrees/jago-oracle-selftest.ZusJtU/late-event.json.recording
+result: PASS (24 passed, 0 failed, 0 errors)
+oracle-selftest: PASS

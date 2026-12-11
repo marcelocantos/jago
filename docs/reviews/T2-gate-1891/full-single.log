@@ -1,0 +1,100 @@
+oracle-selftest-single: working in /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        8.8s ok
+jago-oracle: recorded 1 cases to /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/ref
+jago-oracle: control run 1 of 2 → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/noise.json.controls/control-1
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                       13.7s ok
+jago-oracle: control run 2 of 2 → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/noise.json.controls/control-2
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        7.8s ok
+jago-oracle: noise from 3 runs written to /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/noise.json
+oracle-selftest-single: replaying a fresh JVM of the same build (must show no difference)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        7.7s ok
+jago-oracle: candidate recorded in 21s → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/replay.json.recording
+jago-oracle: second candidate run of 1 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/replay.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.6s ok
+jago-oracle: second run recorded in 12s
+PASS  transfer-ok [POST /transfers]
+second candidate run (generated values must vary): /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/replay.json.recording.repeat
+precision of generated instants: 2 generated instants with sub-second digits in the reference; the candidate's lost 1 digits in all; a candidate with the reference's precision loses that many or more with probability 0.19; reported when ≤ 1e-05
+result: PASS (1 passed, 0 failed, 0 errors)
+            residual: window 594.267664ms wide: [2026-12-11T00:46:20.099732335Z, 2026-12-11T00:46:20.693999999Z] (reference runs lay 439.546ms from the start and -1.038ms from the first sighting at the extremes; slack: resolution 1µs, database clock -124.666µs ± 589.999µs)
+            residual: window 594.267664ms wide: [2026-12-11T00:46:20.099732335Z, 2026-12-11T00:46:20.693999999Z] (reference runs lay 439.546ms from the start and -1.038ms from the first sighting at the extremes; slack: resolution 1µs, database clock -124.666µs ± 589.999µs)
+            residual: window 594.267664ms wide: [2026-12-11T00:46:20.099732335Z, 2026-12-11T00:46:20.693999999Z] (reference runs lay 439.546ms from the start and -1.038ms from the first sighting at the extremes; slack: resolution 1µs, database clock -124.666µs ± 589.999µs)
+oracle-selftest-single: replaying negative control clock-plus1s (must differ on transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.3s ok
+jago-oracle: candidate recorded in 11s → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-clock-plus1s.json.recording
+jago-oracle: second candidate run of 1 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-clock-plus1s.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.3s ok
+jago-oracle: second run recorded in 11s
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 0, step 0:transfer, at /body/value/createdAt (+3 more on this channel)
+        expected: "an instant in [2026-12-11T00:46:43.783844043Z, 2026-12-11T00:46:44.174250895Z]"
+        actual:   "2026-12-11T00:46:45.171717000Z"
+        note:     a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)
+      channel sql, item 1, step 0:transfer, at /params/6 (+4 more on this channel)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/createdAt: expected an instant in [2026-12-11T00:46:43.783844043Z, 2026-12-11T00:46:44.174250895Z], actual 2026-12-11T00:46:45.171717000Z
+oracle-selftest-single: replaying negative control clock-truncate (must differ on transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.2s ok
+jago-oracle: candidate recorded in 10s → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-clock-truncate.json.recording
+jago-oracle: second candidate run of 1 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-clock-truncate.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        5.9s ok
+jago-oracle: second run recorded in 10s
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 0, step 0:transfer, at /body/value/createdAt (+3 more on this channel)
+        expected: "an instant in [2026-12-11T00:47:05.048769438Z, 2026-12-11T00:47:05.419135Z]"
+        actual:   "2026-12-11T00:47:05.000000000Z"
+        note:     a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)
+      channel sql, item 1, step 0:transfer, at /params/6 (+4 more on this channel)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/createdAt: expected an instant in [2026-12-11T00:47:05.048769438Z, 2026-12-11T00:47:05.419135Z], actual 2026-12-11T00:47:05.000000000Z
+oracle-selftest-single: replaying negative control uuid-fixed (must differ on transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.2s ok
+jago-oracle: candidate recorded in 10s → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-uuid-fixed.json.recording
+jago-oracle: second candidate run of 1 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-uuid-fixed.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.0s ok
+jago-oracle: second run recorded in 10s
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 0, step 0:transfer, at /body/value/id
+        expected: "a value the candidate did not generate in its other run of this case"
+        actual:   "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f"
+        note:     every reference run generated a different uuid here; two runs of the candidate generated the same one
+result: FAIL (0 passed, 1 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/id: expected a value the candidate did not generate in its other run of this case, actual 0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f
+oracle-selftest-single: replaying negative control uuid-derived (must differ on transfer-ok)
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        7.0s ok
+jago-oracle: candidate recorded in 11s → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-uuid-derived.json.recording
+jago-oracle: second candidate run of 1 cases with generated values → /Volumes/Storage/worktrees/jago-oracle-single.aMzHVh/negative-uuid-derived.json.recording.repeat
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        6.2s ok
+jago-oracle: second run recorded in 11s
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 0, step 0:transfer, at /body/value/id
+        expected: "a value the candidate did not generate in its other run of this case"
+        actual:   "190442d2-6d4d-4e1d-8939-662eb68e099b"
+        note:     every reference run generated a different uuid here; two runs of the candidate generated the same one
+result: FAIL (0 passed, 1 failed, 0 errors)
+expected difference found: case transfer-ok, operation POST /transfers, channel http, item 0, step 0:transfer, at /body/value/id: expected a value the candidate did not generate in its other run of this case, actual 190442d2-6d4d-4e1d-8939-662eb68e099b
+oracle-selftest-single: PASS

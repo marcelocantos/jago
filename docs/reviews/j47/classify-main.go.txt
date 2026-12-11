@@ -1,0 +1,180 @@
+// Probe for the J47 review. Not part of the product. It drives the
+// exported read and write paths and prints the error shape that
+// rt/web/respond.go writeJSON and rt/web/bind.go readFailure switch on.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"reflect"
+
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/json/witness"
+)
+
+func main() {
+	jdk := jsontest.JDK()
+	m := mapper(jdk, 0, false)
+	stringT := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+
+	writeCase(m, "write enum value is not a constant", enumType(), color(99))
+	t, v := selfType()
+	writeCase(m, "write self-reference", t, v)
+	writeCase(m, "write default kind", &json.Type{Kind: json.Kind(255), Java: "mystery.Type"}, 1)
+	writeCase(m, "write undescribed object", json.ObjectType, &plainBean{N: 1})
+	out, err := writeEnumAsBean(jdk)
+	reportWrite("write registered enum where a bean is declared", out, err)
+	out, err = writeFloatKey(jdk, m)
+	reportWrite("write map key of type float", out, err)
+	writeCase(m, "write pattern letter the pack does not implement", dateType("ppp"), jdk.LocalDate.Make(json.DateParts{Year: 2020, Month: 1, Day: 2}))
+	writeCase(m, "write Unwritable sentinel", &json.Type{Kind: json.KindBean, Java: "HasSerializer", Class: "HasSerializer", Unwritable: &witness.Unsupported{Type: "HasSerializer", Reason: "serializer com.example.Custom"}}, &plainBean{})
+
+	readCase(m, "read default kind", &json.Type{Kind: json.Kind(255), Java: "mystery.Type", Class: "mystery.Type"}, []byte(`1`))
+	readCase(m, "read array from a string", &json.Type{Kind: json.KindArray, Java: "java.lang.String[]", Class: "java.lang.String[]", Elem: stringT, Array: json.SliceOps[string]()}, []byte(`"x"`))
+	readCase(m, "read pattern letter the pack does not implement", dateType("ppp"), []byte(`"2020-01-02"`))
+	readCase(m, "read map key of type float", &json.Type{Kind: json.KindMap, Java: "java.util.LinkedHashMap<java.lang.Float,java.lang.String>", Class: "java.util.LinkedHashMap", Key: &json.Type{Kind: json.KindFloat, Java: "float", Class: "float"}, Elem: stringT}, []byte(`{"1.5":"a"}`))
+	readCase(m, "read Unreadable sentinel", &json.Type{Kind: json.KindBean, Java: "NoDeser", Class: "NoDeser", Unreadable: &witness.Unsupported{Type: "NoDeser", Reason: "@JsonAnySetter"}}, []byte(`{}`))
+	readCase(m, "read ErrEncoding", stringT, []byte{0xFE, 0xFF, 0, 0x61})
+	readCase(m, "read ErrInvalidMemberName", mapType(stringT, stringT), []byte("{\"\xff\":1}"))
+	v, err = readRepeatCreator(jdk, 2, false)
+	reportRead("read ErrCreatorFallback Jackson 2", v, err)
+	v, err = readRepeatCreator(jdk, 3, false)
+	reportRead("read creator repeat Jackson 3", v, err)
+	readCase(m, "read ErrExtendedYear", &json.Type{Kind: json.KindDate, Java: "java.util.Date", Class: "java.util.Date"}, []byte(`"+1234567-01-02T03:04:05Z"`))
+}
+
+func writeCase(m *json.Mapper, site string, t *json.Type, v any) {
+	out, err := m.Write(t, v)
+	reportWrite(site, out, err)
+}
+
+func readCase(m *json.Mapper, site string, t *json.Type, data []byte) {
+	v, err := m.Read(t, data)
+	reportRead(site, v, err)
+}
+
+func mapper(jdk *json.JDK, line int, jackson31 bool) *json.Mapper {
+	cfg := json.BootDefaults(jdk)
+	cfg.Jackson = line
+	cfg.Jackson31 = jackson31
+	m, err := json.NewMapper(cfg)
+	if err != nil {
+		panic(err)
+	}
+	return m
+}
+
+type color int
+
+const red color = 1
+
+func enumType() *json.Type {
+	return &json.Type{Kind: json.KindEnum, Java: "Color", Class: "Color", Enum: &json.Enum{
+		Class: "Color", Constants: []*json.EnumConstant{{Value: red, JSON: `"RED"`, Key: "RED"}},
+	}}
+}
+
+type node struct{}
+
+func selfType() (*json.Type, any) {
+	n := &node{}
+	t := &json.Type{Kind: json.KindBean, Java: "Node", Class: "Node", GoType: reflect.TypeOf(n)}
+	t.Bean = &json.Bean{Class: "Node", Props: []*json.Property{{
+		Name: "self", Type: t, Get: func(any) any { return n },
+	}}}
+	return t, n
+}
+
+type plainBean struct{ N int }
+
+type parent struct{}
+type child struct{}
+
+func writeEnumAsBean(jdk *json.JDK) ([]byte, error) {
+	m := mapper(jdk, 0, false)
+	et := enumType()
+	et.GoType = reflect.TypeOf(&child{})
+	et.Enum.Constants[0].Value = &child{}
+	if err := m.Register(et); err != nil {
+		return nil, err
+	}
+	bt := &json.Type{Kind: json.KindBean, Java: "Parent", Class: "Parent", GoType: reflect.TypeOf(&parent{}),
+		Bean: &json.Bean{Class: "Parent"}}
+	return m.Write(bt, &child{})
+}
+
+func writeFloatKey(jdk *json.JDK, m *json.Mapper) ([]byte, error) {
+	key := &json.Type{Kind: json.KindFloat, Boxed: true, Java: "java.lang.Float", Class: "java.lang.Float"}
+	elem := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	t := &json.Type{Kind: json.KindMap, Java: "java.util.LinkedHashMap<java.lang.Float,java.lang.String>", Class: "java.util.LinkedHashMap", Key: key, Elem: elem}
+	mp := jdk.NewMap("java.util.LinkedHashMap")
+	jdk.Put(mp, float32(1.5), "a")
+	return m.Write(t, mp)
+}
+
+func dateType(pattern string) *json.Type {
+	return &json.Type{Kind: json.KindLocalDate, Java: "java.time.LocalDate", Class: "java.time.LocalDate",
+		Format: &json.Format{Pattern: pattern}}
+}
+
+func mapType(key, elem *json.Type) *json.Type {
+	return &json.Type{Kind: json.KindMap, Java: "java.util.LinkedHashMap", Class: "java.util.LinkedHashMap", Key: key, Elem: elem}
+}
+
+type money struct{ currency string }
+
+func readRepeatCreator(jdk *json.JDK, line int, jackson31 bool) (any, error) {
+	m := mapper(jdk, line, jackson31)
+	st := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	setter := &json.Setter{Name: "currency", Type: st, CreatorIndex: 0}
+	t := &json.Type{Kind: json.KindBean, Java: "Money", Class: "Money", Bean: &json.Bean{
+		Class:    "Money",
+		Creator:  func(args []any) any { return &money{currency: args[0].(string)} },
+		Params:   []*json.Setter{setter},
+		Setters:  []*json.Setter{setter},
+	}}
+	return m.Read(t, []byte(`{"currency":"AUD","currency":"EUR"}`))
+}
+
+func reportWrite(site string, out []byte, err error) {
+	fmt.Printf("WRITE %s\n  out=%q\n  %s\n", site, out, describe(err, true))
+}
+
+func reportRead(site string, v any, err error) {
+	fmt.Printf("READ %s\n  value=%#v\n  %s\n", site, v, describe(err, false))
+}
+
+func describe(err error, write bool) string {
+	if err == nil {
+		return "err=nil"
+	}
+	var we *json.WriteError
+	if errors.As(err, &we) {
+		fate := "HttpMessageNotWritableException"
+		if we.NotImplemented {
+			fate = "501 packRefusal"
+		} else if we.Class == json.ClassDefinition {
+			fate = "HttpMessageConversionException"
+		}
+		return fmt.Sprintf("type=*json.WriteError class=%s notImplemented=%v web=%s message=%q", we.Class, we.NotImplemented, fate, we.Message)
+	}
+	var je *json.Error
+	if errors.As(err, &je) {
+		fate := "HttpMessageNotReadableException"
+		switch {
+		case je.NotImplemented:
+			fate = "501 packRefusal"
+		case je.Raw:
+			fate = "raw Java " + je.RootClass
+		case je.Definition():
+			fate = "HttpMessageConversionException"
+		}
+		return fmt.Sprintf("type=*json.Error class=%s notImplemented=%v web=%s original=%q", je.Class, je.NotImplemented, fate, je.Original)
+	}
+	fate := "HttpMessageConversionException (readFailure non-*json.Error)"
+	if write {
+		fate = "HttpMessageNotWritableException (writeJSON non-*WriteError)"
+	}
+	return fmt.Sprintf("type=%T web=%s message=%q", err, fate, err.Error())
+}

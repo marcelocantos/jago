@@ -1,0 +1,49 @@
+// Probe for the J47 review. Shows that tx.Run recovers a non-Java panic
+// (the same kind of value as rt/web.packRefusal, which is unexported)
+// and, when rollback itself throws, panics that failure instead.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/tx"
+)
+
+type gap struct{ what string }
+
+type stub struct{ rollback error }
+
+func (stub) DoGetTransaction(*java.Thread) any                       { return "tx" }
+func (stub) IsExistingTransaction(*java.Thread, any) bool            { return false }
+func (stub) DoBegin(*java.Thread, any, *tx.Definition, int32)        {}
+func (stub) DoSuspend(*java.Thread, any) any                         { return nil }
+func (stub) DoResume(*java.Thread, any, any)                         {}
+func (stub) DoCommit(*java.Thread, *tx.Status)                       {}
+func (s stub) DoRollback(*java.Thread, *tx.Status) {
+	if s.rollback != nil {
+		panic(s.rollback)
+	}
+}
+func (stub) DoSetRollbackOnly(*java.Thread, *tx.Status)              {}
+func (stub) DoCleanupAfterCompletion(*java.Thread, any)              {}
+
+func main() {
+	th := java.NewThread(context.Background(), "j47")
+	show("rollback returns", stub{}, th)
+	show("rollback throws", stub{rollback: errors.New("rollback failed")}, th)
+}
+
+func show(label string, rm tx.ResourceManager, th *java.Thread) {
+	m := tx.NewManager(&tx.ManagerArgs{Resources: rm})
+	defer func() {
+		r := recover()
+		fmt.Printf("%s: escaped %T %#v\n", label, r, r)
+	}()
+	tx.Run(th, m, &tx.Attributes{}, func() any {
+		panic(gap{what: "json: not implemented: a value of Go type *main.adviceMessage"})
+	})
+	fmt.Printf("%s: returned\n", label)
+}

@@ -1,0 +1,47 @@
+Scratch worktree detached at e63bee4cf89745d8b8ce7de17fbfb9b6ba857ef8.
+Each command: GOWORK=off go test -count=1 -p 1 from that worktree.
+
+1. On the commit, both tests pass.
+
+  go test -run 'TestRejectedValueOfANullPropertyIsNull' ./rt/web/
+  ok  	github.com/marcelocantos/jago/rt/web	0.431s
+
+  go test -run 'TestAGapOfTheJSONPackIsRefusedByName$' ./rt/web/
+  ok  	github.com/marcelocantos/jago/rt/web	0.159s
+
+  go test -run 'TestDescribedTypesAreWitnessed$' ./internal/build/
+  ok  	github.com/marcelocantos/jago/internal/build	0.464s
+
+2. GetRejectedValue reverted to `return e.RejectedValue` in rt/web/model.go
+   (the nil mapping from e91211d8 removed; the test file left in place).
+
+  go test -run 'TestRejectedValueOfANullPropertyIsNull' ./rt/web/
+  --- FAIL: TestRejectedValueOfANullPropertyIsNull (0.00s)
+      rejected_test.go:18: null String: getRejectedValue() = "\xff", want nil
+      rejected_test.go:18: nil box: getRejectedValue() = (*int32)(nil), want nil
+  FAIL	github.com/marcelocantos/jago/rt/web	0.385s
+
+  The plain nil case still passed. The two values the commit claims to
+  correct are the ones that fail. model.go was restored after this run.
+
+3. The NotImplemented branch of writeJSON removed from rt/web/respond.go
+   (the 501 panic from 60be5358). The rest of the function was left, so a
+   ClassDefinition WriteError still panics newConversion.
+
+  go test -run 'TestAGapOfTheJSONPackIsRefusedByName$' ./rt/web/
+  http: panic serving 127.0.0.1:…: invalid WriteHeader code 0
+      github.com/marcelocantos/jago/rt/web.(*Ctx).flush
+          rt/web/app.go:1024
+      github.com/marcelocantos/jago/rt/web.(*App).ServeHTTP
+          rt/web/app.go:942
+  --- FAIL: TestAGapOfTheJSONPackIsRefusedByName (0.01s)
+      --- FAIL: TestAGapOfTheJSONPackIsRefusedByName/3.5 (0.00s)
+          advice_http_test.go:131: Post "http://127.0.0.1:54225/petclinic/api/things": EOF
+      (4.0, 4.1 and 4.2 failed the same way, EOF)
+  FAIL	github.com/marcelocantos/jago/rt/web	0.389s
+
+  The test fails without the branch. It does not fail by observing Boot's
+  error page at status 400. The client sees EOF because flush panics on
+  status 0. TestingNotValid() in rt/web/export_test.go leaves status unset,
+  and invoke drops the Java conversion exception the write then raises, so
+  resolution SendErrors that 0. respond.go was restored after this run.

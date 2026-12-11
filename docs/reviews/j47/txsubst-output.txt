@@ -1,0 +1,6 @@
+Command (scratch worktree, detached e63bee4c):
+  cd j47probe/txsubst && GOWORK=off go run .
+Exit 0.
+
+rollback returns: escaped main.gap main.gap{what:"json: not implemented: a value of Go type *main.adviceMessage"}
+rollback throws: escaped *errors.errorString &errors.errorString{s:"rollback failed"}

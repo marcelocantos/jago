@@ -1,0 +1,36 @@
+# Replay of boot-4.0/default and boot-4.0/graphs through witness.Build + Mapper.Read/Write.
+# Command: cd /Volumes/Storage/worktrees/jago-j47-recheck && GOWORK=off go run /tmp/j47-round2/fixtures/main.go
+# The probe prints a row only for a non-*json.Error / non-*WriteError, or for a typed error with NotImplemented set.
+# Full log: 234 lines. NotImplemented rows: 0. graphs section: header only.
+
+Abstract unwritable=json: not implemented for recorder.json.Unsupported$Abstract: no accessors for class recorder.json.Unsupported$Abstract
+Abstract unreadable=json: not implemented for recorder.json.Unsupported$Abstract: no accessors for class recorder.json.Unsupported$Abstract
+List<String> unwritable=<nil> unreadable=<nil> kind=14
+
+Distinct printed shapes (count, file, read/write, fixtureOK, Spring exception, cause):
+  70 containers.json read ok=true   (no Spring exception)  EnumMapDeserializer on Containers.byColor
+  42 containers.json read ok=false  HttpMessageNotReadableException / MismatchedInputException
+  31 enums.json      read ok=true   EnumMapDeserializer on Enums.byLevel
+  26 enums.json      read ok=false  HttpMessageNotReadableException / InvalidFormatException
+  25 containers.json read ok=false  HttpMessageNotReadableException / InvalidFormatException
+  11 enums.json      read ok=false  HttpMessageNotReadableException / MismatchedInputException
+   6 enums.json      read ok=false  HttpMessageNotReadableException / ValueInstantiationException
+   3 containers.json read ok=false  HttpMessageConversionException / InvalidDefinitionException
+   2 containers.json read ok=false  HttpMessageNotReadableException / InputCoercionException
+   2 containers.json read ok=false  HttpMessageNotReadableException / UnexpectedEndOfInputException
+   2 containers.json read ok=false  HttpMessageNotReadableException / StreamReadException
+   1 enums.json      read ok=true   Map<Color,String> EnumMapDeserializer
+   1 enums.json      read ok=false  HttpMessageNotReadableException / InputCoercionException
+   1 malformed.json malformed.txt:114 read ok=true  ErrEncoding (Jackson read this input)
+   1 unsupported.json unsupported.txt:4  read ok=true  Unsupported$Shape polymorphic type information
+   1 unsupported.json unsupported.txt:6  read ok=true  Unsupported$Unwrapping @JsonUnwrapped
+   1 unsupported.json unsupported.txt:8  read ok=true  Unsupported$AnyProps @JsonAnySetter
+   1 unsupported.json unsupported.txt:10 write ok=true Unsupported$CustomSer serializer Upper
+   1 unsupported.json unsupported.txt:12 read ok=false HttpMessageConversionException / InvalidDefinitionException
+        pack message: no accessors for class recorder.json.Unsupported$Abstract
+   1 unsupported.json unsupported.txt:14 read ok=true  Unsupported$NoCreator
+   1 unsupported.json unsupported.txt:16 write ok=true Unsupported$Empty UnknownSerializer
+
+Every pack message above is "json: not implemented ...". None is the Jackson cause text.
+boot-4.0/graphs printed no row: its self-reference failures stay *WriteError with NotImplemented false
+(graphs.json records InvalidDefinitionException "Direct self-reference leading to cycle").

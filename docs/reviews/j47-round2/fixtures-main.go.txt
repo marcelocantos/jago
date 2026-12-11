@@ -1,0 +1,153 @@
+// Probe for the J47 re-check. Not part of the product. Replays the
+// recorded boot-4.0 default and graphs fixtures and prints every failure
+// that is not a *json.Error or *json.WriteError, plus every
+// NotImplemented definition error, next to the exception the fixture
+// records.
+package main
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+
+	rtjson "github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/json/jsontest/recorder"
+	"github.com/marcelocantos/jago/rt/json/witness"
+)
+
+type outcome struct {
+	OK        bool    `json:"ok"`
+	Exception string  `json:"exception"`
+	Message   string  `json:"message"`
+	Cause     *string `json:"cause"`
+}
+
+type fixtureCase struct {
+	ID    string   `json:"id"`
+	Type  string   `json:"type"`
+	JSON  *string  `json:"json"`
+	B64   *string  `json:"jsonBase64"`
+	Read  outcome  `json:"read"`
+	Write *outcome `json:"write"`
+}
+
+type fixtureFile struct {
+	Cases []fixtureCase `json:"cases"`
+}
+
+func main() {
+	root := "/Volumes/Storage/worktrees/jago-j47-recheck/rt/json/testdata/fixtures"
+	for _, dir := range []string{"boot-4.0/default", "boot-4.0/graphs"} {
+		replay(filepath.Join(root, dir))
+	}
+}
+
+func replay(dir string) {
+	fmt.Printf("== %s\n", dir)
+	dump, err := witness.Load(filepath.Join(dir, "witness-json.json"))
+	if err != nil {
+		fmt.Println("load", err)
+		return
+	}
+	built, err := witness.Build(dump, jsontest.JDK(), recorder.Accessors())
+	if err != nil {
+		fmt.Println("build", err)
+		return
+	}
+	mapper, err := rtjson.NewMapper(built.Config)
+	if err != nil {
+		fmt.Println("mapper", err)
+		return
+	}
+	if t := built.Types["recorder.json.Unsupported$Abstract"]; t != nil {
+		fmt.Printf("Abstract unwritable=%v unreadable=%v\n", errText(t.Unwritable), errText(t.Unreadable))
+	}
+	if t := built.Types["java.util.List<java.lang.String>"]; t != nil {
+		fmt.Printf("List<String> unwritable=%v unreadable=%v kind=%v\n", errText(t.Unwritable), errText(t.Unreadable), t.Kind)
+	}
+	files, _ := filepath.Glob(filepath.Join(dir, "*.json"))
+	sort.Strings(files)
+	for _, file := range files {
+		if filepath.Base(file) == "witness-json.json" {
+			continue
+		}
+		data, err := os.ReadFile(file)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		var f fixtureFile
+		if err := json.Unmarshal(data, &f); err != nil {
+			continue
+		}
+		for i := range f.Cases {
+			c := &f.Cases[i]
+			t := built.Types[c.Type]
+			if t == nil {
+				continue
+			}
+			in := input(c)
+			v, err := mapper.Read(t, in)
+			report(filepath.Base(file), c.ID, "read", err, c.Read)
+			if err == nil && c.Write != nil {
+				_, werr := mapper.Write(t, v)
+				report(filepath.Base(file), c.ID, "write", werr, *c.Write)
+			}
+		}
+	}
+}
+
+func report(file, id, op string, err error, want outcome) {
+	if err == nil {
+		return
+	}
+	var je *rtjson.Error
+	var we *rtjson.WriteError
+	switch {
+	case errors.As(err, &je):
+		if !je.NotImplemented {
+			return
+		}
+		fmt.Printf("%s %s %s NotImplemented *json.Error class=%s fixtureOK=%v fixtureEx=%s cause=%s original=%q\n",
+			file, id, op, je.Class, want.OK, want.Exception, deref(want.Cause), je.Original)
+	case errors.As(err, &we):
+		if !we.NotImplemented {
+			return
+		}
+		fmt.Printf("%s %s %s NotImplemented *WriteError class=%s fixtureOK=%v fixtureEx=%s cause=%s message=%q\n",
+			file, id, op, we.Class, want.OK, want.Exception, deref(want.Cause), we.Message)
+	default:
+		fmt.Printf("%s %s %s NONTYPED %T fixtureOK=%v fixtureEx=%s cause=%s message=%q\n",
+			file, id, op, err, want.OK, want.Exception, deref(want.Cause), err.Error())
+	}
+}
+
+func input(c *fixtureCase) []byte {
+	if c.JSON != nil {
+		return []byte(*c.JSON)
+	}
+	b, err := base64.StdEncoding.DecodeString(*c.B64)
+	if err != nil {
+		return nil
+	}
+	return b
+}
+
+func errText(err error) string {
+	if err == nil {
+		return "<nil>"
+	}
+	return err.Error()
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

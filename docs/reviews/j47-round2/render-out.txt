@@ -1,0 +1,21 @@
+jdk.NullString equals web.NullString: true
+Write Object map err=<nil>
+{"sentinel":null,"niliface":null,"nilbox":null,"text":"x"}
+Write KindString sentinel err=<nil> json=null
+Write KindString x err=<nil> json="x"
+== Q4 renderError, null String ==
+POST /holders status=400 X-Jago-Not-Converted=""
+body={"timestamp":"2026-12-11T06:32:22.659Z","status":400,"error":"Bad Request","errors":[{"objectName":"holder","field":"name","rejectedValue":null,"codes":["NotNull.holder.name","NotNull.name","NotNull.java.lang.String","NotNull"],"arguments":[{"arguments":null,"code":"name","codes":["holder.name","name"],"defaultMessage":"name"}],"bindingFailure":false,"code":"NotNull","defaultMessage":"must not be null"}],"path":"/holders"}
+== Q4 renderError, nil box ==
+POST /holders status=400 X-Jago-Not-Converted=""
+body={"timestamp":"2026-12-11T06:32:22.660Z","status":400,"error":"Bad Request","errors":[{"objectName":"holder","field":"name","rejectedValue":null,"codes":["NotNull.holder.name","NotNull.name","NotNull.java.lang.Integer","NotNull"],"arguments":[{"arguments":null,"code":"name","codes":["holder.name","name"],"defaultMessage":"name"}],"bindingFailure":false,"code":"NotNull","defaultMessage":"must not be null"}],"path":"/holders"}
+== Q3 renderError site app.go:936 (error dispatch) ==
+POST /holders status=501 X-Jago-Not-Converted="Holder.create()"
+body=jago: Boot's error body: json: not implemented: a value of Go type main.plain was found where java.lang.Object is declared, and the mapper has no description of it (name its class in the manifest's describe list and witness again)
+== Q3 renderError sites respond.go:335 and app.go:1128 ==
+self-ref write before poisoning: partialLen=0 errType=*json.WriteError err=[simple type, class Node]
+class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=false partialLen=9010
+GET /error status=501 X-Jago-Not-Converted="a message converter this pack does not model"
+body=jago: Boot's error body: probe: the error body mapper refuses java.lang.Object
+GET /wide status=501 X-Jago-Not-Converted="Node.write()"
+body=jago: Boot's error body: probe: the error body mapper refuses java.lang.Object

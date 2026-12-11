@@ -1,0 +1,187 @@
+// Probe for the J47 recheck. Not part of the product.
+// Measures what witness.Build sets on the shapes the start check looks
+// at, and runs the generator's describe-list emission against the
+// source text it was copied from.
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"reflect"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/witness"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+const emitPath = "/Volumes/Storage/worktrees/jago-j47-recheck/internal/gen/emit.go"
+
+func main() {
+	src, err := os.ReadFile(emitPath)
+	if err != nil {
+		panic(err)
+	}
+	need := []string{
+		`described := ""`,
+		`if len(a.JSONDescribed) > 0 {`,
+		`t := built.Type(name)`,
+		`if t == nil {`,
+		`return nil, nil, fmt.Errorf("the manifest's describe list names %s, which the JSON dump does not describe", name)`,
+		`if t.Unwritable != nil {`,
+		`return nil, nil, fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)`,
+		`mapper, types, err := jagoJSON()`,
+		`return jagoRefuse("%v", err)`,
+		`fmt.Fprintf(os.Stderr, "jago: refusing to start: "+format+"\n", args...)`,
+	}
+	for _, s := range need {
+		if !bytes.Contains(src, []byte(s)) {
+			fmt.Printf("SOURCE MISSING %q\n", s)
+		}
+	}
+	fmt.Println("== emission ==")
+	fmt.Printf("empty list emits %q\n", emitDescribed(nil))
+	names := []string{"z.Z", "a.A", "m.M"}
+	fmt.Printf("before sort: %s\n", emitDescribed(names))
+	sort.Strings(names)
+	fmt.Printf("after sort.Strings, as emitargs.go does: %s\n", emitDescribed(names))
+
+	base := "/Volumes/Storage/worktrees/jago-j47-recheck/rt/json/testdata/fixtures/boot-4.0/default/witness-json.json"
+	full, err := witness.Load(base)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("== shapes ==")
+	show := func(label string, types map[string]*witness.TypeInfo, acc *witness.Accessors) {
+		built, err := build(full.Mapper, types, acc)
+		report(label, built, err)
+	}
+	listKey := "java.util.List<java.lang.String>"
+	if full.Types[listKey] == nil {
+		fmt.Println("fixture has no", listKey)
+	} else {
+		show("supported generic "+listKey, map[string]*witness.TypeInfo{
+			listKey:            full.Types[listKey],
+			"java.lang.String": full.Types["java.lang.String"],
+		}, nil)
+	}
+	show("kind interface", map[string]*witness.TypeInfo{
+		"com.example.Api": {Java: "`com.example.Api`", Raw: "com.example.Api", Kind: "interface"},
+	}, nil)
+	show("kind generic", map[string]*witness.TypeInfo{
+		"com.example.Box<java.lang.String>": {Java: "`com.example.Box<java.lang.String>`", Raw: "com.example.Box", Kind: "generic"},
+	}, nil)
+	show("unknown scalar", map[string]*witness.TypeInfo{
+		"com.example.Money": {Java: "`com.example.Money`", Raw: "com.example.Money", Kind: "scalar"},
+	}, nil)
+	shape := "ANY"
+	acc := &witness.Accessors{Beans: map[string]*witness.BeanAccessors{
+		"com.example.Odd": {GoType: reflect.TypeOf((*odd)(nil))},
+	}}
+	show("bean property Unsupported", map[string]*witness.TypeInfo{
+		"com.example.Odd": {
+			Java: "`com.example.Odd`", Raw: "com.example.Odd", Kind: "bean",
+			Serializer:   "com.fasterxml.jackson.databind.ser.BeanSerializer",
+			Deserializer: "com.fasterxml.jackson.databind.deser.AbstractDeserializer",
+			Ser: &witness.BeanSer{Shape: &shape, Properties: []witness.SerProperty{{
+				Name: "bad", Unsupported: "a property this pack does not write",
+				Writer: "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+				Type:   "java.lang.String",
+				Member: &witness.Member{Kind: "method", Class: "com.example.Odd", Name: "getBad"},
+			}}},
+		},
+	}, acc)
+
+	fmt.Println("== Built.Type on a missing name ==")
+	built := mustBuild(full.Mapper, map[string]*witness.TypeInfo{
+		"java.lang.String": full.Types["java.lang.String"],
+	}, nil)
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				fmt.Printf("panic: %v\n", r)
+			}
+		}()
+		t := built.Type("com.example.Missing")
+		fmt.Printf("returned %#v\n", t)
+	}()
+}
+
+type odd struct{}
+
+func build(mapper witness.Mapper, types map[string]*witness.TypeInfo, acc *witness.Accessors) (*witness.Built, error) {
+	d := &witness.Dump{Format: 1, Jackson: "probe", Mapper: mapper, Types: types}
+	if acc == nil {
+		acc = &witness.Accessors{}
+	}
+	return witness.Build(d, webjava.JDK(), acc)
+}
+
+func mustBuild(mapper witness.Mapper, types map[string]*witness.TypeInfo, acc *witness.Accessors) *witness.Built {
+	b, err := build(mapper, types, acc)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
+func report(label string, built *witness.Built, err error) {
+	if err != nil {
+		fmt.Printf("%s BUILD ERR %v\n", label, err)
+		return
+	}
+	for _, name := range sorted(built.Types) {
+		t := built.Types[name]
+		uw, ur := "<nil>", "<nil>"
+		if t.Unwritable != nil {
+			uw = t.Unwritable.Error()
+		}
+		if t.Unreadable != nil {
+			ur = t.Unreadable.Error()
+		}
+		stops := "does not stop"
+		var start error
+		if t.Unwritable != nil {
+			start = fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)
+			stops = "STOPS"
+		}
+		fmt.Printf("%s\n  type %s unwritable=%s\n  unreadable=%s\n  %s\n", label, name, uw, ur, stops)
+		if start != nil {
+			fmt.Printf("  jagoRefuse text: jago: refusing to start: %v\n", start)
+		}
+	}
+}
+
+func sorted(m map[string]*json.Type) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// emitDescribed is the loop internal/gen/emit.go builds for
+// JSONDescribed. The caller checks those lines are still in emit.go.
+func emitDescribed(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	var quoted []string
+	for _, n := range names {
+		quoted = append(quoted, strconv.Quote(n))
+	}
+	return `	for _, name := range []string{` + strings.Join(quoted, ", ") + `} {
+		t := built.Type(name)
+		if t == nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which the JSON dump does not describe", name)
+		}
+		if t.Unwritable != nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)
+		}
+	}
+`
+}

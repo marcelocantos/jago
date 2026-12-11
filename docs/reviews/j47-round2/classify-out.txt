@@ -1,0 +1,54 @@
+WRITE write enum value is not a constant
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: not implemented: value 99 is not a constant the mapper knows of Color"
+WRITE write self-reference
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=false web=HttpMessageConversionException message="[simple type, class Node]"
+WRITE write default kind
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: not implemented: writing type mystery.Type"
+WRITE write undescribed object
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: not implemented: a value of Go type *main.plainBean was found where java.lang.Object is declared, and the mapper has no description of it (name its class in the manifest's describe list and witness again)"
+WRITE write registered enum where a bean is declared
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: not implemented: a value of Go type *main.child (Color, not a bean) was found where the bean Parent is declared"
+WRITE write map key of type float
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: not implemented: a map key of type java.lang.Float"
+WRITE write pattern letter the pack does not implement
+  out=""
+  type=*json.WriteError class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal message="json: pattern \"ppp\": pattern letter 'p' (count 3) is not implemented"
+WRITE write Unwritable sentinel
+  out=""
+  type=*witness.Unsupported web=HttpMessageNotWritableException (writeJSON non-*WriteError) message="json: not implemented for HasSerializer: serializer com.example.Custom"
+READ read default kind
+  value=<nil>
+  type=*json.Error class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal original="json: not implemented: reading type mystery.Type"
+READ read array from a string
+  value=<nil>
+  type=*json.Error class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=false web=HttpMessageConversionException original="Cannot construct instance of `java.lang.String[]`: no String-argument constructor/factory method to deserialize from String value ('x')"
+READ read pattern letter the pack does not implement
+  value=<nil>
+  type=*json.Error class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal original="json: pattern \"ppp\": pattern letter 'p' (count 3) is not implemented"
+READ read map key of type float
+  value=<nil>
+  type=*json.Error class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=true web=501 packRefusal original="json: not implemented: a map key of type float"
+READ read Unreadable sentinel
+  value=<nil>
+  type=*witness.Unsupported web=HttpMessageConversionException (readFailure non-*json.Error) message="json: not implemented for NoDeser: @JsonAnySetter"
+READ read ErrEncoding
+  value=<nil>
+  type=*errors.errorString web=HttpMessageConversionException (readFailure non-*json.Error) message="json: not implemented: input that is not UTF-8 (Jackson would detect UTF-16 or UTF-32 here)"
+READ read ErrInvalidMemberName
+  value=<nil>
+  type=*errors.errorString web=HttpMessageConversionException (readFailure non-*json.Error) message="json: not implemented: a byte that is not UTF-8 inside a member name"
+READ read ErrCreatorFallback Jackson 2
+  value=<nil>
+  type=*errors.errorString web=HttpMessageConversionException (readFailure non-*json.Error) message="json: not implemented: a creator property repeated after the instance was built (Jackson 2 may set it through a field the witness dump does not record; Jackson 3.1 reads it, and a record takes the later value)"
+READ read creator repeat Jackson 3
+  value=<nil>
+  type=*json.Error class=com.fasterxml.jackson.databind.exc.InvalidDefinitionException notImplemented=false web=HttpMessageConversionException original="No fallback setter/field defined for creator property 'currency' (of `Money`)"
+READ read ErrExtendedYear
+  value=<nil>
+  type=*errors.errorString web=HttpMessageConversionException (readFailure non-*json.Error) message="json: not implemented: a date with a year of more than six digits"

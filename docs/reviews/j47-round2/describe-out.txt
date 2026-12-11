@@ -1,0 +1,53 @@
+== emission ==
+empty list emits ""
+before sort: 	for _, name := range []string{"z.Z", "a.A", "m.M"} {
+		t := built.Type(name)
+		if t == nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which the JSON dump does not describe", name)
+		}
+		if t.Unwritable != nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)
+		}
+	}
+
+after sort.Strings, as emitargs.go does: 	for _, name := range []string{"a.A", "m.M", "z.Z"} {
+		t := built.Type(name)
+		if t == nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which the JSON dump does not describe", name)
+		}
+		if t.Unwritable != nil {
+			return nil, nil, fmt.Errorf("the manifest's describe list names %s, which rt/json cannot write: %w", name, t.Unwritable)
+		}
+	}
+
+== shapes ==
+supported generic java.util.List<java.lang.String>
+  type java.lang.String unwritable=<nil>
+  unreadable=<nil>
+  does not stop
+supported generic java.util.List<java.lang.String>
+  type java.util.List<java.lang.String> unwritable=<nil>
+  unreadable=<nil>
+  does not stop
+kind interface
+  type com.example.Api unwritable=json: not implemented for com.example.Api: witness kind "interface"
+  unreadable=json: not implemented for com.example.Api: witness kind "interface"
+  STOPS
+  jagoRefuse text: jago: refusing to start: the manifest's describe list names com.example.Api, which rt/json cannot write: json: not implemented for com.example.Api: witness kind "interface"
+kind generic
+  type com.example.Box<java.lang.String> unwritable=json: not implemented for com.example.Box<java.lang.String>: witness kind "generic"
+  unreadable=json: not implemented for com.example.Box<java.lang.String>: witness kind "generic"
+  STOPS
+  jagoRefuse text: jago: refusing to start: the manifest's describe list names com.example.Box<java.lang.String>, which rt/json cannot write: json: not implemented for com.example.Box<java.lang.String>: witness kind "generic"
+unknown scalar
+  type com.example.Money unwritable=json: not implemented for com.example.Money: type com.example.Money
+  unreadable=json: not implemented for com.example.Money: type com.example.Money
+  STOPS
+  jagoRefuse text: jago: refusing to start: the manifest's describe list names com.example.Money, which rt/json cannot write: json: not implemented for com.example.Money: type com.example.Money
+bean property Unsupported
+  type com.example.Odd unwritable=json: not implemented for com.example.Odd: property bad: a property this pack does not write
+  unreadable=json: not implemented for com.example.Odd: deserializer com.fasterxml.jackson.databind.deser.AbstractDeserializer
+  STOPS
+  jagoRefuse text: jago: refusing to start: the manifest's describe list names com.example.Odd, which rt/json cannot write: json: not implemented for com.example.Odd: property bad: a property this pack does not write
+== Built.Type on a missing name ==
+panic: witness: the dump does not describe com.example.Missing

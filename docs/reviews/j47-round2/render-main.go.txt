@@ -1,0 +1,266 @@
+// Probe for the J47 recheck. Not part of the product.
+// Measures renderError's JSON for a null rejected value, and whether a
+// failure inside renderError is answered as 501 from each call site.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
+	"strings"
+
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+func main() {
+	directWrites()
+	fmt.Println("== Q4 renderError, null String ==")
+	serveValidation(web.NullString, "java.lang.String")
+	fmt.Println("== Q4 renderError, nil box ==")
+	var box *int32
+	serveValidation(box, "java.lang.Integer")
+	fmt.Println("== Q3 renderError site app.go:936 (error dispatch) ==")
+	serveOddBody()
+	fmt.Println("== Q3 renderError sites respond.go:335 and app.go:1128 ==")
+	servePoisonedObject()
+}
+
+func bootMapper() (*json.Mapper, *json.JDK) {
+	jdk := webjava.JDK()
+	m, err := json.NewMapper(json.BootDefaults(jdk))
+	if err != nil {
+		panic(err)
+	}
+	return m, jdk
+}
+
+func directWrites() {
+	m, jdk := bootMapper()
+	fmt.Printf("jdk.NullString equals web.NullString: %v\n", jdk.NullString == web.NullString)
+	mp := jdk.NewMap("java.util.LinkedHashMap")
+	jdk.Put(mp, "sentinel", web.NullString)
+	jdk.Put(mp, "niliface", nil)
+	var box *int32
+	jdk.Put(mp, "nilbox", box)
+	jdk.Put(mp, "text", "x")
+	out, err := m.Write(json.ObjectType, mp)
+	fmt.Printf("Write Object map err=%v\n%s\n", err, out)
+	st := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	out, err = m.Write(st, web.NullString)
+	fmt.Printf("Write KindString sentinel err=%v json=%s\n", err, out)
+	out, err = m.Write(st, "x")
+	fmt.Printf("Write KindString x err=%v json=%s\n", err, out)
+}
+
+type holder struct{}
+
+func holderType() *json.Type {
+	return &json.Type{
+		Kind: json.KindBean, Java: "com.example.Holder", Class: "com.example.Holder",
+		GoType: reflect.TypeOf((*holder)(nil)),
+		Bean: &json.Bean{
+			Class: "com.example.Holder",
+			New:   func() any { return &holder{} },
+		},
+	}
+}
+
+func app(advice bool) *web.App {
+	cfg, err := web.ConfigFromProperties("4.0", func(k string) (string, bool) {
+		if k == "spring.web.error.include-binding-errors" {
+			return "always", true
+		}
+		return "", false
+	})
+	if err != nil {
+		panic(err)
+	}
+	m, _ := bootMapper()
+	cfg.JSON = m
+	cfg.Java = webjava.Java()
+	if advice {
+		cfg.Advice = []*web.Advice{{
+			Class: "com.example.Advice",
+			Handlers: []*web.ExceptionHandler{{
+				Matches: func(any) bool { return true },
+				Handle:  func(c *web.Ctx, _ *web.Raised) { c.Text("the advice answered") },
+			}},
+		}}
+	}
+	a, err := web.New(cfg)
+	if err != nil {
+		panic(err)
+	}
+	return a
+}
+
+func hit(a *web.App, method, path, body string, header map[string]string) {
+	srv := httptest.NewServer(a)
+	defer srv.Close()
+	var rdr io.Reader
+	if body != "" {
+		rdr = strings.NewReader(body)
+	}
+	req, err := http.NewRequest(method, srv.URL+path, rdr)
+	if err != nil {
+		panic(err)
+	}
+	for k, v := range header {
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		fmt.Printf("%s %s CLIENT ERR %v\n", method, path, err)
+		return
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	fmt.Printf("%s %s status=%d %s=%q\nbody=%s\n", method, path, resp.StatusCode, web.NotConvertedHeader, resp.Header.Get(web.NotConvertedHeader), raw)
+}
+
+func notNullGetter(get func(any) any) *web.Validator {
+	_, jdk := bootMapper()
+	d := &web.ValidationDump{Format: 1, Types: map[string]*web.ValidatedClass{
+		"com.example.Holder": {Properties: map[string]*web.ValidatedProperty{
+			"name": {Type: "java.lang.String", Constraints: []web.ConstraintInfo{{
+				Annotation: "jakarta.validation.constraints.NotNull",
+				Message:    "must not be null",
+			}}},
+		}},
+	}}
+	vs, err := web.BuildValidators(d, &web.ValidatorArgs{
+		JDK: jdk,
+		Getter: func(class, property string) func(any) any {
+			if class == "com.example.Holder" && property == "name" {
+				return get
+			}
+			return nil
+		},
+	})
+	if err != nil {
+		panic(err)
+	}
+	return vs["com.example.Holder"]
+}
+
+func serveValidation(held any, javaType string) {
+	v := notNullGetter(func(any) any { return held })
+	// The property's recorded Java type is what the error codes carry.
+	// Rebuild so the nil-box case is an Integer, not a String.
+	if javaType != "java.lang.String" {
+		_, jdk := bootMapper()
+		d := &web.ValidationDump{Format: 1, Types: map[string]*web.ValidatedClass{
+			"com.example.Holder": {Properties: map[string]*web.ValidatedProperty{
+				"name": {Type: javaType, Constraints: []web.ConstraintInfo{{
+					Annotation: "jakarta.validation.constraints.NotNull",
+					Message:    "must not be null",
+				}}},
+			}},
+		}}
+		vs, err := web.BuildValidators(d, &web.ValidatorArgs{
+			JDK: jdk,
+			Getter: func(class, property string) func(any) any {
+				if class == "com.example.Holder" && property == "name" {
+					return func(any) any { return held }
+				}
+				return nil
+			},
+		})
+		if err != nil {
+			panic(err)
+		}
+		v = vs["com.example.Holder"]
+	}
+	a := app(false)
+	a.Handle(&web.Route{
+		Method: "Holder.create()", Methods: []string{"POST"}, Paths: []string{"/holders"},
+		Handler: func(c *web.Ctx) {
+			web.RequestBody(c, &web.BodyArg{Type: holderType(), Required: true, Valid: v, Name: "holder", Index: 0})
+			c.Text("validated")
+		},
+	})
+	hit(a, http.MethodPost, "/holders", `{}`, map[string]string{
+		"Content-Type": "application/json",
+		"Accept":       "application/json",
+	})
+}
+
+type plain struct{ N int }
+
+func serveOddBody() {
+	_, jdk := bootMapper()
+	d := &web.ValidationDump{Format: 1, Types: map[string]*web.ValidatedClass{
+		"com.example.Holder": {Properties: map[string]*web.ValidatedProperty{
+			"name": {Type: "com.example.Plain", Constraints: []web.ConstraintInfo{{
+				Annotation:  "com.example.Fail",
+				Message:     "no",
+				ValidatedBy: []string{"com.example.AlwaysFail"},
+			}}},
+		}},
+	}}
+	vs, err := web.BuildValidators(d, &web.ValidatorArgs{
+		JDK: jdk,
+		Getter: func(class, property string) func(any) any {
+			if class == "com.example.Holder" && property == "name" {
+				return func(any) any { return plain{N: 1} }
+			}
+			return nil
+		},
+		Custom: func(string) web.CustomValidator {
+			return func(any, any, *web.ConstraintValidatorContext) bool { return false }
+		},
+	})
+	if err != nil {
+		panic(err)
+	}
+	a := app(false)
+	a.Handle(&web.Route{
+		Method: "Holder.create()", Methods: []string{"POST"}, Paths: []string{"/holders"},
+		Handler: func(c *web.Ctx) {
+			web.RequestBody(c, &web.BodyArg{Type: holderType(), Required: true, Valid: vs["com.example.Holder"], Name: "holder", Index: 0})
+			c.Text("validated")
+		},
+	})
+	hit(a, http.MethodPost, "/holders", `{}`, map[string]string{
+		"Content-Type": "application/json",
+		"Accept":       "application/json",
+	})
+}
+
+func wideBean() (*json.Type, any) {
+	n := &holder{}
+	pad := strings.Repeat("a", 9000)
+	st := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	t := &json.Type{Kind: json.KindBean, Java: "Node", Class: "Node", GoType: reflect.TypeOf(n)}
+	t.Bean = &json.Bean{Class: "Node", Props: []*json.Property{
+		{Name: "pad", Type: st, Get: func(any) any { return pad }},
+		{Name: "self", Type: t, Get: func(any) any { return n }},
+	}}
+	return t, n
+}
+
+func servePoisonedObject() {
+	m, _ := bootMapper()
+	t, v := wideBean()
+	partial, err := m.Write(t, v)
+	fmt.Printf("self-ref write before poisoning: partialLen=%d errType=%T err=%v\n", len(partial), err, err)
+	if we, ok := err.(*json.WriteError); ok {
+		fmt.Printf("class=%s notImplemented=%v partialLen=%d\n", we.Class, we.NotImplemented, len(we.Partial))
+	}
+	json.ObjectType.Unwritable = errors.New("probe: the error body mapper refuses java.lang.Object")
+	a := app(true)
+	a.Handle(&web.Route{
+		Method: "Node.write()", Methods: []string{"GET"}, Paths: []string{"/wide"},
+		Handler: func(c *web.Ctx) {
+			bt, bv := wideBean()
+			c.Body(bt, bv)
+		},
+	})
+	hit(a, http.MethodGet, "/error", "", map[string]string{"Accept": "application/json"})
+	hit(a, http.MethodGet, "/wide", "", map[string]string{"Accept": "application/json"})
+}

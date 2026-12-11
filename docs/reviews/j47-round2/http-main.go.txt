@@ -1,0 +1,195 @@
+// Probe for the J47 re-check. Not part of the product. Drives the same
+// read and write failures as docs/reviews/j47/classify-main.go.txt
+// through rt/web, with an advice that answers every Java exception, and
+// prints the status the client receives.
+package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
+	"strings"
+
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/json/witness"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
+)
+
+func main() {
+	jdk := jsontest.JDK()
+	m := mapper(jdk)
+	stringT := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	member := []byte("{\"\xff\":1}")
+	_, merr := m.Read(mapType(stringT, stringT), member)
+	fmt.Printf("direct member read bytes=%x err=%T %v\n", member, merr, merr)
+	cfg, err := web.ConfigFromProperties("4.0", func(string) (string, bool) { return "", false })
+	if err != nil {
+		panic(err)
+	}
+	cfg.JSON = m
+	cfg.Java = webjava.Java()
+	cfg.Advice = []*web.Advice{{
+		Class: "com.example.Advice",
+		Handlers: []*web.ExceptionHandler{{
+			Matches: func(any) bool { return true },
+			Handle: func(c *web.Ctx, x *web.Raised) {
+				c.Text(fmt.Sprintf("advice %T %v", x.Exception, x.Exception))
+			},
+		}},
+	}}
+	app, err := web.New(cfg)
+	if err != nil {
+		panic(err)
+	}
+
+	type color int
+	const red color = 1
+	enumT := &json.Type{Kind: json.KindEnum, Java: "Color", Class: "Color", Enum: &json.Enum{
+		Class: "Color", Constants: []*json.EnumConstant{{Value: red, JSON: `"RED"`, Key: "RED"}},
+	}}
+	dateT := &json.Type{Kind: json.KindLocalDate, Java: "java.time.LocalDate", Class: "java.time.LocalDate",
+		Format: &json.Format{Pattern: "ppp"}}
+	unwritable := &json.Type{Kind: json.KindBean, Java: "HasSerializer", Class: "HasSerializer",
+		Unwritable: &witness.Unsupported{Type: "HasSerializer", Reason: "serializer com.example.Custom"}}
+	unreadable := &json.Type{Kind: json.KindBean, Java: "NoDeser", Class: "NoDeser",
+		Unreadable: &witness.Unsupported{Type: "NoDeser", Reason: "@JsonAnySetter"}}
+	n := &node{}
+	selfT := &json.Type{Kind: json.KindBean, Java: "Node", Class: "Node", GoType: reflect.TypeOf(n)}
+	selfT.Bean = &json.Bean{Class: "Node", Props: []*json.Property{{
+		Name: "self", Type: selfT, Get: func(any) any { return n },
+	}}}
+	arrayT := &json.Type{Kind: json.KindArray, Java: "java.lang.String[]", Class: "java.lang.String[]", Elem: stringT, Array: json.SliceOps[string]()}
+	floatKey := &json.Type{Kind: json.KindMap, Java: "java.util.LinkedHashMap<java.lang.Float,java.lang.String>", Class: "java.util.LinkedHashMap",
+		Key: &json.Type{Kind: json.KindFloat, Java: "float", Class: "float"}, Elem: stringT}
+	dateRead := &json.Type{Kind: json.KindDate, Java: "java.util.Date", Class: "java.util.Date"}
+
+	app.Handle(&web.Route{Method: "W.enum()", Methods: []string{"GET"}, Paths: []string{"/w/enum"},
+		Handler: func(c *web.Ctx) { c.Body(enumT, color(99)) }})
+	app.Handle(&web.Route{Method: "W.self()", Methods: []string{"GET"}, Paths: []string{"/w/self"},
+		Handler: func(c *web.Ctx) { c.Body(selfT, n) }})
+	app.Handle(&web.Route{Method: "W.pattern()", Methods: []string{"GET"}, Paths: []string{"/w/pattern"},
+		Handler: func(c *web.Ctx) { c.Body(dateT, jdk.LocalDate.Make(json.DateParts{Year: 2020, Month: 1, Day: 2})) }})
+	app.Handle(&web.Route{Method: "W.unwritable()", Methods: []string{"GET"}, Paths: []string{"/w/unwritable"},
+		Handler: func(c *web.Ctx) { c.Body(unwritable, &plain{}) }})
+	app.Handle(&web.Route{Method: "R.array()", Methods: []string{"POST"}, Paths: []string{"/r/array"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: arrayT, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.pattern()", Methods: []string{"POST"}, Paths: []string{"/r/pattern"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: dateT, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.floatkey()", Methods: []string{"POST"}, Paths: []string{"/r/floatkey"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: floatKey, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.unreadable()", Methods: []string{"POST"}, Paths: []string{"/r/unreadable"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: unreadable, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.encoding()", Methods: []string{"POST"}, Paths: []string{"/r/encoding"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: stringT, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.member()", Methods: []string{"POST"}, Paths: []string{"/r/member"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: mapType(stringT, stringT), Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.year()", Methods: []string{"POST"}, Paths: []string{"/r/year"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: dateRead, Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.creator2()", Methods: []string{"POST"}, Paths: []string{"/r/creator2"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: moneyType(2), Required: true}); c.Text("read") }})
+	app.Handle(&web.Route{Method: "R.creator3()", Methods: []string{"POST"}, Paths: []string{"/r/creator3"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: moneyType(3), Required: true}); c.Text("read") }})
+
+	// The creator-repeat cases need a mapper whose Jackson line is 2 or 3.
+	// moneyType only changes the bean; the line lives on the mapper. The
+	// shared mapper is Jackson 0, which read.go treats as not-3, so
+	// /r/creator2 is the Jackson 2 arm. A second app covers Jackson 3.
+	srv := httptest.NewServer(app)
+	defer srv.Close()
+	get := func(path string) { hit("GET "+path, srv, http.MethodGet, path, nil) }
+	post := func(path, body string) { hit("POST "+path, srv, http.MethodPost, path, []byte(body)) }
+	get("/w/enum")
+	get("/w/self")
+	get("/w/pattern")
+	get("/w/unwritable")
+	post("/r/array", `"x"`)
+	post("/r/pattern", `"2020-01-02"`)
+	post("/r/floatkey", `{"1.5":"a"}`)
+	post("/r/unreadable", `{}`)
+	hit("POST /r/encoding", srv, http.MethodPost, "/r/encoding", []byte{0xFE, 0xFF, 0, 0x61})
+	hit("POST /r/member", srv, http.MethodPost, "/r/member", member)
+	post("/r/year", `"+1234567-01-02T03:04:05Z"`)
+	post("/r/creator2", `{"currency":"AUD","currency":"EUR"}`)
+
+	m3 := mapperLine(jdk, 3)
+	cfg3, err := web.ConfigFromProperties("4.0", func(string) (string, bool) { return "", false })
+	if err != nil {
+		panic(err)
+	}
+	cfg3.JSON = m3
+	cfg3.Java = webjava.Java()
+	cfg3.Advice = cfg.Advice
+	app3, err := web.New(cfg3)
+	if err != nil {
+		panic(err)
+	}
+	app3.Handle(&web.Route{Method: "R.creator3()", Methods: []string{"POST"}, Paths: []string{"/r/creator3"},
+		Handler: func(c *web.Ctx) { web.RequestBody(c, &web.BodyArg{Type: moneyType(3), Required: true}); c.Text("read") }})
+	srv3 := httptest.NewServer(app3)
+	defer srv3.Close()
+	hit("POST /r/creator3", srv3, http.MethodPost, "/r/creator3", []byte(`{"currency":"AUD","currency":"EUR"}`))
+}
+
+type node struct{}
+type plain struct{}
+
+func mapper(jdk *json.JDK) *json.Mapper { return mapperLine(jdk, 0) }
+
+func mapperLine(jdk *json.JDK, line int) *json.Mapper {
+	cfg := json.BootDefaults(jdk)
+	cfg.Jackson = line
+	m, err := json.NewMapper(cfg)
+	if err != nil {
+		panic(err)
+	}
+	return m
+}
+
+func mapType(key, elem *json.Type) *json.Type {
+	return &json.Type{Kind: json.KindMap, Java: "java.util.LinkedHashMap", Class: "java.util.LinkedHashMap", Key: key, Elem: elem}
+}
+
+type money struct{ currency string }
+
+func moneyType(line int) *json.Type {
+	_ = line
+	st := &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String"}
+	setter := &json.Setter{Name: "currency", Type: st, CreatorIndex: 0}
+	return &json.Type{Kind: json.KindBean, Java: "Money", Class: "Money", Bean: &json.Bean{
+		Class:   "Money",
+		Creator: func(args []any) any { return &money{currency: args[0].(string)} },
+		Params:  []*json.Setter{setter},
+		Setters: []*json.Setter{setter},
+	}}
+}
+
+func hit(name string, srv *httptest.Server, method, path string, body []byte) {
+	var r *http.Request
+	var err error
+	if body == nil {
+		r, err = http.NewRequest(method, srv.URL+path, nil)
+	} else {
+		r, err = http.NewRequest(method, srv.URL+path, strings.NewReader(string(body)))
+		r.Header.Set("Content-Type", "application/json")
+	}
+	if err != nil {
+		fmt.Printf("%s ERR %v\n", name, err)
+		return
+	}
+	resp, err := http.DefaultClient.Do(r)
+	if err != nil {
+		fmt.Printf("%s ERR %v\n", name, err)
+		return
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	text := string(raw)
+	if len(text) > 240 {
+		text = text[:240]
+	}
+	fmt.Printf("%s status=%d %s=%q body=%q\n", name, resp.StatusCode, web.NotConvertedHeader, resp.Header.Get(web.NotConvertedHeader), text)
+}

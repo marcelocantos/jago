@@ -1,0 +1,164 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "0023d9d5c6b9b821b0e6290431f66efb9a7c79a8ab75e5c0ca81976b5fc7b9f6",
+      "id": "op:GET /extra",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "b2e3866b7c1e0ecb65c2ae0896a42ad2a4e9e27855fd3e228b436aa86caae1ae",
+      "id": "op:GET /load",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "Round Two",
+      "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+      "id": "condition:review.config.ShoutCondition",
+      "kind": "assertion",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "Round Two",
+      "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+      "id": "participant:review.config.StampRegistrar",
+      "kind": "assertion",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "allowed": [
+          "Hello",
+          "FromEnv",
+          "FromProfile",
+          "FromArg",
+          "FromFile"
+        ]
+      },
+      "by": "Round Two",
+      "fingerprint": "23ff181845f169aec59ec905f168f7c4e6c8e57ea238431f10ad281e51645cae",
+      "id": "key:review.greeting",
+      "kind": "constrain",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "70264d8cec596e15da3f05701dd64abb6e20a952e992974d3945cecea878dd61",
+    "decisions": {
+      "honoured": 5,
+      "honoured_by_kind": {
+        "assertion": 2,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "provisional": {
+        "condition:review.config.ShoutCondition": "a assertion decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded",
+        "participant:review.config.StampRegistrar": "a assertion decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
+      },
+      "risk_free": 3,
+      "stale": [],
+      "voided": [
+        "key:review.greeting"
+      ]
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/ExtraController",
+        "fingerprint": "0023d9d5c6b9b821b0e6290431f66efb9a7c79a8ab75e5c0ca81976b5fc7b9f6",
+        "lane": "java",
+        "method": "extra()Ljava/lang/String;",
+        "name": "GET /extra",
+        "reason": "kept on Java by decision"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LoadController",
+        "fingerprint": "b2e3866b7c1e0ecb65c2ae0896a42ad2a4e9e27855fd3e228b436aa86caae1ae",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 2,
+        "class": "review/web/NoticeController",
+        "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "966da446691be8988ec594098cbfbc332b6450a29b3168201d22f42b2d05d376",
+        "lane": "go",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "fingerprint": "7b7ebc5af427fd8c30124d6577c7ea923315799330dfdd645bc82aba041643bd",
+        "id": "key:review.greeting",
+        "observed": {
+          "answer": "allowed: the values the binary accepts; any other value is refused at startup",
+          "read_by": [
+            "@Value \"${review.greeting:Hi}\" injected into pingService (review/service/PingService)"
+          ],
+          "used_by_operations": [
+            "GET /ping"
+          ]
+        },
+        "permitted": [
+          "constrain"
+        ],
+        "site": "configuration key review.greeting",
+        "voided_decision": {
+          "answer": {
+            "allowed": [
+              "Hello",
+              "FromEnv",
+              "FromProfile",
+              "FromArg",
+              "FromFile"
+            ]
+          },
+          "by": "Round Two",
+          "fingerprint": "23ff181845f169aec59ec905f168f7c4e6c8e57ea238431f10ad281e51645cae",
+          "id": "key:review.greeting",
+          "kind": "constrain",
+          "reason": "Independent review fixture"
+        }
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 70264d8cec596e15da3f05701dd64abb6e20a952e992974d3945cecea878dd61\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): key:review.greeting\n",
+  "stdout": "(see plan)"
+}

@@ -1,0 +1,39 @@
+{
+  "exit": 3,
+  "identity": "9005250c2d47fde3ecf8fc48353b2a1bd9ab9fd2491bee1144b9f0b0712927b5",
+  "questions": [
+    {
+      "affects": [
+        "GET /greeting"
+      ],
+      "fingerprint": "f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d",
+      "id": "condition:seed.config.ExclaimCondition",
+      "observed": {
+        "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+        "reads": {
+          "derived": true,
+          "keys": [
+            "seed.quiet"
+          ]
+        },
+        "why": "@Conditional(seed.config.ExclaimCondition)",
+        "witness": {
+          "default": {
+            "seed.config.SeedConfig.exclaim": {
+              "bean_registered": true,
+              "in_condition_report": false
+            }
+          }
+        }
+      },
+      "permitted": [
+        "assertion",
+        "keep-on-java"
+      ],
+      "refused": "the evidence states that report /Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-both-routes/report.json judged build 958c8e64d0428c7a555bf038ee641c2d57a9aa5709c3a245c83f766c33307276, not this build (9005250c2d47fde3ecf8fc48353b2a1bd9ab9fd2491bee1144b9f0b0712927b5)",
+      "site": "condition class seed.config.ExclaimCondition, guarding seed.config.SeedConfig#exclaim"
+    }
+  ],
+  "stderr": "jago: build identity 9005250c2d47fde3ecf8fc48353b2a1bd9ab9fd2491bee1144b9f0b0712927b5\njago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:seed.config.ExclaimCondition\n",
+  "stdout": "{\n  \"application\": \"review\",\n  \"transpiler_version\": \"0.1.0-dev\",\n  \"build_identity\": \"9005250c2d47fde3ecf8fc48353b2a1bd9ab9fd2491bee1144b9f0b0712927b5\",\n  \"operations\": [\n    {\n      \"name\": \"GET /env\",\n      \"class\": \"seed/web/EnvironmentController\",\n      \"method\": \"env()Ljava/lang/String;\",\n      \"lane\": \"java\",\n      \"reason\": \"kept on Java by decision: first blocker framework-type org/springframework/core/env/Environment\",\n      \"fingerprint\": \"183ab3002b0dad62aeef662c28ce5c99f81ed9c51c76f3af9f8608d6cad444cd\",\n      \"blockers\": 1,\n      \"first_blocker\": \"framework-type org/springframework/core/env/Environment\"\n    },\n    {\n      \"name\": \"GET /greeting\",\n      \"class\": \"seed/web/GreetingController\",\n      \"method\": \"greeting(Ljava/lang/String;)Lseed/web/Greeting;\",\n      \"lane\": \"go\",\n      \"reason\": \"every unit in its closure is supported\",\n      \"fingerprint\": \"887a31de6fe10f99cb3e439616c4c7dd79273e3107636a708a75d0739b11d5cc\",\n      \"blockers\": 0\n    },\n    {\n      \"name\": \"GET /status\",\n      \"class\": \"seed/web/Status\",\n      \"method\": \"status()Ljava/lang/String;\",\n      \"lane\": \"go\",\n      \"reason\": \"every unit in its closure is supported\",\n      \"fingerprint\": \"b36bfc884d3162bdfa1e369dcd15b1a6db7bace4cfb7664b37d8d1f969c174f9\",\n      \"blockers\": 0\n    }\n  ],\n  \"decisions\": {\n    \"honoured_by_kind\": {\n      \"assertion\": 0,\n      \"constrain\": 0,\n      \"keep-on-java\": 1,\n      \"lower-lane\": 0,\n      \"replacement\": 0\n    },\n    \"honoured\": 1,\n    \"risk_free\": 1,\n    \"voided\": [],\n    \"stale\": []\n  },\n  \"questions\": [\n    {\n      \"id\": \"condition:seed.config.ExclaimCondition\",\n      \"site\": \"condition class seed.config.ExclaimCondition, guarding seed.config.SeedConfig#exclaim\",\n      \"observed\": {\n        \"answer\": \"assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.\",\n        \"reads\": {\n          \"keys\": [\n            \"seed.quiet\"\n          ],\n          \"derived\": true\n        },\n        \"why\": \"@Conditional(seed.config.ExclaimCondition)\",\n        \"witness\": {\n          \"default\": {\n            \"seed.config.SeedConfig.exclaim\": {\n              \"bean_registered\": true,\n              \"in_condition_report\": false\n            }\n          }\n        }\n      },\n      \"permitted\": [\n        \"assertion\",\n        \"keep-on-java\"\n      ],\n      \"fingerprint\": \"f94c0e274d373882b004786a41ea4b3999389c308d897cb1354fb58e09411d1d\",\n      \"affects\": [\n        \"GET /greeting\"\n      ],\n      \"refused\": \"the evidence states that report /Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-both-routes/report.json judged build 958c8e64d0428c7a555bf038ee641c2d57a9aa5709c3a245c83f766c33307276, not this build (9005250c2d47fde3ecf8fc48353b2a1bd9ab9fd2491bee1144b9f0b0712927b5)\"\n    }\n  ]\n}\n"
+}

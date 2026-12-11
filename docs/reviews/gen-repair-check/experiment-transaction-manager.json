@@ -1,0 +1,114 @@
+{
+  "build_identity": "bbc9c161817abfb58aa1de750d128bd29fbfcfec907da29d312ac0c0640e2820",
+  "questions": 52,
+  "operations": 37,
+  "lanes": {
+    "java": 12,
+    "go": 25
+  },
+  "decisions": {
+    "honoured_by_kind": {
+      "assertion": 0,
+      "constrain": 0,
+      "keep-on-java": 0,
+      "lower-lane": 0,
+      "replacement": 0
+    },
+    "honoured": 0,
+    "risk_free": 0,
+    "voided": [
+      "key:petclinic.security.enable",
+      "op:* /",
+      "op:DELETE /api/owners/{ownerId}",
+      "op:DELETE /api/pets/{petId}",
+      "op:DELETE /api/pettypes/{petTypeId}",
+      "op:DELETE /api/specialties/{specialtyId}",
+      "op:DELETE /api/vets/{vetId}",
+      "op:DELETE /api/visits/{visitId}",
+      "op:GET /api/owners/{ownerId}",
+      "op:GET /api/owners/{ownerId}/pets/{petId}",
+      "op:GET /api/pets",
+      "op:GET /api/pets/{petId}",
+      "op:GET /api/pettypes",
+      "op:GET /api/pettypes/{petTypeId}",
+      "op:GET /api/specialties",
+      "op:GET /api/specialties/{specialtyId}",
+      "op:GET /api/v2/owners",
+      "op:GET /api/v2/pets",
+      "op:GET /api/vets",
+      "op:GET /api/vets/{vetId}",
+      "op:GET /api/visits",
+      "op:GET /api/visits/{visitId}",
+      "op:POST /api/owners/{ownerId}/pets",
+      "op:POST /api/pettypes",
+      "op:POST /api/specialties",
+      "op:POST /api/users",
+      "op:POST /api/vets",
+      "op:POST /api/visits",
+      "op:PUT /api/owners/{ownerId}",
+      "op:PUT /api/owners/{ownerId}/pets/{petId}",
+      "op:PUT /api/pets/{petId}",
+      "op:PUT /api/pettypes/{petTypeId}",
+      "op:PUT /api/specialties/{specialtyId}",
+      "op:PUT /api/vets/{vetId}",
+      "op:PUT /api/visits/{visitId}"
+    ],
+    "stale": [
+      "condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition",
+      "condition:org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured",
+      "condition:org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition"
+    ]
+  },
+  "transaction_manager": {
+    "id": "bean:org/springframework/boot/hibernate/autoconfigure/HibernateJpaConfiguration#transactionManager",
+    "site": "framework bean org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#transactionManager",
+    "observed": {
+      "answer": "replacement: go (a Go expression that builds the bean), go_type, fallible; it must build what the witness saw under every reference configuration",
+      "candidate": {
+        "declared_type": "org.springframework.transaction.PlatformTransactionManager",
+        "guards": 2,
+        "name": "transactionManager"
+      },
+      "witness": {
+        "reference": {
+          "concrete_type": "org.springframework.orm.jpa.JpaTransactionManager",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration",
+          "factory_method": "transactionManager"
+        }
+      }
+    },
+    "permitted": [
+      "replacement"
+    ],
+    "fingerprint": "75aac6fa608df7e663c86d9be297da9ba98ff1d330661d632d54e85204cd5e2e",
+    "affects": [
+      "DELETE /api/pets/{petId}",
+      "GET /api/owners",
+      "GET /api/owners/{ownerId}",
+      "GET /api/owners/{ownerId}/pets/{petId}",
+      "GET /api/pets",
+      "GET /api/pets/{petId}",
+      "GET /api/pettypes",
+      "GET /api/pettypes/{petTypeId}",
+      "GET /api/specialties",
+      "GET /api/specialties/{specialtyId}",
+      "GET /api/visits",
+      "GET /api/visits/{visitId}",
+      "POST /api/owners",
+      "POST /api/owners/{ownerId}/pets",
+      "POST /api/owners/{ownerId}/pets/{petId}/visits",
+      "POST /api/pettypes",
+      "POST /api/specialties",
+      "POST /api/users",
+      "POST /api/visits",
+      "PUT /api/owners/{ownerId}",
+      "PUT /api/owners/{ownerId}/pets/{petId}",
+      "PUT /api/pets/{petId}",
+      "PUT /api/pettypes/{petTypeId}",
+      "PUT /api/specialties/{specialtyId}",
+      "PUT /api/visits/{visitId}"
+    ],
+    "refused": "a replacement decision is not honoured until an oracle run of this build that covers it has passed: no evidence recorded"
+  }
+}

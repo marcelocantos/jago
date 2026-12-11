@@ -1,0 +1,86 @@
+{
+  "input_decisions": [],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "ff85aa98080f21118b7454ccbe0870bbfeeeb2fe9a1856be5a9c8ada5462878b",
+    "decisions": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "8a2f4f16698d4b0aeeb5533d67c97c9bbeae3a911c64d48f2b6e5968559406e0",
+        "lane": "go",
+        "method": "ping()Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "d1b5f5e2876e209c2b083bbb0be928ccde50a77cd6e647ff34c8d3d5d43b41b7",
+        "id": "participant:main:org.springframework.boot.SpringApplication.addInitializers",
+        "observed": {
+          "active_in": [
+            "default"
+          ],
+          "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+          "can": "changes the environment or the bean factory before or during the context's refresh, where no bean candidate shows it",
+          "why": "the main method calls org.springframework.boot.SpringApplication.addInitializers, which customises SpringApplication and is not modelled",
+          "witness_beans_without_a_static_candidate": [
+            "org.springframework.aop.config.internalAutoProxyCreator",
+            "org.springframework.aop.framework.autoproxy.defaultProxyConfig"
+          ]
+        },
+        "permitted": [
+          "keep-on-java",
+          "assertion"
+        ],
+        "site": "main main:org.springframework.boot.SpringApplication.addInitializers, imported by review.ReviewApplication"
+      },
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "c3e9e60ff087b3260ac463d3f3ebecaa363c8c834abcc64b888ecd3342282802",
+        "id": "participant:property-source:review-bootstrap",
+        "observed": {
+          "active_in": [
+            "default"
+          ],
+          "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+          "can": "changes the environment or the bean factory before or during the context's refresh, where no bean candidate shows it",
+          "why": "Spring's environment had property source \"review-bootstrap\" under [default], which the build's environment does not hold",
+          "witness_beans_without_a_static_candidate": [
+            "org.springframework.aop.config.internalAutoProxyCreator",
+            "org.springframework.aop.framework.autoproxy.defaultProxyConfig"
+          ]
+        },
+        "permitted": [
+          "keep-on-java",
+          "assertion"
+        ],
+        "site": "property-source property-source:review-bootstrap, imported by the witness"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity ff85aa98080f21118b7454ccbe0870bbfeeeb2fe9a1856be5a9c8ada5462878b\njago: 2 open decision points: answer them in the decisions file (the questions are in the plan): participant:main:org.springframework.boot.SpringApplication.addInitializers, participant:property-source:review-bootstrap\n",
+  "stdout": "(see plan)"
+}

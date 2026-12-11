@@ -1,0 +1,195 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "0023d9d5c6b9b821b0e6290431f66efb9a7c79a8ab75e5c0ca81976b5fc7b9f6",
+      "id": "op:GET /extra",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "b2e3866b7c1e0ecb65c2ae0896a42ad2a4e9e27855fd3e228b436aa86caae1ae",
+      "id": "op:GET /load",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "by": "Round Two",
+      "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "Round Two",
+      "evidence": {
+        "build_identity": "f35d47440abe8f66472949c776e5f764f8fa0f0f09f65effd2e8ec1134e45b77",
+        "oracle_report": "/Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-registrar-header/report.json",
+        "report_sha256": "bf7ae3f3b2343310fc65cb34053fffb29962069eb5f37d7806f8c862b6a26213",
+        "reviewer": "round-two negative control"
+      },
+      "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+      "id": "condition:review.config.ShoutCondition",
+      "kind": "assertion",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "holds": true
+      },
+      "by": "Round Two",
+      "evidence": {
+        "build_identity": "f35d47440abe8f66472949c776e5f764f8fa0f0f09f65effd2e8ec1134e45b77",
+        "oracle_report": "/Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-registrar-header/report.json",
+        "report_sha256": "bf7ae3f3b2343310fc65cb34053fffb29962069eb5f37d7806f8c862b6a26213",
+        "reviewer": "round-two negative control"
+      },
+      "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+      "id": "participant:review.config.StampRegistrar",
+      "kind": "assertion",
+      "reason": "Independent review fixture"
+    },
+    {
+      "answer": {
+        "allowed": [
+          "Hello",
+          "FromEnv",
+          "FromProfile",
+          "FromArg",
+          "FromFile"
+        ]
+      },
+      "by": "Round Two",
+      "fingerprint": "23ff181845f169aec59ec905f168f7c4e6c8e57ea238431f10ad281e51645cae",
+      "id": "key:review.greeting",
+      "kind": "constrain",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "f35d47440abe8f66472949c776e5f764f8fa0f0f09f65effd2e8ec1134e45b77",
+    "decisions": {
+      "honoured": 4,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 4,
+      "stale": [],
+      "voided": []
+    },
+    "operations": [
+      {
+        "blockers": 0,
+        "class": "review/web/ExtraController",
+        "fingerprint": "0023d9d5c6b9b821b0e6290431f66efb9a7c79a8ab75e5c0ca81976b5fc7b9f6",
+        "lane": "java",
+        "method": "extra()Ljava/lang/String;",
+        "name": "GET /extra",
+        "reason": "kept on Java by decision"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LoadController",
+        "fingerprint": "b2e3866b7c1e0ecb65c2ae0896a42ad2a4e9e27855fd3e228b436aa86caae1ae",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 2,
+        "class": "review/web/NoticeController",
+        "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "22949eb6336be17669f2cdb9e5efa6c39c4279185dad46072302c1a4349bfad2",
+        "lane": "go",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+        "id": "condition:review.config.ShoutCondition",
+        "observed": {
+          "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+          "reads": {
+            "derived": true,
+            "keys": [
+              "review.quiet"
+            ]
+          },
+          "why": "@Conditional(review.config.ShoutCondition)",
+          "witness": {
+            "default": {
+              "review.config.ReviewConfig.exclaim": {
+                "bean_registered": true,
+                "in_condition_report": false
+              }
+            }
+          }
+        },
+        "permitted": [
+          "assertion",
+          "keep-on-java"
+        ],
+        "refused": "oracle report /Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-registrar-header/report.json records differences or errors",
+        "site": "condition class review.config.ShoutCondition, guarding review.config.ReviewConfig#exclaim"
+      },
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+        "id": "participant:review.config.StampRegistrar",
+        "observed": {
+          "active_in": [
+            "default"
+          ],
+          "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+          "can": "registers bean definitions in code: any bean, a servlet filter included, under any name",
+          "why": "not modelled in packs/participants.yaml",
+          "witness_beans_without_a_static_candidate": [
+            "extra",
+            "org.springframework.aop.config.internalAutoProxyCreator",
+            "org.springframework.aop.framework.autoproxy.defaultProxyConfig",
+            "stampFilter"
+          ]
+        },
+        "permitted": [
+          "keep-on-java",
+          "assertion"
+        ],
+        "refused": "oracle report /Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-registrar-header/report.json records differences or errors",
+        "site": "registrar review.config.StampRegistrar, imported by review.config.ImportConfig"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity f35d47440abe8f66472949c776e5f764f8fa0f0f09f65effd2e8ec1134e45b77\njago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, participant:review.config.StampRegistrar\n",
+  "stdout": "(see plan)"
+}

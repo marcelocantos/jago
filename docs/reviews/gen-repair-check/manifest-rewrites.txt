@@ -1,0 +1,10 @@
+Petclinic copy of pilots/petclinic-rest/jago.yaml. Only these lines differ from the committed manifest; jar, sources and classpath still use ${JAGO_INPUTS}.
+decisions: /Volumes/Storage/worktrees/jago-gen-recheck/pilots/petclinic-rest/decisions.yaml
+output: /Volumes/Storage/worktrees/jago-gen-recheck-probes/pet-out
+facts: /Volumes/Storage/worktrees/jago-gen-recheck/pilots/petclinic-rest/facts
+
+Experiment copy restored from git show 9980a0a0:pilots/petclinic-rest/experiment-jpa-tm/jago.yaml. decisions.yaml is byte-identical to that commit. Only output and facts were rewritten, so a relative facts: ../facts could not resolve to the seed-app witness under the scratch directory.
+decisions: decisions.yaml
+output: /Volumes/Storage/worktrees/jago-gen-recheck-probes/exp-out
+facts: /Volumes/Storage/worktrees/jago-gen-recheck/pilots/petclinic-rest/facts
+

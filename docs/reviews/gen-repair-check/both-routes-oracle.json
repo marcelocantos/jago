@@ -1,0 +1,79 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "both-routes",
+  "reference": "java (/Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-both-routes/ref)",
+  "candidate": "go (/Volumes/Storage/worktrees/jago-gen-recheck-probes/oracle-both-routes/report.json.recording)",
+  "result": "pass",
+  "passed": 2,
+  "failed": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "greeting",
+      "operation": "GET /greeting",
+      "dispatched": [
+        "GET /greeting"
+      ],
+      "covered": [
+        "GET /greeting"
+      ],
+      "result": "pass",
+      "leniencies": [
+        {
+          "channel": "http",
+          "what": "response headers outside the contract set",
+          "check": "recorded, listed under info when they differ, not compared",
+          "residual": "Date"
+        },
+        {
+          "channel": "sql",
+          "what": "connection start-up parameters (TimeZone, DateStyle, client_encoding, …)",
+          "check": "listed under info when they differ, not compared; the SQL and values they could change are compared in canonical form"
+        },
+        {
+          "channel": "*",
+          "what": "clocks of the candidate run",
+          "check": "implementation: host: listener pid [38423] is in the implementation's process group; database: offset 0s ± 0s from 0 samples"
+        }
+      ]
+    },
+    {
+      "case": "status",
+      "operation": "GET /status",
+      "dispatched": [
+        "GET /status"
+      ],
+      "covered": [
+        "GET /status"
+      ],
+      "result": "pass",
+      "leniencies": [
+        {
+          "channel": "http",
+          "what": "response headers outside the contract set",
+          "check": "recorded, listed under info when they differ, not compared",
+          "residual": "Content-Length, Date"
+        },
+        {
+          "channel": "sql",
+          "what": "connection start-up parameters (TimeZone, DateStyle, client_encoding, …)",
+          "check": "listed under info when they differ, not compared; the SQL and values they could change are compared in canonical form"
+        },
+        {
+          "channel": "*",
+          "what": "clocks of the candidate run",
+          "check": "implementation: host: listener pid [38855] is in the implementation's process group; database: offset 0s ± 0s from 0 samples"
+        }
+      ]
+    }
+  ],
+  "precision": "no generated instant with sub-second digits in the reference: precision not tested",
+  "limits": [
+    "in-process state (caches, sessions, pools), logs, metrics, timing and latency: seen only through what they change on a compared channel",
+    "database work after the service stops, outbound calls to anything but a declared HTTP stub, non-HTTP protocols, HTTPS, other brokers",
+    "connection numbers, prepared-statement names, and whether a statement used the simple or extended protocol (a statement with its values written into its text differs by text)",
+    "the kind of a transport failure beyond refused, closed without an answer, or timed out",
+    "interleavings other than the one each parallel group took and the ones held schedules fix",
+    "work the service schedules more than timeouts.settleQuiet after its last observed activity (the service is stopped)"
+  ]
+}

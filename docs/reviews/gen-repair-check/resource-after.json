@@ -1,0 +1,216 @@
+{
+  "input_decisions": [
+    {
+      "by": "Round Two",
+      "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+      "id": "op:GET /notice",
+      "kind": "keep-on-java",
+      "reason": "Independent review fixture"
+    }
+  ],
+  "output_exists": false,
+  "plan": {
+    "application": "review",
+    "build_identity": "69c62cd9877fccaddc9aa0bad6856308f426920d75b4b40d4ef256e69fda3e85",
+    "decisions": {
+      "honoured": 0,
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 0,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "risk_free": 0,
+      "stale": [],
+      "voided": [
+        "op:GET /notice"
+      ]
+    },
+    "operations": [
+      {
+        "blockers": 1,
+        "class": "review/web/ExtraController",
+        "fingerprint": "9c96df73720aa0f5fa4ac01bd53bbc5ac16c971f2305623aeb049c31b3181644",
+        "first_blocker": "wiring: review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)",
+        "lane": "java",
+        "method": "extra()Ljava/lang/String;",
+        "name": "GET /extra",
+        "reason": "open question: first blocker wiring: review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)"
+      },
+      {
+        "blockers": 1,
+        "class": "review/web/LoadController",
+        "fingerprint": "a981fdb4e2ff2c14942843fef9215cfd6b72b204aced378664f5ffad78737718",
+        "first_blocker": "jvm-primitive java/lang/Class.forName",
+        "lane": "java",
+        "method": "load(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /load",
+        "reason": "open question: first blocker jvm-primitive java/lang/Class.forName"
+      },
+      {
+        "blockers": 2,
+        "class": "review/web/NoticeController",
+        "fingerprint": "14a3f89f39e432147ec17aa53d9d60c500fc2d1cf7c0fc5712088280b8937e24",
+        "first_blocker": "framework-type org/springframework/context/MessageSource",
+        "lane": "java",
+        "method": "notice()Ljava/lang/String;",
+        "name": "GET /notice",
+        "reason": "open question: first blocker framework-type org/springframework/context/MessageSource"
+      },
+      {
+        "blockers": 0,
+        "class": "review/web/PingController",
+        "fingerprint": "24fa0f08d203d370987a2598f4f862144a179187298ab60850c04ae2e3687b34",
+        "lane": "go",
+        "method": "ping(Ljava/lang/String;)Ljava/lang/String;",
+        "name": "GET /ping",
+        "reason": "every unit in its closure is supported"
+      }
+    ],
+    "questions": [
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "fd7834631cfd7ad756f70fa61bd08a9d85d1c52de8b5b872ef7c27f4285b4c2a",
+        "id": "condition:review.config.ShoutCondition",
+        "observed": {
+          "answer": "assertion: holds: true or false for every configuration in the region; the binary then refuses any value of the keys the condition reads (reads.keys) other than the reference configurations' values and those the answer adds under keys:. keep-on-java: the operations it guards (affects) stay on Java.",
+          "reads": {
+            "derived": true,
+            "keys": [
+              "review.quiet"
+            ]
+          },
+          "why": "@Conditional(review.config.ShoutCondition)",
+          "witness": {
+            "default": {
+              "review.config.ReviewConfig.exclaim": {
+                "bean_registered": true,
+                "in_condition_report": false
+              }
+            }
+          }
+        },
+        "permitted": [
+          "assertion",
+          "keep-on-java"
+        ],
+        "site": "condition class review.config.ShoutCondition, guarding review.config.ReviewConfig#exclaim"
+      },
+      {
+        "fingerprint": "9c96df73720aa0f5fa4ac01bd53bbc5ac16c971f2305623aeb049c31b3181644",
+        "id": "op:GET /extra",
+        "observed": {
+          "blocker_count": 0,
+          "blockers": null,
+          "closes": true,
+          "closure_method": 4,
+          "first_blocker": null,
+          "later_stage_blocker": {
+            "count": 1,
+            "stage": "wiring",
+            "what": "review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)"
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /extra (review/web/ExtraController.extra()Ljava/lang/String;)"
+      },
+      {
+        "fingerprint": "a981fdb4e2ff2c14942843fef9215cfd6b72b204aced378664f5ffad78737718",
+        "id": "op:GET /load",
+        "observed": {
+          "blocker_count": 1,
+          "blockers": [
+            "jvm-primitive java/lang/Class.forName at review.web.LoadController.load(Ljava/lang/String;)Ljava/lang/String; line 15"
+          ],
+          "closes": false,
+          "closure_method": 2,
+          "first_blocker": {
+            "kind": "jvm-primitive",
+            "name": "java/lang/Class.forName",
+            "where": {
+              "class": "review/web/LoadController",
+              "line": 15,
+              "member": "load(Ljava/lang/String;)Ljava/lang/String;",
+              "pc": 8
+            }
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /load (review/web/LoadController.load(Ljava/lang/String;)Ljava/lang/String;)"
+      },
+      {
+        "fingerprint": "14a3f89f39e432147ec17aa53d9d60c500fc2d1cf7c0fc5712088280b8937e24",
+        "id": "op:GET /notice",
+        "observed": {
+          "blocker_count": 2,
+          "blockers": [
+            "framework-type org/springframework/context/MessageSource at review.web.NoticeController.messages",
+            "framework-type org/springframework/context/i18n/LocaleContextHolder at review.web.NoticeController.notice()Ljava/lang/String; line 21"
+          ],
+          "closes": false,
+          "closure_method": 2,
+          "first_blocker": {
+            "framework": "spring-framework",
+            "kind": "framework-type",
+            "name": "org/springframework/context/MessageSource",
+            "where": {
+              "class": "review/web/NoticeController",
+              "member": "messages"
+            }
+          }
+        },
+        "offered": "only keep-on-java is offered for a whole operation: this transpiler has one Go lane (the faithful source lane) and no lower lane to drop the operation to, and it implements no whole-operation replacement or assertion; to convert it, remove the blocker (a pack model entry), or replace the framework bean it needs (a bean:<source> replacement decision)",
+        "permitted": [
+          "keep-on-java"
+        ],
+        "site": "operation GET /notice (review/web/NoticeController.notice()Ljava/lang/String;)",
+        "voided_decision": {
+          "by": "Round Two",
+          "fingerprint": "4b2591bc70fe617a10a4b29b58cb28395d875ae3cf345a64c7f1d48954d5c5a9",
+          "id": "op:GET /notice",
+          "kind": "keep-on-java",
+          "reason": "Independent review fixture"
+        }
+      },
+      {
+        "affects": [
+          "GET /ping"
+        ],
+        "fingerprint": "e45f8970430f8a15ad409ba6dccc2526c8bba5817d9a2096adb2fdb2ad4f1b52",
+        "id": "participant:review.config.StampRegistrar",
+        "observed": {
+          "active_in": [
+            "default"
+          ],
+          "answer": "keep-on-java: every converted operation stays on Java while it is active. assertion with holds: true: it changes nothing the converted operations do (risky: an oracle report of this build with a passed case for every converted operation); the beans the witness saw with no static candidate are then added to the wiring as presence-only beans",
+          "can": "registers bean definitions in code: any bean, a servlet filter included, under any name",
+          "why": "not modelled in packs/participants.yaml",
+          "witness_beans_without_a_static_candidate": [
+            "extra",
+            "org.springframework.aop.config.internalAutoProxyCreator",
+            "org.springframework.aop.framework.autoproxy.defaultProxyConfig",
+            "stampFilter"
+          ]
+        },
+        "permitted": [
+          "keep-on-java",
+          "assertion"
+        ],
+        "site": "registrar review.config.StampRegistrar, imported by review.config.ImportConfig"
+      }
+    ],
+    "transpiler_version": "0.1.0-dev"
+  },
+  "status": 3,
+  "stderr": "jago: build identity 69c62cd9877fccaddc9aa0bad6856308f426920d75b4b40d4ef256e69fda3e85\njago: 5 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /extra, op:GET /load, op:GET /notice, participant:review.config.StampRegistrar\n",
+  "stdout": "(see plan)"
+}

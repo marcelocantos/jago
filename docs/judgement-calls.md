@@ -2698,3 +2698,107 @@ target into 🎯T18 without saying so.
 
 **Reversal cost.** Reopening is one bullseye operation. The evidence
 is committed and does not depend on the status.
+
+## J52. The web and JSON packs' repair, checked against the reviewer's own cases by someone else: nine findings closed
+
+**What was done (measured, by a Gemini 4 Neon delegate, a trial model
+that made none of the repair; `docs/reviews/rt-web-repair-check.md`,
+63bf03d6, on tree 0fe49e76).** The round 3 reviewer's sources under
+`docs/reviews/rt-web-round3/src`, unmodified, against real Spring Boot
+3.5.16 and 4.0.2 beside the Go pack or the emitted binary.
+
+| Finding of `rt-web-review-round3.md` | Now |
+|---|---|
+| 1. Conditional GET | CLOSED: the five cases answer as Spring on both lines |
+| 2. Integral path variables in other digit scripts | CLOSED |
+| 3. `spring.mandatory-file-encoding` | CLOSED: Go exits 1 naming it where Spring exits 1 |
+| 4. A filter with no dispatcher types ran twice | CLOSED |
+| 5. Response framing | CLOSED: chunked where Tomcat is chunked |
+| 6. Committed witnesses do not reproduce | CLOSED for the MVC and JSON witnesses, which are byte-identical on a fresh recording. The validation witness's `cascaded` flags still differ between runs on one or two properties a file; the README now names them unstable |
+| 7. The production witness loses custom converters | CLOSED: the dump lists them and Go refuses the reviewer's converter by name |
+| 8. The emitted binary cannot forward a Java-lane GET | CLOSED: `GET /env` is answered through the binary as Spring answers it |
+| 9. Emitted startup accepts map-shaped properties | CLOSED: each is refused at start by its full name |
+
+**How I checked the checker.** From its committed raw outputs I
+compared all 42 baseline cases on each Boot line myself, ignoring
+`Date`, header order and header-name case: only the session-cookie
+case differs, by its random id. I read the emitted binary's two
+responses and its property refusals in the raw files. I did not rerun
+anything.
+
+**Reading.** The checker classed all nine as closed. Finding 6 is
+closed in part by naming a limit and not by removing it, and I record
+it that way. Finding 9's control shows the price of default-deny:
+with `server.compression.enabled=true` Spring starts and the Go
+binary refuses to, by name. That is the contract working, and it is
+also a service that does not start.
+
+**Not rerun.** The review's property sweep, its JSON edge cases, the
+fresh-seed generators, the earlier reviewers' probes and the security
+matrices. One of the reviewer's later profiles could not run because
+`rt/json/testdata/jackson3-wording.txt` is no longer in the tree; it
+belongs to the review's section F and to none of the nine findings.
+
+**Status.** `rt/web` and `rt/json`: repaired after rejection, checked
+against the reviewer's cases, not re-reviewed. With J49 and J50 every
+piece that was repaired after its final rejection has now had its
+reviewer's cases rerun by someone else, except the translator, whose
+repair is unfinished (J53).
+
+## J53. Where the first pass stops, and why it does not go further
+
+**Question.** The brief says to stop only when every target is
+achieved with evidence or recorded as not achievable with the reason.
+What remains, and is any of it still buildable now?
+
+**State of the targets.**
+
+- Achieved: 🎯T2, 🎯T5, 🎯T6.
+- Not achieved, with the reason in the entry named: 🎯T3 (J31; its
+  missing part is 🎯T16), 🎯T4 (its missing part is 🎯T15), 🎯T7 (the
+  census exists and its kill test is reported in J48; the target is
+  blocked by 🎯T3 and 🎯T4), 🎯T8 and 🎯T9 (J39, J50: petclinic's wiring
+  check reports 23 differences), 🎯T10 (the petclinic demonstration is
+  FAIL, 0 of 17, on one startup statement, J47; and petclinic is not
+  the pilot the target names), 🎯T11, 🎯T1, 🎯T12 to 🎯T18.
+
+**What stops further work in this pass.**
+
+1. The next step for the demonstration and for 🎯T17 and 🎯T18 is a
+   change to the oracle. Only the oracle's maker may make it (🎯T2's
+   fourth criterion), and that maker is a Claude Opus delegate. The
+   Claude weekly window is at 93 percent and closed to new delegates
+   until 14 December 02:00 UTC.
+2. The translator's repair after its fourth rejection is half done:
+   a paused Opus session's uncommitted edits to `rt/java` and
+   `internal/translate` are in the working tree, and its scratch is
+   kept at `jago-tr5` under the scratch root. The piece has failed
+   four reviews and was escalated to the top tier on that evidence
+   (J29), so I did not hand it down to a model with allowance left.
+3. Every other rejected piece has had its one rework, its one further
+   review and its bounded repair (J35), and each repair has now been
+   checked against its reviewer's cases. More rounds would be a
+   different rule from the one I set before seeing the results.
+4. 🎯T16 needs services drawn after the converter is frozen. It is not
+   frozen.
+
+**Choice.** Stop here and report. I did not schedule myself to resume
+when the Claude window resets: that would spend next week's allowance
+on my own initiative, and the owner said the judgement calls are to
+be reviewed after the first pass.
+
+**What I considered and did not do.** Codex's window moved from hot
+to ahead of pace (51 percent used) late in the pass. An independent
+check of petclinic's 16 provisional assertions is review work that
+Astra could do. I left it: it changes no target's status while the
+oracle question is open, and it is listed in the report as the first
+thing to route when work resumes.
+
+**Left in place on purpose.** Under the scratch root: `jago-census`
+(the corpus checkouts and build inputs the Makefile and tests point
+at), `jago-jdk25` and `jago-apt-libs` (toolchains the Makefile and
+the pilot's notes point at) and `jago-tr5`. In the tree: the paused
+repair's uncommitted files, and `oracle/FUTURE-TARGETS.md`, an
+untracked note in the oracle's directory that is its maker's.
+
+**Reversal cost.** None; nothing here is a change to the product.

@@ -2604,3 +2604,97 @@ reviewer's case for it.
 **Status.** Build pipeline and generators: repaired after rejection,
 checked against the reviewer's cases, not re-reviewed. 🎯T8 and 🎯T9
 stay NOT ACHIEVED (J39).
+
+## J51. 🎯T6 is marked achieved: thirty seeded defects detected, four survive, one could not be judged
+
+**What was measured (by the seeder, a Gemini 4 Neon delegate, a trial
+model that did not make the oracle; `docs/reviews/T6/results.md`,
+b0ef95e5).** The 35 variants fixed on 10 December, each replayed alone
+against the final oracle (`oracle/` at de182f5b) over the fixture's 24
+cases, after an unmodified copy passed 24 of 24.
+
+- **Detected (30):** `rollback-no-transactional`,
+  `rollback-swallow-overdraft`, `rollback-checked-exception`,
+  `tenant-missing-predicate-get`, `tenant-cache-key-unscoped`,
+  `tenant-wrong-stamp-entry`, `tenant-risk-hardcoded`,
+  `dupmsg-send-twice`, `dupmsg-before-and-after-commit`,
+  `dupmsg-after-completion`, `dupmsg-two-partitions`,
+  `stale-no-evict-on-write`, `stale-evict-before-commit`,
+  `err-wrong-status`, `err-different-message`,
+  `err-leak-exception-field`, `math-off-by-one-cent`,
+  `math-overdraft-boundary`, `num-round-instead-of-reject`,
+  `conc-missing-for-update`, `sql-drop-order-by-list`,
+  `sql-extra-read-query`, `outbound-skip-risk-call`,
+  `sec-permit-admin-user`, `http-drop-x-frame-options`,
+  `http-drop-location-header`, `time-shifted-timezone`,
+  `tx-isolation-repeatable-read`, `msg-wrong-kafka-key`,
+  `idemp-blind-retry-on-tx-error`.
+- **Survived (4), each passing 24 of 24:** `stale-evict-only-from` (no
+  case caches the recipient before a transfer),
+  `err-extra-response-header` (a response header outside the contract
+  set is listed as information and never fails),
+  `num-float64-arithmetic` (every amount in the suite is exact in
+  binary floating point), `sec-permit-get-accounts` (no case sends an
+  anonymous request to `GET /accounts`).
+- **Not judged (1):** `rollback-separate-tx-transfer`. It deadlocks
+  itself on every transfer. The first case ended in ERROR after
+  1,237 seconds and the seeder stopped there instead of waiting about
+  eight hours for the same result on the other transfer cases.
+- **False alarms:** none in any of the 35 runs. Against the first
+  oracle there had been more than 26, all from load.
+
+Against the first oracle (c67f1ea) six variants survived. Two of those
+are now detected: `sql-drop-order-by-list` and `time-shifted-timezone`.
+Nothing detected before is missed now.
+
+**Question.** Is 🎯T6 achieved, given four survivors and one variant
+that was not run to the end?
+
+**Choice.** Achieved, with all of the above in the attestation. The
+target's criteria ask for an undisclosed seeding by someone other than
+the maker, a run against each variant with failures and a concurrent
+schedule, and publication by name of what survived and why. They set
+no number that must be detected. The four survivors are the result
+the target exists to produce, and they become 🎯T18.
+
+**Where this is a judgement and not a reading.**
+
+- Criterion 2 says the oracle is run against each variant. For
+  `rollback-separate-tx-transfer` the run was started and abandoned
+  after one case. I count the criterion met because a replay with an
+  ERROR cannot become a pass, so the missing cases could not have
+  changed "did not survive" into "survived". They could have shown
+  whether the oracle reaches the missing rollback itself, and that is
+  not known. A stricter reader would hold the target open until that
+  variant has run over the whole suite. I did not order the eight-hour
+  run: the seeder's scratch stacks were already removed, and my own
+  waiting would have been spent from a Claude window at 93 percent.
+- The seeder checked its own tallies. I recounted the pass and fail
+  cases in all 35 committed reports and they agree with the table. I
+  did not rerun a variant, and nobody but the seeder has confirmed
+  that each patch is the defect its name says. The seeder is a trial
+  model.
+- That the variants were undisclosed rests on an instruction to the
+  oracle's maker not to read `docs/reviews/T6/`. Nothing enforced it.
+  The two survivors that closed between the oracles were closed by
+  changes the first oracle review (Grok 4.7) asked for, in a brief
+  written before the seeder's first results existed (the entry above
+  on the oracle's first rejection, recalled from that record and not
+  re-verified).
+
+**What the result says about the oracle.** Three of the four
+survivors are gaps in what the fixture suite sends, not in what the
+comparator compares: a suite that passes says nothing about inputs it
+never tried. The fourth is a comparator choice the third review's
+list of limits did not name. And raising the request and settle
+limits to 600 seconds, which removed the false alarms, turned a hung
+candidate from a FAIL in six minutes into an ERROR after twenty
+minutes a case.
+
+**Alternatives.** Leave 🎯T6 open until the unjudged variant is run in
+full and a second party has verified the patches; or mark it achieved
+only after the survivors are closed, which would have changed the
+target into 🎯T18 without saying so.
+
+**Reversal cost.** Reopening is one bullseye operation. The evidence
+is committed and does not depend on the status.

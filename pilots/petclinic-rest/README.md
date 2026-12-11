@@ -20,44 +20,29 @@ clerk's suite and reference are in
 
 ## Result
 
-Measured on 11 December 2026 with the decisions file set to convert the
-three operations under study (`jago build -provisional -inputs
-"$JAGO_INPUTS" pilots/petclinic-rest/jago.yaml`, JDK 21; provisional
-because of the two participant assertions in
-[decisions.yaml](decisions.yaml)):
+Measured on 11 December 2026 (`jago build -provisional -plan plan.json
+pilots/petclinic-rest/jago.yaml` with `JAGO_INPUTS` set, JDK 21, tree
+d17e9cce, build identity `cc526634…`; provisional because of the
+participant assertions in [decisions.yaml](decisions.yaml)): the three
+operations under study convert. The binary is built and, started on the
+default port behind `jago hybrid` (a diagnostic, never given to the
+oracle), answers `POST /api/owners` and the visit operation in Go when
+the request accepts JSON only.
 
-| Operation | Stage reached | Stops, in order |
+| Operation | Stage reached | Stops, in order, with their owner |
 |---|---|---|
-| `GET /api/owners` | 5 (generate) | 1. rt/web refuses the application's message converters: `web: not implemented: the message converter org.springframework.http.converter.yaml.JacksonYamlHttpMessageConverter (media types application/yaml)`; `Jaxb2RootElementHttpMessageConverter` (`application/xml`, `text/xml`, `application/*+xml`) is the other one it does not model. 2. rt/json refuses the application's `ObjectMapper`: `json: not implemented: SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS (a feature this pack has no record of)` |
-| `POST /api/owners` | 5 | the same |
-| `POST /api/owners/{ownerId}/pets/{petId}/visits` | 5 | the same |
+| `GET /api/owners` | converted (stage 5); the binary builds | 1. **rt/web**: the binary refuses to start on Boot 4.2 for any `server.port` other than the default (`web: not implemented: server.port=…: no recording on Boot 4.2 shows it harmless for every value`; rt/web W45: the `harmless-4` family is not recorded on 4.1 or 4.2). 2. **rt/web**: a request that accepts YAML (no `Accept`, or `*/*`) goes to Java, although the mapping produces JSON only (`foreignConverter` matches the unmodelled converters' types against what the client accepts, not against what the mapping can produce); the suite sends no `Accept`. 3. **rt/web and rt/security**: binding `lastName` behind the security filter's request wrapper recurses until the stack overflows (`ServletRequest.GetParameter` → `Ctx.param` → `checkParameter` → the firewall's wrapper → `ServletRequest.GetParameter`). |
+| `POST /api/owners` | converted; served in Go with `Accept: application/json` (201, row written) | 1 and 2 as above |
+| `POST /api/owners/{ownerId}/pets/{petId}/visits` | converted; served in Go with `Accept: application/json` (201; 404 for a missing pet) | 1 and 2 as above |
 
-All three close at stage 1, their wiring holds under the reference
-configuration (the JPA transaction manager is `rt/jdbc`'s
-`NewJpaTransactionManager`), and their closures translate with no
-diagnostic (stage 4). The converter list and the mapper's configuration
-are global, so each refusal keeps every converted HTTP operation on
-Java (G11). The converter stop comes from the witness's converter
-inventory (G29), recorded since the re-witness of 11 December; a
-diagnostic build with it switched off stops at rt/json, as before.
-Jackson 3.1's features rt/json has no record of
-(measured from the witness's dump): `SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS`,
-`DeserializationFeature.IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION`,
-`USE_NULL_FOR_EMPTY_UNWRAPPED`, `USE_NULL_FOR_MISSING_REFERENCE_VALUES`,
-`MapperFeature.INFER_RECORD_GETTERS_FROM_COMPONENTS_ONLY`,
-`WRAPPERS_DEFAULT_TO_NULL`, `DateTimeFeature.TRUNCATE_TO_MSECS_ON_READ`,
-`TRUNCATE_TO_MSECS_ON_WRITE`, `WRITE_UTC_AS_OFFSET`, and
-`StreamReadConstraints.maxStringLength = 100000000`.
-
-Earlier, before the converter inventory was recorded, a diagnostic build with the mapper refusal switched off (a scratch copy,
-never committed, never given to the oracle) completed every stage and
-compiled; its binary built its wiring at startup (29 beans) and stopped
-only at rt/json's mapper. So the converters and the mapper are the
-stops between these operations and an oracle verdict. Its wiring against Spring's (`jago
-wiringcheck -bin`): reference, virtual threads and management port
-differ as the section below says; `spring.jpa.open-in-view=true` and
-`petclinic.security.enable=false` are refused at startup, naming the
-key.
+**Oracle.** `cv -d -label jago-gen-petclinic-replay petclinic-replay`
+(job 2035; `PILOT_JAR`, `JAVA_HOME`, `PETCLINIC_GO` set): the reference
+recorded again from the suite after its relabelling (corpus 02cad250),
+17 cases, noise from three runs, then the replay against
+[stand-go.yaml](stand-go.yaml): **ERROR, 0 passed, 0 failed, 17
+errors**, every case "the implementation exited before it was ready",
+the Go binary refusing `server.port` (stop 1). The report is
+[reports/replay-2026-12-11.json](reports/replay-2026-12-11.json).
 
 ## The wiring check (T8)
 

@@ -260,10 +260,7 @@
   "org/springframework/boot/autoconfigure/info/ProjectInfoAutoConfiguration$GitResourceAvailableCondition": 1,
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$EmbeddedDatabaseCondition": 1,
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$PooledDataSourceCondition": 1,
-  "org/springframework/boot/autoconfigure/security/DefaultWebSecurityCondition": 2,
-  "org/springframework/boot/autoconfigure/security/reactive/ReactiveUserDetailsServiceAutoConfiguration$MissingAlternativeOrUserPropertiesConfigured": 1,
   "org/springframework/boot/autoconfigure/security/reactive/ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication": 1,
-  "org/springframework/boot/autoconfigure/security/servlet/UserDetailsServiceAutoConfiguration$MissingAlternativeOrUserPropertiesConfigured": 1,
   "org/springframework/boot/autoconfigure/sql/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": 1,
   "org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$OnExecutorCondition": 1,
   "org/springframework/boot/autoconfigure/web/OnEnabledResourceChainCondition": 1,
@@ -335,7 +332,7 @@
     "candidates": 844,
     "same": {
      "application": 71,
-     "library": 529
+     "library": 533
     },
     "different": {
      "application": 0,
@@ -343,7 +340,7 @@
     },
     "undecided": {
      "application": 0,
-     "library": 244
+     "library": 240
     },
     "operations": 67,
     "operations_reaching_different": 0,
@@ -373,7 +370,6 @@
      "condition org.springframework.boot.autoconfigure.http.client.NotReactiveWebApplicationCondition has no implementation": 4,
      "condition org.springframework.boot.autoconfigure.http.client.reactive.ConditionalOnClientHttpConnectorBuilderDetection has no implementation": 5,
      "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
-     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 4,
      "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
      "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
      "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,

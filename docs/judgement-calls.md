@@ -2395,3 +2395,45 @@ independent rerun.
 
 **Reversal cost.** Low. The refusal is two fields and one branch in
 each pack; the describe list is one manifest key.
+
+## J48. The census regenerated at the end of the pass: the kill test's result is unchanged
+
+**What I did (measured).** `cv census` on a clean checkout of e63bee4c
+(cv job 2165, about 25 minutes, the services' builds cached):
+`docs/census` rewritten. 13 services, **3,540 operations (1,900
+writes), 4,071 distinct blockers; today 0 operations close.** With
+every individually common blocker supported (364, used by at least 5
+of the 13 services), 1 of 3,540 operations and 0 of 1,900 writes
+close. The write-closure test fixed before the census (at least one
+write in ten closing) fails, as it did in J34: 🎯T7 records a failure
+of the lane ladder as the headline strategy. For information and not
+the criterion: counting only each handler's own call tree, 229
+operations and 119 writes would close.
+
+**What moved since the committed census (1a0dee8f), and why.** Four
+operations fewer, all in ruoyi and all writes (370 to 366; 185 to
+181): `message …/JsonWebSocketMessageHandler.handleMessage` and
+`message …/WebSocketSessionHandlerDecorator.handleMessage`, each
+counted more than once before. Commit 22dbd05b (the sweep's rework: a
+message callback is the application's own implementation of the
+interface method) is what removed them. Blockers 4,077 to 4,071, the
+half-way mark 762 to 760. No other service's operation count changed;
+decision points, opaque conditions, bean candidates and environments
+changed in most files, from the sweep's rework for 🎯T4.
+
+**What I did not do.** The census was reviewed once (J34), before the
+sweep's last rounds. This regeneration is not reviewed: the figures
+are the tool's, run by the orchestrator, and the per-service changes
+other than the operation counts were not read line by line.
+
+**Reading for 🎯T1.** T1's last criterion says that if the census
+records a failure of the lane ladder as the headline strategy, the
+target is re-examined before work continues. It does record that. The
+petclinic demonstration (J45 to J47) is the other half of the picture:
+three operations converted only with sixteen provisional assertions
+about what Spring applies around every request, which is exactly the
+code the census counts as blockers and the "own call tree" figure
+leaves out. Both say the same thing: the handler's own code is the
+small part, and the strategy stands or falls on how cheaply what
+surrounds it can be shown not to matter. That re-examination is the
+owner's, with these two results in hand.

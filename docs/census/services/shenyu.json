@@ -1593,7 +1593,7 @@
  "decision_points": {
   "free": 1,
   "constrained": 6,
-  "fixed": 48,
+  "fixed": 47,
   "free_keys": [
    "springdoc.enable-extra-schemas"
   ]
@@ -1624,7 +1624,6 @@
   "spring.h2.console.enabled",
   "spring.jmx.enabled",
   "spring.mail.host",
-  "spring.mail.jndi-name",
   "spring.mail.test-connection",
   "spring.main.web-application-type",
   "spring.mvc.formcontent.filter.enabled",
@@ -1676,7 +1675,6 @@
   "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 5,
   "org/springframework/boot/autoconfigure/condition/OnCloudPlatformCondition": 2,
   "org/springframework/boot/autoconfigure/condition/OnExpressionCondition": 5,
-  "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 1,
   "org/springframework/boot/autoconfigure/condition/OnPropertyCondition": 5,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
   "org/springframework/boot/autoconfigure/http/GsonHttpMessageConvertersConfiguration$PreferGsonOrJacksonAndJsonbUnavailableCondition": 1,
@@ -1689,7 +1687,6 @@
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$EmbeddedDatabaseCondition": 1,
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$PooledDataSourceCondition": 1,
   "org/springframework/boot/autoconfigure/mail/MailSenderAutoConfiguration$MailSenderCondition": 1,
-  "org/springframework/boot/autoconfigure/security/DefaultWebSecurityCondition": 1,
   "org/springframework/boot/autoconfigure/sql/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": 1,
   "org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$OnExecutorCondition": 1,
   "org/springframework/boot/autoconfigure/web/OnEnabledResourceChainCondition": 2,
@@ -1720,7 +1717,7 @@
   "org/springframework/integration/support/management/micrometer/MicrometerMetricsCaptorImportSelector": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 3
  },
- "bean_candidates": 1022,
+ "bean_candidates": 1017,
  "application_bean_candidates": 279,
  "operations": [
   {

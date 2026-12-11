@@ -109,7 +109,6 @@
   "org/springframework/boot/actuate/autoconfigure/startup/StartupEndpointAutoConfiguration$ApplicationStartupCondition": 1,
   "org/springframework/boot/actuate/autoconfigure/web/server/OnManagementPortCondition": 4,
   "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 6,
-  "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 1,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
   "org/springframework/boot/autoconfigure/info/ProjectInfoAutoConfiguration$GitResourceAvailableCondition": 1,
   "org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$OnExecutorCondition": 1,
@@ -145,7 +144,7 @@
   "org/springframework/data/web/config/EnableSpringDataWebSupport$SpringDataWebSettingsRegistrar": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 2
  },
- "bean_candidates": 530,
+ "bean_candidates": 528,
  "application_bean_candidates": 12,
  "environments": {
   "configurations": [
@@ -191,7 +190,7 @@
    {
     "a": "default",
     "b": "postgres",
-    "candidates": 530,
+    "candidates": 528,
     "same": {
      "application": 12,
      "library": 315
@@ -202,7 +201,7 @@
     },
     "undecided": {
      "application": 0,
-     "library": 203
+     "library": 201
     },
     "operations": 17,
     "operations_reaching_different": 0,
@@ -215,7 +214,6 @@
      "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
      "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
      "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
-     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
      "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
@@ -238,7 +236,7 @@
    {
     "a": "default",
     "b": "mysql",
-    "candidates": 530,
+    "candidates": 528,
     "same": {
      "application": 12,
      "library": 315
@@ -249,7 +247,7 @@
     },
     "undecided": {
      "application": 0,
-     "library": 203
+     "library": 201
     },
     "operations": 17,
     "operations_reaching_different": 0,
@@ -262,7 +260,6 @@
      "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
      "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
      "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
-     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
      "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
@@ -285,7 +282,7 @@
    {
     "a": "postgres",
     "b": "mysql",
-    "candidates": 530,
+    "candidates": 528,
     "same": {
      "application": 12,
      "library": 315
@@ -296,7 +293,7 @@
     },
     "undecided": {
      "application": 0,
-     "library": 203
+     "library": 201
     },
     "operations": 17,
     "operations_reaching_different": 0,
@@ -309,7 +306,6 @@
      "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
      "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
      "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
-     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
      "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,

@@ -490,7 +490,7 @@
  "decision_points": {
   "free": 0,
   "constrained": 4,
-  "fixed": 30
+  "fixed": 29
  },
  "documented_keys_consulted": [
   "server.error.whitelabel.enabled",
@@ -518,7 +518,6 @@
   "spring.http.encoding.enabled",
   "spring.jmx.enabled",
   "spring.mail.host",
-  "spring.mail.jndi-name",
   "spring.mail.test-connection",
   "spring.main.web-application-type",
   "spring.mvc.favicon.enabled",
@@ -533,7 +532,6 @@
  "documented_keys_on_class_path": 1681,
  "opaque_conditions": {
   "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 2,
-  "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 1,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
   "org/springframework/boot/autoconfigure/http/GsonHttpMessageConvertersConfiguration$PreferGsonOrJacksonAndJsonbUnavailableCondition": 1,
   "org/springframework/boot/autoconfigure/info/ProjectInfoAutoConfiguration$GitResourceAvailableCondition": 1,
@@ -559,7 +557,7 @@
   "org/springframework/scheduling/annotation/AsyncConfigurationSelector": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 5
  },
- "bean_candidates": 448,
+ "bean_candidates": 445,
  "application_bean_candidates": 150,
  "environments": {
   "configurations": [

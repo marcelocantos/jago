@@ -713,8 +713,8 @@
  ],
  "decision_points": {
   "free": 0,
-  "constrained": 2,
-  "fixed": 23
+  "constrained": 1,
+  "fixed": 24
  },
  "documented_keys_consulted": [
   "management.auditevents.enabled",
@@ -767,7 +767,6 @@
   "org/springframework/boot/autoconfigure/http/client/NotReactiveWebApplicationCondition": 1,
   "org/springframework/boot/autoconfigure/http/client/reactive/ConditionalOnClientHttpConnectorBuilderDetection": 1,
   "org/springframework/boot/autoconfigure/info/ProjectInfoAutoConfiguration$GitResourceAvailableCondition": 1,
-  "org/springframework/boot/autoconfigure/security/DefaultWebSecurityCondition": 1,
   "org/springframework/boot/autoconfigure/sql/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": 1,
   "org/springframework/boot/autoconfigure/task/TaskExecutorConfigurations$OnExecutorCondition": 1,
   "org/springframework/boot/autoconfigure/web/OnEnabledResourceChainCondition": 2,
@@ -786,7 +785,7 @@
   "org/springframework/boot/context/properties/EnableConfigurationPropertiesRegistrar": 49,
   "org/springframework/boot/sql/init/dependency/DatabaseInitializationDependencyConfigurer": 2
  },
- "bean_candidates": 543,
+ "bean_candidates": 541,
  "application_bean_candidates": 55,
  "environments": {
   "configurations": [

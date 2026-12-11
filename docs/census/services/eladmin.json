@@ -1129,7 +1129,7 @@
  "decision_points": {
   "free": 1,
   "constrained": 5,
-  "fixed": 39,
+  "fixed": 38,
   "free_keys": [
    "knife4j.cors"
   ]
@@ -1167,7 +1167,6 @@
   "spring.jpa.open-in-view",
   "spring.jta.enabled",
   "spring.mail.host",
-  "spring.mail.jndi-name",
   "spring.mail.test-connection",
   "spring.main.web-application-type",
   "spring.mvc.converters.preferred-json-mapper",
@@ -1186,7 +1185,6 @@
  "documented_keys_on_class_path": 2027,
  "opaque_conditions": {
   "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 5,
-  "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 2,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
   "org/springframework/boot/autoconfigure/data/jpa/JpaRepositoriesAutoConfiguration$BootstrapExecutorCondition": 1,
   "org/springframework/boot/autoconfigure/http/HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition": 1,
@@ -1195,7 +1193,6 @@
   "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$PooledDataSourceCondition": 1,
   "org/springframework/boot/autoconfigure/mail/MailSenderAutoConfiguration$MailSenderCondition": 1,
   "org/springframework/boot/autoconfigure/quartz/QuartzAutoConfiguration$JdbcStoreTypeConfiguration$OnQuartzDatasourceInitializationCondition": 1,
-  "org/springframework/boot/autoconfigure/security/DefaultWebSecurityCondition": 1,
   "org/springframework/boot/autoconfigure/security/reactive/ReactiveUserDetailsServiceAutoConfiguration$ReactiveUserDetailsServiceCondition": 1,
   "org/springframework/boot/autoconfigure/sql/init/SqlInitializationAutoConfiguration$SqlInitializationModeCondition": 1,
   "org/springframework/boot/autoconfigure/web/OnEnabledResourceChainCondition": 2,
@@ -1227,7 +1224,7 @@
   "org/springframework/security/config/annotation/web/configuration/SpringWebMvcImportSelector": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 3
  },
- "bean_candidates": 556,
+ "bean_candidates": 551,
  "application_bean_candidates": 131,
  "environments": {
   "configurations": [
@@ -1262,10 +1259,10 @@
    {
     "a": "dev",
     "b": "prod",
-    "candidates": 556,
+    "candidates": 551,
     "same": {
      "application": 129,
-     "library": 365
+     "library": 370
     },
     "different": {
      "application": 2,
@@ -1273,7 +1270,7 @@
     },
     "undecided": {
      "application": 0,
-     "library": 58
+     "library": 48
     },
     "operations": 144,
     "operations_reaching_different": 143,
@@ -1325,16 +1322,14 @@
      }
     ],
     "undecided_because": {
-     "a guard over beans depends on an undecided candidate": 7,
+     "a guard over beans depends on an undecided candidate": 1,
      "an undecided earlier candidate has the same name": 4,
      "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 3,
-     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
      "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
      "condition org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration$BootstrapExecutorCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 7,
      "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
      "condition org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration$MailSenderCondition has no implementation": 2,
-     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 2,
      "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$ReactiveUserDetailsServiceCondition has no implementation": 3,
      "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
      "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 1,

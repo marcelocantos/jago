@@ -1569,7 +1569,7 @@
  "decision_points": {
   "free": 1,
   "constrained": 6,
-  "fixed": 42,
+  "fixed": 41,
   "free_keys": [
    "springdoc.enable-extra-schemas"
   ]
@@ -1599,7 +1599,6 @@
   "spring.kafka.producer.transaction-id-prefix",
   "spring.kafka.retry.topic.enabled",
   "spring.mail.host",
-  "spring.mail.jndi-name",
   "spring.mail.test-connection",
   "spring.main.web-application-type",
   "spring.mvc.formcontent.filter.enabled",
@@ -1635,7 +1634,6 @@
   "org/springframework/ai/model/chat/memory/repository/jdbc/autoconfigure/JdbcChatMemoryRepositoryAutoConfiguration$OnJdbcChatMemoryRepositoryDatasourceInitializationCondition": 1,
   "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 4,
   "org/springframework/boot/autoconfigure/condition/OnExpressionCondition": 4,
-  "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 2,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
   "org/springframework/boot/autoconfigure/flyway/FlywayAutoConfiguration$FlywayDataSourceCondition": 1,
   "org/springframework/boot/autoconfigure/http/GsonHttpMessageConvertersConfiguration$PreferGsonOrJacksonAndJsonbUnavailableCondition": 1,
@@ -1678,7 +1676,7 @@
   "org/springframework/scheduling/annotation/AsyncConfigurationSelector": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 3
  },
- "bean_candidates": 1146,
+ "bean_candidates": 1141,
  "application_bean_candidates": 534,
  "operations": [
   {

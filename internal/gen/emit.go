@@ -735,7 +735,7 @@ func jagoResponseStatus(ex any) (int, string, bool) {
 	if t == nil {
 		return 0, "", false
 	}
-	for _, c := range jagoClassChain(t) {
+	for _, c := range web.ExceptionClassChain(t) {
 		if s, ok := jagoStatuses[c]; ok {
 			return s.code, s.reason, true
 		}
@@ -1796,6 +1796,7 @@ func (e *emitter) getter(class, prop string) (expr, goType string, ok bool) {
 func (e *emitter) json() string {
 	a := e.a
 	e.imports = map[string]bool{}
+	extras := e.anyGetterExtras()
 	var b strings.Builder
 	b.WriteString(`//go:embed jago_json.json
 var jagoJSONDump []byte
@@ -1817,7 +1818,31 @@ func jagoJSON() (*rtjson.Mapper, func(string) *rtjson.Type, error) {
 		}
 		return mapper, func(string) *rtjson.Type { return nil }, nil
 	}
-	built, err := witness.Build(d, webjava.JDK(), jagoAccessors())
+`)
+	if len(extras) > 0 {
+		blob, err := json.Marshal(extras)
+		if err != nil {
+			e.fail("the extra JSON types: %v", err)
+		} else {
+			// A separate blob, not a rewrite of the witness dump: remarshaling
+			// the dump would emit every zero field it left out.
+			fmt.Fprintf(&b, `	var jagoExtraJSON = []byte(%s)
+	extra := map[string]*witness.TypeInfo{}
+	if err := json.Unmarshal(jagoExtraJSON, &extra); err != nil {
+		return nil, nil, fmt.Errorf("the extra JSON types: %%w", err)
+	}
+	if d.Types == nil {
+		d.Types = map[string]*witness.TypeInfo{}
+	}
+	for k, t := range extra {
+		if d.Types[k] == nil {
+			d.Types[k] = t
+		}
+	}
+`, strconv.Quote(string(blob)))
+		}
+	}
+	b.WriteString(`	built, err := witness.Build(d, webjava.JDK(), jagoAccessors())
 	if err != nil {
 		return nil, nil, err
 	}

@@ -1220,8 +1220,17 @@ func (b *builder) beanSer(key string, info *TypeInfo, bean *rt.Bean, acc *BeanAc
 		prop := &rt.Property{Name: p.Name, Type: pt, Get: get}
 		if p.Writer == jacksonSer+"AnyGetterWriter" {
 			// Jackson 2.19 and later list the any-getter among the
-			// properties, where its entries are written.
-			if pt.Kind != rt.KindMap {
+			// properties, where its entries are written. Types are
+			// built in name order, so this bean can be visited before
+			// its map type and the built kind is still unset; the
+			// dump's kind is that same fact.
+			kind := pt.Kind
+			if kind == rt.KindInvalid {
+				if info := b.d.Types[p.Type]; info != nil && info.Kind == "map" {
+					kind = rt.KindMap
+				}
+			}
+			if kind != rt.KindMap {
 				return unsupported(key, "%s: @JsonAnyGetter on a %s", where, p.Type)
 			}
 			prop.AnyGetter = true

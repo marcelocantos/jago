@@ -15,7 +15,6 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"reflect"
 	"sort"
 	"strings"
 
@@ -71,73 +70,6 @@ func jagoRaw(generic string) string {
 	return generic
 }
 
-// jagoClassChain is an exception's class and superclasses, most
-// derived first: classes embed their superclass, so the chain is read
-// from the struct (as rt/tx reads it for rollback rules).
-func jagoClassChain(t java.Throwable) []string {
-	var chain []string
-	v := reflect.ValueOf(t.Self())
-	if !v.IsValid() || v.Kind() != reflect.Pointer {
-		return []string{t.Class_().GetName()}
-	}
-	throwable := reflect.TypeFor[interface {
-		As_Throwable() *java.ThrowableObject
-	}]()
-	classed := reflect.TypeFor[interface{ Class_() *java.Class }]()
-	typ := v.Type().Elem()
-	for typ != nil && typ.Kind() == reflect.Struct {
-		if reflect.PointerTo(typ).Implements(classed) {
-			name := func() (name string) {
-				defer func() {
-					if recover() != nil {
-						name = ""
-					}
-				}()
-				return reflect.New(typ).Interface().(interface{ Class_() *java.Class }).Class_().GetName()
-			}()
-			if name != "" && (len(chain) == 0 || chain[len(chain)-1] != name) {
-				chain = append(chain, name)
-			}
-		}
-		var next reflect.Type
-		for i := 0; i < typ.NumField(); i++ {
-			f := typ.Field(i)
-			if f.Anonymous && f.Type.Kind() == reflect.Struct && reflect.PointerTo(f.Type).Implements(throwable) {
-				next = f.Type
-				break
-			}
-		}
-		typ = next
-	}
-	return chain
-}
-
-// jagoInstanceOf is instanceof by class name: rt/web's own exceptions
-// first, then the Java runtime's throwables by their class chain.
-func jagoInstanceOf(ex any, class string) bool {
-	if web.InstanceOf(ex, class) {
-		return true
-	}
-	t := java.Caught(ex)
-	if t == nil {
-		return false
-	}
-	if class == "java.lang.Throwable" {
-		return true
-	}
-	for _, c := range jagoClassChain(t) {
-		if c == class {
-			return true
-		}
-	}
-	for k := java.GetClass(t); k != nil; k = k.GetSuperclass() {
-		if k.GetName() == class {
-			return true
-		}
-	}
-	return false
-}
-
 func (w *jagoWeb) handlerList(d *web.MVCDump, in []web.MVCHandler) ([]*web.ExceptionHandler, error) {
 	type entry struct {
 		depth int
@@ -157,7 +89,7 @@ func (w *jagoWeb) handlerList(d *web.MVCDump, in []web.MVCHandler) ([]*web.Excep
 		for _, class := range h.Exceptions {
 			class := class
 			entries = append(entries, entry{len(d.ExceptionTypes[class]), &web.ExceptionHandler{
-				Matches: func(ex any) bool { return jagoInstanceOf(ex, class) },
+				Matches: func(ex any) bool { return web.ExceptionInstanceOf(ex, class) },
 				Handle: func(c *web.Ctx, x *web.Raised) {
 					v := impl(c, x.Matched)
 					if h.ResponseStatus != nil {

@@ -908,3 +908,29 @@ paths:
   because rt/web writes it itself (`Ctx.Entity`); the start panicked.
   `TestProblemDetailEntityFromAdvice` (seed variant `advice`, compared
   with the JVM; it fails on the old template).
+
+## G32. A JSON type no handler signature names comes from the witness, through the manifest's describe list
+
+**Question.** petclinic's advice stores `ValidationMessageDto` values
+in a `ProblemDetail` property. The witness describes the types of
+handler returns and `@RequestBody` parameters, so the generated mapper
+had no description of the class, and the write failed at run time
+(the fourth oracle replay, docs/judgement-calls.md J47).
+
+**Decision (the orchestrator's, 11 December 2026).** The manifest
+lists such types under `describe:`. `jago witness -describe` describes
+them with the application's own mapper; stage 5 keeps them (and what
+they reach) in the pruned dump, generates their accessors like any
+other bean, and stops the build when a listed type is missing from
+the facts, naming the witness option. The list is part of the build
+identity. 56bdf653 had synthesised the description from the class
+file instead (`jsonany.go`); that is removed, because it is a second
+implementation of Jackson's introspection and it named Jackson 2's
+serializer for a Jackson 3 application.
+
+**Not done.** The build does not find these types itself: a value of
+an undescribed class reaching the mapper is refused at run time by
+rt/web (501, by name). `TestDescribedTypesAreWitnessed`
+(internal/build) holds the pilot's list to its committed facts; the
+evidence that the generated mapper writes the type is petclinic's
+build and the oracle's fifth replay, not a test in this package.

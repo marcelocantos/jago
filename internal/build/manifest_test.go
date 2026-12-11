@@ -73,3 +73,42 @@ func TestJPAProviderIsNamed(t *testing.T) {
 		}
 	}
 }
+
+// A manifest's describe list (G32) is what the witness was told to
+// describe: every type a pilot's manifest lists is in its committed
+// facts, and a type that is not there is seen to be missing (stage 5
+// then stops the build, naming the witness option).
+func TestDescribedTypesAreWitnessed(t *testing.T) {
+	t.Setenv("JAGO_INPUTS", "/inputs")
+	m, err := LoadManifest("../../pilots/petclinic-rest/jago.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Describe) == 0 {
+		t.Fatal("petclinic's manifest describes nothing: its advice writes ValidationMessageDto where Object is declared")
+	}
+	data, err := os.ReadFile("../../pilots/petclinic-rest/facts/reference.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := &witness.Facts{}
+	if err := json.Unmarshal(data, f); err != nil {
+		t.Fatal(err)
+	}
+	dump, err := loadJSONDump(f.JSON, t.TempDir())
+	if err != nil || dump == nil {
+		t.Fatalf("the JSON dump: %v", err)
+	}
+	for _, d := range m.Describe {
+		if !dumpDescribes(dump, jsonNorm(d)) {
+			t.Errorf("%s is in the manifest's describe list and not in the facts: witness again with -describe", d)
+		}
+		keep := pruneDump(dump, []string{jsonNorm(d)})
+		if len(keep) == 0 {
+			t.Errorf("%s is described and pruned away", d)
+		}
+	}
+	if dumpDescribes(dump, "org.example.NotThere") {
+		t.Error("a type the facts do not describe was found")
+	}
+}

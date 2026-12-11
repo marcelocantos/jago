@@ -2247,3 +2247,151 @@ included cases that passed only because nothing they touched had been
 looked at yet. It is what closing in on a real service looks like when
 the judge is strict, and it is the reason the design puts the oracle
 ahead of everything else.
+
+## J47. The fourth and fifth petclinic replays: every case now differs from the JVM by one statement; a pack's gap had been answering as a Jackson exception; a maker's synthesis is replaced by the witness
+
+**What happened (measured).** The web maker (Grok 4.7) returned
+56bdf653: handler matching no longer panics on a JDK class without
+facts (`web.ExceptionInstanceOf`), and the generator synthesises a
+Jackson bean description for an application `@JsonAnyGetter` class the
+witness had not described. I rebuilt petclinic and ran the oracle
+myself, from now on in a clean checkout of the commit under the
+scratch root (see "Dirty tree" below).
+
+- **Fourth replay** (cv job 2157, tree 56bdf653, build identity
+  `e1ab7851…`, provisional;
+  `pilots/petclinic-rest/reports/replay-2026-12-11d.json`): **FAIL, 0
+  passed, 17 failed, 0 errors.** Thirteen cases differed only by the
+  second startup `select current_catalog` (J46). `owner-create-forbidden`,
+  `owner-create-ack-lost` and `owner-create-commit-dropped` now matched
+  on HTTP: the first half of the maker's fix worked. `owner-create-invalid`
+  and `visit-invalid` still received Boot's error page
+  (`application/json`, a millisecond timestamp). `visit-rollback` was
+  reported for an instant with five significant digits; that was the
+  replay-wide precision test failing because of the error pages, not a
+  defect of its own (it is gone in the fifth replay).
+- The second half of the maker's fix did nothing: the emitted program
+  had no synthesised entry. This was the second fix from that maker
+  that did not close the validation cases, so by the routing rule
+  (escalate on evidence) I took the diagnosis myself. A diagnostic copy
+  of the generated module, with one print added, recorded against the
+  oracle's stand for the one case: writing the advice's `ProblemDetail`
+  failed with `json: no type is registered for a value of Go type
+  *app.ValidationMessageDto found where java.lang.Object is declared`.
+  rt/json reported that as Jackson's `InvalidDefinitionException`,
+  rt/web raised it as `HttpMessageConversionException`, and exception
+  resolution dropped it, as Spring drops an exception a handler
+  raises, and fell back to the error page.
+
+**The defect that mattered.** A pack's own gap had become a Java
+exception that application code and Spring's resolvers can swallow.
+That is the one thing the runtime contract forbids (what a pack does
+not implement fails loudly by name and never silently behaves
+differently), and it was on the shipped path, found by the oracle and
+by nothing else. Decisions, all mine, made as the maker of these
+changes (60be5358, e91211d8):
+
+1. **A gap is refused by name.** rt/json marks its own gaps
+   (`WriteError.NotImplemented`, `Error.NotImplemented`: a value or
+   type the mapper has no description of, a map key type it does not
+   write or read). rt/web answers those 501 with `X-Jago-Not-Converted`
+   and the reason; no exception handler answers for them.
+   *Alternative:* keep them as Jackson exceptions (what Jackson raises
+   for a class it cannot serialise). Rejected: Jackson would have
+   written these values.
+2. **The description comes from the real ObjectMapper, not from a
+   synthesis.** The manifest gains `describe:` (JSON types that
+   converted code writes or reads where no handler signature names
+   them); `jago build` keeps them in the generated mapper and stops if
+   the facts do not describe one; the pilot's witness script passes the
+   list to `jago witness -describe`, which existed. petclinic's
+   reference configuration was witnessed again; the facts changed by
+   that one type (and ports, the pid, the datasource port).
+3. **The maker's synthesis is removed** (`internal/gen/jsonany.go`,
+   436 lines, and its test). It rebuilt Jackson's bean introspection
+   from class files. It fired for no class of petclinic, and the real
+   witness then showed why it could not have been right: petclinic's
+   mapper is Jackson 3, whose serializer for the class is
+   `tools.jackson.databind.ser.UnrolledBeanSerializer`, where the
+   synthesis wrote Jackson 2's `BeanSerializer`. A second
+   implementation of Jackson's introspection is a guess about the
+   library; the design's answer to that is the witness. *Deviation
+   from the maker's result:* redone by the orchestrator. The other
+   half of its commit (`ExceptionInstanceOf`) is used as is.
+4. **`FieldError.getRejectedValue()` of a null property is null.** With
+   the description in place the validation answers were the advice's,
+   and seven exchanges of `owner-create-invalid` still differed:
+   `"rejectedValue": null` where the JVM writes the string `"null"`
+   (the advice computes `Objects.toString(value, "null")`). rt/web held
+   the null String as its sentinel and handed it to translated code as
+   a value. Fixed in rt/web with a test; found by recording the one
+   case against the candidate stand and comparing every exchange with
+   the reference.
+
+**Fifth replay** (cv job 2161, tree e91211d8 in a clean checkout,
+build identity `ca12c2fa…`, provisional;
+`pilots/petclinic-rest/reports/replay-2026-12-11e.json`): **FAIL, 0
+passed, 17 failed, 0 errors.** In all seventeen cases the differences
+the oracle reports are the same one: the Go process's own `select
+current_catalog` at the start of its pool, on its own connection
+(sql, step startup, reads expected 1, actual 2; in `owner-create` and
+`visit-rollback` the same extra statement shown positionally, and in
+`owners-denied` as the statement and its implicit transaction). No
+case differs on the HTTP channel, on a statement or transaction of
+any request step, on final state or on a generated value (the
+precision test: the candidate's instants lost 4 digits against 39
+reference instants, probability 0.616). That includes the write
+(`owner-create`), the rollback (`visit-rollback`), the denied request
+(`owners-denied`), the two induced failures between the write and its
+acknowledgement (`owner-create-ack-lost`, `owner-create-commit-dropped`)
+and the concurrent case.
+
+**This is still FAIL, and I report it as FAIL.** No target changes.
+What it is evidence of: on a corpus service that every maker has
+seen, with sixteen provisional assertions in force, three operations
+produced by the pipeline agree with the JVM on everything the oracle
+compares except a session-setup statement of the second process.
+
+**The question of J46, with one more fact.** I read the oracle's
+classifier (reading is not editing): `oracle/internal/pgwire/classify.go`
+sets aside as housekeeping any statement that calls `current_database(`,
+`current_schema(`, `version(` and their kin. `current_catalog` is the
+SQL-standard keyword for the value `current_database()` returns, and
+it is written without parentheses, so the pattern does not match it.
+The oracle already declines to compare this question when it is asked
+in function form. That is my reading and I have an interest in it; it
+goes to 🎯T17 with J46 and nothing in `oracle/` is touched.
+
+**Dirty tree (a correction to the earlier replays).** The main working
+tree carries the paused translator repair's uncommitted edits (J44) in
+`rt/java` and `internal/translate`, and `jago build` builds what is on
+disk. The first three replays were built from that tree, so their
+"tree" labels (J45, J46) name the commit beneath uncommitted work that
+was compiled into the binary. I noticed when a clean checkout gave a
+different build identity for the same commit. The fourth and fifth
+replays were built and run from a clean checkout. The earlier verdicts
+are not reused for anything.
+
+**Who made, who checked.** The changes of items 1, 2 and 4 are the
+orchestrator's (Claude Mythos 5.2), at the owner's instruction to do
+such work itself while the delegates' windows are hot. They are
+checked by the oracle's replay of the two validation cases and by the
+packs' own suites (`web-test`, cv job 2162, on the clean checkout),
+and by nobody else. They join the list of repairs awaiting an
+independent rerun.
+
+**Residue.**
+- Nothing at build time says that converted code can write a type
+  the mapper has no description of. The gap is found when it is hit
+  (501, by name, with the remedy in the message). A build-time check
+  (a class constructed in the converted closure and stored where
+  `Object` is declared) is not written.
+- `MethodArgumentNotValidException.getMessage()` renders a rejected
+  value that is not a String with Go's `%v`, which is not
+  `ObjectUtils.nullSafeToString`.
+- rt/json's other `ClassDefinition` errors were not audited one by one
+  for being Jackson's or the pack's; I marked the four write sites and
+  two read sites whose text says the pack does not know the type.
+
+**Reversal cost.** Low. The refusal is two fields and one branch in
+each pack; the describe list is one manifest key.

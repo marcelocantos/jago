@@ -43,6 +43,31 @@ item is one of two:
 | `owner-create-readback`, `owner-create-unknown-field`, `owner-create-content-type`, `visit-ok`, `visit-unknown-owner`, `owner-create-concurrent` | sql, at `/reads`: expected 2 (4), actual 3 (5) | the same extra `select current_catalog` |
 | `owner-create-invalid`, `owner-create-forbidden`, `visit-invalid`, `owner-create-ack-lost`, `owner-create-commit-dropped` | http, item 0, at `/headers/Content-Type`: expected `"application/problem+json"`, actual `"application/json"` | the advice's `ResponseEntity<ProblemDetail>`, written by rt/web (`Ctx.Entity` → `writeProblem` → `selectMediaType`) for a request with no `Accept`: Spring's Jackson converter produces `application/problem+json` for a ProblemDetail. rt/web. Also on these: the body's `timestamp` (the advice's `Instant.now()`) has millisecond precision written with nine digits (`…17.687000000Z`) where the reference has six: rt/java's clock and rt/json's instant format. |
 
+**Later replays.** The table above is the second replay. The third
+([reports/replay-2026-12-11c.json](reports/replay-2026-12-11c.json))
+was ERROR, 0 passed, 16 failed, 1 error. The fourth
+([reports/replay-2026-12-11d.json](reports/replay-2026-12-11d.json),
+tree 56bdf653) and fifth
+([reports/replay-2026-12-11e.json](reports/replay-2026-12-11e.json),
+cv job 2161, tree e91211d8, build identity `ca12c2fa…`, provisional)
+were built and run from a clean checkout of the commit: both **FAIL, 0
+passed, 17 failed, 0 errors**. In the fifth the only difference the
+oracle reports, in every case, is the Go process's own `select
+current_catalog` when its pool starts (sql, step startup, reads
+expected 1, actual 2): the hybrid stand has two processes with a
+driver each, and the JVM beside the binary has already asked. Nothing
+differs on HTTP, on the statements and transactions of any request
+step, on final state or on generated values. Whether that statement is
+driver housekeeping, as `select current_schema()` and
+`current_database()` already are for the oracle, is a question for the
+oracle's maker and reviewer (target T17), not decided here
+([docs/judgement-calls.md](../../docs/judgement-calls.md) J46, J47).
+
+[jago.yaml](jago.yaml) lists one type under `describe:`
+(`ValidationMessageDto`, which the advice stores in a `ProblemDetail`
+property); [witness-variants.sh](witness-variants.sh) passes the list
+to `jago witness -describe`.
+
 ## The wiring check (T8)
 
 [reports/t8-wiring.json](reports/t8-wiring.json) is the output of

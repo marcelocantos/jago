@@ -2914,3 +2914,14 @@ found zero blocking path differences on both seeds (424242 and 20261211,
 30,087 agree and two have the same exception class but different text.
 The test does not identify the two inputs. No admit or deny difference
 was recorded. These are bounded comparisons and do not accept the pack.
+
+## J59. The sixteen PetClinic assertions stay provisional
+
+Astra reviewed the Opus generator maker's proposals against the stored
+JVM facts and the clerk's second, fifth and sixth reports. The evidence
+and per-assertion findings are in docs/reviews/petclinic-participant-check.md.
+One omission is contradicted by startup behaviour. The other fifteen
+lack a passing replay. I chose to leave the decisions file intact,
+including the historical claim. Marking any accepted on HTTP alone
+would ignore the SQL and transaction channels. A new review after a
+passing oracle run can replace this disposition at no product cost.

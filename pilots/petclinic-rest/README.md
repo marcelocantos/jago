@@ -12,11 +12,11 @@ clerk's suite and reference are in
 | File | What |
 |---|---|
 | [jago.yaml](jago.yaml) | the manifest: the census checkout and jar (read only), the clerk's reference configuration |
-| [decisions.yaml](decisions.yaml) | keep-on-java for every operation, the region constraint `petclinic.security.enable=true`, three condition assertions (stale while nothing converts) |
+| [decisions.yaml](decisions.yaml) | three operations selected for conversion, 16 provisional participant assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
 | [facts/reference.json](facts/reference.json) | the witness boot of the reference configuration (PostgreSQL 18.3 in a `jago-gen` container) |
 | [stand-go.yaml](stand-go.yaml) | the candidate stand: `jago hybrid` with the generated binary in front of the jar |
 | [reports/reference-proxy-only.json](reports/reference-proxy-only.json) | the clerk's suite against that stand, nothing converted |
-| [reports/t8-wiring.json](reports/t8-wiring.json) | the wiring check against seven witness boots |
+| [reports/t8-wiring.json](reports/t8-wiring.json) | the provisional binary checked against five witness boots |
 
 ## Result
 
@@ -74,15 +74,15 @@ to `jago witness -describe`.
 `TestPetclinicWiringReportIsCurrent` (internal/build): the provisional
 build of [jago.yaml](jago.yaml) checked over the five witness boots of
 [witness-variants.sh](witness-variants.sh) ([facts/variants](facts/variants)).
-While rt/json refuses the application's `ObjectMapper` no binary exists,
-so the report is the in-process form, with conditions a pack implements
-in Go answered by the facts being checked; it says so in every case.
+The test starts the generated binary with `--jago.beans` and each boot's
+arguments. The binary evaluates the conditions. The recorded JVM facts
+supply the comparison. A current report can still show disagreement.
 
 | Configuration | Verdict |
 |---|---|
-| reference | differs: Spring 43 beans in scope, Go 29, 28 equal. The 21 application beans of operations left on Java are not in the Go wiring; `springSecurityFilterChain` has no factory method in Spring 7.2's registry, while the static universe reads `WebSecurityConfiguration#springSecurityFilterChain` |
-| `spring.threads.virtual.enabled=true` | differs: the same 22 |
-| `management.server.port=9090` | differs: the same 22 |
+| reference | Spring has 43 beans in scope. Go registers 28 and 27 agree. Spring alone registers 22. Its registry lists no factory for `springSecurityFilterChain`, while Go reports `WebSecurityConfiguration#springSecurityFilterChain`. |
+| `spring.threads.virtual.enabled=true` | The same 23 differences remain. |
+| `management.server.port=9090` | The same 23 differences remain. |
 | `spring.jpa.open-in-view=true` | refused: `spring.jpa.open-in-view` is `true`, allowed `false` (G4) |
 | `petclinic.security.enable=false` | refused: `petclinic.security.enable` is `false`, allowed `true` |
 

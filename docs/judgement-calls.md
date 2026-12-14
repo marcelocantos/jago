@@ -2855,3 +2855,27 @@ DefaultClientResources and StdScheduler. Neither replay supplies the
 independent mechanism inventory or per-configuration callbacks in
 J32 and 🎯T15. This is a maker rerun of the independent reviewer's
 case. No acceptance claim.
+
+## J56. Require the actual PetClinic REST binary in the wiring report
+
+**Question.** Is the in-process result still the most the demonstration
+can measure? No. With the mapper repair the provisional binary builds.
+Astra changed TestPetclinicWiringReportIsCurrent to require it and pass
+it to CheckWiring. Falling back to the in-process answer can borrow
+condition results from the reference. Reversing this local test change
+is easy but would lose independent evaluation.
+
+**Measured.** cv 4111 regenerated the report. The build suite in cv
+4114 checked it again without the update flag. In reference, virtual
+threads and management-port the binary reports 28 beans, 27 equal to
+Spring, with 22 absent and a factory difference on
+springSecurityFilterChain. Open-in-view and security-off refuse with
+the offending key and allowed value. These are five recorded JVM boots.
+A reproducible report is evidence of disagreement.
+
+Reitti remains the actual pilot. With its default facts and matching
+jar b8b2bbc8, jago candidates registers 739 of 749 beans, with ten
+absent under DataRedisRepositoriesRegistrar. The static candidates are
+not generated wiring. Copying the ten names from the facts or counting
+the PetClinic demo as the pilot would answer a different question.
+🎯T8 remains open. No decision or oracle was changed.

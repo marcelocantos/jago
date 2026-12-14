@@ -1,0 +1,10 @@
+true
+7
+java.time.Clock$SystemClock
+java.time.Clock$FixedClock
+java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock
+java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock
+true
+-3:4000000001
+1
+java.lang.NegativeArraySizeException: -2

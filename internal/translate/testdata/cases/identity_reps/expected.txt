@@ -1,0 +1,16 @@
+empty arrays false true false false false false true false true true
+other empties false false true
+arrays false true false false true
+array set 4 true false true false
+array map 3 a2 b e1 null false
+array list true false 1 -1 false 2
+capturing false false true 232
+non-capturing one site true
+non-capturing two sites false true
+static refs two sites false true
+bound refs false true 4
+function set 5 true false true 4
+listeners 2 1 true
+boxes true false true true true true true false
+enums true false
+records false true true

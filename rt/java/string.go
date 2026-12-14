@@ -585,7 +585,7 @@ func StringReplace(s string, target, repl any) string {
 }
 
 // StringToCharArray is String.toCharArray.
-func StringToCharArray(s string) []uint16 { return units(s) }
+func StringToCharArray(s string) []uint16 { return ownArray(units(s)) }
 
 // StringValueOfChars is String.valueOf(char[]) and new String(char[]).
 func StringValueOfChars(u []uint16) string {
@@ -699,7 +699,7 @@ func StringSplit(s, regex string) []string { return StringSplitLimit(s, regex, 0
 // StringSplitLimit is String.split(regex, limit).
 func StringSplitLimit(s, regex string, limit int32) []string {
 	argNamed(regex, "Cannot invoke \"String.length()\" because \"regex\" is null")
-	return PatternCompile(regex).split(s, limit)
+	return ownArray(PatternCompile(regex).split(s, limit))
 }
 
 // StringMatches is String.matches(regex).
@@ -753,7 +753,7 @@ func CharSequenceIsEmpty(cs any) bool { return CharSequenceLength(cs) == 0 }
 // NewStringArray is `new String[n]`: every element is null.
 func NewStringArray(n int32) []string {
 	checkArrayLength(n)
-	a := make([]string, n)
+	a := mkArray[string](int(n))
 	for i := range a {
 		a[i] = NullString
 	}

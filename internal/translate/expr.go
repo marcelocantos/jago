@@ -1370,25 +1370,32 @@ func (f *fn) newArray(n *frontend.Node) (string, *jtype) {
 			}
 			parts[i] = f.ordered(f.exprAs(e, t.elem), e, inits[i+1:]...)
 		}
+		if len(parts) == 0 {
+			// An empty array has an identity of its own (D87).
+			return "java.OwnArray(" + g + "{})", t
+		}
 		return g + "{" + strings.Join(parts, ", ") + "}", t
 	}
 	dims := n.Children("dimensions")
 	if len(dims) == 0 {
-		return g + "{}", t
+		return "java.OwnArray(" + g + "{})", t
 	}
-	// Each dimension is evaluated once, left to right.
+	// Each dimension is evaluated once, left to right, and its value
+	// kept; then all are checked for a negative length, then the arrays
+	// are made (JLS 15.10.2, the multianewarray instruction).
 	var pre string
 	names := make([]string, len(dims))
-	simple := true
 	for i, d := range dims {
 		code := f.exprAs(d, tInt)
-		if f.effectFree(d) {
+		if len(dims) == 1 {
 			names[i] = code
 			continue
 		}
-		simple = false
 		names[i] = f.temp("d")
-		pre += names[i] + " := " + code + "; "
+		pre += "var " + names[i] + " int32 = " + code + "; "
+	}
+	if len(dims) > 1 {
+		pre += "java.CheckDims(" + strings.Join(names, ", ") + "); "
 	}
 	var build func(t *jtype, i int) string
 	build = func(t *jtype, i int) string {
@@ -1402,7 +1409,7 @@ func (f *fn) newArray(n *frontend.Node) (string, *jtype) {
 		return "java.NewArray2(" + names[i] + ", func() " + f.tr.goType(elem) + " { return " + build(elem, i+1) + " })"
 	}
 	code := build(t, 0)
-	if simple {
+	if pre == "" {
 		return code, t
 	}
 	return "func() " + g + " { " + pre + "return " + code + " }()", t

@@ -213,7 +213,7 @@ func (c *Class) ToString() string {
 }
 
 // Equals is identity: there is one Class per name.
-func (c *Class) Equals(other any) bool { return other == any(c) }
+func (c *Class) Equals(other any) bool { return Same(other, any(c)) }
 
 // module is the text the JVM uses for the class's module and loader.
 func (c *Class) module() string {

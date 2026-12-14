@@ -5,6 +5,7 @@ package translate
 
 import (
 	"fmt"
+	"go/token"
 	"sort"
 	"strconv"
 	"strings"
@@ -320,11 +321,8 @@ var reservedMembers = map[string]bool{
 
 // goIdent makes a Java identifier a Go one.
 func goIdent(name string) string {
-	if strings.ContainsRune(name, '$') {
-		name = strings.ReplaceAll(name, "$", "_S_")
-	}
-	if goKeywords[name] {
-		return name + "_"
+	if !token.IsIdentifier(name) || goKeywords[name] || strings.HasPrefix(name, "j0") {
+		return escapedIdent(name)
 	}
 	return name
 }
@@ -342,9 +340,15 @@ func goIdent(name string) string {
 // unescaped one (none of those begins with "j0"), so two Java names never
 // meet, and no Java name meets a generated one.
 func memberIdent(name string) string {
-	if !generatedShape(name) && !goKeywords[name] {
+	if !generatedShape(name) && !goKeywords[name] && token.IsIdentifier(name) {
 		return name
 	}
+	return escapedIdent(name)
+}
+
+// Java also accepts currency symbols and combining marks. Encode each
+// non-Go rune between delimiters, escaping literal underscores first.
+func escapedIdent(name string) string {
 	var b strings.Builder
 	b.WriteString("j0")
 	for _, r := range name {
@@ -354,7 +358,11 @@ func memberIdent(name string) string {
 		case '$':
 			b.WriteString("_S")
 		default:
-			b.WriteRune(r)
+			if unicode.IsLetter(r) || unicode.IsDigit(r) {
+				b.WriteRune(r)
+			} else {
+				fmt.Fprintf(&b, "_x%xz", r)
+			}
 		}
 	}
 	return b.String()
@@ -378,7 +386,7 @@ func mangleType(t *jtype) string {
 		return mangleType(t.elem) + "Arr"
 	case 'L':
 		s := t.name[strings.LastIndexByte(t.name, '/')+1:]
-		return strings.ReplaceAll(s, "$", "_")
+		return goIdent(strings.ReplaceAll(s, "$", "_"))
 	}
 	if n, ok := primJava[t.k]; ok {
 		return n

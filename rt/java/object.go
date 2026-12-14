@@ -49,7 +49,7 @@ func (o *Object) InitObject() {}
 func (o *Object) As_Object() *Object { return o }
 
 // Equals is Object.equals: identity.
-func (o *Object) Equals(other any) bool { return o.self == other }
+func (o *Object) Equals(other any) bool { return Same(o.self, other) }
 
 var identitySeq atomic.Uint32
 
@@ -251,7 +251,7 @@ func CastIf(x any, is func(any) bool, class string) any {
 // IsNumber is `instanceof Number`.
 func IsNumber(x any) bool {
 	switch x.(type) {
-	case *int32, *int64, *float64, *float32, *int16, *int8, *BigDecimal, *BigInteger:
+	case *int32, *int64, *float64, *float32, *int16, *int8, *BigDecimal, *BigInteger, *AtomicInteger, *AtomicLong, *LongAdder:
 		return true
 	}
 	return false
@@ -353,41 +353,76 @@ func Equals(a, b any) bool {
 	case nil:
 		panic(NewNullPointerException(NullString))
 	}
+	checkOverride(a, "equals")
 	return Same(a, b)
 }
 
-// Same is reference equality between two interface values. Arrays and
-// funcs, which Go cannot compare with ==, compare by address.
+// eface is the layout of an interface value: its dynamic type and its
+// data word.
+type eface struct{ typ, data unsafe.Pointer }
+
+// zerobase is where Go puts every zero-sized allocation: an empty slice
+// made with capacity 0 points there whoever made it.
+var zerobase = reflect.ValueOf(make([]byte, 0)).Pointer()
+
+// Same is reference equality (Java's == on references) between two
+// interface values (D87). A Java object is a pointer and compares as
+// one. An array is a slice: two are the same array when they share
+// their first element's address and their length; every empty array the
+// translator and the runtime's array factories make has storage of its
+// own (capacity 1), and two empty arrays without it (made where nothing
+// gave them storage) cannot be told apart, which is refused by name.
+// A lambda or method reference is a func: two are the same when they
+// are the same closure (Go allocates one per evaluation of a capturing
+// lambda, a bound method reference or a per-site adapter; a
+// non-capturing lambda is one static closure per expression, as HotSpot
+// caches one instance per call site). A String has no identity (D27).
 func Same(a, b any) bool {
-	if a == nil || b == nil {
-		return a == nil && b == nil
-	}
-	ta, tb := reflect.TypeOf(a), reflect.TypeOf(b)
-	if ta != tb {
+	ea, eb := (*eface)(unsafe.Pointer(&a)), (*eface)(unsafe.Pointer(&b))
+	if ea.typ != eb.typ {
 		return false
 	}
-	switch ta.Kind() {
-	case reflect.Slice, reflect.Func:
+	if ea.typ == nil {
+		return true
+	}
+	t := reflect.TypeOf(a)
+	switch t.Kind() {
+	case reflect.Pointer, reflect.Chan, reflect.UnsafePointer:
+		return ea.data == eb.data
+	case reflect.Func, reflect.Map:
+		// The data word of a func is its closure; of a map, its header.
+		return ea.data == eb.data
+	case reflect.Slice:
 		va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
-		if ta.Kind() == reflect.Slice && va.Len() != vb.Len() {
+		pa, pb := va.Pointer(), vb.Pointer()
+		if va.Len() != vb.Len() || pa != pb {
 			return false
 		}
-		return va.Pointer() == vb.Pointer()
+		if va.Len() == 0 && pa == zerobase && va.Cap() == 0 && vb.Cap() == 0 {
+			panic(&Unsupported{What: "== on two empty arrays the runtime made without storage of their own (" + t.String() + "): their identity is not kept", Decision: "D87"})
+		}
+		return true
 	case reflect.String:
-		// Java compares String references; two equal strings from
-		// different expressions are different objects there. Go has no
-		// string identity, so equal contents are the same reference.
-		return a == b
+		return a == b // same:ok
 	}
-	return a == b
+	if t.Comparable() {
+		return a == b // same:ok
+	}
+	return ea.data == eb.data
+}
+
+// Unsupported is a refusal at run time of something the runtime cannot
+// reproduce: a Go panic outside Java's exception hierarchy, which no
+// catch reaches; the process stops with exit status 2 (D83, D87).
+type Unsupported struct{ What, Decision string }
+
+func (u *Unsupported) Error() string {
+	return "jago: " + u.What + " is not supported (" + u.Decision + ")"
 }
 
 // ObjectsEquals is java.util.Objects.equals.
 func ObjectsEquals(a, b any) bool {
-	if a == nil || b == nil {
-		return a == nil && b == nil
-	}
-	return Equals(a, b)
+	return Same(a, b) || (a != nil && Equals(a, b))
 }
 
 // HashCode is x.hashCode(). The caller has checked x for null.
@@ -417,6 +452,7 @@ func HashCode(x any) int32 {
 	case nil:
 		panic(NewNullPointerException(NullString))
 	}
+	checkOverride(x, "hashCode")
 	return identityHash(x)
 }
 
@@ -454,8 +490,11 @@ func IdentityHashCode(x any) int32 {
 func identityHash(x any) int32 {
 	v := reflect.ValueOf(x)
 	switch v.Kind() {
-	case reflect.Pointer, reflect.Slice, reflect.Func, reflect.Map:
+	case reflect.Pointer, reflect.Slice, reflect.Map:
 		return int32(uint32(v.Pointer()>>3) & 0x7fffffff)
+	case reflect.Func:
+		// The closure, not the code: two captures of one lambda differ.
+		return int32(uint32(uintptr((*eface)(unsafe.Pointer(&x)).data)>>3) & 0x7fffffff)
 	}
 	return 0
 }
@@ -487,6 +526,7 @@ func ToString(x any) string {
 	case nil:
 		panic(NewNullPointerException(NullString))
 	}
+	checkOverride(x, "toString")
 	return GetClass(x).GetName() + "@" + IntToHexString(identityHash(x))
 }
 
@@ -578,7 +618,7 @@ func (n *NotTranslated) Error() string { return "jago: not translated: " + n.Wha
 // null.
 func AsPtr[I comparable, T any](x I, as func(I) *T) *T {
 	var zero I
-	if x == zero {
+	if Same(x, zero) {
 		return nil
 	}
 	return as(x)
@@ -760,7 +800,12 @@ func checkOverride(x any, m string) {
 		return
 	}
 	if c, ok := x.(interface{ Class_() *Class }); ok {
-		if n := c.Class_().name; deniedObjectOverrides[n+"#"+m] {
+		n := c.Class_().name
+		// The model records Clock's overrides on the abstract class.
+		if _, clock := x.(*Clock); clock {
+			n = clockClass.name
+		}
+		if deniedObjectOverrides[n+"#"+m] {
 			panic(&NotModelled{What: n + "." + m + "()"})
 		}
 	}

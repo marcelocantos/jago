@@ -2925,3 +2925,47 @@ lack a passing replay. I chose to leave the decisions file intact,
 including the historical claim. Marking any accepted on HTTP alone
 would ignore the SQL and transaction channels. A new review after a
 passing oracle run can replace this disposition at no product cost.
+
+## J60. Finish the paused fourth-round translator repair
+
+**Ownership and scope.** Opus 5.5 made the class-initialisation change
+(2727f362) and left the partial identity repair. Codex Astra resumed
+that work on the owner's instruction. I kept the landed initialisation
+code and did not reapply the old scratch patch. I did not launch a fifth
+acceptance review. Grok 4.7 on the Grok account was asked to run the
+fourth reviewer's existing programs independently. The J42 rejection
+still governs. The new controls measure the repair and do not enter the
+old unseen denominator.
+
+**Choice.** Preserve the array and function representations. Give empty
+arrays distinct storage and use closure identity for functions, including
+map keys. This depends on the gc interface layout. Boxing both everywhere
+would be a costly ABI change. The type-aware comparison check exempts
+named singleton values, not arbitrary zero-size objects. Lost array
+identity and incompatible erased array generators stop by name instead
+of manufacturing a Java answer. D87 records this boundary. Use the same
+override refusal after erasure, including the default dispatch branch.
+Keep the concrete clock and lock names, reuse each lock view, support
+atomic Number dispatch, short-circuit Objects.equals, capture dimensions
+once before checking and escape Java-only identifier characters. These
+are local repairs except that spelling changes require regeneration.
+Do not simulate a particular HotSpot stack budget or assume JDK 25
+transcripts match 21. Both are documented limits.
+
+**Evidence discipline.** JDK 21 recorded identity_reps, dispatch_reps
+and atomic_join in a5aaf610. cv 4108 exercised the controls. cv 4109
+found an instrumentation-specific identity failure. Rewrapping the
+same closure on every use changed its identity. Cache a single adapter
+per closure, type and member for the life of a coverage case process.
+Retaining that small graph in a short-lived process is preferable to
+changing the production result for the gate. Reject failed baselines
+before writing the table and reject duplicate or malformed evidence.
+cv 4113 regenerated the 2,172 rows with Java 25 enabled, changing 13
+witness selections. These are mutation-sensitive observations, never
+certification of entire member contracts. The coverage and replay
+workers now respect the selected Go parallelism.
+
+cv 4113 then passed make translate-test (vet, the full translator suite
+in 677.196 seconds and rt/java in 16.616 seconds). This checks the
+recorded corpus, generators and member evidence in addition to the
+three new controls. It does not change the review verdict.

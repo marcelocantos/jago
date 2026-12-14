@@ -30,7 +30,7 @@ func maskNull(v any) any {
 }
 
 func unmaskNull(v any) any {
-	if v == enumNull {
+	if Same(v, enumNull) {
 		return nil
 	}
 	return v
@@ -97,7 +97,7 @@ func (m *EnumMap) ContainsKey(key any) bool {
 func (m *EnumMap) ContainsValue(v any) bool {
 	v = maskNull(v)
 	for _, x := range m.vals {
-		if x != nil && (x == v || Equals(v, x)) {
+		if x != nil && (Same(x, v) || Equals(v, x)) {
 			return true
 		}
 	}
@@ -136,7 +136,7 @@ func (m *EnumMap) containsMapping(key, value any) bool {
 	return m.isValidKey(key) && eqMasked(maskNull(value), m.vals[ordinalOf(key)])
 }
 
-func eqMasked(a, b any) bool { return b != nil && (a == b || Equals(a, b)) }
+func eqMasked(a, b any) bool { return b != nil && (Same(a, b) || Equals(a, b)) }
 
 func (m *EnumMap) removeMapping(key, value any) bool {
 	if !m.isValidKey(key) {
@@ -183,7 +183,7 @@ func (m *EnumMap) Clear() {
 }
 
 func (m *EnumMap) Equals(o any) bool {
-	if o == any(m) {
+	if Same(o, any(m)) {
 		return true
 	}
 	if em, ok := o.(*EnumMap); ok {
@@ -192,7 +192,7 @@ func (m *EnumMap) Equals(o any) bool {
 		}
 		for i, ours := range m.vals {
 			his := em.vals[i]
-			if his != ours && (his == nil || !Equals(his, ours)) {
+			if !Same(his, ours) && (his == nil || !Equals(his, ours)) {
 				return false
 			}
 		}
@@ -223,7 +223,7 @@ func (m *EnumMap) HashCode() int32 {
 	for i, x := range m.vals {
 		if x != nil {
 			vh := int32(0)
-			if x != enumNull {
+			if !Same(x, enumNull) {
 				vh = HashCode(x)
 			}
 			h += HashCode(m.universe[i]) ^ vh
@@ -339,7 +339,7 @@ func (e *enumMapEntry) SetValue(v any) any {
 }
 func (e *enumMapEntry) Equals(o any) bool {
 	if e.index < 0 {
-		return o == any(e)
+		return Same(o, any(e))
 	}
 	x, ok := o.(MapEntry)
 	if !ok {
@@ -347,7 +347,7 @@ func (e *enumMapEntry) Equals(o any) bool {
 	}
 	ours := unmaskNull(e.m.vals[e.index])
 	his := x.GetValue()
-	return x.GetKey() == e.m.universe[e.index] && (ours == his || ours != nil && Equals(ours, his))
+	return Same(x.GetKey(), e.m.universe[e.index]) && (Same(ours, his) || ours != nil && Equals(ours, his))
 }
 func (e *enumMapEntry) HashCode() int32 {
 	if e.index < 0 {
@@ -360,7 +360,7 @@ func (e *enumMapEntry) HashCode() int32 {
 		panic(NewNullPointerException(`Cannot invoke "Object.hashCode()" because "this.vals[index]" is null`))
 	}
 	vh := int32(0)
-	if v != enumNull {
+	if !Same(v, enumNull) {
 		vh = HashCode(v)
 	}
 	return HashCode(e.m.universe[e.index]) ^ vh
@@ -410,7 +410,7 @@ func (v *enumMapView) Remove(o any) bool {
 	case viewValues:
 		o = maskNull(o)
 		for i, x := range v.m.vals {
-			if x != nil && (x == o || Equals(o, x)) {
+			if x != nil && (Same(x, o) || Equals(o, x)) {
 				v.m.vals[i] = nil
 				v.m.size--
 				return true
@@ -473,7 +473,7 @@ func (v *enumMapView) Stream() *Stream             { return streamOfIterable(v) 
 func (v *enumMapView) ForEach(f Consumer)          { iterableForEach(v, f) }
 func (v *enumMapView) Equals(o any) bool {
 	if v.kind == viewValues {
-		return o == any(v)
+		return Same(o, any(v))
 	}
 	return abstractSetEquals(v, o)
 }

@@ -35,7 +35,8 @@ import (
 // that uses it agrees with the JVM unmutated and disagrees with it when
 // the member is mutated: skipped (the call is not made, its zero value is
 // returned) or perturbed (its result changed). Then the comparison would
-// fail if the member's result, effect or exception were wrong:
+// fail for this mutation. This does not certify other inputs or all
+// effects of the member:
 //
 //   - gen: a generator's seed (the family and seed are named);
 //   - case: a hand-recorded differential case;
@@ -233,7 +234,7 @@ func TestJDKCoverage(t *testing.T) {
 	parallel := func(jobs []job, do func(job)) {
 		ch := make(chan job)
 		var wg sync.WaitGroup
-		for w := 0; w < max(2, runtime.NumCPU()/2); w++ {
+		for w := 0; w < min(runtime.GOMAXPROCS(0), max(2, runtime.NumCPU()/2)); w++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
@@ -267,6 +268,9 @@ func TestJDKCoverage(t *testing.T) {
 		j.r.used = readCover(cover)
 	})
 
+	if t.Failed() {
+		t.Fatal("unmutated programs failed, refusing to generate or check evidence")
+	}
 	users := map[string][]*covRun{}
 	for _, r := range runs {
 		for ref := range r.used {
@@ -428,7 +432,17 @@ func checkCoverageTable(t *testing.T, pm *packs.Model, runs []*covRun, work stri
 			t.Errorf("%s: %s has no evidence (%s): run with JAGO_WRITE_COVERAGE=1", coverageTable, f[0], f[1])
 			continue
 		}
-		rows[f[0]] = row{f[0], f[1], f[2][:i], f[2][i+1:]}
+		if _, duplicate := rows[f[0]]; duplicate {
+			t.Fatalf("%s: duplicate member %s", coverageTable, f[0])
+		}
+		source, mode := f[2][:i], f[2][i+1:]
+		if mode != "skip" && mode != "perturb" {
+			t.Fatalf("%s: %s has unknown mutation %q", coverageTable, f[0], mode)
+		}
+		if (f[1] != "case" && f[1] != "case25" && f[1] != "gen") || !strings.HasPrefix(source, f[1]+" ") {
+			t.Fatalf("%s: inconsistent evidence %q", coverageTable, l)
+		}
+		rows[f[0]] = row{f[0], f[1], source, mode}
 	}
 	bySource := map[string]*covRun{}
 	for _, r := range runs {

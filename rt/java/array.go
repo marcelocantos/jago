@@ -49,13 +49,46 @@ func checkArrayLength(n int32) {
 // Go's zero value.
 func NewArray[T any](n int32) []T {
 	checkArrayLength(n)
+	return mkArray[T](int(n))
+}
+
+// mkArray makes a Java array of n elements. An empty one gets storage
+// of its own (capacity 1), so that it has an identity (Same, D87): Go
+// puts every zero-sized allocation at one address.
+func mkArray[T any](n int) []T {
+	if n == 0 {
+		return make([]T, 0, 1)
+	}
 	return make([]T, n)
+}
+
+// ownArray gives an empty array made elsewhere (a literal, an append to
+// nothing) storage of its own; null stays null.
+func ownArray[S ~[]E, E any](a S) S {
+	if a != nil && len(a) == 0 && cap(a) == 0 {
+		return make(S, 0, 1)
+	}
+	return a
+}
+
+// OwnArray is ownArray for generated code: an empty array literal.
+func OwnArray[S ~[]E, E any](a S) S { return ownArray(a) }
+
+// CheckDims is the multianewarray instruction's check: every dimension
+// given, in order, before anything is allocated (so `new int[0][-2]`
+// fails though no inner array is made).
+func CheckDims(dims ...int32) {
+	for _, d := range dims {
+		if d < 0 {
+			panic(NewNegativeArraySizeException(IntToString(d)))
+		}
+	}
 }
 
 // NewArray2 is `new T[n][m]`. leaf builds each innermost array.
 func NewArray2[T any](n int32, leaf func() []T) [][]T {
 	checkArrayLength(n)
-	a := make([][]T, n)
+	a := mkArray[[]T](int(n))
 	for i := range a {
 		a[i] = leaf()
 	}
@@ -64,7 +97,7 @@ func NewArray2[T any](n int32, leaf func() []T) [][]T {
 
 // ArrayClone is array.clone().
 func ArrayClone[T any](a []T) []T {
-	out := make([]T, len(a))
+	out := mkArray[T](len(a))
 	copy(out, a)
 	return out
 }
@@ -104,7 +137,7 @@ func arrayCopyCheck(src any, sl, srcPos int32, dst any, dl, dstPos, length int32
 // ArraysCopyOf is Arrays.copyOf.
 func ArraysCopyOf[T any](a []T, n int32, fill T) []T {
 	checkArrayLength(n)
-	out := make([]T, n)
+	out := mkArray[T](int(n))
 	k := copy(out, a)
 	for i := k; i < len(out); i++ {
 		out[i] = fill
@@ -119,7 +152,7 @@ func ArraysCopyOfRange[T any](a []T, from, to int32, fill T) []T {
 		panic(NewNullPointerException(NullString))
 	}
 	if from == 0 && int(to) == len(a) {
-		out := make([]T, len(a))
+		out := mkArray[T](len(a))
 		copy(out, a)
 		return out
 	}
@@ -128,7 +161,7 @@ func ArraysCopyOfRange[T any](a []T, from, to int32, fill T) []T {
 	}
 	newLength := to - from
 	checkArrayLength(newLength)
-	out := make([]T, newLength)
+	out := mkArray[T](int(newLength))
 	for k := range out {
 		out[k] = fill
 	}
@@ -495,9 +528,9 @@ func generated[S ~[]E, E any](gen IntFunction, n int32) S {
 	case S:
 		return v
 	}
-	// An array of another element type: the store of the first element
-	// is the ArrayStoreException on the JVM.
-	return nil
+	// Erasure can hide the actual component type. Returning nil here
+	// would fabricate a catchable NullPointerException.
+	panic(&Unsupported{What: fmt.Sprintf("toArray(IntFunction) returning %s through an erased array type", GetClass(arr).GetName()), Decision: "D87"})
 }
 
 // CollectionToArrayGen is Collection.toArray(IntFunction): the

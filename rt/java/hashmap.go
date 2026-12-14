@@ -256,13 +256,13 @@ func (m *hashMapBase) getNode(key any) *hashNode {
 	}
 	h := spread(key)
 	if first := m.table[int(h)&(len(m.table)-1)]; first != nil && first.tree {
-		if first.hash == h && (first.key == key || key != nil && keyEquals(key, first.key)) {
+		if first.hash == h && (Same(first.key, key) || key != nil && keyEquals(key, first.key)) {
 			return first
 		}
 		return first.getTreeNode(h, key)
 	}
 	for e := m.table[int(h)&(len(m.table)-1)]; e != nil; e = e.next {
-		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
+		if e.hash == h && (Same(e.key, key) || key != nil && keyEquals(key, e.key)) {
 			return e
 		}
 	}
@@ -296,7 +296,7 @@ func (m *hashMapBase) GetOrDefault(key, def any) any {
 
 func (m *hashMapBase) ContainsValue(v any) bool {
 	for e := m.first(); e != nil; e = m.following(e) {
-		if e.value == v || v != nil && e.value != nil && Equals(v, e.value) {
+		if Same(e.value, v) || v != nil && e.value != nil && Equals(v, e.value) {
 			return true
 		}
 	}
@@ -408,7 +408,7 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 	switch {
 	case p == nil:
 		m.table[i] = m.newNode(h, key, value, nil)
-	case p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)):
+	case p.hash == h && (Same(p.key, key) || key != nil && keyEquals(key, p.key)):
 		e = p
 	case p.tree:
 		e = m.putTreeVal(p, h, key, value)
@@ -421,7 +421,7 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 				}
 				break
 			}
-			if q := p.next; q.hash == h && (q.key == key || key != nil && keyEquals(key, q.key)) {
+			if q := p.next; q.hash == h && (Same(q.key, key) || key != nil && keyEquals(key, q.key)) {
 				e = q
 				break
 			}
@@ -510,13 +510,13 @@ func (m *hashMapBase) removeNodeHash(h int32, key any, matchValue bool, value an
 	}
 	var node, prev *hashNode
 	switch {
-	case p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)):
+	case p.hash == h && (Same(p.key, key) || key != nil && keyEquals(key, p.key)):
 		node = p
 	case p.tree:
 		node = p.getTreeNode(h, key)
 	default:
 		for e := p.next; e != nil; p, e = e, e.next {
-			if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
+			if e.hash == h && (Same(e.key, key) || key != nil && keyEquals(key, e.key)) {
 				node, prev = e, p
 				break
 			}
@@ -525,7 +525,7 @@ func (m *hashMapBase) removeNodeHash(h int32, key any, matchValue bool, value an
 	if node == nil {
 		return nil
 	}
-	if matchValue && !(node.value == value || value != nil && Equals(value, node.value)) {
+	if matchValue && !(Same(node.value, value) || value != nil && Equals(value, node.value)) {
 		return nil
 	}
 	switch {
@@ -584,7 +584,7 @@ func (m *hashMapBase) Replace(key, value any) any {
 // ReplaceIf is HashMap.replace(key, oldValue, newValue).
 func (m *hashMapBase) ReplaceIf(key, old, value any) bool {
 	m.writable()
-	if e := m.getNode(key); e != nil && (e.value == old || e.value != nil && Equals(e.value, old)) {
+	if e := m.getNode(key); e != nil && (Same(e.value, old) || e.value != nil && Equals(e.value, old)) {
 		e.value = value
 		m.afterNodeAccess(e)
 		return true
@@ -619,7 +619,7 @@ func (m *hashMapBase) preCompute(key any) (h int32, i int, old *hashNode) {
 		return h, i, first.getTreeNode(h, key)
 	}
 	for e := m.table[i]; e != nil; e = e.next {
-		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
+		if e.hash == h && (Same(e.key, key) || key != nil && keyEquals(key, e.key)) {
 			return h, i, e
 		}
 		m.binCount++
@@ -961,7 +961,7 @@ func (v *mapView) Stream() *Stream               { return streamOfIterable(v) }
 func (v *mapView) ForEach(f Consumer)            { forEach(v, f) }
 func (v *mapView) Equals(o any) bool {
 	if v.kind == viewValues {
-		return o == any(v)
+		return Same(o, any(v))
 	}
 	return abstractSetEquals(v, o)
 }
@@ -1067,7 +1067,7 @@ func (s *setBase) Add(e any) bool {
 }
 func (s *setBase) Remove(o any) bool {
 	s.writable()
-	return s.m.Remove(o) == present
+	return Same(s.m.Remove(o), present)
 }
 func (s *setBase) Clear() {
 	s.writable()
@@ -1231,9 +1231,9 @@ func (u *unmodifiableCollection) HashCode() int32 {
 
 func (u *unmodifiableCollection) Equals(o any) bool {
 	if u.class == unmodifiableColClass {
-		return o == any(u)
+		return Same(o, any(u))
 	}
-	return o == any(u) || u.Collection.Equals(o)
+	return Same(o, any(u)) || u.Collection.Equals(o)
 }
 
 // CollectionsUnmodifiableSet is Collections.unmodifiableSet.
@@ -1286,7 +1286,7 @@ func (u *unmodifiableMap) Values() Collection {
 func (u *unmodifiableMap) EntrySet() Set {
 	return &unmodifiableCollection{Collection: u.Map.EntrySet(), class: unmodifiableSetCls, wrap: wrapEntry}
 }
-func (u *unmodifiableMap) Equals(o any) bool { return o == any(u) || u.Map.Equals(o) }
+func (u *unmodifiableMap) Equals(o any) bool { return Same(o, any(u)) || u.Map.Equals(o) }
 
 // CollectionsUnmodifiableMap is Collections.unmodifiableMap.
 func CollectionsUnmodifiableMap(m Map) Map {

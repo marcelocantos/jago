@@ -2137,7 +2137,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   decomposable one, random strings of marks, composites, two-part vowels
   and jamo) agrees with JDK 21. **JDK 25 differs**: a
   `URISyntaxException`'s input is trimmed, and NFC composes the scripts
-  Unicode 16 added compositions for (248 of the 2,003,482 strings).
+  Unicode 16 added compositions for (228 of the same 2,003,482 strings,
+  or 248 of the 2,003,502 generated on JDK 25, round four finding 15).
 
 ## D82. Evidence is operation-level, by mutation (round 3, ruling on finding 7)
 
@@ -2186,7 +2187,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   run time: `java.ToString`, `Equals` and `HashCode` check
   `denied_overrides.go`, the overrides the JDK declares (measured by
   reflection, `TestObjectOverridesRefusedAtRunTime`) that have no
-  evidence, and throw `UnsupportedOperationException` naming the member.
+  evidence, and stop with a `NotModelled` panic naming the member.
+  This is outside the Java throwable hierarchy, including catch(Throwable).
   26 are denied (`Thread`, `ReentrantLock`, `CountDownLatch`,
   `Properties`, `ZoneRules`, `StackTraceElement`, `Clock`,
   `CompletableFuture` and others).
@@ -2263,3 +2265,25 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `Collectors.toUnmodifiableList`. rt/jdbc's mask of the two names is no
   longer needed (its maker's call).
 - **Evidence.** Both cases agree with JDK 21; `finally_throw` matches.
+
+## D87. Reference identity and dispatch after erasure
+
+The fourth review found two distinct arrays or captures comparing equal,
+array keys crashing a map and erased overrides reaching Object defaults.
+The existing representation can keep a live array's first element address
+if even an empty allocation owns space for one element. Keep that space
+in array factories and literals. A closure's entry address identifies its
+code only. Use the closure data pointer for equality and identity hashing.
+This relies on the gc toolchain's interface layout. Boxing every array and
+function would remove that dependency at the cost of changing all users.
+
+An ambiguous pair of empty arrays without storage, or an array generator
+returning a component type the erased Go result cannot represent, stops
+with a named Unsupported panic. Neither is a Java exception. D27 still
+applies to strings. D83 governs the Object fallback even if the receiver
+has no Go method. Objects.equals checks identity before dispatch.
+
+The JVM controls are identity_reps and dispatch_reps. The latter also
+checks class names, atomic Number dispatch, Unicode identifiers and
+dimension evaluation. Capture all supplied dimensions once in source
+order before checking sizes, including dimensions after a zero.

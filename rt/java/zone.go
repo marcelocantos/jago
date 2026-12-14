@@ -526,7 +526,15 @@ type Clock struct {
 
 var clockClass = jdkClass("java.time.Clock", KindClass)
 
-func (c *Clock) Class_() *Class { return clockClass }
+func (c *Clock) Class_() *Class {
+	if c == nil {
+		return clockClass // component type of Clock[]
+	}
+	if c.fixed != nil {
+		return JDKClass("java.time.Clock$FixedClock")
+	}
+	return JDKClass("java.time.Clock$SystemClock")
+}
 
 func newClock(zone *ZoneOffset, fixed *Instant) *Clock {
 	c := &Clock{zone: zone, fixed: fixed}

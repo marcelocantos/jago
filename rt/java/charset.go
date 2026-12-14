@@ -89,7 +89,7 @@ func StringGetBytes(s string, cs *Charset) []int8 {
 			}
 		}
 	}
-	res := make([]int8, len(out))
+	res := mkArray[int8](len(out))
 	for i, b := range out {
 		res[i] = int8(b)
 	}

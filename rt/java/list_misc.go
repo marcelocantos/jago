@@ -240,7 +240,7 @@ func (l *immList) LastIndexOf(o any) int32 {
 	return -1
 }
 
-func (l *immList) ToArray() []any { return append([]any{}, l.es...) }
+func (l *immList) ToArray() []any { return ownArray(append([]any{}, l.es...)) }
 
 func (l *immList) Equals(o any) bool { return immutableListEquals(l.self, o) }
 func (l *immList) HashCode() int32   { return listHashCode(l.self) }
@@ -248,7 +248,7 @@ func (l *immList) HashCode() int32   { return listHashCode(l.self) }
 // immutableListEquals is AbstractImmutableList.equals: by get(i) against
 // the other list's iterator.
 func immutableListEquals(l List, o any) bool {
-	if o == any(l) {
+	if Same(o, any(l)) {
 		return true
 	}
 	other, ok := o.(List)
@@ -416,7 +416,7 @@ func (l *emptyList) Class_() *Class             { return emptyListClass }
 func (l *emptyList) Size() int32                { return 0 }
 func (l *emptyList) IsEmpty() bool              { return true }
 func (l *emptyList) Contains(any) bool          { return false }
-func (l *emptyList) ToArray() []any             { return []any{} }
+func (l *emptyList) ToArray() []any             { return make([]any, 0, 1) }
 func (l *emptyList) Iterator() Iterator         { return emptyIterator{} }
 func (l *emptyList) ListIterator() ListIterator { return emptyIterator{list: true} }
 func (l *emptyList) Get(i int32) any {
@@ -619,7 +619,7 @@ func (u *unmodList) RemoveAll(Collection) bool       { panic(unsupported()) }
 func (u *unmodList) RetainAll(Collection) bool       { panic(unsupported()) }
 func (u *unmodList) Clear()                          { panic(unsupported()) }
 func (u *unmodList) RemoveIf(Predicate) bool         { panic(unsupported()) }
-func (u *unmodList) Equals(o any) bool               { return o == any(u) || u.list.Equals(o) }
+func (u *unmodList) Equals(o any) bool               { return Same(o, any(u)) || u.list.Equals(o) }
 func (u *unmodList) HashCode() int32                 { return u.list.HashCode() }
 func (u *unmodList) Get(i int32) any                 { return u.list.Get(i) }
 func (u *unmodList) Set(int32, any) any              { panic(unsupported()) }

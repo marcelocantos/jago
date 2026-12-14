@@ -158,7 +158,7 @@ func collectionToString(c Collection) string {
 		}
 		first = false
 		e := it.Next()
-		if e == any(c) {
+		if Same(e, any(c)) {
 			b.WriteString("(this Collection)")
 		} else {
 			b.WriteString(Str(e))
@@ -185,13 +185,13 @@ func mapToString(m Map) string {
 		first = false
 		e := it.Next().(MapEntry)
 		k, v := e.GetKey(), e.GetValue()
-		if k == any(m) {
+		if Same(k, any(m)) {
 			b.WriteString("(this Map)")
 		} else {
 			b.WriteString(Str(k))
 		}
 		b.WriteByte('=')
-		if v == any(m) {
+		if Same(v, any(m)) {
 			b.WriteString("(this Map)")
 		} else {
 			b.WriteString(Str(v))
@@ -202,7 +202,7 @@ func mapToString(m Map) string {
 }
 
 func listEquals(l List, o any) bool {
-	if o == any(l) {
+	if Same(o, any(l)) {
 		return true
 	}
 	other, ok := o.(List)
@@ -227,7 +227,7 @@ func listHashCode(l Collection) int32 {
 }
 
 func setEquals(s Set, o any) bool {
-	if o == any(s) {
+	if Same(o, any(s)) {
 		return true
 	}
 	// Set has Collection's method set, so the Go assertion alone also
@@ -297,7 +297,7 @@ func removeMatching(c Collection, match func(any) bool) bool {
 }
 
 func toArray(c Collection) []any {
-	out := make([]any, 0, c.Size())
+	out := make([]any, 0, max(1, c.Size()))
 	for it := c.Iterator(); it.HasNext(); {
 		out = append(out, it.Next())
 	}

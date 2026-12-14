@@ -304,7 +304,7 @@ func (d *ArrayDeque) Remove(o any) bool             { return d.RemoveFirstOccurr
 func (d *ArrayDeque) size() int                     { return dqSub(d.tail, d.head, len(d.es)) }
 func (d *ArrayDeque) Size() int32                   { return int32(d.size()) }
 func (d *ArrayDeque) IsEmpty() bool                 { return d.head == d.tail }
-func (d *ArrayDeque) Equals(o any) bool             { return o == any(d) }
+func (d *ArrayDeque) Equals(o any) bool             { return Same(o, any(d)) }
 func (d *ArrayDeque) HashCode() int32               { return IdentityHashCode(d) }
 func (d *ArrayDeque) ToString() string              { return collectionToString(d) }
 func (d *ArrayDeque) Stream() *Stream               { return streamOfIterable(d) }

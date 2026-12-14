@@ -186,7 +186,7 @@ func (s *CopyOnWriteArraySet) ToArray() []any {
 }
 func (s *CopyOnWriteArraySet) Stream() *Stream    { return streamOfIterable(s) }
 func (s *CopyOnWriteArraySet) ForEach(f Consumer) { forEach(s, f) }
-func (s *CopyOnWriteArraySet) Equals(o any) bool  { return o == any(s) || setEquals(s, o) }
+func (s *CopyOnWriteArraySet) Equals(o any) bool  { return Same(o, any(s)) || setEquals(s, o) }
 func (s *CopyOnWriteArraySet) HashCode() int32    { return setHashCode(s) }
 func (s *CopyOnWriteArraySet) ToString() string   { return collectionToString(s) }
 
@@ -508,7 +508,7 @@ func (q *LinkedBlockingQueue) Iterator() Iterator {
 func (q *LinkedBlockingQueue) ToArray() []any     { return q.snapshot() }
 func (q *LinkedBlockingQueue) Stream() *Stream    { return streamOfIterable(q) }
 func (q *LinkedBlockingQueue) ForEach(f Consumer) { forEach(q, f) }
-func (q *LinkedBlockingQueue) Equals(o any) bool  { return o == any(q) }
+func (q *LinkedBlockingQueue) Equals(o any) bool  { return Same(o, any(q)) }
 func (q *LinkedBlockingQueue) HashCode() int32    { return identityHash(q) }
 func (q *LinkedBlockingQueue) ToString() string   { return collectionToString(q) }
 

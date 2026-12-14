@@ -543,7 +543,7 @@ func (s *Stream) ToArray() []any {
 	if out == nil {
 		out = []any{}
 	}
-	return out
+	return ownArray(out)
 }
 
 // ToList is Stream.toList: an unmodifiable list that allows nulls.
@@ -1032,7 +1032,7 @@ func (s *PrimStream[T]) drain() []T {
 	}
 }
 
-func (s *PrimStream[T]) ToArray() []T { return s.drain() }
+func (s *PrimStream[T]) ToArray() []T { return ownArray(s.drain()) }
 
 func primLess[T number](a, b T) bool {
 	if x, ok := any(a).(float64); ok {

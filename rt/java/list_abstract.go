@@ -301,7 +301,7 @@ func (a *absList) Equals(o any) bool { return abstractListEquals(a.self, o) }
 
 // abstractListEquals is AbstractList.equals.
 func abstractListEquals(l List, o any) bool {
-	if o == any(l) {
+	if Same(o, any(l)) {
 		return true
 	}
 	other, ok := o.(List)

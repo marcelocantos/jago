@@ -114,7 +114,7 @@ func (l *ArrayList) lastIndexOfRange(o any, start, end int32) int32 {
 	return -1
 }
 
-func (l *ArrayList) ToArray() []any { return append([]any{}, l.live()...) }
+func (l *ArrayList) ToArray() []any { return ownArray(append([]any{}, l.live()...)) }
 
 func (l *ArrayList) Get(i int32) any {
 	checkIndex(i, l.size)
@@ -405,7 +405,7 @@ func (l *ArrayList) Sort(c Comparator) {
 }
 
 func (l *ArrayList) Equals(o any) bool {
-	if o == any(l) {
+	if Same(o, any(l)) {
 		return true
 	}
 	other, ok := o.(List)
@@ -714,11 +714,11 @@ func (s *arraySubList) RemoveIf(p Predicate) bool {
 
 func (s *arraySubList) ToArray() []any {
 	s.check()
-	return append([]any{}, s.root.es[s.offset:s.offset+s.size]...)
+	return ownArray(append([]any{}, s.root.es[s.offset:s.offset+s.size]...))
 }
 
 func (s *arraySubList) Equals(o any) bool {
-	if o == any(s) {
+	if Same(o, any(s)) {
 		return true
 	}
 	other, ok := o.(List)

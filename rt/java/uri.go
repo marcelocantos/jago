@@ -380,7 +380,7 @@ func uriCompareIgnoringCase(s, t string) int32 {
 
 // Equals is URI.equals.
 func (u *URI) Equals(o any) bool {
-	if o == any(u) {
+	if Same(o, any(u)) {
 		return true
 	}
 	that, ok := o.(*URI)

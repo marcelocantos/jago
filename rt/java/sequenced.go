@@ -489,7 +489,7 @@ func (r *reverseDeque) Clear()                        { r.base.Clear() }
 func (r *reverseDeque) ToArray() []any                { return reverseInPlace(r.base.ToArray()) }
 func (r *reverseDeque) Stream() *Stream               { return streamOfIterable(r) }
 func (r *reverseDeque) ForEach(f Consumer)            { forEach(r, f) }
-func (r *reverseDeque) Equals(o any) bool             { return o == any(r) }
+func (r *reverseDeque) Equals(o any) bool             { return Same(o, any(r)) }
 func (r *reverseDeque) HashCode() int32               { return identityHash(r) }
 func (r *reverseDeque) ToString() string              { return collectionToString(r) }
 func (r *reverseDeque) Push(e any)                    { r.base.AddLast(e) }

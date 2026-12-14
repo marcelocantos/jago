@@ -111,7 +111,7 @@ func (s *immSet) RemoveAll(Collection) bool     { panic(unsupported()) }
 func (s *immSet) RemoveIf(Predicate) bool       { panic(unsupported()) }
 func (s *immSet) RetainAll(Collection) bool     { panic(unsupported()) }
 func (s *immSet) ContainsAll(c Collection) bool { return abstractContainsAll(s, c) }
-func (s *immSet) ToArray() []any                { return append([]any{}, s.es...) }
+func (s *immSet) ToArray() []any                { return ownArray(append([]any{}, s.es...)) }
 func (s *immSet) Stream() *Stream               { return streamOfIterable(s) }
 func (s *immSet) ForEach(f Consumer)            { iterableForEach(s, f) }
 func (s *immSet) ToString() string              { return collectionToString(s) }
@@ -120,7 +120,7 @@ func (s *immSet) HashCode() int32               { return setHashCode(s) }
 // Equals is AbstractImmutableSet.equals: every element of the other set
 // must be non-null and contained.
 func (s *immSet) Equals(o any) bool {
-	if o == any(s) {
+	if Same(o, any(s)) {
 		return true
 	}
 	if !IsSet(o) {
@@ -392,7 +392,7 @@ func (s *absMapKeySet) Equals(o any) bool             { return abstractSetEquals
 
 // ---- Collections.emptySet, singleton --------------------------------
 
-type emptySet struct{}
+type emptySet struct{} // same:ok Collections.emptySet is a singleton value
 
 // CollectionsEmptySet is Collections.emptySet.
 func CollectionsEmptySet() Set { return emptySet{} }
@@ -403,7 +403,7 @@ func (emptySet) Size() int32        { return 0 }
 func (emptySet) IsEmpty() bool      { return true }
 func (emptySet) Clear()             {}
 func (emptySet) Contains(any) bool  { return false }
-func (emptySet) ToArray() []any     { return []any{} }
+func (emptySet) ToArray() []any     { return make([]any, 0, 1) }
 func (emptySet) HashCode() int32    { return 0 }
 func (emptySet) ToString() string   { return "[]" }
 func (emptySet) Add(any) bool       { panic(unsupported()) }
@@ -455,7 +455,7 @@ func (s *singletonSet) Equals(o any) bool             { return abstractSetEquals
 
 // ---- Collections.emptyMap, singletonMap -----------------------------
 
-type emptyMap struct{}
+type emptyMap struct{} // same:ok Collections.emptyMap is a singleton value
 
 // CollectionsEmptyMap is Collections.emptyMap.
 func CollectionsEmptyMap() Map { return emptyMap{} }

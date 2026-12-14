@@ -960,7 +960,7 @@ func (f *CompletableFuture) WhenComplete(fn BiConsumer) *CompletableFuture {
 		case x == nil:
 			d.finish(nil, wrapped(thrown))
 		default:
-			if thrown != nil && thrown.Self() != x.Self() {
+			if thrown != nil && !Same(thrown.Self(), x.Self()) {
 				x.AddSuppressed(thrown)
 			}
 			d.finish(nil, wrapped(x))

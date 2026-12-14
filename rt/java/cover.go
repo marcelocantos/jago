@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"sync"
+	"unsafe"
 )
 
 // Method coverage for the JDK generators (internal/translate's
@@ -105,6 +106,17 @@ func CoverOverride(ref string) (skip bool) {
 	return on
 }
 
+// A coverage executable runs one case or seed, then exits. Retain one
+// adapter per original closure for that run. Creating a new MakeFunc
+// each time changes identity for repeated evaluations of a static lambda.
+type coveredFunc struct {
+	ref     string
+	typ     reflect.Type
+	closure unsafe.Pointer
+}
+
+var coveredFuncs sync.Map
+
 // CoverFunc wraps a lambda or method reference converted to a JDK
 // functional interface: each call of it is a use of the interface's
 // method ref.
@@ -114,7 +126,12 @@ func CoverFunc[F any](ref string, fn F) F {
 		return fn
 	}
 	t := v.Type()
-	return reflect.MakeFunc(t, func(args []reflect.Value) []reflect.Value {
+	box := any(fn)
+	key := coveredFunc{ref, t, (*eface)(unsafe.Pointer(&box)).data}
+	if previous, ok := coveredFuncs.Load(key); ok {
+		return previous.(F)
+	}
+	wrapper := reflect.MakeFunc(t, func(args []reflect.Value) []reflect.Value {
 		CoverMethod("use " + ref)
 		if on, mode := mutating(ref); on {
 			out := make([]reflect.Value, t.NumOut())
@@ -131,7 +148,9 @@ func CoverFunc[F any](ref string, fn F) F {
 			return res
 		}
 		return v.Call(args)
-	}).Interface().(F)
+	}).Interface()
+	actual, _ := coveredFuncs.LoadOrStore(key, wrapper)
+	return actual.(F)
 }
 
 // perturb changes a value: a number by one, a boolean to its negation, a

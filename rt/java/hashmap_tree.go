@@ -101,7 +101,7 @@ func (p *hashNode) find(h int32, k any, kc *Class) *hashNode {
 			p = pl
 		case ph < h:
 			p = pr
-		case p.key == k || k != nil && keyEquals(k, p.key):
+		case Same(p.key, k) || k != nil && keyEquals(k, p.key):
 			return p
 		case pl == nil:
 			p = pr
@@ -278,7 +278,7 @@ func (m *hashMapBase) putTreeVal(first *hashNode, h int32, k, v any) *hashNode {
 			dir = -1
 		case ph < h:
 			dir = 1
-		case p.key == k || k != nil && keyEquals(k, p.key):
+		case Same(p.key, k) || k != nil && keyEquals(k, p.key):
 			return p
 		default:
 			if !kcDone {

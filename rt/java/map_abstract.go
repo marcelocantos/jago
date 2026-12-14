@@ -10,7 +10,7 @@ package java
 // NullPointerException from the other map's get or containsKey means
 // the maps are not equal.
 func absMapEquals(m Map, o any) (eq bool) {
-	if o == any(m) {
+	if Same(o, any(m)) {
 		return true
 	}
 	other, ok := o.(Map)
@@ -225,7 +225,7 @@ func iterableForEach(c Iterable, f Consumer) {
 // abstractSetEquals is AbstractSet.equals: a ClassCastException or
 // NullPointerException from containsAll means not equal.
 func abstractSetEquals(s Collection, o any) (r bool) {
-	if o == any(s) {
+	if Same(o, any(s)) {
 		return true
 	}
 	if !IsSet(o) {

@@ -351,7 +351,7 @@ func (d *descendingItr) Next() any     { return d.it.Previous() }
 func (d *descendingItr) Remove()       { d.it.Remove() }
 
 func (l *LinkedList) ToArray() []any {
-	out := make([]any, 0, l.size)
+	out := make([]any, 0, max(1, l.size))
 	for x := l.first; x != nil; x = x.next {
 		out = append(out, x.item)
 	}

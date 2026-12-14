@@ -146,6 +146,8 @@ func (a *AtomicInteger) GetAndAdd(d int32) int32       { return a.v.Add(d) - d }
 func (a *AtomicInteger) CompareAndSet(e, v int32) bool { return a.v.CompareAndSwap(e, v) }
 func (a *AtomicInteger) ToString() string              { return IntToString(a.v.Load()) }
 func (a *AtomicInteger) LongValue() int64              { return int64(a.v.Load()) }
+func (a *AtomicInteger) IntValue() int32               { return a.v.Load() }
+func (a *AtomicInteger) FloatValue() float32           { return float32(a.v.Load()) }
 func (a *AtomicInteger) DoubleValue() float64          { return float64(a.v.Load()) }
 
 // UpdateAndGet is updateAndGet(IntUnaryOperator).
@@ -205,6 +207,8 @@ func (a *AtomicLong) GetAndAdd(d int64) int64       { return a.v.Add(d) - d }
 func (a *AtomicLong) CompareAndSet(e, v int64) bool { return a.v.CompareAndSwap(e, v) }
 func (a *AtomicLong) ToString() string              { return LongToString(a.v.Load()) }
 func (a *AtomicLong) IntValue() int32               { return int32(a.v.Load()) }
+func (a *AtomicLong) LongValue() int64              { return a.v.Load() }
+func (a *AtomicLong) FloatValue() float32           { return float32(a.v.Load()) }
 func (a *AtomicLong) DoubleValue() float64          { return float64(a.v.Load()) }
 
 // UpdateAndGet is updateAndGet(LongUnaryOperator).
@@ -359,6 +363,8 @@ func (a *LongAdder) Sum() int64           { return a.v.Load() }
 func (a *LongAdder) Reset()               { a.v.Store(0) }
 func (a *LongAdder) SumThenReset() int64  { return a.v.Swap(0) }
 func (a *LongAdder) IntValue() int32      { return int32(a.v.Load()) }
+func (a *LongAdder) LongValue() int64     { return a.v.Load() }
+func (a *LongAdder) FloatValue() float32  { return float32(a.v.Load()) }
 func (a *LongAdder) DoubleValue() float64 { return float64(a.v.Load()) }
 func (a *LongAdder) ToString() string     { return LongToString(a.v.Load()) }
 
@@ -598,17 +604,20 @@ func (c *Condition) SignalAll(th *Thread) {
 // readers, or one writer, which may also read.
 type ReentrantReadWriteLock struct {
 	Object
-	mu      sync.Mutex
-	writer  *Thread
-	writes  int32
-	readers map[*Thread]int32
-	changed chan struct{}
-	ws      []*Condition
+	read, write rwLock
+	mu          sync.Mutex
+	writer      *Thread
+	writes      int32
+	readers     map[*Thread]int32
+	changed     chan struct{}
+	ws          []*Condition
 }
 
 // NewReentrantReadWriteLock is `new ReentrantReadWriteLock()`.
 func NewReentrantReadWriteLock() *ReentrantReadWriteLock {
 	l := &ReentrantReadWriteLock{readers: map[*Thread]int32{}}
+	l.read.rw = l
+	l.write = rwLock{rw: l, write: true}
 	l.SetSelf(l)
 	return l
 }
@@ -616,10 +625,10 @@ func NewReentrantReadWriteLock() *ReentrantReadWriteLock {
 func (l *ReentrantReadWriteLock) Class_() *Class { return readWriteLockClass }
 
 // ReadLock is readLock().
-func (l *ReentrantReadWriteLock) ReadLock() Lock { return &rwLock{rw: l} }
+func (l *ReentrantReadWriteLock) ReadLock() Lock { return &l.read }
 
 // WriteLock is writeLock().
-func (l *ReentrantReadWriteLock) WriteLock() Lock { return &rwLock{rw: l, write: true} }
+func (l *ReentrantReadWriteLock) WriteLock() Lock { return &l.write }
 
 func (l *ReentrantReadWriteLock) wake() {
 	if l.changed != nil {
@@ -670,6 +679,13 @@ func (l *ReentrantReadWriteLock) take(th *Thread, d time.Duration, interruptible
 type rwLock struct {
 	rw    *ReentrantReadWriteLock
 	write bool
+}
+
+func (k *rwLock) Class_() *Class {
+	if k.write {
+		return JDKClass("java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock")
+	}
+	return JDKClass("java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock")
 }
 
 func (k *rwLock) acquire(th *Thread, d time.Duration, interruptible bool) bool {

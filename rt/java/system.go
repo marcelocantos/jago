@@ -209,7 +209,7 @@ func SystemGetPropertyDefault(name, def string) string {
 type Thread struct {
 	Object
 	ctx         context.Context
-	slots       map[any]any
+	slots       map[any]any  // same:ok: keyed by ThreadLocal pointers
 	scoped      *scopedFrame // the ScopedValue bindings in force (scoped.go)
 	interrupted atomic.Bool
 	name        string
@@ -242,7 +242,7 @@ func (t *Thread) init(ctx context.Context, name string) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	t.ctx, t.slots, t.name, t.id = ctx, map[any]any{}, name, threadSeq.Add(1)
+	t.ctx, t.slots, t.name, t.id = ctx, map[any]any{}, name, threadSeq.Add(1) // same:ok
 }
 
 // Context returns the request's context.

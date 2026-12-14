@@ -104,7 +104,7 @@ func (t *ThrowableObject) InitCause(cause Throwable) Throwable {
 		}
 		panic(New2((*IllegalStateException).InitMC, "Can't overwrite cause with "+causeText, t.self.(Throwable)))
 	}
-	if cause != nil && cause.Self() == t.self {
+	if cause != nil && Same(cause.Self(), t.self) {
 		panic(New2((*IllegalArgumentException).InitMC, "Self-causation not permitted", t.self.(Throwable)))
 	}
 	t.cause = cause
@@ -117,7 +117,7 @@ func (t *ThrowableObject) AddSuppressed(s Throwable) {
 	if s == nil {
 		panic(NewNullPointerException("Cannot suppress a null exception."))
 	}
-	if s.Self() == t.self {
+	if Same(s.Self(), t.self) {
 		panic(New2((*IllegalArgumentException).InitMC, "Self-suppression not permitted", s))
 	}
 	t.suppressed = append(t.suppressed, s)
@@ -162,7 +162,7 @@ func (t *ThrowableObject) PrintStackTrace() {
 }
 
 func writeTrace(w *bufio.Writer, t Throwable, caption string) {
-	seen := map[any]bool{}
+	seen := map[any]bool{} // same:ok: Throwable pointers
 	for t != nil && !seen[t.Self()] {
 		seen[t.Self()] = true
 		w.WriteString(caption + t.ToString() + "\n")
@@ -638,7 +638,7 @@ func classCast(x any, target *Class) Throwable {
 // NN checks a pointer or interface value.
 func NN[T comparable](v T, msg string) T {
 	var zero T
-	if v == zero {
+	if Same(v, zero) {
 		panic(NewNullPointerException(msg))
 	}
 	return v

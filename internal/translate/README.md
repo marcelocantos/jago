@@ -670,6 +670,11 @@ it does (see "Diagnosed" and "Failing loudly" below).
 
 **Inherent to the JVM, named**
 
+- **Recovery from stack exhaustion** is outside the supported region.
+  The fourth review's `stack_deep` caught StackOverflowError after a
+  fixed depth on HotSpot while Go completed the recursion. There is no
+  portable matching depth.
+
 - **`Math.sin` and `Math.cos`** are fdlibm's (`StrictMath`'s); HotSpot's
   are intrinsics that differ by at most one ulp on about 7% of inputs
   (Temurin 21.0.13, arm64, 200,000 inputs;
@@ -738,9 +743,11 @@ it does (see "Diagnosed" and "Failing loudly" below).
   case `concurrent_hashmap`, D50); `Integer.parseUnsignedInt`'s messages
   (numbers); a `URISyntaxException`'s input, which JDK 25 trims, and the
   NFC of the scripts Unicode 16 gave compositions (Tulu-Tigalari, Gurung
-  Khema, Kirat Rai and others; uri, D81). Measured again on seeds 101 to
-  140 and 201 to 260 of every generator: no other kind. The maps, queues,
-  time, streams and regex traces are identical on both.
+  Khema, Kirat Rai and others, uri, D81). The [round-four historical
+  replay](../../docs/reviews/translator-round4/historical.md) matched
+  JDK 21 on 1,300 runs and JDK 25 on 575. The other 725 transcripts
+  differed. Classifying the first difference does not explain every
+  subsequent difference in the same run.
 
 **Front end, not the translator's (reported)**
 
@@ -762,8 +769,12 @@ it does (see "Diagnosed" and "Failing loudly" below).
   pattern is refused at translation).
 - **A JDK class's `toString`, `equals` or `hashCode` without evidence**
   (D83), reached through `Object`, concatenation or a collection:
-  `UnsupportedOperationException` naming the member
-  (`rt/java/denied_overrides.go`).
+  a `NotModelled` panic naming the member (`rt/java/denied_overrides.go`).
+  Java cannot catch it. An unhandled refusal exits with status 2.
+- **Array identity or component type lost** (D87). Comparing two empty
+  arrays without distinct backing storage or receiving a different
+  array type from an erased generator can stop with `Unsupported`,
+  also outside Java's exception hierarchy.
 - **`toLowerCase` of a string with a capital sigma and a supplementary
   character** (D34): the JDK's word-break iterator decides a final sigma
   there in ways no rule set reproduced.

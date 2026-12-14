@@ -801,7 +801,7 @@ func (v *chmView) HashCode() int32 {
 // and that this one contains.
 func (v *chmView) Equals(o any) bool {
 	if v.kind == viewValues {
-		return o == any(v)
+		return Same(o, any(v))
 	}
 	if !IsSet(o) {
 		return false
@@ -838,7 +838,7 @@ func (m *ConcurrentHashMap) ReplaceAll(f BiFunction) {
 // Equals is ConcurrentHashMap.equals: each of its mappings in the other
 // map, then each of the other's in it; no exception is caught.
 func (m *ConcurrentHashMap) Equals(o any) bool {
-	if o == any(m) {
+	if Same(o, any(m)) {
 		return true
 	}
 	other, ok := o.(Map)

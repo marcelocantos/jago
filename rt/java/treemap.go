@@ -989,14 +989,14 @@ func pickTmEntry(e *tmEntry) any { return e }
 
 func (it *tmIter) HasNext() bool {
 	if it.hasFence {
-		return it.next != nil && it.next.key != it.fenceKey
+		return it.next != nil && !Same(it.next.key, it.fenceKey)
 	}
 	return it.next != nil
 }
 
 func (it *tmIter) Next() any {
 	e := it.next
-	if e == nil || it.hasFence && e.key == it.fenceKey {
+	if e == nil || it.hasFence && Same(e.key, it.fenceKey) {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	if it.m.modCount != it.expected {
@@ -1168,7 +1168,7 @@ func (v *tmValues) RemoveIf(p Predicate) bool     { return collectionRemoveIf(v,
 func (v *tmValues) ToArray() []any                { return abstractToArray(v) }
 func (v *tmValues) Stream() *Stream               { return streamOfIterable(v) }
 func (v *tmValues) ForEach(f Consumer)            { iterableForEach(v, f) }
-func (v *tmValues) Equals(o any) bool             { return o == any(v) }
+func (v *tmValues) Equals(o any) bool             { return Same(o, any(v)) }
 func (v *tmValues) HashCode() int32               { return IdentityHashCode(v) }
 func (v *tmValues) ToString() string              { return collectionToString(v) }
 
@@ -1748,7 +1748,7 @@ func (v *absMapValues) RemoveIf(p Predicate) bool     { return collectionRemoveI
 func (v *absMapValues) ToArray() []any                { return abstractToArray(v) }
 func (v *absMapValues) Stream() *Stream               { return streamOfIterable(v) }
 func (v *absMapValues) ForEach(f Consumer)            { iterableForEach(v, f) }
-func (v *absMapValues) Equals(o any) bool             { return o == any(v) }
+func (v *absMapValues) Equals(o any) bool             { return Same(o, any(v)) }
 func (v *absMapValues) HashCode() int32               { return IdentityHashCode(v) }
 func (v *absMapValues) ToString() string              { return collectionToString(v) }
 
@@ -1795,7 +1795,7 @@ func (s *TreeSet) Size() int32                 { return s.m.Size() }
 func (s *TreeSet) IsEmpty() bool               { return s.m.IsEmpty() }
 func (s *TreeSet) Contains(o any) bool         { return s.m.ContainsKey(o) }
 func (s *TreeSet) Add(e any) bool              { return s.m.Put(e, present) == nil }
-func (s *TreeSet) Remove(o any) bool           { return s.m.Remove(o) == present }
+func (s *TreeSet) Remove(o any) bool           { return Same(s.m.Remove(o), present) }
 func (s *TreeSet) Clear()                      { s.m.Clear() }
 
 // AddAll is TreeSet.addAll: into an empty TreeSet from a sorted set with

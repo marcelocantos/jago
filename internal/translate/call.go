@@ -1099,6 +1099,18 @@ func (f *fn) modelCall(c *call) (string, *jtype) {
 		return "nil", c.static
 	}
 	params, result := f.modelSig(c, mm.Go)
+	// A raw IntFunction omits the component type that the generator
+	// actually allocates. An Object[] result cannot promise the store
+	// checks or identity of that array. Flag the operation before it
+	// runs, leaving typed generators on the ordinary model path (D87).
+	if (found == "java/util/Collection" || found == "java/util/stream/Stream") &&
+		sym.Name == "toArray" && sym.Desc == "(Ljava/util/function/IntFunction;)[Ljava/lang/Object;" &&
+		result.k == '[' && result.elem.isObject() && len(c.args) == 1 && c.args[0].node != nil {
+		gen := parseType(c.args[0].node.Type)
+		if gen.isClass("java/util/function/IntFunction") && len(gen.args) == 0 {
+			f.unsupported(c.n, "array-generator", "raw IntFunction loses the component type of toArray (D87)")
+		}
+	}
 	// An argument the template takes raw, or does not use at all, is
 	// not converted to the parameter's Go type.
 	var unused []string

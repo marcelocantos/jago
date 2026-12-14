@@ -3026,3 +3026,26 @@ site in Made's constructor, line 4, and Maker's, line 6. Vet and the
 sweep suite passed. TestWitnessedFactoryBeanAndFrameworkMade still
 checks the case with no argument evidence. This is the maker running
 the reviewer's existing case. 🎯T15 still requires its independent audit.
+
+## J63. Refuse raw array generators before running converted code
+
+Grok 4.7 (Grok account, cv 4121, 6ae2654a) independently replayed 43
+of the fourth review's programs. Of these, 28 matched and 13 were named
+refusals. Two were still wrong, with no build failures. The runtime
+D87 panic on typed_generator and typed_generator_error did not count
+as a refusal in the frozen classifier. These results stand as measured.
+
+**Choice.** The review permits either real component-aware arrays or
+refusal of this overload on the erased routes. Astra added a diagnostic
+at the Collection and Stream model call when a raw IntFunction gives
+an erased Object[] result. Typed generators retain their model. Changing
+the panic's text to fit the classifier would leave the same problem in
+the shipped path. A representation that can preserve the actual Java
+array and its stores across erasure can retire the diagnostic later.
+The diagnostic is local. Full array covariance would be a larger change.
+
+**Measured.** The two unchanged sources (byte-compared with the review
+reductions, 852ffe94) failed TestRefusals with no diagnostic before the
+change. Both passed afterwards, requiring a source diagnostic on line
+13 and a buildable emitted package. This is Astra's regression check.
+The independent 28/13/2 tally is not revised. J42 remains in force.

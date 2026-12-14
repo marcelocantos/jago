@@ -771,7 +771,9 @@ it does (see "Diagnosed" and "Failing loudly" below).
   (D83), reached through `Object`, concatenation or a collection:
   a `NotModelled` panic naming the member (`rt/java/denied_overrides.go`).
   Java cannot catch it. An unhandled refusal exits with status 2.
-- **Array identity or component type lost** (D87). Comparing two empty
+- **Array identity or component type lost** (D87). Calling `toArray`
+  on a collection or stream with a raw `IntFunction` and an erased
+  `Object[]` result is refused at translation. Comparing two empty
   arrays without distinct backing storage or receiving a different
   array type from an erased generator can stop with `Unsupported`,
   also outside Java's exception hierarchy.

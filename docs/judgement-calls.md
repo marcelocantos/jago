@@ -3049,3 +3049,26 @@ reductions, 852ffe94) failed TestRefusals with no diagnostic before the
 change. Both passed afterwards, requiring a source diagnostic on line
 13 and a buildable emitted package. This is Astra's regression check.
 The independent 28/13/2 tally is not revised. J42 remains in force.
+
+## J64. The scope of the new security verdict and of oracle ownership
+
+Grok 4.7, a fresh independent session on the Grok account, accepts
+the tested compatibility cases with named limits (61479765, cv 4119,
+docs/reviews/rt-security-resume-review.md). This includes 55afa63c.
+The check used recorded HTTP results. It did not remeasure sessions
+or credentials. Keep the four GET /error differences and the historical
+startup refusals visible. Do not turn that bounded verdict into a pass
+on a service or a claim about the oracle. The separate differential
+and adv-method evidence in J58 is not part of the reviewer's verdict.
+
+The Overseer asked whether J53 requires the original thread. J26 and
+🎯T2 criterion 4 define a designated role isolated from converter work.
+The role can pass to a fresh session. The clerk still owns reference
+recordings, an independent different-model reviewer still judges the
+oracle, and 🎯T18 requires a fresh blind set after disclosing the old
+variants. A new Opus maker cannot accept another Opus maker's PetClinic
+decisions. No oracle maker was started by this thread. No oracle or
+decision file was edited. The alternative of requiring a particular
+thread would add a constraint absent from the ledger. Recording or
+changing the assignment is cheap. Lost blindness cannot be restored
+by reassignment after exposure.

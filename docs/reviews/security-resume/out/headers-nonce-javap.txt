@@ -1,0 +1,21 @@
+       7: invokeinterface #160,  2          // InterfaceMethod org/springframework/security/config/annotation/web/HttpSecurityBuilder.addFilter:(Ljakarta/servlet/Filter;)Lorg/springframework/security/config/annotation/web/HttpSecurityBuilder;
+      12: pop
+      13: aload_0
+      14: getfield      #144                // Field contentSecurityPolicy:Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentSecurityPolicyConfig;
+      17: ifnull        36
+      20: aload_1
+      21: aload_0
+      22: getfield      #144                // Field contentSecurityPolicy:Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentSecurityPolicyConfig;
+      25: getfield      #166                // Field org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentSecurityPolicyConfig.nonceGeneratingFilter:Lorg/springframework/security/web/header/ContentSecurityPolicyNonceGeneratingFilter;
+      28: ldc           #170                // class org/springframework/security/web/header/HeaderWriterFilter
+      30: invokeinterface #172,  3          // InterfaceMethod org/springframework/security/config/annotation/web/HttpSecurityBuilder.addFilterBefore:(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/HttpSecurityBuilder;
+      35: pop
+      36: return
+
+  private org.springframework.security.web.header.HeaderWriterFilter createHeaderWriterFilter();
+    Code:
+       0: aload_0
+       1: invokevirtual #176                // Method getHeaderWriters:()Ljava/util/List;
+       4: astore_1
+       5: aload_1
+---

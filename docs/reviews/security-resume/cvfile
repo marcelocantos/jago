@@ -1,0 +1,7 @@
+# One workflow for the J49 security resume. Needs are admission, not a load.
+# The recipe does not stress the machine; GOMAXPROCS and Gradle workers are 2.
+
+task = /Volumes/Storage/worktrees/jago-security-resume-run
+
+!security-resume [needs: cpu=2 mem=4G]:
+    "$task/run.sh"

@@ -1,0 +1,6 @@
+32:                case "csp" -> h.contentSecurityPolicy(c -> c.policyDirectives("default-src 'self'"));
+57:        return chain(http, "/api/review/open/csp", "open", "csp");
+87:        return chain(http, "/api/review/signed/csp", "signed", "csp");
+117:        return chain(http, "/api/review/user/csp", "user", "csp");
+147:        return chain(http, "/api/review/staff/csp", "staff", "csp");
+177:        return chain(http, "/api/review/read/csp", "read", "csp");

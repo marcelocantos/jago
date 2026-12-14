@@ -1,0 +1,14 @@
+    pathdiff_test.go:144: Boot 3.5 (Framework 6.2.19), seed 20261211: 4000 pairs (0 kept) ant same=1323 ant spring-false=963 ant spring-true=360 pp both-refuse-pattern=497 pp same=2081 pp spring-false=1316 pp spring-throws=99 pp spring-true=747; 99 differ only where the container or firewall refuses the path; 0 blocking
+    pathdiff_test.go:146: Boot 3.5: 30 longest-segment pairs: 4 patterns refused here (S28); of the accepted, Spring's most charAt calls on one segment: PathPattern 13504500, Ant 32399 (the bound is 1000000)
+    pathdiff_test.go:144: Boot 4.0 (Framework 7.0.3), seed 20261211: 4000 pairs (0 kept) ant same=1323 ant spring-false=963 ant spring-true=360 pp both-refuse-pattern=497 pp same=2081 pp spring-false=1316 pp spring-throws=99 pp spring-true=747; 99 differ only where the container or firewall refuses the path; 0 blocking
+    pathdiff_test.go:146: Boot 4.0: 30 longest-segment pairs: 0 patterns refused here (S28); of the accepted, Spring's most charAt calls on one segment: PathPattern 13504500, Ant 13504500 (the bound is 1000000)
+    pathdiff_test.go:144: Boot 4.1 (Framework 7.0.10), seed 20261211: 4000 pairs (0 kept) ant same=1323 ant spring-false=963 ant spring-true=360 pp both-refuse-pattern=497 pp same=2081 pp spring-false=1316 pp spring-throws=99 pp spring-true=747; 99 differ only where the container or firewall refuses the path; 0 blocking
+    pathdiff_test.go:146: Boot 4.1: 30 longest-segment pairs: 4 patterns refused here (S28); of the accepted, Spring's most charAt calls on one segment: PathPattern 13504500, Ant 32399 (the bound is 1000000)
+    pathdiff_test.go:144: Boot 4.2 (Framework 7.1.0), seed 20261211: 4000 pairs (0 kept) ant same=1323 ant spring-false=963 ant spring-true=360 pp both-refuse-pattern=497 pp same=2081 pp spring-false=1316 pp spring-throws=99 pp spring-true=747; 99 differ only where the container or firewall refuses the path; 0 blocking
+    pathdiff_test.go:146: Boot 4.2: 30 longest-segment pairs: 8 patterns refused here (S28); of the accepted, Spring's most charAt calls on one segment: PathPattern 32399, Ant 32399 (the bound is 1000000)
+--- PASS: TestPathPatternDifferential (5.40s)
+    --- PASS: TestPathPatternDifferential/3.5 (1.50s)
+    --- PASS: TestPathPatternDifferential/4.0 (1.37s)
+    --- PASS: TestPathPatternDifferential/4.1 (1.32s)
+    --- PASS: TestPathPatternDifferential/4.2 (1.21s)
+PASS

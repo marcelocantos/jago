@@ -1,0 +1,15 @@
+=== RUN   TestPasswordEncoderDifferential
+=== RUN   TestPasswordEncoderDifferential/3.5
+    encdiff_test.go:224: Boot 3.5 (Spring Security 6.5.11), seed 20261211: 30089 matches pairs (1308 prefixes of delegating values over 14 ids, 43 hashes this pack made): map[same:30087 same-exception-class:2]
+=== RUN   TestPasswordEncoderDifferential/4.0
+    encdiff_test.go:224: Boot 4.0 (Spring Security 7.0.2), seed 20261211: 30089 matches pairs (1308 prefixes of delegating values over 14 ids, 43 hashes this pack made): map[same:30087 same-exception-class:2]
+=== RUN   TestPasswordEncoderDifferential/4.1
+    encdiff_test.go:224: Boot 4.1 (Spring Security 7.1.2), seed 20261211: 30089 matches pairs (1308 prefixes of delegating values over 14 ids, 43 hashes this pack made): map[same:30087 same-exception-class:2]
+=== RUN   TestPasswordEncoderDifferential/4.2
+    encdiff_test.go:224: Boot 4.2 (Spring Security 7.2.0), seed 20261211: 30089 matches pairs (1308 prefixes of delegating values over 14 ids, 43 hashes this pack made): map[same:30087 same-exception-class:2]
+--- PASS: TestPasswordEncoderDifferential (178.22s)
+    --- PASS: TestPasswordEncoderDifferential/3.5 (46.40s)
+    --- PASS: TestPasswordEncoderDifferential/4.0 (44.40s)
+    --- PASS: TestPasswordEncoderDifferential/4.1 (43.64s)
+    --- PASS: TestPasswordEncoderDifferential/4.2 (43.78s)
+PASS

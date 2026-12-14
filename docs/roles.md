@@ -11,6 +11,25 @@ Who made and who checked each piece. Updated as pieces land.
 | Defect seeder | Grok 4.7 or Gemini 4 delegate | seeded variants for 🎯T6 | tell the oracle maker what was seeded |
 | Reviewer | Grok 4.7 or Gemini 4 delegate, never the maker's model; from the evening of 10 December also GPT-6.2 Astra, once Codex's weekly allowance reset (the routing table's first choice for reviews) | acceptance of each target | have made the piece under review |
 
+## Succession
+
+- **Oracle maker, 15 December 2026.** A second Claude Opus 5.5 delegate
+  (routed through Cursor's API pool) replaces the original Opus delegate
+  as the oracle maker, for 🎯T17 and 🎯T18. Authority: the Jevons
+  Overseer's brief of 15 December 2026, acting for the owner (🎯T2
+  criterion 4; J26; J53). Isolation terms of that brief: it works only in
+  its own locked worktree (`jago-oracle-maker` under the scratch root,
+  branch `oracle/maker-2`); it does not read converter code or context
+  (`internal/translate`, `rt/`, `cmd/jago`'s converter, the converter's
+  proposals, the builder thread's messages), sealed material or the
+  sixteen PetClinic proposals, and creates no fresh seeds; it reads
+  `oracle/`, `docs/`, `bullseye.yaml`, fixtures and recorded results; it
+  reads the evidence gate in `internal/decisions` only where the gate
+  consumes the oracle's report; it does not contact the builder thread
+  and reports only to the Overseer. It commits locally and does not push
+  or merge. 🎯T18 discloses the 35 seeded variants of 🎯T6 to it, which is
+  why that target asks for a fresh undisclosed seeding by someone else.
+
 ## Ledger
 
 | Target | Made by | Checked by | Result |

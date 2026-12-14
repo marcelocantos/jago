@@ -11,6 +11,7 @@ import (
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
 	"github.com/marcelocantos/jago/rt/web"
 	"github.com/marcelocantos/jago/rt/web/internal/fixture"
 	"github.com/marcelocantos/jago/rt/web/webjava"
@@ -87,6 +88,69 @@ func TestCorsErrorDispatch(t *testing.T) {
 				}
 			}
 			t.Logf("boot-%s: %d exchanges, %d differ", line, len(f.Exchange), failed)
+		})
+	}
+}
+
+// TestPreflightCommit holds the servlet fallback to r3.txt:207 in the
+// round-three Spring recordings. The basic chain also lets OPTIONS reach
+// MVC with the default header writers and no CORS configuration.
+func TestPreflightCommit(t *testing.T) {
+	for _, tc := range []struct {
+		boot, security, framework, allow string
+		status                           int
+	}{
+		{"3.5", "6.5.11", "6.2.19", "", 403},
+		{"4.0", "7.0.2", "7.0.3", "GET, HEAD, POST, PUT, DELETE, OPTIONS, TRACE, PATCH", 200},
+		{"4.1", "7.1.2", "7.0.10", "GET, HEAD, POST, PUT, DELETE, OPTIONS, TRACE, PATCH", 200},
+		{"4.2", "7.2.0", "7.1.0", "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS, TRACE", 200},
+	} {
+		t.Run(tc.boot, func(t *testing.T) {
+			if err := security.UseVersion(tc.security); err != nil {
+				t.Fatal(err)
+			}
+			if err := security.UseFrameworkVersion(tc.framework); err != nil {
+				t.Fatal(err)
+			}
+			u := users()
+			cfg, err := security.NewConfiguration(&security.ConfigurationArgs{UserDetailsService: u, UserDetailsPasswordService: u})
+			if err != nil {
+				t.Fatal(err)
+			}
+			chains := configurations["basic"](&world{config: cfg, users: u})
+			spring, err := sectest.ReadChains(filepath.Join("..", "..", "security", "testdata", "fixtures", "boot-"+tc.boot, "basic.chains.txt"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, SpringChains: spring})
+			if err != nil {
+				t.Fatal(err)
+			}
+			app := wrapApp(t, tc.boot, webjava.Registered{Filter: proxy})
+			app.Handle(&web.Route{Method: "recorder.R3Api.who", Paths: []string{"/**"}, Handler: func(*web.Ctx) {
+				t.Fatal("preflight reached the controller")
+			}})
+			req := httptest.NewRequest("OPTIONS", "/z/other", nil)
+			req.Header.Set("Origin", "http://evil.test")
+			req.Header.Set("Access-Control-Request-Method", "GET")
+			res := httptest.NewRecorder()
+			app.ServeHTTP(res, req)
+			body := ""
+			if tc.status == 403 {
+				body = "Invalid CORS request"
+			}
+			if res.Code != tc.status || res.Body.String() != body {
+				t.Errorf("got %d %q, want %d %q", res.Code, res.Body, tc.status, body)
+			}
+			for name, want := range map[string]string{
+				"Allow": tc.allow, "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+				"Expires": "0", "Pragma": "no-cache", "X-Content-Type-Options": "nosniff",
+				"X-Frame-Options": "DENY", "X-XSS-Protection": "0",
+			} {
+				if got := res.Header().Get(name); got != want {
+					t.Errorf("%s = %q, want %q", name, got, want)
+				}
+			}
 		})
 	}
 }

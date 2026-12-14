@@ -2802,3 +2802,31 @@ repair's uncommitted files, and `oracle/FUTURE-TARGETS.md`, an
 untracked note in the oracle's directory that is its maker's.
 
 **Reversal cost.** None; nothing here is a change to the product.
+
+## J54. Resolve the disputed 4.2 chain with a new JVM run and preserve servlet wrappers
+
+**Question.** Should jago omit the nonce filter to match the old matrix
+file? No. The old cookie control disagreed. Astra recorded both again
+(cv 4110, 7fbd421c). All five CSP chains have the filter in both fresh
+runs. Their HTTP recordings reproduce the originals exactly. The pack
+matches 400/400 matrix requests and 3/3 controls. The historical file
+still causes a refusal. Its provenance remains unexplained. Replacing
+it or tolerating chain differences would hide evidence. The additional
+record is cheap to supersede with another dated recording.
+
+**Choice.** On OPTIONS let Tomcat's request type decide whether TRACE
+appears in the fallback Allow header. Use the order of the corresponding
+servlet version. HttpServlet.TomcatHack can read the connector setting
+only on its own facade. An unconditional TRACE failed the bare-facade
+fixtures in cv 4114. On rejected CORS, flush through the supplied response
+writer so the filters can run their before-commit callbacks. Copying a
+list of security headers into MVC would bypass the configured writers.
+Reversal is local to the web adapter, the fallback and their test.
+
+**Evidence.** Astra made the web change. cv 4115 passed both web suites,
+including TestPreflightCommit. The round-three replay matches OPTIONS
+207 and 211 on 3.5, 4.0, 4.1 and 4.2. Each line still differs on
+GET /error in the harness. See docs/reviews/security-matrix-resume.
+The repair changes no authentication, session or credential policy.
+J49's rejection stands pending a fresh independent verdict. The owner
+explicitly reopened these items after J53, including another review.

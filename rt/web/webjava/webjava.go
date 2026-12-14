@@ -39,6 +39,11 @@ func Java() *web.Java {
 			return nil
 		},
 		NewThread: func(ctx context.Context) any { return java.NewThread(ctx, "http-nio-exec") },
+		WriteAndFlush: func(c *web.Ctx, body string) {
+			w := Response(c).GetWriter()
+			w.Write(body)
+			w.Flush()
+		},
 	}
 }
 

@@ -105,9 +105,13 @@ func (c *Ctx) isCorsRequest() (cors, ok bool) {
 }
 
 func (c *Ctx) rejectCors() {
-	c.res.status = http.StatusForbidden
-	c.res.body = []byte(invalidCORS)
-	c.res.committed = true
+	c.setStatus(http.StatusForbidden)
+	if write := c.app.cfg.Java.WriteAndFlush; write != nil && c.out != nil {
+		write(c, invalidCORS)
+	} else {
+		c.res.body = []byte(invalidCORS)
+		c.res.committed = true
+	}
 	// DefaultCorsProcessor writes the body and flushes: chunked.
 	c.res.flushed = true
 }

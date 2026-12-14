@@ -42,6 +42,9 @@ type Java struct {
 	New func(class, message string) any
 	// NewThread makes the logical thread of a request (*java.Thread).
 	NewThread func(ctx context.Context) any
+	// WriteAndFlush writes through the servlet response passed on by
+	// the filters, so their before-commit callbacks see the flush.
+	WriteAndFlush func(*Ctx, string)
 }
 
 // ErrorProperties are Boot's server.error.* properties.
@@ -1043,8 +1046,18 @@ func (a *App) dispatch(c *Ctx, lk *lookup) {
 	if c.q.method == http.MethodOptions && !c.res.committed && c.res.body == nil && c.res.header.Get("Allow") == "" {
 		// HttpServlet.doOptions answers what Spring left unanswered: a
 		// response that is still open gets the servlet's Allow header
-		// (FrameworkServlet adds PATCH).
-		c.res.header.Set("Allow", "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH")
+		// (FrameworkServlet adds PATCH). HttpServlet.TomcatHack reads
+		// allowTrace only from a RequestFacade. On a wrapped request
+		// the lookup falls back to true. The connector still rejects TRACE.
+		trace := ""
+		if c.in != nil {
+			trace = ", TRACE"
+		}
+		allow := "GET, HEAD, POST, PUT, DELETE, OPTIONS" + trace + ", PATCH"
+		if a.boot42() {
+			allow = "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS" + trace
+		}
+		c.res.header.Set("Allow", allow)
 	}
 }
 

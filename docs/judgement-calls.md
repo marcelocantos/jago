@@ -2879,3 +2879,20 @@ absent under DataRedisRepositoriesRegistrar. The static candidates are
 not generated wiring. Copying the ten names from the facts or counting
 the PetClinic demo as the pilot would answer a different question.
 🎯T8 remains open. No decision or oracle was changed.
+
+## J57. Separate archived review sources from the product module
+
+**Question.** How should the documented gate run after the review
+archive was committed? cv 4117 stopped before testing any package.
+In docs/reviews/rt-jdbc, files to copy into jdbc and translate declare
+different Go packages in one directory. Other directories contain
+several stand-alone main programs. These are inputs to the historical
+review commands. They cannot form a single Go package.
+
+**Choice.** Astra added a module boundary at docs/reviews, following
+the existing T2 archives. Historical inputs stay byte-identical.
+The root still vets and tests ./... including cmd, internal, oracle,
+packs and rt. Archive probes must be run as their records prescribe.
+Renaming every input would break the historical commands. Removing
+one module file reverses this. cv 4118 passed root vet and reached
+the tests. The new gate rule calls make gate with declared resources.

@@ -11,6 +11,9 @@ GOWORK = off
     go vet ./...
     go test ./...
 
+!gate [pool: default] [needs: mem=6G cpu=2]:
+    make gate
+
 # Oracle (owned by the oracle maker). Several minutes each: run detached.
 !oracle-test:
     make oracle-test
@@ -162,5 +165,10 @@ jdbcBoot ?= 3.5.16
 !translate-gen-check [pool: default]:
     make translate-gen-check
 
-!translate-test [pool: default]:
+!translate-test [pool: default] [needs: mem=5G cpu=2]:
+    make translate-test
+
+!translate-evidence [pool: default] [needs: mem=5G cpu=2]:
+    test -n "$$JAGO_JAVA25_HOME"
+    JAGO_WRITE_COVERAGE=1 go test -timeout 120m -count=1 -run '^TestJDKCoverage$$' ./internal/translate
     make translate-test

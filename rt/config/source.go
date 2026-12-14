@@ -84,6 +84,13 @@ type lastMapping struct {
 	text string
 }
 
+func (m lastMapping) sameMapping(other lastMapping) bool {
+	if m == other {
+		return true
+	}
+	return m.text == other.text && m.name != nil && other.name != nil && m.name.equals(other.name)
+}
+
 // mapName is DefaultPropertyMapper.map(ConfigurationPropertyName).
 func (m *lastMapping) mapName(n *cpName) string {
 	if m == nil {
@@ -169,8 +176,9 @@ func (s *source) enumerable() bool {
 
 // propertySources is a MutablePropertySources: highest precedence first.
 type propertySources struct {
-	list   []*source
-	mapper *lastMapping
+	list                   []*source
+	mapper                 *lastMapping
+	lookupCache, bindCache *placeholderCache
 }
 
 func (p *propertySources) find(name string) int {

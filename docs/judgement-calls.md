@@ -2969,3 +2969,27 @@ cv 4113 then passed make translate-test (vet, the full translator suite
 in 677.196 seconds and rt/java in 16.616 seconds). This checks the
 recorded corpus, generators and member evidence in addition to the
 three new controls. It does not change the review verdict.
+
+## J61. Preserve the configuration time budget under load
+
+**Question.** Is the five-second failure in cv 4118 merely scheduling?
+Two isolated runs also timed out on the long placeholder chain.
+A CPU profile of TestAdversarialInputs found repeated name parsing,
+source searches and placeholder resolution. Increasing the deadline
+or lowering the depth limit would change the contract.
+
+**Choice.** Astra caches raw placeholder reads only after all sources
+settle. Environment lookup and binding have separate caches. Each hit
+checks the incoming relaxed name and spelling, then restores the
+outgoing mapping. Parsed parts can be shared. Cycle checks, fallback
+order, errors and nesting limits are still evaluated by each caller.
+Caching a final answer could mask cycles or change Boot's observable
+last spelling. A cache can hold two overlapping maximum-depth paths
+with two lookups per step, then clears. This costs memory on large
+configurations. Removal is local to rt/config.
+
+**Measured.** The unchanged time-budget test passed (1.992 seconds for
+the whole test). go vet and go test -count=1 ./rt/config/... passed,
+including a second, warm pass of the successful JVM fixtures from the
+same initial mapper state. TestFixtures and TestConcurrentReads passed
+under the race detector. No fixture, expected answer or limit changed.

@@ -142,6 +142,10 @@ func Load(args *Args) (*Environment, error) {
 	if err := e.settleProfiles(); err != nil {
 		return nil, err
 	}
+	// The source list is now fixed. Environment and Binder search it
+	// differently. Only share reads within the same resolution mode.
+	ps.lookupCache = &placeholderCache{mapper: mapper}
+	ps.bindCache = &placeholderCache{mapper: mapper}
 	return e, nil
 }
 
@@ -226,7 +230,7 @@ func (p *propertySources) getProperty(key string, strict bool) (string, bool, er
 	if v.typ != 0 {
 		return text, true, nil
 	}
-	r := &placeholderResolver{lenient: !strict, lookup: func(k string) (string, bool, error) {
+	r := &placeholderResolver{cache: p.lookupCache, lenient: !strict, lookup: func(k string) (string, bool, error) {
 		v, ok := p.findPropertyValue(k)
 		if !ok {
 			return "", false, nil
@@ -270,7 +274,7 @@ func (p *propertySources) binder() *binder {
 	return &binder{
 		sources: p.configurationPropertySources(),
 		resolve: func(v pval) (pval, error) {
-			r := &placeholderResolver{lookup: lookup, lenient: true}
+			r := &placeholderResolver{cache: p.bindCache, lookup: lookup, lenient: true}
 			s, err := r.resolve(v.s, nil)
 			return str(s), err
 		},

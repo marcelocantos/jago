@@ -219,11 +219,60 @@ func newNestedPart(text string, parts []placeholderPart) nestedPart {
 // place instead of failing (Binder behaviour).
 type placeholderResolver struct {
 	lookup  func(key string) (string, bool, error)
+	cache   *placeholderCache
 	lenient bool
 	// visited are the placeholders being resolved (PartResolutionContext):
 	// meeting one again is a circular reference.
 	visited map[string]bool
 	depth   int
+}
+
+// Long chains often share their tails. Cache individual raw lookups,
+// never a resolved subtree. Each read must still do its own depth,
+// cycle and fallback checks. Boot remembers the last relaxed spelling,
+// so a hit requires the same input mapping and replays the output one.
+// Environment serialises access to both the cache and the mapper.
+type placeholderCache struct {
+	mapper  *lastMapping
+	entries map[string]*placeholderRead
+}
+
+type placeholderRead struct {
+	before, after lastMapping
+	raw           string
+	found         bool
+	parts         []placeholderPart
+}
+
+func (r *placeholderResolver) read(key string) (*placeholderRead, error) {
+	c := r.cache
+	var before lastMapping
+	if c != nil {
+		before = *c.mapper
+		if entry := c.entries[key]; entry != nil && entry.before.sameMapping(before) {
+			*c.mapper = entry.after
+			return entry, nil
+		}
+	}
+	raw, ok, err := r.lookup(key)
+	if err != nil {
+		return nil, err
+	}
+	entry := &placeholderRead{before: before, raw: raw, found: ok}
+	// Allow two overlapping paths before clearing. Each level can
+	// read both the literal key (with its default) and the split key.
+	const maxReads = 2 * 2 * maxPlaceholderDepth
+	if c != nil {
+		if len(c.entries) >= maxReads {
+			clear(c.entries)
+		}
+		if c.entries == nil {
+			c.entries = make(map[string]*placeholderRead)
+		}
+		entry.after = *c.mapper
+		c.entries[key] = entry
+	}
+	return entry, nil
 }
 
 // maxPlaceholderDepth bounds nested resolution. Boot recurses once per
@@ -290,10 +339,11 @@ func (r *placeholderResolver) resolvePart(p placeholderPart, whole string) (stri
 // value is resolveRecursively: the key's raw value, and when it holds
 // placeholders, those resolved with the key flagged as visited.
 func (r *placeholderResolver) value(key string) (string, bool, error) {
-	raw, ok, err := r.lookup(key)
-	if err != nil || !ok {
+	entry, err := r.read(key)
+	if err != nil || !entry.found {
 		return "", false, err
 	}
+	raw := entry.raw
 	if !strings.Contains(raw, phPrefix) {
 		return raw, true, nil
 	}
@@ -308,11 +358,13 @@ func (r *placeholderResolver) value(key string) (string, bool, error) {
 	}
 	r.visited[key] = true
 	r.depth++
-	parts, err := parsePlaceholders(raw, false)
-	if err != nil {
-		return "", false, err
+	if entry.parts == nil {
+		entry.parts, err = parsePlaceholders(raw, false)
+		if err != nil {
+			return "", false, err
+		}
 	}
-	out, err := r.resolveParts(parts, raw)
+	out, err := r.resolveParts(entry.parts, raw)
 	r.depth--
 	delete(r.visited, key)
 	return out, err == nil, err

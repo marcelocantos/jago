@@ -162,7 +162,15 @@ func TestFixtures(t *testing.T) {
 				if err != nil {
 					t.Fatalf("%s: Load: %v", filepath.Base(file), err)
 				}
-				t.Run(strings.TrimSuffix(filepath.Base(file), ".json"), func(t *testing.T) { compareEnvironment(t, env, c, x) })
+				t.Run(strings.TrimSuffix(filepath.Base(file), ".json"), func(t *testing.T) {
+					initial := *env.ps.mapper
+					compareEnvironment(t, env, c, x)
+					// Replay the same JVM observation with warm caches.
+					// The previous spelling is observable, so start with
+					// exactly the same mapper state as the first read.
+					*env.ps.mapper = initial
+					t.Run("warm", func(t *testing.T) { compareEnvironment(t, env, c, x) })
+				})
 			}
 		})
 	}

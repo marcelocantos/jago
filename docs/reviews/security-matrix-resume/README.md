@@ -48,3 +48,15 @@ now matches, as does r3.txt:211. The single OTHER on each line is the
 known catch-all route for GET /error (r3.txt:202, JVM 500, harness 200).
 There are no other differing rows. The standing TestPreflightCommit
 checks the same header values through the basic chain on all four lines.
+
+## Method profile
+
+Grok 4.7 recorded the missing Boot 4.2 chain in cv 4112 (8d5e2dca).
+Astra then ran the original method harness. In a new scratch R2_ROOT,
+put the archive's unchanged adv-method.json and the new
+[chain](../security-resume/out/adv-method.chains.txt) in spring/boot-4.2.
+Use the same R2_REQUESTS and R3_OUT as above. Run
+`go test -count=1 -v -run '^TestAdvMethod$/^4\.2$' .` in the harness.
+The [six rows](adv-method-4.2.tsv) matched, including the 403 control.
+Only the chain was freshly recorded. The exchange expectations still
+come from the reviewer's original JVM. Its empty chain file is untouched.

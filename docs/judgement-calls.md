@@ -2896,3 +2896,21 @@ packs and rt. Archive probes must be run as their records prescribe.
 Renaming every input would break the historical commands. Removing
 one module file reverses this. cv 4118 passed root vet and reached
 the tests. The new gate rule calls make gate with declared resources.
+
+## J58. Keep a fresh adv-method chain separate from the frozen HTTP expectations
+
+**Choice.** The old 4.2 chains file is empty. Grok 4.7 on the Grok
+account recorded the chain on Boot 4.2 with the review profile (cv 4112,
+8d5e2dca). Use that recording only in a separate replay, preserving the
+original empty file and refusal. Copying the pack's matching 283 bytes
+as the reference would make the pack its own judge. Reverting the new
+evidence would affect no product code.
+
+**Measured.** Astra replayed all six frozen exchanges with the new chain
+against the unmodified harness. All six matched. See
+docs/reviews/security-matrix-resume. Grok's independent test run also
+found zero blocking path differences on both seeds (424242 and 20261211,
+4,000 pairs each on four lines). Of 30,089 encoder comparisons per line,
+30,087 agree and two have the same exception class but different text.
+The test does not identify the two inputs. No admit or deny difference
+was recorded. These are bounded comparisons and do not accept the pack.

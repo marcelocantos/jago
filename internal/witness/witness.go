@@ -79,15 +79,16 @@ type Facts struct {
 
 // Bean is one registered bean definition.
 type Bean struct {
-	Type            string `json:"type"`
-	DefinitionClass string `json:"definition_class"`
-	FactoryBean     string `json:"factory_bean"`
-	FactoryMethod   string `json:"factory_method"`
-	Scope           string `json:"scope"`
-	Role            int    `json:"role"`
-	Primary         bool   `json:"primary"`
-	Lazy            bool   `json:"lazy"`
-	Resource        string `json:"resource"`
+	Type                 string `json:"type"`
+	DefinitionClass      string `json:"definition_class"`
+	FactoryBean          string `json:"factory_bean"`
+	FactoryMethod        string `json:"factory_method"`
+	ProductClassArgument bool   `json:"product_class_argument,omitempty"`
+	Scope                string `json:"scope"`
+	Role                 int    `json:"role"`
+	Primary              bool   `json:"primary"`
+	Lazy                 bool   `json:"lazy"`
+	Resource             string `json:"resource"`
 }
 
 // SourceResult is the condition outcome for one class or bean method.

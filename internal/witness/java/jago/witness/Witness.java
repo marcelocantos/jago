@@ -100,6 +100,9 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
             field(b, "factory_bean", bd.getFactoryBeanName());
             b.append(',');
             field(b, "factory_method", bd.getFactoryMethodName());
+            if (type != null && bd.getFactoryMethodName() != null && suppliesProduct(bd, userClass(type))) {
+                b.append(",\"product_class_argument\":true");
+            }
             b.append(',');
             field(b, "scope", bd.getScope() == null || bd.getScope().isEmpty() ? "singleton" : bd.getScope());
             b.append(",\"role\":").append(bd.getRole());
@@ -113,6 +116,23 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         sb.append("\"beans\":{");
         join(sb, rows);
         sb.append('}');
+    }
+
+    // A registrar can pass the product class to a framework factory.
+    // Record only a match with the observed type, never argument contents.
+    // Do not instantiate another bean or perform conversions to find out.
+    private static boolean suppliesProduct(BeanDefinition bd, Class<?> product) {
+        var args = bd.getConstructorArgumentValues();
+        var values = new ArrayList<>(args.getIndexedArgumentValues().values());
+        values.addAll(args.getGenericArgumentValues());
+        for (var holder : values) {
+            Object v = holder.getValue();
+            if (v == product || holder.getConvertedValue() == product ||
+                    ("java.lang.Class".equals(holder.getType()) && product.getName().equals(v))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Class<?> userClass(Class<?> c) {

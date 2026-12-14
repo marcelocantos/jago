@@ -110,6 +110,7 @@ func witnessedBeans(files []string, jar string, anyBuild bool) ([]sweep.Witnesse
 		for _, name := range names {
 			bean := facts.Beans[name]
 			w := sweep.Witnessed{Config: config, Bean: name, Type: internal(bean.Type)}
+			w.ProductClassArgument = bean.ProductClassArgument
 			if bean.DefinitionClass != "" && bean.DefinitionClass != bean.Type {
 				w.DefinitionClass = internal(bean.DefinitionClass)
 			}

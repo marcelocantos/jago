@@ -54,10 +54,10 @@ type Report struct {
 	WitnessedOnly []WitnessedClass `json:"witnessed_only,omitempty"`
 	// WitnessedFrameworkMade are the dependency classes outside the
 	// frameworks that a boot registered through a factory that is not
-	// kept code, and that nothing keeps. They are not swept (J31). If
-	// application code chose such a class and handed it to a framework
-	// factory, it is the application's all the same: the facts cannot
-	// tell, so each is listed for a person to judge.
+	// kept code, and that nothing keeps. A matching product class
+	// argument brings the class into WitnessedOnly. Without that
+	// evidence the choice may still belong to the application. List
+	// the remaining classes here for a person to judge (J31).
 	WitnessedFrameworkMade []WitnessedClass `json:"witnessed_framework_made,omitempty"`
 	// UnreferencedLibraries are the dependency jars that hold classes
 	// outside every framework and the JDK, none of which is kept: no
@@ -215,6 +215,9 @@ type Witnessed struct {
 	// this one; empty when the bean was scanned, imported or
 	// registered directly.
 	FactoryType string
+	// ProductClassArgument means the definition passed the observed
+	// product class explicitly to its factory, e.g. createBean(Class).
+	ProductClassArgument bool
 }
 
 // RunWitnessed sweeps a loaded application and reconciles what the
@@ -1836,9 +1839,8 @@ func (s *sweeper) closeKept() {
 
 // keepWitnessed keeps the dependency classes that Spring was seen to
 // register and that nothing has reached, and returns them for the
-// closure to continue from. A bean made by a framework's own factory
-// is that framework's choice of implementation and is not kept (see
-// Report.UnreferencedLibraries).
+// closure to continue from. A supplied class can be application-owned
+// even when a framework factory instantiates it.
 func (s *sweeper) keepWitnessed() []string {
 	var added []string
 	for _, w := range s.witnessed {
@@ -1848,13 +1850,14 @@ func (s *sweeper) keepWitnessed() []string {
 				continue
 			}
 			bean := w.Config + ":" + w.Bean
-			if w.FactoryType != "" && !s.kept[w.FactoryType] {
+			supplied := class == w.Type && w.ProductClassArgument
+			if w.FactoryType != "" && !s.kept[w.FactoryType] && !supplied {
 				// Made by a factory that is not kept code. When the
 				// framework chose the class it is the framework's
 				// implementation (J31); when application code chose it
 				// and handed it to a framework factory it is the
-				// application's. The facts do not say which, so the
-				// class is listed and not swept.
+				// application's. Without an explicit matching class
+				// argument the origin remains unknown. List it separately.
 				if !slices.Contains(s.frameworkMade[class], bean) {
 					s.frameworkMade[class] = append(s.frameworkMade[class], bean)
 				}

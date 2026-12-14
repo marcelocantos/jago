@@ -2993,3 +2993,36 @@ the whole test). go vet and go test -count=1 ./rt/config/... passed,
 including a second, warm pass of the successful JVM fixtures from the
 same initial mapper state. TestFixtures and TestConcurrentReads passed
 under the race detector. No fixture, expected answer or limit changed.
+
+## J62. Recognise explicitly supplied factory products (🎯T4, 🎯T15)
+
+**Question.** Does a framework factory mean the framework chose the
+product? The round-16 Routes registrar supplies hidden.Made to
+createBean(Class). The old facts show only frameworkMaker and the
+method. Astra changed the JVM witness to report a boolean when an
+indexed or generic class argument matches the observed product. Check
+class objects, converted class objects and explicitly Class-typed
+names. Do not evaluate new expressions, instantiate another bean or
+store arbitrary argument values. Retain a positive match even when
+the factory is outside kept code. An argument is evidence to include
+a class, not proof of who wrote the definition.
+
+**Alternatives and cost.** Keeping every framework implementation
+would cross J31's library boundary. Ignoring the argument loses code
+that ran. This optional fact is cheap to remove. An old recording
+still has the old uncertainty and must be recorded again to benefit.
+Opaque suppliers, dynamic choices and the general provenance problem
+remain open. No assertion about every registration mechanism follows.
+
+**Measured.** cv 4120 stopped before the replay because the scratch
+recipe changed its working directory. cv 4122 used absolute paths,
+the unmodified docs/reviews/T4-round16/routes.py and Routes.java,
+the PetClinic REST launcher and libraries, and a fresh cmd/jago.
+With no facts, no library class was kept. With awake, seven were kept,
+including hidden.Made, Maker and Product. With awake and second, eight
+were kept, adding remote.Guarded. Both witness runs report the class
+argument and both reconciled reports expose the open trimAllWhitespace
+site in Made's constructor, line 4, and Maker's, line 6. Vet and the
+sweep suite passed. TestWitnessedFactoryBeanAndFrameworkMade still
+checks the case with no argument evidence. This is the maker running
+the reviewer's existing case. 🎯T15 still requires its independent audit.

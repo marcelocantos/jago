@@ -1490,8 +1490,8 @@ func TestLifecycleProductBuiltElsewhere(t *testing.T) {
 	}
 }
 
-// Reconciliation keeps a FactoryBean with its product, and lists a
-// class a framework factory made without sweeping it.
+// Reconciliation keeps a FactoryBean with its product. A framework
+// factory's product is swept if its class was explicitly supplied.
 func TestWitnessedFactoryBeanAndFrameworkMade(t *testing.T) {
 	lib := zipOf(t, []zipEntry{
 		{"hidden/Product.class", initBody(t, "hidden/Product")},
@@ -1527,5 +1527,15 @@ func TestWitnessedFactoryBeanAndFrameworkMade(t *testing.T) {
 	}
 	if len(rep.WitnessedFrameworkMade) != 1 || rep.WitnessedFrameworkMade[0].Class != "hidden/Made" {
 		t.Errorf("witnessed framework-made %+v, want hidden/Made listed", rep.WitnessedFrameworkMade)
+	}
+	// The same factory can instead be given the class by a registrar.
+	// The recorded Class argument belongs to the product, never to
+	// every bean supplied by this factory.
+	picked := Witnessed{Config: "explicit", Bean: "made", Type: "hidden/Made",
+		FactoryType: "org/springframework/beans/factory/support/DefaultListableBeanFactory", ProductClassArgument: true}
+	rep = RunWitnessed(loaded, cat, model, []Witnessed{picked})
+	if !contains(rep.KeptLibrary, picked.Type) || len(rep.WitnessedFrameworkMade) != 0 ||
+		len(rep.WitnessedOnly) != 1 || rep.WitnessedOnly[0].Class != picked.Type {
+		t.Errorf("explicit factory target: kept %v, witnessed only %v, framework made %v", rep.KeptLibrary, rep.WitnessedOnly, rep.WitnessedFrameworkMade)
 	}
 }

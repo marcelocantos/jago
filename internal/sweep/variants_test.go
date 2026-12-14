@@ -1441,6 +1441,24 @@ func TestScanFormsRound16(t *testing.T) {
 	if !kept("${review.scan}", "pantry/Pan", libFor("pantry"), map[string]string{"scan.properties": "review.scan=pan\\u0074ry\n"}) {
 		t.Error("a properties escape in a packaged value was not decoded")
 	}
+	// The reviewer's bound-15 archive selects the last of 32,768
+	// possible packages. The scan must retain its factory even if
+	// the expansion budget is exhausted inside another property.
+	var scan, first, last strings.Builder
+	scan.WriteString("p")
+	for i := range 15 {
+		fmt.Fprintf(&scan, "${key%02d}", i)
+		fmt.Fprintf(&first, "key%02d=a\n", i)
+		fmt.Fprintf(&last, "key%02d=b\n", i)
+	}
+	pkg := "p" + strings.Repeat("b", 15)
+	lib := libFor(pkg)
+	props := map[string]string{"a.properties": first.String(), "z.properties": last.String()}
+	for _, pattern := range []string{scan.String(), "${missing:" + scan.String() + "}"} {
+		if !kept(pattern, pkg+"/Pan", lib, props) {
+			t.Errorf("lost the selected package beyond the expansion limit for %s", pattern)
+		}
+	}
 }
 
 // A factory method's product may be built elsewhere and only returned

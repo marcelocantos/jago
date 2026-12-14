@@ -1360,25 +1360,29 @@ func (s *sweeper) scans(name string) bool {
 }
 
 // maxExpansions bounds the texts one annotation string expands to
-// when its placeholders have many values in the archive. Beyond it
-// the remaining combinations are not tried; the scan that uses the
-// string is an open primitive in any case.
+// when its placeholders have many values in the archive. At either
+// limit the scan stays open and retains every candidate library class.
 const maxExpansions = 1 << 14
 
 // maxPlaceholderDepth bounds placeholders inside the values of
 // placeholders.
 const maxPlaceholderDepth = 8
 
-// packagesIn returns the package names or patterns a text may stand
-// for, as the framework reads a list of packages to scan:
+// scannedClasses resolves a list of packages as the framework reads it:
 // placeholders are replaced by what the archive says they stand for,
 // and the result is split at commas, semicolons and white space.
-func (s *sweeper) packagesIn(text string) []string {
+func (s *sweeper) scannedClasses(text string) []string {
+	expansions := s.expand(text, 0)
+	if expansions == nil {
+		// A value omitted from a truncated product can select any
+		// package, including one after a comma in a nested value.
+		return s.libClasses
+	}
 	var out []string
-	for _, expanded := range s.expand(text, 0) {
+	for _, expanded := range expansions {
 		for _, tok := range strings.FieldsFunc(expanded, func(r rune) bool { return strings.ContainsRune(",; \t\r\n", r) }) {
 			if tok = strings.Trim(tok, "./"); tok != "" {
-				out = append(out, tok)
+				out = append(out, s.underPackage(tok)...)
 			}
 		}
 	}
@@ -1392,11 +1396,16 @@ func (s *sweeper) packagesIn(text string) []string {
 // value may hold further placeholders. A placeholder the archive
 // gives no value for is replaced by nothing; the scan that uses it is
 // reported as an open primitive, since its value comes when the
-// service is started.
+// service is started. A nil result means the search exceeded its
+// budget, including inside a key, default or value. Never use a prefix
+// of the product as though it were the complete result.
 func (s *sweeper) expand(text string, depth int) []string {
 	i := strings.Index(text, "${")
-	if i < 0 || depth > maxPlaceholderDepth {
+	if i < 0 {
 		return []string{text}
+	}
+	if depth > maxPlaceholderDepth {
+		return nil
 	}
 	// The closing brace that balances this opening one.
 	j, open := -1, 0
@@ -1436,24 +1445,37 @@ func (s *sweeper) expand(text string, depth int) []string {
 			break
 		}
 	}
+	keys := s.expand(key, depth+1)
+	if keys == nil {
+		return nil
+	}
 	var values []string
-	for _, k := range s.expand(key, depth+1) {
+	for _, k := range keys {
 		for _, packaged := range s.packagedValues(k) {
-			values = append(values, s.expand(packaged, depth+1)...)
+			choices := s.expand(packaged, depth+1)
+			if choices == nil || len(choices) > maxExpansions-len(values) {
+				return nil
+			}
+			values = append(values, choices...)
 		}
 	}
 	if hasDefault {
-		values = append(values, s.expand(def, depth+1)...)
+		choices := s.expand(def, depth+1)
+		if choices == nil || len(choices) > maxExpansions-len(values) {
+			return nil
+		}
+		values = append(values, choices...)
 	}
 	if len(values) == 0 {
 		values = []string{""}
 	}
-	var out []string
-	for _, rest := range s.expand(text[j+1:], depth) {
+	suffixes := s.expand(text[j+1:], depth)
+	if suffixes == nil || len(suffixes) > maxExpansions/len(values) {
+		return nil
+	}
+	out := make([]string, 0, len(values)*len(suffixes))
+	for _, rest := range suffixes {
 		for _, v := range values {
-			if len(out) == maxExpansions {
-				return out
-			}
 			out = append(out, text[:i]+v+rest)
 		}
 	}
@@ -1764,9 +1786,7 @@ func (s *sweeper) closeKept() {
 						refs = append(refs, s.underPackage(str)...)
 						continue
 					}
-					for _, pkg := range s.packagesIn(str) {
-						refs = append(refs, s.underPackage(pkg)...)
-					}
+					refs = append(refs, s.scannedClasses(str)...)
 				}
 			}
 			// A class that carries a scanning annotation, directly or

@@ -2830,3 +2830,28 @@ GET /error in the harness. See docs/reviews/security-matrix-resume.
 The repair changes no authentication, session or credential policy.
 J49's rejection stands pending a fresh independent verdict. The owner
 explicitly reopened these items after J53, including another review.
+
+## J55. Keep dependency candidates when scan expansion overflows (🎯T4)
+
+**Question.** May the static sweep truncate the product at 16,384
+package choices? No. The round-16 bound-15 JVM selects a package
+outside that prefix. A larger cap moves the same error. Astra now
+propagates overflow from keys, defaults and values, including the
+nesting limit, and retains the non-framework library candidate set
+on this open scan. A selective symbolic matcher could replace this
+local fallback later. The cost today is extra work and false positives
+for pathological scans.
+
+**Measured.** With a freshly built cmd/jago, the unchanged round-16
+scan-bound.py and round-13 scans.py on the PetClinic REST jar returned
+PineApple on the JVM for bound-14 and bound-15. Both CLI sweeps kept
+the class, the definition-phase participant and the open trim site.
+TestScanFormsRound16 and internal/sweep passed in cv 4114 (the web
+packages failed in that job, see J54). Two jago sweep -facts runs on
+PetClinic REST produced the same SHA-256,
+43b9d53c29ab265e73f56e70a54acda5b377072684e63cd6009f842ee6d9bfd4.
+The Reitti default still reports two framework products,
+DefaultClientResources and StdScheduler. Neither replay supplies the
+independent mechanism inventory or per-configuration callbacks in
+J32 and 🎯T15. This is a maker rerun of the independent reviewer's
+case. No acceptance claim.

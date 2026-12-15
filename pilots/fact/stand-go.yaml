@@ -1,0 +1,33 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+
+name: hmcts-fact-court-search-go
+command:
+  - ${env:JAGO_BIN}
+  - hybrid
+  - -go
+  - ${env:FACT_GO}
+  - -jar
+  - ${env:FACT_JAR}
+  - -jvm-arg=-XX:TieredStopAtLevel=1
+  - -ready
+  - /health
+  - --
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --launchdarkly.offline-mode=true
+  - --launchdarkly.sdk-key=fixture
+  - --dbMigration.runOnStartup=false
+identity:
+  - ${env:FACT_GO}
+  - --jago.identity
+env:
+  HTTP_ADDR: ${HTTP_ADDR}
+  DB_URL: ${DB_URL}
+ready:
+  http: /health
+  timeout: 180s
+stop:
+  timeout: 30s

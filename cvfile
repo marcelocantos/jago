@@ -185,3 +185,7 @@ jdbcBoot ?= 3.5.16
 # Record the pinned HMCTS FACT JVM fixture from a clean checkout.
 !fact-record [pool: default]:
     oracle/fixture/fact/record.sh
+
+# A pinned fact-record run supplies the JVM and PostgreSQL seed (FACT_RUN).
+!fact-court-replay [pool: default]:
+    pilots/fact/replay.sh

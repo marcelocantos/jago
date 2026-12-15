@@ -9,6 +9,7 @@
 #   rerun-reviews.sh ref DIR        reference of the whole suite, noise, selfcheck
 #   rerun-reviews.sh controls DIR   the fixture's own T17 controls
 #   rerun-reviews.sh t2 DIR         docs/reviews/T2-round3 and T2 (round 1) stands
+#   rerun-reviews.sh t6-jars DIR    build the T6 variants' jars only
 #   rerun-reviews.sh t6 DIR [P]     docs/reviews/T6 variants, P replays at a time
 #
 # Every replay's exit status goes into DIR/<step>/results.tsv with what was
@@ -150,10 +151,9 @@ t2)
 	END
 	verdict "$out"
 	;;
-t6)
+t6 | t6-jars)
 	out=$dir/t6
 	mkdir -p "$out/jars" "$out/src"
-	: > "$out/results.tsv"
 	names=$(cd "$reviews/T6/stands" && ls *.yaml | sed 's/\.yaml$//')
 	for name in $names; do
 		[[ -f $out/jars/$name.jar ]] && continue
@@ -170,6 +170,8 @@ t6)
 		cp "$src/build/libs/ledger.jar" "$out/jars/$name.jar"
 		echo "rerun-reviews: built $name"
 	done
+	[[ $step == t6-jars ]] && exit 0
+	: > "$out/results.tsv"
 	export JAGO_SEED_JARS=$out/jars
 	export -f replay
 	export bin suite dir

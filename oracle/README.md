@@ -605,8 +605,12 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   bound (the last event that preceded it in every reference run, or its
   step's request when there is none) to its first sighting. On the
   fixture's `transfer-ok` that is the time from the locking read to the
-  insert: ⟨MEASURED-WINDOW⟩. The report gives every window's bound and
-  width. One instant truncated to milliseconds is below the precision
+  insert, 5.3 to 7.6ms on 15 December 2026 (it was the whole request,
+  about 280ms, before D36); over the suite's transfer cases 1.7 to 7.6ms.
+  An instant early by less than that passes. A step that runs requests in
+  parallel has no such event, and its instants keep the request-to-sighting
+  window (277ms in `concurrent-parallel` on the same run). The report
+  gives every window's bound and width. One instant truncated to milliseconds is below the precision
   test's power; a varying word or a number with no agreed order is
   checked only for its kind. The report lists each under `leniencies`.
 - **Order relative to a commit is seen only where the suite looks.** A

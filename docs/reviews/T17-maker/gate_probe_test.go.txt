@@ -64,12 +64,12 @@ func TestOracleReportIdentityProbe(t *testing.T) {
 		{"the same report, another build", withID, withSum, other, false, "not this build"},
 		{"the report without its identity", withoutID, withoutSum, id, false, "records no candidate build identity"},
 	} {
-		f := &File{Decisions: []Decision{{ID: "op:POST /transfers", Kind: KindAssertion, Fingerprint: "aa", By: "maker",
+		q := question("aa", KindKeepOnJava, KindReplacement, KindAssertion)
+		q.Affects = []string{"POST /transfers"}
+		f := &File{Decisions: []Decision{{ID: q.ID, Kind: KindAssertion, Fingerprint: "aa", By: "maker",
 			Evidence: &Evidence{OracleReport: c.report, ReportSHA256: c.sum, Reviewer: "reviewer"}}}}
 		r := NewResolver(f, dir)
 		r.Identity = c.build
-		q := question("aa", KindKeepOnJava, KindReplacement, KindAssertion)
-		q.Affects = []string{"POST /transfers"}
 		d := r.Ask(q)
 		if (d != nil) != c.honoured {
 			t.Errorf("%s: honoured=%v, want %v (%+v)", c.name, d != nil, c.honoured, r.Open)

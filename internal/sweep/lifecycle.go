@@ -49,6 +49,7 @@ type ExpectedCallback struct {
 type LifecycleSummary struct {
 	Config       string `json:"config"`
 	Matched      int    `json:"matched"`
+	Uncertain    int    `json:"uncertain"`
 	Mismatches   int    `json:"mismatches"`
 	Unconfirmed  int    `json:"unconfirmed"`
 	OutsideScope int    `json:"outside_scope"`
@@ -60,9 +61,12 @@ func (c LifecycleComparison) summary() LifecycleSummary {
 	s := LifecycleSummary{Config: c.Config, OutsideScope: c.OutsideScope,
 		Unconfirmed: len(c.Unconfirmed), Unresolved: len(c.Unresolved), Problems: len(c.Problems)}
 	for _, row := range c.Observed {
-		if row.Status == "matched" {
+		switch row.Status {
+		case "matched":
 			s.Matched++
-		} else {
+		case "uncertain":
+			s.Uncertain++
+		default:
 			s.Mismatches++
 		}
 	}
@@ -86,30 +90,43 @@ const (
 	legacyPreDestroy    = "javax/annotation/PreDestroy"
 )
 
-// A listener is also a lifecycle participant and an event handler is
-// also an annotated callback. Neither suffices to explain a destroy hook.
-func lifecycleRole(c witness.Callback) (string, []string) {
+// The recording alone determines which role it can confirm. Never pick
+// a plausible role from the static participant. An empty role means the
+// provenance is uncertain, including recordings predating this evidence.
+func lifecycleRole(c witness.Callback) (kind, role string) {
 	switch c.Source {
 	case "interface":
 		if c.Phase == "init" && c.Method == "afterPropertiesSet" {
-			return "lifecycle", []string{initializing}
+			if c.InitOrigin != "singleton" {
+				return "lifecycle", ""
+			}
+			return "lifecycle", initializing
 		}
 		if c.Phase == "destroy" && c.Method == "destroy" {
-			return "lifecycle", []string{disposable}
+			return "lifecycle", disposable
 		}
 	case "annotation":
-		switch c.Phase {
-		case "init":
-			return "annotated-callback", []string{postConstruct, legacyPostConstruct}
-		case "destroy":
-			return "annotated-callback", []string{preDestroy, legacyPreDestroy}
+		role = strings.ReplaceAll(c.Annotation, ".", "/")
+		if c.Phase == "init" || c.Phase == "destroy" {
+			if c.Phase == "init" && (role == postConstruct || role == legacyPostConstruct) ||
+				c.Phase == "destroy" && (role == preDestroy || role == legacyPreDestroy) {
+				return "annotated-callback", role
+			}
+			return "annotated-callback", ""
 		}
-	case "definition", "adapter":
-		if c.Source == "definition" && c.Phase == "init" || c.Source == "adapter" && c.Phase == "destroy" {
-			return "lifecycle", []string{beanAnnotation}
+	case "definition":
+		if c.Phase == "init" {
+			if c.InitOrigin != "singleton" {
+				return "lifecycle", ""
+			}
+			return "lifecycle", beanAnnotation
+		}
+	case "adapter":
+		if c.Phase == "destroy" {
+			return "lifecycle", beanAnnotation
 		}
 	}
-	return "", nil
+	return "", ""
 }
 
 func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) LifecycleComparison {
@@ -139,7 +156,7 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 	}
 	out.Observed = []Registration{}
 	for i, c := range life.Callbacks {
-		kind, reasons := lifecycleRole(c)
+		kind, role := lifecycleRole(c)
 		if c.Class == "" || c.Method == "" || kind == "" || c.Bean == "" && c.Source != "annotation" {
 			out.Problems = append(out.Problems, fmt.Sprintf("invalid lifecycle callback at index %d", i))
 			continue
@@ -155,22 +172,18 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 		}
 		p, found := byClass[c.Class]
 		row := Registration{Callback: c, ExpectedKind: kind}
-		key := ExpectedCallback{Class: c.Class}
-		for _, role := range reasons {
-			if slices.Contains(p.Via, role) {
-				key.Role = role
-				break
-			}
-		}
+		key := ExpectedCallback{Class: c.Class, Role: role}
 		if key.Role == beanAnnotation {
 			key.Phase, key.Method = c.Phase, c.Method
 		}
 		switch {
+		case role == "":
+			row.Status = "uncertain"
 		case !found:
 			row.Status = "missing-participant"
 		case p.Kind != kind && !slices.Contains(p.Kinds, kind):
 			row.Status = "wrong-kind"
-		case key.Role == "":
+		case !slices.Contains(p.Via, role):
 			row.Status = "missing-role"
 		case key.Role == beanAnnotation && !slices.Contains(s.lifecycle[c.Class], factoryCallback{c.Phase, c.Method}):
 			row.Status = "missing-factory-method"

@@ -25,7 +25,7 @@ tar -xf "$work/source.tar" -C "$work/source"
     export JAGO_LIFECYCLE_INPUTS="$JAGO_INPUTS"
     go vet -p 2 ./internal/sweep ./internal/witness ./internal/build ./cmd/jago
     go test -p 1 -count=1 -v -timeout 30m ./internal/sweep
-    go test -p 1 -count=1 -v -timeout 30m -run '^TestLifecycle' ./internal/build ./cmd/jago
+    go test -p 1 -count=1 -v -timeout 30m -run '^TestLifecycle' ./internal/witness ./internal/build ./cmd/jago
 )
 if [[ "$(git rev-parse HEAD)" != "$commit" ]]; then
     echo "HEAD moved during the lifecycle gate" >&2

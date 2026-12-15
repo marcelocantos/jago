@@ -94,6 +94,11 @@ type Callback struct {
 	Phase  string `json:"phase"`
 	Method string `json:"method"`
 	Source string `json:"source"`
+	// Only a direct singleton establishes the host for init inferred
+	// at readiness. A proxy target may never have been initialized.
+	InitOrigin string `json:"init_origin,omitempty"`
+	// Annotation is the unique active annotation on a checked method.
+	Annotation string `json:"annotation,omitempty"`
 }
 
 // Bean is one registered bean definition.

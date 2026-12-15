@@ -3101,14 +3101,15 @@ two known wrong outputs.
 
 **Question.** What can a registration prove? The original report cleared
 a whole host when one callback matched. A JDK proxy could also obscure
-the bean Spring initialized. The independent Opus review through Cursor
-requested changes on 907c4088. Its cv 4158 replay of an archive of
-907c4088 checked the 14 ShenYu pairs and the empty in-scope PetClinic
-REST set, with one unresolved proxy. Earlier maker runs on working trees
-are development observations only. I withdraw the Reitti lifecycle
+the bean Spring initialized. The independent Opus reviews through Cursor
+requested changes on 907c4088 and b6134b57. The latter passed cv 4161,
+but cv 4164 showed that a factory returning a proxy could produce the
+same apparent evidence as wrapping the target after initialization.
+Earlier runs are historical only. I withdraw the Reitti lifecycle
 figures because there is no frozen independent reference for them.
 
-**Rule.** Evidence discharges only the identity it names. Each boot has
+**Rule.** Only evidence of known origin can discharge the identity it
+names. Each boot has
 its own set of static obligations. A participant key contains the class
 and registration role. A factory key also contains the phase and method.
 Matching an init cannot erase an unconfirmed destroy. Multiple beans
@@ -3119,12 +3120,20 @@ The same rule governs the sweep-lifecycle check. It archives HEAD,
 records its commit and tree before running, rejects a different
 JAGO_GATE_COMMIT or changed gate scripts, and fails if HEAD moves before
 completion. A green run names only the archived tree. The new regression
-fixtures are maker checks. The frozen round 16 dispatch trace remains
-separate. The trace and the original service jars are unchanged.
+fixtures are maker checks. The gate checks each input jar's SHA-256
+against the independent round 15 and 16 records before booting it.
+The frozen dispatch trace and the original service jars are unchanged.
 
 **Container evidence.** At root ApplicationReadyEvent, read existing
 singleton definitions, checked annotation metadata and registered
-disposals. Resolve Spring AOP target classes without creating beans.
+disposals. A target reached through a proxy is only a possible init
+host. Keep the row uncertain even if the target exposes InitializingBean.
+Both proxy histories look alike at readiness. The fixture checks that
+post-processing follows two init calls and a factory proxy hides a target
+that received none. An earlier recording with no init origin also
+cannot confirm the obligation. The annotation processor's checked method
+must carry exactly one enabled annotation for that phase. Its full name
+selects the role. A javax annotation cannot confirm a jakarta role.
 Use Spring's own hasAnyExternallyManagedInitMethod when available to
 avoid counting private annotation callbacks again as named init methods.
 Older versions without that predicate use the exact-name check.
@@ -3132,9 +3141,16 @@ Direct DisposableBean entries expose destroy. Unknown disposal layouts
 and reflection failures are reported. The static factory scan handles
 both annotation element orders and explicit inferred destruction.
 
+The [independent Grok check](reviews/sweep-lifecycle-check.md) of
+907c4088 found a separate Spring 5 adapter layout in cv 4162 and 4165.
+Read its single method name and optional auto-close flag. Isolate
+introspection failures per adapter. The optional Spring 5 check runs
+real bean factories from the census caches when JAGO_SPRING5_INPUTS is
+set. It does not exercise entire Boot 2 applications.
+
 **Visibility and limits.** The summary includes counts per boot. The
 normal report exits successfully after reporting differences. Optional
--strict-lifecycle fails on observed mismatches, unresolved hosts and
+-strict-lifecycle fails on uncertain rows, observed mismatches, unresolved hosts and
 problems after writing its report. Unconfirmed static rows remain
 informational. No negative inference is drawn from incomplete recordings.
 
@@ -3151,7 +3167,9 @@ does not prove invocation. Both 🎯T4 and 🎯T15 stay open.
 **Reversal.** Removing the optional fields and gate is inexpensive.
 Reverting to host-level matching would restore the demonstrated false
 confirmation. Older recordings need a fresh boot for the additional
-evidence. The new unconfirmed rows replace the earlier list of host
+evidence. Proving which object received init through a proxy would
+require observing the initialization phase itself. Guessing from the
+singleton loses that distinction. The new unconfirmed rows replace the earlier list of host
 strings, so consumers of that provisional field must read the row keys.
 
 ## J67. Separate Redis infrastructure from repository discovery (🎯T8)

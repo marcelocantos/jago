@@ -9,6 +9,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/witness"
+	"github.com/marcelocantos/jago/packs"
 )
 
 // A destroyMethod element must never discard a preceding initMethod.
@@ -29,7 +30,26 @@ func TestIndependentFactoryPhases(t *testing.T) {
 				@Bean(destroyMethod="(inferred)", initMethod="") Inferred inferred() { return new Inferred(); }
 			}`,
 	}, stubs))
-	participants := participantsOf(sweepJar(t, app))
+	loaded, err := appjar.Load(app, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep := RunWithFacts(loaded, cat, &packs.Model{}, Facts{Boots: []Boot{{
+		Config: "empty", Lifecycle: &witness.Lifecycle{Callbacks: []witness.Callback{}, Problems: []string{}},
+	}}})
+	want := []ExpectedCallback{
+		{"a/First", beanAnnotation, "init", "start"},
+		{"a/Inferred", beanAnnotation, "destroy", "close"},
+		{"a/Last", beanAnnotation, "init", "start"},
+	}
+	if !slices.Equal(rep.Lifecycle[0].Unconfirmed, want) {
+		t.Fatalf("got obligations %+v, want %+v", rep.Lifecycle[0].Unconfirmed, want)
+	}
+	participants := participantsOf(rep)
 	for _, host := range []string{"a/First", "a/Last", "a/Inferred"} {
 		if participants[host] != "lifecycle" {
 			t.Errorf("%s lost its lifecycle method: %v", host, participants)
@@ -49,13 +69,13 @@ func TestLifecycleRoles(t *testing.T) {
 		{Class: "lib/D", Kind: "lifecycle", Via: []string{beanAnnotation}},
 	}
 	boot := Boot{Config: "one", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
-		{Class: "app.A", Source: "annotation", Phase: "destroy", Method: "stop"},
-		{Class: "app.A", Source: "annotation", Phase: "init", Method: "start"},
-		{Class: "app.B", Source: "annotation", Phase: "init", Method: "start"},
+		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PreDestroy", Phase: "destroy", Method: "stop"},
+		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
+		{Class: "app.B", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
 		{Class: "app.B", Bean: "b", Source: "interface", Phase: "destroy", Method: "destroy"},
-		{Class: "app.C", Bean: "c", Source: "interface", Phase: "init", Method: "afterPropertiesSet"},
+		{Class: "app.C", Bean: "c", Source: "interface", InitOrigin: "singleton", Phase: "init", Method: "afterPropertiesSet"},
 		{Class: "lib.D", Bean: "d", Source: "adapter", Phase: "destroy", Method: "close"},
-		{Class: "lib.D", Bean: "e", Source: "definition", Phase: "init", Method: "init"},
+		{Class: "lib.D", Bean: "e", Source: "definition", InitOrigin: "singleton", Phase: "init", Method: "init"},
 		{Class: "framework.Base", Bean: "base", Source: "adapter", Phase: "destroy", Method: "close"},
 		{Class: "generated.Proxy", Bean: "proxy", Source: "adapter", Phase: "destroy", Method: "close"},
 	}}}
@@ -93,8 +113,8 @@ func TestLifecyclePartialMatchOnSameHost(t *testing.T) {
 		{Class: "lib/D", Kind: "lifecycle", Via: []string{beanAnnotation}},
 	}
 	boot := Boot{Config: "partial", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
-		{Class: "app.A", Source: "annotation", Phase: "init", Method: "init"},
-		{Class: "lib.D", Bean: "d", Source: "definition", Phase: "init", Method: "start"},
+		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "init"},
+		{Class: "lib.D", Bean: "d", Source: "definition", InitOrigin: "singleton", Phase: "init", Method: "start"},
 	}}}
 	got := s.compareLifecycle(participants, boot)
 	want := []ExpectedCallback{
@@ -103,5 +123,32 @@ func TestLifecyclePartialMatchOnSameHost(t *testing.T) {
 	}
 	if !slices.Equal(got.Unconfirmed, want) || got.summary() != (LifecycleSummary{Config: "partial", Matched: 2, Unconfirmed: 2}) {
 		t.Fatalf("partial matches hid a callback: %+v", got)
+	}
+}
+
+func TestLifecycleProvenance(t *testing.T) {
+	s := &sweeper{
+		kept:      map[string]bool{"app/A": true, "app/Hidden": true},
+		lifecycle: map[string][]factoryCallback{"app/Hidden": {{"init", "start"}}},
+	}
+	participants := []Participant{
+		{Class: "app/A", Kind: "annotated-callback", Via: []string{postConstruct, legacyPostConstruct}},
+		{Class: "app/Hidden", Kind: "lifecycle", Via: []string{initializing, beanAnnotation}},
+	}
+	boot := Boot{Config: "provenance", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
+		{Class: "app.A", Source: "annotation", Phase: "init", Method: "init", Annotation: "javax.annotation.PostConstruct"},
+		{Class: "app.A", Source: "annotation", Phase: "init", Method: "other"},
+		{Class: "app.Hidden", Bean: "factoryProxy", Source: "interface", Phase: "init", Method: "afterPropertiesSet", InitOrigin: "proxy-target"},
+		{Class: "app.Hidden", Bean: "wrapped", Source: "definition", Phase: "init", Method: "start", InitOrigin: "proxy-target"},
+		{Class: "app.Hidden", Bean: "legacy", Source: "interface", Phase: "init", Method: "afterPropertiesSet"},
+	}}}
+	got := s.compareLifecycle(participants, boot)
+	want := []ExpectedCallback{
+		{Class: "app/A", Role: postConstruct},
+		{Class: "app/Hidden", Role: initializing},
+		{Class: "app/Hidden", Role: beanAnnotation, Phase: "init", Method: "start"},
+	}
+	if !slices.Equal(got.Unconfirmed, want) || got.summary() != (LifecycleSummary{Config: "provenance", Matched: 1, Uncertain: 4, Unconfirmed: 3}) {
+		t.Fatalf("unsupported confirmation: %+v", got)
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/sweep"
+	"github.com/marcelocantos/jago/internal/witness"
 )
 
 func TestLifecycleSummaryAndExit(t *testing.T) {
@@ -63,14 +64,17 @@ func TestLifecycleBoot(t *testing.T) {
 		t.Fatalf("reading dispatch trace: %v (%d rows)", err, len(rows))
 	}
 	for _, tc := range []struct {
-		name, jar string
-		args      []string
+		name, jar, sha256 string
+		args              []string
 	}{
-		{"rest", "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar", nil},
-		{"shenyu", "shenyu/src/shenyu-admin/target/shenyu-admin.jar", []string{
-			"--spring.profiles.active=h2", "--spring.datasource.url=jdbc:h2:mem:review;DB_CLOSE_DELAY=-1;MODE=MySQL;",
-			"--shenyu.register.props.probeMode=local",
-		}},
+		// docs/reviews/T4-round16/witness-boots.tsv and T4-round15/commands.md.
+		{"rest", "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar",
+			"9b833ca58dba1f837d93133ffcfd3d35d4ba482d2b39e8caf3e52b8814186324", nil},
+		{"shenyu", "shenyu/src/shenyu-admin/target/shenyu-admin.jar",
+			"e36beca87aeba00c3b507b02f389dd4e646b03b2e9dd75dcb8c169df8317d0b4", []string{
+				"--spring.profiles.active=h2", "--spring.datasource.url=jdbc:h2:mem:review;DB_CLOSE_DELAY=-1;MODE=MySQL;",
+				"--shenyu.register.props.probeMode=local",
+			}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -79,6 +83,11 @@ func TestLifecycleBoot(t *testing.T) {
 				t.Setenv("SHENYU_JWT_SECRETKEY", rand.Text()+rand.Text()+rand.Text()+rand.Text())
 			}
 			jar := filepath.Join(inputs, tc.jar)
+			sum, err := witness.JarSHA256(jar)
+			if err != nil || sum != tc.sha256 {
+				t.Fatalf("frozen jar SHA-256 %s, got %s (%v)", tc.sha256, sum, err)
+			}
+			t.Logf("frozen jar SHA-256 %s", sum)
 			facts := filepath.Join(dir, "boot.json")
 			args := []string{"-work", dir, "-o", facts, "-config", tc.name, jar, "--server.address=127.0.0.1", "--server.port=0"}
 			if err := runWitness(append(args, tc.args...)); err != nil {

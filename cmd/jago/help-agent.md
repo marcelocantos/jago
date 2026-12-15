@@ -25,10 +25,13 @@ participant list. Check `problems` and `unresolved_hosts` before
 interpreting matches. Older recordings lack this evidence. The
 `unconfirmed` list gives each static role or factory phase and method
 that this boot did not confirm. Another configuration may install it.
+A proxy target alone cannot establish which object Spring initialized.
+Those inferences and callbacks without a unique annotation identity
+stay `uncertain` and cannot confirm a static role.
 Registrations alone cannot tell you whether a method ran. Use `-summary`
 for counts per boot. By default a comparison writes its findings and
 exits successfully. Add `-strict-lifecycle` to fail after reporting
-mismatches, missing evidence or unresolved hosts. Unconfirmed static
+mismatches, uncertain rows, missing evidence or unresolved hosts. Unconfirmed static
 rows remain informational.
 
 `jago witness -work DIR -config NAME -o FACTS <app.jar> [spring args]`

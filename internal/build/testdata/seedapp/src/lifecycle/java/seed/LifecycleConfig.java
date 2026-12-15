@@ -7,6 +7,7 @@ import java.lang.reflect.Proxy;
 import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.ApplicationRunner;
@@ -29,6 +30,20 @@ public class LifecycleConfig {
         public int calls() { return n; }
     }
 
+    public static final class Hidden implements Counter, InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+        public int calls() { return n; }
+    }
+
+    private static Counter proxy(Counter target) {
+        ProxyFactory factory = new ProxyFactory();
+        factory.setTarget(target);
+        factory.setInterfaces(Counter.class);
+        factory.setProxyTargetClass(false);
+        return (Counter) factory.getProxy();
+    }
+
     public static final class PrivateInit {
         private int n;
         @PostConstruct private void init() { n++; }
@@ -41,6 +56,9 @@ public class LifecycleConfig {
     @Bean(initMethod = "start")
     Counter proxiedCounter() { return new Target(); }
 
+    @Bean
+    Counter factoryProxy() { return proxy(new Hidden()); }
+
     @Bean(initMethod = "init")
     PrivateInit privateInit() { return new PrivateInit(); }
 
@@ -49,21 +67,18 @@ public class LifecycleConfig {
         return new BeanPostProcessor() {
             @Override
             public Object postProcessAfterInitialization(Object bean, String name) {
-                if (!(bean instanceof Target)) return bean;
-                ProxyFactory factory = new ProxyFactory();
-                factory.setTarget(bean);
-                factory.setInterfaces(Counter.class);
-                factory.setProxyTargetClass(false);
-                return factory.getProxy();
+                return bean instanceof Target target ? proxy(target) : bean;
             }
         };
     }
 
     @Bean
-    ApplicationRunner checkLifecycle(Counter counter, PrivateInit direct, DefaultListableBeanFactory beans) {
+    ApplicationRunner checkLifecycle(@Qualifier("proxiedCounter") Counter counter,
+            @Qualifier("factoryProxy") Counter factory, PrivateInit direct, DefaultListableBeanFactory beans) {
         return args -> {
             if (!Proxy.isProxyClass(counter.getClass()) || counter instanceof InitializingBean
-                    || counter.calls() != 2 || direct.n != 1) {
+                    || !Proxy.isProxyClass(factory.getClass()) || factory instanceof InitializingBean
+                    || counter.calls() != 2 || factory.calls() != 0 || direct.n != 1) {
                 throw new IllegalStateException("wrong proxy exposure or initialization count");
             }
             beans.registerDisposableBean("directDestroy", new Direct());

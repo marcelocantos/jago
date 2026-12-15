@@ -5,12 +5,14 @@ package jago.witness;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.springframework.aop.framework.AopProxyUtils;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor;
@@ -38,15 +40,42 @@ final class Lifecycle {
     }
 
     private void add(String bean, Class<?> host, String phase, String method, String source) {
+        add(bean, host, phase, method, source, null, null);
+    }
+
+    private void add(String bean, Class<?> host, String phase, String method, String source,
+                     String initOrigin, String annotation) {
         Map<String, String> row = new TreeMap<>();
         row.put("bean", bean);
         row.put("class", ClassUtils.getUserClass(host).getName());
         row.put("phase", phase);
         row.put("method", method);
         row.put("source", source);
+        if (initOrigin != null) row.put("init_origin", initOrigin);
+        if (annotation != null) row.put("annotation", annotation);
         StringBuilder key = new StringBuilder();
         Json.write(key, row);
         rows.put(key.toString(), row);
+    }
+
+    // Checked methods are retained without the annotation that selected
+    // them. Require exactly one annotation enabled by this processor.
+    private static String annotation(Object processor, String phase, Method method) throws ReflectiveOperationException {
+        Collection<?> enabled;
+        try {
+            enabled = (Collection<?>) field(processor, phase + "AnnotationTypes");
+        } catch (NoSuchFieldException olderSpring) {
+            Object type = field(processor, phase + "AnnotationType");
+            if (type == null) return null;
+            enabled = List.of(type);
+        }
+        String role = null;
+        for (var a : method.getDeclaredAnnotations()) {
+            if (!enabled.contains(a.annotationType())) continue;
+            if (role != null) return null;
+            role = a.annotationType().getName();
+        }
+        return role;
     }
 
     // The disposal adapters and checked annotation methods are the
@@ -88,12 +117,16 @@ final class Lifecycle {
                 Object bean = bf.getSingleton(name);
                 if (bean == null) continue;
                 RootBeanDefinition bd = (RootBeanDefinition) bf.getMergedBeanDefinition(name);
-                // getSingleton returns the exposed object. A JDK proxy
-                // need not expose the target's initialization interfaces.
+                // Identical proxies can be returned from the factory or
+                // installed after init. At readiness we cannot recover
+                // which object Spring initialized from the target alone.
                 Class<?> host = AopProxyUtils.ultimateTargetClass(bean);
+                boolean proxy = host != bean.getClass() || ClassUtils.getUserClass(host) != host
+                        || AopUtils.isAopProxy(bean) || Proxy.isProxyClass(bean.getClass());
+                String origin = proxy ? "proxy-target" : "singleton";
                 boolean initializing = InitializingBean.class.isAssignableFrom(host);
                 if (initializing && !managed(bd, "afterPropertiesSet")) {
-                    add(name, host, "init", "afterPropertiesSet", "interface");
+                    add(name, host, "init", "afterPropertiesSet", "interface", origin, null);
                 }
                 String[] names;
                 try {
@@ -105,7 +138,7 @@ final class Lifecycle {
                 for (String method : names) {
                     if (method == null || method.isEmpty() || managed(bd, method)) continue;
                     if (initializing && method.equals("afterPropertiesSet")) continue;
-                    add(name, host, "init", method, "definition");
+                    add(name, host, "init", method, "definition", origin, null);
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 problems.add("init " + name + ": " + e);
@@ -123,7 +156,8 @@ final class Lifecycle {
                         for (Object item : checked) {
                             Method method = (Method) field(item, "method");
                             // Spring keeps this metadata per class, not per bean.
-                            add("", (Class<?>) entry.getKey(), phase, method.getName(), "annotation");
+                            add("", (Class<?>) entry.getKey(), phase, method.getName(), "annotation",
+                                    null, annotation(processor, phase, method));
                         }
                     }
                 }
@@ -134,26 +168,45 @@ final class Lifecycle {
         try {
             Map<?, ?> adapters = (Map<?, ?>) field(bf, "disposableBeans");
             for (var entry : adapters.entrySet()) {
-                Object adapter = entry.getValue();
                 String name = (String) entry.getKey();
-                if (!adapter.getClass().getName().equals("org.springframework.beans.factory.support.DisposableBeanAdapter")) {
-                    if (adapter instanceof DisposableBean) {
-                        add(name, adapter.getClass(), "destroy", "destroy", "interface");
-                    } else {
-                        problems.add("unsupported disposal entry " + name + " of type " + adapter.getClass().getName());
-                    }
-                    continue;
-                }
-                Class<?> host = field(adapter, "bean").getClass();
-                if ((boolean) field(adapter, "invokeDisposableBean")) add(name, host, "destroy", "destroy", "interface");
-                if ((boolean) field(adapter, "invokeAutoCloseable")) add(name, host, "destroy", "close", "adapter");
-                String[] names = (String[]) field(adapter, "destroyMethodNames");
-                if (names != null) {
-                    for (String method : names) add(name, host, "destroy", method, "adapter");
+                try {
+                    disposal(name, entry.getValue());
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                    problems.add("disposal " + name + ": " + e);
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             problems.add("disposal: " + e);
+        }
+    }
+
+    private void disposal(String name, Object adapter) throws ReflectiveOperationException {
+        if (!adapter.getClass().getName().equals("org.springframework.beans.factory.support.DisposableBeanAdapter")) {
+            if (adapter instanceof DisposableBean) {
+                add(name, adapter.getClass(), "destroy", "destroy", "interface");
+            } else {
+                problems.add("unsupported disposal entry " + name + " of type " + adapter.getClass().getName());
+            }
+            return;
+        }
+        Class<?> host = field(adapter, "bean").getClass();
+        if ((boolean) field(adapter, "invokeDisposableBean")) add(name, host, "destroy", "destroy", "interface");
+        String[] names;
+        try {
+            names = (String[]) field(adapter, "destroyMethodNames");
+        } catch (NoSuchFieldException spring5) {
+            String method = (String) field(adapter, "destroyMethodName");
+            try {
+                if ((boolean) field(adapter, "invokeAutoCloseable")) method = "close";
+            } catch (NoSuchFieldException spring51) {
+                // close is included in the single destroyMethodName.
+            }
+            if (method != null) add(name, host, "destroy", method, "adapter");
+            return;
+        }
+        if ((boolean) field(adapter, "invokeAutoCloseable")) add(name, host, "destroy", "close", "adapter");
+        if (names != null) {
+            for (String method : names) add(name, host, "destroy", method, "adapter");
         }
     }
 }

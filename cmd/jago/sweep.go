@@ -27,7 +27,7 @@ func runSweep(args []string) error {
 	fs := flag.NewFlagSet("sweep", flag.ContinueOnError)
 	out := fs.String("o", "", "write the report to this file (default: standard output)")
 	summary := fs.Bool("summary", false, "print only the summary")
-	strict := fs.Bool("strict-lifecycle", false, "after writing the report, fail on missing evidence, unresolved hosts or observed lifecycle mismatches (requires -facts)")
+	strict := fs.Bool("strict-lifecycle", false, "after writing the report, fail on missing or uncertain evidence, unresolved hosts or observed lifecycle mismatches (requires -facts)")
 	anyBuild := fs.Bool("facts-from-another-build", false, "accept witness facts recorded from a jar with a different SHA-256 (another build of the same revision); the report is then only as good as that claim")
 	var facts stringList
 	fs.Var(&facts, "facts", "witness facts of a boot of this jar (repeatable). Keep witnessed-only classes and compare lifecycle registrations with static participants")
@@ -72,8 +72,8 @@ func runSweep(args []string) error {
 	}
 	if err == nil && *strict {
 		for _, boot := range rep.Summary.Lifecycle {
-			if boot.Mismatches+boot.Problems+boot.Unresolved > 0 {
-				return fmt.Errorf("sweep: lifecycle %s has %d mismatches, %d problems and %d unresolved hosts", boot.Config, boot.Mismatches, boot.Problems, boot.Unresolved)
+			if boot.Mismatches+boot.Problems+boot.Unresolved+boot.Uncertain > 0 {
+				return fmt.Errorf("sweep: lifecycle %s has %d mismatches, %d problems, %d uncertain rows and %d unresolved hosts", boot.Config, boot.Mismatches, boot.Problems, boot.Uncertain, boot.Unresolved)
 			}
 		}
 	}

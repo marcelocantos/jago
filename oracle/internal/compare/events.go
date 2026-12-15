@@ -21,14 +21,95 @@ type event struct {
 	at  time.Time
 }
 
-// causalEvents contains only SQL in the transaction that first bound
-// the value, before the bind. A position in the projected SQL channel
-// identifies the statement even if the projection reordered transactions.
+// clockFns are SQL that reads a clock. A match only in a WHERE predicate
+// is not a producer of a later value: the call did not supply it.
+var clockFns = []string{
+	"clock_timestamp(",
+	"statement_timestamp(",
+	"transaction_timestamp(",
+	"current_timestamp",
+	"timeofday(",
+	"now(",
+}
+
+// clockProduces reports whether sql reads a clock outside a WHERE
+// predicate, so the statement can be the source of a generated instant.
+func clockProduces(sql string) bool {
+	s := strings.ToLower(sql)
+	head := s
+	for _, sep := range []string{" where ", "\nwhere ", "\twhere "} {
+		if i := strings.Index(s, sep); i >= 0 && i < len(head) {
+			head = s[:i]
+		}
+	}
+	for _, fn := range clockFns {
+		if strings.Contains(head, fn) {
+			return true
+		}
+	}
+	return false
+}
+
+// paramHas reports whether the client sent value as a bind parameter.
+// That statement did not generate the instant; the client already had it.
+func paramHas(st model.Statement, value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, p := range st.Params {
+		if strings.Contains(p, value) {
+			return true
+		}
+	}
+	return false
+}
+
+// producesTime reports whether st can be the source of value: a
+// successful clock call, and the client did not bind value into it.
+func producesTime(st model.Statement, value string) bool {
+	if st.Error != "" || st.Skipped || st.Incomplete || len(st.Tags) == 0 {
+		return false
+	}
+	if paramHas(st, value) {
+		return false
+	}
+	return clockProduces(st.SQL)
+}
+
+// badStatementTime is set when a statement in the anchor step carries a
+// time that is not a real instant. An empty time is untimed, not evidence.
+func badStatementTime(c *model.Case, anchor int) string {
+	if anchor < 0 || anchor >= len(c.Steps) {
+		return ""
+	}
+	for _, st := range c.SQL {
+		if st.Step != anchor || st.At == "" {
+			continue
+		}
+		if _, err := time.Parse(time.RFC3339Nano, st.At); err != nil {
+			return "a statement time is not a real instant: " + st.At
+		}
+	}
+	return ""
+}
+
+// causalEvents contains only a clock call that can be the source of the
+// value, in the transaction that first bound it, before that bind.
+// Temporal order alone is not a dependency (D47): a locking read that
+// merely happened earlier does not bound the instant. The string is set
+// when a statement time in the step cannot be read. Ordinals count every
+// statement of the step, including one whose time is empty.
 // A group step represents multiple requests, so step membership alone
 // cannot establish their order or which request generated the value.
-func causalEvents(c *model.Case, views project.Views, members []NoisePos, anchor int, value string) []event {
-	if anchor < 0 || anchor >= len(c.Steps) || c.Steps[anchor].Parallel || c.Steps[anchor].Kind == "group" {
-		return nil
+func causalEvents(c *model.Case, views project.Views, members []NoisePos, anchor int, value string) ([]event, string) {
+	if anchor < 0 || anchor >= len(c.Steps) {
+		return nil, ""
+	}
+	if bad := badStatementTime(c, anchor); bad != "" {
+		return nil, bad
+	}
+	if c.Steps[anchor].Parallel || c.Steps[anchor].Kind == "group" {
+		return nil, ""
 	}
 	items := views[model.ChanSQL]
 	binds := map[int]bool{}
@@ -61,7 +142,7 @@ func causalEvents(c *model.Case, views project.Views, members []NoisePos, anchor
 		}
 	}
 	if bind == nil || bind.Tx <= 0 || bind.Skipped {
-		return nil
+		return nil, ""
 	}
 
 	var out []event
@@ -70,17 +151,24 @@ func causalEvents(c *model.Case, views project.Views, members []NoisePos, anchor
 		if st.Step != anchor {
 			continue
 		}
-		at, err := time.Parse(time.RFC3339Nano, st.At)
-		if err != nil {
+		produces := producesTime(st, value) && st.Seq < bind.Seq && st.Tx == bind.Tx && st.Conn == bind.Conn
+		if produces && st.At == "" {
+			return nil, "a statement that can produce this instant has no time"
+		}
+		if st.At == "" {
+			ordinal++
 			continue
 		}
-		if st.Seq < bind.Seq && st.Tx == bind.Tx && st.Conn == bind.Conn && len(st.Tags) > 0 &&
-			st.Error == "" && !st.Skipped && !st.Incomplete {
+		at, err := time.Parse(time.RFC3339Nano, st.At)
+		if err != nil {
+			return nil, "a statement time is not a real instant: " + st.At
+		}
+		if produces {
 			out = append(out, event{model.EventRef{Channel: model.ChanSQL, Step: anchor, Ordinal: ordinal, Text: st.SQL}, at})
 		}
 		ordinal++
 	}
-	return out
+	return out, ""
 }
 
 func stepLabel(c *model.Case, step int) string {
@@ -109,24 +197,30 @@ func findEvent(events []event, ref model.EventRef) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-// precedingEvent finds the latest related event that came at least
-// MinLead before the value in every run, the same event in each.
-func precedingEvent(runs []*model.Case, views []project.Views, members []NoisePos, anchor int, vals []string) *model.EventRef {
+// precedingEvent finds the latest clock call that came at least MinLead
+// before the value in every run, the same call in each. The string is
+// set when a run's statement time cannot be read; the caller then has
+// no bound it can confirm.
+func precedingEvent(runs []*model.Case, views []project.Views, members []NoisePos, anchor int, vals []string) (*model.EventRef, string) {
 	if len(vals) != len(runs) || len(runs) == 0 {
-		return nil
+		return nil, ""
 	}
 	instants := make([]time.Time, len(runs))
 	for i, v := range vals {
 		t, ok := InstantOf(v)
 		if !ok {
-			return nil
+			return nil, ""
 		}
 		instants[i] = t
 	}
 	byRun := make([]map[eventKey]event, len(runs))
 	for i, c := range runs {
+		evs, bad := causalEvents(c, views[i], members, anchor, vals[i])
+		if bad != "" {
+			return nil, bad
+		}
 		byRun[i] = map[eventKey]event{}
-		for _, e := range causalEvents(c, views[i], members, anchor, vals[i]) {
+		for _, e := range evs {
 			byRun[i][keyOf(e.ref)] = e
 		}
 	}
@@ -155,5 +249,5 @@ func precedingEvent(runs []*model.Case, views []project.Views, members []NoisePo
 		r.LeadNs = lead.Nanoseconds()
 		best, bestAt = &r, e.at
 	}
-	return best
+	return best, ""
 }

@@ -120,6 +120,31 @@ type caseCheck struct {
 	// but never allowed to pass silently.
 	inverted   []diff
 	invertedCh []string
+	// checks is one outcome per expectation. Each starts undecidable;
+	// only an explicit settle confirms it. Seal refuses a pass that
+	// still has one open (D47).
+	checks []model.Check
+}
+
+// open records an expectation. Until settle, it cannot confirm a pass.
+func (cc *caseCheck) open(name string) {
+	cc.checks = append(cc.checks, model.Check{Name: name, Outcome: model.CheckUndecidable, Note: "not checked"})
+}
+
+// settle replaces the open expectation. An unknown outcome stays
+// undecidable, which is what a check that returned on !ok used to do.
+func (cc *caseCheck) settle(name, outcome, note string) {
+	if outcome != model.CheckConfirmed && outcome != model.CheckDiffered {
+		outcome = model.CheckUndecidable
+	}
+	for i := range cc.checks {
+		if cc.checks[i].Name == name {
+			cc.checks[i].Outcome = outcome
+			cc.checks[i].Note = note
+			return
+		}
+	}
+	cc.checks = append(cc.checks, model.Check{Name: name, Outcome: outcome, Note: note})
 }
 
 // CompareCase compares one case of a candidate with the reference.
@@ -205,6 +230,7 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 	if noise != nil {
 		cc.order = noise.Order
 	}
+	perCh := map[string][]diff{}
 	for _, ch := range model.Channels {
 		var diffs []diff
 		project.Walk(nil, any(rv[ch]), any(cv[ch]), func(path []string, a, c any, p project.Presence, shape bool) {
@@ -228,6 +254,16 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		if repeat != nil {
 			diffs = append(diffs, cc.repeatCheck(ch, repeat)...)
 		}
+		perCh[ch] = diffs
+	}
+	// Order relations are judged once every channel has been read. A
+	// value on a later channel is not missing just because this channel
+	// was walked first.
+	for ch, ds := range cc.orderDiffs() {
+		perCh[ch] = append(perCh[ch], ds...)
+	}
+	for _, ch := range model.Channels {
+		diffs := perCh[ch]
 		if len(diffs) == 0 {
 			continue
 		}
@@ -275,6 +311,8 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Result = model.ResultError
 		rep.Error = msg
 	}
+	rep.Checks = cc.checks
+	rep.Expectations = len(cc.checks)
 	return rep, cc.gen, cc.precision
 }
 
@@ -363,7 +401,8 @@ func (cc *caseCheck) noisy(ie indexedEntry, ref, cand, where string) (string, bo
 }
 
 // plausibility checks a channel's generated instants against the
-// candidate's own clock, and the relations every reference run agreed on.
+// candidate's own clock. Order relations are checked afterwards, once
+// every channel has been read.
 func (cc *caseCheck) plausibility(ch string) []diff {
 	var out []diff
 	pathOf := func(i int) []string {
@@ -373,55 +412,78 @@ func (cc *caseCheck) plausibility(ch string) []diff {
 		if e.Channel != ch || e.Class != project.ClassTime {
 			continue
 		}
+		name := fmt.Sprintf("instant %s%s#%d", e.Channel, e.Path, i)
+		cc.open(name)
 		v, ok := cc.seen[i]
 		if !ok {
+			cc.settle(name, model.CheckUndecidable, "the candidate has no value at this generated position")
 			continue
 		}
-		if d, bad := cc.instant(i, v); bad {
+		if d, bad := cc.instant(i, v, name); bad {
 			d.path = pathOf(i)
 			out = append(out, d)
 		}
 	}
+	return out
+}
+
+// orderDiffs checks the relations every reference run agreed on. It runs
+// after every channel, so a value that lives on a later channel is
+// present when the relation is judged. A value that is still absent is
+// missing evidence, not a skipped check.
+func (cc *caseCheck) orderDiffs() map[string][]diff {
+	out := map[string][]diff{}
+	pathOf := func(i int) []string {
+		return strings.Split(strings.TrimPrefix(cc.idx.entries[i].Path, "/"), "/")
+	}
 	for _, r := range cc.order {
 		ea, eb := cc.idx.entries[r.A], cc.idx.entries[r.B]
-		if ea.Channel != ch {
-			continue
-		}
+		name := fmt.Sprintf("order %d %s %d", r.A, r.Rel, r.B)
+		cc.open(name)
 		va, oka := cc.seen[r.A]
 		vb, okb := cc.seen[r.B]
 		if !oka || !okb {
+			cc.settle(name, model.CheckUndecidable, "a generated value in this relation is missing")
 			continue
 		}
 		x, ok1 := orderable(ea.Class, va)
 		y, ok2 := orderable(eb.Class, vb)
 		if !ok1 || !ok2 {
+			cc.settle(name, model.CheckUndecidable, "a generated value in this relation is not ordered")
 			continue
 		}
 		cmp := x.Cmp(y)
+		holds := false
 		switch r.Rel {
 		case "<":
-			if cmp < 0 {
-				continue
-			}
+			holds = cmp < 0
 		case "=":
-			if cmp == 0 {
-				continue
-			}
+			holds = cmp == 0
 		case "+":
-			if new(big.Rat).Sub(y, x).Cmp(new(big.Rat).SetInt64(r.DeltaNs)) == 0 {
-				continue
-			}
-			out = append(out, diff{path: pathOf(r.A),
-				expected: fmt.Sprintf("the value at %s%s exactly %s later than this one", eb.Channel, eb.Path, time.Duration(r.DeltaNs)),
-				actual:   fmt.Sprintf("%s vs %s", va, vb),
-				note:     "every reference run separated these generated instants by the same amount"})
-			continue
+			holds = new(big.Rat).Sub(y, x).Cmp(new(big.Rat).SetInt64(r.DeltaNs)) == 0
 		default:
+			cc.settle(name, model.CheckUndecidable, "unknown order relation "+r.Rel)
 			continue
 		}
-		out = append(out, diff{path: pathOf(r.A), expected: fmt.Sprintf("a value %s the value at %s%s", r.Rel, eb.Channel, eb.Path),
-			actual: fmt.Sprintf("%s vs %s", va, vb),
-			note:   "every reference run ordered these generated values this way (a constant clock or a reused counter breaks it)"})
+		if holds {
+			cc.settle(name, model.CheckConfirmed, "")
+			continue
+		}
+		var d diff
+		if r.Rel == "+" {
+			note := "every reference run separated these generated instants by the same amount"
+			cc.settle(name, model.CheckDiffered, note)
+			d = diff{path: pathOf(r.A),
+				expected: fmt.Sprintf("the value at %s%s exactly %s later than this one", eb.Channel, eb.Path, time.Duration(r.DeltaNs)),
+				actual:   fmt.Sprintf("%s vs %s", va, vb),
+				note:     note}
+		} else {
+			note := "every reference run ordered these generated values this way (a constant clock or a reused counter breaks it)"
+			cc.settle(name, model.CheckDiffered, note)
+			d = diff{path: pathOf(r.A), expected: fmt.Sprintf("a value %s the value at %s%s", r.Rel, eb.Channel, eb.Path),
+				actual: fmt.Sprintf("%s vs %s", va, vb), note: note}
+		}
+		out[ea.Channel] = append(out[ea.Channel], d)
 	}
 	return out
 }
@@ -698,6 +760,15 @@ var Limits = []string{
 func Compare(a *CompareArgs) *model.Report {
 	rep := &model.Report{Tool: "jago-oracle", Suite: a.Suite, Reference: a.Reference, Candidate: a.Candidate,
 		Repeat: a.RepeatDir, Limits: Limits}
+	if len(a.RefOrder) == 0 {
+		// Nothing was compared. That is not a pass.
+		cr := model.CaseReport{Result: model.ResultError, Error: "the reference has no cases"}
+		cr.Seal()
+		rep.Cases = []model.CaseReport{cr}
+		rep.Result = model.ResultError
+		rep.Errors = 1
+		return rep
+	}
 	seen := map[string]crossSeen{}
 	precision := map[string][]precisionObs{}
 	for _, name := range a.RefOrder {

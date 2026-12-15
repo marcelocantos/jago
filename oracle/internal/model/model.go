@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // Channels, in the order the comparator reports them.
@@ -461,18 +462,64 @@ const (
 	ResultError = "error"
 )
 
-// Seal is the only verdict a case may be published with. A pass is the
-// absence of an error and of a difference: an attached error, a
-// difference, or no verdict at all cannot be reported as a pass.
+// Check outcomes. A check starts undecidable and becomes confirmed only
+// when it has read the evidence it exists to read. Differed is a
+// difference. Anything else is undecidable: a missing or unreadable
+// value is not a pass (D47).
+const (
+	CheckConfirmed   = "confirmed"
+	CheckDiffered    = "differed"
+	CheckUndecidable = "undecidable"
+)
+
+// Check is one expectation the comparison owed this case, and how it ended.
+type Check struct {
+	Name    string `json:"name"`
+	Outcome string `json:"outcome"`
+	Note    string `json:"note,omitempty"`
+}
+
+// Seal is the only verdict a case may be published with. A pass needs
+// positive evidence: an error, a difference, an undecidable check, or no
+// verdict at all cannot be reported as a pass. A concrete difference
+// stays a failure even when another check could not decide.
 func (r *CaseReport) Seal() {
+	confirmed, differed, undecided := 0, 0, 0
+	var notes []string
+	for _, c := range r.Checks {
+		switch c.Outcome {
+		case CheckConfirmed:
+			confirmed++
+		case CheckDiffered:
+			differed++
+		default:
+			undecided++
+			switch {
+			case c.Note != "":
+				notes = append(notes, c.Note)
+			case c.Name != "":
+				notes = append(notes, c.Name)
+			}
+		}
+	}
 	switch {
 	case r.Error != "" || r.Result == ResultError:
 		r.Result = ResultError
 		if r.Error == "" {
 			r.Error = "the case could not be judged"
 		}
-	case len(r.Differences) > 0 || r.Result == ResultFail:
+	case len(r.Differences) > 0 || r.Result == ResultFail || differed > 0:
 		r.Result = ResultFail
+	case undecided > 0 || (r.Expectations > 0 && confirmed == 0):
+		r.Result = ResultError
+		switch {
+		case undecided > 0 && len(notes) > 0:
+			r.Error = "a check had nothing to confirm: " + strings.Join(notes, "; ")
+		case undecided > 0:
+			r.Error = "a check had nothing to confirm"
+		default:
+			r.Error = "the case had expectations and confirmed none"
+		}
 	case r.Result == ResultPass:
 	default:
 		r.Result = ResultError
@@ -509,6 +556,11 @@ type CaseReport struct {
 	// Leniencies is the same, one entry per position or channel, with the
 	// check that was applied instead of equality and how loose it was.
 	Leniencies []Leniency `json:"leniencies,omitempty"`
+	// Expectations is how many checks this case owed. Checks is one
+	// outcome each. Seal refuses a pass while any check is undecidable,
+	// and refuses a pass that confirmed nothing when Expectations is set.
+	Expectations int     `json:"expectations,omitempty"`
+	Checks       []Check `json:"checks,omitempty"`
 }
 
 // Leniency is one thing a case's comparison did not compare exactly.

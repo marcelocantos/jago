@@ -568,7 +568,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		r.rec.State = st
 		r.rec.Dumped = stamp(time.Now())
 		dbClock = append(dbClock, r.direct.clockSamples(ctx, clockSamplesEach)...)
-		r.rec.Clock.DBOffsetNs, r.rec.Clock.DBUncertaintyNs, r.rec.Clock.DBSamples = clockOffset(dbClock)
+		if err := setDBClock(r.rec.Clock, dbClock); err != nil {
+			return err
+		}
 	}
 	r.mu.Lock()
 	r.rec.Induced = append(r.rec.Induced, r.induced...)

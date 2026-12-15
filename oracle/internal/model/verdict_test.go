@@ -17,6 +17,11 @@ func TestSealRefusesAPassThatCarriesEvidenceOfFailure(t *testing.T) {
 		{"fail stays a fail", CaseReport{Result: ResultFail, Differences: []Difference{{Channel: ChanSQL}}}, ResultFail},
 		{"clean pass", CaseReport{Result: ResultPass}, ResultPass},
 		{"no verdict", CaseReport{}, ResultError},
+		{"undecidable check", CaseReport{Result: ResultPass, Expectations: 1, Checks: []Check{{Name: "instant", Outcome: CheckUndecidable, Note: "not checked"}}}, ResultError},
+		{"expectations and nothing confirmed", CaseReport{Result: ResultPass, Expectations: 1}, ResultError},
+		{"differed check with no difference", CaseReport{Result: ResultPass, Expectations: 1, Checks: []Check{{Name: "instant", Outcome: CheckDiffered}}}, ResultFail},
+		{"difference wins over an undecidable check", CaseReport{Result: ResultPass, Differences: []Difference{{Channel: ChanHTTP}}, Checks: []Check{{Outcome: CheckUndecidable}}}, ResultFail},
+		{"confirmed expectation", CaseReport{Result: ResultPass, Expectations: 1, Checks: []Check{{Name: "instant", Outcome: CheckConfirmed}}}, ResultPass},
 	}
 	for _, tc := range cases {
 		got := tc.in

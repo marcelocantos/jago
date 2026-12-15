@@ -54,6 +54,10 @@ if (project.findProperty('variant') == 'bootstrap') {
     sourceSets.main.resources.srcDirs = ['src/main/resources', 'src/bootstrap/resources']
 }
 
+if (project.findProperty('variant') == 'scheduled') {
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/scheduled/java']
+}
+
 if (project.findProperty('variant') == 'lifecycle') {
     sourceSets.main.java.srcDirs = ['src/main/java', 'src/lifecycle/java']
     dependencies { implementation 'org.springframework:spring-tx' }

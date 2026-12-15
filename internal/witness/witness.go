@@ -39,6 +39,7 @@ var source embed.FS
 
 // Facts is what one witness boot reported.
 type Facts struct {
+	Scheduled *Scheduled `json:"scheduled,omitempty"`
 	// Lifecycle is nil for recordings made before lifecycle observation.
 	Lifecycle  *Lifecycle              `json:"lifecycle,omitempty"`
 	Beans      map[string]Bean         `json:"beans"`
@@ -77,6 +78,25 @@ type Facts struct {
 	// Args are the application arguments of the boot, so that the same
 	// configuration can be rebuilt (jago wiringcheck).
 	Args []string `json:"args"`
+}
+
+// Scheduled is a snapshot of registrations, including distinct handles
+// for repeated schedules. A nil snapshot means the boot predates it.
+type Scheduled struct {
+	Holders  []string        `json:"holders"`
+	Tasks    []ScheduledTask `json:"tasks"`
+	Problems []string        `json:"problems"`
+}
+
+type ScheduledMethod struct {
+	Class      string `json:"class"`
+	Method     string `json:"method"`
+	Descriptor string `json:"descriptor"`
+}
+
+type ScheduledTask struct {
+	ScheduledMethod
+	Holder string `json:"holder"`
 }
 
 // Lifecycle describes the singleton definitions, checked annotation

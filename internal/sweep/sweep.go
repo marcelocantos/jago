@@ -19,6 +19,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -54,6 +55,10 @@ type Report struct {
 	WitnessedOnly []WitnessedClass `json:"witnessed_only,omitempty"`
 	// Lifecycle compares init and destroy registrations for each recorded boot.
 	Lifecycle []LifecycleComparison `json:"lifecycle,omitempty"`
+	// ScheduledMethods comes from the kept class files, including classes
+	// brought into scope by facts. Each boot is compared separately.
+	ScheduledMethods []witness.ScheduledMethod `json:"scheduled_methods,omitempty"`
+	Scheduled        []ScheduledComparison     `json:"scheduled,omitempty"`
 	// WitnessedFrameworkMade are the dependency classes outside the
 	// frameworks that a boot registered through a factory that is not
 	// kept code, and that nothing keeps. A matching product class
@@ -90,6 +95,7 @@ type UnreferencedLibrary struct {
 
 // Summary counts the report.
 type Summary struct {
+	Scheduled          []ScheduledSummary `json:"scheduled,omitempty"`
 	Lifecycle          []LifecycleSummary `json:"lifecycle,omitempty"`
 	AppClasses         int                `json:"app_classes"`
 	KeptLibraryClasses int                `json:"kept_library_classes"`
@@ -488,9 +494,12 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 	}
 	rep.Missing = sortedKeys(s.missing)
 	sort.Strings(rep.Skipped)
+	rep.ScheduledMethods = s.scheduledMethods()
 	for _, boot := range facts.Boots {
 		rep.Lifecycle = append(rep.Lifecycle, s.compareLifecycle(rep.Participants, boot))
+		rep.Scheduled = append(rep.Scheduled, s.compareScheduled(rep, boot))
 	}
+	sort.SliceStable(rep.Scheduled, func(i, j int) bool { return rep.Scheduled[i].Config < rep.Scheduled[j].Config })
 	sort.SliceStable(rep.Lifecycle, func(i, j int) bool { return rep.Lifecycle[i].Config < rep.Lifecycle[j].Config })
 	s.summarise(rep)
 	return rep
@@ -2025,6 +2034,9 @@ func (s *sweeper) summarise(rep *Report) {
 		Participants:    map[string]int{},
 	}
 	sum.KeptLibraryClasses = len(rep.KeptLibrary)
+	for _, boot := range rep.Scheduled {
+		sum.Scheduled = append(sum.Scheduled, boot.summary())
+	}
 	for _, boot := range rep.Lifecycle {
 		sum.Lifecycle = append(sum.Lifecycle, boot.summary())
 	}

@@ -27,6 +27,7 @@ func runSweep(args []string) error {
 	out := fs.String("o", "", "write the report to this file (default: standard output)")
 	summary := fs.Bool("summary", false, "print only the summary")
 	strict := fs.Bool("strict-lifecycle", false, "after writing the report, fail on missing or uncertain evidence, unresolved hosts or observed lifecycle mismatches (requires -facts)")
+	strictScheduled := fs.Bool("strict-scheduled", false, "after writing the report, fail on missing or incomplete schedule evidence or unmatched registrations (requires -facts)")
 	anyBuild := fs.Bool("facts-from-another-build", false, "accept witness facts recorded from a jar with a different SHA-256 (another build of the same revision); the report is then only as good as that claim")
 	var facts stringList
 	fs.Var(&facts, "facts", "witness facts of a boot of this jar (repeatable). Keep witnessed-only classes and compare lifecycle registrations with static participants")
@@ -46,6 +47,9 @@ func runSweep(args []string) error {
 	}
 	if *strict && len(facts) == 0 {
 		return fmt.Errorf("sweep: -strict-lifecycle requires -facts")
+	}
+	if *strictScheduled && len(facts) == 0 {
+		return fmt.Errorf("sweep: -strict-scheduled requires -facts")
 	}
 	witnessed, err := witnessedBeans(facts, fs.Arg(0), *anyBuild)
 	if err != nil {
@@ -73,6 +77,13 @@ func runSweep(args []string) error {
 		for _, boot := range rep.Summary.Lifecycle {
 			if boot.Mismatches+boot.Problems+boot.Unresolved+boot.Uncertain > 0 {
 				return fmt.Errorf("sweep: lifecycle %s has %d mismatches, %d problems, %d uncertain rows and %d unresolved hosts", boot.Config, boot.Mismatches, boot.Problems, boot.Uncertain, boot.Unresolved)
+			}
+		}
+	}
+	if err == nil && *strictScheduled {
+		for _, boot := range rep.Summary.Scheduled {
+			if boot.Mismatches+boot.Problems+boot.Unresolved > 0 {
+				return fmt.Errorf("sweep: scheduled %s has %d mismatches, %d problems and %d unresolved hosts", boot.Config, boot.Mismatches, boot.Problems, boot.Unresolved)
 			}
 		}
 	}
@@ -122,7 +133,7 @@ func witnessedBeans(files []string, jar string, anyBuild bool) (*sweep.Facts, er
 		if config == "" {
 			config = filepath.Base(file)
 		}
-		out.Boots = append(out.Boots, sweep.Boot{Config: config, Lifecycle: facts.Lifecycle})
+		out.Boots = append(out.Boots, sweep.Boot{Config: config, Lifecycle: facts.Lifecycle, Scheduled: facts.Scheduled})
 		internal := func(class string) string { return strings.ReplaceAll(class, ".", "/") }
 		names := make([]string, 0, len(facts.Beans))
 		for name := range facts.Beans {

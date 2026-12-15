@@ -23,6 +23,7 @@ type Facts struct {
 type Boot struct {
 	Config    string
 	Lifecycle *witness.Lifecycle
+	Scheduled *witness.Scheduled
 }
 
 // LifecycleComparison covers application and kept library hosts. The

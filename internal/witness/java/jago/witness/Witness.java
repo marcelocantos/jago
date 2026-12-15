@@ -62,6 +62,8 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         sb.append(",\n");
         Lifecycle.write(sb, ctx.getBeanFactory());
         sb.append(",\n");
+        Schedules.write(sb, ctx.getBeanFactory());
+        sb.append(",\n");
         conditions(sb, ctx);
         sb.append(",\n");
         mappings(sb, ctx);

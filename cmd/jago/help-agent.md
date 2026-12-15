@@ -35,6 +35,16 @@ exits successfully. Add `-strict-lifecycle` to fail after reporting
 mismatches, uncertain rows, missing evidence or unresolved hosts.
 Unconfirmed static rows remain informational.
 
+`scheduled_methods` lists static callback candidates by host, method
+and JVM descriptor. With `-facts`, `scheduled` compares each boot's
+registrations from Spring's scheduling processors and registrars.
+Two triggers on one method give two observed rows and one static
+method. A disabled schedule can remain unconfirmed. The comparison
+covers method registration only, without asserting trigger timing or
+execution. Custom holders and opaque runnables appear in `problems`.
+Use `-strict-scheduled` to fail after reporting missing evidence,
+unresolved hosts or mismatches. Older facts require a fresh boot.
+
 `jago witness -work DIR -config NAME -o FACTS <app.jar> [spring args]`
 boots the real application once per reference configuration and records
 what Spring decided, with the MVC, JSON and validation dumps and the

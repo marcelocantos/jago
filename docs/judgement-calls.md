@@ -3296,3 +3296,38 @@ the partial entry and its deliberate test expectation restores the old
 ten omissions. The fresh boot control costs one additional JVM boot on
 demand. The witness script uses a unique scratch directory for each run
 so concurrent attempts cannot erase each other's files.
+
+## J68. Compare installed scheduled methods per boot (🎯T4, 🎯T15)
+
+**Question.** What does a class carrying Scheduled establish about
+its callbacks? A participant alone cannot distinguish a disabled
+method from its active sibling. Record each static method by host,
+name and JVM descriptor, following method annotations, compositions,
+containers and supertypes conservatively across class bodies. Keep
+that list independent of the participant catalogue. A match requires
+the annotated-callback kind, the scheduling role and the exact method.
+
+**Choice.** Read the existing Spring scheduling processor and registrar
+singletons at readiness. Count a handle once by reference identity and
+retain distinct handles even for the same method. A method is one
+static obligation per boot regardless of trigger count. Comparing
+trigger expressions would require separate evidence about property
+resolution and time. Avoid calling application implementations of
+ScheduledTaskHolder or running tasks in the witness. Unknown holders
+and opaque runnable forms are reported as problems. Incomplete
+observations cannot establish absence. The optional strict check
+fails after writing the report. A static method that no schedule
+installed stays informational because the profile or cron expression
+can disable it.
+
+**Checks and limits.** The maker fixture uses a single jar across the
+default, jobs and opaque profiles. Its runner waits for both repeated
+dispatches and a composed schedule. The CLI check compares two sweeps
+and requires the opaque holder to produce a refusal. The corpus boots
+in the same gate are observations. Neither is an independent verdict.
+A registration does not establish actual dispatch, trigger equivalence
+or ownership of a proxy target. Programmatic scheduling outside the
+observed holders, child contexts, lazy beans and later changes remain
+outside this snapshot. Static alternatives may over-report. The
+optional fields and strict flag are inexpensive to remove. 🎯T15
+still depends on 🎯T8. No init receiver work (🎯T19) is included.

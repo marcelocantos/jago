@@ -61,6 +61,9 @@ func TestLifecycleSummaryAndExit(t *testing.T) {
 	if err := runSweep(args); err != nil {
 		t.Fatalf("ordinary report should still be readable: %v", err)
 	}
+	if err := runSweep(append([]string{"-strict-scheduled"}, args...)); err == nil || !strings.Contains(err.Error(), "scheduled legacy") {
+		t.Fatalf("expected missing schedule evidence to fail, got %v", err)
+	}
 }
 
 // TestLifecycleBoot uses the reviewer's independent dispatch trace from
@@ -162,6 +165,10 @@ func TestLifecycleBoot(t *testing.T) {
 				t.Errorf("registrations %v differ from round 16 dispatches %v", got, want)
 			}
 			t.Logf("lifecycle counts %+v", report.Summary.Lifecycle)
+			if len(report.Summary.Scheduled) != 1 || report.Summary.Scheduled[0].Config != tc.name {
+				t.Fatalf("missing scheduled comparison: %+v", report.Summary.Scheduled)
+			}
+			t.Logf("scheduled counts %+v", report.Summary.Scheduled)
 		})
 	}
 }

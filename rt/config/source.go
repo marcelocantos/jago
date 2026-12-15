@@ -12,7 +12,7 @@ import (
 type pval struct {
 	s string
 	// typ is the Java type when the value is not a java.lang.String: 'B'
-	// Boolean, 'N' a number, 'Y' a byte[] (a YAML !!binary). The text is
+	// Boolean, 'N' a number, 'Y' a byte[] (a YAML !!binary), 'T' a config tree Value. The text is
 	// then its toString. Placeholders are resolved only in strings, and
 	// only a string is ever empty.
 	typ byte

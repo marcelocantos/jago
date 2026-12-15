@@ -105,7 +105,7 @@ and pinned by fixtures that prove the refusal (`"unsupported"` in
 | — a location that is a directory read as a file | refused (`directories read as config files`; Boot reads the directory listing) | `inv-loc-required-file-is-directory` |
 | — `[encoding=]` other than UTF-8, ISO-8859-1, US-ASCII | refused (`file hint encodings`) | `inv-hint-encoding-utf16` |
 | `SystemEnvironmentConfigDataLocationResolver` (`env:`), with hints | implemented | `r2-41`, `r2-42`, `r2-52`, `inv-env-loc-*` |
-| `ConfigTreeConfigDataLocationResolver` (`configtree:`) and its loader | refused (`config trees`) in a location, an additional location, a `;` group, indexed, from arguments, the environment (both spellings), JSON and default properties | `unsupported-config-tree`, `unsupported-configtree-*`, `inv-configtree-*` (a `configtree:` after `;` in one entry is a file path to Boot: `location-configtree-prefix-in-group`; in a file's `spring.config.location` it is never read: `inv-configtree-in-file-location`) |
+| `ConfigTreeConfigDataLocationResolver` (`configtree:`) and its loader | loads UTF-8 property values from files, with dotted names from relative paths. An optional missing directory contributes nothing. A required missing directory stops startup. | `imp-g01`, `imp-g02`, `imp-g27`, `unsupported-config-tree`, `unsupported-configtree-*`, `inv-configtree-*` |
 | `StandardConfigDataLoader`, `SystemEnvironmentConfigDataLoader` | implemented | as the resolvers |
 | `PropertiesPropertySourceLoader`, `.properties` (`OriginTrackedPropertiesLoader`) | implemented | `properties-*`, `r2-20`..`r2-23`, `rev-21`, `rev-22`, `rev-41`, `inv-props-*` |
 | `PropertiesPropertySourceLoader`, `.xml` | refused (`XML properties files`) in the default locations, an additional directory, a custom name, an explicit location, a profile tier, a profile group | `unsupported-xml*` (`env:X[.xml]` is read as properties: `inv-env-loc-xml-hint`) |
@@ -113,7 +113,7 @@ and pinned by fixtures that prove the refusal (`"unsupported"` in
 | — `!!set`, `!!omap`, `!!pairs`, `!!timestamp`; a collection or `!!binary` as a key | refused (`YAML tags`, `YAML mapping keys`) | `rev-05`..`rev-08`, `yaml-tag-*`, `yaml-unsupported-tags`, `inv-yaml-binary-key` |
 | `ConfigDataEnvironmentPostProcessor` | implemented | all |
 | `spring.config.import`: `ConfigDataImporter`, the import phases of `ConfigDataEnvironmentContributors`, and `StandardConfigDataLocationResolver` resolving a relative location against the importing resource | implemented for plain, `file:`, `classpath:`, `resource:` and `env:` locations (files, directories, `optional:`, `;` groups, `[hint]`s, `*/` file wildcards), declared in a config data file (packaged or not, profile-specific, a document of a multi-document file, an imported file) or by argument, environment, `SPRING_APPLICATION_JSON` or default properties; see "spring.config.import" below | `imp-*`, `config-import-*`, `r2-39`, `r2-40`, `rev-01`..`rev-04`, `rev-49`, `unsupported-config-import*` |
-| — a location kind whose resolver comes from a library (`sm:`, `vault:`, `consul:`, `zookeeper:`, `configserver:`, `nacos:`, `aws-*:`, `kubernetes:`, any other `name:` prefix) as an import | refused (`spring.config.import`), wherever the import is declared; `configtree:`, `http(s):`, a `classpath:` wildcard and `.xml` keep the names of their own rows | `imp-g*`, `imp-a25`, `imp-a29` |
+| — a location kind whose resolver comes from a library (`sm:`, `vault:`, `consul:`, `zookeeper:`, `configserver:`, `nacos:`, `aws-*:`, `kubernetes:`, any other `name:` prefix) as an import | refused (`spring.config.import`), wherever the import is declared; `http(s):`, a `classpath:` wildcard and `.xml` keep the names of their own rows | `imp-g*`, `imp-a25`, `imp-a29` |
 | `RandomValuePropertySourceEnvironmentPostProcessor` (`random`, `${random.*}`) | refused (`${random.*}`): at `Load` when a file, argument, JSON or default value holds one; at the read when the random source answers (an environment variable, a built placeholder, `random.int`) | `unsupported-random*`, `rev-09`, `rev-10`, `r2-38`, `inv-random-*` (accepted when shadowed or unused: `r2-51`, `random-escaped-placeholder`, `inv-random-inactive-document`, `inv-random-bind-prefix`) |
 | `SpringApplicationJsonEnvironmentPostProcessor` | implemented | `json-*`, `r2-36`, `r2-37`, `rev-17`, `rev-36`, `rev-48`, `inv-json-*` |
 | `CloudFoundryVcapEnvironmentPostProcessor` (`vcap`) | implemented | `r2-47`, `inv-vcap-*` |
@@ -144,7 +144,7 @@ row as a post-processor and as a source; `spring.config.import` moved from
 refused to implemented, and its refused kinds have a row of their own). The refused features, by the
 name the error carries: `wildcard class path locations`, `URL config
 locations`, `file locations with URL syntax`, `directories read as config
-files`, `file hint encodings`, `config trees`, `XML properties files`,
+files`, `file hint encodings`, `config tree key collisions`, `XML properties files`,
 `YAML tags`, `YAML mapping keys`, `spring.config.import` (for the kinds a
 library resolves), `${random.*}`,
 `JVM system properties`, `spring.main.sources`.
@@ -261,8 +261,8 @@ configured by it under Boot either; the Go binary agrees.
 | i | `env:` locations, `spring.config.name`, a file found through `config/*/`, `[encoding=]`, spellings and whitespace of the key and value, a YAML file importing properties importing YAML, cloud platform activation | `imp-i01`..`i12` (12) |
 | k | a second batch, fixed before it was recorded: `../` and absolute paths from the class path, odd file names, several config locations, a single-file location, directory variants, config names, `dev & !prod`, null import, empty `;` parts, `resource:` directories, a wildcard parent, three levels with two profiles | `imp-k01`..`k29` (29) |
 
-Of the 215: 29 are refusals (below), 19 are cases on which Boot stops (`Load` must fail
-with Boot's message), 167 load and are compared in full (profiles, sources, every
+Of the 215: 26 are refusals (below), 20 are cases on which Boot stops (`Load` must fail
+with Boot's message), 169 load and are compared in full (profiles, sources, every
 property, the queries). 18 older cases that were recorded as refusals (`rev-01`..`rev-04`, `rev-49`,
 `r2-39`, `unsupported-config-import*`) are ordinary cases now: their inputs lost the
 `unsupported` tag and they were re-recorded on both lines.
@@ -271,7 +271,6 @@ property, the queries). 18 older cases that were recorded as refusals (`rev-01`.
 
 | Import | Refusal | Fixtures |
 |---|---|---|
-| `configtree:` | `config trees` | `imp-g01`, `g02`, `g27` |
 | `sm://`, `vault://`, `consul:`, `zookeeper:`, `configserver:`, `nacos:`, `aws-parameterstore:`, `aws-secretsmanager:`, `kubernetes:`, any `name:` prefix (also after `resource:`, as the second part of a `;` group, in a YAML list, an argument, the environment, JSON, an imported file, a profile file) | `spring.config.import` | `imp-g03`..`g14`, `g19`..`g23`, `g25`, `g26`, `g28`, `g29` |
 | `http:`, `https:`, `jar:` | `URL config locations` | `imp-g15`, `g16`, `g18` |
 | a `classpath:` location with `*/` | `wildcard class path locations` | `imp-a29` |
@@ -288,8 +287,8 @@ declarations of each.
 |---|---|---|
 | What is a relative import relative to? | The directory of the importing resource's reference location, as `getResourceLocation` has it | measured: `imp-a*`, `d16`..`d21`, `h*`; sourced: `StandardConfigDataLocationResolver.getResourceLocation` |
 | And outside files? | No parent: used as written | `imp-c09`..`c15`, `h14` |
-| Which kinds are implemented? | The standard resolver's (plain, `file:`, `classpath:`, `resource:`) and `env:` | the ones with recordings; `spring.config.location` keeps what it did before |
-| Which are refused, and how widely? | Any `name:` scheme that is not one of those, `configtree:`, `http(s):`, `ftp:`, `jar:` | Boot without the library reads them as file names or stops; Boot with it resolves them differently. Neither is reproduced. The test for a library prefix is wider than Boot's `URL_PREFIX`, which has no `-` (so `aws-parameterstore:` is not a URL to Boot but is a resolver's prefix) |
+| Which kinds are implemented? | The standard resolver's (plain, `file:`, `classpath:`, `resource:`), `env:` and `configtree:` | relative config trees start at the working directory, including when imported by a config file |
+| Which are refused, and how widely? | Any `name:` scheme that is not one of those, `http(s):`, `ftp:`, `jar:` | Boot without the library reads them as file names or stops; Boot with it resolves them differently. Neither is reproduced. The test for a library prefix is wider than Boot's `URL_PREFIX`, which has no `-` (so `aws-parameterstore:` is not a URL to Boot but is a resolver's prefix) |
 | `-Dspring.config.import` (a JVM system property)? | Not available: `Args` has no system properties, and a read of them is refused already (`JVM system properties`) | a Go binary has no JVM |
 | Boot lines | 4.1.3 and 4.2.0 recorded; 4.0 is not | the sources of the package are identical and so is every recording; the pilot runs 4.1 and a second service 4.2 |
 | Class path directory against file | A class path resource and a file are different resources | in a jar, which is what a packaged service has, they are. In a directory-backed class path Boot compares the underlying files, so `classpath:/a.properties` and `file:./cp/a.properties` can be one resource there: not recorded, named in Limits |

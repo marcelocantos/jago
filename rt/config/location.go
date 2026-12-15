@@ -14,7 +14,7 @@ import (
 )
 
 // This file is Boot's config data locations and resources: ConfigDataLocation,
-// the three registered ConfigDataLocationResolvers (config trees, refused;
+// the three registered ConfigDataLocationResolvers (config trees;
 // "env:"; the standard resolver for everything else), FileHint, and how a
 // resource location becomes a file or class path resource.
 
@@ -66,9 +66,10 @@ func (l cdLocation) split() []cdLocation {
 
 // cdResource is a ConfigDataResource: a StandardConfigDataResource (a file
 // or class path resource, or an empty directory) or a
-// SystemEnvironmentConfigDataResource.
+// SystemEnvironmentConfigDataResource or ConfigTreeConfigDataResource.
 type cdResource struct {
 	env      bool
+	tree     bool
 	variable string // env: the variable
 	loader   string // "properties" or "yaml"
 	encoding string // a FileHint encoding, canonical name; "" for none
@@ -86,7 +87,7 @@ type cdResource struct {
 
 // isOptional is ConfigDataResource.isOptional.
 func (r *cdResource) isOptional() bool {
-	if r.env {
+	if r.env || r.tree {
 		return r.optional
 	}
 	return r.ref != nil && r.ref.loc.optional
@@ -102,6 +103,8 @@ func (r *cdResource) String() string {
 		return "system environment variable [" + r.variable + "] content loaded using " + name
 	case r.classpath:
 		return "class path resource [" + r.path + "]"
+	case r.tree:
+		return "config tree [" + r.path + "]"
 	}
 	return "file [" + r.path + "]"
 }
@@ -114,6 +117,8 @@ func (r *cdResource) key(dir string) string {
 		return "env\x00" + r.loader + "\x00" + r.variable
 	case r.classpath:
 		return "cp\x00" + boolKey(r.emptyDir) + r.path
+	case r.tree:
+		return "tree\x00" + r.path
 	}
 	abs := r.path
 	if !strings.HasPrefix(abs, "/") {
@@ -189,8 +194,11 @@ func (l *loader) resolve(loc cdLocation, parent *cdResource, profiles []string, 
 	var res, specific []*cdResource
 	var err error
 	switch {
-	case strings.HasPrefix(loc.value, "configtree:"):
-		return nil, unsupported("config trees", "the location "+loc.String())
+	case strings.HasPrefix(loc.value, configTreePrefix):
+		res, err = l.resolveTree(loc)
+		if err != nil {
+			return nil, err
+		}
 	case strings.HasPrefix(loc.value, "env:"):
 		res, err = l.resolveEnv(loc)
 		if err != nil {

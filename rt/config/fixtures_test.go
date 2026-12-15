@@ -120,7 +120,12 @@ func TestFixtures(t *testing.T) {
 		dir := dir
 		t.Run(filepath.Base(dir), func(t *testing.T) {
 			c, x := loadFixture(t, dir)
-			env, err := Load(fixtureArgs(t, dir, c))
+			args := fixtureArgs(t, dir, c)
+			workDir, err := filepath.Abs(args.Dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			env, err := Load(args)
 			if c.Unsupported != "" && len(c.UnsupportedReads) > 0 {
 				if err != nil {
 					t.Fatalf("Load: %v (the refusal is at the read)", err)
@@ -151,7 +156,7 @@ func TestFixtures(t *testing.T) {
 				return
 			}
 			for _, file := range expectedFiles(t, dir) {
-				x := loadExpected(t, file)
+				x := loadExpected(t, file, workDir)
 				if x.Error != "" {
 					if err == nil {
 						t.Fatalf("%s: Spring stops with %s; Load succeeded", filepath.Base(file), x.Error)
@@ -176,13 +181,15 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
-func loadExpected(t *testing.T, file string) *expected {
+func loadExpected(t *testing.T, file, workDir string) *expected {
 	t.Helper()
 	var x expected
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
+	quoted := strconv.Quote(workDir)
+	data = []byte(strings.ReplaceAll(string(data), "$WORK_DIR/", quoted[1:len(quoted)-1]+"/"))
 	if err := json.Unmarshal(data, &x); err != nil {
 		t.Fatalf("%s: %v", file, err)
 	}

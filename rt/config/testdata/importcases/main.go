@@ -512,8 +512,8 @@ func init() {
 		add(scenario{name: name, desc: "import of " + loc + " is refused by name", unsupported: feature,
 			work: files("application.properties", app(loc))})
 	}
-	refused("imp-g01-configtree-optional", "configtree:./tree/", "config trees", true)
-	refused("imp-g02-configtree-mandatory", "configtree:./tree/", "config trees", false)
+	add(scenario{name: "imp-g01-configtree-optional", desc: "a missing optional config tree contributes nothing", work: files("application.properties", app("optional:configtree:./tree/"))})
+	add(scenario{name: "imp-g02-configtree-mandatory", desc: "a missing mandatory config tree fails", work: files("application.properties", app("configtree:./tree/"))})
 	refused("imp-g03-secretmanager-optional", "sm://my-secret", "spring.config.import", true)
 	refused("imp-g04-secretmanager-mandatory", "sm://my-secret", "spring.config.import", false)
 	refused("imp-g05-vault-optional", "vault://secret/app", "spring.config.import", true)
@@ -549,7 +549,7 @@ func init() {
 		work: files("application.properties", app("optional:a.properties;optional:vault://secret/app"), "a.properties", kfile("a"))})
 	add(scenario{name: "imp-g26-after-resource-prefix", desc: "a refused kind behind the resource: prefix", unsupported: "spring.config.import",
 		work: files("application.properties", app("optional:resource:vault://secret/app"))})
-	add(scenario{name: "imp-g27-configtree-in-argument", desc: "a config tree imported by argument", unsupported: "config trees",
+	add(scenario{name: "imp-g27-configtree-in-argument", desc: "a config tree imported by argument",
 		args: []string{"--spring.config.import=optional:configtree:./tree/"}})
 	add(scenario{name: "imp-g28-in-profile-file", desc: "a refused kind in application-dev.properties", unsupported: "spring.config.import",
 		args: dev,

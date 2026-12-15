@@ -1279,3 +1279,13 @@ failed for both dependencies on the old oracle. The combined commit
 `8e98a77c` passed the full Go oracle and decision tests and the runner
 and comparator race checks. The generator's build-evidence integration
 tests passed.
+
+**Measured, cv jobs 4242 and 4275.** All 35 fixed T6 variants failed
+without an oracle error and `unmodified-copy` passed all 24 cases.
+The four former survivors failed on the extra error header, the
+fractional recipient balance, anonymous account access, and the stale
+recipient balance. The blocked variant's full T6 run took 110 seconds
+and failed the same 12 cases on transaction evidence. A clean build
+from `8e98a77c` rejudged the live recordings after verdict sealing
+landed during the matrix. It reproduced all 36 T6 verdicts, all 17 T2
+outcomes, the four controls and all 50 held-schedule results.

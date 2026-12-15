@@ -30,12 +30,20 @@ const LabelRun = "jago-oracle.run"
 // LabelPID carries the oracle process id, for `jago-oracle clean`.
 const LabelPID = "jago-oracle.pid"
 
+// dockerPipeGrace bounds draining command output if a Docker helper
+// inherits its pipes and outlives cancellation of the CLI.
+const dockerPipeGrace = 100 * time.Millisecond
+
 func docker(ctx context.Context, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, "docker", args...)
+	cmd.WaitDelay = dockerPipeGrace
 	var out, errb bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &errb
 	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return "", fmt.Errorf("docker %s: %w", args[0], ctx.Err())
+		}
 		return "", fmt.Errorf("docker %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(errb.String()))
 	}
 	return strings.TrimSpace(out.String()), nil

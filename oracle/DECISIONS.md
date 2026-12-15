@@ -1130,3 +1130,99 @@ took about 338s (the 300s request, then the stop), `broker-down` 518s (its
 outage) and `concurrent-held` 398s (its hold wait); the whole replay took
 4,382s, where the earlier run needed 1,238s for its first case alone and
 was abandoned.
+
+## D41. A build and its verdict require positive evidence (16 December 2026)
+
+The common failure in the follow-up review was letting an exemption,
+inference or missing fact stand in for an observation. Both service and
+identity argv now use one stand-command builder, with the same directory
+and environment. An unsuccessful or anomalous second candidate recording
+makes the case an error before any masking or comparison. The runner
+records an identity only after both reads agree. The build gate checks
+the identity of every case, including cases outside the operation for
+which it is accepting a decision. Replays without a stand identity can
+still judge behaviour and cannot supply build evidence.
+
+The stand still chooses which program provides its identity. A stand
+that deliberately names a different executable can misrepresent it.
+The tests exercise an inherited environment overridden by the stand,
+a repeat run whose identity check failed, and reports with absent or
+conflicting case identities (review cv jobs 4215, 4205 and 4213).
+
+## D42. Exempt complete housekeeping shapes (16 December 2026)
+
+The presence of a system relation says nothing about the rest of a SQL
+statement. D35's recogniser exempted parenthesised application relations,
+data-modifying CTEs, application functions, and arbitrary `pg_` tables
+(cv jobs 4205 and 4186). The SQL classifier defaults to the compared
+stream. A complete known driver query, session query or validation
+statement can be exempted. Writes and row locks are classified first.
+Session settings are limited to the named driver settings and recorded
+transaction characteristics. Known metadata query shapes assume ordinary
+resolution of PostgreSQL system objects. A changed or unfamiliar shape
+enters comparison. J46 still applies to bare `SELECT current_catalog`.
+The PostgreSQL JDBC and pgx protocol fixtures exercise real metadata
+queries beside the unit tests for shapes that must remain observable.
+
+## D43. Use transaction evidence and keep the first verified sighting (16 December 2026)
+
+In the reviewed `concurrent-held` recordings, an UPDATE in a different
+transaction was chosen as the lower bound for an earlier transaction's
+Kafka publication. On stock run 12 the publication preceded that
+unrelated UPDATE by 2.265 ms (cv jobs 4216, 4225, 4221 and 4228).
+A lower-bound event now has to be successful SQL before the first known
+bind of that value in the same transaction and the same ordered request
+step, with the existing 100µs lead in every reference run. The candidate
+must independently satisfy that relation. This keeps the locking read
+for `transfer-ok` and declines to infer causality for held or parallel
+request groups, independent outbound calls, and standalone message
+timestamps.
+
+Every verified sighting can set the upper bound. The candidate's early
+SQL bind cannot be discarded because a later inferred event opens the
+window (cv job 4186). A shifted position must actually hold the value
+before it supplies timing evidence. When an inferred lower bound follows
+a verified sighting, the observed step and sighting bound the value.
+The tests cover an unrelated transaction, overlapping requests, and a
+late timestamp exposed by its SQL bind even though HTTP later echoed it.
+
+## D44. A deliberate absence is an observation expectation (16 December 2026)
+
+`during` still requires its moment to fire by default. A reference or
+control with `expectAbsent: true` instead requires that its moment
+does not fire. The trigger stays armed and records an unexpected
+firing. The Petclinic `visit-rollback` case asserts that no COMMIT is sent
+for the visits transaction and keeps its after-end and final-state checks
+(cv job 4187). The recording format is unchanged. Candidates are
+compared to the reference's observed firing or absence.
+
+## D45. Stop a replay when a transaction difference is already established (16 December 2026)
+
+The previously hung variant opens an inner transaction whose first write
+cannot proceed while the outer transaction holds the lock. PostgreSQL
+was waiting about 0.42 seconds into the request and the extra transaction
+was visible already (cv job 4206). The oracle counts the first write or
+row lock in each confirmed explicit transaction. For an open transaction
+it can use a statement only once it leads the server's pending queue.
+A transaction without a write or lock supplies no evidence. Each first
+effect's count in a step can only increase. Exceeding the complete
+reference step's count establishes a difference even if other requests in
+that step overlap.
+
+Once established, the runner cancels the case's HTTP, outage and schedule
+waits and releases the database connections before stopping the service.
+The partial recording can serve only as evidence of that transaction
+difference. Comparison recomputes the proof against its reference and
+returns an error if it cannot establish it. No repeat is needed for that
+case. Request timeout still catches hangs that provide no early evidence.
+A live PostgreSQL test holds a row lock and checks that the extra
+transaction stops the replay while the write is pending.
+
+## D46. Dependency deadlines start before Docker (16 December 2026)
+
+Each startup takes one context, from before Docker launch through port
+lookup, readiness and initial database or broker setup. Logs and cleanup
+have separate bounded budgets. A Docker helper that inherits output pipes
+cannot hold startup open after the CLI is cancelled. The deadline tests
+delay Docker for both services and verify that the configured deadline
+wins (review cv job 4191).

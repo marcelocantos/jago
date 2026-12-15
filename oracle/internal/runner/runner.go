@@ -42,7 +42,10 @@ type Args struct {
 	// CheckExpect applies the suite's expect clauses (reference and
 	// control runs). Replays do not.
 	CheckExpect bool
-	Log         io.Writer
+	// Reference supplies complete cases against which a monotonic
+	// transaction difference can stop a replay early.
+	Reference map[string]*model.Case
+	Log       io.Writer
 }
 
 // env is what a run shares across cases.
@@ -82,14 +85,17 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 	}
 	defer func() {
 		// Keep the dependencies' own logs with the recording: a crash
-		// must be explainable after the containers are gone.
+		// must be explainable after the containers are gone. Diagnostics
+		// have their own short budget even if startup already expired.
+		logCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
 		if e.pg != nil && e.pg.c != nil {
 			os.MkdirAll(filepath.Join(args.Out, "logs"), 0o755)
-			os.WriteFile(filepath.Join(args.Out, "logs", "postgres.log"), []byte(e.pg.c.LogsTail(context.Background(), 0)+"\n"), 0o644)
+			os.WriteFile(filepath.Join(args.Out, "logs", "postgres.log"), []byte(e.pg.c.LogsTail(logCtx, 0)+"\n"), 0o644)
 		}
 		if e.kc != nil {
 			os.MkdirAll(filepath.Join(args.Out, "logs"), 0o755)
-			os.WriteFile(filepath.Join(args.Out, "logs", "broker.log"), []byte(e.kc.LogsTail(context.Background(), 0)+"\n"), 0o644)
+			os.WriteFile(filepath.Join(args.Out, "logs", "broker.log"), []byte(e.kc.LogsTail(logCtx, 0)+"\n"), 0o644)
 		}
 		if err := deps.RemoveRun(e.runID); err != nil {
 			e.logf("removing containers of run %s: %v", e.runID, err)
@@ -107,10 +113,10 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 	if s.Postgres != nil {
 		e.logf("starting %s", s.Postgres.Image)
 		pg, err := startPostgres(ctx, e.runID, s.Postgres, s)
+		e.pg = pg
 		if err != nil {
 			return nil, fmt.Errorf("postgres: %w", err)
 		}
-		e.pg = pg
 	}
 	if s.Kafka != nil {
 		if err := e.startKafka(ctx); err != nil {
@@ -138,6 +144,8 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 		status := "ok"
 		if rec.Error != "" {
 			status = "ERROR: " + firstLine(rec.Error)
+		} else if rec.TxStopStep != nil {
+			status = "FAIL: extra transaction start"
 		}
 		e.logf("%-32s %5.1fs %s", c.Name, time.Since(start).Seconds(), status)
 		if err := model.WriteJSON(model.CasePath(args.Out, c.Name), rec); err != nil {
@@ -161,8 +169,16 @@ func firstLine(s string) string {
 	return s
 }
 
-func (e *env) startKafka(ctx context.Context) error {
+func (e *env) startKafka(ctx context.Context) (err error) {
 	k := e.args.Suite.Kafka
+	limit := time.Duration(e.args.Suite.Timeouts.BrokerStart)
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	defer func() {
+		if err != nil && ctx.Err() != nil {
+			err = fmt.Errorf("broker startup (timeouts.brokerStart %s): %w", limit, ctx.Err())
+		}
+	}()
 	image := k.Image
 	if image == "" {
 		image = "docker.redpanda.com/redpandadata/redpanda:v24.3.6"
@@ -199,11 +215,8 @@ func (e *env) startKafka(ctx context.Context) error {
 		return err
 	}
 	e.kafka = b
-	limit := time.Duration(e.args.Suite.Timeouts.BrokerStart)
-	wctx, cancel := context.WithTimeout(ctx, limit)
-	defer cancel()
-	if err := b.Ping(wctx); err != nil {
-		return fmt.Errorf("the broker did not answer within %s (timeouts.brokerStart): %w\n%s", limit, err, c.Logs(context.Background()))
+	if err := b.Ping(ctx); err != nil {
+		return fmt.Errorf("the broker did not answer: %w", err)
 	}
 	for _, t := range k.Topics {
 		if err := b.CreateTopic(ctx, t.Name, t.Partitions); err != nil {
@@ -344,7 +357,6 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		if ierr != nil {
 			return ierr
 		}
-		r.rec.CandidateIdentity = id
 		defer func() {
 			// The identity is read again once the service has stopped, so a
 			// build replaced during the case is not attributed to either.
@@ -357,6 +369,8 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 				err = fmt.Errorf("after the case: %w", aerr)
 			case after != id:
 				err = fmt.Errorf("the implementation's build identity changed during the case (%s before, %s after)", id, after)
+			default:
+				r.rec.CandidateIdentity = id
 			}
 		}()
 	}
@@ -401,13 +415,18 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	for i, st := range c.Steps {
 		info := model.StepInfo{Index: i, SeqStart: r.seq(), Start: stamp(time.Now())}
 		r.step.Store(int64(i))
+		stepCtx := ctx
+		finish := func() bool { return false }
+		if st.Request != nil || st.Group != nil {
+			stepCtx, finish = r.watchTxStarts(ctx, info)
+		}
 		switch {
 		case st.Request != nil:
 			info.Kind, info.Name = "request", st.Request.Name
-			stepErr = r.request(ctx, st.Request, i, "")
+			stepErr = r.request(stepCtx, st.Request, i, "", nil)
 		case st.Group != nil:
 			info.Kind, info.Name, info.Parallel = "group", st.Group.Name, st.Group.Schedule.Parallel
-			stepErr = r.group(ctx, st.Group, i)
+			stepErr = r.group(stepCtx, st.Group, i)
 		case st.Peer != nil && r.hung.Load():
 			info.Kind, info.Name = "peer", st.Peer.Name
 			r.mu.Lock()
@@ -420,10 +439,14 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		case st.Pause != 0:
 			info.Kind = "pause"
 			if !r.hung.Load() {
-				time.Sleep(time.Duration(st.Pause))
+				waitContext(ctx, time.Duration(st.Pause))
 			}
 		}
 		r.rec.Steps = append(r.rec.Steps, info)
+		if finish() {
+			r.rec.TxStopStep = &i
+			break
+		}
 		if stepErr != nil {
 			break
 		}
@@ -433,7 +456,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		}
 	}
 	var settleErr error
-	if r.hung.Load() {
+	if r.rec.TxStopStep != nil {
+		r.rec.Notes = append(r.rec.Notes, "stopped after observing an extra transaction start")
+	} else if r.hung.Load() {
 		pending := 0
 		if r.proxy != nil {
 			_, pending = r.proxy.LastActivity()
@@ -455,6 +480,11 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		}
 	}
 	r.firstSeq = firstSeq
+	if r.rec.TxStopStep != nil {
+		// Release the database sessions before asking the service to stop.
+		// A graceful shutdown can otherwise wait for the blocked handler.
+		r.proxy.Close()
+	}
 	stopProc()
 	if watch != nil {
 		watch.stop()
@@ -462,17 +492,22 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	if settleErr != nil {
 		return settleErr
 	}
-	if killed && r.hung.Load() {
+	if killed && (r.hung.Load() || r.rec.TxStopStep != nil) {
 		r.rec.Notes = append(r.rec.Notes, fmt.Sprintf("the implementation did not stop within %s of SIGTERM and was killed", time.Duration(e.args.Stand.Stop.Timeout)))
 	} else if killed {
 		return fmt.Errorf("the implementation did not stop within %s of SIGTERM and was killed, so work it had not finished (an unsent message, an unflushed write) may be missing; log: %s",
 			time.Duration(e.args.Stand.Stop.Timeout), logPath)
 	}
 	if r.proxy != nil {
-		r.proxy.Close()
+		if r.rec.TxStopStep == nil {
+			r.proxy.Close()
+		}
 		if err := r.collectSQL(ctx); err != nil {
 			return err
 		}
+	}
+	if r.rec.TxStopStep != nil {
+		return nil
 	}
 	r.collectOutbound()
 	r.mu.Lock()
@@ -644,7 +679,7 @@ func (r *caseRun) addExchange(ex model.Exchange) {
 }
 
 // request runs one request with its observations and induced failure.
-func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string) error {
+func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string, stopGroup context.CancelFunc) error {
 	if r.hung.Load() {
 		r.addExchange(model.Exchange{Step: step, Name: req.Name, Group: group, Method: strings.ToUpper(req.Method), Path: req.Path,
 			RequestBody: model.Body{Kind: "empty"}, TransportError: notSentHung})
@@ -664,10 +699,12 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		}
 		t := pgwire.NewTrigger(pgwire.Trigger{
 			Moment: pgwire.Moment(pd.At), Action: pgwire.ActionCall, Table: pd.Table,
-			Call: func(cctx context.Context, outcome string) {
-				qctx, cancel := context.WithTimeout(cctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery)+time.Duration(pd.Messages))
+			Call: func(_ context.Context, outcome string) {
+				qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery)+time.Duration(pd.Messages))
 				defer cancel()
 				cols, rows, err := r.peerQuery(qctx, pd)
+				r.mu.Lock()
+				defer r.mu.Unlock()
 				obs.Time = stamp(time.Now())
 				obs.Fired = true
 				obs.Outcome = outcome
@@ -707,7 +744,9 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 			}
 			downUntil := time.Now().Add(time.Duration(f.DownFor))
 			defer func() {
-				time.Sleep(time.Until(outageEnd(downUntil, f)))
+				if !r.hung.Load() {
+					waitContext(ctx, time.Until(outageEnd(downUntil, f)))
+				}
 				r.stubs[f.StubDown].SetDown(false)
 			}()
 		case f.BrokerDown:
@@ -716,7 +755,9 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 			r.e.kfwd.SetDown(true)
 			downUntil := time.Now().Add(time.Duration(f.DownFor))
 			defer func() {
-				time.Sleep(time.Until(outageEnd(downUntil, f)))
+				if !r.hung.Load() {
+					waitContext(ctx, time.Until(outageEnd(downUntil, f)))
+				}
 				r.e.kfwd.SetDown(false)
 			}()
 		}
@@ -735,17 +776,27 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		// error): the case already differs, and every later request would
 		// wait out requestTimeout on a service that is stuck.
 		r.hung.Store(true)
+		if stopGroup != nil {
+			stopGroup()
+		}
 	}
 	r.addExchange(ex)
 	if r.proxy != nil {
 		for i, t := range triggers {
 			r.proxy.Disarm1(t)
+			if err != nil || ctx.Err() != nil || !r.e.args.CheckExpect {
+				continue
+			}
+			pd := req.During[i]
 			select {
 			case <-t.Fired():
+				if pd.ExpectAbsent {
+					err = fmt.Errorf("request %s: observation %s at %s fired, expected it to be absent", req.Name, pd.Name, pd.At)
+				}
 			default:
-				if err == nil && r.e.args.CheckExpect {
+				if !pd.ExpectAbsent {
 					err = fmt.Errorf("request %s: observation %s at %s never came: the case does not exercise what it says",
-						req.Name, req.During[i].Name, req.During[i].At)
+						req.Name, pd.Name, pd.At)
 				}
 			}
 		}
@@ -783,6 +834,19 @@ func outageEnd(fromStart time.Time, f *suite.Fail) time.Time {
 		return after
 	}
 	return fromStart
+}
+
+// waitContext is a cancellable pause for a schedule or an induced outage.
+func waitContext(ctx context.Context, d time.Duration) {
+	if d <= 0 {
+		return
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+	case <-timer.C:
+	}
 }
 
 // notSentHung marks a request a replay did not send because an earlier
@@ -873,21 +937,19 @@ func sqlState(err error) string {
 
 // group runs requests concurrently under a schedule.
 func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
-	type result struct {
-		ex  model.Exchange
-		err error
-	}
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
 	byName := map[string]*suite.Request{}
 	for _, q := range g.Requests {
 		byName[q.Name] = q
 	}
-	results := map[string]chan result{}
+	results := map[string]chan error{}
 	// Each request records its own exchange; collect them, then put them
 	// in declared order.
 	var exMu sync.Mutex
 	exchanges := map[string]model.Exchange{}
 	launch := func(name string, gate <-chan struct{}) {
-		ch := make(chan result, 1)
+		ch := make(chan error, 1)
 		results[name] = ch
 		go func() {
 			if gate != nil {
@@ -895,7 +957,7 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 			}
 			sub := &caseRun{e: r.e, c: r.c, rec: &model.Case{}, proxy: r.proxy, direct: r.direct, stubs: r.stubs, calls: r.calls, drv: r.drv,
 				kStart: r.kStart, hung: r.hung}
-			err := sub.request(ctx, byName[name], step, g.Name)
+			err := sub.request(ctx, byName[name], step, g.Name, stop)
 			exMu.Lock()
 			if len(sub.rec.HTTP) > 0 {
 				exchanges[name] = sub.rec.HTTP[0]
@@ -905,7 +967,7 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 			r.peers = append(r.peers, sub.peers...)
 			r.induced = append(r.induced, sub.induced...)
 			r.mu.Unlock()
-			ch <- result{err: err}
+			ch <- err
 		}()
 	}
 	holds := map[string]*pgwire.Trigger{}
@@ -918,6 +980,9 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 		close(gate)
 	} else {
 		for _, op := range g.Schedule.Ops {
+			if ctx.Err() != nil {
+				break
+			}
 			switch {
 			case op.Start != "":
 				launch(op.Start, nil)
@@ -943,13 +1008,16 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 			case op.Release != "":
 				holds[op.Release].Release()
 			case op.Await != "":
-				res := <-results[op.Await]
-				results[op.Await] <- res // keep it for the final wait
-				if res.err != nil && firstErr == nil {
-					firstErr = res.err
+				select {
+				case err := <-results[op.Await]:
+					results[op.Await] <- err // keep it for the final wait
+					if err != nil && firstErr == nil {
+						firstErr = err
+					}
+				case <-ctx.Done():
 				}
 			case op.Settle != 0:
-				time.Sleep(time.Duration(op.Settle))
+				waitContext(ctx, time.Duration(op.Settle))
 			case op.AwaitLockWait != 0:
 				seen := r.awaitLockWait(ctx, op.AwaitLockWait)
 				r.mu.Lock()
@@ -958,14 +1026,18 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 			}
 		}
 	}
+	if ctx.Err() != nil {
+		for _, t := range holds {
+			t.Release()
+		}
+	}
 	for _, q := range g.Requests {
 		ch, ok := results[q.Name]
 		if !ok {
 			continue
 		}
-		res := <-ch
-		if res.err != nil && firstErr == nil {
-			firstErr = res.err
+		if err := <-ch; err != nil && firstErr == nil {
+			firstErr = err
 		}
 	}
 	for _, t := range holds {
@@ -1006,9 +1078,13 @@ func (r *caseRun) collectSQL(ctx context.Context) error {
 	}
 	describe := func(sql string, declared []uint32) []uint32 { return r.direct.describe(ctx, sql, declared) }
 	for _, st := range snap.Statements {
-		params, err := pgwire.CanonicalParams(&st, describe, r.direct.cat)
-		if err != nil {
-			r.rec.Anomalies = append(r.rec.Anomalies, err.Error())
+		var params []string
+		if r.rec.TxStopStep == nil {
+			var err error
+			params, err = pgwire.CanonicalParams(&st, describe, r.direct.cat)
+			if err != nil {
+				r.rec.Anomalies = append(r.rec.Anomalies, err.Error())
+			}
 		}
 		ms := model.Statement{
 			Seq: st.Seq, Step: stepOf(st.Seq), Conn: st.Conn, Tx: st.Tx,

@@ -149,23 +149,16 @@ func TestSightingBeforeTheWindowIsNotUsed(t *testing.T) {
 	}
 }
 
-// TestEarlySightingOfTheValueIsNotUsed: a position that does hold the
-// value but was seen before the window opened is left out and named.
-func TestEarlySightingOfTheValueIsNotUsed(t *testing.T) {
+// A position holding the value bounds it even if the sighting precedes
+// the request. A later HTTP response cannot erase the earlier sighting.
+func TestEarlySightingOfTheValueStillBoundsIt(t *testing.T) {
 	n := noiseUs(t)
 	c := fixture(id4, us4)
-	at, _ := time.Parse(time.RFC3339Nano, us4)
-	c.SQL[1].At = at.Add(-2 * time.Second).UTC().Format(time.RFC3339Nano)
+	at, _ := InstantOf(us4)
+	c.SQL[1].At = stampOf(at.Add(-2 * time.Second))
 	rep := CompareCase(fixture(id1, us1), c, n, opts)
-	if rep.Result != model.ResultPass {
-		t.Fatalf("an early sighting alone is not a difference here: %+v", rep.Differences)
-	}
-	named := false
-	for _, l := range rep.Leniencies {
-		named = named || (l.Path == "/0/body/value/createdAt" && strings.Contains(l.Check, "sightings before the window opened were not used (sql/0"))
-	}
-	if !named {
-		t.Errorf("the leniency must name the sighting it left out: %+v", rep.Leniencies)
+	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Leniencies), "first saw it on sql/0") {
+		t.Fatalf("the verified SQL sighting must bound the value: %s %+v", rep.Result, rep.Differences)
 	}
 }
 
@@ -243,7 +236,85 @@ func TestValueSeenOnlyBeforeItsWindowFails(t *testing.T) {
 	c.SQL[1].At = early
 	c.Dumped = early
 	rep := CompareCase(fixture(id1, us1), c, n, opts)
-	if rep.Result != model.ResultFail || !strings.Contains(rep.Differences[0].Note, "precedes the moment it can have been generated") {
+	if rep.Result != model.ResultFail || !strings.Contains(rep.Differences[0].Note, "first saw it") {
 		t.Fatalf("a value seen only before its window must not pass: %s %+v", rep.Result, rep.Differences)
+	}
+}
+
+func TestRepeatRecordingErrorFailsCase(t *testing.T) {
+	repeat := fixture(id5, us3)
+	repeat.Error = "the implementation's build identity changed during the case"
+	rep := CompareCaseRepeat(fixture(id1, us1), fixture(id4, us4), repeat, noiseUs(t), opts)
+	if rep.Result != model.ResultError || !strings.Contains(rep.Error, repeat.Error) {
+		t.Fatalf("a second recording with an error must be an error: %+v", rep)
+	}
+}
+
+func TestUnrelatedEventsCannotBoundInstant(t *testing.T) {
+	makeRun := func(id, ts string) *model.Case {
+		c := exact(locked(id, ts))
+		at, _ := InstantOf(ts)
+		c.SQL = append(c.SQL, model.Statement{Seq: 9, Step: 0, Tx: 9, Kind: "write",
+			SQL: "UPDATE elsewhere SET n = n + 1", At: stampOf(at.Add(-time.Millisecond))})
+		c.Tx = append(c.Tx, model.Tx{ID: 9, Step: 0, Statements: []int{9}})
+		return c
+	}
+	for _, group := range []bool{false, true} {
+		ref, a, b := makeRun(id1, us1), makeRun(id2, us2), makeRun(id3, us3)
+		if group {
+			for _, c := range []*model.Case{ref, a, b} {
+				c.Steps[0].Kind = "group"
+			}
+		}
+		n, errs := DeriveNoise(ref, []*model.Case{a, b}, opts)
+		if len(errs) > 0 {
+			t.Fatal(errs)
+		}
+		got := timeEntry(t, n, "http/0/body/value/createdAt").After
+		if group && got != nil || !group && (got == nil || !strings.Contains(got.Text, "FOR UPDATE")) {
+			t.Errorf("group=%v: unrelated transaction or overlapping request bounded the instant: %+v", group, got)
+		}
+	}
+}
+
+func TestVerifiedBindOutranksInferredBound(t *testing.T) {
+	c := locked(id4, us4)
+	at, _ := InstantOf(us4)
+	c.SQL[1].At = stampOf(at.Add(-4 * time.Millisecond))
+	c.SQL[2].At = stampOf(at.Add(-7 * time.Millisecond))
+	c.Outbound[0].At = stampOf(at.Add(-4 * time.Millisecond))
+	ref := locked(id1, us1)
+	n, errs := DeriveNoise(ref, []*model.Case{locked(id2, us2), locked(id3, us3)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	for _, legacy := range []bool{false, true} {
+		if legacy {
+			for i := range n.Entries {
+				e := &n.Entries[i]
+				if e.Class == project.ClassTime {
+					e.After = &model.EventRef{Channel: model.ChanOutbound, Step: 0, Text: "POST /check"}
+				}
+			}
+		}
+		rep := CompareCase(ref, c, n, opts)
+		if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Differences), "an instant in") {
+			t.Errorf("legacy=%v: the instant is later than its verified SQL sighting: %s %+v", legacy, rep.Result, rep.Differences)
+		}
+	}
+}
+
+func TestPartialRecordingRequiresProofAgainstThisReference(t *testing.T) {
+	ref, stopped := fixture(id1, us1), locked(id4, us4)
+	step := 0
+	stopped.TxStopStep = &step
+	if rep := CompareCase(ref, stopped, nil, opts); rep.Result != model.ResultFail || rep.Differences[0].Path != "/firstEffect" {
+		t.Fatalf("the transaction proof must be the verdict: %s %+v", rep.Result, rep.Differences)
+	}
+	if rep := CompareCaseRepeat(ref, fixture(id4, us4), stopped, nil, opts); rep.Result != model.ResultFail {
+		t.Fatalf("the second run's transaction proof must reach the verdict: %s", rep.Result)
+	}
+	if rep := CompareCase(locked(id1, us1), stopped, nil, opts); rep.Result != model.ResultError {
+		t.Fatalf("a partial recording cannot pass without the proof: %s", rep.Result)
 	}
 }

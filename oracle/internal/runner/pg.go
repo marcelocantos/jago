@@ -42,7 +42,15 @@ func (s *pgServer) connect(ctx context.Context, db string) (*pgconn.PgConn, erro
 	return pgconn.Connect(ctx, connString(s.addr, s.user, s.password, db))
 }
 
-func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *suite.Suite) (*pgServer, error) {
+func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *suite.Suite) (_ *pgServer, err error) {
+	limit := time.Duration(s.Timeouts.DatabaseStart)
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	defer func() {
+		if err != nil && ctx.Err() != nil {
+			err = fmt.Errorf("PostgreSQL startup (timeouts.databaseStart %s): %w", limit, ctx.Err())
+		}
+	}()
 	c, err := deps.Run(ctx, &deps.RunArgs{
 		RunID: runID,
 		Image: pg.Image,
@@ -70,7 +78,7 @@ func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *sui
 	}
 	// The image runs a temporary server (socket only) to initialise,
 	// then the real one; wait for the real one to accept a login.
-	srv.startLimit = time.Duration(s.Timeouts.DatabaseStart)
+	srv.startLimit = limit
 	conn, err := srv.waitAccepting(ctx, "postgres")
 	if err != nil {
 		return srv, err
@@ -97,8 +105,7 @@ func startPostgres(ctx context.Context, runID string, pg *suite.Postgres, s *sui
 }
 
 // waitAccepting connects, waiting up to the database start bound while
-// the server starts or recovers from a crash. Expiry is an error that
-// carries the server's own log.
+// the server starts or recovers from a crash.
 func (s *pgServer) waitAccepting(ctx context.Context, db string) (*pgconn.PgConn, error) {
 	wctx, cancel := context.WithTimeout(ctx, s.startLimit)
 	defer cancel()
@@ -108,10 +115,9 @@ func (s *pgServer) waitAccepting(ctx context.Context, db string) (*pgconn.PgConn
 			return conn, nil
 		}
 		if wctx.Err() != nil {
-			return nil, fmt.Errorf("PostgreSQL did not accept connections within %s (timeouts.databaseStart): %v\n--- PostgreSQL log ---\n%s",
-				s.startLimit, err, s.c.LogsTail(context.Background(), 40))
+			return nil, fmt.Errorf("PostgreSQL did not accept connections (timeouts.databaseStart %s): %w", s.startLimit, wctx.Err())
 		}
-		time.Sleep(200 * time.Millisecond)
+		waitContext(wctx, 200*time.Millisecond)
 	}
 }
 

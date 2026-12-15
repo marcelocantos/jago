@@ -270,6 +270,9 @@ type Peer struct {
 	// At is "before-commit" or "after-end" inside a request; empty for a
 	// stand-alone peer step, which runs at once.
 	At string `yaml:"at"`
+	// ExpectAbsent asserts that the during observation's moment never
+	// occurs. The trigger is still armed to test that assertion.
+	ExpectAbsent bool `yaml:"expectAbsent,omitempty"`
 	// Table limits the moment to the transaction that writes this table.
 	Table  string `yaml:"table"`
 	SQL    string `yaml:"sql"`
@@ -749,7 +752,7 @@ func (s *Suite) checkStep(c *Case, j int, st *Step, names map[string]bool) error
 	}
 	if st.Peer != nil {
 		n++
-		if st.Peer.At != "" {
+		if st.Peer.At != "" || st.Peer.ExpectAbsent {
 			return fmt.Errorf("a stand-alone peer step runs at once; use during on a request for a moment")
 		}
 		if err := s.checkPeer(st.Peer); err != nil {

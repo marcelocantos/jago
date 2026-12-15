@@ -151,8 +151,9 @@ func (r *caseRun) awaitLockWait(ctx context.Context, n int) bool {
 	if r.direct == nil {
 		return false
 	}
-	limit := time.Now().Add(time.Duration(r.e.args.Suite.Timeouts.HoldWait))
-	for ctx.Err() == nil && time.Now().Before(limit) {
+	ctx, stop := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.HoldWait))
+	defer stop()
+	for ctx.Err() == nil {
 		qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
 		_, rows, err := r.direct.query(qctx, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'", nil)
 		cancel()
@@ -162,7 +163,7 @@ func (r *caseRun) awaitLockWait(ctx context.Context, n int) bool {
 				return true
 			}
 		}
-		time.Sleep(10 * time.Millisecond)
+		waitContext(ctx, 10*time.Millisecond)
 	}
 	return false
 }

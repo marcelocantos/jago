@@ -1,0 +1,20 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Print the same compile and annotation-processor paths Gradle gives javac.
+gradle.beforeProject { project ->
+    project.plugins.withId('java') {
+        project.tasks.register('jagoClasspath') {
+            def output = project.layout.buildDirectory.file('jago/classpath.txt')
+            def main = project.sourceSets.main
+            inputs.files(main.compileClasspath, main.annotationProcessorPath)
+            outputs.file(output)
+            doLast {
+                def file = output.get().asFile
+                file.parentFile.mkdirs()
+                file.text = (main.compileClasspath + main.annotationProcessorPath).files
+                    .collect { it.absolutePath }.join('\n') + '\n'
+            }
+        }
+    }
+}

@@ -1,0 +1,21 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+
+name: hmcts-fact-jvm
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -jar
+  - ${env:FACT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --launchdarkly.offline-mode=true
+  - --launchdarkly.sdk-key=fixture
+  - --dbMigration.runOnStartup=false
+ready:
+  http: /health
+  timeout: 180s
+stop:
+  timeout: 30s

@@ -1,0 +1,47 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+
+name: hmcts-fact
+sqlMode: exact
+requestTimeout: 45s
+
+postgres:
+  image: postgres:16
+  database: fact
+  user: fact
+  password: fact
+  init: [seed.sql]
+
+cases:
+  - name: court-search
+    operation: GET /courts/search
+    steps:
+      - request:
+          name: response
+          method: GET
+          path: /courts/search?prefix=B
+          expect: {status: 200}
+  - name: court-search-missing-prefix
+    operation: GET /courts/search
+    steps:
+      - request:
+          name: response
+          method: GET
+          path: /courts/search
+          expect: {status: 400}
+  - name: court-search-long-prefix
+    operation: GET /courts/search
+    steps:
+      - request:
+          name: response
+          method: GET
+          path: /courts/search?prefix=BB
+          expect: {status: 500}
+  - name: courts-all-denied
+    operation: GET /courts/all
+    steps:
+      - request:
+          name: response
+          method: GET
+          path: /courts/all
+          expect: {status: 401}

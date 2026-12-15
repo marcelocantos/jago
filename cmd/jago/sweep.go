@@ -27,6 +27,7 @@ func runSweep(args []string) error {
 	fs := flag.NewFlagSet("sweep", flag.ContinueOnError)
 	out := fs.String("o", "", "write the report to this file (default: standard output)")
 	summary := fs.Bool("summary", false, "print only the summary")
+	strict := fs.Bool("strict-lifecycle", false, "after writing the report, fail on missing evidence, unresolved hosts or observed lifecycle mismatches (requires -facts)")
 	anyBuild := fs.Bool("facts-from-another-build", false, "accept witness facts recorded from a jar with a different SHA-256 (another build of the same revision); the report is then only as good as that claim")
 	var facts stringList
 	fs.Var(&facts, "facts", "witness facts of a boot of this jar (repeatable). Keep witnessed-only classes and compare lifecycle registrations with static participants")
@@ -43,6 +44,9 @@ func runSweep(args []string) error {
 	if fs.NArg() < 1 {
 		fs.Usage()
 		return fmt.Errorf("sweep: no application given")
+	}
+	if *strict && len(facts) == 0 {
+		return fmt.Errorf("sweep: -strict-lifecycle requires -facts")
 	}
 	witnessed, err := witnessedBeans(facts, fs.Arg(0), *anyBuild)
 	if err != nil {
@@ -63,9 +67,17 @@ func runSweep(args []string) error {
 	data = append(data, '\n')
 	if *out == "" {
 		_, err = os.Stdout.Write(data)
-		return err
+	} else {
+		err = os.WriteFile(*out, data, 0o644)
 	}
-	return os.WriteFile(*out, data, 0o644)
+	if err == nil && *strict {
+		for _, boot := range rep.Summary.Lifecycle {
+			if boot.Mismatches+boot.Problems+boot.Unresolved > 0 {
+				return fmt.Errorf("sweep: lifecycle %s has %d mismatches, %d problems and %d unresolved hosts", boot.Config, boot.Mismatches, boot.Problems, boot.Unresolved)
+			}
+		}
+	}
+	return err
 }
 
 // stringList is a repeatable string flag.

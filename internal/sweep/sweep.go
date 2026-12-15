@@ -90,16 +90,17 @@ type UnreferencedLibrary struct {
 
 // Summary counts the report.
 type Summary struct {
-	AppClasses         int            `json:"app_classes"`
-	KeptLibraryClasses int            `json:"kept_library_classes"`
-	DependencyJars     int            `json:"dependency_jars"`
-	Primitives         map[string]int `json:"primitives_by_status"`
-	SeamTypes          map[string]int `json:"seam_types_by_status"`
-	SeamMembers        map[string]int `json:"seam_members_by_status"`
-	SeamByFramework    map[string]int `json:"seam_types_by_framework"`
-	JDKMembers         map[string]int `json:"jdk_members_by_status"`
-	Participants       map[string]int `json:"participants_by_kind"`
-	OpenSites          int            `json:"open_sites"`
+	Lifecycle          []LifecycleSummary `json:"lifecycle,omitempty"`
+	AppClasses         int                `json:"app_classes"`
+	KeptLibraryClasses int                `json:"kept_library_classes"`
+	DependencyJars     int                `json:"dependency_jars"`
+	Primitives         map[string]int     `json:"primitives_by_status"`
+	SeamTypes          map[string]int     `json:"seam_types_by_status"`
+	SeamMembers        map[string]int     `json:"seam_members_by_status"`
+	SeamByFramework    map[string]int     `json:"seam_types_by_framework"`
+	JDKMembers         map[string]int     `json:"jdk_members_by_status"`
+	Participants       map[string]int     `json:"participants_by_kind"`
+	OpenSites          int                `json:"open_sites"`
 }
 
 // Where names a place in kept code.
@@ -2024,6 +2025,9 @@ func (s *sweeper) summarise(rep *Report) {
 		Participants:    map[string]int{},
 	}
 	sum.KeptLibraryClasses = len(rep.KeptLibrary)
+	for _, boot := range rep.Lifecycle {
+		sum.Lifecycle = append(sum.Lifecycle, boot.summary())
+	}
 	for _, p := range rep.Primitives {
 		sum.Primitives[p.Status]++
 		if p.Status == StatusOpen {

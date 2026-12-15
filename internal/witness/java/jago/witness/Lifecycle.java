@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.springframework.aop.framework.AopProxyUtils;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
@@ -63,6 +65,19 @@ final class Lifecycle {
         throw new NoSuchFieldException(obj.getClass().getName() + "." + name);
     }
 
+    // A private @PostConstruct may be registered as ClassName.method.
+    // Ask the same package-private predicate Spring uses when deciding
+    // whether to invoke a second, explicitly named initialization hook.
+    private static boolean managed(RootBeanDefinition bd, String method) throws ReflectiveOperationException {
+        try {
+            Method check = RootBeanDefinition.class.getDeclaredMethod("hasAnyExternallyManagedInitMethod", String.class);
+            check.setAccessible(true);
+            return (boolean) check.invoke(bd, method);
+        } catch (NoSuchMethodException olderSpring) {
+            return bd.isExternallyManagedInitMethod(method);
+        }
+    }
+
     private void collect(ConfigurableListableBeanFactory factory) {
         if (!(factory instanceof AbstractBeanFactory bf)) {
             problems.add("unsupported factory " + factory.getClass().getName());
@@ -73,8 +88,11 @@ final class Lifecycle {
                 Object bean = bf.getSingleton(name);
                 if (bean == null) continue;
                 RootBeanDefinition bd = (RootBeanDefinition) bf.getMergedBeanDefinition(name);
-                Class<?> host = bean.getClass();
-                if (bean instanceof InitializingBean && !bd.isExternallyManagedInitMethod("afterPropertiesSet")) {
+                // getSingleton returns the exposed object. A JDK proxy
+                // need not expose the target's initialization interfaces.
+                Class<?> host = AopProxyUtils.ultimateTargetClass(bean);
+                boolean initializing = InitializingBean.class.isAssignableFrom(host);
+                if (initializing && !managed(bd, "afterPropertiesSet")) {
                     add(name, host, "init", "afterPropertiesSet", "interface");
                 }
                 String[] names;
@@ -85,8 +103,8 @@ final class Lifecycle {
                 }
                 if (names == null) continue;
                 for (String method : names) {
-                    if (method == null || method.isEmpty() || bd.isExternallyManagedInitMethod(method)) continue;
-                    if (bean instanceof InitializingBean && method.equals("afterPropertiesSet")) continue;
+                    if (method == null || method.isEmpty() || managed(bd, method)) continue;
+                    if (initializing && method.equals("afterPropertiesSet")) continue;
                     add(name, host, "init", method, "definition");
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -117,8 +135,15 @@ final class Lifecycle {
             Map<?, ?> adapters = (Map<?, ?>) field(bf, "disposableBeans");
             for (var entry : adapters.entrySet()) {
                 Object adapter = entry.getValue();
-                if (!adapter.getClass().getName().equals("org.springframework.beans.factory.support.DisposableBeanAdapter")) continue;
                 String name = (String) entry.getKey();
+                if (!adapter.getClass().getName().equals("org.springframework.beans.factory.support.DisposableBeanAdapter")) {
+                    if (adapter instanceof DisposableBean) {
+                        add(name, adapter.getClass(), "destroy", "destroy", "interface");
+                    } else {
+                        problems.add("unsupported disposal entry " + name + " of type " + adapter.getClass().getName());
+                    }
+                    continue;
+                }
                 Class<?> host = field(adapter, "bean").getClass();
                 if ((boolean) field(adapter, "invokeDisposableBean")) add(name, host, "destroy", "destroy", "interface");
                 if ((boolean) field(adapter, "invokeAutoCloseable")) add(name, host, "destroy", "close", "adapter");

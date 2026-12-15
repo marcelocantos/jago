@@ -4,6 +4,7 @@
 package sweep
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -31,8 +32,41 @@ type LifecycleComparison struct {
 	Observed     []Registration     `json:"observed"`
 	OutsideScope int                `json:"outside_scope"`
 	Unresolved   []witness.Callback `json:"unresolved_hosts,omitempty"`
-	Unconfirmed  []string           `json:"unconfirmed_hosts,omitempty"`
+	Unconfirmed  []ExpectedCallback `json:"unconfirmed,omitempty"`
 	Problems     []string           `json:"problems,omitempty"`
+}
+
+// ExpectedCallback identifies one static obligation. Annotation and
+// interface participants expose a role. Factory products expose both
+// the phase and the method. A match cannot consume a sibling obligation.
+type ExpectedCallback struct {
+	Class  string `json:"class"`
+	Role   string `json:"role"`
+	Phase  string `json:"phase,omitempty"`
+	Method string `json:"method,omitempty"`
+}
+
+type LifecycleSummary struct {
+	Config       string `json:"config"`
+	Matched      int    `json:"matched"`
+	Mismatches   int    `json:"mismatches"`
+	Unconfirmed  int    `json:"unconfirmed"`
+	OutsideScope int    `json:"outside_scope"`
+	Unresolved   int    `json:"unresolved_hosts"`
+	Problems     int    `json:"problems"`
+}
+
+func (c LifecycleComparison) summary() LifecycleSummary {
+	s := LifecycleSummary{Config: c.Config, OutsideScope: c.OutsideScope,
+		Unconfirmed: len(c.Unconfirmed), Unresolved: len(c.Unresolved), Problems: len(c.Problems)}
+	for _, row := range c.Observed {
+		if row.Status == "matched" {
+			s.Matched++
+		} else {
+			s.Mismatches++
+		}
+	}
+	return s
 }
 
 // Registration carries the evidence and the result of looking up its host
@@ -90,17 +124,17 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 		out.Problems = append(out.Problems, "incomplete lifecycle record")
 	}
 	byClass := make(map[string]Participant, len(participants))
-	unconfirmed := map[string]bool{}
+	unconfirmed := map[ExpectedCallback]bool{}
 	for _, p := range participants {
 		byClass[p.Class] = p
 		for _, via := range p.Via {
 			switch via {
 			case initializing, disposable, postConstruct, preDestroy, legacyPostConstruct, legacyPreDestroy:
-				unconfirmed[p.Class] = true
+				unconfirmed[ExpectedCallback{Class: p.Class, Role: via}] = true
 			}
 		}
-		if len(s.lifecycle[p.Class]) != 0 {
-			unconfirmed[p.Class] = true
+		for _, callback := range s.lifecycle[p.Class] {
+			unconfirmed[ExpectedCallback{p.Class, beanAnnotation, callback.phase, callback.method}] = true
 		}
 	}
 	out.Observed = []Registration{}
@@ -121,24 +155,40 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 		}
 		p, found := byClass[c.Class]
 		row := Registration{Callback: c, ExpectedKind: kind}
+		key := ExpectedCallback{Class: c.Class}
+		for _, role := range reasons {
+			if slices.Contains(p.Via, role) {
+				key.Role = role
+				break
+			}
+		}
+		if key.Role == beanAnnotation {
+			key.Phase, key.Method = c.Phase, c.Method
+		}
 		switch {
 		case !found:
 			row.Status = "missing-participant"
 		case p.Kind != kind && !slices.Contains(p.Kinds, kind):
 			row.Status = "wrong-kind"
-		case !slices.ContainsFunc(reasons, func(reason string) bool { return slices.Contains(p.Via, reason) }):
+		case key.Role == "":
 			row.Status = "missing-role"
-		case reasons[0] == beanAnnotation && !slices.Contains(s.lifecycle[c.Class], factoryCallback{c.Phase, c.Method}):
+		case key.Role == beanAnnotation && !slices.Contains(s.lifecycle[c.Class], factoryCallback{c.Phase, c.Method}):
 			row.Status = "missing-factory-method"
 		default:
 			row.Status = "matched"
-			delete(unconfirmed, c.Class)
+			delete(unconfirmed, key)
 		}
 		out.Observed = append(out.Observed, row)
 	}
 	// A failed observation cannot even give negative information.
 	if len(out.Problems) == 0 {
-		out.Unconfirmed = sortedKeys(unconfirmed)
+		for key := range unconfirmed {
+			out.Unconfirmed = append(out.Unconfirmed, key)
+		}
+		slices.SortFunc(out.Unconfirmed, func(a, b ExpectedCallback) int {
+			return cmp.Or(cmp.Compare(a.Class, b.Class), cmp.Compare(a.Role, b.Role),
+				cmp.Compare(a.Phase, b.Phase), cmp.Compare(a.Method, b.Method))
+		})
 	}
 	return out
 }

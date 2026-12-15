@@ -3099,60 +3099,60 @@ two known wrong outputs.
 
 ## J66. Compare init and destroy registrations at application readiness
 
-**Question.** Which callbacks can the sweep check against the container
-without making the static catalogue its own authority?
+**Question.** What can a registration prove? The original report cleared
+a whole host when one callback matched. A JDK proxy could also obscure
+the bean Spring initialized. The independent Opus review through Cursor
+requested changes on 907c4088. Its cv 4158 replay of an archive of
+907c4088 checked the 14 ShenYu pairs and the empty in-scope PetClinic
+REST set, with one unresolved proxy. Earlier maker runs on working trees
+are development observations only. I withdraw the Reitti lifecycle
+figures because there is no frozen independent reference for them.
 
-**Choice.** At the root ApplicationReadyEvent, read existing singletons,
-merged init names, checked annotation metadata and disposal adapters.
-The adapters include inferred close and shutdown methods. Record the
-host, phase, method and source. Checked annotation metadata belongs to
-the class. Inventing a bean identity there would overstate what Spring
-retains. Looking up fresh beans would alter the boot. An invocation
-agent could see actual calls but would miss installed hooks that never
-ran in that configuration. Keep the independent round 16 invocation
-trace as a separate regression check.
+**Rule.** Evidence discharges only the identity it names. Each boot has
+its own set of static obligations. A participant key contains the class
+and registration role. A factory key also contains the phase and method.
+Matching an init cannot erase an unconfirmed destroy. Multiple beans
+using the same static callback still represent a single static
+obligation. Rows absent from one boot can occur in another configuration.
 
-Compare each boot separately against the classes kept for the supplied
-configurations. A matching kind alone can confuse an event listener with
-a destroy hook. Check the participant's registration route too, and the
-phase and name for factory callbacks. An explicit destroyMethod used to
-clear an earlier initMethod. The compiled First and Last controls in
-TestIndependentFactoryPhases reproduced that order dependence. Preserve
-the two phases separately. Old facts and reflection failures carry
-problems. An unobserved host is information only. A class absent from
-the archive stays unresolved, even when its name looks like a JDK proxy.
+The same rule governs the sweep-lifecycle check. It archives HEAD,
+records its commit and tree before running, rejects a different
+JAGO_GATE_COMMIT or changed gate scripts, and fails if HEAD moves before
+completion. A green run names only the archived tree. The new regression
+fixtures are maker checks. The frozen round 16 dispatch trace remains
+separate. The trace and the original service jars are unchanged.
 
-**Measured by Astra.** cv 4143 caught a Java compilation error in the
-first draft. cv 4144 recorded fresh boots of PetClinic REST, ShenYu H2
-and Reitti default. cv 4145 ran the CLI comparisons. cv 4148 exercised
-the standing sweep-lifecycle rule on the two round 16 services. cv 4151
-passed vet and the scoped tests for the sweep, CLI, witness and build
-packages, and two complete reports on the same Reitti facts were
-byte-identical. The witness package has no standalone Go tests.
-After the phase fix, cv 4152 passed the standing check again, including
-two byte-identical sweeps per fresh boot on both round 16 services.
+**Container evidence.** At root ApplicationReadyEvent, read existing
+singleton definitions, checked annotation metadata and registered
+disposals. Resolve Spring AOP target classes without creating beans.
+Use Spring's own hasAnyExternallyManagedInitMethod when available to
+avoid counting private annotation callbacks again as named init methods.
+Older versions without that predicate use the exact-name check.
+Direct DisposableBean entries expose destroy. Unknown disposal layouts
+and reflection failures are reported. The static factory scan handles
+both annotation element orders and explicit inferred destruction.
 
-| Boot | Matching application or kept registrations | Unconfirmed hosts | Outside scope | Unresolved |
-|---|---:|---:|---:|---:|
-| PetClinic REST | 0 | 0 | 72 | 1 |
-| ShenYu H2 | 14 | 9 | 117 | 0 |
-| Reitti default | 15 | 4 | 63 | 0 |
+**Visibility and limits.** The summary includes counts per boot. The
+normal report exits successfully after reporting differences. Optional
+-strict-lifecycle fails on observed mismatches, unresolved hosts and
+problems after writing its report. Unconfirmed static rows remain
+informational. No negative inference is drawn from incomplete recordings.
 
-PetClinic REST's unresolved close belongs to the generated JDK proxy for
-jpaSharedEM_entityManagerFactory. ShenYu includes JwtProperties.init,
-RegisterClientServerDisruptorPublisher.close and
-ShenyuStandaloneService.shutdown. Reitti includes
-GeoLocationTimezoneService.init and LocationBatchingService.onShutdown.
-There were no recorded introspection failures. The complete recordings
-contain environment data and stay out of the repository.
+The static annotation and interface lists expose roles only. They do
+not distinguish multiple methods with the same role or prove which
+method ran. Annotation metadata is class-scoped. A proxy without a
+recoverable target and wrappers from non-Spring post-processors can still
+hide target initialization. The witness cannot enumerate inner bean
+init methods from the top-level singleton registry. It misses other
+scopes, child contexts and later registrations. It does not cover all
+scheduled tasks, listeners, advice or other start-up roles. Registration
+does not prove invocation. Both 🎯T4 and 🎯T15 stay open.
 
-**Limits and reversal.** This is a maker check against existing evidence.
-It cannot prove invocation, compare annotation method bodies, or see all
-scopes, children, later registrations, event and message listeners,
-scheduled tasks or other start-up roles. Spring private fields can change.
-Both 🎯T4 and 🎯T15 stay open. Removing the optional observation and
-report is cheap. Obtaining those facts for earlier configurations costs
-a fresh boot of each jar. No reference files or oracle code changed.
+**Reversal.** Removing the optional fields and gate is inexpensive.
+Reverting to host-level matching would restore the demonstrated false
+confirmation. Older recordings need a fresh boot for the additional
+evidence. The new unconfirmed rows replace the earlier list of host
+strings, so consumers of that provisional field must read the row keys.
 
 ## J67. Separate Redis infrastructure from repository discovery (🎯T8)
 

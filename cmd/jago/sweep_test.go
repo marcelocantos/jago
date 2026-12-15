@@ -11,10 +11,38 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/sweep"
 )
+
+func TestLifecycleSummaryAndExit(t *testing.T) {
+	dir := t.TempDir()
+	facts := filepath.Join(dir, "legacy.json")
+	out := filepath.Join(dir, "summary.json")
+	if err := os.WriteFile(facts, []byte(`{"config":"legacy","beans":{}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"-summary", "-facts", facts, "-o", out, dir}
+	if err := runSweep(append([]string{"-strict-lifecycle"}, args...)); err == nil || !strings.Contains(err.Error(), "1 problems") {
+		t.Fatalf("expected failure for missing lifecycle data, got %v", err)
+	}
+	data, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var summary sweep.Summary
+	if err := json.Unmarshal(data, &summary); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(summary.Lifecycle, []sweep.LifecycleSummary{{Config: "legacy", Problems: 1}}) {
+		t.Fatalf("summary hid legacy facts: %+v", summary)
+	}
+	if err := runSweep(args); err != nil {
+		t.Fatalf("ordinary report should still be readable: %v", err)
+	}
+}
 
 // TestLifecycleBoot uses the reviewer's independent dispatch trace from
 // round 16. Run through cv sweep-lifecycle with the frozen census jars.
@@ -105,7 +133,7 @@ func TestLifecycleBoot(t *testing.T) {
 			if !slices.Equal(got, want) {
 				t.Errorf("registrations %v differ from round 16 dispatches %v", got, want)
 			}
-			t.Logf("%d matched, %d unconfirmed hosts, %d outside scope, %d unresolved hosts", len(got), len(life.Unconfirmed), life.OutsideScope, len(life.Unresolved))
+			t.Logf("%d matched, %d unconfirmed callbacks, %d outside scope, %d unresolved hosts", len(got), len(life.Unconfirmed), life.OutsideScope, len(life.Unresolved))
 		})
 	}
 }

@@ -19,18 +19,20 @@ func TestIndependentFactoryPhases(t *testing.T) {
 			@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) public @interface Bean { String initMethod(); String destroyMethod(); }`,
 	}, ""))
 	app := classDir(t, compiled(t, map[string]string{
-		"a/First.java": `package a; class First { public void start() {} }`,
-		"a/Last.java":  `package a; class Last { public void start() {} }`,
+		"a/First.java":    `package a; class First { public void start() {} }`,
+		"a/Last.java":     `package a; class Last { public void start() {} }`,
+		"a/Inferred.java": `package a; class Inferred { public void close() {} }`,
 		"a/Config.java": `package a; import org.springframework.context.annotation.Bean;
 			class Config {
 				@Bean(initMethod="start", destroyMethod="") First first() { return new First(); }
 				@Bean(destroyMethod="", initMethod="start") Last last() { return new Last(); }
+				@Bean(destroyMethod="(inferred)", initMethod="") Inferred inferred() { return new Inferred(); }
 			}`,
 	}, stubs))
 	participants := participantsOf(sweepJar(t, app))
-	for _, host := range []string{"a/First", "a/Last"} {
+	for _, host := range []string{"a/First", "a/Last", "a/Inferred"} {
 		if participants[host] != "lifecycle" {
-			t.Errorf("%s lost its init method: %v", host, participants)
+			t.Errorf("%s lost its lifecycle method: %v", host, participants)
 		}
 	}
 }
@@ -63,7 +65,7 @@ func TestLifecycleRoles(t *testing.T) {
 		statuses = append(statuses, row.Status)
 	}
 	want := []string{"matched", "missing-role", "wrong-kind", "missing-role", "missing-participant", "matched", "missing-factory-method"}
-	if !slices.Equal(statuses, want) || !slices.Equal(got.Unconfirmed, []string{"app/B"}) ||
+	if !slices.Equal(statuses, want) || !slices.Equal(got.Unconfirmed, []ExpectedCallback{{Class: "app/B", Role: initializing}}) ||
 		got.OutsideScope != 1 || len(got.Unresolved) != 1 || len(got.Problems) != 0 {
 		t.Fatalf("wrong comparison: %+v", got)
 	}
@@ -78,5 +80,28 @@ func TestLifecycleRoles(t *testing.T) {
 		if len(got.Problems) == 0 || len(got.Unconfirmed) != 0 {
 			t.Fatalf("reported absence on incomplete evidence: %+v", got)
 		}
+	}
+}
+
+func TestLifecyclePartialMatchOnSameHost(t *testing.T) {
+	s := &sweeper{
+		kept:      map[string]bool{"app/A": true, "lib/D": true},
+		lifecycle: map[string][]factoryCallback{"lib/D": {{"init", "start"}, {"destroy", "close"}}},
+	}
+	participants := []Participant{
+		{Class: "app/A", Kind: "annotated-callback", Via: []string{postConstruct, preDestroy}},
+		{Class: "lib/D", Kind: "lifecycle", Via: []string{beanAnnotation}},
+	}
+	boot := Boot{Config: "partial", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
+		{Class: "app.A", Source: "annotation", Phase: "init", Method: "init"},
+		{Class: "lib.D", Bean: "d", Source: "definition", Phase: "init", Method: "start"},
+	}}}
+	got := s.compareLifecycle(participants, boot)
+	want := []ExpectedCallback{
+		{Class: "app/A", Role: preDestroy},
+		{Class: "lib/D", Role: beanAnnotation, Phase: "destroy", Method: "close"},
+	}
+	if !slices.Equal(got.Unconfirmed, want) || got.summary() != (LifecycleSummary{Config: "partial", Matched: 2, Unconfirmed: 2}) {
+		t.Fatalf("partial matches hid a callback: %+v", got)
 	}
 }

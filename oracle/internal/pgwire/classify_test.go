@@ -25,6 +25,9 @@ func TestClassify(t *testing.T) {
 		{"SET extra_float_digits = 3", "SET", KindHousekeeping},
 		{"SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE", "SET", KindHousekeeping},
 		{"SET search_path TO tenant_a", "SET", KindSession},
+		{"SET application_name.custom = 'app'", "SET", KindSession},
+		{"SET TRANSACTION SNAPSHOT 'snapshot'", "SET", KindSession},
+		{"DISCARD ALL", "DISCARD ALL", KindSession},
 		{"SET TIME ZONE 'UTC'", "SET", KindSession},
 		{"set local statement_timeout = 5000", "SET", KindSession},
 		{"SET application_name = 'x'", "SET", KindHousekeeping},
@@ -64,6 +67,12 @@ var housekeepingControls = []struct {
 	{"select t.oid, t.typname from pg_type t left join pg_type base_type on t.typelem = base_type.oid where t.oid = any($1)", "SELECT 2", KindHousekeeping},
 	{"WITH RECURSIVE sel(oid) AS (SELECT oid FROM pg_type WHERE oid = $1 UNION SELECT t.typelem FROM pg_type t JOIN sel ON sel.oid = t.oid) SELECT typname FROM pg_type JOIN sel USING (oid)", "SELECT 1", KindHousekeeping},
 	{"select table_name from information_schema.tables where table_schema = 'public'", "SELECT 3", KindHousekeeping},
+
+	{"SELECT count(*) FROM ONLY (accounts)", "SELECT 1", KindRead},
+	{"WITH changed AS (UPDATE accounts SET balance = balance RETURNING id) SELECT count(*) FROM changed", "SELECT 1", KindWrite},
+	{"SELECT app_fn() FROM pg_catalog.pg_class", "SELECT 1", KindRead},
+	{"SELECT count(*) FROM (SELECT oid FROM pg_catalog.pg_class) c, accounts", "SELECT 1", KindRead},
+	{"SELECT count(*) FROM pg_orders", "SELECT 1", KindRead},
 
 	{"select current_catalog, balance from accounts", "SELECT 1", KindRead},
 	{"select current_catalog from accounts", "SELECT 5", KindRead},

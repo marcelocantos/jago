@@ -200,19 +200,23 @@ func result(st model.Statement) string {
 	return strings.Join(st.Tags, "; ")
 }
 
+// StatementSeq identifies the recorded SQL statement behind a view item.
+const StatementSeq = "~statementSeq"
+
 func stmtItem(c *model.Case, st model.Statement, tx string) map[string]any {
 	params := make([]any, len(st.Params))
 	for i, p := range st.Params {
 		params[i] = p
 	}
 	m := map[string]any{
-		"step":   stepLabel(c, st.Step),
-		"tx":     tx,
-		"kind":   st.Kind,
-		"sql":    st.SQL,
-		"params": params,
-		"result": result(st),
-		Seen:     st.At,
+		"step":       stepLabel(c, st.Step),
+		StatementSeq: st.Seq,
+		"tx":         tx,
+		"kind":       st.Kind,
+		"sql":        st.SQL,
+		"params":     params,
+		"result":     result(st),
+		Seen:         st.At,
 	}
 	if st.Interference != "" {
 		m["interference"] = st.Interference
@@ -327,6 +331,36 @@ func Effect(st model.Statement) string {
 		return verb
 	}
 	return strings.ToUpper(strings.Fields(st.SQL + " ?")[0])
+}
+
+// ExplicitTxStarts counts each explicit transaction's first write or
+// row lock, grouped by the step that opened the transaction. These
+// counts are a lower bound during a run. Finishing a statement or
+// receiving more statements cannot remove a start already observed.
+func ExplicitTxStarts(c *model.Case, step int) map[string]int {
+	out := map[string]int{}
+	for _, g := range stepTxs(c, step, func(st model.Statement) bool {
+		kind := pgwire.Classify(st.SQL, "")
+		return kind == pgwire.KindWrite || kind == pgwire.KindLock
+	}) {
+		if !g.tx.Implicit {
+			st := g.stmts[0]
+			st.Kind = string(pgwire.Classify(st.SQL, ""))
+			out[Effect(st)]++
+		}
+	}
+	return out
+}
+
+// ExtraTxStart names a first effect whose observed count already
+// exceeds the whole reference step, regardless of transaction order.
+func ExtraTxStart(want, got map[string]int) string {
+	for _, effect := range model.SortedKeys(got) {
+		if got[effect] > want[effect] {
+			return effect
+		}
+	}
+	return ""
 }
 
 func txView(c *model.Case, o Options) []any {

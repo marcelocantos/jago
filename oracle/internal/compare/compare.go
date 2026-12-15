@@ -151,6 +151,14 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Result = model.ResultError
 		rep.Error = "the candidate run could not be judged: " + cand.Error
 		return rep, nil, nil
+	case repeat != nil && repeat.Error != "":
+		rep.Result = model.ResultError
+		rep.Error = "the candidate's second run could not be judged: " + repeat.Error
+		return rep, nil, nil
+	case repeat != nil && len(repeat.Anomalies) > 0:
+		rep.Result = model.ResultError
+		rep.Error = "the candidate's second SQL record has anomalies: " + strings.Join(repeat.Anomalies, "; ")
+		return rep, nil, nil
 	case len(ref.Anomalies) > 0:
 		rep.Result = model.ResultError
 		rep.Error = "the reference SQL record has anomalies: " + strings.Join(ref.Anomalies, "; ")
@@ -165,6 +173,27 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Result = model.ResultError
 		rep.Error = "the noise file marks " + strings.Join(idx.unstable, ", ") +
 			" unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
+		return rep, nil, nil
+	}
+	for i, run := range []*model.Case{cand, repeat} {
+		if run == nil || run.TxStopStep == nil {
+			continue
+		}
+		step := *run.TxStopStep
+		want, got := project.ExplicitTxStarts(ref, step), project.ExplicitTxStarts(run, step)
+		if effect := project.ExtraTxStart(want, got); effect != "" {
+			rep.Result = model.ResultFail
+			note := "replay stopped once the candidate had started more explicit transactions with this first write or row lock than the whole reference step"
+			if i == 1 {
+				note = "second run: " + note
+			}
+			rep.Differences = []model.Difference{{Channel: model.ChanTx, Step: ref.StepName(step),
+				Path: "/firstEffect", Expected: fmt.Sprintf("%s: %d", effect, want[effect]),
+				Actual: fmt.Sprintf("%s: at least %d", effect, got[effect]), Note: note}}
+		} else {
+			rep.Result = model.ResultError
+			rep.Error = "a partial candidate recording does not establish a transaction difference against this reference"
+		}
 		return rep, nil, nil
 	}
 	rv, cv := project.Project(ref, o), project.Project(cand, o)
@@ -749,12 +778,11 @@ func identities(rep *model.Report, a *CompareArgs) string {
 	for i := range rep.Cases {
 		cr := &rep.Cases[i]
 		c := a.Cand[cr.Case]
-		if c == nil {
-			continue
+		if c != nil {
+			cr.CandidateIdentity = c.CandidateIdentity
 		}
-		cr.CandidateIdentity = c.CandidateIdentity
-		ids[c.CandidateIdentity] = append(ids[c.CandidateIdentity], cr.Case)
-		if r := a.Repeat[cr.Case]; r != nil && r.CandidateIdentity != c.CandidateIdentity {
+		ids[cr.CandidateIdentity] = append(ids[cr.CandidateIdentity], cr.Case)
+		if r := a.Repeat[cr.Case]; r != nil && r.CandidateIdentity != cr.CandidateIdentity {
 			ids[r.CandidateIdentity] = append(ids[r.CandidateIdentity], cr.Case+" (second run)")
 		}
 	}
@@ -777,7 +805,13 @@ func identities(rep *model.Report, a *CompareArgs) string {
 	}
 	msg := "the candidate's build identity differs between runs of this replay (" + strings.Join(parts, "; ") + "): the report cannot be attributed to one build"
 	for i := range rep.Cases {
-		rep.Cases[i].Result, rep.Cases[i].Error = model.ResultError, msg
+		cr := &rep.Cases[i]
+		cr.Result = model.ResultError
+		if cr.Error == "" {
+			cr.Error = msg
+		} else {
+			cr.Error += "; " + msg
+		}
 	}
 	return ""
 }

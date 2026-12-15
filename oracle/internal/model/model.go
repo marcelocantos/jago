@@ -191,12 +191,16 @@ type Induced struct {
 
 // Case is the recording of one case.
 type Case struct {
-	Case      string     `json:"case"`
-	Operation string     `json:"operation"`
-	SQLMode   string     `json:"sqlMode"`
-	Stand     string     `json:"stand"`
-	Error     string     `json:"error,omitempty"`
-	Steps     []StepInfo `json:"steps"`
+	Case      string `json:"case"`
+	Operation string `json:"operation"`
+	SQLMode   string `json:"sqlMode"`
+	Stand     string `json:"stand"`
+	Error     string `json:"error,omitempty"`
+	// TxStopStep marks a partial candidate recording stopped after an
+	// irreversible transaction difference. The comparator rechecks the
+	// proof against its reference before judging the partial recording.
+	TxStopStep *int       `json:"txStopStep,omitempty"`
+	Steps      []StepInfo `json:"steps"`
 	// Unordered steps ran requests in parallel; their items compare as
 	// a multiset.
 	HTTP     []Exchange        `json:"http"`

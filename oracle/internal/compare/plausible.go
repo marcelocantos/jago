@@ -136,38 +136,31 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 		}
 		from, fromWhat := start.Add(time.Duration(min(*e.LoNs, 0))), anchor
 		after := ""
+		members := cc.members(i)
+		seen, where, ok2 := firstSeenValue(cc.cv, members, v)
+		if !ok2 {
+			l.Check = "the candidate's run has no timed sighting at a position holding this value" + prec
+			cc.inverted = append(cc.inverted, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+				expected: "a timed sighting of the generated value", actual: v, note: l.Check})
+			cc.invertedCh = append(cc.invertedCh, e.Channel)
+			return diff{}, false
+		}
 		if a := e.After; a != nil {
 			name := fmt.Sprintf("%s event %d of %s (%q)", a.Channel, a.Ordinal, stepLabel(cc.cand, a.Step), a.Text)
-			if at, same := findEvent(cc.cand, *a); !same {
-				after = "; the lower bound from " + name + " not applied: the candidate's event at that position is not the same one (its difference is reported on its channel)"
-			} else if at.After(from) {
+			at, related := findEvent(causalEvents(cc.cand, cc.cv, members, e.Anchor, v), *a)
+			switch {
+			case !related:
+				after = "; lower bound from " + name + " unavailable in the candidate's value-bearing transaction"
+			case at.After(seen):
+				after = "; observed sighting precedes the inferred lower bound from " + name
+			case at.After(from):
 				from, fromWhat = at, "the oracle saw "+name+fmt.Sprintf(", which came at least %s before the value in every reference run", time.Duration(a.LeadNs))
 			}
 		}
 		lo := from.Add(-low)
-		// A sighting before the window opens is not of this value: the
-		// candidate's item at that position is another one, and that
-		// difference is reported where it is (the third review's finding
-		// 8: a sighting before the request inverted the window and named a
-		// spurious instant first).
-		seen, where, early, ok2 := firstSeenFrom(cc.cv, cc.members(i), lo, v)
-		early = dedupe(early)
-		if !ok2 {
-			l.Check = fmt.Sprintf("not checked against a window: every sighting on the candidate's run (%s) precedes %s (%s), so the positions do not hold the value the reference generated there%s",
-				strings.Join(early, ", "), fromWhat, stampOf(from), prec)
-			cc.inverted = append(cc.inverted, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
-				expected: fmt.Sprintf("a value first seen after %s (%s)", fromWhat, stampOf(from)), actual: v,
-				note: "every sighting of this generated value precedes the moment it can have been generated; reported only because nothing else in the case differs"})
-			cc.invertedCh = append(cc.invertedCh, e.Channel)
-			return diff{}, false
-		}
 		hi := seen.Add(time.Duration(max(*e.HiNs, 0))).Add(high)
-		skipped := ""
-		if len(early) > 0 {
-			skipped = "; sightings before the window opened were not used (" + strings.Join(early, ", ") + ")"
-		}
-		l.Check = fmt.Sprintf("an instant between when %s (%s) and when the oracle first saw it on %s (%s)%s%s%s",
-			fromWhat, stampOf(from), where, stampOf(seen), after, skipped, prec)
+		l.Check = fmt.Sprintf("an instant between when %s (%s) and when the oracle first saw it on %s (%s)%s%s",
+			fromWhat, stampOf(from), where, stampOf(seen), after, prec)
 		l.Residual = fmt.Sprintf("window %s wide: [%s, %s] (reference runs lay %s from the start and %s from the first sighting at the extremes; slack: %s)",
 			hi.Sub(lo), stampOf(lo), stampOf(hi), time.Duration(*e.LoNs), time.Duration(*e.HiNs), why)
 		if t.Before(lo) || t.After(hi) {
@@ -206,9 +199,6 @@ func stampOf(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
 // candidate runs must too. A constant, or one derived only from the
 // request, passes every other check of a single case.
 func (cc *caseCheck) repeatCheck(ch string, repeat *model.Case) []diff {
-	if repeat.Error != "" {
-		return nil
-	}
 	views := project.Project(repeat, cc.o)
 	var out []diff
 	for i, e := range cc.idx.entries {

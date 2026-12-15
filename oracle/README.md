@@ -96,24 +96,24 @@ and recordings still load, but derive the noise again and record the
 reference again**: the bounds below are learnt by `noise`, and a
 recording made before is reclassified when it is judged.
 
-- **The report names the build it judged.** A stand may name an
-  `identity` command (for a binary jago built, the binary with
-  `--jago.identity`). The oracle runs it before and after every case;
-  each case and the report carry `candidate_identity`, and the report
-  carries one only when every run of the replay gave the same (D29).
-- **Housekeeping is what cannot touch the application's data**: a SELECT
-  with no FROM of constants and session facts (`SELECT 1`, `select
-  current_catalog`, `select version()`), or a SELECT of the system
-  catalogue alone. An application read that only mentions a catalogue
-  function (`… WHERE tenant = current_setting('app.tenant')`) is now
-  compared; before, it was set aside (D30, D35).
-- **A generated instant may not be earlier than the last thing the
-  service did before it in every reference run** (the locking read
-  before a transfer's clock reading), not only its step's request; the
-  early side of the window shrinks from the request's duration to the
-  time from that event (D36). Only a position that holds the value is a
-  sighting of it, and not before the window opens, so a shifted position
-  no longer names a spurious instant first (the review's finding 8).
+- **The report names the build it judged.** A stand may declare an
+  `identity` command, such as the generated binary with
+  `--jago.identity`. It uses the service command's environment,
+  placeholder expansion and working directory. The oracle verifies it
+  before and after each case, including repeats. An error in either run
+  makes the case an error. The evidence gate requires every case's
+  `candidate_identity` to equal the report's identity (D29, D41).
+- **Housekeeping matches complete, known statements.** Bare
+  `SELECT current_catalog` and `SELECT 1` remain housekeeping.
+  Other SQL is compared unless it matches a named driver setting or a
+  recognised validation, session or metadata query. A system catalogue
+  reference or a `pg_` prefix cannot exempt a statement (D42).
+- **Related SQL can narrow the window of a generated instant.** The
+  locking read before a transfer can bound the clock reading because it
+  belongs to the transaction that binds that value. A held or parallel
+  request group and a standalone broker timestamp have no such bound.
+  The earliest position verified to hold the value sets its upper bound,
+  including when that sighting precedes the inferred prerequisite (D43).
 - **A version-4 UUID must be random**: its 30 random hex digits may not
   agree with the candidate's second run in more places than chance allows
   (false alarm 10^-6 per id), so an id partly derived from the request
@@ -128,10 +128,16 @@ recording made before is reclassified when it is judged.
   `responseHeaders: contract` is the opt-out to the old contract set
   (D39). A noise file derived before this has no entry for a varying
   header such as a session cookie: derive it again.
-- **A request that times out on a replay fails its case at once**: the
-  reference answered, so it is a difference; the case's later requests
-  are not sent and the service is stopped without waiting for its work
-  (D40). It used to wait out `settleMax` and end in an error.
+- **A proven transaction difference stops a replay case immediately.**
+  The first write or row lock of an explicit transaction contributes
+  evidence as soon as the proxy can attribute it to that transaction.
+  If its count already exceeds the entire reference step, outstanding
+  requests, outages and schedule waits are cancelled. The report
+  rechecks the proof and names it on the transaction channel.
+  `requestTimeout` still catches hangs without an earlier proof (D40, D45).
+- **Dependency startup has one deadline per service.** The database and
+  broker timers include Docker launch, published-port lookup, readiness
+  and initial database or topic setup (D46).
 - **The report lists what it never compares** that the review found
   unlisted: response header order, a record's offset, fetch counts, the
   cells a read returned (finding 9, D31).
@@ -225,8 +231,8 @@ timeouts:                       # every wait; each expiry is an error naming wha
   holdWait: 60s                 # awaitHeld
   holdLimit: 120s               # a held commit waiting for its release
   peerQuery: 10s
-  databaseStart: 120s           # also the wait for PostgreSQL to recover after a crash
-  brokerStart: 120s
+  databaseStart: 120s           # launch through initialization; also bounds recovery
+  brokerStart: 120s             # launch through topic creation
   clockTolerance: 2s            # added to an instant's window only when the implementation's clock is not shown to be the host's
 requestTimeout: 120s            # on a replay a request that takes longer fails its case at once (D40)
 
@@ -302,7 +308,12 @@ apply to the first transaction in the request that writes or locks, or
 that writes the named `table`. A commit failure applies the same way.
 Every observation at one moment runs, in the order written. On a
 reference or control run an observation whose moment never comes makes
-the case an error, as an induced failure that never fires does.
+the case an error. Use `expectAbsent: true` on a `during` observation
+to assert the opposite. For example, Petclinic's `visit-rollback`
+expects its visits transaction to never send COMMIT and still requires
+its `after-end` observation. The trigger remains armed, so an unexpected
+commit is detected. A replay compares whether the observation fired
+against the reference (D44).
 
 Write cases so the reference is deterministic. A parallel group must have
 effects that do not depend on which request runs first: two transfers
@@ -399,18 +410,13 @@ the type the server infers; enums, composites, domains and user ranges
 are decoded with the server's catalogue. A value the oracle cannot
 canonicalise makes its case an error naming the type. Driver
 housekeeping is kept in a separate, uncompared list, and the report
-names every statement of it by its text. It is what can neither read nor
-change the application's data (D35): driver `SET`s such as
-`extra_float_digits` and `application_name`, `SHOW`, `DISCARD`, empty
-validation queries, a SELECT with no FROM made only of constants, casts
-and session facts (`SELECT 1`, `select current_catalog`, `select
-current_schema()`, `select version()`, `current_setting(…)`), and a
-SELECT every relation of which is in `pg_catalog` or
-`information_schema` (the drivers' type lookups). Anything else is
-compared: an application relation anywhere in the statement, any other
-function without a FROM (`select now()`, `select nextval(…)`), a
-state-changing built-in (`nextval`, `setval`, `set_config`, advisory
-locks, `pg_notify`), `SELECT … INTO`, a row lock. Recordings made by an
+names every statement of it by its text. The allowlist covers named
+driver settings, validation, bare session queries such as `SELECT
+current_catalog` and `SELECT version()`, and complete metadata query
+shapes used by pgjdbc, pgx and Hibernate (D42). These metadata exemptions
+assume PostgreSQL's normal resolution of the named built-ins.
+Application functions, unrecognised casts and CTEs, and all other reads
+stay in the compared stream. Recordings made by an
 earlier oracle are classified again when they are judged; a statement
 once set aside outside any recorded transaction that is compared now
 makes its case an error asking for a new recording. Work that happens
@@ -455,22 +461,16 @@ a value of the same class (UUID, timestamp, number, word) there.
 
 Masked and correlated values are checked for plausibility:
 
-- an instant must fall between a lower bound and the moment the oracle
-  first saw it on any channel, on the candidate's own run. The lower
-  bound is the later of the moment its step's request was sent (a value
-  read back in a later step is anchored to the step that generated it)
-  and the latest event of that step that came at least 100µs before the
-  value in every reference run: a statement the proxy received
-  (transaction control included) or a call a stub received, found on the
-  candidate's run at the same position with the same text (D36). Steps
-  that ran requests in parallel have no such event. The window is widened
-  only by the database's measured clock offset and the value's own
-  resolution (and by `timeouts.clockTolerance` when the implementation's
-  clock is not shown to be the host's). Only a position that holds the
-  value is a sighting of it (a shifted position holds another item), and
-  a sighting before the lower bound is not used; when none remains, the
-  instant is not checked and the case fails only if nothing else differs
-  (the third review's finding 8);
+- an instant is bounded by its generating step's request and the first
+  verified sighting of the value on any channel. A prior successful SQL
+  statement can tighten the lower bound when the oracle can tie the
+  value to a later bind in the same transaction and the statement led
+  the instant by at least 100µs in every reference run. The candidate
+  must have the same event in the value-bearing transaction. A
+  shifted position holding another value supplies no sighting. An
+  actual sighting of the value takes precedence over any later inferred
+  prerequisite (D43). Measured clock offset, timestamp resolution and
+  `timeouts.clockTolerance` still apply;
 - an instant keeps the reference's sub-second precision: the digits all
   the candidate's instants lost are tested across the replay, and
   reported when a candidate with the reference's precision would lose
@@ -602,24 +602,23 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   that statement (about a millisecond on the third review's runs; 1.6s
   was measured once under heavy load, D28).
   Early: an instant may be early by as much as the time from its lower
-  bound (the last event that preceded it in every reference run, or its
+  bound (related SQL that led it in every reference run, or the
   step's request when there is none) to its first sighting. On the
   fixture's `transfer-ok` that is the time from the locking read to the
   insert, 5.3 to 7.6ms on 15 December 2026 (it was the whole request,
   about 280ms, before D36); over the suite's transfer cases 1.7 to 7.6ms.
-  An instant early by less than that passes. A step that runs requests in
-  parallel has no such event, and its instants keep the request-to-sighting
-  window (277ms in `concurrent-parallel` on the same run). The report
+  An instant early by less than that passes. Instants in held or parallel
+  request groups keep the request-to-sighting window (277ms in `concurrent-parallel` on the same run). The report
   gives every window's bound and width. One instant truncated to milliseconds is below the precision
   test's power; a varying word or a number with no agreed order is
   checked only for its kind. The report lists each under `leniencies`.
 - **Order relative to a commit is seen only where the suite looks.** A
   message published before a commit that happens is reported when the
   case observes the broker at `before-commit` (`messages`), as the
-  fixture's `transfer-ok` does. Otherwise only the record timestamp's
-  window (the instant rule above, at the timestamp's millisecond
-  resolution) can catch it, and a publish less than a few milliseconds
-  before the commit passes.
+  fixture's `transfer-ok` does. A standalone broker timestamp has no
+  independently established link to the transaction that produced it.
+  Its time window alone cannot establish publication order against the
+  commit.
 - **A generated id is checked for its version, its freshness and, for
   version 4, for random digits between two runs of the candidate.** An id
   derived from the request in fewer than about 12 of its 30 random hex

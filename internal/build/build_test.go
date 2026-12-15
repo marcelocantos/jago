@@ -401,13 +401,14 @@ func oracleReport(candidateIdentity string, cases ...string) []byte {
 		Case      string `json:"case"`
 		Operation string `json:"operation,omitempty"`
 		Result    string `json:"result"`
+		Identity  string `json:"candidate_identity,omitempty"`
 	}
 	rep := map[string]any{"tool": "jago-oracle 0.1.0", "suite": "seed", "candidate": "seed-go", "errors": 0}
 	var cs []c
 	passed, failed := 0, 0
 	for i, x := range cases {
 		op, res, _ := strings.Cut(x, "=")
-		cs = append(cs, c{Case: fmt.Sprintf("case-%d", i), Operation: op, Result: res})
+		cs = append(cs, c{Case: fmt.Sprintf("case-%d", i), Operation: op, Result: res, Identity: candidateIdentity})
 		if res == "pass" {
 			passed++
 		} else {

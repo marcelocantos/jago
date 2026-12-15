@@ -280,25 +280,20 @@ func AnchorStart(c *model.Case, anchor int) (time.Time, bool) {
 // its channel (an HTTP answer read, a statement received, a stub called,
 // a record in the log, a peer's answer, the state read), and where.
 func FirstSeen(v project.Views, members []NoisePos) (time.Time, string, bool) {
-	t, where, _, ok := firstSeenFrom(v, members, time.Time{}, "")
-	return t, where, ok
+	return firstSeenValue(v, members, "")
 }
 
-// firstSeenFrom is FirstSeen counting only positions that hold the value
-// want (any value when want is empty) and sightings at or after floor
-// (none when floor is zero); it also names the sightings it left out for
-// being early. A position whose item holds another value is another item
-// (the run has an item more or less before it): its sighting says nothing
-// about this value.
-func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time, want string) (time.Time, string, []string, bool) {
+// firstSeenValue counts only positions that hold want (any value when
+// want is empty). A shifted position holding another value says nothing
+// about when want was first seen.
+func firstSeenValue(v project.Views, members []NoisePos, want string) (time.Time, string, bool) {
 	var best time.Time
 	where := ""
-	var early []string
 	for _, m := range members {
 		items := v[m.Channel]
 		segs := strings.SplitN(strings.TrimPrefix(m.Path, "/"), "/", 2)
 		i, err := strconv.Atoi(segs[0])
-		if err != nil || i >= len(items) {
+		if err != nil || i < 0 || i >= len(items) {
 			continue
 		}
 		if want != "" {
@@ -311,15 +306,11 @@ func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time, want st
 			continue
 		}
 		at := m.Channel + "/" + segs[0]
-		if !floor.IsZero() && t.Before(floor) {
-			early = append(early, at+" ("+stampOf(t)+")")
-			continue
-		}
 		if where == "" || t.Before(best) {
 			best, where = t, at
 		}
 	}
-	return best, where, early, where != ""
+	return best, where, where != ""
 }
 
 // NoisePos names a position by channel and path, and the token within
@@ -346,7 +337,7 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 	var lo, hi *int64
 	for i, c := range runs {
 		start, ok1 := AnchorStart(c, e.Anchor)
-		seen, _, ok2 := FirstSeen(views[i], ms)
+		seen, _, ok2 := firstSeenValue(views[i], ms, vals[i])
 		v, ok3 := InstantOf(vals[i])
 		if !ok1 || !ok2 || !ok3 {
 			return false
@@ -360,7 +351,7 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 		}
 	}
 	e.Rule, e.LoNs, e.HiNs = RuleSeen, lo, hi
-	e.After = precedingEvent(runs, e.Anchor, vals)
+	e.After = precedingEvent(runs, views, ms, e.Anchor, vals)
 	return true
 }
 
@@ -412,7 +403,7 @@ func classAt(items []any, pos position) string {
 func anchorOf(items []any, path string) int {
 	segs := strings.Split(strings.TrimPrefix(path, "/"), "/")
 	i, err := strconv.Atoi(segs[0])
-	if err != nil || i >= len(items) {
+	if err != nil || i < 0 || i >= len(items) {
 		return -1
 	}
 	return project.ItemStep(items[i])

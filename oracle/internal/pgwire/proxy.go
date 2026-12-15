@@ -281,9 +281,12 @@ func (p *Proxy) Close() error {
 // Snapshot is a copy of everything recorded so far.
 type Snapshot struct {
 	Statements []Statement
-	Txs        []Tx
-	Anomalies  []Anomaly
-	Sessions   []Session
+	// Executing holds each confirmed explicit transaction's first
+	// unanswered statement, when it is at the head of the server queue.
+	Executing []Statement
+	Txs       []Tx
+	Anomalies []Anomaly
+	Sessions  []Session
 }
 
 // Snapshot copies the record. Open transactions are reported as open.
@@ -305,6 +308,18 @@ func (p *Proxy) Snapshot() Snapshot {
 			c.Outcome = OutcomeOpen
 		}
 		s.Txs = append(s.Txs, c)
+	}
+	for _, c := range p.conns {
+		f := c.front()
+		if c.curTx == nil || f == nil || (f.kind != pendExecute && (f.kind != pendQuery || f.cur >= len(f.sts))) {
+			continue
+		}
+		st := *f.current()
+		if st.Tx == 0 {
+			st.Tx = c.curTx.ID
+			st.Incomplete = true
+			s.Executing = append(s.Executing, st)
+		}
 	}
 	s.Anomalies = append(s.Anomalies, p.anomalies...)
 	s.Sessions = append(s.Sessions, p.sessions...)

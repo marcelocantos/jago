@@ -3108,9 +3108,22 @@ same apparent evidence as wrapping the target after initialization.
 Earlier runs are historical only. I withdraw the Reitti lifecycle
 figures because there is no frozen independent reference for them.
 
+**Measured revision.** On 15 December 2026, cv 4172 passed sweep-lifecycle
+on the archive of commit 2dd9c203814ce30d6e7b4fc525f2c01bb82c711f,
+tree 1c33f5d794442c76ea2e0dbc3ce7340dc9e7ed7b. Both log markers name
+that revision. This paragraph was added after the run. The gate checked
+the frozen PetClinic REST and ShenYu jar digests. Repeated reports were
+byte-identical per boot. ShenYu matched all 14 dispatch pairs, with 12
+unconfirmed static callbacks and no unresolved hosts. PetClinic REST had
+zero in-scope registrations and one unresolved JPA proxy. The two proxy
+histories left all three target init inferences uncertain. The exact
+inferred destroy obligation was close. The namespace test kept the
+jakarta role open after a javax observation. On Spring 5.1.7.RELEASE
+and 5.3.39, close, destroy and stop were each recorded and called.
+These are maker checks pending independent confirmation.
+
 **Rule.** Only evidence of known origin can discharge the identity it
-names. Each boot has
-its own set of static obligations. A participant key contains the class
+names. Each boot has its own set of static obligations. A participant key contains the class
 and registration role. A factory key also contains the phase and method.
 Matching an init cannot erase an unconfirmed destroy. Multiple beans
 using the same static callback still represent a single static

@@ -3153,6 +3153,9 @@ non-proxy target. Only observed-singleton and observed-target qualify
 for init. Record changes of identity, incomplete pairs, cleared references
 and missing evidence as uncertainty. The fixture checks the relay, a
 replacement ahead of the observer and a manually registered singleton.
+In cv 4201 the fixture's initializer failed to install the early
+processor. Install it during registry processing and check its position
+in the live chain so an absent processor cannot pass this control.
 The sweep also requires this evidence for annotation init registrations.
 With only class metadata it declines to pick among multiple beans of the
 same class. Old singleton labels and annotation rows without identity

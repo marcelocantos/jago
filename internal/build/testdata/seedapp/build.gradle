@@ -56,7 +56,6 @@ if (project.findProperty('variant') == 'bootstrap') {
 
 if (project.findProperty('variant') == 'lifecycle') {
     sourceSets.main.java.srcDirs = ['src/main/java', 'src/lifecycle/java']
-    sourceSets.main.resources.srcDir 'src/lifecycle/resources'
     dependencies { implementation 'org.springframework:spring-tx' }
 }
 

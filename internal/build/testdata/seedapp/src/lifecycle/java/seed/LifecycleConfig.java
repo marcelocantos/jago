@@ -11,14 +11,13 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
-import org.springframework.context.ApplicationContextInitializer;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Async;
@@ -124,10 +123,9 @@ public class LifecycleConfig implements InitializingBean {
     }
 
     // Install before the witness's bean factory post-processor.
-    public static final class EarlyInstaller implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-        public void initialize(ConfigurableApplicationContext context) {
-            context.getBeanFactory().addBeanPostProcessor(new EarlySwap());
-        }
+    @Bean
+    static BeanDefinitionRegistryPostProcessor earlyInstaller() {
+        return registry -> ((DefaultListableBeanFactory) registry).addBeanPostProcessor(new EarlySwap());
     }
 
     public static final class EarlySwap implements BeanPostProcessor {
@@ -208,9 +206,11 @@ public class LifecycleConfig implements InitializingBean {
             int early = types.indexOf(EarlySwap.class.getName());
             int trace = types.indexOf("jago.witness.Lifecycle$InitTrace");
             int late = processors.indexOf(beans.getBean("wrapCounter"));
-            if (early < 0 || (trace >= 0 && !(early < trace && trace < late))
-                    || beans.getBean("ahead", Early.class).n != 0 || beans.getBean("relay", Raw.class).n != 0) {
-                throw new IllegalStateException("wrong replacement or processor order " + types);
+            if (early < 0 || late < 0 || (trace >= 0 && !(early < trace && trace < late))) {
+                throw new IllegalStateException("wrong processor order " + types);
+            }
+            if (beans.getBean("ahead", Early.class).n != 0 || beans.getBean("relay", Raw.class).n != 0) {
+                throw new IllegalStateException("replacement singleton was initialized");
             }
             beans.registerBeanDefinition("unseen", new RootBeanDefinition(Unseen.class));
             beans.registerSingleton("unseen", new Unseen());

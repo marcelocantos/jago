@@ -120,7 +120,7 @@ t2)
 		JAVA_HOME=${JAVA_HOME:?} gradle -q -p "$out/defect" bootJar
 	fi
 	export DEFECT_JAR=$out/defect/build/libs/ledger.jar
-	(cd "$reviews" && GOWORK=off go build -o "$out/bin/review-front" ./T2/cmd/front)
+	(cd "$reviews/T2" && GOWORK=off go build -o "$out/bin/review-front" ./cmd/front)
 	export JAGO_REVIEW_BIN=$out/bin
 	subset transfer-ok transfer-ok
 	subset funds transfer-insufficient-funds

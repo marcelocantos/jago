@@ -280,13 +280,17 @@ func AnchorStart(c *model.Case, anchor int) (time.Time, bool) {
 // its channel (an HTTP answer read, a statement received, a stub called,
 // a record in the log, a peer's answer, the state read), and where.
 func FirstSeen(v project.Views, members []NoisePos) (time.Time, string, bool) {
-	t, where, _, ok := firstSeenFrom(v, members, time.Time{})
+	t, where, _, ok := firstSeenFrom(v, members, time.Time{}, "")
 	return t, where, ok
 }
 
-// firstSeenFrom is FirstSeen counting only sightings at or after floor
-// (none when floor is zero); it also names the sightings it left out.
-func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time) (time.Time, string, []string, bool) {
+// firstSeenFrom is FirstSeen counting only positions that hold the value
+// want (any value when want is empty) and sightings at or after floor
+// (none when floor is zero); it also names the sightings it left out for
+// being early. A position whose item holds another value is another item
+// (the run has an item more or less before it): its sighting says nothing
+// about this value.
+func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time, want string) (time.Time, string, []string, bool) {
 	var best time.Time
 	where := ""
 	var early []string
@@ -296,6 +300,11 @@ func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time) (time.T
 		i, err := strconv.Atoi(segs[0])
 		if err != nil || i >= len(items) {
 			continue
+		}
+		if want != "" {
+			if got, ok := valueAt(items, m.Path, m.Token); !ok || got != want {
+				continue
+			}
 		}
 		t, ok := project.SeenAt(items[i])
 		if !ok {
@@ -313,8 +322,12 @@ func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time) (time.T
 	return best, where, early, where != ""
 }
 
-// NoisePos names a position by channel and path.
-type NoisePos struct{ Channel, Path string }
+// NoisePos names a position by channel and path, and the token within
+// the leaf (-1: the whole leaf).
+type NoisePos struct {
+	Channel, Path string
+	Token         int
+}
 
 // seenWindows bounds an instant by its own run's evidence: after the
 // request of its anchor step was sent, and no later than the oracle first
@@ -328,7 +341,7 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 	}
 	ms := make([]NoisePos, len(members))
 	for i, m := range members {
-		ms[i] = NoisePos{m.channel, m.path}
+		ms[i] = NoisePos{m.channel, m.path, m.token}
 	}
 	var lo, hi *int64
 	for i, c := range runs {

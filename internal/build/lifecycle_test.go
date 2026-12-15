@@ -6,6 +6,7 @@ package build
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -20,7 +21,7 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 	seedApp(t)
 	var fixture seedVariant
 	fixture.build(t, "lifecycle")
-	data, err := os.ReadFile(fixture.facts)
+	data, err := os.ReadFile(filepath.Join(fixture.facts, "default.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

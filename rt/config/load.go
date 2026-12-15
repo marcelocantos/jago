@@ -13,6 +13,9 @@ import (
 // SystemEnvironmentConfigDataLoader, then the PropertySourceLoader. Each
 // document becomes a property source.
 func (l *loader) load(r *cdResource) ([]*source, error) {
+	if r.tree {
+		return l.loadTree(r)
+	}
 	if r.emptyDir {
 		return nil, nil
 	}

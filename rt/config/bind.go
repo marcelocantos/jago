@@ -232,7 +232,7 @@ func convertScalar(v pval, t target) (any, error) {
 		return text, nil
 	case tBool:
 		switch v.typ {
-		case 0:
+		case 0, 'T':
 			s := strings.ToLower(javaTrim(text))
 			switch s {
 			case "":
@@ -248,7 +248,7 @@ func convertScalar(v pval, t target) (any, error) {
 		}
 		return nil, errNoConverter
 	case tEnum:
-		if v.typ != 0 && v.typ != 'B' {
+		if v.typ != 0 && v.typ != 'T' && v.typ != 'B' {
 			return nil, errNoConverter
 		}
 		return lenientEnum(text, t)
@@ -328,7 +328,7 @@ func (c *bindContext) bindIndexed(name *cpName, t target) (any, error) {
 				if err != nil {
 					return nil, err
 				}
-				if r.typ == 0 || r.typ == 'Y' {
+				if r.typ == 0 || r.typ == 'T' || r.typ == 'Y' {
 					for _, e := range delimitedList(text, ",") {
 						add(javaTrim(e))
 					}

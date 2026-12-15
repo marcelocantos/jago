@@ -311,6 +311,9 @@ func recordDirect(c *Case, dir, lib, java, work, name string) (map[string]any, s
 	if err != nil {
 		return nil, "", fmt.Errorf("the recorder wrote nothing:\n%s", tail(log.String()))
 	}
+	// Config tree source names and missing-resource errors include the
+	// working directory even when the input location was relative.
+	data = bytes.ReplaceAll(data, []byte(cwd+"/"), []byte("$WORK_DIR/"))
 	var expected map[string]any
 	if err := json.Unmarshal(data, &expected); err != nil {
 		return nil, "", err

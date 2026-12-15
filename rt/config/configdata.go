@@ -600,7 +600,7 @@ func (d *configData) resolveAndLoad(ctx *activationContext, parent *cdResource, 
 var importScheme = regexp.MustCompile(`^([a-zA-Z][a-zA-Z0-9+.*_-]*):`)
 
 // resolvedSchemes are the schemes of an import this package resolves, or
-// refuses with a name of its own further on (config trees, URL locations,
+// refuses with a name of its own further on (URL locations,
 // wildcard class path locations). Any other scheme names a kind of
 // location whose resolver comes from a library (a secret store, a
 // configuration server, ...): Boot with that library resolves it, Boot
@@ -616,7 +616,7 @@ func refuseLocationKind(loc cdLocation) error {
 	for _, part := range loc.split() {
 		v := strings.TrimPrefix(part.value, "resource:")
 		if m := importScheme.FindStringSubmatch(v); m != nil && !resolvedSchemes[strings.ToLower(m[1])] {
-			return unsupported(propImport, "the location "+part.String()+": a resolver for "+m[1]+": comes from a library (only plain, file:, classpath: and env: locations are imported)")
+			return unsupported(propImport, "the location "+part.String()+": a resolver for "+m[1]+": comes from a library (only plain, file:, classpath:, configtree: and env: locations are imported)")
 		}
 	}
 	return nil

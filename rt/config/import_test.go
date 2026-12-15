@@ -19,7 +19,6 @@ func TestImportRefusedKindsFailByName(t *testing.T) {
 		location string
 		feature  string
 	}{
-		{"configtree:/run/secrets/", "config trees"},
 		{"sm://my-secret", propImport},
 		{"vault://secret/app", propImport},
 		{"consul:", propImport},

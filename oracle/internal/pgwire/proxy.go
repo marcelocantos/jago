@@ -121,6 +121,18 @@ type Trigger struct {
 	used    bool
 	firedAt int // Seq when fired
 	conn    int
+	// also are the further call triggers that matched the same moment of
+	// the same transaction: every observation armed for a moment runs.
+	also []*Trigger
+}
+
+// call runs a call trigger and every other one that matched with it, in
+// the order they were armed.
+func (t *Trigger) call(ctx context.Context, outcome string) {
+	t.Call(ctx, outcome)
+	for _, o := range t.also {
+		o.Call(ctx, outcome)
+	}
 }
 
 // NewTrigger prepares a trigger. Arm it with Proxy.Arm.
@@ -498,7 +510,7 @@ func (c *conn) clientPump(r *bufio.Reader) {
 				c.p.mu.Unlock()
 			}
 		case clientCall:
-			trig.Call(context.Background(), "")
+			trig.call(context.Background(), "")
 		case clientDrop:
 			c.p.mu.Lock()
 			c.closeBoth()
@@ -757,11 +769,17 @@ func mentionsTable(sql, table string) bool {
 }
 
 // matchTrigger finds and consumes the first armed trigger for this moment
-// and transaction. Caller holds p.mu.
+// and transaction; when it is a call, every further call armed for the
+// same moment and transaction is consumed with it (t.also). Caller holds
+// p.mu.
 func (c *conn) matchTrigger(m Moment, tx *Tx) *Trigger {
 	p := c.p
+	var first *Trigger
 	for _, t := range p.triggers {
 		if t.used || t.Moment != m || !c.txMatches(t, tx) {
+			continue
+		}
+		if first != nil && (first.Action != ActionCall || t.Action != ActionCall) {
 			continue
 		}
 		if t.Skip > 0 {
@@ -772,9 +790,13 @@ func (c *conn) matchTrigger(m Moment, tx *Tx) *Trigger {
 		t.firedAt = p.seq
 		t.conn = c.id
 		close(t.fired)
-		return t
+		if first == nil {
+			first = t
+		} else {
+			first.also = append(first.also, t)
+		}
 	}
-	return nil
+	return first
 }
 
 func (c *conn) beforeCommit(st *Statement) (clientAction, *Trigger) {
@@ -1051,7 +1073,7 @@ func (c *conn) completed(st *Statement, tag string, e *pgError) (bool, func()) {
 			outcome := tx.Outcome
 			switch t.Action {
 			case ActionCall:
-				after = func() { t.Call(context.Background(), outcome) }
+				after = func() { t.call(context.Background(), outcome) }
 			case ActionHold:
 				after = func() {
 					select {

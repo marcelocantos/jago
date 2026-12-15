@@ -300,6 +300,9 @@ database has not received it) and `after-end` (the database has ended the
 transaction, commit or rollback; the service has not been told). They
 apply to the first transaction in the request that writes or locks, or
 that writes the named `table`. A commit failure applies the same way.
+Every observation at one moment runs, in the order written. On a
+reference or control run an observation whose moment never comes makes
+the case an error, as an induced failure that never fires does.
 
 Write cases so the reference is deterministic. A parallel group must have
 effects that do not depend on which request runs first: two transfers

@@ -47,14 +47,15 @@ type ExpectedCallback struct {
 }
 
 type LifecycleSummary struct {
-	Config       string `json:"config"`
-	Matched      int    `json:"matched"`
-	Uncertain    int    `json:"uncertain"`
-	Mismatches   int    `json:"mismatches"`
-	Unconfirmed  int    `json:"unconfirmed"`
-	OutsideScope int    `json:"outside_scope"`
-	Unresolved   int    `json:"unresolved_hosts"`
-	Problems     int    `json:"problems"`
+	Config            string         `json:"config"`
+	Matched           int            `json:"matched"`
+	Uncertain         int            `json:"uncertain"`
+	UncertainByReason map[string]int `json:"uncertain_by_reason,omitempty"`
+	Mismatches        int            `json:"mismatches"`
+	Unconfirmed       int            `json:"unconfirmed"`
+	OutsideScope      int            `json:"outside_scope"`
+	Unresolved        int            `json:"unresolved_hosts"`
+	Problems          int            `json:"problems"`
 }
 
 func (c LifecycleComparison) summary() LifecycleSummary {
@@ -66,6 +67,10 @@ func (c LifecycleComparison) summary() LifecycleSummary {
 			s.Matched++
 		case "uncertain":
 			s.Uncertain++
+			if s.UncertainByReason == nil {
+				s.UncertainByReason = make(map[string]int)
+			}
+			s.UncertainByReason[row.Uncertainty]++
 		default:
 			s.Mismatches++
 		}
@@ -79,6 +84,7 @@ type Registration struct {
 	witness.Callback
 	ExpectedKind string `json:"expected_kind"`
 	Status       string `json:"status"`
+	Uncertainty  string `json:"uncertainty,omitempty"`
 }
 
 const (
@@ -97,7 +103,7 @@ func lifecycleRole(c witness.Callback) (kind, role string) {
 	switch c.Source {
 	case "interface":
 		if c.Phase == "init" && c.Method == "afterPropertiesSet" {
-			if c.InitOrigin != "singleton" {
+			if c.InitOrigin != "singleton" && c.InitOrigin != "observed-target" {
 				return "lifecycle", ""
 			}
 			return "lifecycle", initializing
@@ -116,7 +122,7 @@ func lifecycleRole(c witness.Callback) (kind, role string) {
 		}
 	case "definition":
 		if c.Phase == "init" {
-			if c.InitOrigin != "singleton" {
+			if c.InitOrigin != "singleton" && c.InitOrigin != "observed-target" {
 				return "lifecycle", ""
 			}
 			return "lifecycle", beanAnnotation
@@ -179,6 +185,14 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 		switch {
 		case role == "":
 			row.Status = "uncertain"
+			switch {
+			case c.Source == "annotation":
+				row.Uncertainty = "annotation-identity"
+			case c.InitOrigin == "proxy-target", c.InitOrigin == "wrapper-interface":
+				row.Uncertainty = c.InitOrigin
+			default:
+				row.Uncertainty = "unknown-init-origin"
+			}
 		case !found:
 			row.Status = "missing-participant"
 		case p.Kind != kind && !slices.Contains(p.Kinds, kind):

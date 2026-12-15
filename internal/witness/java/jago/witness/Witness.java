@@ -17,6 +17,7 @@ import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
@@ -37,6 +38,14 @@ import org.springframework.core.env.PropertySource;
  * one build of this class serves Boot 2, 3 and 4.
  */
 public final class Witness implements ApplicationListener<ApplicationReadyEvent> {
+    public static final class ObserveInit implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+        @Override
+        public void initialize(ConfigurableApplicationContext context) {
+            if (System.getProperty("jago.witness.out") == null) return;
+            context.addBeanFactoryPostProcessor(factory -> factory.addBeanPostProcessor(new Lifecycle.InitTrace()));
+        }
+    }
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         String out = System.getProperty("jago.witness.out");

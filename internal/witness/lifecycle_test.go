@@ -31,12 +31,12 @@ func TestLifecycleSpring5(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	for _, tc := range []struct{ app, version, boot string }{
-		{"eladmin", "5.3.39", "2.7.18"},
-		{"litemall", "5.1.7.RELEASE", "2.1.5.RELEASE"},
+	for _, tc := range []struct{ app, version, boot, annotations string }{
+		{"eladmin", "5.3.39", "2.7.18", "jakarta/annotation/jakarta.annotation-api/1.3.5/jakarta.annotation-api-1.3.5.jar"},
+		{"litemall", "5.1.7.RELEASE", "2.1.5.RELEASE", "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar"},
 	} {
 		lib := filepath.Join(root, tc.app, "cache/m2/org/springframework")
-		paths := []string{dir}
+		paths := []string{dir, filepath.Join(root, tc.app, "cache/m2", tc.annotations)}
 		for _, name := range []string{"spring-aop", "spring-beans", "spring-context", "spring-core", "spring-expression", "spring-jcl"} {
 			paths = append(paths, filepath.Join(lib, name, tc.version, name+"-"+tc.version+".jar"))
 		}
@@ -68,13 +68,21 @@ func TestLifecycleSpring5(t *testing.T) {
 		}
 		var methods []string
 		for _, c := range result.Lifecycle.Callbacks {
+			if c.Source == "annotation" {
+				want := map[string]string{"init": "javax.annotation.PostConstruct", "destroy": "javax.annotation.PreDestroy"}
+				if c.Annotation != want[c.Phase] || c.Class != "jago.witness.LegacyDisposal$Both" {
+					t.Fatalf("Spring %s wrong annotation identity: %+v", tc.version, c)
+				}
+				methods = append(methods, c.Phase+"."+c.Method)
+				continue
+			}
 			if c.Phase != "destroy" {
 				t.Fatalf("unexpected row: %+v", c)
 			}
 			methods = append(methods, c.Method)
 		}
 		slices.Sort(methods)
-		if len(result.Lifecycle.Problems) != 0 || !slices.Equal(result.Calls, []string{"close", "destroy", "stop"}) || !slices.Equal(methods, result.Calls) {
+		if len(result.Lifecycle.Problems) != 0 || !slices.Equal(result.Calls, []string{"close", "destroy", "destroy.finish", "init.begin", "stop"}) || !slices.Equal(methods, result.Calls) {
 			t.Fatalf("Spring %s: %+v", tc.version, result)
 		}
 		t.Logf("Spring %s called and recorded %v", tc.version, methods)

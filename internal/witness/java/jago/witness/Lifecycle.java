@@ -3,6 +3,7 @@
 
 package jago.witness;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -11,11 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.AbstractBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
@@ -28,6 +31,37 @@ import org.springframework.util.ClassUtils;
 final class Lifecycle {
     private final Map<String, Map<String, String>> rows = new TreeMap<>();
     private final TreeSet<String> problems = new TreeSet<>();
+
+    // Installed before autodetected post-processors. The observation is
+    // local to one factory, makes no bean lookups and retains no targets.
+    // A FactoryBean product can receive after without before, so it must
+    // never supply a new observation by itself.
+    static final class InitTrace implements BeanPostProcessor {
+        private final Map<String, WeakReference<Object>> before = new ConcurrentHashMap<>();
+        private final Map<String, WeakReference<Object>> initialized = new ConcurrentHashMap<>();
+
+        @Override
+        public Object postProcessBeforeInitialization(Object bean, String name) {
+            initialized.remove(name);
+            before.put(name, new WeakReference<>(bean));
+            return bean;
+        }
+
+        @Override
+        public Object postProcessAfterInitialization(Object bean, String name) {
+            WeakReference<Object> ref = before.remove(name);
+            if (ref != null && ref.get() == bean) initialized.put(name, ref);
+            return bean;
+        }
+
+        boolean sawTarget(WeakReference<Object> ref, Object exposed, Class<?> host) {
+            if (ref == null || !AopUtils.isAopProxy(exposed)) return false;
+            Object target = AopProxyUtils.getSingletonTarget(exposed);
+            return target != null && ref.get() == target && target.getClass() == host
+                    && !AopUtils.isAopProxy(target) && !Proxy.isProxyClass(host)
+                    && ClassUtils.getUserClass(host) == host;
+        }
+    }
 
     static void write(StringBuilder out, ConfigurableListableBeanFactory factory) {
         Lifecycle state = new Lifecycle();
@@ -112,6 +146,10 @@ final class Lifecycle {
             problems.add("unsupported factory " + factory.getClass().getName());
             return;
         }
+        InitTrace trace = null;
+        for (Object processor : bf.getBeanPostProcessors()) {
+            if (processor instanceof InitTrace observer) trace = observer;
+        }
         for (String name : factory.getBeanDefinitionNames()) {
             try {
                 Object bean = bf.getSingleton(name);
@@ -126,13 +164,20 @@ final class Lifecycle {
                 // definition, as well as identity with the exposed class.
                 boolean registeredClass = bd.getFactoryMethodName() == null
                         && bd.hasBeanClass() && bd.getBeanClass() == host;
+                WeakReference<Object> observed = trace == null ? null : trace.initialized.get(name);
                 boolean direct = host == bean.getClass() && !AopUtils.isAopProxy(bean)
+                        && (observed == null || observed.get() == bean)
                         && !Proxy.isProxyClass(host)
                         && (ClassUtils.getUserClass(host) == host || registeredClass);
                 String origin = direct ? "singleton" : "proxy-target";
+                if (trace != null && trace.sawTarget(observed, bean, host)) origin = "observed-target";
                 boolean initializing = InitializingBean.class.isAssignableFrom(host);
                 if (initializing && !managed(bd, "afterPropertiesSet")) {
                     add(name, host, "init", "afterPropertiesSet", "interface", origin, null);
+                } else if (!initializing && bean instanceof InitializingBean) {
+                    // An introduction on the wrapper says nothing about
+                    // the target's contract at initialization time.
+                    add(name, host, "init", "afterPropertiesSet", "interface", "wrapper-interface", null);
                 }
                 String[] names;
                 try {

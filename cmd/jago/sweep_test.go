@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -37,7 +38,7 @@ func TestLifecycleSummaryAndExit(t *testing.T) {
 	if err := json.Unmarshal(data, &summary); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(summary.Lifecycle, []sweep.LifecycleSummary{{Config: "legacy", Problems: 1}}) {
+	if !reflect.DeepEqual(summary.Lifecycle, []sweep.LifecycleSummary{{Config: "legacy", Problems: 1}}) {
 		t.Fatalf("summary hid legacy facts: %+v", summary)
 	}
 	if err := runSweep(args); err != nil {
@@ -113,6 +114,7 @@ func TestLifecycleBoot(t *testing.T) {
 				t.Fatal("two sweeps of the same jar and recording differed")
 			}
 			var report struct {
+				Summary   sweep.Summary               `json:"summary"`
 				Lifecycle []sweep.LifecycleComparison `json:"lifecycle"`
 			}
 			if err := json.Unmarshal(data, &report); err != nil {
@@ -142,7 +144,7 @@ func TestLifecycleBoot(t *testing.T) {
 			if !slices.Equal(got, want) {
 				t.Errorf("registrations %v differ from round 16 dispatches %v", got, want)
 			}
-			t.Logf("%d matched, %d unconfirmed callbacks, %d outside scope, %d unresolved hosts", len(got), len(life.Unconfirmed), life.OutsideScope, len(life.Unresolved))
+			t.Logf("lifecycle counts %+v", report.Summary.Lifecycle)
 		})
 	}
 }

@@ -4,17 +4,29 @@ package seed;
 
 import jakarta.annotation.PostConstruct;
 import java.lang.reflect.Proxy;
+import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Transactional;
 
 @Configuration
+@EnableTransactionManagement
+@EnableAsync
+@EnableCaching
 public class LifecycleConfig implements InitializingBean {
     private int initialized;
     public void afterPropertiesSet() { initialized++; }
@@ -37,6 +49,39 @@ public class LifecycleConfig implements InitializingBean {
         private int n;
         public void afterPropertiesSet() { n++; }
         public int calls() { return n; }
+    }
+
+    // No target lifecycle contract. Only the post-processor's wrapper
+    // exposes InitializingBean.
+    public static final class Added implements Counter {
+        public int calls() { return 0; }
+    }
+
+    public static class Exposed implements Counter, InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+        @Transactional public int calls() { return n; }
+    }
+
+    public static class Cg implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+        public void start() {
+            if (n != 1) throw new IllegalStateException("missing interface init");
+            n++;
+        }
+        @Cacheable("fixture") public int cached() { return n; }
+    }
+
+    public static class Worker implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+        @Async public void work() {}
+    }
+
+    public static class CgFactory implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
     }
 
     private static Counter proxy(Counter target) {
@@ -62,6 +107,28 @@ public class LifecycleConfig implements InitializingBean {
     @Bean
     Counter factoryProxy() { return proxy(new Hidden()); }
 
+    @Bean
+    Counter addedInterface() { return new Added(); }
+
+    @Bean
+    Counter exposedProxy() { return new Exposed(); }
+
+    @Bean
+    ConcurrentMapCacheManager cacheManager() { return new ConcurrentMapCacheManager("fixture"); }
+
+    @Bean(initMethod = "start")
+    Cg cglibWrapped() { return new Cg(); }
+
+    @Bean
+    Worker asyncWorker() { return new Worker(); }
+
+    @Bean
+    CgFactory cglibFactory() {
+        ProxyFactory factory = new ProxyFactory(new CgFactory());
+        factory.setProxyTargetClass(true);
+        return (CgFactory) factory.getProxy();
+    }
+
     @Bean(initMethod = "init")
     PrivateInit privateInit() { return new PrivateInit(); }
 
@@ -70,6 +137,11 @@ public class LifecycleConfig implements InitializingBean {
         return new BeanPostProcessor() {
             @Override
             public Object postProcessAfterInitialization(Object bean, String name) {
+                if (bean instanceof Added) {
+                    ProxyFactory wrapper = new ProxyFactory(bean);
+                    wrapper.addInterface(InitializingBean.class);
+                    return wrapper.getProxy();
+                }
                 return bean instanceof Target target ? proxy(target) : bean;
             }
         };
@@ -77,13 +149,33 @@ public class LifecycleConfig implements InitializingBean {
 
     @Bean
     ApplicationRunner checkLifecycle(@Qualifier("proxiedCounter") Counter counter,
-            @Qualifier("factoryProxy") Counter factory, PrivateInit direct, DefaultListableBeanFactory beans) {
+            @Qualifier("factoryProxy") Counter factory, @Qualifier("addedInterface") Counter added,
+            @Qualifier("exposedProxy") Counter exposed, Cg cached, Worker worker, CgFactory factoryClass,
+            PrivateInit direct, DefaultListableBeanFactory beans) {
         return args -> {
             if (getClass() == LifecycleConfig.class || initialized != 1
                     || !Proxy.isProxyClass(counter.getClass()) || counter instanceof InitializingBean
                     || !Proxy.isProxyClass(factory.getClass()) || factory instanceof InitializingBean
                     || counter.calls() != 2 || factory.calls() != 0 || direct.n != 1) {
                 throw new IllegalStateException("wrong proxy exposure or initialization count");
+            }
+            if (!Proxy.isProxyClass(added.getClass()) || !(added instanceof InitializingBean)
+                    || !(AopProxyUtils.getSingletonTarget(added) instanceof Added)) {
+                throw new IllegalStateException("wrapper did not introduce InitializingBean");
+            }
+            if (!AopUtils.isJdkDynamicProxy(exposed) || !(exposed instanceof InitializingBean)
+                    || ((Exposed) AopProxyUtils.getSingletonTarget(exposed)).n != 1) {
+                throw new IllegalStateException("expected initialized transaction target and JDK proxy");
+            }
+            if (!AopUtils.isCglibProxy(cached) || ((Cg) AopProxyUtils.getSingletonTarget(cached)).n != 2) {
+                throw new IllegalStateException("expected both init methods before cache proxy");
+            }
+            if (!AopUtils.isCglibProxy(worker) || ((Worker) AopProxyUtils.getSingletonTarget(worker)).n != 1) {
+                throw new IllegalStateException("expected initialized async target");
+            }
+            if (!AopUtils.isCglibProxy(factoryClass)
+                    || ((CgFactory) AopProxyUtils.getSingletonTarget(factoryClass)).n != 1) {
+                throw new IllegalStateException("expected init via factory proxy");
             }
             beans.registerDisposableBean("directDestroy", new Direct());
         };

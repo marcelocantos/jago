@@ -22,7 +22,7 @@ tar -xf "$work/source.tar" -C "$work/source"
     export GOWORK=off GOMAXPROCS=2 TMPDIR="$work"
     export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2"
     export GRADLE_OPTS="-Dorg.gradle.workers.max=2"
-    export JAGO_LIFECYCLE_INPUTS="$JAGO_INPUTS"
+    export JAGO_LIFECYCLE_INPUTS="$JAGO_INPUTS" JAGO_SPRING5_INPUTS="$JAGO_INPUTS"
     go vet -p 2 ./internal/sweep ./internal/witness ./internal/build ./cmd/jago
     go test -p 1 -count=1 -v -timeout 30m ./internal/sweep
     go test -p 1 -count=1 -v -timeout 30m -run '^TestLifecycle' ./internal/witness ./internal/build ./cmd/jago

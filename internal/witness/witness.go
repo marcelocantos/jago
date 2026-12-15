@@ -94,8 +94,8 @@ type Callback struct {
 	Phase  string `json:"phase"`
 	Method string `json:"method"`
 	Source string `json:"source"`
-	// Only a direct singleton establishes the host for init inferred
-	// at readiness. A proxy target may never have been initialized.
+	// A proxy target requires matching object identity across initialization.
+	// Merely exposing the interface on a wrapper cannot confirm it.
 	InitOrigin string `json:"init_origin,omitempty"`
 	// Annotation is the unique active annotation on a checked method.
 	Annotation string `json:"annotation,omitempty"`
@@ -389,5 +389,7 @@ func build(javac, dir, classpath string, sets []string) error {
 	if err := os.MkdirAll(meta, 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(meta, "spring.factories"), []byte("org.springframework.context.ApplicationListener=jago.witness.Witness\n"), 0o644)
+	const factories = "org.springframework.context.ApplicationListener=jago.witness.Witness\n" +
+		"org.springframework.context.ApplicationContextInitializer=jago.witness.Witness$ObserveInit\n"
+	return os.WriteFile(filepath.Join(meta, "spring.factories"), []byte(factories), 0o644)
 }

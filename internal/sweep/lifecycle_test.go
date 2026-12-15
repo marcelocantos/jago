@@ -4,6 +4,7 @@
 package sweep
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 
@@ -121,7 +122,7 @@ func TestLifecyclePartialMatchOnSameHost(t *testing.T) {
 		{Class: "app/A", Role: preDestroy},
 		{Class: "lib/D", Role: beanAnnotation, Phase: "destroy", Method: "close"},
 	}
-	if !slices.Equal(got.Unconfirmed, want) || got.summary() != (LifecycleSummary{Config: "partial", Matched: 2, Unconfirmed: 2}) {
+	if !slices.Equal(got.Unconfirmed, want) || !reflect.DeepEqual(got.summary(), LifecycleSummary{Config: "partial", Matched: 2, Unconfirmed: 2}) {
 		t.Fatalf("partial matches hid a callback: %+v", got)
 	}
 }
@@ -148,7 +149,9 @@ func TestLifecycleProvenance(t *testing.T) {
 		{Class: "app/Hidden", Role: initializing},
 		{Class: "app/Hidden", Role: beanAnnotation, Phase: "init", Method: "start"},
 	}
-	if !slices.Equal(got.Unconfirmed, want) || got.summary() != (LifecycleSummary{Config: "provenance", Matched: 1, Uncertain: 4, Unconfirmed: 3}) {
+	summary := LifecycleSummary{Config: "provenance", Matched: 1, Uncertain: 4, Unconfirmed: 3,
+		UncertainByReason: map[string]int{"proxy-target": 2, "unknown-init-origin": 1, "annotation-identity": 1}}
+	if !slices.Equal(got.Unconfirmed, want) || !reflect.DeepEqual(got.summary(), summary) {
 		t.Fatalf("unsupported confirmation: %+v", got)
 	}
 }

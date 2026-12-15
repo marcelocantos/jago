@@ -154,7 +154,7 @@ func TestSightingBeforeTheWindowIsNotUsed(t *testing.T) {
 func TestEarlySightingOfTheValueStillBoundsIt(t *testing.T) {
 	n := noiseUs(t)
 	c := fixture(id4, us4)
-	at, _ := InstantOf(us4)
+	at, _ := time.Parse(time.RFC3339Nano, us4)
 	c.SQL[1].At = stampOf(at.Add(-2 * time.Second))
 	rep := CompareCase(fixture(id1, us1), c, n, opts)
 	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Leniencies), "first saw it on sql/0") {
@@ -253,10 +253,11 @@ func TestRepeatRecordingErrorFailsCase(t *testing.T) {
 func TestUnrelatedEventsCannotBoundInstant(t *testing.T) {
 	makeRun := func(id, ts string) *model.Case {
 		c := exact(locked(id, ts))
-		at, _ := InstantOf(ts)
+		at, _ := time.Parse(time.RFC3339Nano, ts)
 		c.SQL = append(c.SQL, model.Statement{Seq: 9, Step: 0, Tx: 9, Kind: "write",
-			SQL: "UPDATE elsewhere SET n = n + 1", At: stampOf(at.Add(-time.Millisecond))})
+			SQL: "UPDATE elsewhere SET n = n + 1", Tags: []string{"UPDATE 1"}, At: stampOf(at.Add(-time.Millisecond))})
 		c.Tx = append(c.Tx, model.Tx{ID: 9, Step: 0, Statements: []int{9}})
+		c.Messages[0].Timestamp = stampOf(at.Add(3 * time.Millisecond))
 		return c
 	}
 	for _, group := range []bool{false, true} {
@@ -274,12 +275,15 @@ func TestUnrelatedEventsCannotBoundInstant(t *testing.T) {
 		if group && got != nil || !group && (got == nil || !strings.Contains(got.Text, "FOR UPDATE")) {
 			t.Errorf("group=%v: unrelated transaction or overlapping request bounded the instant: %+v", group, got)
 		}
+		if got := timeEntry(t, n, "message/0/timestamp").After; got != nil {
+			t.Errorf("group=%v: standalone broker timestamp has no transaction provenance: %+v", group, got)
+		}
 	}
 }
 
 func TestVerifiedBindOutranksInferredBound(t *testing.T) {
 	c := locked(id4, us4)
-	at, _ := InstantOf(us4)
+	at, _ := time.Parse(time.RFC3339Nano, us4)
 	c.SQL[1].At = stampOf(at.Add(-4 * time.Millisecond))
 	c.SQL[2].At = stampOf(at.Add(-7 * time.Millisecond))
 	c.Outbound[0].At = stampOf(at.Add(-4 * time.Millisecond))

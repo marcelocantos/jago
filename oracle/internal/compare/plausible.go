@@ -37,12 +37,12 @@ type precisionObs struct {
 func (cc *caseCheck) members(i int) []NoisePos {
 	e := cc.idx.entries[i]
 	if e.Kind != model.NoiseCorrelate || e.Group == 0 {
-		return []NoisePos{{e.Channel, e.Path}}
+		return []NoisePos{{e.Channel, e.Path, e.Token}}
 	}
 	var out []NoisePos
 	for _, f := range cc.idx.entries {
 		if f.Kind == model.NoiseCorrelate && f.Group == e.Group {
-			out = append(out, NoisePos{f.Channel, f.Path})
+			out = append(out, NoisePos{f.Channel, f.Path, f.Token})
 		}
 	}
 	return out
@@ -150,7 +150,7 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 		// difference is reported where it is (the third review's finding
 		// 8: a sighting before the request inverted the window and named a
 		// spurious instant first).
-		seen, where, early, ok2 := firstSeenFrom(cc.cv, cc.members(i), lo)
+		seen, where, early, ok2 := firstSeenFrom(cc.cv, cc.members(i), lo, v)
 		early = dedupe(early)
 		if !ok2 {
 			l.Check = fmt.Sprintf("not checked against a window: every sighting on the candidate's run (%s) precedes %s (%s), so the positions do not hold the value the reference generated there%s",

@@ -137,15 +137,35 @@ func TestSightingBeforeTheWindowIsNotUsed(t *testing.T) {
 	if rep.Differences[0].Channel != model.ChanSQL {
 		t.Fatalf("the extra statement must be named first: %+v", rep.Differences)
 	}
-	skipped := false
+	sighted := false
 	for _, l := range rep.Leniencies {
 		if strings.HasPrefix(l.Residual, "window -") {
 			t.Errorf("a negative window was used: %+v", l)
 		}
-		skipped = skipped || (l.Path == "/0/body/value/createdAt" && strings.Contains(l.Check, "sightings before the window opened were not used (sql/0"))
+		sighted = sighted || (l.Path == "/0/body/value/createdAt" && strings.Contains(l.Check, "first saw it on http/0"))
 	}
-	if !skipped {
-		t.Errorf("the leniency must say which sighting was left out: %+v", rep.Leniencies)
+	if !sighted {
+		t.Errorf("the window must be bounded by a position that holds the value (http/0), not the shifted sql/0: %+v", rep.Leniencies)
+	}
+}
+
+// TestEarlySightingOfTheValueIsNotUsed: a position that does hold the
+// value but was seen before the window opened is left out and named.
+func TestEarlySightingOfTheValueIsNotUsed(t *testing.T) {
+	n := noiseUs(t)
+	c := fixture(id4, us4)
+	at, _ := time.Parse(time.RFC3339Nano, us4)
+	c.SQL[1].At = at.Add(-2 * time.Second).UTC().Format(time.RFC3339Nano)
+	rep := CompareCase(fixture(id1, us1), c, n, opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("an early sighting alone is not a difference here: %+v", rep.Differences)
+	}
+	named := false
+	for _, l := range rep.Leniencies {
+		named = named || (l.Path == "/0/body/value/createdAt" && strings.Contains(l.Check, "sightings before the window opened were not used (sql/0"))
+	}
+	if !named {
+		t.Errorf("the leniency must name the sighting it left out: %+v", rep.Leniencies)
 	}
 }
 
@@ -182,6 +202,33 @@ func TestRequestDerivedUUIDFails(t *testing.T) {
 	}
 	if p := sharedTail(4); p < 0.01 {
 		t.Errorf("4 shared digits are ordinary: p=%g", p)
+	}
+}
+
+// TestShiftedPositionIsNotASighting: the fixture's
+// stand-negative-hybrid-read.yaml ran one statement more at start-up, so
+// every SQL position of the reference held the statement before it; the
+// insert's position held the locking read, inside the window, and its
+// sighting made the instant look late, named first on http. Only
+// positions that hold the value are sightings of it.
+func TestShiftedPositionIsNotASighting(t *testing.T) {
+	n, errs := DeriveNoise(exact(locked(id1, us1)), []*model.Case{exact(locked(id2, us2)), exact(locked(id3, us3))}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	c := exact(locked(id4, us4))
+	at, _ := time.Parse(time.RFC3339Nano, us4)
+	c.SQL = append([]model.Statement{{Seq: 0, Step: -1, Tx: 9, Kind: "read", SQL: "select current_catalog, count(*) from accounts",
+		Tags: []string{"SELECT 1"}, At: at.Add(-2 * time.Second).UTC().Format(time.RFC3339Nano)}}, c.SQL...)
+	c.Tx = append(c.Tx, model.Tx{ID: 9, Step: -1, Implicit: true, Outcome: "commit", Statements: []int{0}})
+	rep := CompareCase(exact(locked(id1, us1)), c, n, opts)
+	if rep.Result != model.ResultFail || rep.Differences[0].Channel != model.ChanSQL {
+		t.Fatalf("the extra statement must be named first: %s %+v", rep.Result, rep.Differences)
+	}
+	for _, d := range rep.Differences {
+		if d.Channel == model.ChanHTTP {
+			t.Fatalf("a spurious instant difference is reported: %+v", rep.Differences)
+		}
 	}
 }
 

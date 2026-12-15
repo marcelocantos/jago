@@ -4,7 +4,6 @@
 package main
 
 import (
-	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -92,8 +91,15 @@ func witnessedBeans(files []string, jar string, anyBuild bool) (*sweep.Facts, er
 	out := &sweep.Facts{}
 	digest := ""
 	if len(files) > 0 && !anyBuild {
-		if data, err := os.ReadFile(jar); err == nil {
-			digest = fmt.Sprintf("%x", sha256.Sum256(data))
+		info, err := os.Stat(jar)
+		if err != nil {
+			return nil, err
+		}
+		if !info.IsDir() {
+			digest, err = witness.JarSHA256(jar)
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	for _, file := range files {
@@ -106,7 +112,10 @@ func witnessedBeans(files []string, jar string, anyBuild bool) (*sweep.Facts, er
 			return nil, fmt.Errorf("%s: %w", file, err)
 		}
 		// Facts describe the jar they were recorded from.
-		if digest != "" && facts.JarSHA256 != "" && facts.JarSHA256 != digest {
+		if digest != "" && facts.JarSHA256 == "" {
+			return nil, fmt.Errorf("%s has no jar SHA-256: boot this jar with jago witness, or pass -facts-from-another-build", file)
+		}
+		if digest != "" && facts.JarSHA256 != digest {
 			return nil, fmt.Errorf("%s was recorded from a jar with SHA-256 %s, not from %s (%s): boot this jar with jago witness, or pass -facts-from-another-build", file, facts.JarSHA256, jar, digest)
 		}
 		config := facts.Config

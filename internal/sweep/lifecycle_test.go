@@ -71,12 +71,12 @@ func TestLifecycleRoles(t *testing.T) {
 	}
 	boot := Boot{Config: "one", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
 		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PreDestroy", Phase: "destroy", Method: "stop"},
-		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
-		{Class: "app.B", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
+		{Class: "app.A", Source: "annotation", InitOrigin: "observed-singleton", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
+		{Class: "app.B", Source: "annotation", InitOrigin: "observed-singleton", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "start"},
 		{Class: "app.B", Bean: "b", Source: "interface", Phase: "destroy", Method: "destroy"},
-		{Class: "app.C", Bean: "c", Source: "interface", InitOrigin: "singleton", Phase: "init", Method: "afterPropertiesSet"},
+		{Class: "app.C", Bean: "c", Source: "interface", InitOrigin: "observed-singleton", Phase: "init", Method: "afterPropertiesSet"},
 		{Class: "lib.D", Bean: "d", Source: "adapter", Phase: "destroy", Method: "close"},
-		{Class: "lib.D", Bean: "e", Source: "definition", InitOrigin: "singleton", Phase: "init", Method: "init"},
+		{Class: "lib.D", Bean: "e", Source: "definition", InitOrigin: "observed-singleton", Phase: "init", Method: "init"},
 		{Class: "framework.Base", Bean: "base", Source: "adapter", Phase: "destroy", Method: "close"},
 		{Class: "generated.Proxy", Bean: "proxy", Source: "adapter", Phase: "destroy", Method: "close"},
 	}}}
@@ -114,8 +114,8 @@ func TestLifecyclePartialMatchOnSameHost(t *testing.T) {
 		{Class: "lib/D", Kind: "lifecycle", Via: []string{beanAnnotation}},
 	}
 	boot := Boot{Config: "partial", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
-		{Class: "app.A", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "init"},
-		{Class: "lib.D", Bean: "d", Source: "definition", InitOrigin: "singleton", Phase: "init", Method: "start"},
+		{Class: "app.A", Source: "annotation", InitOrigin: "observed-singleton", Annotation: "jakarta.annotation.PostConstruct", Phase: "init", Method: "init"},
+		{Class: "lib.D", Bean: "d", Source: "definition", InitOrigin: "observed-singleton", Phase: "init", Method: "start"},
 	}}}
 	got := s.compareLifecycle(participants, boot)
 	want := []ExpectedCallback{
@@ -137,7 +137,7 @@ func TestLifecycleProvenance(t *testing.T) {
 		{Class: "app/Hidden", Kind: "lifecycle", Via: []string{initializing, beanAnnotation}},
 	}
 	boot := Boot{Config: "provenance", Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
-		{Class: "app.A", Source: "annotation", Phase: "init", Method: "init", Annotation: "javax.annotation.PostConstruct"},
+		{Class: "app.A", Source: "annotation", InitOrigin: "observed-singleton", Phase: "init", Method: "init", Annotation: "javax.annotation.PostConstruct"},
 		{Class: "app.A", Source: "annotation", Phase: "init", Method: "other"},
 		{Class: "app.Hidden", Bean: "factoryProxy", Source: "interface", Phase: "init", Method: "afterPropertiesSet", InitOrigin: "proxy-target"},
 		{Class: "app.Hidden", Bean: "wrapped", Source: "definition", Phase: "init", Method: "start", InitOrigin: "proxy-target"},
@@ -153,5 +153,38 @@ func TestLifecycleProvenance(t *testing.T) {
 		UncertainByReason: map[string]int{"proxy-target": 2, "unknown-init-origin": 1, "annotation-identity": 1}}
 	if !slices.Equal(got.Unconfirmed, want) || !reflect.DeepEqual(got.summary(), summary) {
 		t.Fatalf("unsupported confirmation: %+v", got)
+	}
+}
+
+func TestLifecycleRequiresPositiveInitIdentity(t *testing.T) {
+	s := &sweeper{
+		kept:      map[string]bool{"app/A": true},
+		lifecycle: map[string][]factoryCallback{"app/A": {{"init", "start"}}},
+	}
+	participants := []Participant{{
+		Class: "app/A", Kind: "lifecycle", Kinds: []string{"annotated-callback"},
+		Via: []string{initializing, beanAnnotation, postConstruct},
+	}}
+	for _, tc := range []struct{ origin, reason string }{
+		{"", "unknown-init-origin"}, {"unrecognized", "unknown-init-origin"},
+		{"singleton", "legacy-singleton"},
+		{"missing-init-observer", "missing-init-observer"},
+		{"missing-init-observation", "missing-init-observation"},
+		{"incomplete-init-observation", "incomplete-init-observation"},
+		{"cleared-init-observation", "cleared-init-observation"},
+		{"ambiguous-init-observation", "ambiguous-init-observation"},
+		{"init-identity-changed", "init-identity-changed"},
+		{"exposed-identity-changed", "exposed-identity-changed"},
+	} {
+		boot := Boot{Lifecycle: &witness.Lifecycle{Problems: []string{}, Callbacks: []witness.Callback{
+			{Class: "app.A", Bean: "a", Source: "interface", Phase: "init", Method: "afterPropertiesSet", InitOrigin: tc.origin},
+			{Class: "app.A", Bean: "a", Source: "definition", Phase: "init", Method: "start", InitOrigin: tc.origin},
+			{Class: "app.A", Source: "annotation", Phase: "init", Method: "init", Annotation: "jakarta.annotation.PostConstruct", InitOrigin: tc.origin},
+		}}}
+		got := s.compareLifecycle(participants, boot)
+		want := LifecycleSummary{Uncertain: 3, Unconfirmed: 3, UncertainByReason: map[string]int{tc.reason: 3}}
+		if !reflect.DeepEqual(got.summary(), want) {
+			t.Errorf("origin %q: %+v, want %+v", tc.origin, got, want)
+		}
 	}
 }

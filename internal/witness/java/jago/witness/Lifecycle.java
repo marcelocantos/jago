@@ -8,6 +8,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -37,29 +38,45 @@ final class Lifecycle {
     // A FactoryBean product can receive after without before, so it must
     // never supply a new observation by itself.
     static final class InitTrace implements BeanPostProcessor {
-        private final Map<String, WeakReference<Object>> before = new ConcurrentHashMap<>();
-        private final Map<String, WeakReference<Object>> initialized = new ConcurrentHashMap<>();
+        private enum State { BEFORE, PAIRED, CHANGED }
+        private record Observation(WeakReference<Object> ref, State state) {}
+        private final Map<String, Observation> observations = new ConcurrentHashMap<>();
 
         @Override
         public Object postProcessBeforeInitialization(Object bean, String name) {
-            initialized.remove(name);
-            before.put(name, new WeakReference<>(bean));
+            observations.put(name, new Observation(new WeakReference<>(bean), State.BEFORE));
             return bean;
         }
 
         @Override
         public Object postProcessAfterInitialization(Object bean, String name) {
-            WeakReference<Object> ref = before.remove(name);
-            if (ref != null && ref.get() == bean) initialized.put(name, ref);
+            observations.computeIfPresent(name, (key, seen) -> {
+                if (seen.state() != State.BEFORE) return seen;
+                return new Observation(seen.ref(), seen.ref().get() == bean ? State.PAIRED : State.CHANGED);
+            });
             return bean;
         }
 
-        boolean sawTarget(WeakReference<Object> ref, Object exposed, Class<?> host) {
-            if (ref == null || !AopUtils.isAopProxy(exposed)) return false;
+        String origin(String name, Object exposed, Class<?> host, boolean registeredClass) {
+            Observation seen = observations.get(name);
+            if (seen == null) return "missing-init-observation";
+            if (seen.state() == State.CHANGED) return "init-identity-changed";
+            if (seen.state() != State.PAIRED) return "incomplete-init-observation";
+            Object initialized = seen.ref().get();
+            if (initialized == null) return "cleared-init-observation";
+            if (!AopUtils.isAopProxy(exposed)) {
+                if (initialized != exposed) return "exposed-identity-changed";
+                if (host == exposed.getClass() && !Proxy.isProxyClass(host)
+                        && (ClassUtils.getUserClass(host) == host || registeredClass)) {
+                    return "observed-singleton";
+                }
+                return "proxy-target";
+            }
             Object target = AopProxyUtils.getSingletonTarget(exposed);
-            return target != null && ref.get() == target && target.getClass() == host
+            if (target == initialized && target.getClass() == host
                     && !AopUtils.isAopProxy(target) && !Proxy.isProxyClass(host)
-                    && ClassUtils.getUserClass(host) == host;
+                    && ClassUtils.getUserClass(host) == host) return "observed-target";
+            return "proxy-target";
         }
     }
 
@@ -150,6 +167,7 @@ final class Lifecycle {
         for (Object processor : bf.getBeanPostProcessors()) {
             if (processor instanceof InitTrace observer) trace = observer;
         }
+        Map<Class<?>, String> annotationOrigins = new HashMap<>();
         for (String name : factory.getBeanDefinitionNames()) {
             try {
                 Object bean = bf.getSingleton(name);
@@ -164,13 +182,11 @@ final class Lifecycle {
                 // definition, as well as identity with the exposed class.
                 boolean registeredClass = bd.getFactoryMethodName() == null
                         && bd.hasBeanClass() && bd.getBeanClass() == host;
-                WeakReference<Object> observed = trace == null ? null : trace.initialized.get(name);
-                boolean direct = host == bean.getClass() && !AopUtils.isAopProxy(bean)
-                        && (observed == null || observed.get() == bean)
-                        && !Proxy.isProxyClass(host)
-                        && (ClassUtils.getUserClass(host) == host || registeredClass);
-                String origin = direct ? "singleton" : "proxy-target";
-                if (trace != null && trace.sawTarget(observed, bean, host)) origin = "observed-target";
+                String origin = trace == null ? "missing-init-observer"
+                        : trace.origin(name, bean, host, registeredClass);
+                // Class-scoped annotation metadata cannot select among
+                // multiple beans. Never borrow another instance's proof.
+                annotationOrigins.merge(host, origin, (a, b) -> "ambiguous-init-observation");
                 boolean initializing = InitializingBean.class.isAssignableFrom(host);
                 if (initializing && !managed(bd, "afterPropertiesSet")) {
                     add(name, host, "init", "afterPropertiesSet", "interface", origin, null);
@@ -207,8 +223,11 @@ final class Lifecycle {
                         for (Object item : checked) {
                             Method method = (Method) field(item, "method");
                             // Spring keeps this metadata per class, not per bean.
-                            add("", (Class<?>) entry.getKey(), phase, method.getName(), "annotation",
-                                    null, annotation(processor, phase, method));
+                            Class<?> host = (Class<?>) entry.getKey();
+                            String origin = phase.equals("init")
+                                    ? annotationOrigins.getOrDefault(host, "missing-init-observation") : null;
+                            add("", host, phase, method.getName(), "annotation",
+                                    origin, annotation(processor, phase, method));
                         }
                     }
                 }

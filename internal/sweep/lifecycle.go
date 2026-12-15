@@ -96,16 +96,12 @@ const (
 	legacyPreDestroy    = "javax/annotation/PreDestroy"
 )
 
-// The recording alone determines which role it can confirm. Never pick
-// a plausible role from the static participant. An empty role means the
-// provenance is uncertain, including recordings predating this evidence.
+// The recording alone identifies the candidate role. Never pick a
+// plausible role from the static participant.
 func lifecycleRole(c witness.Callback) (kind, role string) {
 	switch c.Source {
 	case "interface":
 		if c.Phase == "init" && c.Method == "afterPropertiesSet" {
-			if c.InitOrigin != "singleton" && c.InitOrigin != "observed-target" {
-				return "lifecycle", ""
-			}
 			return "lifecycle", initializing
 		}
 		if c.Phase == "destroy" && c.Method == "destroy" {
@@ -122,9 +118,6 @@ func lifecycleRole(c witness.Callback) (kind, role string) {
 		}
 	case "definition":
 		if c.Phase == "init" {
-			if c.InitOrigin != "singleton" && c.InitOrigin != "observed-target" {
-				return "lifecycle", ""
-			}
 			return "lifecycle", beanAnnotation
 		}
 	case "adapter":
@@ -133,6 +126,29 @@ func lifecycleRole(c witness.Callback) (kind, role string) {
 		}
 	}
 	return "", ""
+}
+
+// The same positive identity requirement applies to every init source.
+// Older "singleton" rows also covered beans the observer never saw.
+func lifecycleUncertainty(c witness.Callback, role string) string {
+	if role == "" {
+		return "annotation-identity"
+	}
+	if c.Phase != "init" {
+		return ""
+	}
+	switch c.InitOrigin {
+	case "observed-singleton", "observed-target":
+		return ""
+	case "singleton":
+		return "legacy-singleton"
+	case "proxy-target", "wrapper-interface", "missing-init-observer", "missing-init-observation",
+		"incomplete-init-observation", "cleared-init-observation", "ambiguous-init-observation",
+		"init-identity-changed", "exposed-identity-changed":
+		return c.InitOrigin
+	default:
+		return "unknown-init-origin"
+	}
 }
 
 func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) LifecycleComparison {
@@ -177,22 +193,14 @@ func (s *sweeper) compareLifecycle(participants []Participant, boot Boot) Lifecy
 			continue
 		}
 		p, found := byClass[c.Class]
-		row := Registration{Callback: c, ExpectedKind: kind}
+		row := Registration{Callback: c, ExpectedKind: kind, Uncertainty: lifecycleUncertainty(c, role)}
 		key := ExpectedCallback{Class: c.Class, Role: role}
 		if key.Role == beanAnnotation {
 			key.Phase, key.Method = c.Phase, c.Method
 		}
 		switch {
-		case role == "":
+		case row.Uncertainty != "":
 			row.Status = "uncertain"
-			switch {
-			case c.Source == "annotation":
-				row.Uncertainty = "annotation-identity"
-			case c.InitOrigin == "proxy-target", c.InitOrigin == "wrapper-interface":
-				row.Uncertainty = c.InitOrigin
-			default:
-				row.Uncertainty = "unknown-init-origin"
-			}
 		case !found:
 			row.Status = "missing-participant"
 		case p.Kind != kind && !slices.Contains(p.Kinds, kind):

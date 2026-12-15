@@ -94,8 +94,8 @@ type Callback struct {
 	Phase  string `json:"phase"`
 	Method string `json:"method"`
 	Source string `json:"source"`
-	// A proxy target requires matching object identity across initialization.
-	// Merely exposing the interface on a wrapper cannot confirm it.
+	// Every init needs paired observations of the exact singleton or proxy
+	// target. Otherwise this records why the identity is uncertain.
 	InitOrigin string `json:"init_origin,omitempty"`
 	// Annotation is the unique active annotation on a checked method.
 	Annotation string `json:"annotation,omitempty"`

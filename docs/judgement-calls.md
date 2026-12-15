@@ -3140,6 +3140,31 @@ the observer may hide it. Removing the observer is inexpensive and
 would restore those false negatives. The additional processor can
 itself be observed by applications that inspect the processor chain.
 
+**Correction after cv 4195.** Grok 4.7 reproduced cv 4183 on e7f4f1af
+in cv 4193, then showed that a dropped observation could confirm a
+replacement singleton. The relay processor let Spring initialize Other
+and exposed a fresh Raw. The earlier witness treated absence of an
+observation as agreement. Keeping that fallback for ordinary classes
+would preserve the same error for any processor order.
+
+Require paired before and after observations of the same object, then
+compare that object by identity with the exposed singleton or its one
+non-proxy target. Only observed-singleton and observed-target qualify
+for init. Record changes of identity, incomplete pairs, cleared references
+and missing evidence as uncertainty. The fixture checks the relay, a
+replacement ahead of the observer and a manually registered singleton.
+The sweep also requires this evidence for annotation init registrations.
+With only class metadata it declines to pick among multiple beans of the
+same class. Old singleton labels and annotation rows without identity
+need a fresh boot. Reverting the new labels is cheap but would admit
+unverifiable saved facts again.
+
+The same audit found that sweep accepted a missing recorded jar digest
+or silently skipped a failed digest read. Require a digest for jar inputs
+unless the caller explicitly allows facts from another build. Class
+directories still have no jar identity. This is a local CLI check and
+does not change the facts format.
+
 **Rule.** Only evidence of known origin can discharge the identity it
 names. Each boot has its own set of static obligations. A participant key contains the class
 and registration role. A factory key also contains the phase and method.
@@ -3157,8 +3182,8 @@ The frozen dispatch trace and the original service jars are unchanged.
 
 **Container evidence.** At root ApplicationReadyEvent, read existing
 singleton definitions, checked annotation metadata and registered
-disposals. Without an initialization observation a proxy target is
-only a possible host. Keep that row uncertain even if it exposes InitializingBean.
+disposals. Without an initialization observation any singleton or proxy
+target is only a possible host. Keep that row uncertain even if it exposes InitializingBean.
 Both proxy histories look alike at readiness. The fixture checks that
 post-processing follows two init calls and a factory proxy hides a target
 that received none. cv 4167 also showed why an enhanced subclass
@@ -3194,7 +3219,9 @@ informational. No negative inference is drawn from incomplete recordings.
 
 The static annotation and interface lists expose roles only. They do
 not distinguish multiple methods with the same role or prove which
-method ran. Annotation metadata is class-scoped. A proxy without a
+method ran. The processor observes two points in the chain. It cannot
+detect a substitution and restoration of the original object entirely
+between those points. Annotation metadata is class-scoped. A proxy without a
 recoverable target and wrappers from non-Spring post-processors can still
 hide target initialization. The witness cannot enumerate inner bean
 init methods from the top-level singleton registry. It misses other

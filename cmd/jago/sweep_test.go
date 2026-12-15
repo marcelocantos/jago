@@ -19,6 +19,23 @@ import (
 	"github.com/marcelocantos/jago/internal/witness"
 )
 
+func TestLifecycleRequiresRecordedJarIdentity(t *testing.T) {
+	dir := t.TempDir()
+	jar, facts := filepath.Join(dir, "app.jar"), filepath.Join(dir, "boot.json")
+	if err := os.WriteFile(jar, []byte("jar input"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(facts, []byte(`{"lifecycle":{"callbacks":[],"problems":[]}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := witnessedBeans([]string{facts}, jar, false); err == nil || !strings.Contains(err.Error(), "no jar SHA-256") {
+		t.Fatalf("missing jar identity: %v", err)
+	}
+	if _, err := witnessedBeans([]string{facts}, jar, true); err != nil {
+		t.Fatalf("explicit cross-build comparison: %v", err)
+	}
+}
+
 func TestLifecycleSummaryAndExit(t *testing.T) {
 	dir := t.TempDir()
 	facts := filepath.Join(dir, "legacy.json")

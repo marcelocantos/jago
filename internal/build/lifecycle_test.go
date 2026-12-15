@@ -45,8 +45,9 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 		}
 	}
 	want := []witness.Callback{
-		{Class: prefix + "PrivateInit", Phase: "init", Method: "init", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct"},
+		{Class: prefix + "PrivateInit", Phase: "init", Method: "init", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct", InitOrigin: "observed-singleton"},
 		{Class: prefix + "Added", Bean: "addedInterface", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "wrapper-interface"},
+		{Class: prefix + "Early", Bean: "ahead", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "init-identity-changed"},
 		{Class: prefix + "Worker", Bean: "asyncWorker", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "observed-target"},
 		{Class: prefix + "CgFactory", Bean: "cglibFactory", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "proxy-target"},
 		{Class: prefix + "Cg", Bean: "cglibWrapped", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "observed-target"},
@@ -54,9 +55,11 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 		{Class: prefix + "Direct", Bean: "directDestroy", Phase: "destroy", Method: "destroy", Source: "interface"},
 		{Class: prefix + "Exposed", Bean: "exposedProxy", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "observed-target"},
 		{Class: prefix + "Hidden", Bean: "factoryProxy", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "proxy-target"},
-		{Class: "seed.LifecycleConfig", Bean: "lifecycleConfig", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "singleton"},
+		{Class: "seed.LifecycleConfig", Bean: "lifecycleConfig", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "observed-singleton"},
 		{Class: prefix + "Target", Bean: "proxiedCounter", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "observed-target"},
 		{Class: prefix + "Target", Bean: "proxiedCounter", Phase: "init", Method: "start", Source: "definition", InitOrigin: "observed-target"},
+		{Class: prefix + "Raw", Bean: "relay", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "init-identity-changed"},
+		{Class: prefix + "Unseen", Bean: "unseen", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "missing-init-observation"},
 	}
 	if !slices.Equal(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
@@ -79,9 +82,9 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 	confirmed := 0
 	for _, row := range comparison.Observed {
 		switch row.Bean {
-		case "factoryProxy", "cglibFactory", "addedInterface":
+		case "factoryProxy", "cglibFactory", "addedInterface", "ahead", "relay", "unseen":
 			if row.Status != "uncertain" {
-				t.Errorf("proxy target treated as certain: %+v", row)
+				t.Errorf("unproven identity treated as certain: %+v", row)
 			}
 		case "cglibWrapped", "exposedProxy", "asyncWorker", "proxiedCounter":
 			if row.Status != "matched" {
@@ -92,11 +95,14 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 	}
 	counts := report.Summary.Lifecycle[0]
 	t.Logf("proxy fixture lifecycle counts %+v", counts)
-	if confirmed != 6 || counts.Uncertain != 3 || !maps.Equal(counts.UncertainByReason, map[string]int{"proxy-target": 2, "wrapper-interface": 1}) {
+	reasons := map[string]int{"proxy-target": 2, "wrapper-interface": 1, "init-identity-changed": 2, "missing-init-observation": 1}
+	if confirmed != 6 || counts.Uncertain != 6 || !maps.Equal(counts.UncertainByReason, reasons) {
 		t.Errorf("confirmed %d post-init rows, counts %+v", confirmed, counts)
 	}
-	hidden := sweep.ExpectedCallback{Class: "seed/LifecycleConfig$Hidden", Role: "org/springframework/beans/factory/InitializingBean"}
-	if !slices.Contains(comparison.Unconfirmed, hidden) {
-		t.Errorf("factory target was confirmed: %+v", comparison.Unconfirmed)
+	for _, host := range []string{"Hidden", "Early", "Raw", "Unseen"} {
+		want := sweep.ExpectedCallback{Class: "seed/LifecycleConfig$" + host, Role: "org/springframework/beans/factory/InitializingBean"}
+		if !slices.Contains(comparison.Unconfirmed, want) {
+			t.Errorf("%s missing from unconfirmed: %+v", host, comparison.Unconfirmed)
+		}
 	}
 }

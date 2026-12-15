@@ -12,10 +12,13 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.ApplicationContextInitializer;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Async;
@@ -101,6 +104,44 @@ public class LifecycleConfig implements InitializingBean {
         public void destroy() {}
     }
 
+    public static final class Raw implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+    }
+
+    public static final class Other implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+    }
+
+    public static final class Early implements InitializingBean {
+        private int n;
+        public void afterPropertiesSet() { n++; }
+    }
+
+    public static final class Unseen implements InitializingBean {
+        public void afterPropertiesSet() { throw new IllegalStateException("manual singleton initialized"); }
+    }
+
+    // Install before the witness's bean factory post-processor.
+    public static final class EarlyInstaller implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+        public void initialize(ConfigurableApplicationContext context) {
+            context.getBeanFactory().addBeanPostProcessor(new EarlySwap());
+        }
+    }
+
+    public static final class EarlySwap implements BeanPostProcessor {
+        @Override
+        public Object postProcessAfterInitialization(Object bean, String name) {
+            if (!"ahead".equals(name)) return bean;
+            if (((Early) bean).n != 1) throw new IllegalStateException("original Early was not initialized");
+            return new Early();
+        }
+    }
+
+    @Bean Raw relay() { return new Raw(); }
+    @Bean Early ahead() { return new Early(); }
+
     @Bean(initMethod = "start")
     Counter proxiedCounter() { return new Target(); }
 
@@ -136,7 +177,16 @@ public class LifecycleConfig implements InitializingBean {
     static BeanPostProcessor wrapCounter() {
         return new BeanPostProcessor() {
             @Override
+            public Object postProcessBeforeInitialization(Object bean, String name) {
+                return "relay".equals(name) ? new Other() : bean;
+            }
+
+            @Override
             public Object postProcessAfterInitialization(Object bean, String name) {
+                if ("relay".equals(name)) {
+                    if (((Other) bean).n != 1) throw new IllegalStateException("Other was not initialized");
+                    return new Raw();
+                }
                 if (bean instanceof Added) {
                     ProxyFactory wrapper = new ProxyFactory(bean);
                     wrapper.addInterface(InitializingBean.class);
@@ -153,6 +203,17 @@ public class LifecycleConfig implements InitializingBean {
             @Qualifier("exposedProxy") Counter exposed, Cg cached, Worker worker, CgFactory factoryClass,
             PrivateInit direct, DefaultListableBeanFactory beans) {
         return args -> {
+            var processors = beans.getBeanPostProcessors();
+            var types = processors.stream().map(p -> p.getClass().getName()).toList();
+            int early = types.indexOf(EarlySwap.class.getName());
+            int trace = types.indexOf("jago.witness.Lifecycle$InitTrace");
+            int late = processors.indexOf(beans.getBean("wrapCounter"));
+            if (early < 0 || (trace >= 0 && !(early < trace && trace < late))
+                    || beans.getBean("ahead", Early.class).n != 0 || beans.getBean("relay", Raw.class).n != 0) {
+                throw new IllegalStateException("wrong replacement or processor order " + types);
+            }
+            beans.registerBeanDefinition("unseen", new RootBeanDefinition(Unseen.class));
+            beans.registerSingleton("unseen", new Unseen());
             if (getClass() == LifecycleConfig.class || initialized != 1
                     || !Proxy.isProxyClass(counter.getClass()) || counter instanceof InitializingBean
                     || !Proxy.isProxyClass(factory.getClass()) || factory instanceof InitializingBean

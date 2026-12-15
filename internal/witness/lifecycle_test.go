@@ -69,6 +69,10 @@ func TestLifecycleSpring5(t *testing.T) {
 		var methods []string
 		for _, c := range result.Lifecycle.Callbacks {
 			if c.Source == "annotation" {
+				// This factory deliberately has no witness initializer.
+				if c.Phase == "init" && c.InitOrigin != "missing-init-observer" {
+					t.Fatalf("Spring %s credited an unobserved init: %+v", tc.version, c)
+				}
 				want := map[string]string{"init": "javax.annotation.PostConstruct", "destroy": "javax.annotation.PreDestroy"}
 				if c.Annotation != want[c.Phase] || c.Class != "jago.witness.LegacyDisposal$Both" {
 					t.Fatalf("Spring %s wrong annotation identity: %+v", tc.version, c)

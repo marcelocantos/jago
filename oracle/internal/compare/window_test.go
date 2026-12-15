@@ -46,7 +46,7 @@ func timeEntry(t *testing.T, n *model.CaseNoise, path string) model.NoiseEntry {
 }
 
 // TestInstantBoundedByPrecedingEvent: a locking read that merely happens
-// before the clock is not a data dependency (D47). The request still is.
+// before the clock is not a data dependency (D49). The request still is.
 func TestInstantBoundedByPrecedingEvent(t *testing.T) {
 	n, errs := DeriveNoise(locked(id1, us1), []*model.Case{locked(id2, us2), locked(id3, us3)}, opts)
 	if len(errs) > 0 {

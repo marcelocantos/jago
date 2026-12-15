@@ -122,7 +122,7 @@ type caseCheck struct {
 	invertedCh []string
 	// checks is one outcome per expectation. Each starts undecidable;
 	// only an explicit settle confirms it. Seal refuses a pass that
-	// still has one open (D47).
+	// still has one open (D49).
 	checks []model.Check
 }
 
@@ -131,10 +131,17 @@ func (cc *caseCheck) open(name string) {
 	cc.checks = append(cc.checks, model.Check{Name: name, Outcome: model.CheckUndecidable, Note: "not checked"})
 }
 
-// settle replaces the open expectation. An unknown outcome stays
-// undecidable, which is what a check that returned on !ok used to do.
+// settle replaces the open expectation with a difference or an
+// undecidable result. It cannot confirm. Confirmation is confirm, which
+// requires the evidence that was checked, so a check that falls through
+// to settle — including settle(confirmed) — stays undecidable.
 func (cc *caseCheck) settle(name, outcome, note string) {
-	if outcome != model.CheckConfirmed && outcome != model.CheckDiffered {
+	if outcome == model.CheckConfirmed {
+		outcome = model.CheckUndecidable
+		if note == "" {
+			note = "confirmed without evidence"
+		}
+	} else if outcome != model.CheckDiffered {
 		outcome = model.CheckUndecidable
 	}
 	for i := range cc.checks {
@@ -145,6 +152,24 @@ func (cc *caseCheck) settle(name, outcome, note string) {
 		}
 	}
 	cc.checks = append(cc.checks, model.Check{Name: name, Outcome: outcome, Note: note})
+}
+
+// confirm records that name held, and the evidence that showed it.
+// Empty evidence is not a confirmation.
+func (cc *caseCheck) confirm(name, evidence string) {
+	evidence = strings.TrimSpace(evidence)
+	if evidence == "" {
+		cc.settle(name, model.CheckUndecidable, "confirmed without evidence")
+		return
+	}
+	for i := range cc.checks {
+		if cc.checks[i].Name == name {
+			cc.checks[i].Outcome = model.CheckConfirmed
+			cc.checks[i].Note = evidence
+			return
+		}
+	}
+	cc.checks = append(cc.checks, model.Check{Name: name, Outcome: model.CheckConfirmed, Note: evidence})
 }
 
 // CompareCase compares one case of a candidate with the reference.
@@ -466,7 +491,7 @@ func (cc *caseCheck) orderDiffs() map[string][]diff {
 			continue
 		}
 		if holds {
-			cc.settle(name, model.CheckConfirmed, "")
+			cc.confirm(name, fmt.Sprintf("%s %s %s", va, r.Rel, vb))
 			continue
 		}
 		var d diff

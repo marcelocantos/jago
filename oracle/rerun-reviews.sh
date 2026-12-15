@@ -98,6 +98,8 @@ controls)
 	replay "$out" jvm-identity "$fx/stand-jvm-identity.yaml" "$dir/ref" 0 || ok=1
 	replay "$out" hybrid-catalog "$fx/stand-hybrid-catalog.yaml" "$dir/ref" 0 --repeat=false || ok=1
 	replay "$out" hybrid-read "$fx/stand-negative-hybrid-read.yaml" "$dir/ref" 1 --repeat=false || ok=1
+	# -1s, before the request (D49). A -250ms shift now falls inside the
+	# request-to-sighting window and passes, so it no longer tests the bound.
 	replay "$out" clock-early "$fx/stand-negative-clock-early.yaml" "$dir/ref" 1 --repeat=false || ok=1
 	echo "jar identity: $(bash "$fx/jar-identity.sh" "$fx/build/libs/ledger.jar")" | tee -a "$out/results.tsv.notes"
 	verdict "$out"

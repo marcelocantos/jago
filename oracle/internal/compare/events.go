@@ -4,6 +4,7 @@
 package compare
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -21,33 +22,295 @@ type event struct {
 	at  time.Time
 }
 
-// clockFns are SQL that reads a clock. A match only in a WHERE predicate
-// is not a producer of a later value: the call did not supply it.
-var clockFns = []string{
-	"clock_timestamp(",
-	"statement_timestamp(",
-	"transaction_timestamp(",
-	"current_timestamp",
-	"timeofday(",
-	"now(",
-}
+// clockCall matches a clock function at a word boundary, with any space
+// before the parenthesis (`NOW ()`). current_timestamp is a keyword and
+// may omit the parenthesis. Literals and comments are masked first.
+var clockCallRE = regexp.MustCompile(`(?:^|[^a-z0-9_])(?:clock_timestamp|statement_timestamp|transaction_timestamp|timeofday|now)\s*\(|(?:^|[^a-z0-9_])current_timestamp(?:[^a-z0-9_]|$)`)
 
-// clockProduces reports whether sql reads a clock outside a WHERE
-// predicate, so the statement can be the source of a generated instant.
+// clockProduces reports whether sql can hand a clock reading back to the
+// client. An UPDATE or INSERT that sets a column to now() and returns no
+// row does not: the application never saw that reading. A call only in a
+// WHERE predicate, a string literal, or an identifier does not either.
 func clockProduces(sql string) bool {
-	s := strings.ToLower(sql)
-	head := s
-	for _, sep := range []string{" where ", "\nwhere ", "\twhere "} {
-		if i := strings.Index(s, sep); i >= 0 && i < len(head) {
-			head = s[:i]
+	main := mainStatement(maskSQL(sql))
+	verb, _ := firstWord(main)
+	switch verb {
+	case "select", "values", "table":
+		// The list the client receives. A call inside WHERE does not.
+		return clockCall(cutDepth0(main, " where ", " group ", " having ", " window ", " order ", " limit ", " offset ", " fetch ", " union ", " intersect ", " except ", " for "))
+	case "insert", "update", "delete":
+		if !depth0Has(main, " returning ") {
+			return false
 		}
-	}
-	for _, fn := range clockFns {
-		if strings.Contains(head, fn) {
+		if clockCall(returningText(main)) {
 			return true
 		}
+		// RETURNING can hand back a column the SET or VALUES list filled
+		// from the clock. A call that appears only in WHERE did not.
+		return clockCall(cutDepth0(main, " where ", " returning "))
+	default:
+		return false
 	}
-	return false
+}
+
+func clockCall(s string) bool { return clockCallRE.MatchString(s) }
+
+// maskSQL lowercases sql and blanks comments, string literals and quoted
+// identifiers, so a clock function inside one of those is not a call.
+// Whitespace becomes spaces.
+func maskSQL(sql string) string {
+	s := strings.ToLower(sql)
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); {
+		switch s[i] {
+		case '\'':
+			i = maskQuote(s, i, &b, '\'')
+		case '"':
+			i = maskQuote(s, i, &b, '"')
+		case '-':
+			if i+1 < len(s) && s[i+1] == '-' {
+				for i < len(s) && s[i] != '\n' {
+					b.WriteByte(' ')
+					i++
+				}
+				continue
+			}
+			b.WriteByte(s[i])
+			i++
+		case '/':
+			if i+1 < len(s) && s[i+1] == '*' {
+				b.WriteString("  ")
+				i += 2
+				for i < len(s) {
+					if s[i] == '*' && i+1 < len(s) && s[i+1] == '/' {
+						b.WriteString("  ")
+						i += 2
+						break
+					}
+					if s[i] == '\n' {
+						b.WriteByte(' ')
+					} else {
+						b.WriteByte(' ')
+					}
+					i++
+				}
+				continue
+			}
+			b.WriteByte(s[i])
+			i++
+		case '$':
+			if tag, ok := dollarTag(s[i:]); ok {
+				closer := "$" + tag + "$"
+				b.WriteByte(' ')
+				i++
+				for n := 0; n < len(tag)+1 && i < len(s); n++ {
+					b.WriteByte(' ')
+					i++
+				}
+				if j := strings.Index(s[i:], closer); j >= 0 {
+					for n := 0; n < j+len(closer); n++ {
+						b.WriteByte(' ')
+					}
+					i += j + len(closer)
+					continue
+				}
+				for ; i < len(s); i++ {
+					b.WriteByte(' ')
+				}
+				continue
+			}
+			b.WriteByte(s[i])
+			i++
+		case '\n', '\t', '\r':
+			b.WriteByte(' ')
+			i++
+		default:
+			b.WriteByte(s[i])
+			i++
+		}
+	}
+	return b.String()
+}
+
+func maskQuote(s string, i int, b *strings.Builder, q byte) int {
+	b.WriteByte(' ')
+	i++
+	for i < len(s) {
+		if s[i] == q {
+			b.WriteByte(' ')
+			i++
+			if i < len(s) && s[i] == q {
+				b.WriteByte(' ')
+				i++
+				continue
+			}
+			return i
+		}
+		b.WriteByte(' ')
+		i++
+	}
+	return i
+}
+
+func dollarTag(s string) (string, bool) {
+	if len(s) < 2 || s[0] != '$' {
+		return "", false
+	}
+	j := 1
+	for j < len(s) && (s[j] == '_' || (s[j] >= 'a' && s[j] <= 'z') || (s[j] >= '0' && s[j] <= '9')) {
+		j++
+	}
+	if j < len(s) && s[j] == '$' {
+		return s[1:j], true
+	}
+	return "", false
+}
+
+// mainStatement drops a leading WITH list. The clock call that matters is
+// the one in the statement whose rows the client reads.
+func mainStatement(s string) string {
+	s = strings.TrimSpace(s)
+	if !strings.HasPrefix(s, "with ") {
+		return s
+	}
+	i := skipSpace(s, len("with"))
+	if strings.HasPrefix(s[i:], "recursive") && wordEnd(s, i+len("recursive")) {
+		i = skipSpace(s, i+len("recursive"))
+	}
+	for {
+		i = skipSpace(s, i)
+		i = skipName(s, i)
+		i = skipSpace(s, i)
+		if i < len(s) && s[i] == '(' {
+			i = skipParens(s, i)
+			i = skipSpace(s, i)
+		}
+		if strings.HasPrefix(s[i:], "as") && wordEnd(s, i+2) {
+			i = skipSpace(s, i+2)
+		}
+		if i < len(s) && s[i] == '(' {
+			i = skipParens(s, i)
+		}
+		i = skipSpace(s, i)
+		if i < len(s) && s[i] == ',' {
+			i++
+			continue
+		}
+		return strings.TrimSpace(s[i:])
+	}
+}
+
+func wordEnd(s string, i int) bool {
+	return i >= len(s) || !isSQLWord(s[i])
+}
+
+func isSQLWord(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_'
+}
+
+func skipSpace(s string, i int) int {
+	for i < len(s) && s[i] == ' ' {
+		i++
+	}
+	return i
+}
+
+func skipName(s string, i int) int {
+	if i < len(s) && s[i] == '"' {
+		i++
+		for i < len(s) && s[i] != '"' {
+			i++
+		}
+		if i < len(s) {
+			i++
+		}
+		return i
+	}
+	for i < len(s) && isSQLWord(s[i]) {
+		i++
+	}
+	return i
+}
+
+func skipParens(s string, i int) int {
+	if i >= len(s) || s[i] != '(' {
+		return i
+	}
+	depth := 0
+	for ; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		}
+	}
+	return i
+}
+
+func firstWord(s string) (string, string) {
+	s = strings.TrimSpace(s)
+	i := 0
+	for i < len(s) && isSQLWord(s[i]) {
+		i++
+	}
+	return s[:i], s[i:]
+}
+
+func cutDepth0(s string, stops ...string) string {
+	depth := 0
+	end := len(s)
+	for i := 0; i < len(s) && i < end; i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 {
+				depth--
+			}
+		}
+		if depth != 0 {
+			continue
+		}
+		for _, stop := range stops {
+			if strings.HasPrefix(s[i:], stop) {
+				end = i
+			}
+		}
+	}
+	return s[:end]
+}
+
+func depth0Has(s, phrase string) bool { return indexDepth0(s, phrase) >= 0 }
+
+func indexDepth0(s, phrase string) int {
+	depth := 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 {
+				depth--
+			}
+		}
+		if depth == 0 && strings.HasPrefix(s[i:], phrase) {
+			return i
+		}
+	}
+	return -1
+}
+
+func returningText(s string) string {
+	i := indexDepth0(s, " returning ")
+	if i < 0 {
+		return ""
+	}
+	return s[i+len(" returning "):]
 }
 
 // paramHas reports whether the client sent value as a bind parameter.
@@ -95,7 +358,7 @@ func badStatementTime(c *model.Case, anchor int) string {
 
 // causalEvents contains only a clock call that can be the source of the
 // value, in the transaction that first bound it, before that bind.
-// Temporal order alone is not a dependency (D47): a locking read that
+// Temporal order alone is not a dependency (D49): a locking read that
 // merely happened earlier does not bound the instant. The string is set
 // when a statement time in the step cannot be read. Ordinals count every
 // statement of the step, including one whose time is empty.

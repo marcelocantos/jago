@@ -1236,3 +1236,46 @@ have separate bounded budgets. A Docker helper that inherits output pipes
 cannot hold startup open after the CLI is cancelled. The deadline tests
 delay Docker for both services and verify that the configured deadline
 wins (review cv job 4191).
+
+## Follow-up verification (16 December 2026)
+
+**Measured, cv job 4242.** A fresh 24-case reference and two control
+runs produced 525 self-checks with zero misses. The identity-enabled
+JVM and hybrid catalogue controls each passed 24 of 24. The hybrid
+application-read control failed on SQL and the early-clock control
+failed 10 cases. In the early-clock control, `concurrent-held` fell
+inside its wider request-to-sighting window after the unrelated lower
+bound was removed. All 17 T2 outcomes matched the review, including the
+round-one hidden-column trigger reported first on SQL. On the stock
+`transfer-ok` the locking read still opened the measured 4.30004 ms
+window. The independently calibrated `concurrent-held` replay passed
+50 of 50 times while other review jobs ran, at one-minute machine loads
+of 15.98 to 27.28 on 16 cores. The timestamp regressions reproduced
+both the unrelated prerequisite and suppressed SQL sighting on the
+original comparator, then passed on the fixed comparator (cv job 4277).
+
+**Measured, cv jobs 4242 and 4273.** Petclinic recorded `owner-create`,
+`visit-rollback` and `owner-create-ack-lost`. Removing the absence
+expectation made the rollback's recording an error. Applying it to
+`owner-create` also made the recording an error because COMMIT fired.
+The live SQL checks reported both `FROM ONLY (accounts)` and the
+modifying CTE. The live stand recorded the hash of the jar selected by
+the stand's environment, despite a conflicting inherited setting. A
+changed identity after the second run produced an error with no report
+identity.
+
+**Measured, cv job 4269.** The unmodified
+`rollback-separate-tx-transfer` stand took 116.723 seconds over the
+entire 24-case suite, compared with 4,370 seconds in cv job 4202. It
+passed 12 cases and failed 12 on the transaction channel, with no
+errors. The affected cases took 3.5 to 4.0 seconds each, including
+service startup and the broker quiet check. This includes the outage
+and held-schedule cases, which exited on the same proof. The test
+against live PostgreSQL using a blocked extended-protocol write
+reproduced the missed detection before the proxy fix (cv job 4265).
+
+**Measured, cv jobs 4239, 4254 and 4272.** The delayed-Docker regression
+failed for both dependencies on the old oracle. The combined commit
+`8e98a77c` passed the full Go oracle and decision tests and the runner
+and comparator race checks. The generator's build-evidence integration
+tests passed.

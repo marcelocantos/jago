@@ -61,11 +61,20 @@ func TestLifecycleSpring5(t *testing.T) {
 		}
 		var result struct {
 			Lifecycle Lifecycle
+			Scheduled Scheduled
 			Calls     []string
 		}
 		if err := json.Unmarshal(data, &result); err != nil {
 			t.Fatal(err)
 		}
+		tick := ScheduledTask{Holder: "registrar", ScheduledMethod: ScheduledMethod{
+			Class: "jago.witness.LegacyDisposal", Method: "tick", Descriptor: "()V",
+		}}
+		if !slices.Equal(result.Scheduled.Holders, []string{"registrar"}) ||
+			!slices.Equal(result.Scheduled.Tasks, []ScheduledTask{tick}) || len(result.Scheduled.Problems) != 0 {
+			t.Fatalf("Spring %s scheduled dispatch: %+v", tc.version, result.Scheduled)
+		}
+		t.Logf("Spring %s called and recorded scheduled %v", tc.version, tick)
 		var methods []string
 		for _, c := range result.Lifecycle.Callbacks {
 			if c.Source == "annotation" {

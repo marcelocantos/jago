@@ -40,6 +40,15 @@ final class Schedules {
                     if (!seen.add(handle)) continue;
                     try {
                         Runnable runnable = handle.getTask().getRunnable();
+                        // Spring 6.2+ puts this private wrapper between Task
+                        // and its callback. Only unwrap that exact layout.
+                        Class<?> type = runnable.getClass();
+                        if (type.getName().equals("org.springframework.scheduling.config.Task$OutcomeTrackingRunnable")
+                                && type.getEnclosingClass() == org.springframework.scheduling.config.Task.class) {
+                            var delegate = type.getDeclaredField("runnable");
+                            delegate.setAccessible(true);
+                            runnable = (Runnable) delegate.get(runnable);
+                        }
                         if (runnable.getClass() != ScheduledMethodRunnable.class) {
                             problems.add(name + ": opaque scheduled runnable");
                             continue;
@@ -54,7 +63,7 @@ final class Schedules {
                         row.put("descriptor", MethodType.methodType(method.getReturnType(),
                                 method.getParameterTypes()).toMethodDescriptorString());
                         tasks.add(Json.write(row));
-                    } catch (RuntimeException | LinkageError e) {
+                    } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                         problems.add(name + ": scheduled task: " + e.getClass().getName());
                     }
                 }

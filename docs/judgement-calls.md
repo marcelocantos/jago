@@ -3320,6 +3320,14 @@ fails after writing the report. A static method that no schedule
 installed stays informational because the profile or cron expression
 can disable it.
 
+**Correction.** cv 4227 reported three opaque tasks on the jobs
+profile. In the census Spring 6.2.19, 7.0.10 and 7.1.0 bytecode,
+Task wraps its runnable in Task$OutcomeTrackingRunnable. Read that
+specific wrapper's runnable field once. A changed layout stays a
+problem. Do not traverse arbitrary wrappers or infer a method from
+display text. The Spring 5 factory controls also check a direct
+scheduled method against a real dispatch.
+
 **Checks and limits.** The maker fixture uses a single jar across the
 default, jobs and opaque profiles. Its runner waits for both repeated
 dispatches and a composed schedule. The CLI check compares two sweeps

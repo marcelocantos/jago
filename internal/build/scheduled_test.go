@@ -47,7 +47,11 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 		cmd.Stderr = os.Stderr
 		data, err := cmd.Output()
 		if err != nil {
-			t.Fatal(err)
+			var partial struct{ Scheduled []sweep.ScheduledComparison }
+			if decodeErr := json.Unmarshal(data, &partial); decodeErr != nil {
+				t.Fatalf("sweep: %v, reading report: %v", err, decodeErr)
+			}
+			t.Fatalf("sweep: %v, scheduled %+v", err, partial.Scheduled)
 		}
 		return data
 	}

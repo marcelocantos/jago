@@ -1,0 +1,111 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"bytes"
+	"crypto/rand"
+	"encoding/csv"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/marcelocantos/jago/internal/sweep"
+)
+
+// TestLifecycleBoot uses the reviewer's independent dispatch trace from
+// round 16. Run through cv sweep-lifecycle with the frozen census jars.
+func TestLifecycleBoot(t *testing.T) {
+	inputs := os.Getenv("JAGO_LIFECYCLE_INPUTS")
+	if inputs == "" {
+		t.Skip("cv sweep-lifecycle supplies the census inputs")
+	}
+	f, err := os.Open("../../docs/reviews/T4-round16/life-called.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	r := csv.NewReader(f)
+	r.Comma = '\t'
+	rows, err := r.ReadAll()
+	if err != nil || len(rows) < 2 {
+		t.Fatalf("reading dispatch trace: %v (%d rows)", err, len(rows))
+	}
+	for _, tc := range []struct {
+		name, jar string
+		args      []string
+	}{
+		{"rest", "spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar", nil},
+		{"shenyu", "shenyu/src/shenyu-admin/target/shenyu-admin.jar", []string{
+			"--spring.profiles.active=h2", "--spring.datasource.url=jdbc:h2:mem:review;DB_CLOSE_DELAY=-1;MODE=MySQL;",
+			"--shenyu.register.props.probeMode=local",
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv("JAVA_TOOL_OPTIONS", "-XX:ActiveProcessorCount=2 -Xmx1200m -Duser.home="+dir+" -Djava.io.tmpdir="+dir)
+			if tc.name == "shenyu" {
+				t.Setenv("SHENYU_JWT_SECRETKEY", rand.Text()+rand.Text()+rand.Text()+rand.Text())
+			}
+			jar := filepath.Join(inputs, tc.jar)
+			facts := filepath.Join(dir, "boot.json")
+			args := []string{"-work", dir, "-o", facts, "-config", tc.name, jar, "--server.address=127.0.0.1", "--server.port=0"}
+			if err := runWitness(append(args, tc.args...)); err != nil {
+				t.Fatal(err)
+			}
+			out := filepath.Join(dir, "sweep.json")
+			if err := runSweep([]string{"-facts", facts, "-o", out, jar}); err != nil {
+				t.Fatal(err)
+			}
+			data, err := os.ReadFile(out)
+			if err != nil {
+				t.Fatal(err)
+			}
+			repeat := filepath.Join(dir, "repeat.json")
+			if err := runSweep([]string{"-facts", facts, "-o", repeat, jar}); err != nil {
+				t.Fatal(err)
+			}
+			again, err := os.ReadFile(repeat)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(data, again) {
+				t.Fatal("two sweeps of the same jar and recording differed")
+			}
+			var report struct {
+				Lifecycle []sweep.LifecycleComparison `json:"lifecycle"`
+			}
+			if err := json.Unmarshal(data, &report); err != nil {
+				t.Fatal(err)
+			}
+			if len(report.Lifecycle) != 1 || report.Lifecycle[0].Config != tc.name {
+				t.Fatalf("wrong boots: %+v", report.Lifecycle)
+			}
+			life := report.Lifecycle[0]
+			if len(life.Problems) > 0 || life.OutsideScope == 0 {
+				t.Fatalf("missing container observations: %+v", life)
+			}
+			var got, want []string
+			for _, c := range life.Observed {
+				if c.Status != "matched" {
+					t.Errorf("unexplained registration: %+v", c)
+				}
+				got = append(got, c.Class+"."+c.Method)
+			}
+			for _, row := range rows[1:] {
+				if row[0] == tc.name {
+					want = append(want, row[1]+"."+row[3])
+				}
+			}
+			slices.Sort(got)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("registrations %v differ from round 16 dispatches %v", got, want)
+			}
+			t.Logf("%d matched, %d unconfirmed hosts, %d outside scope, %d unresolved hosts", len(got), len(life.Unconfirmed), life.OutsideScope, len(life.Unresolved))
+		})
+	}
+}

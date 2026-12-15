@@ -3072,3 +3072,84 @@ decision file was edited. The alternative of requiring a particular
 thread would add a constraint absent from the ledger. Recording or
 changing the assignment is cheap. Lost blindness cannot be restored
 by reassignment after exposure.
+
+## J65. Recheck the two raw generators against the frozen fourth round
+
+**Question.** Does J63 remove the two wrong outputs without changing the
+other 41 results? Storage returned with the work through 3e1df966 already
+on master. The old jago-tr5 directory was gone after the earlier gate.
+Rebuilding it from the paused edits would have displaced later repairs.
+
+**Choice and evidence.** Use the same 43 programs, original harness and
+classifier. Grok 4.7 on the Grok account independently checked 924348cb
+on JDK 21. Astra was a maker, and the Claude allowance was constrained.
+I accepted the replay record as written (7fe0950d, locally 67480952).
+The two failed starts, cv 4146 and 4149, concerned the review harness's
+module boundary. They produced no classifications. With the harness
+built in its own module, cv 4150 found 28 unchanged matches and 15 named
+refusals. The raw harness reported 11 mismatches from D83 runtime panics
+and four source refusals. The latter include both typed_generator and
+typed_generator_error. All 43 translated deterministically. See the
+[case record](reviews/translator-924348cb-check.md).
+
+**Limit and reversal.** No fresh cases were disclosed. This answers the
+regression question only. J42 stands. A new acceptance review costs a
+fresh independent case selection and replay. Reverting J63 would restore
+two known wrong outputs.
+
+## J66. Compare init and destroy registrations at application readiness
+
+**Question.** Which callbacks can the sweep check against the container
+without making the static catalogue its own authority?
+
+**Choice.** At the root ApplicationReadyEvent, read existing singletons,
+merged init names, checked annotation metadata and disposal adapters.
+The adapters include inferred close and shutdown methods. Record the
+host, phase, method and source. Checked annotation metadata belongs to
+the class. Inventing a bean identity there would overstate what Spring
+retains. Looking up fresh beans would alter the boot. An invocation
+agent could see actual calls but would miss installed hooks that never
+ran in that configuration. Keep the independent round 16 invocation
+trace as a separate regression check.
+
+Compare each boot separately against the classes kept for the supplied
+configurations. A matching kind alone can confuse an event listener with
+a destroy hook. Check the participant's registration route too, and the
+phase and name for factory callbacks. An explicit destroyMethod used to
+clear an earlier initMethod. The compiled First and Last controls in
+TestIndependentFactoryPhases reproduced that order dependence. Preserve
+the two phases separately. Old facts and reflection failures carry
+problems. An unobserved host is information only. A class absent from
+the archive stays unresolved, even when its name looks like a JDK proxy.
+
+**Measured by Astra.** cv 4143 caught a Java compilation error in the
+first draft. cv 4144 recorded fresh boots of PetClinic REST, ShenYu H2
+and Reitti default. cv 4145 ran the CLI comparisons. cv 4148 exercised
+the standing sweep-lifecycle rule on the two round 16 services. cv 4151
+passed vet and the scoped tests for the sweep, CLI, witness and build
+packages, and two complete reports on the same Reitti facts were
+byte-identical. The witness package has no standalone Go tests.
+After the phase fix, cv 4152 passed the standing check again, including
+two byte-identical sweeps per fresh boot on both round 16 services.
+
+| Boot | Matching application or kept registrations | Unconfirmed hosts | Outside scope | Unresolved |
+|---|---:|---:|---:|---:|
+| PetClinic REST | 0 | 0 | 72 | 1 |
+| ShenYu H2 | 14 | 9 | 117 | 0 |
+| Reitti default | 15 | 4 | 63 | 0 |
+
+PetClinic REST's unresolved close belongs to the generated JDK proxy for
+jpaSharedEM_entityManagerFactory. ShenYu includes JwtProperties.init,
+RegisterClientServerDisruptorPublisher.close and
+ShenyuStandaloneService.shutdown. Reitti includes
+GeoLocationTimezoneService.init and LocationBatchingService.onShutdown.
+There were no recorded introspection failures. The complete recordings
+contain environment data and stay out of the repository.
+
+**Limits and reversal.** This is a maker check against existing evidence.
+It cannot prove invocation, compare annotation method bodies, or see all
+scopes, children, later registrations, event and message listeners,
+scheduled tasks or other start-up roles. Spring private fields can change.
+Both 🎯T4 and 🎯T15 stay open. Removing the optional observation and
+report is cheap. Obtaining those facts for earlier configurations costs
+a fresh boot of each jar. No reference files or oracle code changed.

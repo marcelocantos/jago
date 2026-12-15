@@ -52,6 +52,8 @@ type Report struct {
 	// boot of real Spring registered them: no static rule reached
 	// them. Present when witness facts were given.
 	WitnessedOnly []WitnessedClass `json:"witnessed_only,omitempty"`
+	// Lifecycle compares init and destroy registrations for each recorded boot.
+	Lifecycle []LifecycleComparison `json:"lifecycle,omitempty"`
 	// WitnessedFrameworkMade are the dependency classes outside the
 	// frameworks that a boot registered through a factory that is not
 	// kept code, and that nothing keeps. A matching product class
@@ -193,7 +195,7 @@ type sweeper struct {
 	// lifecycle maps a kept class to the methods the container calls
 	// on it because a factory method makes it (a declared or inferred
 	// init or destroy method).
-	lifecycle map[string][]string
+	lifecycle map[string][]factoryCallback
 }
 
 // Run sweeps a loaded application.
@@ -230,7 +232,12 @@ type Witnessed struct {
 // A boot shows what was registered under its configuration; it says
 // nothing of beans behind a guard that configuration did not open.
 func RunWitnessed(app *appjar.App, cat *packs.Catalog, model *packs.Model, witnessed []Witnessed) *Report {
-	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}, witnessed: witnessed, witnessedOnly: map[string][]string{}, frameworkMade: map[string][]string{}}
+	return RunWithFacts(app, cat, model, Facts{Beans: witnessed})
+}
+
+// RunWithFacts also compares the participants with each boot's registrations.
+func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts Facts) *Report {
+	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}, witnessed: facts.Beans, witnessedOnly: map[string][]string{}, frameworkMade: map[string][]string{}}
 	s.benign = map[string]bool{}
 	for _, b := range cat.BenignMembers {
 		s.benign[b] = true
@@ -480,6 +487,10 @@ func RunWitnessed(app *appjar.App, cat *packs.Catalog, model *packs.Model, witne
 	}
 	rep.Missing = sortedKeys(s.missing)
 	sort.Strings(rep.Skipped)
+	for _, boot := range facts.Boots {
+		rep.Lifecycle = append(rep.Lifecycle, s.compareLifecycle(rep.Participants, boot))
+	}
+	sort.SliceStable(rep.Lifecycle, func(i, j int) bool { return rep.Lifecycle[i].Config < rep.Lifecycle[j].Config })
 	s.summarise(rep)
 	return rep
 }
@@ -1003,7 +1014,11 @@ const beanAnnotation = "org/springframework/context/annotation/Bean"
 // inferredDestroyMethods are the methods Spring calls when a context
 // closes on a factory method's product that declares no destroy
 // method of its own.
-var inferredDestroyMethods = []string{"close", "shutdown"}
+var inferredDestroyMethods = []factoryCallback{{"destroy", "close"}, {"destroy", "shutdown"}}
+
+type factoryCallback struct {
+	phase, method string
+}
 
 // findLifecycle records, for every factory method in kept code, the
 // classes it may produce (its return type and every class it
@@ -1011,7 +1026,7 @@ var inferredDestroyMethods = []string{"close", "shutdown"}
 // or destroy method the annotation names, or one Spring infers. The
 // factory declares the callback; the product is the class called.
 func (s *sweeper) findLifecycle() {
-	s.lifecycle = map[string][]string{}
+	s.lifecycle = map[string][]factoryCallback{}
 	hasMethod := func(class, method string) bool {
 		for _, owner := range append([]string{class}, s.supers(class)...) {
 			for _, c := range s.bodies(owner) {
@@ -1044,16 +1059,30 @@ func (s *sweeper) findLifecycle() {
 				if bean == nil {
 					continue
 				}
-				methods := append([]string{}, inferredDestroyMethods...)
+				// Annotation element order has no meaning. Disabling
+				// destruction must leave explicit initialization alone.
+				var initMethod string
+				methods := slices.Clone(inferredDestroyMethods)
 				for _, el := range bean.Elements {
-					if str, ok := el.Value.Const.(string); ok && (el.Name == "initMethod" || el.Name == "destroyMethod") {
-						if el.Name == "destroyMethod" {
-							methods = nil // named, or switched off by the empty string
+					str, ok := el.Value.Const.(string)
+					if !ok {
+						continue
+					}
+					switch el.Name {
+					case "initMethod":
+						initMethod = str
+					case "destroyMethod":
+						if str == "(inferred)" {
+							continue
 						}
+						methods = nil
 						if str != "" {
-							methods = append(methods, str)
+							methods = append(methods, factoryCallback{"destroy", str})
 						}
 					}
+				}
+				if initMethod != "" {
+					methods = append(methods, factoryCallback{"init", initMethod})
 				}
 				// What the method may produce: its declared type, every
 				// kept class that is one (the object may be built
@@ -1077,9 +1106,9 @@ func (s *sweeper) findLifecycle() {
 					if !s.kept[product] {
 						continue
 					}
-					for _, method := range methods {
-						if hasMethod(product, method) && !slices.Contains(s.lifecycle[product], method) {
-							s.lifecycle[product] = append(s.lifecycle[product], method)
+					for _, callback := range methods {
+						if hasMethod(product, callback.method) && !slices.Contains(s.lifecycle[product], callback) {
+							s.lifecycle[product] = append(s.lifecycle[product], callback)
 						}
 					}
 				}

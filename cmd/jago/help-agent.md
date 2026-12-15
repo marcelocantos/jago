@@ -18,6 +18,14 @@ kept code into replaced frameworks (each resolved by a pack or open),
 and classes that take part in the framework's definition phase or
 extend it. Output is JSON, sorted, byte-identical between runs.
 
+Add `-facts FACTS` once per boot to include classes found only by
+Spring. For each boot, `lifecycle` compares the init and destroy
+registrations on application and kept library classes with the
+participant list. Check `problems` and `unresolved_hosts` before
+interpreting matches. Older recordings lack this evidence. An
+unconfirmed host may belong to another configuration. Registrations
+alone cannot tell you whether a method ran.
+
 `jago witness -work DIR -config NAME -o FACTS <app.jar> [spring args]`
 boots the real application once per reference configuration and records
 what Spring decided, with the MVC, JSON and validation dumps and the

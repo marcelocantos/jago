@@ -29,7 +29,7 @@ func runSweep(args []string) error {
 	summary := fs.Bool("summary", false, "print only the summary")
 	anyBuild := fs.Bool("facts-from-another-build", false, "accept witness facts recorded from a jar with a different SHA-256 (another build of the same revision); the report is then only as good as that claim")
 	var facts stringList
-	fs.Var(&facts, "facts", "witness facts of a boot of this jar (jago witness), repeatable: classes Spring registered that no static rule reached are kept and listed as witnessed only")
+	fs.Var(&facts, "facts", "witness facts of a boot of this jar (repeatable). Keep witnessed-only classes and compare lifecycle registrations with static participants")
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago sweep [flags] <app.jar | classes directory> [dependency.jar ...]")
 		fs.PrintDefaults()
@@ -74,10 +74,10 @@ type stringList []string
 func (l *stringList) String() string     { return strings.Join(*l, ",") }
 func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
 
-// witnessedBeans reads witness facts files into the beans the sweep
-// reconciles its kept classes with.
-func witnessedBeans(files []string, jar string, anyBuild bool) ([]sweep.Witnessed, error) {
-	var out []sweep.Witnessed
+// Keep each boot separate, even if it recorded no beans or predates
+// lifecycle recording.
+func witnessedBeans(files []string, jar string, anyBuild bool) (*sweep.Facts, error) {
+	out := &sweep.Facts{}
 	digest := ""
 	if len(files) > 0 && !anyBuild {
 		if data, err := os.ReadFile(jar); err == nil {
@@ -101,6 +101,7 @@ func witnessedBeans(files []string, jar string, anyBuild bool) ([]sweep.Witnesse
 		if config == "" {
 			config = filepath.Base(file)
 		}
+		out.Boots = append(out.Boots, sweep.Boot{Config: config, Lifecycle: facts.Lifecycle})
 		internal := func(class string) string { return strings.ReplaceAll(class, ".", "/") }
 		names := make([]string, 0, len(facts.Beans))
 		for name := range facts.Beans {
@@ -117,13 +118,13 @@ func witnessedBeans(files []string, jar string, anyBuild bool) ([]sweep.Witnesse
 			if factory, ok := facts.Beans[bean.FactoryBean]; ok {
 				w.FactoryType = internal(factory.Type)
 			}
-			out = append(out, w)
+			out.Beans = append(out.Beans, w)
 		}
 	}
 	return out, nil
 }
 
-func sweepApp(path string, extra []string, witnessed []sweep.Witnessed) (*sweep.Report, error) {
+func sweepApp(path string, extra []string, witnessed *sweep.Facts) (*sweep.Report, error) {
 	app, err := appjar.Load(path, extra)
 	if err != nil {
 		return nil, err
@@ -136,5 +137,5 @@ func sweepApp(path string, extra []string, witnessed []sweep.Witnessed) (*sweep.
 	if err != nil {
 		return nil, err
 	}
-	return sweep.RunWitnessed(app, cat, model, witnessed), nil
+	return sweep.RunWithFacts(app, cat, model, *witnessed), nil
 }

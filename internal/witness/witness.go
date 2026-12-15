@@ -39,6 +39,8 @@ var source embed.FS
 
 // Facts is what one witness boot reported.
 type Facts struct {
+	// Lifecycle is nil for recordings made before lifecycle observation.
+	Lifecycle  *Lifecycle              `json:"lifecycle,omitempty"`
 	Beans      map[string]Bean         `json:"beans"`
 	Conditions map[string]SourceResult `json:"conditions"`
 	Exclusions []string                `json:"exclusions"`
@@ -75,6 +77,23 @@ type Facts struct {
 	// Args are the application arguments of the boot, so that the same
 	// configuration can be rebuilt (jago wiringcheck).
 	Args []string `json:"args"`
+}
+
+// Lifecycle describes the singleton definitions, checked annotation
+// methods and disposal adapters seen when the application became ready.
+type Lifecycle struct {
+	Callbacks []Callback `json:"callbacks"`
+	Problems  []string   `json:"problems"`
+}
+
+// Callback is a lifecycle registration, not proof of invocation. Spring
+// stores annotation metadata by class, so Bean is empty for those rows.
+type Callback struct {
+	Bean   string `json:"bean"`
+	Class  string `json:"class"`
+	Phase  string `json:"phase"`
+	Method string `json:"method"`
+	Source string `json:"source"`
 }
 
 // Bean is one registered bean definition.

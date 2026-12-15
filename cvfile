@@ -172,3 +172,8 @@ jdbcBoot ?= 3.5.16
     test -n "$$JAGO_JAVA25_HOME"
     JAGO_WRITE_COVERAGE=1 go test -timeout 120m -count=1 -run '^TestJDKCoverage$$' ./internal/translate
     make translate-test
+
+# Compare fresh registrations with the independent round 16 dispatch trace.
+!sweep-lifecycle [pool: default] [needs: cpu=2 mem=4G]:
+    test -n "$$JAGO_INPUTS"
+    TMPDIR="$$(scratch-root)" JAGO_LIFECYCLE_INPUTS="$$JAGO_INPUTS" GOWORK=off go test -v -count=1 -run '^TestLifecycleBoot$$' ./cmd/jago

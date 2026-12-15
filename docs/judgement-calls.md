@@ -3339,3 +3339,28 @@ observed holders, child contexts, lazy beans and later changes remain
 outside this snapshot. Static alternatives may over-report. The
 optional fields and strict flag are inexpensive to remove. 🎯T15
 still depends on 🎯T8. No init receiver work (🎯T19) is included.
+
+## J69. Require a result for every batched class lookup (🎯T4)
+
+**Question.** Can the Spring Security model probe share JVMs across
+lookups without silently shrinking the public API it checks?
+
+**Decision.** Keep the batch and process ceiling from Grok 4.7's
+52ac7930. Require one complete declaration or explicit absence per
+lookup. Match the declared binary name, including when javap resolves a
+source spelling to a nested class. A declaration cannot pay for two
+lookups. Fail the test on unexplained output or a process failure.
+JDK 21 can report a missing class alongside valid output and exit zero.
+With javac -g:none it omits the source marker entirely. Codex Astra
+reproduced the resulting loss of both test classes on the original
+batch reader. The fixture now exercises that path and the cache
+reloads damaged entries. Separate temporary files keep concurrent
+writers from publishing partial results.
+
+**Alternatives and cost.** Running one JVM per class avoids splitting
+output but restores the measured startup cost. Treating any missing
+text as absence can hide an unprobed member. Reverting the two test
+changes is cheap. A new javap diagnostic format can require a parser
+update. The seven-minute floor estimates the critical path from prior
+runs. It does not establish an end-to-end saving or equivalence of
+the full seeded-fault set.

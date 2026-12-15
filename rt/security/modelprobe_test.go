@@ -608,10 +608,9 @@ type classFiles struct {
 	pending map[string]string
 	have    map[string]bool
 
-	jarIndex   map[string]*zip.File
-	jarEntry   map[string]string
-	jarReaders []*zip.ReadCloser
-	jarsReady  bool
+	jarIndex  map[string]*zip.File
+	jarEntry  map[string]string
+	jarsReady bool
 }
 
 type classInfo struct {

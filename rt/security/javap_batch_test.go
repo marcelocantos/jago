@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -21,7 +22,7 @@ import (
 
 // javapParseGen is part of the disk-cache key. Bump it when parseClass
 // changes, so a new parser cannot read a chunk the old one wrote.
-const javapParseGen = "modelprobe-javap-2"
+const javapParseGen = "modelprobe-javap-3"
 
 // javapBatch is how many classes share one JVM. Measured on JDK 21:
 // 359 classes in one process returned in 0.56s; one class per process
@@ -75,7 +76,7 @@ func (c *classFiles) fetchOne(names []string) {
 	if err != nil {
 		c.t.Fatal(err)
 	}
-	args := []string{"-p", "-s", "-cp", strings.Join(c.cp, string(os.PathListSeparator))}
+	args := []string{"-J-Duser.language=en", "-J-Duser.country=US", "-p", "-s", "-cp", strings.Join(c.cp, string(os.PathListSeparator))}
 	for _, n := range names {
 		args = append(args, strings.ReplaceAll(n, "/", "."))
 	}
@@ -86,27 +87,22 @@ func (c *classFiles) fetchOne(names []string) {
 	stdout, err := cmd.Output()
 	c.javapSec += time.Since(start).Seconds()
 	c.procs++
-	// A missing name does not fail the process when another class was
-	// found (JDK 21 exits 0 and writes "class not found" to stderr).
-	// An empty stdout is a miss for every name in this batch. A crash
-	// with no class text is logged; class-not-found is the ordinary miss.
-	if err != nil && len(bytes.TrimSpace(stdout)) == 0 {
-		msg := stderr.String()
-		if !strings.Contains(msg, "class not found") {
-			c.t.Logf("javap: %v: %s", err, firstLine(msg))
-		}
+	// JDK 21 may return success for a mixed batch and exit 1 when
+	// every name is missing. In either case require evidence per name.
+	if err != nil && (cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 || len(bytes.TrimSpace(stdout)) != 0) {
+		c.t.Fatalf("javap: %v: %s", err, firstLine(stderr.String()))
 	}
-	assigned := assignChunks(names, string(stdout))
+	assigned, parseErr := assignChunks(names, string(stdout), stderr.String())
+	if parseErr != nil {
+		c.t.Fatal(parseErr)
+	}
 	for _, n := range names {
 		c.pending[n] = assigned[n]
 		c.have[n] = true
 	}
 }
 
-// install parses a fetched class and applies its inner-name mentions
-// in source order. Parsing a class the header does not name still
-// applies those mentions, then caches nil, matching the old one-class
-// path. A nil class is not written to the disk cache.
+// install applies inner-name mentions in walk order. Never persist a miss.
 func (c *classFiles) install(internal string) *classInfo {
 	if ci, ok := c.cache[internal]; ok {
 		return ci
@@ -319,113 +315,98 @@ func parseClass(internal, out string) (*classInfo, [][2]string) {
 			ci.members = append(ci.members, mb)
 		}
 	}
-	if !strings.Contains(ci.header, strings.ReplaceAll(internal, "/", ".")) {
+	if declaredClass(ci.header) != strings.ReplaceAll(internal, "/", ".") {
 		return nil, inners
 	}
 	return ci, inners
 }
 
-func splitJavapChunks(out string) []string {
-	const marker = "Compiled from "
-	var chunks []string
-	rest := out
-	for {
-		i := strings.Index(rest, marker)
-		if i < 0 {
-			break
+// The first name after the declaration keyword owns the members.
+// A superclass or type argument can also occur in the header.
+func declaredClass(header string) string {
+	fields := strings.Fields(header)
+	for i, word := range fields {
+		switch word {
+		case "class", "interface", "enum", "@interface":
+			if i+1 < len(fields) {
+				name, _, _ := strings.Cut(fields[i+1], "<")
+				return name
+			}
 		}
-		rest = rest[i:]
-		j := strings.Index(rest[len(marker):], "\n"+marker)
-		if j < 0 {
-			chunks = append(chunks, rest)
-			break
-		}
-		end := len(marker) + j
-		chunks = append(chunks, rest[:end])
-		rest = rest[end+1:]
 	}
-	return chunks
+	return ""
 }
 
-func chunkHeader(chunk string) string {
-	for _, line := range strings.Split(chunk, "\n") {
+// assignChunks requires a complete declaration or an explicit miss for
+// every lookup. SourceFile ("Compiled from ...") is optional with -g:none.
+// A mixed batch can return exit 0 despite diagnostics on stderr.
+func assignChunks(requested []string, stdout, stderr string) (map[string]string, error) {
+	byName := map[string]string{}
+	remaining := map[string]int{}
+	for line := range strings.Lines(stderr) {
 		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "Compiled from") || line == "}" {
+		if line == "" {
 			continue
 		}
-		return strings.TrimSuffix(line, " {")
-	}
-	return ""
-}
-
-func isClassChar(b byte) bool {
-	return b == '$' || b == '.' || b == '_' ||
-		(b >= '0' && b <= '9') ||
-		(b >= 'A' && b <= 'Z') ||
-		(b >= 'a' && b <= 'z')
-}
-
-// declaredClass is the class, interface, enum or annotation a javap
-// header declares. Names in extends or implements are not it: a batch
-// that keyed on "header contains this name" gave a subclass's members
-// to its superclass (Foo inside "class Foo extends Bar").
-func declaredClass(header string) string {
-	for _, kw := range []string{"@interface", "interface", "enum", "class"} {
-		rest := header
-		for {
-			j := strings.Index(rest, kw)
-			if j < 0 {
-				break
-			}
-			beforeOK := j == 0 || !isClassChar(rest[j-1])
-			end := j + len(kw)
-			afterOK := end >= len(rest) || !isClassChar(rest[end])
-			rest = rest[end:]
-			if !beforeOK || !afterOK {
-				continue
-			}
-			name := strings.TrimSpace(rest)
-			n := 0
-			for n < len(name) && isClassChar(name[n]) {
-				n++
-			}
-			if n > 0 {
-				return name[:n]
-			}
+		name, ok := strings.CutPrefix(line, "Error: class not found: ")
+		if !ok || name == "" {
+			return nil, fmt.Errorf("javap: %s", line)
 		}
+		byName[name] = ""
+		remaining[name]++
 	}
-	return ""
-}
+	for rest := strings.TrimSpace(stdout); rest != ""; {
+		chunk, tail, ok := strings.Cut(rest, "\n}")
+		if !ok {
+			return nil, fmt.Errorf("javap: incomplete output at %q", firstLine(rest))
+		}
+		rest = strings.TrimSpace(tail)
+		if strings.HasPrefix(chunk, "Compiled from ") {
+			_, chunk, _ = strings.Cut(chunk, "\n")
+		}
+		header, _, _ := strings.Cut(chunk, "\n")
+		name := declaredClass(header)
+		if name == "" || !strings.HasSuffix(header, " {") {
+			return nil, fmt.Errorf("javap: unexpected declaration %q", header)
+		}
+		chunk += "\n}"
+		if previous, seen := byName[name]; seen && previous != chunk {
+			return nil, fmt.Errorf("javap: conflicting results for %q", name)
+		}
+		byName[name] = chunk
+		remaining[name]++
+	}
 
-// assignChunks maps each requested internal name to the javap chunk
-// that declares that class. One requested name and one chunk that
-// declares something else still gets that chunk, so a single-class
-// javap that prints a different spelling is parsed and then nilled
-// exactly as before.
-func assignChunks(requested []string, stdout string) map[string]string {
 	out := map[string]string{}
 	for _, n := range requested {
-		out[n] = ""
-	}
-	chunks := splitJavapChunks(stdout)
-	for _, chunk := range chunks {
-		declared := declaredClass(chunkHeader(chunk))
-		if declared == "" {
+		name := strings.ReplaceAll(n, "/", ".")
+		if remaining[name] > 0 {
+			remaining[name]--
+			out[n] = byName[name]
 			continue
 		}
-		for _, n := range requested {
-			if out[n] != "" {
-				continue
+		// javap also tries nested spellings. A source name that
+		// resolved to a different binary name is a miss for this
+		// spelling. toInternal tries the binary spelling separately.
+		for candidate := name; ; {
+			i := strings.LastIndexByte(candidate, '.')
+			if i < 0 {
+				return nil, fmt.Errorf("javap: no result for %q", name)
 			}
-			if declared == strings.ReplaceAll(n, "/", ".") {
-				out[n] = chunk
+			candidate = candidate[:i] + "$" + candidate[i+1:]
+			if remaining[candidate] > 0 && byName[candidate] != "" {
+				remaining[candidate]--
+				out[n] = ""
+				break
 			}
 		}
 	}
-	if len(requested) == 1 && out[requested[0]] == "" && len(chunks) == 1 {
-		out[requested[0]] = chunks[0]
+	for name, count := range remaining {
+		if count != 0 {
+			return nil, fmt.Errorf("javap: %d unexpected results for %q", count, name)
+		}
 	}
-	return out
+	return out, nil
 }
 
 func (c *classFiles) classBytes(internal string) ([]byte, bool) {
@@ -469,7 +450,11 @@ func (c *classFiles) indexJars() {
 		if err != nil {
 			continue
 		}
-		c.jarReaders = append(c.jarReaders, r)
+		c.t.Cleanup(func() {
+			if err := r.Close(); err != nil {
+				c.t.Errorf("close %s: %v", entry, err)
+			}
+		})
 		for _, f := range r.File {
 			name := filepath.ToSlash(f.Name)
 			if _, ok := c.jarIndex[name]; ok {
@@ -553,11 +538,16 @@ func (c *classFiles) diskChunk(internal string) (string, bool) {
 	if err != nil || len(data) == 0 {
 		return "", false
 	}
-	ci, _ := parseClass(internal, string(data))
+	checksum, chunk, ok := bytes.Cut(data, []byte("\n"))
+	digest := sha256.Sum256(chunk)
+	if !ok || string(checksum) != hex.EncodeToString(digest[:]) {
+		return "", false
+	}
+	ci, _ := parseClass(internal, string(chunk))
 	if ci == nil {
 		return "", false
 	}
-	return string(data), true
+	return string(chunk), true
 }
 
 func (c *classFiles) storeChunk(internal, chunk string) {
@@ -577,14 +567,47 @@ func (c *classFiles) storeChunk(internal, chunk string) {
 		c.t.Logf("javap cache: %v", err)
 		return
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, []byte(chunk), 0o644); err != nil {
+	// Multiple gates can populate the same cache concurrently. Each
+	// rename publishes only bytes already closed by this writer.
+	tmp, err := os.CreateTemp(filepath.Dir(path), "javap-*")
+	if err != nil {
 		c.t.Logf("javap cache: %v", err)
 		return
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		os.Remove(tmp)
+	defer os.Remove(tmp.Name())
+	_, err = fmt.Fprintf(tmp, "%x\n%s", sha256.Sum256([]byte(chunk)), chunk)
+	if closeErr := tmp.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), path)
+	}
+	if err != nil {
 		c.t.Logf("javap cache: %v", err)
+	}
+}
+
+func TestJavapRequiresEvidence(t *testing.T) {
+	const nested = "public class demo.Outer$Inner {\n}"
+	names := []string{"demo/Outer/Inner", "demo/Outer$Inner"}
+	if _, err := assignChunks(names, nested, ""); err == nil {
+		t.Error("one declaration satisfied two lookups")
+	}
+	got, err := assignChunks(names, nested+"\n"+nested, "")
+	if err != nil || got[names[0]] != "" || got[names[1]] != nested {
+		t.Fatalf("nested aliases: %v, %v", got, err)
+	}
+	const valid = "public class demo.Ping {\n}"
+	for _, tc := range []struct{ stdout, stderr string }{
+		{"", ""},
+		{valid, "Error: cannot read class file"},
+		{valid, "Error: class not found: demo.Ping"},
+		{"public class demo.Ping {", ""},
+		{"public class demo.Child extends demo.Ping {\n}", ""},
+	} {
+		if _, err := assignChunks([]string{"demo/Ping"}, tc.stdout, tc.stderr); err == nil {
+			t.Errorf("accepted stdout %q stderr %q", tc.stdout, tc.stderr)
+		}
 	}
 }
 
@@ -658,7 +681,7 @@ public class Outer<H extends java.util.List<String>> {
 }
 `)
 	out := filepath.Join(dir, "classes")
-	cmd := exec.Command(javac, "-d", out, "-sourcepath", src,
+	cmd := exec.Command(javac, "-g:none", "-d", out, "-sourcepath", src,
 		filepath.Join(src, "demo", "Ping.java"),
 		filepath.Join(src, "demo", "Echo.java"),
 		filepath.Join(src, "demo", "Outer.java"),
@@ -740,6 +763,25 @@ public class Outer<H extends java.util.List<String>> {
 		t.Fatalf("disk hits %d, want 4", again.diskHits)
 	}
 	sameInfo(t, onePing, again.get("demo/Ping"))
+
+	// A damaged cache entry must not silently drop public members.
+	b, ok := batch.classBytes("demo/Ping")
+	if !ok {
+		t.Fatal("missing Ping.class")
+	}
+	path, ok := batch.cacheFile(fmt.Sprintf("%x", sha256.Sum256(b)))
+	if !ok {
+		t.Fatal("no cache file for Ping")
+	}
+	if err := os.WriteFile(path, []byte("public class demo.Ping {\n}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	repaired := newClassFiles(t, cp)
+	repaired.cacheRoot = batch.cacheRoot
+	sameInfo(t, onePing, repaired.get("demo/Ping"))
+	if repaired.procs != 1 {
+		t.Fatal("corrupt cache entry was not reloaded")
+	}
 
 	// A miss is not cached: the next process still asks javap.
 	miss := newClassFiles(t, cp)

@@ -1325,6 +1325,34 @@ framework. The inventory is what makes the next hole visible.
 In-process order after commit (evict versus publish) and a pause on a
 list stay unobserved. Neither crosses a compared channel.
 
+## D47. Only positive evidence confirms (16 December 2026)
+
+A check that cannot decide — a missing value, an unreadable time, a
+noise entry with no bound, an empty case list — is not a pass. This is
+the same class as the lifecycle witness, the first oracle round, and the
+cv ratchet. `CaseReport.Seal` is where it is enforced: every expectation
+is recorded as confirmed, differed, or undecidable, and a case with any
+undecidable check, or with expectations and nothing confirmed, cannot
+seal as a pass. A concrete difference still seals as a failure.
+
+D36 and D43 treated an earlier statement in the same transaction as a
+lower bound for a generated instant. That is temporal coincidence. A
+service that reads the clock at request entry, before `BEGIN` or
+`SELECT … FOR UPDATE`, was failed. Only a statement that can produce
+the instant may bound it: a clock call (`now()`, `clock_timestamp()`,
+and the other clock functions) outside a `WHERE` predicate, successful,
+not a client bind of the value, before the first bind, in the same
+transaction. The request and the first sighting remain the window.
+An empty statement time is untimed and still takes an ordinal. A
+non-empty time that is not an instant is missing evidence. The
+early-clock control may now pass when the early instant is still after
+the request, because the locking read is no longer a bound.
+
+A second candidate run that drops a generated value is a difference,
+not a skipped check. A suite with no reference cases is an error.
+A database clock with no readable sample is an error, not an offset of
+zero. `make oracle-race` runs the race detector over every oracle package.
+
 ## Follow-up verification (16 December 2026)
 
 **Measured, cv job 4242.** A fresh 24-case reference and two control

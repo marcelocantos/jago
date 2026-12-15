@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/kafkarec"
+	"github.com/marcelocantos/jago/oracle/internal/model"
 )
 
 // clockSamplesEach is how many readings of the database's clock are
@@ -78,6 +79,17 @@ func clockOffset(samples []clockSample) (offset, uncertainty int64, n int) {
 	}
 	uncertainty = max(u1, u2) + spread/2
 	return offset, uncertainty, len(samples)
+}
+
+// setDBClock records a measured database offset. No readable sample is
+// an error: writing a zero offset would claim a perfect clock (D47).
+func setDBClock(c *model.Clock, samples []clockSample) error {
+	off, unc, n := clockOffset(samples)
+	if n == 0 {
+		return fmt.Errorf("database clock: no sample could be read")
+	}
+	c.DBOffsetNs, c.DBUncertaintyNs, c.DBSamples = off, unc, n
+	return nil
 }
 
 // offsetWatch polls the broker's end offsets while the service runs, so

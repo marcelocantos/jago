@@ -200,7 +200,12 @@ func DeriveNoise(ref *model.Case, controls []*model.Case, o project.Options) (*m
 				together = members[tuples[pos]]
 			}
 			e.Digits = maxDigits(vals)
-			if !seenWindows(&e, runs, views, together, vals) {
+			ok, bad := seenWindows(&e, runs, views, together, vals)
+			if bad != "" {
+				// A statement time that cannot be read is not a bound,
+				// and neither is a fallback that pretends it was checked.
+				e.Rule, e.Lo, e.Hi, e.LoNs, e.HiNs, e.After = "", nil, nil, nil, nil, nil
+			} else if !ok {
 				windows(&e, runs, vals)
 			}
 		case project.ClassUUID:
@@ -326,9 +331,9 @@ type NoisePos struct {
 // bounds (normally inside both; a value read back from an earlier step
 // lies before its anchor, and that is kept). False when a run lacks the
 // timings (a recording made before they were kept).
-func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views, members []position, vals []string) bool {
+func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views, members []position, vals []string) (bool, string) {
 	if len(vals) != len(runs) {
-		return false
+		return false, ""
 	}
 	ms := make([]NoisePos, len(members))
 	for i, m := range members {
@@ -340,7 +345,7 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 		seen, _, ok2 := firstSeenValue(views[i], ms, vals[i])
 		v, ok3 := InstantOf(vals[i])
 		if !ok1 || !ok2 || !ok3 {
-			return false
+			return false, ""
 		}
 		l, h := v.Sub(start).Nanoseconds(), v.Sub(seen).Nanoseconds()
 		if lo == nil || l < *lo {
@@ -350,9 +355,13 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 			hi = &h
 		}
 	}
+	after, bad := precedingEvent(runs, views, ms, e.Anchor, vals)
+	if bad != "" {
+		return false, bad
+	}
 	e.Rule, e.LoNs, e.HiNs = RuleSeen, lo, hi
-	e.After = precedingEvent(runs, views, ms, e.Anchor, vals)
-	return true
+	e.After = after
+	return true, ""
 }
 
 // RuleSeen is the noise rule that bounds an instant by its step's request

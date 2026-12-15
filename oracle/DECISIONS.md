@@ -1325,7 +1325,7 @@ framework. The inventory is what makes the next hole visible.
 In-process order after commit (evict versus publish) and a pause on a
 list stay unobserved. Neither crosses a compared channel.
 
-## D47. Only positive evidence confirms (16 December 2026)
+## D49. Only positive evidence confirms (16 December 2026)
 
 A check that cannot decide — a missing value, an unreadable time, a
 noise entry with no bound, an empty case list — is not a pass. This is
@@ -1338,15 +1338,29 @@ seal as a pass. A concrete difference still seals as a failure.
 D36 and D43 treated an earlier statement in the same transaction as a
 lower bound for a generated instant. That is temporal coincidence. A
 service that reads the clock at request entry, before `BEGIN` or
-`SELECT … FOR UPDATE`, was failed. Only a statement that can produce
-the instant may bound it: a clock call (`now()`, `clock_timestamp()`,
-and the other clock functions) outside a `WHERE` predicate, successful,
-not a client bind of the value, before the first bind, in the same
-transaction. The request and the first sighting remain the window.
-An empty statement time is untimed and still takes an ordinal. A
-non-empty time that is not an instant is missing evidence. The
-early-clock control may now pass when the early instant is still after
-the request, because the locking read is no longer a bound.
+`SELECT … FOR UPDATE`, was failed. Only a statement that returns a
+clock reading to the client may bound the instant: `SELECT`, `VALUES`,
+or a statement with `RETURNING`, when the call is not only in a `WHERE`
+predicate, a literal, or an identifier. The match is a word, so
+`NOW ()` counts and `know()` does not. An `UPDATE` that sets a column
+to `now()` and returns no row does not bound it. The call must be successful, not a client bind of the
+value, before the first bind, in the same transaction. The request and
+the first sighting remain the window. An empty statement time is
+untimed and still takes an ordinal. A non-empty time that is not an
+instant is missing evidence. An instant earlier than the request still
+fails. One that is only earlier than a locking read, or earlier than
+an `UPDATE` that does not return the clock, passes.
+
+`CaseReport.Seal` still refuses a pass. A check confirms only through
+`confirm`, which records the evidence it checked. `settle` cannot
+confirm: a fall-through, including one that asks to confirm with no
+evidence, stays undecidable. A repeat value that is missing, null,
+unparseable, or the wrong class is a difference. `sharedRandomDigits`
+failing to parse is a difference, not a confirmation.
+
+The fixture's early-clock control shifts the clock by 1s, which is
+before the request. A 250ms shift sits inside the request-to-sighting
+window (about 280ms) and passes, so it no longer tests the bound.
 
 A second candidate run that drops a generated value is a difference,
 not a skipped check. A suite with no reference cases is an error.

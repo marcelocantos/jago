@@ -465,7 +465,7 @@ const (
 // Check outcomes. A check starts undecidable and becomes confirmed only
 // when it has read the evidence it exists to read. Differed is a
 // difference. Anything else is undecidable: a missing or unreadable
-// value is not a pass (D47).
+// value is not a pass (D49).
 const (
 	CheckConfirmed   = "confirmed"
 	CheckDiffered    = "differed"

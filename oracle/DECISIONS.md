@@ -1014,17 +1014,24 @@ precedes it on every run, so a correct candidate never fails it; an
 event that only happened to come first in three runs is the risk, which
 the 100µs margin reduces and does not remove.
 
-**Finding 8.** A sighting before the window's lower bound is of another
-item at that position (the candidate has a statement more or less), so
-it is not used. When every sighting precedes the bound, the instant is
-not checked, and the case fails on it only if nothing else differs: the
-round-1 `stand-hidden-column.yaml`, unmodified, now names the injected
+**Finding 8, and its class.** The window's upper end is the first
+sighting of the value. A sighting was taken at every position of the
+value's group, whatever the candidate held there; when the candidate has
+an item more or less before it, a position holds another item, and its
+sighting inverted the window (the review's −169ms) or put it inside the
+true value (the fixture's own `stand-negative-hybrid-read.yaml`, cv job
+4129: every transfer case was named first on http). A sighting now counts
+only at a position that holds the value being checked, and not before
+the window's lower bound. When no sighting remains, the instant is not
+checked, and the case fails on it only if nothing else differs: the
+round-1 `stand-hidden-column.yaml`, unmodified, names the injected
 trigger first.
 
 **Measured.** ⟨MEASURED-D36⟩
 
 **Tests.** `TestInstantBoundedByPrecedingEvent`,
 `TestEventMustLeadInEveryRun`, `TestSightingBeforeTheWindowIsNotUsed`,
+`TestShiftedPositionIsNotASighting`, `TestEarlySightingOfTheValueIsNotUsed`,
 `TestValueSeenOnlyBeforeItsWindowFails`; negative control
 `stand-negative-clock-early.yaml` (-250ms, `transfer-ok`, http).
 

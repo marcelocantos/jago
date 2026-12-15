@@ -1237,6 +1237,94 @@ cannot hold startup open after the CLI is cancelled. The deadline tests
 delay Docker for both services and verify that the configured deadline
 wins (review cv job 4191).
 
+## D47. A broker outage ends when Produce requests stop (16 December 2026)
+
+**Question.** `broker-down` held the broker down for a fixed 180s after
+the answer. Of a 437s floor, 360s was the two passes of that wait. Is
+180s the producer's requirement, or margin pasted on after it?
+
+**Cause.** The fixture publishes after commit and does not wait for the
+send. The answer returns while the producer is still retrying.
+`delivery.timeout.ms` is 120s from the batch, and with metadata warmed
+at startup the batch is created just before the answer. The other 60s
+is margin, so a slow answer cannot bring the broker back while the
+record can still be sent (D21). The 180s never looks at the producer.
+Waiting for this run's own expiry on a replay would also hide the
+negative control: that stand keeps the record for 600s, so the record
+would die before the broker returned and the control would pass.
+
+**Choice.** The forwarder counts Kafka Produce requests it refuses
+(api key 0). A connection it cannot read counts as a Produce request,
+so an unread send cannot be mistaken for chatter. After the answer the
+outage stays down until those Produce attempts have stopped: a gap of
+at least 10s, at least four times the longest gap already seen, and at
+most 45s. A reference or control run that never sees them stop, or
+never sees one, within `requestTimeout` is an error.
+
+Counting every refused TCP connection does not work. The client's
+metadata updater keeps connecting after the record has expired: one
+live reference (cv 4306) saw 4775 refusals in 300s with a longest gap
+of 596ms and never went quiet. Resetting the connection at the first
+bytes also hides Produce. The client's first request is ApiVersions,
+and Produce is sent only after that handshake: cv 4308 saw 5513
+non-produce connections and no Produce. While the broker is down the
+forwarder relays every request except Produce, counts each Produce,
+and resets that connection. Metadata does not extend the outage.
+The measured hold, from the answer until the broker is back, is stored
+on the case (`brokerHolds`) and is not compared.
+
+A replay ends at its own producer's give-up or at the reference's
+measured hold plus 45s, whichever is sooner. The stock producer stops
+inside the cap. A candidate that retries for longer still has the
+record in flight when the broker returns, and the message channel shows
+it. A replay whose reference has no measured hold, or only a capped
+one, is an error. It does not fall back to 180s. Old recordings have to
+be made again.
+
+`downAfter` remains an explicit fixed window for a suite that wants
+one. The ledger's `broker-down` no longer sets it. `downFor` is
+unchanged. Stub outages are unchanged: the risk call is on the request
+thread and the client does not retry.
+
+**What this does not shorten.** The producer's own delivery timeout.
+The outage has to outlast it or the event survives. The saving is the
+60s margin, minus the quiet gap used to notice the give-up.
+
+**Class.** A fixed wait standing in for an observation reports a result
+for a duration the oracle chose. The outage ends on the observation,
+and a missing observation is an error.
+
+## D48. The ledger reference must show the values a route list misses (16 December 2026)
+
+**Question.** Three seeded changes survived because no case reached
+them. Route coverage would not have said so. One skips a cache only
+when a balance has more than 12 significant digits, and no case read
+such a balance twice. One changes the refusal body only when the risk
+service sends no reason, and every refusal stub sent one. One returns
+the epoch for `updatedAt` only when the balance just read is zero, and
+no case read that row back: `transfer-exact-balance` wrote the zero and
+stopped, and the overdraft case reads the account back only after a
+rollback, while the balance is still 5.
+
+**Choice.** A full ledger reference or control run is an error unless
+the recording shows all three. An account whose balance has more than
+12 significant digits was read twice over HTTP (`cache-high-precision`,
+two GETs and no write between them, so a second SELECT is a difference
+under exact SQL). An account was read back with a zero balance (the GET
+added to `transfer-exact-balance`; the stored row is unchanged, so the
+state channel would still match). A risk refusal carried no reason
+(`transfer-risk-no-reason`; the body is compared, and the stock message
+uses the word "unspecified"). The run log lists the balances, their
+precisions and the refusal messages it saw.
+
+A line-coverage tool on the stock source would see the null-reason
+branch and not the other two, which are not branches until a change
+adds them. The check is these three partitions, not a coverage
+framework. The inventory is what makes the next hole visible.
+
+In-process order after commit (evict versus publish) and a pause on a
+list stay unobserved. Neither crosses a compared channel.
+
 ## Follow-up verification (16 December 2026)
 
 **Measured, cv job 4242.** A fresh 24-case reference and two control

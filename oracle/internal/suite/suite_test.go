@@ -62,6 +62,87 @@ func TestFixtureSuiteAndStandsLoad(t *testing.T) {
 	}
 }
 
+func TestBrokerDownWithoutDownAfterLoads(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "suite.yaml")
+	src := `name: x
+kafka: {}
+cases:
+  - name: a
+    operation: POST /t
+    steps:
+      - request: {name: r, method: POST, path: /t, fail: {brokerDown: true}}
+`
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadSuite(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := s.Cases[0].Steps[0].Request.Fail
+	if f == nil || !f.BrokerDown || f.DownAfter != 0 {
+		t.Fatalf("brokerDown without a fixed window: %+v", f)
+	}
+}
+
+func TestLedgerSuiteExercisesValuePartitions(t *testing.T) {
+	s, err := LoadSuite("../../fixture/ledger/suite.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]*Case{}
+	for _, c := range s.Cases {
+		byName[c.Name] = c
+	}
+	wide := byName["cache-high-precision"]
+	if wide == nil {
+		t.Fatal("cache-high-precision is missing")
+	}
+	var wideGets int
+	for _, st := range wide.Steps {
+		if st.Request != nil && st.Request.Method == "GET" && st.Request.Path == "/accounts/a2" {
+			wideGets++
+		}
+	}
+	joined := strings.Join(wide.Setup, " ")
+	if wideGets < 2 || !strings.Contains(joined, "90071992547409.91") {
+		t.Fatalf("a balance wider than 12 significant digits must be read twice, setup %q gets %d", joined, wideGets)
+	}
+	exact := byName["transfer-exact-balance"]
+	if exact == nil {
+		t.Fatal("transfer-exact-balance is missing")
+	}
+	var readBack bool
+	for _, st := range exact.Steps {
+		if st.Request != nil && st.Request.Method == "GET" && st.Request.Path == "/accounts/a3" {
+			readBack = true
+		}
+	}
+	if !readBack {
+		t.Fatal("the account emptied by transfer-exact-balance must be read back")
+	}
+	noReason := byName["transfer-risk-no-reason"]
+	if noReason == nil || noReason.Stubs["risk"] == nil || len(noReason.Stubs["risk"].Routes) == 0 {
+		t.Fatal("transfer-risk-no-reason must stub the risk check")
+	}
+	body, ok := noReason.Stubs["risk"].Routes[0].JSON.(map[string]any)
+	if !ok {
+		t.Fatalf("risk stub json: %T", noReason.Stubs["risk"].Routes[0].JSON)
+	}
+	approved, _ := body["approved"].(bool)
+	if _, present := body["reason"]; present || approved {
+		t.Fatalf("the refusal must send approved false and no reason: %#v", body)
+	}
+	down := byName["broker-down"]
+	if down == nil || down.Steps[0].Request == nil || down.Steps[0].Request.Fail == nil {
+		t.Fatal("broker-down is missing")
+	}
+	if fail := down.Steps[0].Request.Fail; !fail.BrokerDown || fail.DownAfter != 0 {
+		t.Fatalf("broker-down must detect the give-up, not sleep a fixed window: %+v", fail)
+	}
+}
+
 func TestExpand(t *testing.T) {
 	vars := map[string]string{"HTTP_PORT": "8080"}
 	if got, err := Expand("--server.port=${HTTP_PORT}", vars); err != nil || got != "--server.port=8080" {

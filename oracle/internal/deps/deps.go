@@ -226,6 +226,16 @@ type Forwarder struct {
 	down  bool
 	conns map[net.Conn]struct{}
 	wg    sync.WaitGroup
+
+	// Refusals while down. Reset when the outage starts.
+	// refusals counts Kafka Produce requests, plus connections whose
+	// request could not be read. Metadata and other chatter is other:
+	// a client keeps refreshing metadata long after a record has expired,
+	// so that chatter is not the producer still sending (D47).
+	refusals      int
+	other         int
+	lastRefusal   time.Time
+	maxRefusalGap time.Duration
 }
 
 // Forward listens on addr ("127.0.0.1:0" for any port) and relays to
@@ -256,12 +266,54 @@ func (f *Forwarder) SetTarget(t string) {
 func (f *Forwarder) SetDown(down bool) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if down && !f.down {
+		f.refusals = 0
+		f.other = 0
+		f.lastRefusal = time.Time{}
+		f.maxRefusalGap = 0
+	}
 	f.down = down
 	if down {
 		for c := range f.conns {
 			c.Close()
 		}
 	}
+}
+
+// Refusals reports produce attempts refused since the outage started:
+// how many, when the latest one arrived, and the longest gap between
+// two consecutive ones. A connection that sent no readable Kafka
+// request counts as a produce attempt, so a give-up is never declared
+// from a request the forwarder did not see. Metadata does not count
+// (D47).
+func (f *Forwarder) Refusals() (n int, last time.Time, maxGap time.Duration) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.refusals, f.lastRefusal, f.maxRefusalGap
+}
+
+// OtherRefusals is connections refused since the outage started that
+// carried a Kafka request other than Produce, mostly metadata refresh.
+func (f *Forwarder) OtherRefusals() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.other
+}
+
+func (f *Forwarder) noteRefusal(now time.Time, produce bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !produce {
+		f.other++
+		return
+	}
+	if !f.lastRefusal.IsZero() {
+		if g := now.Sub(f.lastRefusal); g > f.maxRefusalGap {
+			f.maxRefusalGap = g
+		}
+	}
+	f.lastRefusal = now
+	f.refusals++
 }
 
 // Close stops the forwarder.
@@ -282,11 +334,11 @@ func (f *Forwarder) accept() {
 		down, target := f.down, f.target
 		f.mu.Unlock()
 		if down {
-			// Reset rather than a clean close: closer to a dead broker.
-			if tc, ok := c.(*net.TCPConn); ok {
-				tc.SetLinger(0)
-			}
-			c.Close()
+			f.wg.Add(1)
+			go func() {
+				defer f.wg.Done()
+				f.refuse(c)
+			}()
 			continue
 		}
 		f.wg.Add(1)
@@ -295,6 +347,138 @@ func (f *Forwarder) accept() {
 			f.relay(c, target)
 		}()
 	}
+}
+
+// kafkaMaxFrame is a bound on one request or response while the broker
+// is down. A larger frame is not forwarded; the connection is a produce
+// attempt the forwarder could not classify, and it is closed.
+const kafkaMaxFrame = 32 << 20
+
+// refuse relays every Kafka request except Produce. The client's first
+// request on a connection is ApiVersions, and Produce follows only after
+// that handshake; resetting the first request hides the send (cv 4308,
+// 5513 non-produce connections and no Produce). A Produce request is
+// counted and the connection reset, so the record cannot be delivered
+// while the outage lasts (D47).
+func (f *Forwarder) refuse(c net.Conn) {
+	f.mu.Lock()
+	target := f.target
+	f.mu.Unlock()
+	up, err := net.DialTimeout("tcp", target, 5*time.Second)
+	if err != nil {
+		resetConn(c)
+		f.noteRefusal(time.Now(), true)
+		return
+	}
+	f.mu.Lock()
+	f.conns[c] = struct{}{}
+	f.conns[up] = struct{}{}
+	f.mu.Unlock()
+	defer func() {
+		f.mu.Lock()
+		delete(f.conns, c)
+		delete(f.conns, up)
+		f.mu.Unlock()
+		c.Close()
+		up.Close()
+	}()
+	for {
+		dropped, err := relayKafkaRequest(c, up, func(api int) bool {
+			f.mu.Lock()
+			down := f.down
+			f.mu.Unlock()
+			if !down {
+				return false
+			}
+			// Produce is api key 0. Anything else is relayed so the
+			// handshake can finish and the next request can be a Produce.
+			f.noteRefusal(time.Now(), api == 0)
+			return api == 0
+		})
+		if err != nil || dropped {
+			if dropped {
+				resetConn(c)
+			}
+			return
+		}
+		f.mu.Lock()
+		down := f.down
+		f.mu.Unlock()
+		if !down {
+			splice(c, up)
+			return
+		}
+	}
+}
+
+// relayKafkaRequest reads one request from client. drop reports whether
+// that request must not reach the broker. A dropped request is not
+// written; the caller resets the connection. Otherwise the request is
+// written upstream and one response frame is copied back.
+func relayKafkaRequest(client, up net.Conn, drop func(api int) bool) (bool, error) {
+	size, err := readFrameSize(client)
+	if err != nil {
+		return false, err
+	}
+	body := make([]byte, size)
+	if _, err := io.ReadFull(client, body); err != nil {
+		return false, err
+	}
+	api := int(body[0])<<8 | int(body[1])
+	if drop(api) {
+		return true, nil
+	}
+	var szb [4]byte
+	szb[0] = byte(size >> 24)
+	szb[1] = byte(size >> 16)
+	szb[2] = byte(size >> 8)
+	szb[3] = byte(size)
+	if _, err := up.Write(szb[:]); err != nil {
+		return false, err
+	}
+	if _, err := up.Write(body); err != nil {
+		return false, err
+	}
+	return false, copyFrame(up, client)
+}
+
+func readFrameSize(c net.Conn) (int, error) {
+	var szb [4]byte
+	if _, err := io.ReadFull(c, szb[:]); err != nil {
+		return 0, err
+	}
+	size := int(szb[0])<<24 | int(szb[1])<<16 | int(szb[2])<<8 | int(szb[3])
+	if size < 2 || size > kafkaMaxFrame {
+		return 0, fmt.Errorf("kafka frame size %d", size)
+	}
+	return size, nil
+}
+
+func copyFrame(from, to net.Conn) error {
+	size, err := readFrameSize(from)
+	if err != nil {
+		return err
+	}
+	if _, err := to.Write([]byte{byte(size >> 24), byte(size >> 16), byte(size >> 8), byte(size)}); err != nil {
+		return err
+	}
+	_, err = io.CopyN(to, from, int64(size))
+	return err
+}
+
+func resetConn(c net.Conn) {
+	if tc, ok := c.(*net.TCPConn); ok {
+		tc.SetLinger(0)
+	}
+	c.Close()
+}
+
+func splice(a, b net.Conn) {
+	done := make(chan struct{}, 2)
+	go func() { io.Copy(b, a); b.Close(); done <- struct{}{} }()
+	go func() { io.Copy(a, b); a.Close(); done <- struct{}{} }()
+	<-done
+	<-done
 }
 
 func (f *Forwarder) relay(c net.Conn, target string) {

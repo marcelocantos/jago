@@ -76,5 +76,6 @@ headers, auth (Basic or `none`), `json` or `body`, `capture`
 (body.<path> | header.<Name>, used as ${name}), `expect` (reference only),
 `during` (peer queries, or `messages: <quiet>` to count the records
 produced so far, at before-commit | after-end) and `fail`
-(commit: drop-before-commit | drop-commit-ack, stubDown, brokerDown, with
-downFor for the last two).
+(commit: drop-before-commit | drop-commit-ack, stubDown, brokerDown;
+brokerDown ends when Produce requests stop, downAfter is an
+explicit fixed window, downFor is from the request's start).

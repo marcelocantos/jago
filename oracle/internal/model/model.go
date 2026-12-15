@@ -189,6 +189,18 @@ type Induced struct {
 	Fired bool   `json:"fired"`
 }
 
+// BrokerHold is how long one broker outage stayed down after the answer.
+// Not compared: a replay uses it only as a cap, so a candidate that
+// retries for longer still finds the broker back while its record can
+// be delivered (D47). Capped is set when this run stopped at the
+// reference's cap rather than at its own producer giving up, and must
+// not be used as a later reference.
+type BrokerHold struct {
+	Step   int   `json:"step"`
+	Ms     int64 `json:"ms"`
+	Capped bool  `json:"capped,omitempty"`
+}
+
 // Case is the recording of one case.
 type Case struct {
 	Case      string `json:"case"`
@@ -212,7 +224,9 @@ type Case struct {
 	Peer     []PeerObservation `json:"peer"`
 	// Induced lists the failures and holds the oracle armed, and whether
 	// each caught its moment. Compared with the transaction channel.
-	Induced      []Induced           `json:"induced,omitempty"`
+	Induced []Induced `json:"induced,omitempty"`
+	// BrokerHolds measures broker outages. Not compared (D47).
+	BrokerHolds  []BrokerHold        `json:"brokerHolds,omitempty"`
 	Housekeeping []Statement         `json:"housekeeping,omitempty"`
 	Anomalies    []string            `json:"anomalies,omitempty"`
 	Sessions     []map[string]string `json:"sessions,omitempty"`

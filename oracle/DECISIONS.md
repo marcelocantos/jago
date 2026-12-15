@@ -1211,7 +1211,8 @@ that step overlap.
 
 Once established, the runner cancels the case's HTTP, outage and schedule
 waits and releases the database connections before stopping the service.
-The partial recording can serve only as evidence of that transaction
+The shared broker still reaches a quiet offset before the next case
+starts. The partial recording can serve only as evidence of that transaction
 difference. Comparison recomputes the proof against its reference and
 returns an error if it cannot establish it. No repeat is needed for that
 case. Request timeout still catches hangs that provide no early evidence.

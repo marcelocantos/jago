@@ -30,9 +30,8 @@ import (
 )
 
 // The witness's Java sources. java/ is always compiled; mvc/ when the
-// application has Spring MVC and Jakarta Validation; one of jackson3/
-// and jackson2/ for the Jackson line Spring MVC uses (3 when both are
-// present, as Boot 4 prefers it).
+// application has Spring MVC and Jakarta Validation. Compile each Jackson
+// backend present so the witness can select the one MVC uses at runtime.
 //
 //go:embed java mvc jackson2 jackson3
 var source embed.FS
@@ -318,10 +317,10 @@ func sourceSets(present map[string]bool) []string {
 	sets := []string{"java"}
 	if present["org/springframework/web/servlet/mvc/method/annotation/RequestMappingHandlerMapping.class"] && present["jakarta/validation/Validator.class"] {
 		sets = append(sets, "mvc")
-		switch {
-		case present["tools/jackson/databind/ObjectMapper.class"]:
+		if present["tools/jackson/databind/ObjectMapper.class"] {
 			sets = append(sets, "jackson3")
-		case present["com/fasterxml/jackson/databind/ObjectMapper.class"]:
+		}
+		if present["com/fasterxml/jackson/databind/ObjectMapper.class"] {
 			sets = append(sets, "jackson2")
 		}
 	}

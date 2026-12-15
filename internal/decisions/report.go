@@ -6,6 +6,7 @@ package decisions
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 )
 
@@ -18,7 +19,8 @@ type Report struct {
 	Result      string `json:"result"`
 	PassedCount int    `json:"passed"`
 	Failed      int    `json:"failed"`
-	Errors      int    `json:"errors"`
+	Errors      int    `json:"errors"
+	"fmt"`
 	// Candidate names the stand the report judged. CandidateIdentity is
 	// the build identity of the candidate, when the oracle records it.
 	Candidate         string       `json:"candidate"`
@@ -50,15 +52,22 @@ func ReadReport(data []byte) (*Report, error) {
 // Passed reports whether the report records a run in which every case
 // passed.
 func (r *Report) Passed() bool {
+	return r.passProblem() == ""
+}
+
+func (r *Report) passProblem() string {
 	if r.Result != "pass" || r.Failed != 0 || r.Errors != 0 || len(r.Cases) == 0 || r.PassedCount != len(r.Cases) {
-		return false
+		return "records differences or errors"
 	}
 	for _, c := range r.Cases {
 		if c.Result != "pass" || c.Error != "" || len(c.Differences) > 0 {
-			return false
+			return "records differences or errors"
+		}
+		if c.CandidateIdentity != r.CandidateIdentity {
+			return fmt.Sprintf("records build identity for case %q as %q, expected %q", c.Case, c.CandidateIdentity, r.CandidateIdentity)
 		}
 	}
-	return true
+	return ""
 }
 
 // Covers reports whether a passed case exercised an operation. op is

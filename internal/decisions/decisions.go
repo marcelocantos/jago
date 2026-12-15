@@ -316,8 +316,8 @@ func (r *Resolver) evidenceProblem(d *Decision, affects []string) string {
 	if err != nil {
 		return "oracle report " + e.OracleReport + ": " + err.Error()
 	}
-	if !rep.Passed() {
-		return "oracle report " + e.OracleReport + " records differences or errors"
+	if problem := rep.passProblem(); problem != "" {
+		return "oracle report " + e.OracleReport + " " + problem
 	}
 	// (d) the report judged this build.
 	switch {
@@ -332,12 +332,6 @@ func (r *Resolver) evidenceProblem(d *Decision, affects []string) string {
 		// record (second review, finding 5): a report that records no
 		// candidate identity honours nothing outside -provisional.
 		return "oracle report " + e.OracleReport + " records no candidate build identity; the identity a reviewer states (build_identity) is not enough: the oracle must record the identity of the build it judged (this build is " + r.Identity + ")"
-	}
-	for _, c := range rep.Cases {
-		if c.CandidateIdentity != rep.CandidateIdentity {
-			return fmt.Sprintf("oracle report %s records build identity for case %q as %q, expected %q",
-				e.OracleReport, c.Case, c.CandidateIdentity, rep.CandidateIdentity)
-		}
 	}
 	// (e) the report covers every converted operation the decision can
 	// affect.

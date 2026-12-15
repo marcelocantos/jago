@@ -507,6 +507,14 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		}
 	}
 	if r.rec.TxStopStep != nil {
+		if e.kafka != nil {
+			// Fence late broker records from this service before the next
+			// case takes its starting offsets on the shared broker.
+			drainCtx, cancel := context.WithTimeout(ctx, time.Duration(s.Timeouts.MessagesMax))
+			defer cancel()
+			_, err := r.brokerQuiet(drainCtx)
+			return err
+		}
 		return nil
 	}
 	r.collectOutbound()

@@ -1149,6 +1149,13 @@ The tests exercise an inherited environment overridden by the stand,
 a repeat run whose identity check failed, and reports with absent or
 conflicting case identities (review cv jobs 4215, 4205 and 4213).
 
+**The structure.** `CaseReport.Seal` is the only published verdict. It
+runs as the comparison returns and again when the report is counted.
+A pass is an empty error and an empty difference list. An error, a
+difference, or a missing verdict stays an error or a failure, whichever
+the evidence supports. The evidence gate uses the same rule: a case
+that says pass and still carries an error or a difference is not a pass.
+
 ## D42. Exempt complete housekeeping shapes (16 December 2026)
 
 The presence of a system relation says nothing about the rest of a SQL

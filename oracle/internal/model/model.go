@@ -447,6 +447,27 @@ const (
 	ResultError = "error"
 )
 
+// Seal is the only verdict a case may be published with. A pass is the
+// absence of an error and of a difference: an attached error, a
+// difference, or no verdict at all cannot be reported as a pass.
+func (r *CaseReport) Seal() {
+	switch {
+	case r.Error != "" || r.Result == ResultError:
+		r.Result = ResultError
+		if r.Error == "" {
+			r.Error = "the case could not be judged"
+		}
+	case len(r.Differences) > 0 || r.Result == ResultFail:
+		r.Result = ResultFail
+	case r.Result == ResultPass:
+	default:
+		r.Result = ResultError
+		if r.Error == "" {
+			r.Error = "the case has no verdict"
+		}
+	}
+}
+
 // CaseReport is the verdict on one case.
 type CaseReport struct {
 	Case string `json:"case"`

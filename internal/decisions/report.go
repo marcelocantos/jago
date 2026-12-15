@@ -19,8 +19,7 @@ type Report struct {
 	Result      string `json:"result"`
 	PassedCount int    `json:"passed"`
 	Failed      int    `json:"failed"`
-	Errors      int    `json:"errors"
-	"fmt"`
+	Errors      int    `json:"errors"`
 	// Candidate names the stand the report judged. CandidateIdentity is
 	// the build identity of the candidate, when the oracle records it.
 	Candidate         string       `json:"candidate"`

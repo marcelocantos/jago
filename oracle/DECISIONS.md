@@ -1114,4 +1114,19 @@ measured under the heaviest load, so a hung case fails in about five
 minutes plus the stand's stop timeout; a correct candidate slower than
 that fails too, visibly (`timed out`).
 
-**Evidence.** ⟨MEASURED-D40⟩
+**Evidence** (cv job 4142, oracle ab0e4006, the reference of cv job
+4141; `oracle/rerun-reviews.sh t6`, every T6 variant unmodified from
+`docs/reviews/T6/variants/`, the repaired patch where there is one, each
+replayed over the whole suite). The unmodified copy passes 24 of 24. All
+35 variants fail and none errors, so none survives. Every variant
+`docs/reviews/T6/results.md` lists as detected still is. The four
+survivors now fail: `stale-evict-only-from` on `stale-read`'s `after-to`
+balance, `num-float64-arithmetic` on `transfer-decimal`'s recipient
+balance, `sec-permit-get-accounts` on `unauthenticated`'s `anonymous-list`
+status, and `err-extra-response-header` on `X-Error-Code` in four cases.
+`rollback-separate-tx-transfer` fails 12 cases, each on `http /transport`
+(`timed out`), and passes the 12 that make no transfer. Each hung case
+took about 338s (the 300s request, then the stop), `broker-down` 518s (its
+outage) and `concurrent-held` 398s (its hold wait); the whole replay took
+4,382s, where the earlier run needed 1,238s for its first case alone and
+was abandoned.

@@ -29,8 +29,11 @@ Each case: `result` pass, fail or error. Each difference: `channel`
 diverging item on that channel, `step` ("<index>:<name>"), `path` inside
 the item, `expected`, `actual`, `more` (further differing positions on
 the channel), `note`, and for a SQL read-budget difference `detail` with
-both read lists. `info` lists header and connection-setting differences
-outside the contract (never a failure). `lenient` lists what the case
+both read lists. `info` lists differences in headers and connection
+settings that are not compared (never a failure). `candidate_identity`
+(per case and for the report) is the build the candidate said it was,
+when its stand names an `identity` command; the report has one only if
+every run gave the same. `lenient` lists what the case
 did not check, or checked loosely (masked values by class, opt-outs in
 force); read it before calling a pass a proof. The candidate's own recording is in `R.json.recording/`
 (`cases/<case>.json`, `logs/<case>.log`).
@@ -39,7 +42,9 @@ force); read it before calling a pass a proof. The candidate's own recording is 
 
 A stand (YAML) gives `command` (argv), optional `dir`, `env`, `ready.http`
 (path to GET until any answer, or one of `ready.status`),
-`ready.timeout`, `stop.timeout`. The oracle fills in, per case:
+`ready.timeout`, `stop.timeout`, and optional `identity` (argv printing
+the build identity, e.g. the generated binary with `--jago.identity`).
+The oracle fills in, per case:
 
     ${HTTP_PORT} ${HTTP_ADDR} ${HTTP_BASE}          listen here (127.0.0.1)
     ${DB_HOST} ${DB_PORT} ${DB_NAME} ${DB_USER} ${DB_PASSWORD}   the SQL proxy
@@ -59,7 +64,9 @@ client does (murmur2).
 ## Suite essentials
 
 Suite-level: `sqlMode` (exact | writes), `numbers` (exact | value),
-`compareStartup`, `timeouts` (settleQuiet, settleMax, messagesQuiet,
+`responseHeaders` (all | contract), `ignoreResponseHeaders`,
+`compareStartup`, `requestTimeout` (a replay's request that outlasts it
+fails its case), `timeouts` (settleQuiet, settleMax, messagesQuiet,
 messagesMax, holdWait, holdLimit, peerQuery, databaseStart, brokerStart,
 clockTolerance). Cases have `name`, `operation`, optional `setup` SQL,
 stub overrides, `sqlMode` and `steps`. A step is one of `request`,
@@ -67,6 +74,7 @@ stub overrides, `sqlMode` and `steps`. A step is one of `request`,
 settle), `peer` (query now) or `pause`. A request has method, path,
 headers, auth (Basic or `none`), `json` or `body`, `capture`
 (body.<path> | header.<Name>, used as ${name}), `expect` (reference only),
-`during` (peer queries at before-commit | after-end) and `fail`
+`during` (peer queries, or `messages: <quiet>` to count the records
+produced so far, at before-commit | after-end) and `fail`
 (commit: drop-before-commit | drop-commit-ack, stubDown, brokerDown, with
 downFor for the last two).

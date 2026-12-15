@@ -86,6 +86,56 @@ D21 to D26 in [DECISIONS.md](DECISIONS.md):
   the oracle never observes (D25).
 - The function-call protocol makes a case an error, as COPY does (D25).
 
+## Changed after the third review (15 December 2026)
+
+After the third T2 review ([../docs/reviews/T2-review-round3.md](../docs/reviews/T2-review-round3.md))
+and the seeded defects of T6 ([../docs/reviews/T6/results.md](../docs/reviews/T6/results.md)),
+D29 to D40 in [DECISIONS.md](DECISIONS.md), made by a second oracle maker
+([../docs/roles.md](../docs/roles.md), "Succession"). **Old noise files
+and recordings still load, but derive the noise again and record the
+reference again**: the bounds below are learnt by `noise`, and a
+recording made before is reclassified when it is judged.
+
+- **The report names the build it judged.** A stand may name an
+  `identity` command (for a binary jago built, the binary with
+  `--jago.identity`). The oracle runs it before and after every case;
+  each case and the report carry `candidate_identity`, and the report
+  carries one only when every run of the replay gave the same (D29).
+- **Housekeeping is what cannot touch the application's data**: a SELECT
+  with no FROM of constants and session facts (`SELECT 1`, `select
+  current_catalog`, `select version()`), or a SELECT of the system
+  catalogue alone. An application read that only mentions a catalogue
+  function (`… WHERE tenant = current_setting('app.tenant')`) is now
+  compared; before, it was set aside (D30, D35).
+- **A generated instant may not be earlier than the last thing the
+  service did before it in every reference run** (the locking read
+  before a transfer's clock reading), not only its step's request; the
+  early side of the window shrinks from the request's duration to the
+  time from that event (D36). A sighting before the window opens is not
+  used, so a shifted position no longer names a spurious instant first
+  (the review's finding 8).
+- **A version-4 UUID must be random**: its 30 random hex digits may not
+  agree with the candidate's second run in more places than chance allows
+  (false alarm 10^-6 per id), so an id partly derived from the request
+  fails (finding 3, D37).
+- **A peer may count the broker's records at a moment**
+  (`during: {at: before-commit, messages: 500ms}`): the commit waits, so
+  a record published before a commit that happens is seen (finding 5,
+  D38). The fixture's `transfer-ok` does so.
+- **Every response header is compared** except the transport's own
+  (`Date`, `Content-Length`, `Keep-Alive`, `Connection`,
+  `Transfer-Encoding`) and a suite's `ignoreResponseHeaders`;
+  `responseHeaders: contract` is the opt-out to the old contract set
+  (D39). A noise file derived before this has no entry for a varying
+  header such as a session cookie: derive it again.
+- **A request that times out on a replay fails its case at once**: the
+  reference answered, so it is a difference; the case's later requests
+  are not sent and the service is stopped without waiting for its work
+  (D40). It used to wait out `settleMax` and end in an error.
+- **The report lists what it never compares** that the review found
+  unlisted: response header order, a record's offset, fetch counts, the
+  cells a read returned (finding 9, D31).
+
 ## Running
 
 Requirements: Go 1.27, Docker, and for the fixture Java 21 and Gradle 9.
@@ -162,7 +212,10 @@ name: ledger
 sqlMode: exact                  # default; writes = reads as a count (opt-out, reported); a case may override
 numbers: exact                  # default; value = ignore scale (opt-out, reported)
 compareStartup: true            # default; compare SQL run before the first step
-extraContractHeaders: [X-Frame-Options]   # added to the compared response headers
+responseHeaders: all            # default: every response header but Date, Content-Length, Keep-Alive,
+                                # Connection, Transfer-Encoding; contract = only the contract set (reported)
+ignoreResponseHeaders: [X-Trace-Id]       # left out under all (reported)
+extraContractHeaders: [X-Frame-Options]   # added to the contract set (compared in either mode)
 outboundHeaders: [Content-Type, Authorization]  # compared on stub calls (every X-* is too)
 timeouts:                       # every wait; each expiry is an error naming what it waited for
   settleQuiet: 1s               # no SQL, stub call or broker record for this long before stopping (old name: settle)
@@ -175,7 +228,7 @@ timeouts:                       # every wait; each expiry is an error naming wha
   databaseStart: 120s           # also the wait for PostgreSQL to recover after a crash
   brokerStart: 120s
   clockTolerance: 2s            # added to an instant's window only when the implementation's clock is not shown to be the host's
-requestTimeout: 120s
+requestTimeout: 120s            # on a replay a request that takes longer fails its case at once (D40)
 
 postgres:
   image: postgres:16
@@ -213,6 +266,8 @@ cases:
           expect: {status: 201}                   # checked on reference and control runs only
           during:                                 # peer observations inside this request
             - {name: before, at: before-commit, sql: "SELECT count(*) FROM transfers"}
+            - {name: no-event-yet, at: before-commit, messages: 500ms}   # records produced so far, once
+                                                  # the broker has been still 500ms (the commit waits)
             - {name: after, at: after-end, table: transfers, sql: "SELECT …"}
           fail: {commit: drop-before-commit}      # or drop-commit-ack, stubDown: risk, brokerDown: true
                                                   # stubDown and brokerDown take downAfter: 180s (down until
@@ -273,7 +328,21 @@ ready:
   timeout: 120s
 stop:
   timeout: 20s                  # SIGTERM to the process group, then SIGKILL
+identity: ["${STAND_DIR}/bin/ledger", "--jago.identity"]   # optional: prints the build identity
 ```
+
+`identity`, when given, is run before and after every case (at most 60s
+each, from the stand's directory, with the same placeholders). It must
+print one line of 64 lower-case hex digits, the same both times; anything
+else makes the case an error. The recording keeps it as
+`candidateIdentity`; the report gives each case's as `candidate_identity`
+and sets the report's own `candidate_identity` only when every case and
+every second run gave the same one (D29). A stand of a binary `jago build`
+wrote names the binary itself; a hybrid stand names the generated binary
+(not the `jago hybrid` launcher), since that binary is the build the
+evidence gate asks about. The fixture's
+[stand-jvm-identity.yaml](fixture/ledger/stand-jvm-identity.yaml) uses
+the jar's SHA-256.
 
 Placeholders the oracle fills in, per case:
 
@@ -308,13 +377,13 @@ the further differing positions on that channel.
 
 | Channel | Recorded | Compared |
 |---|---|---|
-| `http` | every exchange: method, path, request headers and body, status, all response headers, body | status; body (JSON structurally, a number by its exact text; otherwise exactly); the contract headers (`Content-Type`, `Location`, `WWW-Authenticate`, `Allow`, `Cache-Control`, `Expires`, `Pragma`, `ETag`, `Last-Modified`, `Vary`, plus the suite's extras); a transport failure. Other headers are reported as information only |
+| `http` | every exchange: method, path, request headers and body, status, all response headers, body | status; body (JSON structurally, a number by its exact text; otherwise exactly); every response header by name and value but `Date`, `Content-Length`, `Keep-Alive`, `Connection`, `Transfer-Encoding` and the suite's `ignoreResponseHeaders` (under `responseHeaders: contract`, only `Content-Type`, `Location`, `WWW-Authenticate`, `Allow`, `Cache-Control`, `Expires`, `Pragma`, `ETag`, `Last-Modified`, `Vary` and the suite's extras); a transport failure, a timeout included. Headers not compared are reported as information when they differ; their order is not recorded |
 | `sql` | every statement per connection in order: text, decoded bind values, command tag, rows, SQLSTATE, whether skipped or cut off; chunked reads as one statement (`fetches` kept as information) | mode `exact` (default): every statement except transaction control, reads and session settings included, with its bind values and result, in order per transaction per step, start-up included. Mode `writes` (opt-out): writes, row-locking reads, DDL, session settings and failing statements, plus the number of plain reads per step (when it differs both read lists are attached) |
 | `tx` | every transaction: connection, explicit or autocommit, isolation, read-only, outcome (`commit`, `rollback`, `disconnected`), statements | per step, each transaction with a write, lock or error: explicit or autocommit, isolation, read-only, outcome, and its effects as verb and table; plus each induced failure or hold and whether it caught its moment |
 | `message` | every record produced after the case started, read committed: topic, partition, key, value, headers, timestamp | exact, in partition order (the timestamp as a generated instant) (as a multiset when the case ran a parallel group). Values that are JSON compare structurally |
 | `outbound` | every request to a stub: method, path, query, all headers, body, the answer given | method, path, query, body, the compared headers (`Content-Type`, `Authorization` or the suite's set, and every `X-*`), answer status, whether a route matched |
 | `state` | every table of the `public` schema after the case, rows in primary-key order | every row, as a multiset per table, plus each table's columns and row count |
-| `peer` | each observation: query, columns, rows, whether its moment came, the observed transaction's outcome | exact |
+| `peer` | each observation: query (or, for `messages`, the number of records produced so far), columns, rows, whether its moment came, the observed transaction's outcome | exact |
 
 Bind values and column values are canonical (`int:42`, `num:100.50`
 with its scale, `text:…`, `tstz:2026-12-10T10:00:00.5Z`, `uuid:…`,
@@ -326,9 +395,22 @@ type and protocol shape it covers. A parameter sent without a type takes
 the type the server infers; enums, composites, domains and user ranges
 are decoded with the server's catalogue. A value the oracle cannot
 canonicalise makes its case an error naming the type. Driver
-housekeeping (driver `SET`s such as `extra_float_digits`, `SHOW`, empty
-validation queries, `SELECT 1`, catalogue lookups) is kept in a
-separate, uncompared list and counted in the report. Work that happens
+housekeeping is kept in a separate, uncompared list, and the report
+names every statement of it by its text. It is what can neither read nor
+change the application's data (D35): driver `SET`s such as
+`extra_float_digits` and `application_name`, `SHOW`, `DISCARD`, empty
+validation queries, a SELECT with no FROM made only of constants, casts
+and session facts (`SELECT 1`, `select current_catalog`, `select
+current_schema()`, `select version()`, `current_setting(…)`), and a
+SELECT every relation of which is in `pg_catalog` or
+`information_schema` (the drivers' type lookups). Anything else is
+compared: an application relation anywhere in the statement, any other
+function without a FROM (`select now()`, `select nextval(…)`), a
+state-changing built-in (`nextval`, `setval`, `set_config`, advisory
+locks, `pg_notify`), `SELECT … INTO`, a row lock. Recordings made by an
+earlier oracle are classified again when they are judged; a statement
+once set aside outside any recorded transaction that is compared now
+makes its case an error asking for a new recording. Work that happens
 after a step's answer and before the next step (or the settle period)
 belongs to that step; SQL before the first step is the `startup` step.
 
@@ -340,8 +422,10 @@ declared operation no sent request matches is an error naming it (D27);
 at load such a case is a warning.
 
 **What a report does not establish:** who ran it, on what machine, from
-which build of the oracle or the candidate, and who accepted it. It is a
-file; whoever relies on it takes its provenance as given.
+which build of the oracle, and who accepted it. It names the candidate's
+build (`candidate_identity`) only when the stand declares an identity
+command, and then only as the candidate gave it. It is a file; whoever
+relies on it takes its provenance as given.
 
 Each case in a report lists under `lenient` a summary of what it did not
 check, or checked loosely, and under `leniencies` one entry per varying
@@ -368,14 +452,21 @@ a value of the same class (UUID, timestamp, number, word) there.
 
 Masked and correlated values are checked for plausibility:
 
-- an instant must fall between the moment its step's request was sent
-  (a value read back in a later step is anchored to the step that
-  generated it) and the moment the oracle first saw it on any channel,
-  on the candidate's own run, offset as far as every reference run's
-  was; the window is widened only by the database's measured clock
-  offset and the value's own resolution (and by
-  `timeouts.clockTolerance` when the implementation's clock is not shown
-  to be the host's);
+- an instant must fall between a lower bound and the moment the oracle
+  first saw it on any channel, on the candidate's own run. The lower
+  bound is the later of the moment its step's request was sent (a value
+  read back in a later step is anchored to the step that generated it)
+  and the latest event of that step that came at least 100µs before the
+  value in every reference run: a statement the proxy received
+  (transaction control included) or a call a stub received, found on the
+  candidate's run at the same position with the same text (D36). Steps
+  that ran requests in parallel have no such event. The window is widened
+  only by the database's measured clock offset and the value's own
+  resolution (and by `timeouts.clockTolerance` when the implementation's
+  clock is not shown to be the host's). A sighting before the lower bound
+  is not of this value and is not used; when every sighting is before
+  it, the instant is not checked and the case fails only if nothing else
+  differs (the third review's finding 8);
 - an instant keeps the reference's sub-second precision: the digits all
   the candidate's instants lost are tested across the replay, and
   reported when a candidate with the reference's precision would lose
@@ -383,7 +474,10 @@ Masked and correlated values are checked for plausibility:
 - a UUID keeps the version every reference run used, may not repeat in
   another case where the reference generated a different one, and must
   differ in the candidate's second run where every reference run's
-  differed (instants too);
+  differed (instants too); a version-4 UUID whose reference values looked
+  random must also share no more of its 30 random hex digits with the
+  candidate's second run than two random ids would (reported at
+  probability ≤ 10^-6, which is 12 or more of the 30 in place) (D37);
 - two generated values that differed in the reference (UUIDs, or instants
   at least a second apart) may not collapse into one;
 - between neighbouring varying instants, and between varying numbers
@@ -497,12 +591,48 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
 - **Driver settings** sent at connection start (`TimeZone`, `DateStyle`)
   are shown in `info`, not compared; driver housekeeping `SET`s are not
   compared.
-- **Masked values are checked for plausibility, not value.** An instant
-  wrong by less than the time between its request and its first sighting
-  passes (the report gives each window's width); one instant truncated to
-  milliseconds is below the precision test's power; a varying word or a
-  number with no agreed order is checked only for its kind. The report
-  lists each under `leniencies`.
+- **Masked values are checked for plausibility, not value.** The window
+  of a generated instant is one-sided. Late: an instant later than its
+  first sighting fails, and the first sighting is normally the statement
+  that carried it, so a late error has only the time from generation to
+  that statement (about a millisecond on the third review's runs; 1.6s
+  was measured once under heavy load, D28).
+  Early: an instant may be early by as much as the time from its lower
+  bound (the last event that preceded it in every reference run, or its
+  step's request when there is none) to its first sighting. On the
+  fixture's `transfer-ok` that is the time from the locking read to the
+  insert: ⟨MEASURED-WINDOW⟩. The report gives every window's bound and
+  width. One instant truncated to milliseconds is below the precision
+  test's power; a varying word or a number with no agreed order is
+  checked only for its kind. The report lists each under `leniencies`.
+- **Order relative to a commit is seen only where the suite looks.** A
+  message published before a commit that happens is reported when the
+  case observes the broker at `before-commit` (`messages`), as the
+  fixture's `transfer-ok` does. Otherwise only the record timestamp's
+  window (the instant rule above, at the timestamp's millisecond
+  resolution) can catch it, and a publish less than a few milliseconds
+  before the commit passes.
+- **A generated id is checked for its version, its freshness and, for
+  version 4, for random digits between two runs of the candidate.** An id
+  derived from the request in fewer than about 12 of its 30 random hex
+  digits, or derived from something that changes between runs (a clock),
+  passes. Without a second run (`--repeat=false`) none of the run-to-run
+  checks is made, and the report says so.
+- **Not compared, and listed in every report that has them:** the order
+  of response headers (not recorded), a record's offset in its partition
+  and when the oracle read it, how many fetches read a statement's rows,
+  and the cells a read returned (a read is compared by text, binds and
+  row count; its values only where they reach another channel).
+- **Session facts are housekeeping.** A second process's driver asking
+  for the catalog, the schema or the server version is not a difference
+  (J46, D30). An implementation that sends `SELECT 1` or `select
+  current_catalog` more or less often, inside a transaction or not, passes;
+  the report names each such statement.
+- **A request the candidate does not answer within `requestTimeout`** is
+  a difference on a replay, whatever the cause: a hung candidate fails
+  after that long, and a correct candidate on a machine so loaded that a
+  request outlasts it fails too (the transport difference says
+  `timed out`). The fixture suite allows 300s.
 - **Work the service schedules more than `settleQuiet` after its last
   observed activity** is not waited for: the service is stopped, and the
   work is lost from the record.

@@ -809,3 +809,278 @@ D23's stated residual, not a comparator fault. The mutation now applies
 only when some instant of the run was first seen less than a second
 after it was generated, and is otherwise listed as not applicable with
 the run's shortest generation-to-sighting time.
+
+## D29. The report records the build it judged (15 December 2026)
+
+From here on the oracle maker is a second Claude Opus 5.5 delegate
+(`docs/roles.md`, "Succession"); D29 to D40 are its decisions, for 🎯T17
+and 🎯T18.
+
+**Question.** The build's evidence gate (`internal/decisions`, read here
+only where it reads the report) honours a risky decision only on a report
+whose `candidate_identity` is the build's identity, and refuses a report
+without one; the oracle wrote none (J45). Where does the identity come
+from, and what may a report claim?
+
+**Choice.** A stand names an `identity` command (argv with the stand's
+placeholders); for a binary jago built, the binary itself with
+`--jago.identity`. The oracle runs it before every case and again after
+the service has stopped, at most 60s each, and requires one line of 64
+lower-case hex digits, the same both times; anything else makes the case
+an error. The recording keeps it as `candidateIdentity`; the report gives
+each case's `candidate_identity` beside what the case `dispatched` and
+`covered`, and sets the report's `candidate_identity` only when every case
+and every second run of the replay gave the same identity. If they
+differ, or some runs gave none, every case is an error naming them: a
+report cannot be attributed to two builds.
+
+**Why from the candidate and not from a flag of the oracle.** A flag is
+the operator's word, which the gate already refuses (a `build_identity`
+stated by the reviewer is "not enough"). Reading the binary before and
+after the case ties the identity to the file that served it; a binary
+replaced during the case is an error.
+
+**What it does not establish.** That the process answering is the binary
+named: a stand could name one binary and run another. A hybrid stand
+names the generated binary, not the launcher. The gate's coverage check
+reads each case's `operation` label; the report's `covered` (D27) is the
+computed coverage, and the gate does not read it (named for the gate's
+maker, not changed here).
+
+**Checked outside the oracle.** The gate's own test
+(`TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer`)
+refuses a report without an identity and one of another build; the probe
+in `docs/reviews/T17-maker/gate_probe_test.go.txt` runs the gate on a
+report this oracle wrote (see D40's evidence).
+
+**Tests.** `TestReportRecordsTheCandidatesIdentity` (one identity is
+recorded; two, a missing one, or a second run of another build make
+every case an error and leave the report without one); the self-test
+replays `stand-jvm-identity.yaml` (the jar's SHA-256) and checks the
+report's identity.
+
+## D30. `select current_catalog` is housekeeping (J46) (15 December 2026)
+
+**Question** (🎯T17, J46). In the hybrid petclinic stand the Go process's
+pgjdbc-imitating pool asks `select current_catalog` once more than the
+JVM alone does; the fifth and sixth replays differ from the JVM by that
+statement only, in all 17 cases. Is it session set-up, like `select
+current_schema()`, or an application read the oracle must compare? The
+architect who proposed it (J46) is the converter's architect and has an
+interest in the answer; a continued FAIL is a valid result.
+
+**Choice, made independently.** Set aside, by a rule about what any
+statement can touch (D35), not by its text: `select current_catalog`
+reads no relation, changes nothing, and returns the name of the database
+the connection was opened with, which the stand fixes. Its count follows
+the number of processes and pools that have a driver in them, which the
+oracle already does not compare ("connection numbers" is in every
+report's `limits`). Comparing it would make every strangler stand fail by
+construction, for a difference no client and no table can see.
+
+**Could a wrong port hide behind it?** Only by sending it more or fewer
+times, which changes nothing observable. It cannot stand in for a read:
+a statement that reads an application relation beside the catalog, or
+filters by it, is compared, and so is any other function without a FROM.
+What the ruling does not show is that the petclinic hybrid passes: that
+is the next replay's (🎯T10), and the generator's own differences may
+still be there.
+
+**Controls.** Compared: `select current_catalog, balance from accounts`,
+`select current_catalog from accounts`, `select count(*) from things where
+current_catalog = 'x'`, `select current_catalog || balance from accounts`,
+`select nextval(…)`, `select now()`, an application read filtered by
+`current_setting(…)`. Set aside: `select current_catalog`, `select
+current_schema()`, `select version()`, `SELECT 1`, the drivers' catalogue
+lookups (`TestClassify`'s `housekeepingControls`;
+`TestCurrentCatalogIsHousekeeping` at the comparator, inside the
+transaction as in petclinic's report). End to end: the stock fixture with
+a second process asking its own driver for the catalog
+(`stand-hybrid-catalog.yaml`) must pass, and the same process reading
+`count(*) from accounts` beside it (`stand-negative-hybrid-read.yaml`)
+must be reported on SQL.
+
+**For the reviewer.** Told that the proposer has an interest: the
+question to rerun is whether any statement this rule sets aside could
+carry a difference a client or the database would see.
+
+## D31. The report lists every position it never compares (15 December 2026)
+
+The third review (finding 9) found four positions skipped and not listed:
+a record's offset (`index`) and read time, a statement's fetch count and
+partial read, the cells a read returned (not recorded), and response
+header order (not recorded). Each case's `leniencies` now carries one
+entry for each that applies, with counts (`skippedPositions`,
+`TestSkippedPositionsAreListed`). Header order stays uncompared: it has
+no meaning in HTTP. Cells stay unrecorded: what a read returned reaches a
+client or a write if it matters, and both are compared.
+
+## D32. The ledger suite's inputs after T6 (15 December 2026)
+
+T6's survivors (`docs/reviews/T6/results.md`; disclosed to this maker by
+🎯T18) were three gaps in what the suite sends. The suite now:
+
+- caches the recipient before the transfer in `stale-read` (`before-to`,
+  `cached-to`), so an eviction that forgets `to` serves a stale balance;
+- chains fractional amounts in `transfer-decimal`, the recipient holding
+  90071992547409.91: below about 2^52 cents a double rounded back to two
+  places recovers the exact sum, so small balances cannot show binary
+  arithmetic, and at that size the spacing of doubles is 1/64;
+- sends a request without credentials to every protected route family in
+  `unauthenticated` (`GET /accounts`, `GET /accounts/{id}`,
+  `GET /transfers/{id}`, `GET /admin/accounts`, beside `POST /transfers`):
+  a wrong password is refused before any rule that permits, so it cannot
+  stand in for none.
+
+The case count stays 24. `transfer-ok` also counts the broker's records
+at its commit (D38). A reference recorded before these changes does not
+fit the suite: record it again.
+
+## D33. What remains lenient after the third review (15 December 2026)
+
+Closed: an early instant before the event it follows (D36); a spurious
+instant named first (D36); a request-derived v4 id (D37); a publish
+before a commit that happens, where the suite looks (D38); a header
+outside the contract set (D39); a hung candidate as an error (D40); the
+unlisted positions (D31). Remaining, each in the README's known limits:
+an instant early by less than the time from the last event before it;
+one instant truncated to milliseconds; an id derived in fewer than about
+12 random digits, or from a clock; a publish before commit where no
+`messages` observation looks; `SELECT 1` and session facts in any number;
+header order, offsets, fetch counts and read cells; a route template
+wider than the route hit and a filter's rejection counting as coverage
+(D27, unchanged).
+
+## D34. Old noise files and recordings (15 December 2026)
+
+Every rule above loads old files and does what it can: a statement is
+classified again when judged (a statement once set aside outside any
+recorded transaction and compared now is an anomaly, the case an error,
+because its transaction was not recorded); a noise file without `after`
+bounds an instant by its step's request as before; one without `random`
+does not test a v4 id's digits; one derived when only the contract
+headers were in the view has no entry for a varying header such as a
+session cookie, which is then a false difference. The remedy each time
+is to record the reference and derive the noise again, which the README
+asks for.
+
+## D35. Housekeeping is what cannot touch the application's data (15 December 2026)
+
+**Fault and class.** Before this, a statement was housekeeping when its
+text matched a list: any mention of `pg_class`, `information_schema`,
+`version(`, `current_setting(`… anywhere. So `SELECT a.*, version() FROM
+accounts a` and `SELECT … FROM accounts WHERE tenant =
+current_setting('app.tenant')` were set aside unseen, and `select
+current_catalog` (no parentheses) was compared. The class: a text list
+decides by resemblance; it must decide by what the statement can reach.
+
+**Rule.** Housekeeping is: empty; a driver `SET`/`RESET`; `SHOW`,
+`DISCARD`, `DEALLOCATE`; a SELECT with no FROM whose every token is a
+constant, a cast, an alias, a session keyword (`current_catalog`,
+`current_schema`) or a session function (`version`, `current_schema`,
+`current_schemas`, `current_setting`, `current_database`, `txid_current`,
+`pg_backend_pid`); a SELECT (or WITH) whose every FROM and JOIN names a
+relation in `pg_catalog` or `information_schema`, an unqualified `pg_`
+relation, one of its own CTEs, or a catalogue set-returning function.
+Never housekeeping: a state-changing built-in anywhere (`nextval`,
+`setval`, `set_config`, advisory locks, `pg_notify`, large objects,
+`dblink`, `pg_sleep`), `SELECT … INTO`, a row lock. What the rule cannot
+read is compared. The proxy uses the same rule for what joins an
+autocommit transaction, and judging reclassifies older recordings
+(`project.Reclassify`).
+
+**Tests.** `TestClassify` with its controls; the pgjdbc and pgx protocol
+tests (`go test ./oracle/internal/pgwire`) still find the same record for
+both drivers.
+
+## D36. A generated instant is bounded by what came before it (15 December 2026)
+
+**Fault** (third review, finding 1). The window was [the step's request,
+the first sighting]. A transfer reads its clock after the risk call and
+the row locks, about 300ms into the request on the review's machine, so
+an instant 250ms early passed. The late side was tight; the early side
+was the request's whole duration.
+
+**Rule.** `noise` records, for each instant, the latest event of its step
+(a statement the proxy received, transaction control included, or a stub
+call) that came at least 100µs before the value in every reference run,
+the same event (position and text) in each. On the candidate's run the
+window opens at the later of the step's request and that event, found at
+the same position with the same text; another statement there is
+reported on its own channel and the bound is not applied. Parallel steps
+have no such events. A value anchored to the whole case (a record
+timestamp) may take an event of any step. A cause the value waited for
+precedes it on every run, so a correct candidate never fails it; an
+event that only happened to come first in three runs is the risk, which
+the 100µs margin reduces and does not remove.
+
+**Finding 8.** A sighting before the window's lower bound is of another
+item at that position (the candidate has a statement more or less), so
+it is not used. When every sighting precedes the bound, the instant is
+not checked, and the case fails on it only if nothing else differs: the
+round-1 `stand-hidden-column.yaml`, unmodified, now names the injected
+trigger first.
+
+**Measured.** ⟨MEASURED-D36⟩
+
+**Tests.** `TestInstantBoundedByPrecedingEvent`,
+`TestEventMustLeadInEveryRun`, `TestSightingBeforeTheWindowIsNotUsed`,
+`TestValueSeenOnlyBeforeItsWindowFails`; negative control
+`stand-negative-clock-early.yaml` (-250ms, `transfer-ok`, http).
+
+## D37. A version-4 id must be random between two runs (15 December 2026)
+
+Third review, finding 3: a v4 id whose high 48 bits come from the request
+is fresh between runs and passed. A v4 id has 30 hex digits of random
+bits (all but the version digit and the variant digit). Two independent
+ids agree in place in k of them with probability Binomial(30, 1/16); the
+replay reports a candidate whose two runs agree in 12 or more (p ≈
+1.1·10^-7; the threshold is the least k with p ≤ 10^-6), where every pair
+of reference values looked random (`random` in the noise file). The
+reviewer's two ids agree in 12 (`TestRequestDerivedUUIDFails`). An id
+derived in fewer digits, or from something that changes between runs,
+still passes.
+
+## D38. What the broker held at the commit (15 December 2026)
+
+Third review, finding 5: a record published before a commit that then
+happens matched in content and passed; its order against the commit was
+not observed. A peer observation may now count the records produced
+since the case started (`messages: <quiet>`), after the broker's offsets
+have been still that long. At `before-commit` the commit waits for it,
+so the count is what the world could see before the transaction was
+durable. `transfer-ok` counts at its commit; the reference shows 0, and
+the review's `defect-message-before` shows 1. The record timestamp's
+window (D36) catches a publish more than its millisecond before the
+commit only when the COMMIT led it by 100µs in every reference run.
+
+## D39. Every response header is compared (15 December 2026)
+
+T6's `err-extra-response-header` (an `X-Error-Code` on a 404) passed: the
+HTTP channel compared a contract set and listed the rest as information,
+while outbound calls compared every `X-*`. A header a port adds or drops
+is part of what a client sees. The default is now every response header
+but the transport's own (`Date`, `Content-Length`, `Keep-Alive`,
+`Connection`, `Transfer-Encoding`) and a suite's
+`ignoreResponseHeaders`, all listed in the report; `responseHeaders:
+contract` keeps the old set as a reported opt-out. A varying header (a
+session cookie) is noise like any value; a noise file derived before has
+no entry for it (D34). Test: `TestEveryResponseHeaderIsCompared`.
+
+## D40. A request that times out fails its case at once (15 December 2026)
+
+T6's `rollback-separate-tx-transfer` deadlocks itself on every transfer.
+With the suite's limits at 600s the first case waited out the request
+and then `settleMax` for the statement still in flight, and ended in an
+error after 20 minutes, so the variant was never judged. On a replay the
+reference answered (a reference that times out is an error), so a
+timeout is a difference already: the case's later requests are recorded
+as not sent, peers as not run, the service is stopped at once (in-flight
+statements recorded as incomplete; a kill noted, not an error), and the
+case fails on the HTTP channel. Its second run is skipped. The fixture's
+`requestTimeout` is 300s, two and a half times the slowest request
+measured under the heaviest load, so a hung case fails in about five
+minutes plus the stand's stop timeout; a correct candidate slower than
+that fails too, visibly (`timed out`).
+
+**Evidence.** ⟨MEASURED-D40⟩

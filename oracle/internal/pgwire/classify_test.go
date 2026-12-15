@@ -36,11 +36,53 @@ func TestClassify(t *testing.T) {
 		{"CREATE TABLE x (a int)", "CREATE TABLE", KindDDL},
 		{"CALL do_it()", "CALL", KindWrite},
 	}
-	for _, c := range cases {
+	for _, c := range append(cases, housekeepingControls...) {
 		if got := Classify(c.sql, c.tag); got != c.want {
 			t.Errorf("Classify(%q, %q) = %s, want %s", c.sql, c.tag, got, c.want)
 		}
 	}
+}
+
+// housekeepingControls hold D35's line between statements that cannot
+// read or change the application's data (set aside) and every
+// application read that resembles one (compared). The first block is
+// what drivers send; the second, the near misses.
+var housekeepingControls = []struct {
+	sql, tag string
+	want     Kind
+}{
+	{"select current_catalog", "SELECT 1", KindHousekeeping},
+	{"SELECT CURRENT_CATALOG;", "SELECT 1", KindHousekeeping},
+	{"select current_schema()", "SELECT 1", KindHousekeeping},
+	{"SELECT current_schema", "SELECT 1", KindHousekeeping},
+	{"select version()", "SELECT 1", KindHousekeeping},
+	{"SHOW TRANSACTION ISOLATION LEVEL", "SHOW", KindHousekeeping},
+	{"select current_setting('transaction_isolation')", "SELECT 1", KindHousekeeping},
+	{"SELECT 1 AS ok", "SELECT 1", KindHousekeeping},
+	{"SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1", "SELECT 1", KindHousekeeping},
+	{"SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid FROM pg_catalog.pg_type LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r from pg_namespace as ns join ( select s.r, (current_schemas(false))[s.r] as nspname from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r using ( nspname ) ) as sp ON sp.nspoid = typnamespace WHERE typname = $1 ORDER BY sp.r, pg_type.oid DESC LIMIT 1", "SELECT 1", KindHousekeeping},
+	{"select t.oid, t.typname from pg_type t left join pg_type base_type on t.typelem = base_type.oid where t.oid = any($1)", "SELECT 2", KindHousekeeping},
+	{"WITH RECURSIVE sel(oid) AS (SELECT oid FROM pg_type WHERE oid = $1 UNION SELECT t.typelem FROM pg_type t JOIN sel ON sel.oid = t.oid) SELECT typname FROM pg_type JOIN sel USING (oid)", "SELECT 1", KindHousekeeping},
+	{"select table_name from information_schema.tables where table_schema = 'public'", "SELECT 3", KindHousekeeping},
+
+	{"select current_catalog, balance from accounts", "SELECT 1", KindRead},
+	{"select current_catalog from accounts", "SELECT 5", KindRead},
+	{"select balance from accounts where tenant = current_setting('app.tenant')", "SELECT 1", KindRead},
+	{"select a.*, version() from accounts a", "SELECT 5", KindRead},
+	{"select * from accounts a join pg_catalog.pg_class c on c.relname = a.id", "SELECT 0", KindRead},
+	{"select c.relname from pg_class c, accounts a", "SELECT 0", KindRead},
+	{"WITH x AS (SELECT * FROM accounts) SELECT * FROM x", "SELECT 5", KindRead},
+	{"select nextval('entries_id_seq')", "SELECT 1", KindRead},
+	{"select nextval('s') from pg_class limit 1", "SELECT 1", KindRead},
+	{"select set_config('search_path', 'x', false)", "SELECT 1", KindRead},
+	{"select now()", "SELECT 1", KindRead},
+	{"select count(*) from accounts", "SELECT 1", KindRead},
+	{"select current_catalog || balance from accounts", "SELECT 1", KindRead},
+	{"select (select balance from accounts where id = 'a1')", "SELECT 1", KindRead},
+	{"select app_fn()", "SELECT 1", KindRead},
+	{"select * into copy from pg_class", "SELECT 400", KindRead},
+	{"INSERT INTO audit VALUES (version())", "INSERT 0 1", KindWrite},
+	{"select * from pg_class for update", "SELECT 1", KindLock},
 }
 
 func TestNormalize(t *testing.T) {

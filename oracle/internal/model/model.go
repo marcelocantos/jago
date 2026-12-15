@@ -222,6 +222,10 @@ type Case struct {
 	// Clock says how the clocks that could have generated an instant
 	// relate to the oracle's own. Not compared.
 	Clock *Clock `json:"clock,omitempty"`
+	// CandidateIdentity is the build identity the implementation gave
+	// before and after the case (the stand's identity command); empty
+	// when the stand declares none.
+	CandidateIdentity string `json:"candidateIdentity,omitempty"`
 }
 
 // Clock is what the oracle measured about the clocks of a case: the
@@ -356,6 +360,29 @@ type NoiseEntry struct {
 	// Distinct is true when every run produced a different value here:
 	// a candidate must too, between two runs of its own.
 	Distinct bool `json:"distinct,omitempty"`
+	// Random is true for a version-4 UUID whose 30 random hex digits
+	// looked independent in every pair of runs: a candidate's two runs
+	// must not share more of them than chance allows (D37).
+	Random bool `json:"random,omitempty"`
+	// After is, for an instant under rule "seen", the latest event the
+	// service caused (a statement it sent, a stub call it made) that came
+	// before the value in every run: the candidate's value may not lie
+	// before the same event on its own run (D36). Nil when no event
+	// qualified, and in files written before 15 December 2026.
+	After *EventRef `json:"after,omitempty"`
+}
+
+// EventRef names one event of a run by its step, its channel and its
+// position among that step's events on the channel, with its text so a
+// candidate's event at that position can be checked to be the same one.
+type EventRef struct {
+	Channel string `json:"channel"` // sql or outbound
+	Step    int    `json:"step"`    // -1: start-up
+	Ordinal int    `json:"ordinal"`
+	Text    string `json:"text"`
+	// LeadNs is the least time from the event to the value across the
+	// reference runs.
+	LeadNs int64 `json:"leadNs"`
 }
 
 // OrderRel is an ordering every run agreed on between two noisy values
@@ -426,11 +453,14 @@ type CaseReport struct {
 	// /path", query removed, in order, repeats removed); Covered those of
 	// them that match Operation's route template. A case none of whose
 	// requests matched is an error, whatever else it compared (D27).
-	Dispatched  []string     `json:"dispatched,omitempty"`
-	Covered     []string     `json:"covered,omitempty"`
-	Result      string       `json:"result"`
-	Error       string       `json:"error,omitempty"`
-	Differences []Difference `json:"differences,omitempty"`
+	Dispatched []string `json:"dispatched,omitempty"`
+	Covered    []string `json:"covered,omitempty"`
+	// CandidateIdentity is the build identity of the candidate that ran
+	// this case, as it gave it (empty when the stand declares none).
+	CandidateIdentity string       `json:"candidate_identity,omitempty"`
+	Result            string       `json:"result"`
+	Error             string       `json:"error,omitempty"`
+	Differences       []Difference `json:"differences,omitempty"`
 	// Info lists differences on recorded but uncompared fields.
 	Info []Difference `json:"info,omitempty"`
 	// Lenient lists what was not compared, or compared loosely, in this
@@ -459,15 +489,20 @@ type Leniency struct {
 
 // Report is the file `jago-oracle replay` writes.
 type Report struct {
-	Tool      string       `json:"tool"`
-	Suite     string       `json:"suite"`
-	Reference string       `json:"reference"`
-	Candidate string       `json:"candidate"`
-	Result    string       `json:"result"`
-	Passed    int          `json:"passed"`
-	Failed    int          `json:"failed"`
-	Errors    int          `json:"errors"`
-	Cases     []CaseReport `json:"cases"`
+	Tool      string `json:"tool"`
+	Suite     string `json:"suite"`
+	Reference string `json:"reference"`
+	Candidate string `json:"candidate"`
+	// CandidateIdentity is the build identity every case's candidate
+	// gave, read from the candidate itself; empty when the stand declares
+	// no identity command. The build's evidence gate honours a risky
+	// decision only on a report whose identity is its build's.
+	CandidateIdentity string       `json:"candidate_identity,omitempty"`
+	Result            string       `json:"result"`
+	Passed            int          `json:"passed"`
+	Failed            int          `json:"failed"`
+	Errors            int          `json:"errors"`
+	Cases             []CaseReport `json:"cases"`
 	// Repeat is the candidate's second recording of the cases with
 	// generated values, used to check they vary as the reference's did;
 	// empty when the replay did not make one.

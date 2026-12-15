@@ -34,7 +34,7 @@ grep -E '^(PASS|second candidate run|precision of generated instants|result)' "$
 # The report must say what it did not compare, per varying position.
 "$bin" show "$dir/replay.json" | grep -E 'residual: window' | head -n 3
 
-for name in clock-plus1s clock-truncate uuid-fixed uuid-derived; do
+for name in clock-plus1s clock-early clock-truncate uuid-fixed uuid-derived; do
 	echo "oracle-selftest-single: replaying negative control $name (must differ on transfer-ok)"
 	rc=0
 	"$bin" replay --suite "$suite" --stand "$fx/stand-negative-$name.yaml" --ref "$dir/ref" \

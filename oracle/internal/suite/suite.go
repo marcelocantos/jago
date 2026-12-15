@@ -25,8 +25,24 @@ const (
 	SQLExact  = "exact"
 )
 
+// Response header modes.
+const (
+	// ResponseHeadersAll compares every response header except the
+	// transport's own (TransportHeaders) and the suite's
+	// ignoreResponseHeaders (D39).
+	ResponseHeadersAll = "all"
+	// ResponseHeadersContract compares only the contract set (the opt-out;
+	// the report says so).
+	ResponseHeadersContract = "contract"
+)
+
+// TransportHeaders are response headers that belong to the connection or
+// the clock, not to the answer: never compared, listed in every report.
+var TransportHeaders = []string{"Date", "Content-Length", "Keep-Alive", "Connection", "Transfer-Encoding"}
+
 // DefaultContractHeaders are the response headers compared on the HTTP
-// channel unless a suite names its own set.
+// channel under responseHeaders: contract, unless a suite names its own
+// set.
 var DefaultContractHeaders = []string{
 	"Content-Type", "Location", "WWW-Authenticate", "Allow",
 	"Cache-Control", "Expires", "Pragma", "ETag", "Last-Modified", "Vary",
@@ -90,6 +106,12 @@ type Suite struct {
 	// (default true).
 	CompareStartup *bool    `yaml:"compareStartup"`
 	Timeouts       Timeouts `yaml:"timeouts"`
+	// ResponseHeaders is "all" (default: every response header but the
+	// transport's own) or "contract" (the opt-out: only the contract set).
+	ResponseHeaders string `yaml:"responseHeaders"`
+	// IgnoreResponseHeaders are left out under responseHeaders: all; the
+	// report lists them.
+	IgnoreResponseHeaders []string `yaml:"ignoreResponseHeaders"`
 	// ContractHeaders replaces DefaultContractHeaders.
 	ContractHeaders []string `yaml:"contractHeaders"`
 	// ExtraContractHeaders are added to the contract set.
@@ -252,6 +274,12 @@ type Peer struct {
 	Table  string `yaml:"table"`
 	SQL    string `yaml:"sql"`
 	Params []any  `yaml:"params"`
+	// Messages, instead of SQL, counts the records the service has
+	// produced to the broker since the case started, once the broker's
+	// offsets have been still this long. At before-commit the commit
+	// waits meanwhile, so a record sent before a commit that then happens
+	// is seen (D38).
+	Messages Duration `yaml:"messages"`
 }
 
 // Commit failures.
@@ -364,6 +392,12 @@ type Stand struct {
 	Env   map[string]string `yaml:"env"`
 	Ready Ready             `yaml:"ready"`
 	Stop  StopSpec          `yaml:"stop"`
+	// Identity is the argv, with placeholders, of a command that prints
+	// the build identity of the implementation the stand runs: for a
+	// binary jago built, the binary itself with --jago.identity. The
+	// oracle runs it before and after every case and records the answer
+	// (64 lower-case hex digits) in the recording and the report.
+	Identity []string `yaml:"identity"`
 
 	// File is the stand file's own directory.
 	FileDir string `yaml:"-"`
@@ -425,6 +459,12 @@ func (s *Suite) check() error {
 	}
 	if s.Numbers == "" {
 		s.Numbers = NumbersExact
+	}
+	if s.ResponseHeaders == "" {
+		s.ResponseHeaders = ResponseHeadersAll
+	}
+	if s.ResponseHeaders != ResponseHeadersAll && s.ResponseHeaders != ResponseHeadersContract {
+		return fmt.Errorf("responseHeaders %q: use all or contract", s.ResponseHeaders)
 	}
 	if s.Numbers != NumbersExact && s.Numbers != NumbersValue {
 		return fmt.Errorf("numbers %q: use exact or value", s.Numbers)
@@ -580,8 +620,8 @@ func (s *Suite) checkRequest(c *Case, r *Request, names map[string]bool) error {
 		if p.At != AtBeforeCommit && p.At != AtAfterEnd {
 			return fmt.Errorf("request %s: during at %q", r.Name, p.At)
 		}
-		if p.Name == "" || p.SQL == "" {
-			return fmt.Errorf("request %s: during needs name and sql", r.Name)
+		if err := s.checkPeer(p); err != nil {
+			return fmt.Errorf("request %s: during %w", r.Name, err)
 		}
 	}
 	if f := r.Fail; f != nil {
@@ -617,6 +657,20 @@ func (s *Suite) checkRequest(c *Case, r *Request, names map[string]bool) error {
 		if n != 1 {
 			return fmt.Errorf("request %s: fail names exactly one failure", r.Name)
 		}
+	}
+	return nil
+}
+
+func (s *Suite) checkPeer(p *Peer) error {
+	switch {
+	case p.Name == "":
+		return fmt.Errorf("needs a name")
+	case (p.SQL == "") == (p.Messages == 0):
+		return fmt.Errorf("%s: needs exactly one of sql and messages", p.Name)
+	case p.Messages < 0:
+		return fmt.Errorf("%s: negative messages", p.Name)
+	case p.Messages > 0 && s.Kafka == nil:
+		return fmt.Errorf("%s: messages without kafka", p.Name)
 	}
 	return nil
 }
@@ -698,8 +752,8 @@ func (s *Suite) checkStep(c *Case, j int, st *Step, names map[string]bool) error
 		if st.Peer.At != "" {
 			return fmt.Errorf("a stand-alone peer step runs at once; use during on a request for a moment")
 		}
-		if st.Peer.Name == "" || st.Peer.SQL == "" {
-			return fmt.Errorf("peer needs name and sql")
+		if err := s.checkPeer(st.Peer); err != nil {
+			return fmt.Errorf("peer %w", err)
 		}
 	}
 	if st.Pause != 0 {
@@ -726,6 +780,12 @@ func (s *Suite) ContractHeaderSet() []string {
 		base = DefaultContractHeaders
 	}
 	return canonicalNames(append(append([]string(nil), base...), s.ExtraContractHeaders...))
+}
+
+// IgnoredResponseHeaders gives the response headers never compared: the
+// transport's own and the suite's ignore list, canonicalised.
+func (s *Suite) IgnoredResponseHeaders() []string {
+	return canonicalNames(append(append([]string(nil), TransportHeaders...), s.IgnoreResponseHeaders...))
 }
 
 // OutboundHeaderSet gives the compared outbound request headers.

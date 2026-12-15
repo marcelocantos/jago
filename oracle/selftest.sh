@@ -26,8 +26,8 @@ if ! "$bin" selfcheck --suite "$suite" --ref "$dir/ref" --noise "$dir/noise.json
 fi
 tail -n 1 "$dir/selfcheck.txt"
 
-echo "oracle-selftest: replaying a fresh JVM of the same build (must show no difference)"
-"$bin" replay --suite "$suite" --stand "$fx/stand-jvm.yaml" --ref "$dir/ref" \
+echo "oracle-selftest: replaying a fresh JVM of the same build (must show no difference and record its identity)"
+"$bin" replay --suite "$suite" --stand "$fx/stand-jvm-identity.yaml" --ref "$dir/ref" \
 	--noise "$dir/noise.json" --report "$dir/replay.json" > "$dir/replay.txt" || {
 	cat "$dir/replay.txt"
 	echo "oracle-selftest: FAIL: a fresh JVM of the same build was not judged identical"
@@ -35,6 +35,12 @@ echo "oracle-selftest: replaying a fresh JVM of the same build (must show no dif
 }
 grep -E '^(PASS|FAIL|ERROR) ' "$dir/replay.txt"
 grep -E '^(second candidate run|precision of generated instants|result)' "$dir/replay.txt"
+identity=$(bash "$fx/jar-identity.sh" "$fx/build/libs/ledger.jar")
+if ! grep -q "^  \"candidate_identity\": \"$identity\"" "$dir/replay.json"; then
+	echo "oracle-selftest: FAIL: the report does not record the candidate's build identity $identity"
+	exit 1
+fi
+echo "oracle-selftest: the report records candidate_identity $identity"
 
 echo "oracle-selftest: replaying the negative control (must show differences)"
 rc=0
@@ -75,6 +81,8 @@ if [[ ${ORACLE_EXTRA_NEGATIVES:-0} == 1 ]]; then
 		riskpath transfer-ok outbound false
 		retry broker-down message false
 		clock-plus1s transfer-ok http false
+		clock-early transfer-ok http false
+		hybrid-read list-accounts sql false
 		clock-truncate transfer-ok http false
 		clock-millis transfer-ok http false
 		uuid-fixed transfer-ok http true
@@ -96,6 +104,14 @@ if [[ ${ORACLE_EXTRA_NEGATIVES:-0} == 1 ]]; then
 		exit 1
 	}
 	tail -n 1 "$dir/late-event.txt"
+	echo "oracle-selftest: replaying the hybrid-catalog control (must show no difference: J46, D35)"
+	"$bin" replay --suite "$suite" --stand "$fx/stand-hybrid-catalog.yaml" --ref "$dir/ref" --repeat=false \
+		--noise "$dir/noise.json" --report "$dir/hybrid-catalog.json" < /dev/null > "$dir/hybrid-catalog.txt" || {
+		cat "$dir/hybrid-catalog.txt"
+		echo "oracle-selftest: FAIL: a second process asking for the catalog was not set aside"
+		exit 1
+	}
+	tail -n 1 "$dir/hybrid-catalog.txt"
 fi
 
 # Only the directory this run created with mktemp.

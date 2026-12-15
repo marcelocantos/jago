@@ -13,7 +13,11 @@ outboundHeaders: [Content-Type, Authorization, Accept]
 # work (load averages of 150 to 1000 were measured on 10 December 2026, when
 # a JVM took up to 270s to start and one request over 120s). A bound that
 # expires is an error, never a pass, so a larger bound costs only time.
-requestTimeout: 600s
+# The request bound is the exception: a request the candidate does not
+# answer in time is a difference (the reference answered), the rest of
+# its case is not sent, and the case fails after this long (D40). 300s is
+# two and a half times the slowest request measured under that load.
+requestTimeout: 300s
 timeouts:
   settleQuiet: 1s
   messagesQuiet: 1s
@@ -74,7 +78,10 @@ cases:
   # --- security ----------------------------------------------------------
   - name: unauthenticated
     operation: POST /transfers
-    note: No credentials is 401 with a challenge, and nothing happens.
+    note: >
+      No credentials is 401 with a challenge, and nothing happens, on every
+      protected route family (a wrong password is refused before any rule
+      that permits, so it cannot stand in for no credentials).
     steps:
       - request:
           name: anonymous
@@ -89,6 +96,10 @@ cases:
           path: /accounts
           auth: {user: alice, password: nope}
           expect: {status: 401}
+      - request: {name: anonymous-list, method: GET, path: /accounts, auth: none, expect: {status: 401}}
+      - request: {name: anonymous-account, method: GET, path: /accounts/a1, auth: none, expect: {status: 401}}
+      - request: {name: anonymous-transfer, method: GET, path: /transfers/00000000-0000-4000-8000-000000000000, auth: none, expect: {status: 401}}
+      - request: {name: anonymous-admin, method: GET, path: /admin/accounts, auth: none, expect: {status: 401}}
 
   - name: admin-forbidden
     operation: GET /admin/accounts
@@ -120,6 +131,11 @@ cases:
             - name: before-commit
               at: before-commit
               sql: "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT balance FROM accounts WHERE id = 'a1') AS a1"
+            # The event is published after the commit: none may reach the
+            # broker while the commit waits (D38).
+            - name: records-before-commit
+              at: before-commit
+              messages: 500ms
             - name: after-commit
               at: after-end
               sql: "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT count(*) FROM entries) AS entries, (SELECT balance FROM accounts WHERE id = 'a1') AS a1"
@@ -130,7 +146,13 @@ cases:
 
   - name: transfer-decimal
     operation: POST /transfers
-    note: Fractional amounts survive the round trip.
+    note: >
+      Fractional amounts survive the round trip, chained, including
+      amounts binary floating point cannot hold. Below about 2^52 cents a
+      double rounded back to two places recovers the exact sum, so a2
+      holds a balance where a double's spacing is 1/64 of a unit; every
+      sum must still be exact to the cent.
+    setup: ["UPDATE accounts SET balance = 90071992547409.91 WHERE id = 'a2'"]
     steps:
       - request:
           name: transfer
@@ -138,6 +160,12 @@ cases:
           path: /transfers
           json: {from: a2, to: a1, amount: 12.5}
           expect: {status: 201}
+      - request: {name: dime, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 0.10}, expect: {status: 201}}
+      - request: {name: seven-cents, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 0.07}, expect: {status: 201}}
+      - request: {name: back-one-cent, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 0.01}, expect: {status: 201}}
+      - request: {name: small-chain, method: POST, path: /transfers, json: {from: a1, to: a3, amount: 0.30}, expect: {status: 201}}
+      - request: {name: recipient, method: GET, path: /accounts/a2, expect: {status: 200}}
+      - request: {name: payer, method: GET, path: /accounts/a1, expect: {status: 200}}
 
   - name: transfer-insufficient-funds
     operation: POST /transfers
@@ -266,11 +294,14 @@ cases:
   - name: stale-read
     operation: GET /accounts/{id}
     note: >
-      A cached balance must not survive a committed transfer. The reads
-      after the transfer must reach the database (query budget).
+      A cached balance must not survive a committed transfer, the payer's
+      or the recipient's: both are cached before it. The reads after the
+      transfer must reach the database (query budget).
     steps:
       - request: {name: before, method: GET, path: /accounts/a1, expect: {status: 200}}
       - request: {name: cached, method: GET, path: /accounts/a1, expect: {status: 200}}
+      - request: {name: before-to, method: GET, path: /accounts/a2, expect: {status: 200}}
+      - request: {name: cached-to, method: GET, path: /accounts/a2, expect: {status: 200}}
       - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 25}, expect: {status: 201}}
       - request: {name: after-from, method: GET, path: /accounts/a1, expect: {status: 200}}
       - request: {name: after-to, method: GET, path: /accounts/a2, expect: {status: 200}}

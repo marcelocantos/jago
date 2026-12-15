@@ -1027,7 +1027,19 @@ checked, and the case fails on it only if nothing else differs: the
 round-1 `stand-hidden-column.yaml`, unmodified, names the injected
 trigger first.
 
-**Measured.** ⟨MEASURED-D36⟩
+**Measured** (cv job 4141, oracle ab0e4006, reference of 15 December
+2026). The noise file bounds `transfer-ok`'s instant by the locking read
+(`SELECT … FOR UPDATE`, sql event 1 of the transfer step), which led the
+value by at least 5.6ms in all three runs; the reference values lay 276ms
+after the request. The review's unmodified stands on a `transfer-ok`
+reference: stock passes (window 6.2ms); early by 100ms, 250ms and 400ms
+and late by 100ms each fail on `http /body/value/createdAt` (windows 5.6
+to 7.2ms); the same instant at another offset (`defect-zone-same`) and
+one truncated to milliseconds (`trunc-MILLIS`) still pass. A fresh JVM of
+the same build over the whole suite passes 24 of 24, its transfer
+windows 1.7 to 7.6ms; `concurrent-parallel` (a parallel step, no event)
+keeps 277ms. The fixture's `stand-negative-clock-early.yaml` fails 11
+cases, every transfer case that generates an instant.
 
 **Tests.** `TestInstantBoundedByPrecedingEvent`,
 `TestEventMustLeadInEveryRun`, `TestSightingBeforeTheWindowIsNotUsed`,

@@ -305,11 +305,11 @@ type Fail struct {
 	// start of the request, past its answer if need be.
 	DownFor Duration `yaml:"downFor"`
 	// DownAfter keeps a stub or the broker down at least this long after
-	// the request's answer has arrived. A broker outage must use it, and
-	// longer than the service's own delivery timeout: a producer sends
-	// after the answer is decided, so an outage timed from the request's
-	// start races the producer's timeout and loses the event only when
-	// the request was fast (D21).
+	// the request's answer has arrived. For a stub, set it when the
+	// service calls the stub after answering. For the broker it is an
+	// explicit fixed window; omitted, the outage ends when Produce
+	// requests stop, and a replay will not outlast the reference's
+	// measured give-up by more than a small slack (D21, D47).
 	DownAfter Duration `yaml:"downAfter"`
 }
 
@@ -645,10 +645,6 @@ func (s *Suite) checkRequest(c *Case, r *Request, names map[string]bool) error {
 			n++
 			if s.Kafka == nil {
 				return fmt.Errorf("request %s: brokerDown without kafka", r.Name)
-			}
-			if f.DownAfter <= 0 {
-				return fmt.Errorf("request %s: brokerDown needs downAfter, longer than the service's delivery timeout: "+
-					"a producer sends once the answer is decided, so an outage timed from the request's start loses the event only when the request was fast", r.Name)
 			}
 		}
 		if f.DownAfter < 0 || f.DownFor < 0 {

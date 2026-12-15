@@ -1,10 +1,11 @@
 # Copyright 2026 Marcelo Cantos
 # SPDX-License-Identifier: Apache-2.0
 #
-# Negative control (D21): the producer keeps an event for ten minutes
-# (delivery.timeout.ms=600000), so it outlives the outage of broker-down
-# (180s after the answer) and is delivered when the broker returns. Must be reported on broker-down's
-# message channel.
+# Negative control (D21, D47): the producer keeps an event for ten minutes
+# (delivery.timeout.ms=600000), so it outlives the reference producer's
+# give-up. The replay brings the broker back at that measurement plus a
+# small slack, while this record is still in flight, and the record is
+# delivered. Must be reported on broker-down's message channel.
 name: ledger-jvm-retry
 command:
   - ${env:JAVA_HOME}/bin/java

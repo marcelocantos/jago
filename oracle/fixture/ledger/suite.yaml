@@ -190,7 +190,12 @@ cases:
 
   - name: transfer-exact-balance
     operation: POST /transfers
-    note: Emptying an account exactly is allowed (the boundary of the overdraft rule).
+    note: >
+      Emptying an account exactly is allowed (the boundary of the overdraft
+      rule). The emptied account is read back, balance and updatedAt: a
+      read that reports the epoch only when the balance is zero differs
+      here, and the state channel would not, because the stored row is
+      unchanged.
     steps:
       - request:
           name: transfer
@@ -198,6 +203,7 @@ cases:
           path: /transfers
           json: {from: a3, to: a1, amount: 5}
           expect: {status: 201}
+      - request: {name: emptied, method: GET, path: /accounts/a3, expect: {status: 200}}
 
   - name: transfer-cross-tenant
     operation: POST /transfers
@@ -258,6 +264,23 @@ cases:
     steps:
       - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 422}}
 
+  - name: transfer-risk-no-reason
+    operation: POST /transfers
+    note: >
+      The risk service rejects the transfer and sends no reason. The
+      service still refuses it. A body that changes only on this branch
+      shows up on the HTTP channel; a refusal that always names a reason
+      never reaches the branch.
+    stubs:
+      risk:
+        routes:
+          - method: POST
+            path: /risk/check
+            status: 200
+            json: {approved: false}
+    steps:
+      - request: {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 422}}
+
   - name: transfer-risk-error
     operation: POST /transfers
     note: The risk service fails; the error is mapped to 502.
@@ -306,6 +329,19 @@ cases:
       - request: {name: after-from, method: GET, path: /accounts/a1, expect: {status: 200}}
       - request: {name: after-to, method: GET, path: /accounts/a2, expect: {status: 200}}
 
+  - name: cache-high-precision
+    operation: GET /accounts/{id}
+    note: >
+      A balance with more than twelve significant digits is read twice,
+      with nothing written between the reads. The second read is served
+      from the cache, so the account is selected once. A cache that skips
+      only this precision selects it again, which exact SQL reports.
+      Narrower balances read twice do not reach that skip.
+    setup: ["UPDATE accounts SET balance = 90071992547409.91 WHERE id = 'a2'"]
+    steps:
+      - request: {name: first, method: GET, path: /accounts/a2, expect: {status: 200}}
+      - request: {name: second, method: GET, path: /accounts/a2, expect: {status: 200}}
+
   - name: cache-tenant-isolation
     operation: GET /accounts/{id}
     note: A cached account of one tenant is not served to another.
@@ -351,21 +387,22 @@ cases:
   - name: broker-down
     operation: POST /transfers
     note: >
-      The broker is unreachable from before the transfer is sent until 180
-      seconds after its answer arrives. The service hands the event to its
+      The broker is unreachable from before the transfer is sent until the
+      producer stops sending the event to it. The service hands the event to its
       producer before it answers, and the producer gives up after
       delivery.timeout.ms (120 seconds) or, for a send that waits on
-      metadata, max.block.ms (120 seconds, before the answer). Either way
-      the event is lost however long the request took: the outage is timed
-      from the answer, not from the request's start (D21). The transfer
-      stands.
+      metadata, max.block.ms (120 seconds, before the answer). The outage
+      ends on that give-up, not on a fixed sleep, and a replay will not
+      hold the broker down longer than the reference measured plus a small
+      slack, so a producer that retries for longer still delivers when the
+      broker returns (D21, D47). The transfer stands.
     steps:
       - request:
           name: transfer
           method: POST
           path: /transfers
           json: {from: a1, to: a2, amount: 30}
-          fail: {brokerDown: true, downAfter: 180s}
+          fail: {brokerDown: true}
           expect: {status: 201}
       - request: {name: after, method: POST, path: /transfers, json: {from: a2, to: a1, amount: 5}, expect: {status: 201}}
 

@@ -125,6 +125,7 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 	}
 
 	m := &model.Manifest{Tool: Tool, Suite: s.Name, Stand: args.Stand.Name, Created: time.Now().UTC().Format(time.RFC3339)}
+	recs := map[string]*model.Case{}
 	want := map[string]bool{}
 	for _, c := range args.Cases {
 		want[c] = true
@@ -151,6 +152,7 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 		if err := model.WriteJSON(model.CasePath(args.Out, c.Name), rec); err != nil {
 			return nil, err
 		}
+		recs[c.Name] = rec
 		m.Cases = append(m.Cases, c.Name)
 	}
 	if len(want) > 0 {
@@ -158,6 +160,13 @@ func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
 	}
 	if err := model.WriteJSON(filepath.Join(args.Out, "manifest.json"), m); err != nil {
 		return nil, err
+	}
+	summary, exErr := ledgerExerciseProblem(s.Name, !filter, args.CheckExpect, recs)
+	if summary != "" {
+		e.logf("exercise: %s", summary)
+	}
+	if exErr != nil {
+		return nil, exErr
 	}
 	return m, nil
 }
@@ -687,7 +696,7 @@ func (r *caseRun) addExchange(ex model.Exchange) {
 }
 
 // request runs one request with its observations and induced failure.
-func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string, stopGroup context.CancelFunc) error {
+func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string, stopGroup context.CancelFunc) (err error) {
 	if r.hung.Load() {
 		r.addExchange(model.Exchange{Step: step, Name: req.Name, Group: group, Method: strings.ToUpper(req.Method), Path: req.Path,
 			RequestBody: model.Body{Kind: "empty"}, TransportError: notSentHung})
@@ -760,11 +769,16 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		case f.BrokerDown:
 			induced.Kind = "broker-down"
 			induced.Fired = true
+			if r.e.kfwd == nil {
+				return fmt.Errorf("request %s: brokerDown without a broker forwarder", req.Name)
+			}
 			r.e.kfwd.SetDown(true)
 			downUntil := time.Now().Add(time.Duration(f.DownFor))
 			defer func() {
 				if !r.hung.Load() {
-					waitContext(ctx, time.Until(outageEnd(downUntil, f)))
+					if werr := r.endBrokerOutage(ctx, step, time.Now(), downUntil, f); werr != nil && err == nil {
+						err = werr
+					}
 				}
 				r.e.kfwd.SetDown(false)
 			}()

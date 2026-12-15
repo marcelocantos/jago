@@ -1,11 +1,10 @@
 {
- "args": [
-  "--spring.config.import=optional:configtree:./tree/"
- ],
- "description": "a config tree imported by argument",
- "queries": [
-  "k",
-  "file"
- ],
- "unsupported": "config trees"
+  "args": [
+    "--spring.config.import=optional:configtree:./tree/"
+  ],
+  "description": "a config tree imported by argument",
+  "queries": [
+    "k",
+    "file"
+  ]
 }

@@ -1,6 +1,5 @@
 {
  "description": "A configtree: location in SPRING_APPLICATION_JSON.",
- "unsupported": "config tree",
  "environ": [
   "SPRING_APPLICATION_JSON={\"spring.config.additional-location\":\"optional:configtree:./t/\"}"
  ],

@@ -1,11 +1,10 @@
 {
- "description": "configtree: as an indexed spring.config.location argument.",
- "unsupported": "config trees",
- "args": [
-  "--spring.config.location[0]=optional:classpath:/",
-  "--spring.config.location[1]=optional:configtree:/nonexistent/"
- ],
- "queries": [
-  "k"
- ]
+  "description": "configtree: as an indexed spring.config.location argument.",
+  "args": [
+    "--spring.config.location[0]=optional:classpath:/",
+    "--spring.config.location[1]=optional:configtree:/nonexistent/"
+  ],
+  "queries": [
+    "k"
+  ]
 }

@@ -6,7 +6,9 @@ package build
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -43,6 +45,9 @@ type participantFixture struct {
 	// ratchets: a change is deliberate.
 	unmodelled  map[string]string
 	noCandidate map[string]string
+	// Partial lists registrations that were previously missing. Keep
+	// checking their provenance even while the registrar stays open.
+	partial map[string]string
 }
 
 var participantFixtures = []participantFixture{
@@ -82,7 +87,7 @@ var participantFixtures = []participantFixture{
 		jar:   "reitti/src/target/reitti-app.jar",
 		facts: "../../pilots/reitti/facts/default.json",
 		unmodelled: map[string]string{
-			"org/springframework/boot/data/redis/autoconfigure/DataRedisRepositoriesRegistrar":                                            "registers Redis repositories found by scanning and the key-value infrastructure beans",
+			"org/springframework/boot/data/redis/autoconfigure/DataRedisRepositoriesRegistrar":                                            "registers Redis repositories found by scanning, beyond the modelled infrastructure",
 			"org/springframework/security/config/annotation/web/configuration/OAuth2ClientConfiguration$OAuth2ClientWebMvcImportSelector": "imports OAuth2 client MVC configuration in code",
 			"authorizedClientManagerRegistrar":                           "a BeanDefinitionRegistryPostProcessor of Spring Security's OAuth2 client",
 			"forwardedHeaderFilter":                                      "a FilterRegistrationBean of ForwardedHeaderFilter; no pack records what it does to a request",
@@ -108,7 +113,7 @@ var participantFixtures = []participantFixture{
 			"projectingArgumentResolverBeanPostProcessor":                                                                                     "a BeanPostProcessor of Spring Data's web support (not modelled)",
 			"quartzScheduler": "a FactoryBean (SchedulerFactoryBean) whose product is the Quartz scheduler",
 		},
-		noCandidate: map[string]string{
+		partial: map[string]string{
 			"data-redis.repository-aot-processor#0": "DataRedisRepositoriesRegistrar",
 			"keyValueMappingContext":                "DataRedisRepositoriesRegistrar",
 			"redisConverter":                        "DataRedisRepositoriesRegistrar",
@@ -191,6 +196,7 @@ func TestParticipantsAgainstWitness(t *testing.T) {
 				t.Fatal(err)
 			}
 			checked := 0
+			partial := map[string]string{}
 			for _, tr := range traces {
 				c := tr.Candidate
 				_, fromImport := parts.Imports[c.Source]
@@ -203,10 +209,19 @@ func TestParticipantsAgainstWitness(t *testing.T) {
 					continue
 				}
 				st := strings.ReplaceAll(stripCGLIB(b.Type), ".", "/")
+				if p := parts.Imports[c.Source]; p != nil && p.Residue != "" {
+					partial[c.Name] = c.Source[strings.LastIndexByte(c.Source, '/')+1:]
+					if st != c.Type {
+						t.Errorf("partial model %s: Spring registered %s, want %s", c.Name, st, c.Type)
+					}
+				}
 				if st != c.Type && st != "java/lang/Object" && !ix.IsA(st, c.Type) {
 					t.Errorf("%s (from %s): Spring registered a %s, the model says %s", c.Name, c.Source, b.Type, c.Type)
 				}
 				checked++
+			}
+			if !maps.Equal(partial, fx.partial) {
+				t.Errorf("partial contributions %v, want %v", partial, fx.partial)
 			}
 			if checked == 0 {
 				t.Error("no modelled contribution was checked")
@@ -214,4 +229,79 @@ func TestParticipantsAgainstWitness(t *testing.T) {
 			t.Log(fmt.Sprintf("%d modelled contributions checked against the witness", checked))
 		})
 	}
+}
+
+// TestRedisRepositoriesDisabled boots the same pilot jar with just one
+// property changed. The negative control must lose the importing class
+// and the infrastructure, and retain every other definition.
+func TestRedisRepositoriesDisabled(t *testing.T) {
+	if os.Getenv("JAGO_REDIS_CONTROL") != "1" {
+		t.Skip("cv reitti-registrar supplies the census inputs, JDK 25 and containers")
+	}
+	var fx participantFixture
+	for _, fixture := range participantFixtures {
+		if fixture.name == "reitti" {
+			fx = fixture
+		}
+	}
+	read := func(path string) *witness.Facts {
+		t.Helper()
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var f witness.Facts
+		if err := json.Unmarshal(data, &f); err != nil {
+			t.Fatal(err)
+		}
+		return &f
+	}
+	on := read(fx.facts)
+	jar := pilotJar(t, fx.jar)
+	if hash, err := witness.JarSHA256(jar); err != nil || hash != on.JarSHA256 {
+		t.Fatalf("pilot jar %s differs from recording %s: %v", hash, on.JarSHA256, err)
+	}
+	out := filepath.Join(t.TempDir(), "redis-off.json")
+	cmd := exec.Command("/bin/bash", "../../pilots/reitti/witness.sh", "--redis-off", out)
+	if log, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("control boot: %v\n%s", err, log)
+	}
+	off := read(out)
+	if off.JarSHA256 != on.JarSHA256 || off.Config != "redis-off" || off.Properties["spring.data.redis.repositories.enabled"] != "false" {
+		t.Fatal("wrong jar or control configuration")
+	}
+	const importer = "org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesAutoConfiguration"
+	for name := range on.Beans {
+		_, absent := fx.partial[name]
+		_, present := off.Beans[name]
+		if present == (absent || name == importer) {
+			t.Errorf("unexpected control registration for %s: present=%t", name, present)
+		}
+	}
+	for name := range off.Beans {
+		if _, ok := on.Beans[name]; !ok {
+			t.Errorf("control added %s", name)
+		}
+	}
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts, err := packs.LoadParticipants()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rep, err := CompareCandidates(app, parts, off)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range rep.Participants {
+		if strings.HasSuffix(p.Class, "/DataRedisRepositoriesRegistrar") {
+			t.Error("registrar active with repositories disabled")
+		}
+	}
+	if rep.Both != len(off.Beans) || len(rep.JagoOnly)+len(rep.Undecided)+len(rep.NoCandidate)+len(rep.DeniedByJago) != 0 {
+		t.Errorf("jago only %v, undecided %v, missing %v, denied %v", rep.JagoOnly, rep.Undecided, rep.NoCandidate, rep.DeniedByJago)
+	}
+	t.Logf("default %d, disabled %d, agreed %d", len(on.Beans), len(off.Beans), rep.Both)
 }

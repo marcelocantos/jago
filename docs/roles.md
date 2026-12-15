@@ -39,3 +39,4 @@ Who made and who checked each piece. Updated as pieces land.
 | Sweep, witness, configuration and demonstration wiring report | Codex Astra | Maker reruns of the round-16 cases, JVM configuration fixtures and five wiring boots are recorded in J55, J56, J61 and J62. No target was promoted. |
 | PetClinic REST provisional assertions | Claude Opus 5.5, generator maker | [Codex Astra's check](reviews/petclinic-participant-check.md), c5261189, leaves all 16 provisional. |
 | Init and destroy registrations (J66) | Codex Astra | Maker replay against the [frozen round 16 trace](reviews/T4-round16/life-called.tsv), cv 4148 and 4152. The new witness and sweep code still require independent review. |
+| Redis registrar infrastructure (J67) | Codex Astra | Maker checks in cv 4157 and 4159 against the frozen Reitti witness and a fresh Redis repositories disabled control. The registrar remains open. Independent review is outstanding. |

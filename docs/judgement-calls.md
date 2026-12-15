@@ -3153,3 +3153,52 @@ scheduled tasks or other start-up roles. Spring private fields can change.
 Both 🎯T4 and 🎯T15 stay open. Removing the optional observation and
 report is cheap. Obtaining those facts for earlier configurations costs
 a fresh boot of each jar. No reference files or oracle code changed.
+
+## J67. Separate Redis infrastructure from repository discovery (🎯T8)
+
+**Question.** Can the ten missing Reitti candidates in J56 be derived
+without treating a whole programmatic registrar as resolved?
+
+**Sourced.** I read javap output for the Boot and Data 4.1.2 classes in
+the pilot jar. DataRedisRepositoriesAutoConfiguration imports the
+registrar behind the connection, class, property and missing factory
+conditions. The registrar uses an empty EnableRedisRepositories
+configuration. RedisRepositoryConfigurationExtension.registerBeansForRoot
+registers the index, keyspace and mapping configurations, mapping context,
+conversions, reference resolver, converter and adapter.
+KeyValueRepositoryConfigurationExtension adds the default template.
+RepositoryConfigurationDelegate registers the module AOT processor.
+BeanDefinitionReaderUtils.uniqueBeanName in Framework 7.0.10 starts at
+suffix zero and advances past occupied names.
+
+**Choice.** Add the known contributions under the importer's guards
+and preserve an explicit residue on the participant. A partial entry
+never resolves the registrar's decision. Require the named classes to
+come from single definitions in the studied jar versions. This checks
+origin names, without authenticating jar contents. Predict a generated
+name only when no earlier candidate can occupy the first suffix. An
+unknown programmatic registration can still collide. Repository
+selection and custom factories stay open. Assuming there are no
+repositories because the default boot showed none would be unsafe.
+Ignoring the entire registrar would retain ten avoidable omissions.
+
+**Measured by Astra.** cv 4157 ran vet, the participant comparisons,
+TestT9UnmodelledParticipantIsAQuestion and the CLI on the frozen default
+and a fresh control boot on JDK 25. The same 1,240 candidates yielded
+749 of 749 registered names in default and 738 of 738 with
+spring.data.redis.repositories.enabled=false. Both had zero extra,
+denied, witness-decided or missing names. The importing configuration
+and the ten definitions account for the entire difference. The
+standing reitti-registrar check passed in cv 4159. It checks the
+jar digest, runs a live control boot in scratch and compares the two
+sets. The former ten omissions now have to come from the registrar
+with exactly their recorded types. Version mismatch, duplicate body
+and possible name collision controls pass. PetClinic REST remains
+496 of 502, with its six JPA omissions. No frozen facts changed.
+
+**Limits and reversal.** This is a maker measurement of candidate names.
+No pilot wiring was generated and no target is accepted on it. Reverting
+the partial entry and its deliberate test expectation restores the old
+ten omissions. The fresh boot control costs one additional JVM boot on
+demand. The witness script uses a unique scratch directory for each run
+so concurrent attempts cannot erase each other's files.

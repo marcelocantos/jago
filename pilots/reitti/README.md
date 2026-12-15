@@ -40,11 +40,23 @@ with the definition-phase participants `packs/participants.yaml` models
 | | Count |
 |---|---|
 | Beans Spring registered | 749 |
-| Registered by both | 739 |
+| Registered by both | 749 |
 | Registered by jago and not by Spring | 0 |
 | Registered by Spring, denied by a jago guard | 0 (the ten cache beans the architect found denied are registered) |
 | Registered by Spring, guard answered by the witness | 0 |
-| Registered by Spring with no static candidate | 10: `keyValueMappingContext`, `redisConverter`, `redisCustomConversions`, `redisIndexConfiguration#0`, `redisKeyValueAdapter`, `redisKeyValueTemplate`, `redisKeyspaceConfiguration#0`, `redisMappingConfiguration#0`, `redisReferenceResolver`, `data-redis.repository-aot-processor#0`, all registered by `DataRedisRepositoriesRegistrar`, which scans for repository interfaces and is not modelled |
+| Registered by Spring with no static candidate | 0 |
+
+The ten infrastructure definitions from `DataRedisRepositoriesRegistrar`
+now have candidates. The registrar stays open for repository discovery,
+custom factories and generated name collisions. This comparison measures
+registered names. The build still needs decisions before it can emit
+wiring for the pilot operations.
+
+With the same inputs and JDK as above, run `cv -d -wait -label reitti-registrar reitti-registrar`.
+It checks the frozen default against the jar and boots a second JVM with
+`spring.data.redis.repositories.enabled=false` in scratch. Spring and
+the candidate evaluator each register 738 names in that control. The
+importing configuration and the ten definitions disappear together.
 
 Active participants not modelled (each a question when an operation
 converts): `DataRedisRepositoriesRegistrar`, the OAuth2 client's

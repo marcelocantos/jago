@@ -36,6 +36,12 @@ type Participant struct {
 	// Source says where the behaviour was read (a class's bytecode at a
 	// version).
 	Source string `yaml:"source"`
+	// Residue keeps a partly understood participant open even when
+	// its known definitions can already be added to the universe.
+	Residue string `yaml:"residue"`
+	// Origins restrict a contribution to the class path studied.
+	// Keys are class names, values are the containing jar names.
+	Origins map[string]string `yaml:"origins"`
 	// When are attribute values of the enabling annotation on the
 	// importing class the model covers ("EnableCaching.mode: PROXY");
 	// another value is unmodelled.
@@ -74,10 +80,13 @@ type FactoriesImport struct {
 
 // Registration is one bean definition a participant registers.
 type Registration struct {
-	Name      string   `yaml:"name"`
-	Type      string   `yaml:"type"`
-	IfPresent []string `yaml:"if_present"`
-	IfAbsent  []string `yaml:"if_absent"`
+	Name string `yaml:"name"`
+	// UniqueBase requests Spring's first generated name, base#0.
+	// Collisions are outside this partial model.
+	UniqueBase string   `yaml:"unique_base"`
+	Type       string   `yaml:"type"`
+	IfPresent  []string `yaml:"if_present"`
+	IfAbsent   []string `yaml:"if_absent"`
 	// Priority orders registrations of one name: the highest active one
 	// gives the bean its type (AopConfigUtils escalates the auto-proxy
 	// creator this way).
@@ -151,6 +160,16 @@ func LoadParticipants() (*Participants, error) {
 		if v == nil {
 			return nil, fmt.Errorf("packs/participants.yaml: %s has no entry", k)
 		}
+		for _, reg := range v.Registers {
+			if (reg.Name == "") == (reg.UniqueBase == "") || reg.UniqueBase != "" && v.Residue == "" {
+				return nil, fmt.Errorf("packs/participants.yaml: %s needs a name or, for a partial model, a unique_base", k)
+			}
+		}
+		origins := make(map[string]string, len(v.Origins))
+		for class, jar := range v.Origins {
+			origins[in(class)] = jar
+		}
+		v.Origins = origins
 		for i := range v.ImportsFromFactories {
 			v.ImportsFromFactories[i].IfPresent = ins(v.ImportsFromFactories[i].IfPresent)
 		}

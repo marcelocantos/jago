@@ -151,6 +151,11 @@ jdbcBoot ?= 3.5.16
 !reitti-witness [pool: default]:
     pilots/reitti/witness.sh
 
+# Frozen default and a fresh control boot with repository discovery off.
+!reitti-registrar [pool: default] [needs: cpu=2 mem=4G]:
+    test -n "$$JAGO_INPUTS" && test -n "$$JAGO_JDK25"
+    TMPDIR="$$(scratch-root)" JAGO_PILOT_INPUTS="$$JAGO_INPUTS" JAGO_REDIS_CONTROL=1 GOWORK=off go test -v -count=1 -timeout 60m -run '^(TestParticipantsAgainstWitness|TestRedisRepositoriesDisabled|TestPartialRegistrar)$$' ./internal/build ./internal/spring
+
 !petclinic-witness [pool: default]:
     pilots/petclinic-rest/witness-variants.sh
 

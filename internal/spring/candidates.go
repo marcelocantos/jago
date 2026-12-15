@@ -365,6 +365,14 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 		b.u.Dynamic = append(b.u.Dynamic, d)
 		return
 	}
+	for _, class := range sortedMapKeys(p.Origins) {
+		entry := b.ix.App.Classes[class]
+		if entry == nil || entry.Origin != p.Origins[class] || len(b.ix.App.Variants[class]) > 0 {
+			d.Why = fmt.Sprintf("model requires a single definition of %s from %s", class, p.Origins[class])
+			b.u.Dynamic = append(b.u.Dynamic, d)
+			return
+		}
+	}
 	// The enabling annotation's attributes the model covers.
 	for _, k := range sortedMapKeys(p.When) {
 		ann, attr, _ := strings.Cut(k, ".")
@@ -382,7 +390,8 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 			return
 		}
 	}
-	d.Modelled = true
+	d.Why = p.Residue
+	d.Modelled = p.Residue == ""
 	b.u.Dynamic = append(b.u.Dynamic, d)
 	for _, r := range p.Registers {
 		if !b.presentAll(r.IfPresent) || b.presentAny(r.IfAbsent) || !b.when(r.When, importerClass) {
@@ -393,7 +402,21 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 			guards = append(guards, wiring.Guard{Kind: wiring.OnBean, BeanNames: []string{r.IfBean}, Source: target, Why: "registered by " + strings.ReplaceAll(target, "/", ".") + " only when bean " + r.IfBean + " is"})
 		}
 		c, priority := &wiring.Candidate{Name: r.Name, Type: r.Type, Source: target, Guards: guards}, r.Priority
-		b.pending = append(b.pending, func() { b.addRegistration(c, priority) })
+		b.pending = append(b.pending, func() {
+			if r.UniqueBase != "" {
+				// BeanDefinitionReaderUtils.uniqueBeanName starts at
+				// zero. Even a conditional predecessor can change the
+				// suffix. Leave that case to the open registrar.
+				c.Name = r.UniqueBase + "#0"
+				for _, prev := range b.u.Candidates {
+					if prev.Name == c.Name {
+						b.u.Notes = append(b.u.Notes, target+" cannot predict a unique name for "+r.UniqueBase)
+						return
+					}
+				}
+			}
+			b.addRegistration(c, priority)
+		})
 	}
 	var more []string
 	for _, imp := range p.Imports {

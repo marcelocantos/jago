@@ -36,6 +36,47 @@ context:
     type: org.springframework.core.type.classreading.CachingMetadataReaderFactory
 
 imports:
+  # Boot imports its own empty @EnableRedisRepositories configuration.
+  # The Redis extension registers the index and keyspace first, then
+  # their mapping. Its superclass adds the template, and the delegate
+  # registers the module's AOT processor after scanning repositories.
+  org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesRegistrar:
+    source: >-
+      DataRedisRepositoriesRegistrar.getConfiguration, EnableRedisRepositories defaults,
+      RedisRepositoryConfigurationExtension and KeyValueRepositoryConfigurationExtension.registerBeansForRoot,
+      RepositoryConfigurationDelegate.registerRepositoriesIn (Boot and Data 4.1.2),
+      BeanDefinitionReaderUtils.uniqueBeanName (Framework 7.0.10)
+    residue: >-
+      Only default infrastructure registrations are covered. Repository discovery,
+      custom repository factories and generated name collisions remain open.
+    origins:
+      org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesRegistrar: spring-boot-data-redis-4.1.2.jar
+      org.springframework.data.redis.repository.configuration.RedisRepositoryConfigurationExtension: spring-data-redis-4.1.2.jar
+      org.springframework.data.keyvalue.repository.config.KeyValueRepositoryConfigurationExtension: spring-data-keyvalue-4.1.2.jar
+      org.springframework.data.repository.config.RepositoryConfigurationDelegate: spring-data-commons-4.1.2.jar
+      org.springframework.beans.factory.support.BeanDefinitionReaderUtils: spring-beans-7.0.10.jar
+    registers:
+      - unique_base: redisIndexConfiguration
+        type: org.springframework.data.redis.core.index.IndexConfiguration
+      - unique_base: redisKeyspaceConfiguration
+        type: org.springframework.data.redis.core.convert.KeyspaceConfiguration
+      - unique_base: redisMappingConfiguration
+        type: org.springframework.data.redis.core.convert.MappingConfiguration
+      - name: keyValueMappingContext
+        type: org.springframework.data.redis.core.mapping.RedisMappingContext
+      - name: redisCustomConversions
+        type: org.springframework.data.redis.core.convert.RedisCustomConversions
+      - name: redisReferenceResolver
+        type: org.springframework.data.redis.core.convert.ReferenceResolverImpl
+      - name: redisConverter
+        type: org.springframework.data.redis.core.convert.MappingRedisConverter
+      - name: redisKeyValueAdapter
+        type: org.springframework.data.redis.core.RedisKeyValueAdapter
+      - name: redisKeyValueTemplate
+        type: org.springframework.data.redis.core.RedisKeyValueTemplate
+      - unique_base: data-redis.repository-aot-processor
+        type: org.springframework.data.repository.config.RepositoryRegistrationAotProcessor
+
   org.springframework.boot.autoconfigure.AutoConfigurationPackages$Registrar:
     source: "AutoConfigurationPackages.register (Boot 4.1, 4.2 bytecode)"
     registers:

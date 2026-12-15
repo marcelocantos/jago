@@ -29,16 +29,17 @@ type proc struct {
 	logPath string
 }
 
-func startProc(st *suite.Stand, vars map[string]string, logPath string) (*proc, error) {
-	argv := make([]string, len(st.Command))
-	for i, a := range st.Command {
+func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[string]string) (*exec.Cmd, error) {
+	argv := make([]string, len(args))
+	for i, a := range args {
 		v, err := suite.Expand(a, vars)
 		if err != nil {
-			return nil, fmt.Errorf("stand command: %w", err)
+			return nil, err
 		}
 		argv[i] = v
 	}
-	cmd := exec.Command(argv[0], argv[1:]...)
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.Dir = st.FileDir
 	if st.Dir != "" {
 		d, err := suite.Expand(st.Dir, vars)
@@ -58,6 +59,15 @@ func startProc(st *suite.Stand, vars map[string]string, logPath string) (*proc, 
 		}
 		cmd.Env = append(cmd.Env, k+"="+v)
 	}
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	return cmd, nil
+}
+
+func startProc(st *suite.Stand, vars map[string]string, logPath string) (*proc, error) {
+	cmd, err := standCommand(context.Background(), st, st.Command, vars)
+	if err != nil {
+		return nil, fmt.Errorf("stand command: %w", err)
+	}
 	if err := os.MkdirAll(filepath.Dir(logPath), 0o755); err != nil {
 		return nil, err
 	}
@@ -65,13 +75,12 @@ func startProc(st *suite.Stand, vars map[string]string, logPath string) (*proc, 
 	if err != nil {
 		return nil, err
 	}
-	fmt.Fprintf(logf, "# %s\n", strings.Join(argv, " "))
+	fmt.Fprintf(logf, "# %s\n", strings.Join(cmd.Args, " "))
 	cmd.Stdout = logf
 	cmd.Stderr = logf
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {
 		logf.Close()
-		return nil, fmt.Errorf("start %s: %w", argv[0], err)
+		return nil, fmt.Errorf("start %s: %w", cmd.Args[0], err)
 	}
 	p := &proc{cmd: cmd, done: make(chan struct{}), logPath: logPath}
 	go func() {
@@ -145,42 +154,24 @@ var identityRE = regexp.MustCompile(`^[0-9a-f]{64}$`)
 // identity it printed. Anything but one line of 64 lower-case hex digits
 // is an error: the case cannot be attributed to a build.
 func readIdentity(ctx context.Context, st *suite.Stand, vars map[string]string) (string, error) {
-	argv := make([]string, len(st.Identity))
-	for i, a := range st.Identity {
-		v, err := suite.Expand(a, vars)
-		if err != nil {
-			return "", fmt.Errorf("stand identity: %w", err)
-		}
-		argv[i] = v
-	}
 	cctx, cancel := context.WithTimeout(ctx, identityTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(cctx, argv[0], argv[1:]...)
-	cmd.Dir = st.FileDir
-	if st.Dir != "" {
-		d, err := suite.Expand(st.Dir, vars)
-		if err != nil {
-			return "", err
-		}
-		if !filepath.IsAbs(d) {
-			d = filepath.Join(st.FileDir, d)
-		}
-		cmd.Dir = d
+	cmd, err := standCommand(cctx, st, st.Identity, vars)
+	if err != nil {
+		return "", fmt.Errorf("stand identity: %w", err)
 	}
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &limited{w: &stdout, n: 4096}, &limited{w: &stderr, n: 4096}
-	err := cmd.Run()
+	err = cmd.Run()
 	if cctx.Err() != nil {
-		return "", fmt.Errorf("the stand's identity command %q gave no answer within %s", strings.Join(argv, " "), identityTimeout)
+		return "", fmt.Errorf("the stand's identity command %q gave no answer within %s", strings.Join(cmd.Args, " "), identityTimeout)
 	}
 	if err != nil {
-		return "", fmt.Errorf("the stand's identity command %q failed: %v: %s", strings.Join(argv, " "), err, strings.TrimSpace(stderr.String()))
+		return "", fmt.Errorf("the stand's identity command %q failed: %v: %s", strings.Join(cmd.Args, " "), err, strings.TrimSpace(stderr.String()))
 	}
 	id := strings.TrimSpace(stdout.String())
 	if !identityRE.MatchString(id) {
-		return "", fmt.Errorf("the stand's identity command %q printed %q, not a build identity (64 lower-case hex digits)", strings.Join(argv, " "), id)
+		return "", fmt.Errorf("the stand's identity command %q printed %q, not a build identity (64 lower-case hex digits)", strings.Join(cmd.Args, " "), id)
 	}
 	return id, nil
 }

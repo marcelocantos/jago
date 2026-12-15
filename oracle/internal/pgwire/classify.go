@@ -32,39 +32,122 @@ const (
 	KindSession Kind = "session"
 	// KindHousekeeping is driver or pool chatter that can neither read nor
 	// change the application's data: the settings drivers set for
-	// themselves, SHOW, empty validation queries, a SELECT of constants and
-	// session facts with no FROM (SELECT 1, select current_catalog, select
-	// version()), and reads of the system catalogue alone. Recorded, not
-	// compared (D35).
+	// themselves and known complete validation, session and metadata
+	// queries (D35, D42).
 	KindHousekeeping Kind = "housekeeping"
 )
 
 // driverSettingRE matches SET statements drivers and pools issue for
 // their own purposes, and transaction characteristics (recorded on the
 // transaction instead).
-var driverSettingRE = regexp.MustCompile(`(?i)^(set|reset)\s+(session\s+|local\s+)?(extra_float_digits|application_name|client_encoding|datestyle|intervalstyle|bytea_output|client_min_messages|session\s+characteristics|transaction)\b`)
+const driverSetting = `(?:extra_float_digits|application_name|client_encoding|datestyle|intervalstyle|bytea_output|client_min_messages)`
+
+var driverSettingRE = regexp.MustCompile(`(?i)^(?:reset ` + driverSetting + `$|set (?:session |local )?` + driverSetting + `(?: *=| to ))`)
+
+const transactionCharacteristic = `(?:isolation level (?:serializable|repeatable read|read committed|read uncommitted)|read (?:only|write))`
+
+var transactionSettingRE = regexp.MustCompile(`(?i)^set (?:session characteristics as )?transaction ` + transactionCharacteristic + `(?: *,? ` + transactionCharacteristic + `)*$`)
 
 var (
 	lockRE      = regexp.MustCompile(`(?i)\bfor\s+(no\s+key\s+update|update|key\s+share|share)\b`)
 	withWriteRE = regexp.MustCompile(`(?i)\b(insert|update|delete|merge)\b`)
 	commentRE   = regexp.MustCompile(`(?s)/\*.*?\*/|--[^\n]*`)
-	// sideEffectRE names built-in functions that change state although
-	// they are called from a SELECT: such a statement is never
-	// housekeeping, whatever it reads.
-	sideEffectRE = regexp.MustCompile(`(?i)\b(nextval|setval|set_config|pg_advisory\w*|pg_try_advisory\w*|pg_notify|lo_\w+|dblink\w*|pg_sleep\w*)\s*\(`)
 )
 
-// sessionFuncs return facts about the session or the server, never the
-// application's data.
-var sessionFuncs = map[string]bool{
-	"version": true, "current_schema": true, "current_schemas": true, "current_setting": true,
-	"current_database": true, "txid_current": true, "pg_backend_pid": true,
+// These are complete query shapes, observed in driver/pool setup or
+// explicitly supported by the oracle. A catalogue reference by itself
+// says nothing about the other sources, functions, casts or CTEs in a
+// query. To exempt a new form, review the entire statement.
+var housekeepingQueries = map[string]bool{
+	"select current_catalog":                                true,
+	"select current_schema":                                 true,
+	"select current_schema()":                               true,
+	"select version()":                                      true,
+	"show transaction isolation level":                      true,
+	"select current_setting('transaction_isolation')":       true,
+	"select typname from pg_catalog.pg_type where oid = $1": true,
+	"select n.nspname = any(current_schemas(true)), n.nspname, t.typname from pg_catalog.pg_type t join pg_catalog.pg_namespace n on t.typnamespace = n.oid where t.oid = $1": true,
+	"select typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid from pg_catalog.pg_type left join (select ns.oid as nspoid, ns.nspname, r.r from pg_namespace as ns join ( select s.r, (current_schemas(false))[s.r] as nspname from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r using ( nspname ) ) as sp on sp.nspoid = typnamespace where typname = $1 order by sp.r, pg_type.oid desc limit 1": true,
+	"select t.oid, t.typname from pg_type t left join pg_type base_type on t.typelem = base_type.oid where t.oid = any($1)":                                                                  true,
+	"with recursive sel(oid) as (select oid from pg_type where oid = $1 union select t.typelem from pg_type t join sel on sel.oid = t.oid) select typname from pg_type join sel using (oid)": true,
+	"select table_name from information_schema.tables where table_schema = 'public'":                                                                                                         true,
 }
 
-// sessionWords are the SQL keywords of the same kind (no parentheses).
-// current_catalog is pgjdbc's getCatalog(): the database the connection
-// was opened with (J46, D35).
-var sessionWords = map[string]bool{"current_catalog": true, "current_schema": true}
+// Recorded PostgreSQL JDBC type and schema metadata query shapes.
+var driverMetadataQueries = func() map[string]bool {
+	out := map[string]bool{}
+	for _, sql := range []string{
+		`SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid
+		ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype FROM pg_catalog.pg_namespace n
+		JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)
+		JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)
+		JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)
+		LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)
+		LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)
+		LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')
+		LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')
+		WHERE c.relkind in ('r','p','v','f','m') and a.attnum > 0 AND NOT a.attisdropped
+		AND n.nspname LIKE $1
+		AND c.relname LIKE $2) c
+		WHERE true
+		ORDER BY nspname,c.relname,attnum`,
+		`SELECT current_database() AS "TABLE_CAT", n.nspname AS "TABLE_SCHEM", c.relname AS "TABLE_NAME",
+		CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'
+		WHEN true THEN
+		CASE
+		WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN
+		CASE c.relkind
+		WHEN 'r' THEN 'SYSTEM TABLE'
+		WHEN 'v' THEN 'SYSTEM VIEW'
+		WHEN 'i' THEN 'SYSTEM INDEX' ELSE NULL END
+		WHEN n.nspname = 'pg_toast' THEN
+		CASE c.relkind
+		WHEN 'r' THEN 'SYSTEM TOAST TABLE'
+		WHEN 'i' THEN 'SYSTEM TOAST INDEX' ELSE NULL END ELSE
+		CASE c.relkind
+		WHEN 'r' THEN 'TEMPORARY TABLE'
+		WHEN 'p' THEN 'TEMPORARY TABLE'
+		WHEN 'i' THEN 'TEMPORARY INDEX'
+		WHEN 'S' THEN 'TEMPORARY SEQUENCE'
+		WHEN 'v' THEN 'TEMPORARY VIEW' ELSE NULL END END
+		WHEN false THEN
+		CASE c.relkind
+		WHEN 'r' THEN 'TABLE'
+		WHEN 'p' THEN 'PARTITIONED TABLE'
+		WHEN 'i' THEN 'INDEX'
+		WHEN 'P' then 'PARTITIONED INDEX'
+		WHEN 'S' THEN 'SEQUENCE'
+		WHEN 'v' THEN 'VIEW'
+		WHEN 'c' THEN 'TYPE'
+		WHEN 'f' THEN 'FOREIGN TABLE'
+		WHEN 'm' THEN 'MATERIALIZED VIEW' ELSE NULL END ELSE NULL END AS "TABLE_TYPE", d.description AS "REMARKS", '' as "TYPE_CAT", '' as "TYPE_SCHEM", '' as "TYPE_NAME", '' AS "SELF_REFERENCING_COL_NAME", '' AS "REF_GENERATION" FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c
+		LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0 and d.classoid = 'pg_class'::regclass)
+		WHERE c.relnamespace = n.oid
+		AND c.relname LIKE $1
+		ORDER BY "TABLE_TYPE","TABLE_SCHEM","TABLE_NAME"`,
+		`SELECT pg_type.oid, typname FROM pg_catalog.pg_type
+		LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r from pg_namespace as ns join ( select s.r, (current_schemas(false))[s.r] as nspname from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r using ( nspname ) ) as sp ON sp.nspoid = typnamespace
+		WHERE typname = $1
+		ORDER BY sp.r, pg_type.oid DESC LIMIT 1`,
+		`SELECT setting FROM pg_catalog.pg_settings
+		WHERE name='default_transaction_isolation'`,
+		`SELECT t.typarray, arr.typname FROM pg_catalog.pg_type t
+		JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid
+		JOIN pg_catalog.pg_type arr ON arr.oid = t.typarray
+		WHERE t.typname = $1 AND (n.nspname = $2 OR $3
+		AND n.nspname = ANY (current_schemas(true)))
+		ORDER BY t.oid DESC LIMIT 1`,
+	} {
+		out[strings.ToLower(Normalize(sql))] = true
+	}
+	return out
+}()
+
+// Hibernate asks for the keywords missing from its fixed list. Only a
+// literal array of keywords can vary in the otherwise fixed statement.
+var hibernateKeywordsRE = regexp.MustCompile(`^select string_agg\(word, ','\) from pg_catalog\.pg_get_keywords\(\) where word <> all \('\{[a-z0-9_",]*\}'::text\[\]\)$`)
+
+var validationQueryRE = regexp.MustCompile(`^select 1( as [a-z_][a-z0-9_]*)?$`)
 
 // Classify decides a statement's kind from its text and, when known, the
 // command tag the server returned.
@@ -83,17 +166,15 @@ func Classify(sql, tag string) Kind {
 			return KindTx
 		}
 	case "SET", "RESET":
-		if driverSettingRE.MatchString(Normalize(text)) {
+		normalized := Normalize(sql)
+		if driverSettingRE.MatchString(normalized) || transactionSettingRE.MatchString(normalized) {
 			return KindHousekeeping
 		}
 		return KindSession
-	case "SHOW", "DISCARD", "DEALLOCATE":
-		return KindHousekeeping
+	case "DISCARD", "DEALLOCATE":
+		return KindSession
 	case "LISTEN", "UNLISTEN", "NOTIFY":
 		return KindWrite
-	}
-	if readsNothing(text) {
-		return KindHousekeeping
 	}
 	verb := strings.ToUpper(firstWord(tag))
 	if verb == "" {
@@ -111,237 +192,11 @@ func Classify(sql, tag string) Kind {
 	if lockRE.MatchString(text) {
 		return KindLock
 	}
+	key := strings.ToLower(Normalize(sql))
+	if housekeepingQueries[key] || driverMetadataQueries[key] || validationQueryRE.MatchString(key) || hibernateKeywordsRE.MatchString(key) {
+		return KindHousekeeping
+	}
 	return KindRead
-}
-
-// readsNothing reports whether a statement (literals emptied, comments
-// removed) can neither read nor change the application's data, so a
-// second implementation may send it more or fewer times without that
-// being a difference: a SELECT with no FROM of constants, casts and
-// session facts, or a SELECT whose every relation is in the system
-// catalogue. Anything it cannot positively recognise is compared: an
-// application relation anywhere, any other function without a FROM, a
-// state-changing built-in, SELECT … INTO, a row lock (D35).
-func readsNothing(text string) bool {
-	toks := lexSQL(text)
-	if len(toks) == 0 {
-		return true
-	}
-	first := strings.ToLower(toks[0])
-	if first != "select" && first != "with" {
-		return false
-	}
-	if sideEffectRE.MatchString(text) || lockRE.MatchString(text) {
-		return false
-	}
-	lower := make([]string, len(toks))
-	for i, t := range toks {
-		lower[i] = strings.ToLower(t)
-		if lower[i] == "into" {
-			return false
-		}
-	}
-	ctes := map[string]bool{}
-	if first == "with" {
-		for i := 1; i+1 < len(lower); i++ {
-			// name [ (columns) ] AS [ [NOT] MATERIALIZED ] (
-			if !isIdentTok(toks[i]) {
-				continue
-			}
-			j := i + 1
-			if lower[j] == "(" {
-				j = skipParens(lower, j)
-			}
-			if j < len(lower) && lower[j] == "as" {
-				j++
-				for j < len(lower) && (lower[j] == "not" || lower[j] == "materialized") {
-					j++
-				}
-				if j < len(lower) && lower[j] == "(" {
-					ctes[unquote(lower[i])] = true
-				}
-			}
-		}
-	}
-	sawFrom := false
-	for i := 0; i < len(lower); i++ {
-		if lower[i] != "from" && lower[i] != "join" {
-			continue
-		}
-		sawFrom = true
-		j := i + 1
-		for j < len(lower) && (lower[j] == "only" || lower[j] == "lateral") {
-			j++
-		}
-		for j < len(lower) {
-			if lower[j] == "(" {
-				break // a subquery or VALUES: its own FROMs are checked in turn
-			}
-			if !isIdentTok(toks[j]) {
-				return false
-			}
-			parts := []string{unquote(lower[j])}
-			j++
-			for j+1 < len(lower) && lower[j] == "." && isIdentTok(toks[j+1]) {
-				parts = append(parts, unquote(lower[j+1]))
-				j += 2
-			}
-			name := parts[len(parts)-1]
-			if j < len(lower) && lower[j] == "(" {
-				if !catalogueName(parts) && !sessionFuncs[name] && name != "unnest" && name != "generate_series" {
-					return false
-				}
-				j = skipParens(lower, j)
-			} else if !catalogueName(parts) && !(len(parts) == 1 && ctes[name]) {
-				return false
-			}
-			if j < len(lower) && lower[j] == "as" {
-				j += 2
-			} else if j < len(lower) && isIdentTok(toks[j]) && !fromKeywords[lower[j]] {
-				j++
-			}
-			if j < len(lower) && lower[j] == "(" {
-				j = skipParens(lower, j) // alias column list
-			}
-			if j < len(lower) && lower[j] == "," {
-				j++
-				continue
-			}
-			break
-		}
-	}
-	if sawFrom {
-		return true
-	}
-	if first != "select" {
-		return false
-	}
-	for i := 1; i < len(lower); i++ {
-		t := lower[i]
-		switch {
-		case t == "(" || t == ")" || t == "," || t == "''" || t == "true" || t == "false" || t == "null":
-		case isNumberTok(t) || strings.HasPrefix(t, "$"):
-		case t == "::" && i+1 < len(lower) && isIdentTok(toks[i+1]):
-			i++ // a cast's type name
-		case t == "as" && i+1 < len(lower) && isIdentTok(toks[i+1]):
-			i++ // a column alias
-		case sessionWords[t] && (i+1 >= len(lower) || lower[i+1] != "("):
-		case sessionFuncs[t] && i+1 < len(lower) && lower[i+1] == "(":
-		default:
-			return false
-		}
-	}
-	return true
-}
-
-// fromKeywords end a relation in a FROM list where an alias could stand.
-var fromKeywords = map[string]bool{
-	"where": true, "join": true, "on": true, "using": true, "left": true, "right": true, "inner": true,
-	"outer": true, "full": true, "cross": true, "natural": true, "group": true, "order": true, "limit": true,
-	"offset": true, "having": true, "union": true, "except": true, "intersect": true, "window": true,
-	"for": true, "fetch": true, "lateral": true, "tablesample": true, "returning": true,
-}
-
-// catalogueName reports whether a qualified name is in the system
-// catalogue: schema pg_catalog or information_schema, or an unqualified
-// pg_ name (pg_catalog comes first on every search path).
-func catalogueName(parts []string) bool {
-	if len(parts) >= 2 {
-		s := parts[len(parts)-2]
-		return s == "pg_catalog" || s == "information_schema"
-	}
-	return strings.HasPrefix(parts[0], "pg_")
-}
-
-// lexSQL splits a statement into identifiers (quoted ones keep their
-// quotes), numbers, emptied string literals (”), parameters ($1), the
-// cast operator (::) and single punctuation characters.
-func lexSQL(s string) []string {
-	var out []string
-	for i := 0; i < len(s); {
-		c := s[i]
-		switch {
-		case c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f':
-			i++
-		case c == '\'':
-			j := strings.IndexByte(s[i+1:], '\'')
-			if j < 0 {
-				j = len(s) - i - 1
-			}
-			out = append(out, "''")
-			i += j + 2
-		case c == '"':
-			j := strings.IndexByte(s[i+1:], '"')
-			if j < 0 {
-				j = len(s) - i - 1
-			}
-			out = append(out, s[i:min(len(s), i+j+2)])
-			i += j + 2
-		case c == ':' && i+1 < len(s) && s[i+1] == ':':
-			out = append(out, "::")
-			i += 2
-		case c == '$' && i+1 < len(s) && s[i+1] >= '0' && s[i+1] <= '9':
-			j := i + 1
-			for j < len(s) && s[j] >= '0' && s[j] <= '9' {
-				j++
-			}
-			out = append(out, s[i:j])
-			i = j
-		case isIdent(c):
-			j := i
-			for j < len(s) && (isIdent(s[j]) || s[j] == '$') {
-				j++
-			}
-			if j < len(s) && s[j] == '\'' && j-i == 1 && (c == 'E' || c == 'e' || c == 'B' || c == 'b' || c == 'X' || c == 'x' || c == 'U' || c == 'u') {
-				i = j // a prefixed literal: E'…', B'…', X'…'
-				continue
-			}
-			out = append(out, s[i:j])
-			i = j
-		default:
-			out = append(out, string(c))
-			i++
-		}
-	}
-	return out
-}
-
-func isIdentTok(t string) bool {
-	if t == "" {
-		return false
-	}
-	if t[0] == '"' {
-		return true
-	}
-	return t[0] == '_' || (t[0] >= 'a' && t[0] <= 'z') || (t[0] >= 'A' && t[0] <= 'Z')
-}
-
-func isNumberTok(t string) bool {
-	return t != "" && t[0] >= '0' && t[0] <= '9'
-}
-
-func unquote(t string) string {
-	if len(t) >= 2 && t[0] == '"' && t[len(t)-1] == '"' {
-		return t[1 : len(t)-1]
-	}
-	return t
-}
-
-// skipParens returns the index after the parenthesis group opening at i.
-func skipParens(toks []string, i int) int {
-	depth := 0
-	for ; i < len(toks); i++ {
-		switch toks[i] {
-		case "(":
-			depth++
-		case ")":
-			depth--
-			if depth == 0 {
-				return i + 1
-			}
-		}
-	}
-	return i
 }
 
 // stripLiterals empties single-quoted string literals, so their contents

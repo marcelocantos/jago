@@ -31,10 +31,11 @@ type ReportCase struct {
 	Case string `json:"case"`
 	// Operation is the request the case made, as "METHOD /path", the
 	// path as the client sent it (with the servlet context path).
-	Operation   string            `json:"operation"`
-	Result      string            `json:"result"`
-	Error       string            `json:"error"`
-	Differences []json.RawMessage `json:"differences"`
+	Operation         string            `json:"operation"`
+	CandidateIdentity string            `json:"candidate_identity"`
+	Result            string            `json:"result"`
+	Error             string            `json:"error"`
+	Differences       []json.RawMessage `json:"differences"`
 }
 
 // ReadReport decodes a report.

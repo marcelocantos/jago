@@ -331,7 +331,7 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 	if err != nil {
 		return exitError, err
 	}
-	refMan, _, err := model.LoadRecording(*ref)
+	refMan, refCases, err := loadRecording(*ref)
 	if err != nil {
 		return exitError, err
 	}
@@ -344,7 +344,7 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 		dir = *reportPath + ".recording"
 	}
 	start := time.Now()
-	if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: dir, Cases: refMan.Cases, Log: stderr}); err != nil {
+	if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: dir, Cases: refMan.Cases, Reference: refCases, Log: stderr}); err != nil {
 		return exitError, err
 	}
 	fmt.Fprintf(stderr, "jago-oracle: candidate recorded in %.0fs → %s\n", time.Since(start).Seconds(), dir)
@@ -355,12 +355,14 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 		if err != nil {
 			return exitError, err
 		}
-		cases = slices.DeleteFunc(cases, func(name string) bool { return timedOut(first[name]) })
+		cases = slices.DeleteFunc(cases, func(name string) bool {
+			return first[name] != nil && (first[name].TxStopStep != nil || timedOut(first[name]))
+		})
 		if len(cases) > 0 {
 			repeatDir = dir + ".repeat"
 			start := time.Now()
 			fmt.Fprintf(stderr, "jago-oracle: second candidate run of %d cases with generated values → %s\n", len(cases), repeatDir)
-			if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: repeatDir, Cases: cases, Log: stderr}); err != nil {
+			if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: repeatDir, Cases: cases, Reference: refCases, Log: stderr}); err != nil {
 				return exitError, err
 			}
 			fmt.Fprintf(stderr, "jago-oracle: second run recorded in %.0fs\n", time.Since(start).Seconds())

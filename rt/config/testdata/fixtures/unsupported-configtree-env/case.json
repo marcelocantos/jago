@@ -1,6 +1,5 @@
 {
  "description": "A configtree: location in SPRING_CONFIG_ADDITIONALLOCATION.",
- "unsupported": "config tree",
  "environ": [
   "SPRING_CONFIG_ADDITIONALLOCATION=optional:configtree:./t/"
  ],

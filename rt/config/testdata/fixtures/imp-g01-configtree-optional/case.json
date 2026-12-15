@@ -1,8 +1,7 @@
 {
- "description": "import of optional:configtree:./tree/ is refused by name",
- "queries": [
-  "k",
-  "file"
- ],
- "unsupported": "config trees"
+  "description": "import of optional:configtree:./tree/",
+  "queries": [
+    "k",
+    "file"
+  ]
 }

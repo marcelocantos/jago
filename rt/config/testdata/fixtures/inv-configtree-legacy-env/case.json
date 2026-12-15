@@ -1,10 +1,9 @@
 {
- "description": "optional:configtree: in SPRING_CONFIG_ADDITIONAL_LOCATION.",
- "unsupported": "config trees",
- "environ": [
-  "SPRING_CONFIG_ADDITIONAL_LOCATION=optional:configtree:/nonexistent/"
- ],
- "queries": [
-  "k"
- ]
+  "description": "optional:configtree: in SPRING_CONFIG_ADDITIONAL_LOCATION.",
+  "environ": [
+    "SPRING_CONFIG_ADDITIONAL_LOCATION=optional:configtree:/nonexistent/"
+  ],
+  "queries": [
+    "k"
+  ]
 }

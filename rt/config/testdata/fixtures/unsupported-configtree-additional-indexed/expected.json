@@ -1,3 +1,48 @@
 {
- "spring_accepted": true
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location[0]": {
+   "found": true,
+   "value": "optional:configtree:./t/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config tree '$WORK_DIR/./t'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a": {
+   "found": true,
+   "value": "1"
+  }
+ },
+ "source_keys": {
+  "Config tree '$WORK_DIR/./t'": [
+   "a"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location[0]"
+  ]
+ },
+ "subs": {}
 }

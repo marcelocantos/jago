@@ -1,10 +1,9 @@
 {
- "description": "A configtree: location.",
- "unsupported": "configtree",
- "args": [
-  "--spring.config.additional-location=optional:configtree:./tree/"
- ],
- "queries": [
-  "db.password"
- ]
+  "description": "A configtree: location.",
+  "args": [
+    "--spring.config.additional-location=optional:configtree:./tree/"
+  ],
+  "queries": [
+    "db.password"
+  ]
 }

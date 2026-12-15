@@ -1,4 +1,4 @@
 {
- "error_class": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException",
- "spring_accepted": false
+ "error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'config tree [$WORK_DIR/./tree]' via location 'configtree:./tree/' cannot be found",
+ "root_error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'config tree [$WORK_DIR/./tree]' via location 'configtree:./tree/' cannot be found"
 }

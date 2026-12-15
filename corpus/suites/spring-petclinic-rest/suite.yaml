@@ -473,6 +473,7 @@ cases:
           during:
             - name: before-commit
               at: before-commit
+              expectAbsent: true
               table: visits
               sql: "SELECT count(*) AS n FROM visits WHERE pet_id = 999999"
             - name: after-end

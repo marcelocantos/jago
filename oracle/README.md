@@ -65,10 +65,11 @@ passed before may fail now. That is intended.
 After the second T2 review ([../docs/reviews/T2-review-round2.md](../docs/reviews/T2-review-round2.md)),
 D21 to D26 in [DECISIONS.md](DECISIONS.md):
 
-- **An induced outage is timed from the answer.** `brokerDown` needs
-  `downAfter` (longer than the service's own delivery timeout); the old
-  `downFor` timed it from the request's start, so whether the event was
-  lost depended on how long the request took (D21).
+- **An induced outage is timed from the answer.** `downFor` alone timed
+  a broker outage from the request's start, so whether the event was
+  lost depended on how long the request took. `brokerDown` required
+  `downAfter`, longer than the service's delivery timeout (D21). D47
+  replaces that fixed window.
 - **A held schedule waits for the lock, not the clock**: `awaitLockWait: N`
   instead of a fixed `settle` (D22).
 - **A generated instant must lie between its step's request and the
@@ -143,6 +144,24 @@ recording made before is reclassified when it is judged.
 - **The report lists what it never compares** that the review found
   unlisted: response header order, a record's offset, fetch counts, the
   cells a read returned (finding 9, D31).
+
+## Changed after the seeded ledger round (16 December 2026)
+
+D47 and D48 in [DECISIONS.md](DECISIONS.md):
+
+- **A broker outage ends when Produce requests stop.** With `downAfter`
+  omitted, `brokerDown` stays down until the producer stops sending
+  Kafka Produce requests. Metadata refresh keeps connecting after a
+  record expires and does not extend the outage. A replay will not
+  outlast the reference's measured give-up by more than 45s. A reference
+  that never shows the give-up is an error. `downAfter` remains an
+  explicit fixed window. Old recordings have no measurement: record the
+  reference again. The producer's own delivery timeout is unchanged (D47).
+- **A full ledger reference must show three value partitions** that a
+  route list does not: a balance of more than 12 significant digits read
+  twice, an account read back at balance zero, and a risk refusal with
+  no reason. The run log lists what it saw. Missing one is an error on
+  the reference (D48).
 
 ## Running
 
@@ -278,10 +297,11 @@ cases:
                                                   # the broker has been still 500ms (the commit waits)
             - {name: after, at: after-end, table: transfers, sql: "SELECT …"}
           fail: {commit: drop-before-commit}      # or drop-commit-ack, stubDown: risk, brokerDown: true
-                                                  # stubDown and brokerDown take downAfter: 180s (down until
-                                                  # 180s after the answer; required for brokerDown, longer
-                                                  # than the service's delivery timeout) and downFor (from
-                                                  # the request's start)
+                                                  # brokerDown ends when Produce requests stop;
+                                                  # downAfter is an explicit fixed window (180s after the
+                                                  # answer) for a suite that wants one. downFor is from
+                                                  # the request's start. A replay caps a detected outage
+                                                  # at the reference's measured give-up plus a small slack.
       - request: {name: read-back, method: GET, path: "/transfers/${transferId}"}
       - peer: {name: afterwards, sql: "SELECT id, balance FROM accounts ORDER BY id"}   # runs now
       - pause: 100ms
@@ -583,7 +603,16 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
 - **Only what crosses the four boundaries.** In-process state (caches,
   sessions, thread pools), logs, metrics, timing and latency are not
   observed. A stale cache shows only through a read that returns old
-  data or a read that does not reach the database.
+  data or a read that does not reach the database. Order inside the
+  process after a commit (evicting a cache entry versus publishing an
+  event) and a pause that changes no compared value are not observed.
+- **A route list is not the values the route carried.** A full ledger
+  reference run is an error unless it read a balance of more than 12
+  significant digits twice, read an account back at balance zero, and
+  recorded a risk refusal that gave no reason. The run log lists the
+  balances and refusals it saw (D48). The same routes with narrower
+  balances, a reason on every refusal, or no read of the zero balance
+  would not show those changes.
 - **PostgreSQL only, plaintext only.** The proxy refuses TLS and GSS
   encryption. `COPY` is not recorded and makes the case an error. The
   function-call protocol passes through unrecorded. Geometry, text

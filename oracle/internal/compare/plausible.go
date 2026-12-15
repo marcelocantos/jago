@@ -79,7 +79,9 @@ func clockSlack(c *model.Case, digits int, tolMs int64) (low, high time.Duration
 	low, high = res+time.Microsecond, time.Microsecond
 	var parts []string
 	parts = append(parts, fmt.Sprintf("resolution %s", res))
-	if c.Clock != nil {
+	// DBSamples == 0 is not a measured offset of zero. Applying it would
+	// report a perfect clock the oracle never read (D47).
+	if c.Clock != nil && c.Clock.DBSamples > 0 {
 		off, unc := time.Duration(c.Clock.DBOffsetNs), time.Duration(c.Clock.DBUncertaintyNs)
 		if off > 0 {
 			high += off
@@ -99,9 +101,11 @@ func clockSlack(c *model.Case, digits int, tolMs int64) (low, high time.Duration
 	return low, high, strings.Join(parts, ", ")
 }
 
-// instant checks a generated instant v (entry i) and records the check
-// applied. It returns a difference when v is impossible.
-func (cc *caseCheck) instant(i int, v string) (diff, bool) {
+// instant checks a generated instant v (entry i) and settles name.
+// It returns a difference when v is not the instant the evidence allows.
+// A value classed as time that is not a real instant is a difference.
+// Missing timings are left undecidable: they are not a pass.
+func (cc *caseCheck) instant(i int, v, name string) (diff, bool) {
 	e := cc.idx.entries[i]
 	t, ok := InstantOf(v)
 	what := "generated instant"
@@ -111,8 +115,9 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 	l := &model.Leniency{Channel: e.Channel, Path: e.Path, What: what}
 	cc.applied[i] = l
 	if !ok {
-		l.Check = "not checked: the candidate's value is not an instant the oracle can read (its kind was checked)"
-		return diff{}, false
+		l.Check = "a value classed as time is not a real instant"
+		cc.settle(name, model.CheckDiffered, l.Check)
+		return diff{expected: "a real instant", actual: v, note: l.Check}, true
 	}
 	// Precision is part of the value's form.
 	if e.Digits > 0 && cc.firstOfGroup(i) {
@@ -127,6 +132,7 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 		start, ok1 := AnchorStart(cc.cand, e.Anchor)
 		if !ok1 {
 			l.Check = "not checked against a window: the candidate's run lacks the timings" + prec
+			cc.settle(name, model.CheckUndecidable, "the candidate's run lacks the timings")
 			return diff{}, false
 		}
 		low, high, why := clockSlack(cc.cand, e.Digits, cc.o.ClockToleranceMs)
@@ -138,23 +144,30 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 		after := ""
 		members := cc.members(i)
 		seen, where, ok2 := firstSeenValue(cc.cv, members, v)
+		events, badTime := causalEvents(cc.cand, cc.cv, members, e.Anchor, v)
 		if !ok2 {
 			l.Check = "the candidate's run has no timed sighting at a position holding this value" + prec
 			cc.inverted = append(cc.inverted, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
 				expected: "a timed sighting of the generated value", actual: v, note: l.Check})
 			cc.invertedCh = append(cc.invertedCh, e.Channel)
+			cc.settle(name, model.CheckDiffered, l.Check)
+			return diff{}, false
+		}
+		if badTime != "" {
+			l.Check = "not checked against a window: " + badTime + prec
+			cc.settle(name, model.CheckUndecidable, badTime)
 			return diff{}, false
 		}
 		if a := e.After; a != nil {
-			name := fmt.Sprintf("%s event %d of %s (%q)", a.Channel, a.Ordinal, stepLabel(cc.cand, a.Step), a.Text)
-			at, related := findEvent(causalEvents(cc.cand, cc.cv, members, e.Anchor, v), *a)
+			evName := fmt.Sprintf("%s event %d of %s (%q)", a.Channel, a.Ordinal, stepLabel(cc.cand, a.Step), a.Text)
+			at, related := findEvent(events, *a)
 			switch {
 			case !related:
-				after = "; lower bound from " + name + " unavailable in the candidate's value-bearing transaction"
+				after = "; lower bound from " + evName + " unavailable in the candidate's value-bearing transaction"
 			case at.After(seen):
-				after = "; observed sighting precedes the inferred lower bound from " + name
+				after = "; observed sighting precedes the inferred lower bound from " + evName
 			case at.After(from):
-				from, fromWhat = at, "the oracle saw "+name+fmt.Sprintf(", which came at least %s before the value in every reference run", time.Duration(a.LeadNs))
+				from, fromWhat = at, "the oracle saw "+evName+fmt.Sprintf(", which came at least %s before the value in every reference run", time.Duration(a.LeadNs))
 			}
 		}
 		lo := from.Add(-low)
@@ -164,13 +177,16 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 		l.Residual = fmt.Sprintf("window %s wide: [%s, %s] (reference runs lay %s from the start and %s from the first sighting at the extremes; slack: %s)",
 			hi.Sub(lo), stampOf(lo), stampOf(hi), time.Duration(*e.LoNs), time.Duration(*e.HiNs), why)
 		if t.Before(lo) || t.After(hi) {
-			return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v,
-				note: "a generated instant must fall between the last event that preceded it in every reference run (at least its step's request) and the moment the oracle first saw it, on the candidate's own run (widened only by the measured clock offsets and the value's resolution)"}, true
+			note := "a generated instant must fall between the last event that preceded it in every reference run (at least its step's request) and the moment the oracle first saw it, on the candidate's own run (widened only by the measured clock offsets and the value's resolution)"
+			cc.settle(name, model.CheckDiffered, note)
+			return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v, note: note}, true
 		}
+		cc.settle(name, model.CheckConfirmed, "")
 		return diff{}, false
 	}
 	if e.Lo == nil || e.Hi == nil {
 		l.Check = "not checked against a window: the noise file has no bound for it (checked only for its kind)" + prec
+		cc.settle(name, model.CheckUndecidable, "the noise file has no bound for this instant")
 		return diff{}, false
 	}
 	// A noise file or recording from before 10 December 2026 (second
@@ -179,6 +195,7 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 	start, end, ok2 := window(cc.cand, e.Anchor)
 	if !ok2 {
 		l.Check = "not checked against a window: the candidate's run lacks step times" + prec
+		cc.settle(name, model.CheckUndecidable, "the candidate's run lacks step times")
 		return diff{}, false
 	}
 	lo := start.Add(time.Duration(*e.Lo-tol) * time.Millisecond)
@@ -186,9 +203,11 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 	l.Check = "an instant within its step's start and end, as in every reference run, ± timeouts.clockTolerance (old noise file or recording: no sighting times)" + prec
 	l.Residual = fmt.Sprintf("window %s wide: [%s, %s]", hi.Sub(lo), stampOf(lo), stampOf(hi))
 	if t.Before(lo) || t.After(hi) {
-		return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v,
-			note: "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)"}, true
+		note := "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)"
+		cc.settle(name, model.CheckDiffered, note)
+		return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v, note: note}, true
 	}
+	cc.settle(name, model.CheckConfirmed, "")
 	return diff{}, false
 }
 
@@ -205,29 +224,40 @@ func (cc *caseCheck) repeatCheck(ch string, repeat *model.Case) []diff {
 		if e.Channel != ch || !e.Distinct || (e.Class != project.ClassUUID && e.Class != project.ClassTime) || !cc.firstOfGroup(i) {
 			continue
 		}
+		name := fmt.Sprintf("repeat %s%s#%d", e.Channel, e.Path, i)
+		cc.open(name)
 		v1, ok := cc.seen[i]
 		if !ok {
+			cc.settle(name, model.CheckUndecidable, "the first candidate run has no value at this generated position")
 			continue
 		}
 		v2, ok := valueAt(views[e.Channel], e.Path, e.Token)
 		if !ok {
+			note := "the repeat run did not reproduce this generated position"
+			cc.settle(name, model.CheckDiffered, note)
+			out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+				expected: "the generated value again", actual: v1, note: note})
 			continue
 		}
 		if v1 == v2 {
+			note := fmt.Sprintf("every reference run generated a different %s here; two runs of the candidate generated the same one", e.Class)
+			cc.settle(name, model.CheckDiffered, note)
 			out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
-				expected: "a value the candidate did not generate in its other run of this case", actual: v1,
-				note: fmt.Sprintf("every reference run generated a different %s here; two runs of the candidate generated the same one", e.Class)})
+				expected: "a value the candidate did not generate in its other run of this case", actual: v1, note: note})
 			continue
 		}
 		if e.Random {
 			if s, ok := sharedRandomDigits(v1, v2); ok {
 				if p := sharedTail(s); p <= RandomAlpha {
+					note := fmt.Sprintf("the two runs share %d of the 30 random hex digits in place; two random UUIDs share that many with probability %.2g (reported at ≤ %g): part of the id is a function of the request, not random", s, p, RandomAlpha)
+					cc.settle(name, model.CheckDiffered, note)
 					out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
-						expected: "a version-4 UUID independent of the candidate's other run of this case", actual: v1 + " and " + v2,
-						note: fmt.Sprintf("the two runs share %d of the 30 random hex digits in place; two random UUIDs share that many with probability %.2g (reported at ≤ %g): part of the id is a function of the request, not random", s, p, RandomAlpha)})
+						expected: "a version-4 UUID independent of the candidate's other run of this case", actual: v1 + " and " + v2, note: note})
+					continue
 				}
 			}
 		}
+		cc.settle(name, model.CheckConfirmed, "")
 	}
 	return out
 }

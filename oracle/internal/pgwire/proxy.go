@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -424,11 +425,13 @@ type conn struct {
 	sessionRO  bool
 	// dropAck: swallow the next COMMIT/ROLLBACK answer and close.
 	dropAck bool
-	closing bool
+	// closing is written from Proxy.Close and from the serve pumps.
+	// Those do not share p.mu, so a plain bool races.
+	closing atomic.Bool
 }
 
 func (c *conn) closeBoth() {
-	c.closing = true
+	c.closing.Store(true)
 	if c.client != nil {
 		c.client.Close()
 	}

@@ -45,49 +45,43 @@ func timeEntry(t *testing.T, n *model.CaseNoise, path string) model.NoiseEntry {
 	return model.NoiseEntry{}
 }
 
-// TestInstantBoundedByPrecedingEvent: an instant generated after the
-// service read its locked rows may not lie before that read on the
-// candidate's run. The third review's clock-early-250ms stand passed the
-// step-start bound (the value was generated about 300ms into its step);
-// this bound is the read the value followed, a few milliseconds before it.
+// TestInstantBoundedByPrecedingEvent: a locking read that merely happens
+// before the clock is not a data dependency (D47). The request still is.
 func TestInstantBoundedByPrecedingEvent(t *testing.T) {
 	n, errs := DeriveNoise(locked(id1, us1), []*model.Case{locked(id2, us2), locked(id3, us3)}, opts)
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
 	e := timeEntry(t, n, "http/0/body/value/createdAt")
-	if e.After == nil || e.After.Channel != model.ChanSQL || !strings.Contains(e.After.Text, "FOR UPDATE") || e.After.LeadNs != int64(10*time.Millisecond) {
-		t.Fatalf("the locking read should bound the instant: %+v", e.After)
+	if e.After != nil {
+		t.Fatalf("a locking read is not a data dependency and must not bound the instant: %+v", e.After)
 	}
 	if rep := CompareCase(locked(id1, us1), locked(id4, us4), n, opts); rep.Result != model.ResultPass {
 		t.Fatalf("a faithful candidate fails: %+v", rep.Differences)
-	} else {
-		found := false
-		for _, l := range rep.Leniencies {
-			found = found || strings.Contains(l.Check, "FOR UPDATE")
-		}
-		if !found {
-			t.Errorf("the leniency must name the event that bounds the window: %+v", rep.Leniencies)
-		}
 	}
-	// 30ms early: after the step began (the old bound), before the read.
+	// 30ms early: after the step began, before the locking read.
 	early := rewriteInstants(t, locked(id4, us4), us4, "2026-12-11T07:00:00.426789Z")
-	rep := CompareCase(locked(id1, us1), early, n, opts)
-	if rep.Result != model.ResultFail || rep.Differences[0].Channel != model.ChanHTTP || !strings.Contains(rep.Differences[0].Note, "last event that preceded it") {
-		t.Fatalf("an instant earlier than the read it followed must fail: %s %+v", rep.Result, rep.Differences)
+	if rep := CompareCase(locked(id1, us1), early, n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("an instant after the request and before the locking read must pass: %s %+v", rep.Result, rep.Differences)
 	}
-	// The same candidate against a noise file of 14 December 2026 (no
-	// event recorded) passes: the bound is the step's start.
+	// Before the request: the request is a real bound.
+	before := rewriteInstants(t, locked(id4, us4), us4, "2026-12-11T07:00:00.396789Z")
+	rep := CompareCase(locked(id1, us1), before, n, opts)
+	if rep.Result != model.ResultFail || len(rep.Differences) == 0 || rep.Differences[0].Channel != model.ChanHTTP || !strings.Contains(rep.Differences[0].Note, "last event that preceded it") {
+		t.Fatalf("an instant before the request must fail: %s %+v", rep.Result, rep.Differences)
+	}
+	// The same early candidate against a noise file with no event
+	// recorded still passes: the bound is the step's start.
 	old := *n
 	old.Entries = append([]model.NoiseEntry(nil), n.Entries...)
 	for i := range old.Entries {
 		old.Entries[i].After = nil
 	}
 	if rep := CompareCase(locked(id1, us1), early, &old, opts); rep.Result != model.ResultPass {
-		t.Fatalf("without the event the old window applies: %+v", rep.Differences)
+		t.Fatalf("without the event the request window applies: %+v", rep.Differences)
 	}
-	// A candidate whose event at that position is another statement is
-	// not bounded by it; its own difference is the one reported.
+	// A candidate whose statement at the lock's position is different
+	// SQL is reported on the SQL channel.
 	other := locked(id4, us4)
 	other.SQL[1].SQL = "SELECT * FROM accounts WHERE id = $1"
 	other.SQL[1].Kind = "read"
@@ -97,13 +91,56 @@ func TestInstantBoundedByPrecedingEvent(t *testing.T) {
 	}
 }
 
+// clocked is locked plus a SELECT clock_timestamp() in the same
+// transaction, before the insert that binds the instant.
+func clocked(id, ts string, lead time.Duration) *model.Case {
+	c := locked(id, ts)
+	at, _ := time.Parse(time.RFC3339Nano, ts)
+	clk := model.Statement{Seq: 2, Step: 0, Tx: 1, Kind: "read", SQL: "SELECT clock_timestamp()",
+		Tags: []string{"SELECT 1"}, At: at.Add(-lead).UTC().Format(time.RFC3339Nano)}
+	var sqls []model.Statement
+	for _, st := range c.SQL {
+		if st.Seq >= 2 {
+			st.Seq++
+		}
+		sqls = append(sqls, st)
+	}
+	c.SQL = append([]model.Statement{sqls[0], clk}, sqls[1:]...)
+	c.Tx[0].Statements = []int{1, 2, 3, 4, 5}
+	c.Tx[1].Statements = []int{6}
+	return c
+}
+
+// TestClockCallBoundsInstant: a clock call that led the value in every
+// reference run is a lower bound. An untimed statement before it still
+// takes an ordinal, so the clock is not ordinal 0.
+func TestClockCallBoundsInstant(t *testing.T) {
+	n, errs := DeriveNoise(clocked(id1, us1, 10*time.Millisecond), []*model.Case{clocked(id2, us2, 10*time.Millisecond), clocked(id3, us3, 10*time.Millisecond)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	e := timeEntry(t, n, "http/0/body/value/createdAt")
+	if e.After == nil || !strings.Contains(e.After.Text, "clock_timestamp") || e.After.Ordinal == 0 {
+		t.Fatalf("the clock call should bound the instant, after the untimed BEGIN: %+v", e.After)
+	}
+	if rep := CompareCase(clocked(id1, us1, 10*time.Millisecond), clocked(id4, us4, 10*time.Millisecond), n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("a faithful candidate fails: %+v", rep.Differences)
+	}
+	// After the request, before the clock read.
+	early := rewriteInstants(t, clocked(id4, us4, 10*time.Millisecond), us4, "2026-12-11T07:00:00.426789Z")
+	rep := CompareCase(clocked(id1, us1, 10*time.Millisecond), early, n, opts)
+	if rep.Result != model.ResultFail || len(rep.Differences) == 0 || !strings.Contains(rep.Differences[0].Note, "last event that preceded it") {
+		t.Fatalf("an instant before the clock call that produced it must fail: %s %+v", rep.Result, rep.Differences)
+	}
+}
+
 // TestEventMustLeadInEveryRun: an event that came before the value in
 // two runs and after it in the third bounds nothing.
 func TestEventMustLeadInEveryRun(t *testing.T) {
-	third := locked(id3, us3)
+	third := clocked(id3, us3, 10*time.Millisecond)
 	at, _ := time.Parse(time.RFC3339Nano, us3)
 	third.SQL[1].At = at.Add(time.Millisecond).UTC().Format(time.RFC3339Nano)
-	n, errs := DeriveNoise(locked(id1, us1), []*model.Case{locked(id2, us2), third}, opts)
+	n, errs := DeriveNoise(clocked(id1, us1, 10*time.Millisecond), []*model.Case{clocked(id2, us2, 10*time.Millisecond), third}, opts)
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
@@ -272,8 +309,8 @@ func TestUnrelatedEventsCannotBoundInstant(t *testing.T) {
 			t.Fatal(errs)
 		}
 		got := timeEntry(t, n, "http/0/body/value/createdAt").After
-		if group && got != nil || !group && (got == nil || !strings.Contains(got.Text, "FOR UPDATE")) {
-			t.Errorf("group=%v: unrelated transaction or overlapping request bounded the instant: %+v", group, got)
+		if got != nil {
+			t.Errorf("group=%v: a locking read or an unrelated statement bounded the instant: %+v", group, got)
 		}
 		if got := timeEntry(t, n, "message/0/timestamp").After; got != nil {
 			t.Errorf("group=%v: standalone broker timestamp has no transaction provenance: %+v", group, got)

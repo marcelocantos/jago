@@ -28,7 +28,7 @@ ORACLE_FIXTURE := oracle/fixture/ledger
 ORACLE_SCRATCH ?= $(shell scratch-root 2>/dev/null || echo "$${TMPDIR:-/tmp}")
 ORACLE_JAVA_HOME ?= $(or $(JAVA_HOME),$(shell /usr/libexec/java_home -v 21 2>/dev/null))
 
-.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest oracle-selftest-full oracle-selftest-single oracle-selftest-concurrent oracle-selftest-concurrent-loaded
+.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-race oracle-selftest oracle-selftest-full oracle-selftest-single oracle-selftest-concurrent oracle-selftest-concurrent-loaded
 
 oracle-bin:
 	go build -o $(ORACLE_BIN) ./oracle/cmd/jago-oracle
@@ -41,6 +41,11 @@ oracle-vet:
 
 oracle-test: oracle-fixture
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" go test ./oracle/...
+
+# The race detector over every oracle package, not only runner and
+# compare. A data race fails the run, including proxy shutdown.
+oracle-race:
+	go test -race -count=1 ./oracle/...
 
 # Acceptance items 1 and 3 of docs/design/oracle.md: record the fixture,
 # derive noise, mutate every channel, replay a fresh JVM (no difference),

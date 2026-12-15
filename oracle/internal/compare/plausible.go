@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/project"
 )
 
@@ -124,25 +125,54 @@ func (cc *caseCheck) instant(i int, v string) (diff, bool) {
 	}
 	if e.Rule == RuleSeen && e.LoNs != nil && e.HiNs != nil {
 		start, ok1 := AnchorStart(cc.cand, e.Anchor)
-		seen, where, ok2 := FirstSeen(cc.cv, cc.members(i))
-		if !ok1 || !ok2 {
+		if !ok1 {
 			l.Check = "not checked against a window: the candidate's run lacks the timings" + prec
 			return diff{}, false
 		}
 		low, high, why := clockSlack(cc.cand, e.Digits, cc.o.ClockToleranceMs)
-		lo := start.Add(time.Duration(min(*e.LoNs, 0))).Add(-low)
-		hi := seen.Add(time.Duration(max(*e.HiNs, 0))).Add(high)
 		anchor := "the candidate started"
 		if e.Anchor >= 0 {
 			anchor = "step " + cc.cand.StepName(e.Anchor) + " began"
 		}
-		l.Check = fmt.Sprintf("an instant between when %s (%s) and when the oracle first saw it on %s (%s)%s",
-			anchor, stampOf(start), where, stampOf(seen), prec)
+		from, fromWhat := start.Add(time.Duration(min(*e.LoNs, 0))), anchor
+		after := ""
+		if a := e.After; a != nil {
+			name := fmt.Sprintf("%s event %d of %s (%q)", a.Channel, a.Ordinal, stepLabel(cc.cand, a.Step), a.Text)
+			if at, same := findEvent(cc.cand, *a); !same {
+				after = "; the lower bound from " + name + " not applied: the candidate's event at that position is not the same one (its difference is reported on its channel)"
+			} else if at.After(from) {
+				from, fromWhat = at, "the oracle saw "+name+fmt.Sprintf(", which came at least %s before the value in every reference run", time.Duration(a.LeadNs))
+			}
+		}
+		lo := from.Add(-low)
+		// A sighting before the window opens is not of this value: the
+		// candidate's item at that position is another one, and that
+		// difference is reported where it is (the third review's finding
+		// 8: a sighting before the request inverted the window and named a
+		// spurious instant first).
+		seen, where, early, ok2 := firstSeenFrom(cc.cv, cc.members(i), lo)
+		early = dedupe(early)
+		if !ok2 {
+			l.Check = fmt.Sprintf("not checked against a window: every sighting on the candidate's run (%s) precedes %s (%s), so the positions do not hold the value the reference generated there%s",
+				strings.Join(early, ", "), fromWhat, stampOf(from), prec)
+			cc.inverted = append(cc.inverted, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+				expected: fmt.Sprintf("a value first seen after %s (%s)", fromWhat, stampOf(from)), actual: v,
+				note: "every sighting of this generated value precedes the moment it can have been generated; reported only because nothing else in the case differs"})
+			cc.invertedCh = append(cc.invertedCh, e.Channel)
+			return diff{}, false
+		}
+		hi := seen.Add(time.Duration(max(*e.HiNs, 0))).Add(high)
+		skipped := ""
+		if len(early) > 0 {
+			skipped = "; sightings before the window opened were not used (" + strings.Join(early, ", ") + ")"
+		}
+		l.Check = fmt.Sprintf("an instant between when %s (%s) and when the oracle first saw it on %s (%s)%s%s%s",
+			fromWhat, stampOf(from), where, stampOf(seen), after, skipped, prec)
 		l.Residual = fmt.Sprintf("window %s wide: [%s, %s] (reference runs lay %s from the start and %s from the first sighting at the extremes; slack: %s)",
 			hi.Sub(lo), stampOf(lo), stampOf(hi), time.Duration(*e.LoNs), time.Duration(*e.HiNs), why)
 		if t.Before(lo) || t.After(hi) {
 			return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v,
-				note: "a generated instant must fall between its step's request and the moment the oracle first saw it, on the candidate's own run, as every reference run's did (widened only by the measured clock offsets and the value's resolution)"}, true
+				note: "a generated instant must fall between the last event that preceded it in every reference run (at least its step's request) and the moment the oracle first saw it, on the candidate's own run (widened only by the measured clock offsets and the value's resolution)"}, true
 		}
 		return diff{}, false
 	}
@@ -197,9 +227,85 @@ func (cc *caseCheck) repeatCheck(ch string, repeat *model.Case) []diff {
 			out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
 				expected: "a value the candidate did not generate in its other run of this case", actual: v1,
 				note: fmt.Sprintf("every reference run generated a different %s here; two runs of the candidate generated the same one", e.Class)})
+			continue
+		}
+		if e.Random {
+			if s, ok := sharedRandomDigits(v1, v2); ok {
+				if p := sharedTail(s); p <= RandomAlpha {
+					out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+						expected: "a version-4 UUID independent of the candidate's other run of this case", actual: v1 + " and " + v2,
+						note: fmt.Sprintf("the two runs share %d of the 30 random hex digits in place; two random UUIDs share that many with probability %.2g (reported at ≤ %g): part of the id is a function of the request, not random", s, p, RandomAlpha)})
+				}
+			}
 		}
 	}
 	return out
+}
+
+// RandomAlpha is the false-alarm probability, per generated id, of the
+// test that a version-4 UUID's random digits are independent between the
+// candidate's two runs of a case (D37).
+const RandomAlpha = 1e-6
+
+// randomDigits are the hex positions of a version-4 UUID that carry only
+// random bits: all 32 but the version digit (12) and the variant digit
+// (16), whose top bits are fixed.
+func randomDigits(u string) (string, bool) {
+	h := strings.ReplaceAll(u, "-", "")
+	if len(h) != 32 {
+		return "", false
+	}
+	return h[:12] + h[13:16] + h[17:], true
+}
+
+// sharedRandomDigits counts the random hex digits two UUIDs have equal
+// in the same place.
+func sharedRandomDigits(a, b string) (int, bool) {
+	x, ok1 := randomDigits(strings.ToLower(a))
+	y, ok2 := randomDigits(strings.ToLower(b))
+	if !ok1 || !ok2 {
+		return 0, false
+	}
+	n := 0
+	for i := range x {
+		if x[i] == y[i] {
+			n++
+		}
+	}
+	return n, true
+}
+
+// sharedTail is the probability that two independent random version-4
+// UUIDs share at least s of their 30 random hex digits in place:
+// binomial, 30 trials, 1/16 each.
+func sharedTail(s int) float64 {
+	p := 0.0
+	for k := s; k <= 30; k++ {
+		p += binom(30, k) * math.Pow(1.0/16, float64(k)) * math.Pow(15.0/16, float64(30-k))
+	}
+	return p
+}
+
+func binom(n, k int) float64 {
+	r := 1.0
+	for i := 1; i <= k; i++ {
+		r = r * float64(n-k+i) / float64(i)
+	}
+	return r
+}
+
+// randomPairs reports whether every pair of reference values looks
+// independent (the test would not fire on the reference itself).
+func randomPairs(vals []string) bool {
+	for i := range vals {
+		for j := i + 1; j < len(vals); j++ {
+			s, ok := sharedRandomDigits(vals[i], vals[j])
+			if !ok || sharedTail(s) <= RandomAlpha {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // leniencies lists what this case's comparison did not compare exactly,
@@ -235,6 +341,8 @@ func (cc *caseCheck) leniencies(repeated bool) []model.Leniency {
 			switch {
 			case !e.Distinct:
 				parts = append(parts, "not required to differ between runs (the reference runs repeated it)")
+			case repeated && e.Random:
+				parts = append(parts, fmt.Sprintf("different in the candidate's second run, and sharing no more of its 30 random hex digits with it than chance allows (false alarm ≤ %g)", RandomAlpha))
 			case repeated:
 				parts = append(parts, "different in the candidate's second run")
 			default:
@@ -296,9 +404,14 @@ func (cc *caseCheck) leniencies(repeated bool) []model.Leniency {
 			Check:    fmt.Sprintf("set aside, not compared: %d statements in the reference, %d in the candidate", len(ref.Housekeeping), len(cc.cand.Housekeeping)),
 			Residual: strings.Join(model.SortedKeys(texts), " | ")})
 	}
-	if names := uncomparedHeaderNames(ref, cc.cand, o); len(names) > 0 {
+	if !o.AllResponseHeaders {
 		out = append(out, model.Leniency{Channel: model.ChanHTTP, What: "response headers outside the contract set",
-			Check: "recorded, listed under info when they differ, not compared", Residual: strings.Join(names, ", ")})
+			Check: "not compared (responseHeaders: contract); listed under info when they differ", Residual: "a header added, dropped or changed outside " + strings.Join(o.ContractHeaders, ", ") + " passes"})
+	}
+	if names := uncomparedHeaderNames(ref, cc.cand, o); len(names) > 0 {
+		out = append(out, model.Leniency{Channel: model.ChanHTTP, What: "response headers not compared",
+			Check:    "recorded, not compared (the transport's own headers and the clock, and the suite's ignoreResponseHeaders); listed under info when they differ, except the transport's",
+			Residual: strings.Join(names, ", ")})
 	}
 	if names := uncomparedOutboundHeaders(ref, cc.cand, o); len(names) > 0 {
 		out = append(out, model.Leniency{Channel: model.ChanOutbound, What: "outbound request headers outside the compared set",
@@ -306,6 +419,7 @@ func (cc *caseCheck) leniencies(repeated bool) []model.Leniency {
 	}
 	out = append(out, model.Leniency{Channel: model.ChanSQL, What: "connection start-up parameters (TimeZone, DateStyle, client_encoding, …)",
 		Check: "listed under info when they differ, not compared; the SQL and values they could change are compared in canonical form"})
+	out = append(out, skippedPositions(ref, cc.cand)...)
 	errs := 0
 	for _, st := range ref.SQL {
 		if st.Error != "" {
@@ -328,6 +442,45 @@ func (cc *caseCheck) leniencies(repeated bool) []model.Leniency {
 	return out
 }
 
+// skippedPositions lists what the recording holds, or could hold, that
+// no view compares (the third review's finding 9): response header order,
+// a record's offset and read time, a statement's fetch count, the cells
+// a read returned.
+func skippedPositions(ref, cand *model.Case) []model.Leniency {
+	var out []model.Leniency
+	if len(ref.HTTP)+len(cand.HTTP) > 0 {
+		out = append(out, model.Leniency{Channel: model.ChanHTTP, What: "order of response headers",
+			Check:    "not recorded: response headers are compared by name and value, a repeated header's values joined in the order they arrived",
+			Residual: "the same headers in another order pass"})
+	}
+	if len(ref.Messages)+len(cand.Messages) > 0 {
+		out = append(out, model.Leniency{Channel: model.ChanMessage, What: "each record's offset in its partition, and when the oracle read it",
+			Check:    "not compared: records are compared in partition order (as a multiset when the case ran a parallel step), and the read time bounds generated instants only",
+			Residual: "a record's offset within the case (index) passes whatever it is, so long as the records come in the same order"})
+	}
+	reads, chunked := map[string]int{}, map[string]int{}
+	for side, c := range map[string]*model.Case{"reference": ref, "candidate": cand} {
+		for _, st := range c.SQL {
+			if k := pgwire.Kind(st.Kind); k == pgwire.KindRead || k == pgwire.KindLock {
+				reads[side]++
+			}
+			if st.Fetches > 1 || st.Partial {
+				chunked[side]++
+			}
+		}
+	}
+	if reads["reference"]+reads["candidate"] > 0 {
+		out = append(out, model.Leniency{Channel: model.ChanSQL, What: "the rows each read returned",
+			Check: "not recorded: a read is compared by its text, bind values and command tag (with its row count); what it returned is compared where the service used it (HTTP answers, writes, messages, final state)",
+			Residual: fmt.Sprintf("a read that returns other values under the same text, binds and row count passes unless the values reach another channel (%d reads in the reference, %d in the candidate)",
+				reads["reference"], reads["candidate"])})
+		out = append(out, model.Leniency{Channel: model.ChanSQL, What: "how many fetches read each statement's rows (a JDBC fetch size), and a portal left partly read",
+			Check:    "not compared: a statement read in several fetches is one statement",
+			Residual: fmt.Sprintf("statements read in several fetches or left partly read: %d in the reference, %d in the candidate", chunked["reference"], chunked["candidate"])})
+	}
+	return out
+}
+
 // inOrder reports whether an entry takes part in an agreed ordering.
 func (cc *caseCheck) inOrder(i int) bool {
 	for _, r := range cc.order {
@@ -339,15 +492,11 @@ func (cc *caseCheck) inOrder(i int) bool {
 }
 
 func uncomparedHeaderNames(ref, cand *model.Case, o project.Options) []string {
-	contract := map[string]bool{}
-	for _, h := range o.ContractHeaders {
-		contract[h] = true
-	}
 	names := map[string]bool{}
 	for _, c := range []*model.Case{ref, cand} {
 		for _, ex := range c.HTTP {
 			for k := range ex.Headers {
-				if !contract[k] {
+				if !project.ComparedHeader(k, o) {
 					names[k] = true
 				}
 			}

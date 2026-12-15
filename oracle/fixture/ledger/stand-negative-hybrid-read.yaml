@@ -1,0 +1,31 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Negative control for D35: as stand-hybrid-catalog.yaml, but the second
+# process's statement also reads an application table beside the
+# catalog. It must be compared, and reported on the SQL channel.
+name: ledger-negative-hybrid-read
+command:
+  - bash
+  - ${STAND_DIR}/hybrid/run.sh
+  - ${JDBC_URL}
+  - ${DB_USER}
+  - ${DB_PASSWORD}
+  - select current_catalog, count(*) from accounts
+  - --
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${STAND_DIR}/build/libs/ledger.jar
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 600s
+stop:
+  timeout: 60s

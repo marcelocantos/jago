@@ -205,6 +205,7 @@ func DeriveNoise(ref *model.Case, controls []*model.Case, o project.Options) (*m
 			}
 		case project.ClassUUID:
 			e.Version = uuidVersion(vals)
+			e.Random = e.Version == "4" && e.Distinct && randomPairs(vals)
 		}
 		out.Entries = append(out.Entries, e)
 	}
@@ -279,8 +280,16 @@ func AnchorStart(c *model.Case, anchor int) (time.Time, bool) {
 // its channel (an HTTP answer read, a statement received, a stub called,
 // a record in the log, a peer's answer, the state read), and where.
 func FirstSeen(v project.Views, members []NoisePos) (time.Time, string, bool) {
+	t, where, _, ok := firstSeenFrom(v, members, time.Time{})
+	return t, where, ok
+}
+
+// firstSeenFrom is FirstSeen counting only sightings at or after floor
+// (none when floor is zero); it also names the sightings it left out.
+func firstSeenFrom(v project.Views, members []NoisePos, floor time.Time) (time.Time, string, []string, bool) {
 	var best time.Time
 	where := ""
+	var early []string
 	for _, m := range members {
 		items := v[m.Channel]
 		segs := strings.SplitN(strings.TrimPrefix(m.Path, "/"), "/", 2)
@@ -292,11 +301,16 @@ func FirstSeen(v project.Views, members []NoisePos) (time.Time, string, bool) {
 		if !ok {
 			continue
 		}
+		at := m.Channel + "/" + segs[0]
+		if !floor.IsZero() && t.Before(floor) {
+			early = append(early, at+" ("+stampOf(t)+")")
+			continue
+		}
 		if where == "" || t.Before(best) {
-			best, where = t, m.Channel+"/"+segs[0]
+			best, where = t, at
 		}
 	}
-	return best, where, where != ""
+	return best, where, early, where != ""
 }
 
 // NoisePos names a position by channel and path.
@@ -333,6 +347,7 @@ func seenWindows(e *model.NoiseEntry, runs []*model.Case, views []project.Views,
 		}
 	}
 	e.Rule, e.LoNs, e.HiNs = RuleSeen, lo, hi
+	e.After = precedingEvent(runs, e.Anchor, vals)
 	return true
 }
 

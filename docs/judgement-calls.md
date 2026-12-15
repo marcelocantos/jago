@@ -3232,6 +3232,16 @@ scopes, child contexts and later registrations. It does not cover all
 scheduled tasks, listeners, advice or other start-up roles. Registration
 does not prove invocation. Both 🎯T4 and 🎯T15 stay open.
 
+**Independent check of round 5.** Grok 4.7 approved 01f2c82a and
+reproduced cv 4208 in cv 4217. In cv 4218 the gap bean demonstrated
+the limit above. A later before-hook substituted GapOther and an
+earlier after-hook restored Raw. GapOther initialized once, Raw zero
+times, yet the sweep matched Raw. 🎯T19 tracks the stronger claim
+separately. Its proposed witness probe would compare the receiver at
+the actual callback dispatch with the claimed instance. Moving the
+observer again would still depend on processor order. This proposal
+is unimplemented and cheap to revise.
+
 **Reversal.** Removing the optional fields and gate is inexpensive.
 Reverting to host-level matching would restore the demonstrated false
 confirmation. Older recordings need a fresh boot for the additional

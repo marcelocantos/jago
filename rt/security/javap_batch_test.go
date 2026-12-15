@@ -87,10 +87,14 @@ func (c *classFiles) fetchOne(names []string) {
 	stdout, err := cmd.Output()
 	c.javapSec += time.Since(start).Seconds()
 	c.procs++
-	// JDK 21 may return success for a mixed batch and exit 1 when
-	// every name is missing. In either case require evidence per name.
-	if err != nil && (cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 || len(bytes.TrimSpace(stdout)) != 0) {
-		c.t.Fatalf("javap: %v: %s", err, firstLine(stderr.String()))
+	// JDK 21 reports the last lookup's status. Accept exit 1 only
+	// with a named miss for that lookup. Check every result below.
+	if err != nil {
+		miss := "Error: class not found: " + args[len(args)-1]
+		if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 ||
+			!strings.Contains("\n"+stderr.String()+"\n", "\n"+miss+"\n") {
+			c.t.Fatalf("javap: %v: %s", err, firstLine(stderr.String()))
+		}
 	}
 	assigned, parseErr := assignChunks(names, string(stdout), stderr.String())
 	if parseErr != nil {
@@ -706,7 +710,7 @@ public class Outer<H extends java.util.List<String>> {
 	// batch-drops-class and missing-class-discards-batch.
 	batch := newClassFiles(t, cp)
 	batch.cacheRoot = filepath.Join(cache, "batch")
-	batch.load([]string{"demo/Ping", "demo/DoesNotExist", "demo/Echo", "demo/Outer", "demo/Outer$Inner"})
+	batch.load([]string{"demo/Ping", "demo/DoesNotExist", "demo/Echo", "demo/Outer", "demo/Outer$Inner", "demo/AlsoMissing"})
 	if batch.get("demo/DoesNotExist") != nil {
 		t.Fatal("missing class was parsed as a real class")
 	}

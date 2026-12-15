@@ -80,7 +80,7 @@ func clockSlack(c *model.Case, digits int, tolMs int64) (low, high time.Duration
 	var parts []string
 	parts = append(parts, fmt.Sprintf("resolution %s", res))
 	// DBSamples == 0 is not a measured offset of zero. Applying it would
-	// report a perfect clock the oracle never read (D47).
+	// report a perfect clock the oracle never read (D49).
 	if c.Clock != nil && c.Clock.DBSamples > 0 {
 		off, unc := time.Duration(c.Clock.DBOffsetNs), time.Duration(c.Clock.DBUncertaintyNs)
 		if off > 0 {
@@ -181,7 +181,7 @@ func (cc *caseCheck) instant(i int, v, name string) (diff, bool) {
 			cc.settle(name, model.CheckDiffered, note)
 			return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v, note: note}, true
 		}
-		cc.settle(name, model.CheckConfirmed, "")
+		cc.confirm(name, fmt.Sprintf("%s is inside [%s, %s]", v, stampOf(lo), stampOf(hi)))
 		return diff{}, false
 	}
 	if e.Lo == nil || e.Hi == nil {
@@ -207,7 +207,7 @@ func (cc *caseCheck) instant(i int, v, name string) (diff, bool) {
 		cc.settle(name, model.CheckDiffered, note)
 		return diff{expected: fmt.Sprintf("an instant in [%s, %s]", stampOf(lo), stampOf(hi)), actual: v, note: note}, true
 	}
-	cc.settle(name, model.CheckConfirmed, "")
+	cc.confirm(name, fmt.Sprintf("%s is inside [%s, %s]", v, stampOf(lo), stampOf(hi)))
 	return diff{}, false
 }
 
@@ -239,6 +239,12 @@ func (cc *caseCheck) repeatCheck(ch string, repeat *model.Case) []diff {
 				expected: "the generated value again", actual: v1, note: note})
 			continue
 		}
+		if note := repeatClass(e, v2); note != "" {
+			cc.settle(name, model.CheckDiffered, note)
+			out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+				expected: "another generated " + e.Class, actual: v2, note: note})
+			continue
+		}
 		if v1 == v2 {
 			note := fmt.Sprintf("every reference run generated a different %s here; two runs of the candidate generated the same one", e.Class)
 			cc.settle(name, model.CheckDiffered, note)
@@ -247,19 +253,46 @@ func (cc *caseCheck) repeatCheck(ch string, repeat *model.Case) []diff {
 			continue
 		}
 		if e.Random {
-			if s, ok := sharedRandomDigits(v1, v2); ok {
-				if p := sharedTail(s); p <= RandomAlpha {
-					note := fmt.Sprintf("the two runs share %d of the 30 random hex digits in place; two random UUIDs share that many with probability %.2g (reported at ≤ %g): part of the id is a function of the request, not random", s, p, RandomAlpha)
-					cc.settle(name, model.CheckDiffered, note)
-					out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
-						expected: "a version-4 UUID independent of the candidate's other run of this case", actual: v1 + " and " + v2, note: note})
-					continue
-				}
+			s, ok := sharedRandomDigits(v1, v2)
+			if !ok {
+				note := "the repeat run's value is not a version-4 UUID, so its random digits cannot be checked"
+				cc.settle(name, model.CheckDiffered, note)
+				out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+					expected: "a version-4 UUID", actual: v2, note: note})
+				continue
 			}
+			if p := sharedTail(s); p <= RandomAlpha {
+				note := fmt.Sprintf("the two runs share %d of the 30 random hex digits in place; two random UUIDs share that many with probability %.2g (reported at ≤ %g): part of the id is a function of the request, not random", s, p, RandomAlpha)
+				cc.settle(name, model.CheckDiffered, note)
+				out = append(out, diff{path: strings.Split(strings.TrimPrefix(e.Path, "/"), "/"),
+					expected: "a version-4 UUID independent of the candidate's other run of this case", actual: v1 + " and " + v2, note: note})
+				continue
+			}
+			cc.confirm(name, fmt.Sprintf("both runs are version-4 UUIDs and share %d of 30 random digits", s))
+			continue
 		}
-		cc.settle(name, model.CheckConfirmed, "")
+		cc.confirm(name, fmt.Sprintf("both runs hold a different %s", e.Class))
 	}
 	return out
+}
+
+// repeatClass reports why v is not a value of the class the reference
+// generated. An empty string means it is.
+func repeatClass(e model.NoiseEntry, v string) string {
+	switch e.Class {
+	case project.ClassUUID:
+		if e.Version != "" && (len(v) != 36 || v[14:15] != e.Version || !hexUUID(v)) {
+			return fmt.Sprintf("a generated UUID of version %s became %q", e.Version, v)
+		}
+		if e.Version == "" && !hexUUID(v) {
+			return fmt.Sprintf("a generated UUID became %q", v)
+		}
+	case project.ClassTime:
+		if _, ok := InstantOf(v); !ok {
+			return fmt.Sprintf("a generated instant became %q", v)
+		}
+	}
+	return ""
 }
 
 // RandomAlpha is the false-alarm probability, per generated id, of the
@@ -270,11 +303,26 @@ const RandomAlpha = 1e-6
 // randomDigits are the hex positions of a version-4 UUID that carry only
 // random bits: all 32 but the version digit (12) and the variant digit
 // (16), whose top bits are fixed.
+func hexUUID(u string) bool {
+	if len(u) != 36 || u[8] != '-' || u[13] != '-' || u[18] != '-' || u[23] != '-' {
+		return false
+	}
+	for i, c := range u {
+		if i == 8 || i == 13 || i == 18 || i == 23 {
+			continue
+		}
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return false
+		}
+	}
+	return true
+}
+
 func randomDigits(u string) (string, bool) {
-	h := strings.ReplaceAll(u, "-", "")
-	if len(h) != 32 {
+	if !hexUUID(u) {
 		return "", false
 	}
+	h := strings.ReplaceAll(u, "-", "")
 	return h[:12] + h[13:16] + h[17:], true
 }
 

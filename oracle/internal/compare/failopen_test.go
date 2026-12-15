@@ -155,6 +155,106 @@ func TestSkipOnNotOKCannotPass(t *testing.T) {
 	}
 }
 
+// TestFallThroughCannotConfirm pins the rule the repeat check broke:
+// settle cannot confirm, and confirm with no evidence cannot either.
+// Only confirm with the evidence it checked seals as a pass.
+func TestFallThroughCannotConfirm(t *testing.T) {
+	seal := func(cc *caseCheck) model.CaseReport {
+		t.Helper()
+		rep := model.CaseReport{Result: model.ResultPass, Expectations: len(cc.checks), Checks: cc.checks}
+		rep.Seal()
+		return rep
+	}
+	fell := &caseCheck{}
+	fell.open("example")
+	fell.settle("example", model.CheckConfirmed, "")
+	if rep := seal(fell); rep.Result == model.ResultPass || !strings.Contains(rep.Error, "confirmed without evidence") {
+		t.Fatalf("settling confirmed with no evidence sealed as pass: %s %s", rep.Result, rep.Error)
+	}
+	empty := &caseCheck{}
+	empty.open("example")
+	empty.confirm("example", "  ")
+	if rep := seal(empty); rep.Result == model.ResultPass {
+		t.Fatal("confirming without evidence sealed as pass")
+	}
+	held := &caseCheck{}
+	held.open("example")
+	held.confirm("example", "both runs are version-4 UUIDs and share 0 of 30 random digits")
+	if rep := seal(held); rep.Result != model.ResultPass {
+		t.Fatalf("evidence should confirm: %s %s", rep.Result, rep.Error)
+	}
+}
+
+func TestReviewR3_RepeatCheckNullValueSkipsRandomCheckAndPasses(t *testing.T) {
+	ref := fixture(id1, us1)
+	n, errs := DeriveNoise(ref, []*model.Case{fixture(id2, us2), fixture(id3, us3)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	cand := fixture(id4, us4)
+	repeat := fixture(id5, "2026-12-11T07:00:30.456789Z")
+	repeat.HTTP[0].Body.Value.(map[string]any)["id"] = nil
+	repeat.HTTP[0].Body.Value.(map[string]any)["createdAt"] = nil
+	rep := CompareCaseRepeat(ref, cand, repeat, n, opts)
+	if rep.Result == model.ResultPass {
+		t.Fatalf("a repeat body of nulls sealed as pass: %+v", rep.Checks)
+	}
+}
+
+func TestReviewR3_RepeatCheckGarbageValuesBypassRandomAndClassChecks(t *testing.T) {
+	ref := fixture(id1, us1)
+	n, errs := DeriveNoise(ref, []*model.Case{fixture(id2, us2), fixture(id3, us3)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	cand := fixture(id4, us4)
+	repeat := fixture(id5, "2026-12-11T07:00:30.456789Z")
+	body := repeat.HTTP[0].Body.Value.(map[string]any)
+	body["id"] = "not-a-uuid-at-all"
+	body["createdAt"] = "2026-99-99T99:99:99.000000Z"
+	rep := CompareCaseRepeat(ref, cand, repeat, n, opts)
+	if rep.Result == model.ResultPass {
+		t.Fatalf("a repeat body of garbage sealed as pass: %+v", rep.Checks)
+	}
+}
+
+// updated is locked, with the earlier statement an UPDATE that sets a
+// column from now() and returns nothing.
+func updated(id, ts string) *model.Case {
+	c := locked(id, ts)
+	c.SQL[1].SQL = "UPDATE accounts SET balance = balance - 10, updated_at = now() WHERE id = $1"
+	c.SQL[1].Kind = "write"
+	c.SQL[1].Tags = []string{"UPDATE 1"}
+	return c
+}
+
+func TestReviewR3_NonReturningUpdateNowFalselyBoundsClientTimestamp(t *testing.T) {
+	ref := updated(id1, us1)
+	n, errs := DeriveNoise(ref, []*model.Case{updated(id2, us2), updated(id3, us3)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if e := timeEntry(t, n, "http/0/body/value/createdAt"); e.After != nil {
+		t.Fatalf("UPDATE now() without RETURNING must not bound the instant: %+v", e.After)
+	}
+	cand := updated(id4, us4)
+	base, err := time.Parse(time.RFC3339Nano, cand.Steps[0].Start)
+	if err != nil {
+		t.Fatal(err)
+	}
+	earlyValid := stampOf(base.Add(500 * time.Microsecond))
+	cand.SQL[1].At = stampOf(base.Add(2 * time.Millisecond))
+	cand.SQL[2].At = stampOf(base.Add(5 * time.Millisecond))
+	cand.HTTP[0].Received = stampOf(base.Add(10 * time.Millisecond))
+	cand.HTTP[0].Body.Value.(map[string]any)["createdAt"] = earlyValid
+	cand.SQL[2].Params[2] = "tstz:" + earlyValid
+	cand.State["things"].Rows[0]["created_at"] = "tstz:" + earlyValid
+	rep := CompareCase(ref, cand, n, opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("a clock read before an UPDATE that returns nothing must pass: %s %+v", rep.Result, rep.Differences)
+	}
+}
+
 // TestUnparseableStatementTimeIsNotAPass: a non-empty statement time that
 // is not an instant is missing evidence, including on BEGIN, which is not
 // on the compared SQL channel.

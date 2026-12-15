@@ -82,7 +82,7 @@ func clockOffset(samples []clockSample) (offset, uncertainty int64, n int) {
 }
 
 // setDBClock records a measured database offset. No readable sample is
-// an error: writing a zero offset would claim a perfect clock (D47).
+// an error: writing a zero offset would claim a perfect clock (D49).
 func setDBClock(c *model.Clock, samples []clockSample) error {
 	off, unc, n := clockOffset(samples)
 	if n == 0 {

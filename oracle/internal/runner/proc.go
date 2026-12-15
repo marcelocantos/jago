@@ -4,12 +4,15 @@
 package runner
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"syscall"
@@ -130,6 +133,71 @@ func (p *proc) stop(timeout time.Duration) (killed bool) {
 	syscall.Kill(-pid, syscall.SIGKILL)
 	<-p.done
 	return true
+}
+
+// identityTimeout bounds the stand's identity command: a binary that
+// does not know the flag may start serving instead of answering.
+const identityTimeout = 60 * time.Second
+
+var identityRE = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// readIdentity runs the stand's identity command and returns the build
+// identity it printed. Anything but one line of 64 lower-case hex digits
+// is an error: the case cannot be attributed to a build.
+func readIdentity(ctx context.Context, st *suite.Stand, vars map[string]string) (string, error) {
+	argv := make([]string, len(st.Identity))
+	for i, a := range st.Identity {
+		v, err := suite.Expand(a, vars)
+		if err != nil {
+			return "", fmt.Errorf("stand identity: %w", err)
+		}
+		argv[i] = v
+	}
+	cctx, cancel := context.WithTimeout(ctx, identityTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(cctx, argv[0], argv[1:]...)
+	cmd.Dir = st.FileDir
+	if st.Dir != "" {
+		d, err := suite.Expand(st.Dir, vars)
+		if err != nil {
+			return "", err
+		}
+		if !filepath.IsAbs(d) {
+			d = filepath.Join(st.FileDir, d)
+		}
+		cmd.Dir = d
+	}
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &limited{w: &stdout, n: 4096}, &limited{w: &stderr, n: 4096}
+	err := cmd.Run()
+	if cctx.Err() != nil {
+		return "", fmt.Errorf("the stand's identity command %q gave no answer within %s", strings.Join(argv, " "), identityTimeout)
+	}
+	if err != nil {
+		return "", fmt.Errorf("the stand's identity command %q failed: %v: %s", strings.Join(argv, " "), err, strings.TrimSpace(stderr.String()))
+	}
+	id := strings.TrimSpace(stdout.String())
+	if !identityRE.MatchString(id) {
+		return "", fmt.Errorf("the stand's identity command %q printed %q, not a build identity (64 lower-case hex digits)", strings.Join(argv, " "), id)
+	}
+	return id, nil
+}
+
+// limited keeps the first n bytes written to it and discards the rest.
+type limited struct {
+	w io.Writer
+	n int
+}
+
+func (l *limited) Write(p []byte) (int, error) {
+	if l.n > 0 {
+		k := min(len(p), l.n)
+		l.w.Write(p[:k])
+		l.n -= k
+	}
+	return len(p), nil
 }
 
 func tail(path string) string {

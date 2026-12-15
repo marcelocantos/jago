@@ -216,6 +216,11 @@ func Noise(w io.Writer, n *model.Noise) {
 // Report prints a report.
 func Report(w io.Writer, r *model.Report) {
 	fmt.Fprintf(w, "suite %s\n  reference %s\n  candidate %s\n", r.Suite, r.Reference, r.Candidate)
+	if r.CandidateIdentity != "" {
+		fmt.Fprintf(w, "  candidate build identity %s (read from the candidate before and after every case)\n", r.CandidateIdentity)
+	} else {
+		fmt.Fprintf(w, "  candidate build identity: not recorded\n")
+	}
 	for _, c := range r.Cases {
 		fmt.Fprintf(w, "%-5s %s [%s]\n", strings.ToUpper(c.Result), c.Case, c.Operation)
 		if len(c.Dispatched) > 0 {

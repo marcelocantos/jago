@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -24,7 +25,12 @@ import (
 // comparison.
 type Options struct {
 	ContractHeaders []string // canonical names
-	OutboundHeaders []string // canonical names; X-* are always included
+	// AllResponseHeaders compares every response header but the
+	// IgnoredHeaders (responseHeaders: all); otherwise only the contract
+	// set.
+	AllResponseHeaders bool
+	IgnoredHeaders     []string // canonical names
+	OutboundHeaders    []string // canonical names; X-* are always included
 	// NumbersByValue compares numbers by value only (the suite's
 	// numbers: value opt-out); otherwise by exact text and scale.
 	NumbersByValue bool
@@ -37,12 +43,57 @@ type Options struct {
 // OptionsFor derives the options from a suite.
 func OptionsFor(s *suite.Suite) Options {
 	return Options{
-		ContractHeaders:  s.ContractHeaderSet(),
-		OutboundHeaders:  s.OutboundHeaderSet(),
-		NumbersByValue:   s.Numbers == suite.NumbersValue,
-		CompareStartup:   s.CompareStartup == nil || *s.CompareStartup,
-		ClockToleranceMs: time.Duration(s.Timeouts.ClockTolerance).Milliseconds(),
+		ContractHeaders:    s.ContractHeaderSet(),
+		AllResponseHeaders: s.ResponseHeaders != suite.ResponseHeadersContract,
+		IgnoredHeaders:     s.IgnoredResponseHeaders(),
+		OutboundHeaders:    s.OutboundHeaderSet(),
+		NumbersByValue:     s.Numbers == suite.NumbersValue,
+		CompareStartup:     s.CompareStartup == nil || *s.CompareStartup,
+		ClockToleranceMs:   time.Duration(s.Timeouts.ClockTolerance).Milliseconds(),
 	}
+}
+
+// Reclassify applies the current statement classification to a
+// recording, whichever version of the oracle made it, so the reference
+// and the candidate are always judged by one rule. A statement now set
+// aside moves to the housekeeping list. A statement once set aside and
+// now compared cannot be judged if it ran outside a recorded
+// transaction (the proxy did not group housekeeping into autocommit
+// transactions): that is an anomaly, and the case must be recorded again.
+func Reclassify(c *model.Case) {
+	var sqls, hk []model.Statement
+	for _, st := range c.SQL {
+		st.Kind = string(pgwire.Classify(st.SQL, first(st.Tags)))
+		if pgwire.Kind(st.Kind) == pgwire.KindHousekeeping {
+			hk = append(hk, st)
+		} else {
+			sqls = append(sqls, st)
+		}
+	}
+	for _, st := range c.Housekeeping {
+		st.Kind = string(pgwire.Classify(st.SQL, first(st.Tags)))
+		if pgwire.Kind(st.Kind) == pgwire.KindHousekeeping {
+			hk = append(hk, st)
+			continue
+		}
+		if st.Tx == 0 {
+			c.Anomalies = append(c.Anomalies, fmt.Sprintf("statement %d (%q) was set aside as housekeeping when this case was recorded and is compared now, but its transaction was not recorded: record the case again", st.Seq, st.SQL))
+		}
+		sqls = append(sqls, st)
+	}
+	sort.SliceStable(sqls, func(i, j int) bool { return sqls[i].Seq < sqls[j].Seq })
+	sort.SliceStable(hk, func(i, j int) bool { return hk[i].Seq < hk[j].Seq })
+	if sqls == nil {
+		sqls = []model.Statement{}
+	}
+	c.SQL, c.Housekeeping = sqls, hk
+}
+
+func first(s []string) string {
+	if len(s) > 0 {
+		return s[0]
+	}
+	return ""
 }
 
 // StartupStep labels SQL run before the first step.
@@ -96,8 +147,8 @@ func httpView(c *model.Case, o Options) []any {
 	items := []any{}
 	for _, ex := range c.HTTP {
 		h := map[string]any{}
-		for _, name := range o.ContractHeaders {
-			if v, ok := ex.Headers[name]; ok {
+		for name, v := range ex.Headers {
+			if ComparedHeader(name, o) {
 				h[name] = v
 			}
 		}
@@ -115,6 +166,15 @@ func httpView(c *model.Case, o Options) []any {
 		})
 	}
 	return items
+}
+
+// ComparedHeader reports whether a response header (canonical name) is
+// compared on the HTTP channel.
+func ComparedHeader(name string, o Options) bool {
+	if slices.Contains(o.ContractHeaders, name) {
+		return true
+	}
+	return o.AllResponseHeaders && !slices.Contains(o.IgnoredHeaders, name)
 }
 
 // compared reports whether a statement is compared in writes mode.

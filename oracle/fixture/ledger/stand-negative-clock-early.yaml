@@ -1,0 +1,26 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Negative control: every generated instant 250ms early (the third
+# review's clock-early-250ms). Still after the transfer's request was
+# sent, and before the locking read the instant follows in every
+# reference run (D36): reported on the HTTP channel of transfer-ok.
+name: ledger-negative-clock-early
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${STAND_DIR}/build/libs/ledger.jar
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+  - --ledger.clock-skew=-250ms
+ready:
+  http: /
+  timeout: 600s
+stop:
+  timeout: 60s

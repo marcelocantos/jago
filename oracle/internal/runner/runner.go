@@ -230,11 +230,17 @@ type caseRun struct {
 	// firstSeq is the first statement of the first step; earlier ones ran
 	// while the service started.
 	firstSeq int
+	// kStart is the broker's end offsets when the case started.
+	kStart kafkarec.Offsets
+	// hung is set when a request of the case timed out on a replay: the
+	// rest of the case is not sent, and the service is stopped without
+	// waiting for its work.
+	hung *atomic.Bool
 }
 
 func (e *env) runCase(ctx context.Context, c *suite.Case) *model.Case {
 	s := e.args.Suite
-	r := &caseRun{e: e, c: c, stubs: map[string]*stub.Server{}}
+	r := &caseRun{e: e, c: c, stubs: map[string]*stub.Server{}, hung: &atomic.Bool{}}
 	r.rec = &model.Case{
 		Case: c.Name, Operation: c.Operation, SQLMode: s.SQLModeFor(c), Stand: e.args.Stand.Name,
 		HTTP: []model.Exchange{}, SQL: []model.Statement{}, Tx: []model.Tx{}, Messages: []model.Message{},
@@ -323,6 +329,7 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		if err != nil {
 			return fmt.Errorf("kafka offsets: %w", err)
 		}
+		r.kStart = kStart
 	}
 
 	logPath := filepath.Join(e.args.Out, "logs", c.Name+".log")
@@ -331,6 +338,27 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	var dbClock []clockSample
 	if r.direct != nil {
 		dbClock = append(dbClock, r.direct.clockSamples(ctx, clockSamplesEach)...)
+	}
+	if len(e.args.Stand.Identity) > 0 {
+		id, ierr := readIdentity(ctx, e.args.Stand, vars)
+		if ierr != nil {
+			return ierr
+		}
+		r.rec.CandidateIdentity = id
+		defer func() {
+			// The identity is read again once the service has stopped, so a
+			// build replaced during the case is not attributed to either.
+			if err != nil {
+				return
+			}
+			after, aerr := readIdentity(ctx, e.args.Stand, vars)
+			switch {
+			case aerr != nil:
+				err = fmt.Errorf("after the case: %w", aerr)
+			case after != id:
+				err = fmt.Errorf("the implementation's build identity changed during the case (%s before, %s after)", id, after)
+			}
+		}()
 	}
 	r.rec.Started = stamp(time.Now())
 	p, err := startProc(e.args.Stand, vars, logPath)
@@ -380,12 +408,20 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		case st.Group != nil:
 			info.Kind, info.Name, info.Parallel = "group", st.Group.Name, st.Group.Schedule.Parallel
 			stepErr = r.group(ctx, st.Group, i)
+		case st.Peer != nil && r.hung.Load():
+			info.Kind, info.Name = "peer", st.Peer.Name
+			r.mu.Lock()
+			r.peers = append(r.peers, model.PeerObservation{Step: i, Name: st.Peer.Name, At: "now", SQL: st.Peer.SQL, Rows: [][]string{},
+				Error: "not run: an earlier request of this case timed out (requestTimeout)"})
+			r.mu.Unlock()
 		case st.Peer != nil:
 			info.Kind, info.Name = "peer", st.Peer.Name
 			r.observe(ctx, i, st.Peer, "")
 		case st.Pause != 0:
 			info.Kind = "pause"
-			time.Sleep(time.Duration(st.Pause))
+			if !r.hung.Load() {
+				time.Sleep(time.Duration(st.Pause))
+			}
 		}
 		r.rec.Steps = append(r.rec.Steps, info)
 		if stepErr != nil {
@@ -396,7 +432,17 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 			break
 		}
 	}
-	settleErr := r.settle(ctx)
+	var settleErr error
+	if r.hung.Load() {
+		pending := 0
+		if r.proxy != nil {
+			_, pending = r.proxy.LastActivity()
+		}
+		r.rec.Notes = append(r.rec.Notes, fmt.Sprintf("a request timed out (requestTimeout %s); the later requests were not sent and the service was stopped without waiting for its work (%d statements in flight)",
+			time.Duration(s.RequestTimeout), pending))
+	} else {
+		settleErr = r.settle(ctx)
+	}
 	end := r.seq()
 	endTime := stamp(time.Now())
 	for i := range r.rec.Steps {
@@ -416,7 +462,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 	if settleErr != nil {
 		return settleErr
 	}
-	if killed {
+	if killed && r.hung.Load() {
+		r.rec.Notes = append(r.rec.Notes, fmt.Sprintf("the implementation did not stop within %s of SIGTERM and was killed", time.Duration(e.args.Stand.Stop.Timeout)))
+	} else if killed {
 		return fmt.Errorf("the implementation did not stop within %s of SIGTERM and was killed, so work it had not finished (an unsent message, an unflushed write) may be missing; log: %s",
 			time.Duration(e.args.Stand.Stop.Timeout), logPath)
 	}
@@ -597,6 +645,11 @@ func (r *caseRun) addExchange(ex model.Exchange) {
 
 // request runs one request with its observations and induced failure.
 func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string) error {
+	if r.hung.Load() {
+		r.addExchange(model.Exchange{Step: step, Name: req.Name, Group: group, Method: strings.ToUpper(req.Method), Path: req.Path,
+			RequestBody: model.Body{Kind: "empty"}, TransportError: notSentHung})
+		return nil
+	}
 	var triggers []*pgwire.Trigger
 	var peerObs []*model.PeerObservation
 	for _, pd := range req.During {
@@ -606,12 +659,15 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		obs := &model.PeerObservation{Step: step, Name: pd.Name, At: pd.At, SQL: pd.SQL, Rows: [][]string{}}
 		peerObs = append(peerObs, obs)
 		pd := pd
+		if pd.Messages > 0 {
+			obs.SQL = messagesSQL(pd)
+		}
 		t := pgwire.NewTrigger(pgwire.Trigger{
 			Moment: pgwire.Moment(pd.At), Action: pgwire.ActionCall, Table: pd.Table,
 			Call: func(cctx context.Context, outcome string) {
-				qctx, cancel := context.WithTimeout(cctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
+				qctx, cancel := context.WithTimeout(cctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery)+time.Duration(pd.Messages))
 				defer cancel()
-				cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
+				cols, rows, err := r.peerQuery(qctx, pd)
 				obs.Time = stamp(time.Now())
 				obs.Fired = true
 				obs.Outcome = outcome
@@ -674,6 +730,12 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		ex.TransportError = "not sent: " + mc.Error()
 		err = nil
 	}
+	if !r.e.args.CheckExpect && ex.TransportError == "timed out" {
+		// The reference answered (a reference that times out is an
+		// error): the case already differs, and every later request would
+		// wait out requestTimeout on a service that is stuck.
+		r.hung.Store(true)
+	}
 	r.addExchange(ex)
 	if r.proxy != nil {
 		for _, t := range triggers {
@@ -715,6 +777,10 @@ func outageEnd(fromStart time.Time, f *suite.Fail) time.Time {
 	return fromStart
 }
 
+// notSentHung marks a request a replay did not send because an earlier
+// one timed out.
+const notSentHung = "not sent: an earlier request of this case timed out (requestTimeout)"
+
 func describeBody(ex model.Exchange) string {
 	if ex.TransportError != "" {
 		return ex.TransportError
@@ -729,11 +795,14 @@ func describeBody(ex model.Exchange) string {
 // observe runs a peer query now.
 func (r *caseRun) observe(ctx context.Context, step int, pd *suite.Peer, at string) {
 	obs := model.PeerObservation{Step: step, Name: pd.Name, At: "now", SQL: pd.SQL, Fired: true, Rows: [][]string{}}
-	if r.direct == nil {
+	if pd.Messages > 0 {
+		obs.SQL = messagesSQL(pd)
+	}
+	if r.direct == nil && pd.Messages == 0 {
 		obs.Error = "no database"
 	} else {
-		qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery))
-		cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
+		qctx, cancel := context.WithTimeout(ctx, time.Duration(r.e.args.Suite.Timeouts.PeerQuery)+time.Duration(pd.Messages))
+		cols, rows, err := r.peerQuery(qctx, pd)
 		cancel()
 		obs.Time = stamp(time.Now())
 		obs.Columns = cols
@@ -747,6 +816,43 @@ func (r *caseRun) observe(ctx context.Context, step int, pd *suite.Peer, at stri
 	r.mu.Lock()
 	r.peers = append(r.peers, obs)
 	r.mu.Unlock()
+}
+
+// messagesSQL is what a broker observation records in place of its query.
+func messagesSQL(pd *suite.Peer) string {
+	return fmt.Sprintf("(records produced since the case started, once the broker was still for %s)", time.Duration(pd.Messages))
+}
+
+// peerQuery runs a peer observation: its SQL on the oracle's own
+// connection, or a count of the records produced so far.
+func (r *caseRun) peerQuery(ctx context.Context, pd *suite.Peer) ([]string, [][]string, error) {
+	if pd.Messages == 0 {
+		return r.direct.query(ctx, pd.SQL, pd.Params)
+	}
+	if r.e.kafka == nil {
+		return nil, nil, fmt.Errorf("no broker")
+	}
+	quiet := time.Duration(pd.Messages)
+	last, err := r.e.kafka.Ends(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	since := time.Now()
+	for time.Since(since) < quiet {
+		select {
+		case <-ctx.Done():
+			return nil, nil, fmt.Errorf("the broker was not still for %s within the peer's time limit", quiet)
+		case <-time.After(25 * time.Millisecond):
+		}
+		cur, err := r.e.kafka.Ends(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+		if cur.Total() != last.Total() {
+			last, since = cur, time.Now()
+		}
+	}
+	return []string{"records"}, [][]string{{fmt.Sprintf("int:%d", last.Total()-r.kStart.Total())}}, nil
 }
 
 func sqlState(err error) string {
@@ -779,7 +885,8 @@ func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
 			if gate != nil {
 				<-gate
 			}
-			sub := &caseRun{e: r.e, c: r.c, rec: &model.Case{}, proxy: r.proxy, direct: r.direct, stubs: r.stubs, calls: r.calls, drv: r.drv}
+			sub := &caseRun{e: r.e, c: r.c, rec: &model.Case{}, proxy: r.proxy, direct: r.direct, stubs: r.stubs, calls: r.calls, drv: r.drv,
+				kStart: r.kStart, hung: r.hung}
 			err := sub.request(ctx, byName[name], step, g.Name)
 			exMu.Lock()
 			if len(sub.rec.HTTP) > 0 {

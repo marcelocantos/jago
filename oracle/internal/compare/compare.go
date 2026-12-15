@@ -115,6 +115,11 @@ type caseCheck struct {
 	// precision lists the generated instants and their digits, for the
 	// replay-wide precision test.
 	precision []precisionObs
+	// inverted holds instants every sighting of which preceded their
+	// window: not differences of their own (another one explains them),
+	// but never allowed to pass silently.
+	inverted   []diff
+	invertedCh []string
 }
 
 // CompareCase compares one case of a candidate with the reference.
@@ -216,6 +221,13 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 			}
 		}
 		rep.Differences = append(rep.Differences, out)
+	}
+	if len(rep.Differences) == 0 && len(cc.inverted) > 0 {
+		d := cc.inverted[0]
+		item, _ := strconv.Atoi(d.path[0])
+		ch := cc.invertedCh[0]
+		rep.Differences = append(rep.Differences, model.Difference{Channel: ch, Index: item, Path: project.PathString(d.path[1:]),
+			Expected: d.expected, Actual: d.actual, Note: d.note, Step: stepOfItem(rv[ch], cv[ch], item), More: len(cc.inverted) - 1})
 	}
 	rep.Info = append(headerInfo(ref, cand, o), sessionInfo(ref, cand)...)
 	rep.Lenient = lenient(ref, idx, o)
@@ -465,10 +477,6 @@ var uncomparedHeaders = map[string]bool{
 // headerInfo lists differences in response headers outside the contract
 // set. They do not fail a case.
 func headerInfo(ref, cand *model.Case, o project.Options) []model.Difference {
-	contract := map[string]bool{}
-	for _, h := range o.ContractHeaders {
-		contract[h] = true
-	}
 	var out []model.Difference
 	for i := 0; i < len(ref.HTTP) && i < len(cand.HTTP); i++ {
 		rh, ch := ref.HTTP[i].Headers, cand.HTTP[i].Headers
@@ -486,7 +494,7 @@ func headerInfo(ref, cand *model.Case, o project.Options) []model.Difference {
 		sort.Strings(keys)
 		for _, k := range keys {
 			k = http.CanonicalHeaderKey(k)
-			if contract[k] || uncomparedHeaders[k] {
+			if project.ComparedHeader(k, o) || uncomparedHeaders[k] {
 				continue
 			}
 			rv, rok := rh[k]
@@ -494,7 +502,7 @@ func headerInfo(ref, cand *model.Case, o project.Options) []model.Difference {
 			if rok && cok && rv == cv {
 				continue
 			}
-			d := model.Difference{Channel: model.ChanHTTP, Step: ref.StepName(ref.HTTP[i].Step), Index: i, Path: "/headers/" + k, Note: "header outside the contract set (information only)"}
+			d := model.Difference{Channel: model.ChanHTTP, Step: ref.StepName(ref.HTTP[i].Step), Index: i, Path: "/headers/" + k, Note: "header not compared (information only)"}
 			if rok {
 				d.Expected = rv
 			}
@@ -688,6 +696,7 @@ func Compare(a *CompareArgs) *model.Report {
 		}
 		rep.Cases = append(rep.Cases, cr)
 	}
+	rep.CandidateIdentity = identities(rep, a)
 	diffs, summary := precisionDiffs(precision, a.RefOrder)
 	rep.Precision = summary
 	for i := range rep.Cases {
@@ -727,6 +736,50 @@ func Compare(a *CompareArgs) *model.Report {
 		rep.Result = model.ResultPass
 	}
 	return rep
+}
+
+// identities records each case's candidate build identity and returns
+// the report's: the identity every candidate run gave (the second runs
+// included). A case whose run gave none, or another, while some run gave
+// one, makes every case an error: the report would otherwise judge two
+// builds under one name. No identity anywhere leaves the report without
+// one.
+func identities(rep *model.Report, a *CompareArgs) string {
+	ids := map[string][]string{}
+	for i := range rep.Cases {
+		cr := &rep.Cases[i]
+		c := a.Cand[cr.Case]
+		if c == nil {
+			continue
+		}
+		cr.CandidateIdentity = c.CandidateIdentity
+		ids[c.CandidateIdentity] = append(ids[c.CandidateIdentity], cr.Case)
+		if r := a.Repeat[cr.Case]; r != nil && r.CandidateIdentity != c.CandidateIdentity {
+			ids[r.CandidateIdentity] = append(ids[r.CandidateIdentity], cr.Case+" (second run)")
+		}
+	}
+	if len(ids) == 0 || (len(ids) == 1 && ids[""] != nil) {
+		return ""
+	}
+	if len(ids) == 1 {
+		for id := range ids {
+			return id
+		}
+	}
+	// More than one: no case of the replay can be attributed to a build.
+	var parts []string
+	for _, id := range model.SortedKeys(ids) {
+		shown := id
+		if shown == "" {
+			shown = "(none)"
+		}
+		parts = append(parts, fmt.Sprintf("%s: %s", shown, strings.Join(ids[id], ", ")))
+	}
+	msg := "the candidate's build identity differs between runs of this replay (" + strings.Join(parts, "; ") + "): the report cannot be attributed to one build"
+	for i := range rep.Cases {
+		rep.Cases[i].Result, rep.Cases[i].Error = model.ResultError, msg
+	}
+	return ""
 }
 
 type crossSeen struct {

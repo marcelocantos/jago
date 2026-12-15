@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -144,6 +145,19 @@ func need(vals map[string]string) error {
 	return nil
 }
 
+// loadRecording reads a recording for judging: every statement is
+// classified by the current rule, whichever oracle recorded it.
+func loadRecording(dir string) (*model.Manifest, map[string]*model.Case, error) {
+	m, cases, err := model.LoadRecording(dir)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range cases {
+		project.Reclassify(c)
+	}
+	return m, cases, nil
+}
+
 func load(suitePath, standPath string) (*suite.Suite, *suite.Stand, error) {
 	s, err := suite.LoadSuite(suitePath)
 	if err != nil {
@@ -221,7 +235,7 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	refMan, refCases, err := model.LoadRecording(*ref)
+	refMan, refCases, err := loadRecording(*ref)
 	if err != nil {
 		return err
 	}
@@ -237,7 +251,7 @@ func cmdNoise(ctx context.Context, args []string, stderr io.Writer) error {
 		if _, err := runner.Record(ctx, &runner.Args{Suite: s, Stand: st, Out: d, Cases: refMan.Cases, CheckExpect: true, Log: stderr}); err != nil {
 			return fmt.Errorf("control run %d: %w", i, err)
 		}
-		_, cs, err := model.LoadRecording(d)
+		_, cs, err := loadRecording(d)
 		if err != nil {
 			return err
 		}
@@ -337,6 +351,11 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 	repeatDir := ""
 	if *repeat {
 		cases := compare.RepeatCases(&noise, refMan.Cases)
+		_, first, err := model.LoadRecording(dir)
+		if err != nil {
+			return exitError, err
+		}
+		cases = slices.DeleteFunc(cases, func(name string) bool { return timedOut(first[name]) })
 		if len(cases) > 0 {
 			repeatDir = dir + ".repeat"
 			start := time.Now()
@@ -348,6 +367,20 @@ func cmdReplay(ctx context.Context, args []string, stdout, stderr io.Writer) (in
 		}
 	}
 	return compareDirs(s, *ref, dir, repeatDir, &noise, *reportPath, stdout)
+}
+
+// timedOut reports whether a request of a candidate's case timed out: the
+// case fails on that, and a second run would only wait it out again.
+func timedOut(c *model.Case) bool {
+	if c == nil {
+		return false
+	}
+	for _, ex := range c.HTTP {
+		if ex.TransportError == "timed out" {
+			return true
+		}
+	}
+	return false
 }
 
 func cmdCompare(args []string, stdout io.Writer) (int, error) {
@@ -376,11 +409,11 @@ func cmdCompare(args []string, stdout io.Writer) (int, error) {
 }
 
 func compareDirs(s *suite.Suite, refDir, candDir, repeatDir string, noise *model.Noise, reportPath string, stdout io.Writer) (int, error) {
-	refMan, refCases, err := model.LoadRecording(refDir)
+	refMan, refCases, err := loadRecording(refDir)
 	if err != nil {
 		return exitError, err
 	}
-	candMan, candCases, err := model.LoadRecording(candDir)
+	candMan, candCases, err := loadRecording(candDir)
 	if err != nil {
 		return exitError, err
 	}
@@ -392,7 +425,7 @@ func compareDirs(s *suite.Suite, refDir, candDir, repeatDir string, noise *model
 	}
 	var repeat map[string]*model.Case
 	if repeatDir != "" {
-		repMan, rc, err := model.LoadRecording(repeatDir)
+		repMan, rc, err := loadRecording(repeatDir)
 		if err != nil {
 			return exitError, err
 		}
@@ -449,7 +482,7 @@ func cmdSelfCheck(args []string, stdout io.Writer) (int, error) {
 	if err != nil {
 		return exitError, err
 	}
-	man, cases, err := model.LoadRecording(*ref)
+	man, cases, err := loadRecording(*ref)
 	if err != nil {
 		return exitError, err
 	}

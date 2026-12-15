@@ -111,9 +111,9 @@ recording made before is reclassified when it is judged.
   service did before it in every reference run** (the locking read
   before a transfer's clock reading), not only its step's request; the
   early side of the window shrinks from the request's duration to the
-  time from that event (D36). A sighting before the window opens is not
-  used, so a shifted position no longer names a spurious instant first
-  (the review's finding 8).
+  time from that event (D36). Only a position that holds the value is a
+  sighting of it, and not before the window opens, so a shifted position
+  no longer names a spurious instant first (the review's finding 8).
 - **A version-4 UUID must be random**: its 30 random hex digits may not
   agree with the candidate's second run in more places than chance allows
   (false alarm 10^-6 per id), so an id partly derived from the request
@@ -463,10 +463,11 @@ Masked and correlated values are checked for plausibility:
   that ran requests in parallel have no such event. The window is widened
   only by the database's measured clock offset and the value's own
   resolution (and by `timeouts.clockTolerance` when the implementation's
-  clock is not shown to be the host's). A sighting before the lower bound
-  is not of this value and is not used; when every sighting is before
-  it, the instant is not checked and the case fails only if nothing else
-  differs (the third review's finding 8);
+  clock is not shown to be the host's). Only a position that holds the
+  value is a sighting of it (a shifted position holds another item), and
+  a sighting before the lower bound is not used; when none remains, the
+  instant is not checked and the case fails only if nothing else differs
+  (the third review's finding 8);
 - an instant keeps the reference's sub-second precision: the digits all
   the candidate's instants lost are tested across the replay, and
   reported when a candidate with the reference's precision would lose

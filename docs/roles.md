@@ -29,6 +29,10 @@ Who made and who checked each piece. Updated as pieces land.
   and reports only to the Overseer. It commits locally and does not push
   or merge. 🎯T18 discloses the 35 seeded variants of 🎯T6 to it, which is
   why that target asks for a fresh undisclosed seeding by someone else.
+  The same day the volume holding that worktree was unmounted mid-run;
+  the maker continued in a second locked worktree (`jago-oracle-maker`
+  under the fallback scratch root, `/Users/marcelo/work/wt`), on branch
+  `oracle/maker-2-cont`, which starts from `oracle/maker-2`'s last commit.
 
 ## Ledger
 

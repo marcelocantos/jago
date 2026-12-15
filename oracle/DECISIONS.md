@@ -1057,7 +1057,19 @@ since the case started (`messages: <quiet>`), after the broker's offsets
 have been still that long. At `before-commit` the commit waits for it,
 so the count is what the world could see before the transaction was
 durable. `transfer-ok` counts at its commit; the reference shows 0, and
-the review's `defect-message-before` shows 1. The record timestamp's
+the review's `defect-message-before` shows 1.
+
+**Found on the way, and its class.** The first run of this (cv jobs 4129
+and 4130) recorded the count as never fired, in the reference and every
+candidate alike, so it checked nothing and said so nowhere: the proxy
+fired only the first trigger armed for a moment, and `transfer-ok` already
+had an SQL observation at its commit. Two rules now: every call armed for
+one moment of one transaction runs, in the order armed, while the commit
+waits (`TestInducedFailures`); and on a reference or control run an
+observation whose moment never comes is an error, as an induced failure
+that never fires already was ("the case does not exercise what it says").
+A suite with such an observation (the petclinic corpus suite has three)
+finds out when its reference is next recorded. The record timestamp's
 window (D36) catches a publish more than its millisecond before the
 commit only when the COMMIT led it by 100µs in every reference run.
 

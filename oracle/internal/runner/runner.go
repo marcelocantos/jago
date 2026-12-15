@@ -738,8 +738,16 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 	}
 	r.addExchange(ex)
 	if r.proxy != nil {
-		for _, t := range triggers {
+		for i, t := range triggers {
 			r.proxy.Disarm1(t)
+			select {
+			case <-t.Fired():
+			default:
+				if err == nil && r.e.args.CheckExpect {
+					err = fmt.Errorf("request %s: observation %s at %s never came: the case does not exercise what it says",
+						req.Name, req.During[i].Name, req.During[i].At)
+				}
+			}
 		}
 		if failTrig != nil {
 			r.proxy.Disarm1(failTrig)

@@ -145,6 +145,21 @@ func TestInducedFailures(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Error("after-end trigger never fired")
 	}
+	// Every observation armed for one moment runs, in the order armed,
+	// while the commit waits (the fixture's transfer-ok has two at its
+	// commit; the second never ran when only the first trigger fired).
+	var order []string
+	for _, name := range []string{"first", "second", "third"} {
+		name := name
+		p.Arm(pgwire.NewTrigger(pgwire.Trigger{Moment: pgwire.BeforeCommit, Action: pgwire.ActionCall, Table: "probe",
+			Call: func(context.Context, string) { order = append(order, fmt.Sprintf("%s rows=%d", name, count(5))) }}))
+	}
+	if err := insert(5); err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(order); got != "[first rows=0 second rows=0 third rows=0]" {
+		t.Errorf("observations at one moment: %s", got)
+	}
 	for _, a := range p.Snapshot().Anomalies {
 		t.Errorf("anomaly: %+v", a)
 	}

@@ -134,8 +134,12 @@ t2)
 		replay "$out" "$name" "$stand" "$dir/ref-$ref" "$want" || ok=1
 	done <<-END
 		stock $fx/stand-jvm.yaml transfer-ok 0
-		clock-early-100ms $s/clock-early-100ms.yaml transfer-ok 1
-		clock-early-250ms $s/clock-early-250ms.yaml transfer-ok 1
+		# D49: 100ms and 250ms sit inside the request-to-sighting window
+		# and pass (cv 4336, about 264ms; cv 4337). 400ms is before the
+		# request and failed all three runs (cv 4337). The -1s control
+		# and clock-100ms still guard the bounds.
+		clock-early-100ms $s/clock-early-100ms.yaml transfer-ok 0
+		clock-early-250ms $s/clock-early-250ms.yaml transfer-ok 0
 		clock-early-400ms $s/clock-early-400ms.yaml transfer-ok 1
 		clock-100ms $s/clock-100ms.yaml transfer-ok 1
 		r1-hidden-column $reviews/T2/stands/stand-hidden-column.yaml transfer-ok 1

@@ -36,8 +36,9 @@ func clockProduces(sql string) bool {
 	verb, _ := firstWord(main)
 	switch verb {
 	case "select", "values", "table":
-		// The list the client receives. A call inside WHERE does not.
-		return clockCall(cutDepth0(main, " where ", " group ", " having ", " window ", " order ", " limit ", " offset ", " fetch ", " union ", " intersect ", " except ", " for "))
+		// The list the client receives. A call in FROM, JOIN ON, a
+		// subquery, or WHERE, including WHERE(, does not.
+		return clockCall(cutDepth0(main, " from ", " where ", " where(", " group ", " having ", " window ", " order ", " limit ", " offset ", " fetch ", " union ", " intersect ", " except ", " for "))
 	case "insert", "update", "delete":
 		if !depth0Has(main, " returning ") {
 			return false
@@ -47,7 +48,7 @@ func clockProduces(sql string) bool {
 		}
 		// RETURNING can hand back a column the SET or VALUES list filled
 		// from the clock. A call that appears only in WHERE did not.
-		return clockCall(cutDepth0(main, " where ", " returning "))
+		return clockCall(cutDepth0(main, " where ", " where(", " returning "))
 	default:
 		return false
 	}
@@ -65,9 +66,9 @@ func maskSQL(sql string) string {
 	for i := 0; i < len(s); {
 		switch s[i] {
 		case '\'':
-			i = maskQuote(s, i, &b, '\'')
+			i = maskQuote(s, i, &b, '\'', escapeString(s, i))
 		case '"':
-			i = maskQuote(s, i, &b, '"')
+			i = maskQuote(s, i, &b, '"', false)
 		case '-':
 			if i+1 < len(s) && s[i+1] == '-' {
 				for i < len(s) && s[i] != '\n' {
@@ -133,10 +134,25 @@ func maskSQL(sql string) string {
 	return b.String()
 }
 
-func maskQuote(s string, i int, b *strings.Builder, q byte) int {
+// escapeString reports whether the quote at i opens an E'...' literal,
+// whose backslash escapes a quote. A standard string does not.
+func escapeString(s string, i int) bool {
+	if i < 1 || s[i-1] != 'e' {
+		return false
+	}
+	return i == 1 || !isSQLWord(s[i-2])
+}
+
+func maskQuote(s string, i int, b *strings.Builder, q byte, escape bool) int {
 	b.WriteByte(' ')
 	i++
 	for i < len(s) {
+		if escape && s[i] == '\\' && i+1 < len(s) {
+			b.WriteByte(' ')
+			b.WriteByte(' ')
+			i += 2
+			continue
+		}
 		if s[i] == q {
 			b.WriteByte(' ')
 			i++
@@ -188,6 +204,14 @@ func mainStatement(s string) string {
 		}
 		if strings.HasPrefix(s[i:], "as") && wordEnd(s, i+2) {
 			i = skipSpace(s, i+2)
+			// AS [NOT] MATERIALIZED ( ... )
+			j := i
+			if strings.HasPrefix(s[j:], "not") && wordEnd(s, j+3) {
+				j = skipSpace(s, j+3)
+			}
+			if strings.HasPrefix(s[j:], "materialized") && wordEnd(s, j+len("materialized")) {
+				i = skipSpace(s, j+len("materialized"))
+			}
 		}
 		if i < len(s) && s[i] == '(' {
 			i = skipParens(s, i)

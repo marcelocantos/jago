@@ -103,3 +103,9 @@ tasks.register('printClasspath') {
         out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
     }
 }
+
+if (project.findProperty('variant') == 'jackson2') {
+    // Boot 4 still has its default Jackson 3 converter after this one.
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/jackson2/java']
+    dependencies { implementation 'com.fasterxml.jackson.core:jackson-databind' }
+}

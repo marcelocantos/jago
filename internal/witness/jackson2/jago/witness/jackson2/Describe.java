@@ -1,44 +1,45 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
-package jago.witness;
+package jago.witness.jackson2;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import tools.jackson.core.JsonGenerator;
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.StreamReadConstraints;
-import tools.jackson.databind.BeanDescription;
-import tools.jackson.databind.DeserializationConfig;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.JavaType;
-import tools.jackson.databind.ValueDeserializer;
-import tools.jackson.databind.ValueSerializer;
-import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.PropertyName;
-import tools.jackson.databind.SerializationConfig;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.SerializationContext;
-import tools.jackson.databind.deser.bean.BeanDeserializerBase;
-import tools.jackson.databind.deser.SettableBeanProperty;
-import tools.jackson.databind.deser.ValueInstantiator;
-import tools.jackson.databind.deser.bean.BeanPropertyMap;
-import tools.jackson.databind.deser.std.ContainerDeserializerBase;
-import tools.jackson.databind.deser.jdk.EnumDeserializer;
-import tools.jackson.databind.deser.jdk.MapDeserializer;
-import tools.jackson.databind.introspect.AnnotatedConstructor;
-import tools.jackson.databind.introspect.AnnotatedField;
-import tools.jackson.databind.introspect.AnnotatedMember;
-import tools.jackson.databind.introspect.AnnotatedMethod;
-import tools.jackson.databind.introspect.AnnotatedParameter;
-import tools.jackson.databind.introspect.AnnotatedWithParams;
-import tools.jackson.databind.introspect.BeanPropertyDefinition;
-import tools.jackson.databind.ser.BeanPropertyWriter;
-import tools.jackson.databind.ser.PropertyWriter;
-import tools.jackson.databind.ser.bean.BeanSerializerBase;
-import tools.jackson.databind.util.ClassUtil;
-import tools.jackson.databind.util.CompactStringObjectMap;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.DeserializationConfig;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyName;
+import com.fasterxml.jackson.databind.SerializationConfig;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.deser.BeanDeserializerBase;
+import com.fasterxml.jackson.databind.deser.DefaultDeserializationContext;
+import com.fasterxml.jackson.databind.deser.SettableBeanProperty;
+import com.fasterxml.jackson.databind.deser.ValueInstantiator;
+import com.fasterxml.jackson.databind.deser.impl.BeanPropertyMap;
+import com.fasterxml.jackson.databind.deser.std.ContainerDeserializerBase;
+import com.fasterxml.jackson.databind.deser.std.EnumDeserializer;
+import com.fasterxml.jackson.databind.deser.std.MapDeserializer;
+import com.fasterxml.jackson.databind.introspect.AnnotatedConstructor;
+import com.fasterxml.jackson.databind.introspect.AnnotatedField;
+import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
+import com.fasterxml.jackson.databind.introspect.AnnotatedMethod;
+import com.fasterxml.jackson.databind.introspect.AnnotatedParameter;
+import com.fasterxml.jackson.databind.introspect.AnnotatedWithParams;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
+import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
+import com.fasterxml.jackson.databind.ser.PropertyWriter;
+import com.fasterxml.jackson.databind.ser.std.BeanSerializerBase;
+import com.fasterxml.jackson.databind.util.ClassUtil;
+import com.fasterxml.jackson.databind.util.CompactStringObjectMap;
 import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -64,22 +65,29 @@ public final class Describe {
     private final ObjectMapper mapper;
     private final SerializationConfig sc;
     private final DeserializationConfig dc;
-    private final SerializationContext provider;
+    private final SerializerProvider provider;
     private final DeserializationContext ctxt;
     private final Map<String, Object> types = new LinkedHashMap<>();
 
     public Describe(ObjectMapper mapper) {
         this.mapper = mapper;
-        this.sc = mapper.serializationConfig();
-        this.dc = mapper.deserializationConfig();
-        this.provider = mapper._serializationContext();
-        this.ctxt = mapper._deserializationContext();
+        this.sc = mapper.getSerializationConfig();
+        this.dc = mapper.getDeserializationConfig();
+        this.provider = mapper.getSerializerProviderInstance();
+        JsonParser p;
+        try {
+            p = mapper.getFactory().createParser("null");
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        this.ctxt = ((DefaultDeserializationContext) mapper.getDeserializationContext())
+                .createInstance(dc, p, mapper.getInjectableValues());
     }
 
     public Map<String, Object> dump(List<String> roots) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("format", 1);
-        out.put("jackson", tools.jackson.databind.cfg.PackageVersion.VERSION.toString());
+        out.put("jackson", com.fasterxml.jackson.databind.cfg.PackageVersion.VERSION.toString());
         out.put("mapper", mapperInfo());
         List<String> rootKeys = new ArrayList<>();
         for (String r : roots) {
@@ -100,7 +108,7 @@ public final class Describe {
         return mapper.getTypeFactory().constructType(reflect(mapper.getTypeFactory().constructFromCanonical(canonical)));
     }
 
-    static java.lang.reflect.Type reflect(JavaType t) {
+    private static java.lang.reflect.Type reflect(JavaType t) {
         if (t.containedTypeCount() == 0 || t.isArrayType()) {
             return t.getRawClass();
         }
@@ -134,25 +142,11 @@ public final class Describe {
         f = new TreeMap<>();
         for (MapperFeature x : MapperFeature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
         m.put("mapperFeatures", f);
-        // Jackson 3 moved the date and enum settings out of the two big enums and split
-        // the stream features by format; they are recorded under their own keys.
         f = new TreeMap<>();
-        for (tools.jackson.databind.cfg.DateTimeFeature x : tools.jackson.databind.cfg.DateTimeFeature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
-        m.put("dateTime", f);
-        f = new TreeMap<>();
-        for (tools.jackson.databind.cfg.EnumFeature x : tools.jackson.databind.cfg.EnumFeature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
-        m.put("enumFeatures", f);
-        f = new TreeMap<>();
-        for (tools.jackson.core.StreamWriteFeature x : tools.jackson.core.StreamWriteFeature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
-        for (tools.jackson.core.json.JsonWriteFeature x : tools.jackson.core.json.JsonWriteFeature.values()) {
-            f.put(x.name(), ((tools.jackson.core.json.JsonFactory) mapper.tokenStreamFactory()).isEnabled(x));
-        }
+        for (JsonGenerator.Feature x : JsonGenerator.Feature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
         m.put("generator", f);
         f = new TreeMap<>();
-        for (tools.jackson.core.StreamReadFeature x : tools.jackson.core.StreamReadFeature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
-        for (tools.jackson.core.json.JsonReadFeature x : tools.jackson.core.json.JsonReadFeature.values()) {
-            f.put(x.name(), ((tools.jackson.core.json.JsonFactory) mapper.tokenStreamFactory()).isEnabled(x));
-        }
+        for (JsonParser.Feature x : JsonParser.Feature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
         m.put("parser", f);
         m.put("timeZone", sc.getTimeZone().getID());
         m.put("explicitTimeZone", sc.hasExplicitTimeZone());
@@ -165,12 +159,12 @@ public final class Describe {
         JsonInclude.Value inc = sc.getDefaultPropertyInclusion();
         m.put("defaultInclusion", inc.getValueInclusion().name());
         m.put("defaultContentInclusion", inc.getContentInclusion().name());
-        Object naming = sc.getPropertyNamingStrategy();
+        Object naming = mapper.getPropertyNamingStrategy();
         m.put("namingStrategy", naming == null ? null : naming.getClass().getName());
         List<String> modules = new ArrayList<>();
-        for (tools.jackson.databind.JacksonModule mod : mapper.registeredModules()) { modules.add(String.valueOf(mod.getRegistrationId())); }
+        for (Object id : mapper.getRegisteredModuleIds()) { modules.add(String.valueOf(id)); }
         m.put("modules", modules);
-        StreamReadConstraints c = mapper.tokenStreamFactory().streamReadConstraints();
+        StreamReadConstraints c = mapper.getFactory().streamReadConstraints();
         Map<String, Object> cons = new LinkedHashMap<>();
         cons.put("maxNestingDepth", c.getMaxNestingDepth());
         cons.put("maxNumberLength", c.getMaxNumberLength());
@@ -193,15 +187,15 @@ public final class Describe {
         d.put("java", ClassUtil.getTypeDescription(t));
         d.put("raw", t.getRawClass().getName());
 
-        ValueSerializer<Object> ser = null;
+        JsonSerializer<Object> ser = null;
         try {
-            ser = provider.findTypedValueSerializer(t, true);
+            ser = provider.findTypedValueSerializer(t, true, null);
             // findTypedValueSerializer wraps a serializer that has type information.
             d.put("serializer", ser.getClass().getName());
         } catch (Exception e) {
             d.put("serializerError", e.getMessage());
         }
-        ValueDeserializer<Object> deser = null;
+        JsonDeserializer<Object> deser = null;
         try {
             deser = ctxt.findRootValueDeserializer(t);
             d.put("deserializer", deser.getClass().getName());
@@ -209,7 +203,7 @@ public final class Describe {
             d.put("deserializerError", e.getMessage());
         }
         try {
-            d.put("typeInfo", ctxt.findTypeDeserializer(t) != null || provider.findTypeSerializer(t) != null);
+            d.put("typeInfo", dc.findTypeDeserializer(t) != null || provider.findTypeSerializer(t) != null);
         } catch (Exception e) {
             d.put("typeInfo", true);
         }
@@ -253,7 +247,7 @@ public final class Describe {
         return key;
     }
 
-    private static String implClass(ValueDeserializer<?> deser) {
+    private static String implClass(JsonDeserializer<?> deser) {
         try {
             if (deser instanceof ContainerDeserializerBase) {
                 ValueInstantiator vi = ((ContainerDeserializerBase<?>) deser).getValueInstantiator();
@@ -267,9 +261,9 @@ public final class Describe {
         return null;
     }
 
-    private void mapKeys(Map<String, Object> d, JavaType t, ValueSerializer<?> ser, ValueDeserializer<?> deser) {
+    private void mapKeys(Map<String, Object> d, JavaType t, JsonSerializer<?> ser, JsonDeserializer<?> deser) {
         try {
-            ValueSerializer<Object> ks = provider.findKeySerializer(t.getKeyType(), null);
+            JsonSerializer<Object> ks = provider.findKeySerializer(t.getKeyType(), null);
             d.put("keySerializer", ks.getClass().getName());
         } catch (Exception e) {
             d.put("keySerializerError", e.getMessage());
@@ -303,7 +297,7 @@ public final class Describe {
 
     // ---- enums
 
-    private void describeEnum(Map<String, Object> d, JavaType t, ValueDeserializer<?> deser) {
+    private void describeEnum(Map<String, Object> d, JavaType t, JsonDeserializer<?> deser) {
         List<Object> constants = new ArrayList<>();
         Object[] values = t.getRawClass().getEnumConstants();
         for (Object v : values) {
@@ -370,7 +364,7 @@ public final class Describe {
         try {
             readEnum(t, mapType, bogus, asKey);
             return null;
-        } catch (tools.jackson.core.JacksonException e) {
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             String msg = e.getOriginalMessage();
             int i = msg == null ? -1 : msg.lastIndexOf("Enum class: [");
             if (i < 0) {
@@ -396,7 +390,7 @@ public final class Describe {
     }
 
     private Object readEnum(JavaType t, JavaType mapType, String text, boolean asKey) throws Exception {
-        String quoted = "\"" + new String(tools.jackson.core.io.JsonStringEncoder.getInstance().quoteAsCharArray(text)) + "\"";
+        String quoted = "\"" + new String(com.fasterxml.jackson.core.io.JsonStringEncoder.getInstance().quoteAsString(text)) + "\"";
         if (asKey) {
             Map<?, ?> m = mapper.readerFor(mapType).readValue("{" + quoted + ":0}");
             return m.keySet().iterator().next();
@@ -410,7 +404,7 @@ public final class Describe {
         String s = mapper.writerFor(mapper.getTypeFactory().constructMapType(LinkedHashMap.class, t,
                 mapper.constructType(Integer.class))).without(SerializationFeature.INDENT_OUTPUT).writeValueAsString(m);
         // {"<key>":0}
-        return mapper.readTree(s).propertyNames().iterator().next();
+        return mapper.readTree(s).fieldNames().next();
     }
 
     /** Accepted text to constant name, as [text, name] pairs in the order Jackson lists them in its error message. */
@@ -429,10 +423,10 @@ public final class Describe {
 
     /** The same for an EnumResolver (the map-key deserializer's). */
     private static Object resolverLookup(Object resolver) {
-        if (!(resolver instanceof tools.jackson.databind.util.EnumResolver)) {
+        if (!(resolver instanceof com.fasterxml.jackson.databind.util.EnumResolver)) {
             return null;
         }
-        tools.jackson.databind.util.EnumResolver r = (tools.jackson.databind.util.EnumResolver) resolver;
+        com.fasterxml.jackson.databind.util.EnumResolver r = (com.fasterxml.jackson.databind.util.EnumResolver) resolver;
         List<Object> out = new ArrayList<>();
         for (String k : r.getEnumIds()) {
             Enum<?> v = r.findEnum(k);
@@ -470,7 +464,7 @@ public final class Describe {
                     p.put("suppressValue", null);
                 }
             }
-            ValueSerializer<Object> ps = w.getSerializer();
+            JsonSerializer<Object> ps = w.getSerializer();
             p.put("serializer", ps == null ? null : ps.getClass().getName());
             if (ps != null) {
                 contentInclusion(p, ps);
@@ -504,7 +498,7 @@ public final class Describe {
     private Map<String, Object> beanDeser(JavaType t, BeanDeserializerBase bd) {
         Map<String, Object> out = new LinkedHashMap<>();
         ValueInstantiator vi = bd.getValueInstantiator();
-        BeanDescription desc = ctxt.introspectBeanDescription(t);
+        BeanDescription desc = dc.introspect(t);
         Map<String, List<String>> aliases = new LinkedHashMap<>();
         for (BeanPropertyDefinition def : desc.findProperties()) {
             List<String> a = new ArrayList<>();
@@ -575,7 +569,7 @@ public final class Describe {
         p.put("required", sp.isRequired());
         List<String> a = aliases.get(sp.getName());
         p.put("aliases", a == null ? new ArrayList<>() : a);
-        ValueDeserializer<Object> vd = sp.getValueDeserializer();
+        JsonDeserializer<Object> vd = sp.getValueDeserializer();
         p.put("deserializer", vd == null ? null : vd.getClass().getName());
         p.put("typeInfo", sp.getValueTypeDeserializer() != null);
         p.put("format", format(sp.findPropertyFormat(dc, sp.getType().getRawClass())));

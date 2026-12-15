@@ -73,6 +73,7 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 	otherApp, otherAppSum := write("other-app.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"candidate_identity":"`+identity+`","case":"y","operation":"POST /elsewhere/x","result":"pass"}]}`)
 	missingCaseID, missingCaseIDSum := write("missing-case-id.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"cases":[{"case":"x","operation":"POST /x","result":"pass"}]}`)
 	wrongCaseID, wrongCaseIDSum := write("wrong-case-id.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":2,"cases":[{"case":"x","operation":"POST /x","result":"pass","candidate_identity":"`+identity+`"},{"case":"y","result":"pass","candidate_identity":"`+other+`"}]}`)
+	caseError, caseErrorSum := write("case-error.json", `{"candidate_identity":"`+identity+`","result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"candidate_identity":"`+identity+`","case":"x","operation":"POST /x","result":"pass","error":"the implementation's build identity changed during the case"}]}`)
 	fail, failSum := write("fail.json", `{"result":"fail","passed":1,"failed":1,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"},{"case":"c1","operation":"GET /x/1","result":"fail","differences":[{"channel":"http"}]}]}`)
 	empty, emptySum := write("empty.json", `{"result":"pass","passed":0,"failed":0,"errors":0,"cases":[]}`)
 	lying, lyingSum := write("lying.json", `{"result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"x-create","operation":"POST /x","result":"pass"}]}`)
@@ -101,6 +102,7 @@ func TestRiskyDecisionNeedsCoveringReportOfThisBuildAndAnotherReviewer(t *testin
 		{"counts disagree with cases", ev(lying, lyingSum, "reviewer", identity), []string{"POST /x"}, false, "differences or errors"},
 		{"missing case identity", ev(missingCaseID, missingCaseIDSum, "reviewer", ""), []string{"POST /x"}, false, "identity for case"},
 		{"conflicting case identity", ev(wrongCaseID, wrongCaseIDSum, "reviewer", ""), []string{"POST /x"}, false, "identity for case"},
+		{"case says pass and carries an error", ev(caseError, caseErrorSum, "reviewer", ""), []string{"POST /x"}, false, "differences or errors"},
 
 		{"no identity anywhere", ev(otherApp0, otherApp0Sum, "reviewer", ""), []string{"POST /x"}, false, "records no candidate build identity"},
 		{"identity only stated by the reviewer", ev(otherApp0, otherApp0Sum, "reviewer", identity), []string{"POST /x"}, false, "is not enough"},

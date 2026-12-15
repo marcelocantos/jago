@@ -135,8 +135,11 @@ func CompareCaseRepeat(ref, cand, repeat *model.Case, noise *model.CaseNoise, o 
 	return rep
 }
 
-func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o project.Options) (model.CaseReport, []Generated, []precisionObs) {
-	rep := model.CaseReport{Case: ref.Case, Operation: ref.Operation}
+func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o project.Options) (rep model.CaseReport, gen []Generated, prec []precisionObs) {
+	// Seal runs after the return values are set, so no path can publish
+	// a pass that still carries an error or a difference.
+	defer func() { rep.Seal() }()
+	rep = model.CaseReport{Case: ref.Case, Operation: ref.Operation}
 	idx := indexNoise(noise)
 	switch {
 	case ref.Error != "":
@@ -747,6 +750,7 @@ func Compare(a *CompareArgs) *model.Report {
 			cr.Differences = append(cr.Differences, d)
 			cr.Result = model.ResultFail
 		}
+		cr.Seal()
 		switch cr.Result {
 		case model.ResultPass:
 			rep.Passed++

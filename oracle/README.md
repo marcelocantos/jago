@@ -103,6 +103,8 @@ recording made before is reclassified when it is judged.
   before and after each case, including repeats. An error in either run
   makes the case an error. The evidence gate requires every case's
   `candidate_identity` to equal the report's identity (D29, D41).
+  A case verdict is sealed: a pass cannot carry an error, a difference,
+  or no verdict at all.
 - **Housekeeping matches complete, known statements.** Bare
   `SELECT current_catalog` and `SELECT 1` remain housekeeping.
   Other SQL is compared unless it matches a named driver setting or a

@@ -324,11 +324,12 @@ func (p *Proxy) Snapshot() Snapshot {
 				continue
 			case pendExecute, pendQuery:
 				if item.kind == pendExecute || item.cur < len(item.sts) {
-					st := *item.current()
-					if st.Tx == 0 {
-						st.Tx = c.curTx.ID
-						st.Incomplete = true
-						s.Executing = append(s.Executing, st)
+					st := item.current()
+					if st != nil && st.Tx == 0 {
+						cp := *st
+						cp.Tx = c.curTx.ID
+						cp.Incomplete = true
+						s.Executing = append(s.Executing, cp)
 					}
 				}
 			}

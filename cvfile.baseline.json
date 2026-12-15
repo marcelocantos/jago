@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "gate": {
+      "floor": "7m",
+      "reason": "Critical path, not the sum of packages, and not a loaded-machine measurement. Quiet gate cv 4341 took 993s because rt/security took 649s while internal/translate took 419s beside it. On Boot 4.2 the model probe spent 101s in 159 one-class javap processes (probe wall 124s at load about 140). Batching those into a few JVMs, cached by class-file hash, cut that probe to 25s with 17 processes and 5.3s of javap, and the same counts: 817 probes, 571 built, 218 refused, 395 public members, 42 absent names. A four-boot run then passed the committed refusal table in 67s at load 487 to 337; each boot started 15 to 19 javap processes, and Boot 4.2's counts matched again. The floor is translate's 419s, rounded up. A full rt/security run at load 523 to 346 still hit Go's 10 minute test timeout with the probe only 55s in, because the encoder differential and the recorded encoder replay run first and are real bcrypt work. That timeout stays. The load-insensitive ratchet is the probe's process bound, not this floor.",
+      "volume": {
+        "measure": "test function",
+        "command": "grep -R --include='*_test.go' -E '^func Test' . | wc -l"
+      }
+    }
+  }
+}

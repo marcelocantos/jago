@@ -4,6 +4,7 @@
 package security_test
 
 import (
+	"archive/zip"
 	"fmt"
 	"os"
 	"os/exec"
@@ -269,6 +270,14 @@ func modelProbe(t *testing.T, boot string) (unmatched []string, refusals map[str
 	sort.Strings(types)
 
 	classes := newClassFiles(t, cp)
+	// One JVM for the classes this boot will walk, instead of one
+	// process per class. warm only fills a pending buffer; get still
+	// installs each class in the order the walk asks, so the inner-name
+	// map changes at the same moments as a one-class javap.
+	roots := make([]string, 0, len(types)+len(claimedTypes))
+	roots = append(roots, types...)
+	roots = append(roots, claimedTypes...)
+	classes.warm(roots)
 	var probes []*probe
 	for _, typ := range types {
 		keys := make([]string, 0, len(pm.Types[typ].Members))
@@ -453,6 +462,13 @@ func modelProbe(t *testing.T, boot string) (unmatched []string, refusals map[str
 	t.Logf("Boot %s: %d model members, %d probes: %d translate and build, %d blocked on other packs' types, %d refused (claimed members not modelled), %d failed; %d members absent on this line",
 		boot, countMembers(pm, types), len(probes), clean, len(probes)-clean-failed-refused, refused, failed, len(unmatched))
 	t.Logf("Boot %s: %d public members of %d claimed types probed; %d refused", boot, claimed, len(claimedTypes), len(refusals))
+	t.Logf("javap: %d processes, %.3fs, %d classes, %d disk hits", classes.procs, classes.javapSec, classes.loaded, classes.diskHits)
+	// One class per process was 159 javap invocations and 101s on Boot
+	// 4.2 (2026-12-16). The batched loader used 17 processes. A return
+	// to the one-class path fails here, whatever the machine's load.
+	if classes.procs > javapProcsPerBoot {
+		t.Errorf("javap started %d processes; batched lookup stays at or under %d", classes.procs, javapProcsPerBoot)
+	}
 	return unmatched, refusals
 }
 
@@ -575,6 +591,27 @@ type classFiles struct {
 	// inner maps a nested class (a$b) to the source form its uses
 	// show, when its outer class is generic: "a<H>.b".
 	inner map[string]string
+
+	// javap accounting. procs is JVM processes, not classes.
+	procs    int
+	diskHits int
+	loaded   int
+	javapSec float64
+
+	// cacheRoot is the disk cache directory. Empty uses the user cache.
+	// Tests set a private directory.
+	cacheRoot string
+	toolID    string
+
+	// pending is javap text fetched but not yet installed. have marks a
+	// name whose lookup is finished, including a confirmed miss ("").
+	pending map[string]string
+	have    map[string]bool
+
+	jarIndex   map[string]*zip.File
+	jarEntry   map[string]string
+	jarReaders []*zip.ReadCloser
+	jarsReady  bool
 }
 
 type classInfo struct {
@@ -595,7 +632,13 @@ type member struct {
 }
 
 func newClassFiles(t *testing.T, cp []string) *classFiles {
-	return &classFiles{t: t, cp: cp, cache: map[string]*classInfo{}, inner: map[string]string{}}
+	return &classFiles{
+		t: t, cp: cp,
+		cache:   map[string]*classInfo{},
+		inner:   map[string]string{},
+		pending: map[string]string{},
+		have:    map[string]bool{},
+	}
 }
 
 var innerUse = regexp.MustCompile(`([a-z][\w.]*\.[A-Z][\w$]*)<[^<>]*(?:<[^<>]*>[^<>]*)*>\.([A-Z]\w*)`)
@@ -604,71 +647,7 @@ func (c *classFiles) get(internal string) *classInfo {
 	if ci, ok := c.cache[internal]; ok {
 		return ci
 	}
-	home, err := jdk.Home()
-	if err != nil {
-		c.t.Fatal(err)
-	}
-	out, err := exec.Command(filepath.Join(home, "bin", "javap"), "-p", "-s", "-cp", strings.Join(c.cp, string(os.PathListSeparator)),
-		strings.ReplaceAll(internal, "/", ".")).CombinedOutput()
-	if err != nil {
-		c.cache[internal] = nil
-		return nil
-	}
-	ci := &classInfo{name: internal}
-	lines := strings.Split(string(out), "\n")
-	for i := 0; i < len(lines); i++ {
-		line := strings.TrimSpace(lines[i])
-		for _, m := range innerUse.FindAllStringSubmatch(line, -1) {
-			outer := strings.ReplaceAll(m[1], ".", "/")
-			key := outer + "$" + m[2]
-			if _, ok := c.inner[key]; !ok {
-				c.inner[key] = m[0]
-			}
-		}
-		switch {
-		case strings.HasPrefix(line, "Compiled from"), line == "", line == "}":
-		case ci.header == "":
-			ci.header = strings.TrimSuffix(line, " {")
-			ci.isAbstract = strings.Contains(" "+ci.header, " abstract ")
-			ci.isIface = strings.Contains(" "+ci.header, " interface ")
-			parseHeader(ci)
-		case strings.HasPrefix(line, "descriptor:"):
-		default:
-			decl := strings.TrimSuffix(line, ";")
-			if i+1 >= len(lines) || !strings.HasPrefix(strings.TrimSpace(lines[i+1]), "descriptor:") {
-				continue
-			}
-			desc := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(lines[i+1]), "descriptor:"))
-			i++
-			// javap -p lists every member (a package-private class shows
-			// nothing otherwise): keep what a subclass or caller can use.
-			if !strings.HasPrefix(decl, "public ") && !strings.HasPrefix(decl, "protected ") {
-				continue
-			}
-			mb := member{decl: decl, descriptor: desc, static: strings.Contains(" "+decl, " static ")}
-			head, _, isMethod := strings.Cut(decl, "(")
-			if !isMethod {
-				mb.field = true
-				fs := strings.Fields(decl)
-				mb.name = fs[len(fs)-1]
-			} else {
-				fs := strings.Fields(head)
-				name := fs[len(fs)-1]
-				if strings.ReplaceAll(name, ".", "/") == internal || strings.HasSuffix(strings.ReplaceAll(name, ".", "/"), "/"+lastName(internal)) || name == strings.ReplaceAll(internal, "/", ".") {
-					mb.ctor, mb.name = true, "<init>"
-				} else {
-					mb.name = name
-				}
-			}
-			ci.members = append(ci.members, mb)
-		}
-	}
-	if !strings.Contains(ci.header, strings.ReplaceAll(internal, "/", ".")) {
-		// javap found a nested class under another spelling of its name.
-		ci = nil
-	}
-	c.cache[internal] = ci
-	return ci
+	return c.install(internal)
 }
 
 func lastName(internal string) string { return internal[strings.LastIndexByte(internal, '/')+1:] }
@@ -850,6 +829,9 @@ func (c *classFiles) lookup(internal string, vars map[string]string, match func(
 // toInternal turns a source class name (a.b.C.D for a nested class)
 // into an internal name, trying nested forms.
 func toInternal(src string, c *classFiles) string {
+	// Every spelling in one JVM. install still walks them in the same
+	// order and stops at the first class javap actually has.
+	c.fetch(superCandidates(src))
 	parts := strings.Split(src, ".")
 	for i := len(parts) - 1; i > 0; i-- {
 		name := strings.Join(parts[:i], "/") + "/" + strings.Join(parts[i:], "$")
@@ -977,23 +959,7 @@ func (c *classFiles) abstractImpls(internal string, vars map[string]string) stri
 // superOf resolves one supertype's source text to its internal name and
 // the substitution of its type variables.
 func (c *classFiles) superOf(s string, vars map[string]string) (string, map[string]string) {
-	raw, args := s, ""
-	if strings.HasSuffix(s, ">") {
-		// The type arguments of the class itself: the last <...> group.
-		depth := 0
-		for i := len(s) - 1; i >= 0; i-- {
-			if s[i] == '>' {
-				depth++
-			} else if s[i] == '<' {
-				depth--
-				if depth == 0 {
-					raw, args = s[:i], s[i+1:len(s)-1]
-					break
-				}
-			}
-		}
-	}
-	raw = stripGenerics(raw)
+	raw, args := splitSuper(s)
 	internal := toInternal(strings.ReplaceAll(raw, "$", "."), c)
 	sci := c.get(internal)
 	if sci == nil {

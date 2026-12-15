@@ -20,7 +20,10 @@ test: apt-libs
 
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
+# baseline-check refuses a floor, a typical time or a volume counter
+# that was loosened without a logged reason (cvfile.baseline.json).
 gate: vet test
+	cv -baseline-check
 
 # --- oracle (owned by the oracle maker; see oracle/README.md) ----------
 ORACLE_BIN := bin/jago-oracle

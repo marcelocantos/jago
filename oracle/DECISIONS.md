@@ -1203,8 +1203,10 @@ cannot proceed while the outer transaction holds the lock. PostgreSQL
 was waiting about 0.42 seconds into the request and the extra transaction
 was visible already (cv job 4206). The oracle counts the first write or
 row lock in each confirmed explicit transaction. For an open transaction
-it can use a statement only once it leads the server's pending queue.
-A transaction without a write or lock supplies no evidence. Each first
+it uses only the first pending SQL statement. PostgreSQL may buffer
+Parse, Bind and Describe responses behind a blocked Execute, so those
+protocol messages cannot conceal the SQL already received. A transaction
+without a write or lock supplies no evidence. Each first
 effect's count in a step can only increase. Exceeding the complete
 reference step's count establishes a difference even if other requests in
 that step overlap.

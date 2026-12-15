@@ -87,7 +87,9 @@ func TestTxWatchStopsWhileExtraTransactionIsBlocked(t *testing.T) {
 	}
 	reqCtx, stop := context.WithTimeout(stepCtx, 4*time.Second)
 	defer stop()
-	if _, err := inner.Exec(reqCtx, write).ReadAll(); err == nil {
+	// A real JDBC driver submits Parse, Bind, Describe and Execute
+	// together. PostgreSQL can buffer their answers behind the lock.
+	if _, err := inner.ExecParams(reqCtx, write, nil, nil, nil, nil).Close(); err == nil {
 		t.Fatal("the outer transaction still holds the row lock")
 	}
 	proved := finish()

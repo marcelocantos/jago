@@ -282,7 +282,7 @@ func (p *Proxy) Close() error {
 type Snapshot struct {
 	Statements []Statement
 	// Executing holds each confirmed explicit transaction's first
-	// unanswered statement, when it is at the head of the server queue.
+	// unanswered statement, skipping protocol setup for that statement.
 	Executing []Statement
 	Txs       []Tx
 	Anomalies []Anomaly
@@ -310,15 +310,29 @@ func (p *Proxy) Snapshot() Snapshot {
 		s.Txs = append(s.Txs, c)
 	}
 	for _, c := range p.conns {
-		f := c.front()
-		if c.curTx == nil || f == nil || (f.kind != pendExecute && (f.kind != pendQuery || f.cur >= len(f.sts))) {
+		if c.curTx == nil {
 			continue
 		}
-		st := *f.current()
-		if st.Tx == 0 {
-			st.Tx = c.curTx.ID
-			st.Incomplete = true
-			s.Executing = append(s.Executing, st)
+		for i := range c.pending {
+			item := &c.pending[i]
+			// PostgreSQL can buffer these responses until Execute completes.
+			// The first submitted SQL statement is already attributable
+			// to the open transaction, even if its parse fails and the
+			// server skips execution. A queued SQL or Sync is a boundary.
+			switch item.kind {
+			case pendParse, pendBind, pendDescribe, pendClose:
+				continue
+			case pendExecute, pendQuery:
+				if item.kind == pendExecute || item.cur < len(item.sts) {
+					st := *item.current()
+					if st.Tx == 0 {
+						st.Tx = c.curTx.ID
+						st.Incomplete = true
+						s.Executing = append(s.Executing, st)
+					}
+				}
+			}
+			break
 		}
 	}
 	s.Anomalies = append(s.Anomalies, p.anomalies...)

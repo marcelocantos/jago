@@ -3130,7 +3130,12 @@ disposals. A target reached through a proxy is only a possible init
 host. Keep the row uncertain even if the target exposes InitializingBean.
 Both proxy histories look alike at readiness. The fixture checks that
 post-processing follows two init calls and a factory proxy hides a target
-that received none. An earlier recording with no init origin also
+that received none. cv 4167 also showed why an enhanced subclass
+alone cannot identify a proxy. Spring registers an enhanced configuration
+class as the definition itself. Count that case only when the registered,
+exposed and target classes are identical, with no factory method or AOP
+proxy. The control checks the enhancement and its single init call.
+An earlier recording with no init origin also
 cannot confirm the obligation. The annotation processor's checked method
 must carry exactly one enabled annotation for that phase. Its full name
 selects the role. A javax annotation cannot confirm a jakarta role.

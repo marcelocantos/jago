@@ -38,7 +38,7 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 	const prefix = "seed.LifecycleConfig$"
 	var got []witness.Callback
 	for _, c := range f.Lifecycle.Callbacks {
-		if strings.HasPrefix(c.Class, prefix) || c.Bean == "proxiedCounter" || c.Bean == "factoryProxy" || c.Bean == "privateInit" || c.Bean == "directDestroy" {
+		if strings.HasPrefix(c.Class, prefix) || c.Bean == "lifecycleConfig" || c.Bean == "proxiedCounter" || c.Bean == "factoryProxy" || c.Bean == "privateInit" || c.Bean == "directDestroy" {
 			got = append(got, c)
 		}
 	}
@@ -46,6 +46,7 @@ func TestLifecycleProxyAndPrivateInit(t *testing.T) {
 		{Class: prefix + "PrivateInit", Phase: "init", Method: "init", Source: "annotation", Annotation: "jakarta.annotation.PostConstruct"},
 		{Class: prefix + "Direct", Bean: "directDestroy", Phase: "destroy", Method: "destroy", Source: "interface"},
 		{Class: prefix + "Hidden", Bean: "factoryProxy", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "proxy-target"},
+		{Class: "seed.LifecycleConfig", Bean: "lifecycleConfig", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "singleton"},
 		{Class: prefix + "Target", Bean: "proxiedCounter", Phase: "init", Method: "afterPropertiesSet", Source: "interface", InitOrigin: "proxy-target"},
 		{Class: prefix + "Target", Bean: "proxiedCounter", Phase: "init", Method: "start", Source: "definition", InitOrigin: "proxy-target"},
 	}

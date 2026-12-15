@@ -121,9 +121,15 @@ final class Lifecycle {
                 // installed after init. At readiness we cannot recover
                 // which object Spring initialized from the target alone.
                 Class<?> host = AopProxyUtils.ultimateTargetClass(bean);
-                boolean proxy = host != bean.getClass() || ClassUtils.getUserClass(host) != host
-                        || AopUtils.isAopProxy(bean) || Proxy.isProxyClass(bean.getClass());
-                String origin = proxy ? "proxy-target" : "singleton";
+                // A configuration subclass can itself be the class the
+                // container registered and initialized. Require its exact
+                // definition, as well as identity with the exposed class.
+                boolean registeredClass = bd.getFactoryMethodName() == null
+                        && bd.hasBeanClass() && bd.getBeanClass() == host;
+                boolean direct = host == bean.getClass() && !AopUtils.isAopProxy(bean)
+                        && !Proxy.isProxyClass(host)
+                        && (ClassUtils.getUserClass(host) == host || registeredClass);
+                String origin = direct ? "singleton" : "proxy-target";
                 boolean initializing = InitializingBean.class.isAssignableFrom(host);
                 if (initializing && !managed(bd, "afterPropertiesSet")) {
                     add(name, host, "init", "afterPropertiesSet", "interface", origin, null);

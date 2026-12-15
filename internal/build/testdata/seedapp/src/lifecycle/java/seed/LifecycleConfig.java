@@ -14,8 +14,11 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration(proxyBeanMethods = false)
-public class LifecycleConfig {
+@Configuration
+public class LifecycleConfig implements InitializingBean {
+    private int initialized;
+    public void afterPropertiesSet() { initialized++; }
+
     public interface Counter {
         int calls();
     }
@@ -76,7 +79,8 @@ public class LifecycleConfig {
     ApplicationRunner checkLifecycle(@Qualifier("proxiedCounter") Counter counter,
             @Qualifier("factoryProxy") Counter factory, PrivateInit direct, DefaultListableBeanFactory beans) {
         return args -> {
-            if (!Proxy.isProxyClass(counter.getClass()) || counter instanceof InitializingBean
+            if (getClass() == LifecycleConfig.class || initialized != 1
+                    || !Proxy.isProxyClass(counter.getClass()) || counter instanceof InitializingBean
                     || !Proxy.isProxyClass(factory.getClass()) || factory instanceof InitializingBean
                     || counter.calls() != 2 || factory.calls() != 0 || direct.n != 1) {
                 throw new IllegalStateException("wrong proxy exposure or initialization count");

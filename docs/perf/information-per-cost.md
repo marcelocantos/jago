@@ -49,6 +49,31 @@ The kill set for the loader is `TestJavapBatchMatchesSingle`. `TestModelProbeEve
 
 Not done, because it is not shown to be free: `TestReplay` (143s) and `TestPilot`'s bcrypt; the pgwire pool's real connect backoff; `internal/translate`; the four T6 faults the oracle still misses (`stale-evict-only-from`, `err-extra-response-header`, `num-float64-arithmetic`, `sec-permit-get-accounts`). The T6 map is the existing one: 31 of 35 seeded faults detected by oracle `de182f5b`, one unjudged because a self-deadlock waits out a 600s timeout. Re-running those variants is hours each and was not repeated.
 
+## Setup cost before HTTP replay (2026-12-16)
+
+cv 4568 sampled the Boot 4.2 HTTP replay. The 26 configurations made
+1,211 comparisons and 16 container checks. Bcrypt took 22.55 of the
+24.44 sampled CPU seconds. We kept that path and its cost intact.
+
+Two uncached runs of the same four tests measured the work around
+Spring. They ran TestLookupScanIsCurrent, TestModelProbeEveryMember,
+TestPathPatternDifferential and TestProbeTranslatesAndBuilds under
+`/usr/bin/time -p` with GOMAXPROCS=2.
+
+| Run | Revision | User seconds | System seconds | Elapsed seconds |
+|---|---|---:|---:|---:|
+| cv 4570 | 233e1266 plus the 🎯T21 ledger entry | 152.92 | 18.21 | 83.31 |
+| cv 4574 | f513f887 | 66.88 | 11.76 | 41.94 |
+
+The four Boot lines kept 971, 813, 814 and 817 probes, the same 327
+refusal rows and 4,000 path pairs per line. The summary lines compared
+equal after removing source locations. The second run installed one
+classpath per line. Both load and daemon warmth varied. These process
+times omit work in a separate Gradle daemon and cannot establish
+whole-gate savings. The gate now builds the ledger fixture, runs the
+security package explicitly with `-count=1` and reports its tree after
+success. 🎯T21 records the independent controls still owed.
+
 ## Where else this pays
 
 Do not start these here. The first step is the measurement, not a rewrite.

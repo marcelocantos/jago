@@ -341,9 +341,12 @@ func TestWithheldEncoderFixtureIsNotACachedPass(t *testing.T) {
 	fixture := encoderFixture("4.2")
 	aside := fixture + ".aside"
 	run := func() (string, error) {
-		cmd := exec.Command("go", "test", "-run", "^TestEncodersAgainstSpring$", "-timeout", "4m")
+		// An explicit package enables result caching. The outer gate's
+		// -count=1 must not disable the very cache under test.
+		cmd := exec.Command("go", "test", "-run", "^TestEncodersAgainstSpring$", "-timeout", "4m", ".")
 		cmd.Env = setEnv(os.Environ(), map[string]string{
 			"GOWORK":         "off",
+			"GOFLAGS":        "",
 			securityTrackEnv: "1",
 			securityLineEnv:  "",
 			securityChildEnv: "",
@@ -355,10 +358,17 @@ func TestWithheldEncoderFixtureIsNotACachedPass(t *testing.T) {
 	if err != nil {
 		t.Fatalf("recording the inputs: %v\n%s", err, out)
 	}
+	if out, err = run(); err != nil || !strings.Contains(out, "(cached)") {
+		t.Fatalf("could not warm the input cache: %v\n%s", err, out)
+	}
 	if err := os.Rename(fixture, aside); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Rename(aside, fixture) })
+	t.Cleanup(func() {
+		if err := os.Rename(aside, fixture); err != nil {
+			t.Errorf("restore fixture: %v", err)
+		}
+	})
 	out, err = run()
 	if err == nil || strings.Contains(out, "(cached)") {
 		t.Fatalf("withheld fixture was a pass:\n%s", out)

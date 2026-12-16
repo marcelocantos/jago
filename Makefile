@@ -24,6 +24,7 @@ test: apt-libs
 # that was loosened without a logged reason (cvfile.baseline.json).
 gate: vet test
 	cv -baseline-check
+	@echo "gate-tree $$(git rev-parse 'HEAD^{tree}')"
 
 # --- oracle (owned by the oracle maker; see oracle/README.md) ----------
 ORACLE_BIN := bin/jago-oracle

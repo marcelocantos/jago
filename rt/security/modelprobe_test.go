@@ -60,7 +60,8 @@ func TestModelProbeEveryMember(t *testing.T) {
 	measured := map[string]*refusalRow{} // type+"\t"+member -> outcome and lines
 	boots := probeBoots
 	if only := os.Getenv("JAGO_SECURITY_PROBE_BOOTS"); only != "" {
-		// Diagnosis only: the refusal table is checked on every line.
+		// The subtests still run, so a diagnosis has output. The test
+		// then fails: a narrowed run is not a result.
 		boots = strings.Split(only, ",")
 	}
 	for _, boot := range boots {
@@ -92,10 +93,30 @@ func TestModelProbeEveryMember(t *testing.T) {
 			t.Logf("model entry names a member some lines lack: %s", k)
 		}
 	}
-	if t.Failed() || len(boots) != len(probeBoots) {
+	if why := narrowedProbe(len(boots), len(probeBoots)); why != "" {
+		t.Fatal(why)
+	}
+	if t.Failed() {
 		return
 	}
 	checkRefusalTable(t, measured)
+}
+
+// narrowedProbe is why a probe that did not run every line cannot pass.
+func narrowedProbe(ran, want int) string {
+	if ran != want {
+		return fmt.Sprintf("probe ran %d of %d lines; a narrowed run is not a result", ran, want)
+	}
+	return ""
+}
+
+func TestNarrowedProbeIsNotAResult(t *testing.T) {
+	if narrowedProbe(1, 4) == "" {
+		t.Fatal("a one-line probe was accepted")
+	}
+	if narrowedProbe(4, 4) != "" {
+		t.Fatal("a full probe was rejected")
+	}
 }
 
 // probeBoots are the Spring Boot lines the probe compiles against: one

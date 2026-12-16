@@ -71,7 +71,9 @@ func TestPasswordEncoderDifferential(t *testing.T) {
 		t.Skip("builds the recorder and runs the JVM")
 	}
 	// Each line is its own process. UseVersion is process-wide.
-	runAcrossLines(t, "TestPasswordEncoderDifferential", bootLines, diffPasswordLine)
+	// The Java sources and the seed are inputs of this test, opened
+	// here so a change is not hidden by the test cache.
+	runAcrossLines(t, "diff", bootLines, diffInputPaths(t))
 }
 
 func diffPasswordLine(t *testing.T, line bootLine) {
@@ -105,21 +107,11 @@ func diffPasswordLine(t *testing.T, line bootLine) {
 	}
 	names := sortedKeys(diffEncoders())
 	// 1. Spring makes hashes: each encoder, a few passwords.
-	// Default bcrypt stays at strength 10 for one password. The
-	// cost is the round count, and bcrypt(4) already carries the
-	// full matrix at the lowest cost both sides accept.
 	var encodeQ [][]string
-	fullCost := 0
 	for _, e := range names {
 		for _, p := range diffEncodePasswords(e) {
 			encodeQ = append(encodeQ, []string{"encode", e, p})
-			if e == "bcrypt" {
-				fullCost++
-			}
 		}
-	}
-	if fullCost != 1 {
-		t.Errorf("full-cost bcrypt encodes %d, want 1", fullCost)
 	}
 	encoded := askSpring(t, boot, encodeQ)
 	made := map[string][]string{} // encoder -> stored values Spring made
@@ -202,23 +194,14 @@ func diffPasswordLine(t *testing.T, line bootLine) {
 		spring := answers[i]
 		goes := outcome(func() string { return fmt.Sprint(encs[q.encoder].Matches(q.raw, q.stored)) })
 		desc := fmt.Sprintf("%s raw=%.60s stored=%.90s: spring %s, go %s", q.encoder, sectest.QuoteJava(q.raw), sectest.QuoteJava(q.stored), spring, goes)
-		switch {
-		case spring == goes:
-			tally["same"]++
-		case goes == "true":
-			tally["go-admits-where-spring-denies"]++
+		kind := diffClass(spring, goes)
+		tally[kind]++
+		switch kind {
+		case "go-admits-where-spring-denies":
 			blockers = append(blockers, "admits where Spring denies: "+desc)
-		case spring == "true":
-			tally["go-denies-where-spring-admits"]++
+		case "go-denies-where-spring-admits":
 			blockers = append(blockers, "denies where Spring admits: "+desc)
-		case exceptionClass(spring) != "" && exceptionClass(spring) == exceptionClass(goes):
-			// The same exception, another message: the JVM drops the
-			// message of an implicit exception once the code is
-			// compiled (OmitStackTraceInFastThrow), so Spring's own
-			// message varies between runs.
-			tally["same-exception-class"]++
-		default:
-			tally["both-deny-differently"]++
+		case "both-deny-differently":
 			others = append(others, desc)
 		}
 	}
@@ -231,53 +214,94 @@ func diffPasswordLine(t *testing.T, line bootLine) {
 			t.Logf("both deny, differently: %s", o)
 		}
 	}
-	cheap, fullPairs := 0, 0
-	for _, q := range qs {
-		switch q.encoder {
-		case "bcrypt(4)":
-			cheap++
-		case "bcrypt":
-			fullPairs++
-		}
-	}
-	if cheap <= fullCost {
-		t.Errorf("bcrypt(4) pairs %d, full-cost encodes %d: the low-cost matrix disappeared", cheap, fullCost)
-	}
-	if fullPairs < 1 {
-		t.Errorf("full-cost bcrypt pairs %d; the strength-10 case disappeared", fullPairs)
-	}
-	t.Logf("Boot %s (Spring Security %s), seed %d: %d matches pairs (%d prefixes of delegating values over %d ids, %d hashes this pack made, full-cost bcrypt encodes %d, full-cost bcrypt pairs %d, bcrypt(4) pairs %d): %v",
-		line.boot, line.security, seed, len(qs), prefixes, len(delegatingIDs), goMade, fullCost, fullPairs, cheap, tally)
+	t.Logf("Boot %s (Spring Security %s), seed %d: %d matches pairs (%d prefixes of delegating values over %d ids, %d hashes this pack made): %v",
+		line.boot, line.security, seed, len(qs), prefixes, len(delegatingIDs), goMade, tally)
 }
 
-// diffEncodePasswords is what Spring is asked to hash. Default bcrypt
-// is strength 10, so it hashes one password. Every other encoder keeps
-// the four passwords it had.
-func diffEncodePasswords(encoder string) []string {
-	if encoder == "bcrypt" {
-		return []string{"password"}
+// diffClass is how one pair is counted. An admit against a deny is a
+// failure. The same exception class is not: the JVM drops the message
+// of an implicit exception once the code is compiled.
+func diffClass(spring, goes string) string {
+	switch {
+	case spring == goes:
+		return "same"
+	case goes == "true":
+		return "go-admits-where-spring-denies"
+	case spring == "true":
+		return "go-denies-where-spring-admits"
+	case exceptionClass(spring) != "" && exceptionClass(spring) == exceptionClass(goes):
+		return "same-exception-class"
+	default:
+		return "both-deny-differently"
 	}
+}
+
+// diffEncodePasswords is what Spring is asked to hash. Every encoder,
+// bcrypt included, gets the same four passwords.
+func diffEncodePasswords(string) []string {
 	return []string{"password", "pässwörd", strings.Repeat("x", 73), "😀"}
 }
 
 // diffMatchPasswords is the raw passwords matched against stored
-// values. bcrypt(4) is not in expensiveEncoders, so it keeps all.
-// Default bcrypt keeps the one full-cost password.
+// values. Expensive encoders get four, not one: a shorter list is a
+// check that did not run.
 func diffMatchPasswords(encoder string, all []string) []string {
-	if encoder == "bcrypt" {
-		return []string{"password"}
-	}
 	if expensiveEncoders[encoder] {
 		return []string{"", "password", strings.Repeat("x", 73), java.StringValueOfChars([]uint16{0xD800})}
 	}
 	return all
 }
 
-func diffGoMadePasswords(encoder string) []string {
-	if encoder == "bcrypt" {
-		return []string{"password"}
-	}
+func diffGoMadePasswords(string) []string {
 	return []string{"password", "pässwörd", "😀", strings.Repeat("é", 37)}
+}
+
+// TestSeededEncoderDisagreementIsAFailure locks the matrix the rejected
+// cut removed. That cut kept raw password "password" for default bcrypt
+// and dropped the empty password, the 73-byte password and the lone
+// surrogate. A Go accept where Spring rejects on one of those is a
+// failure only when the pair is in the set. Counted 2026-12-16: the
+// short list catches 1 of these 4 passwords, the full list catches 4.
+func TestSeededEncoderDisagreementIsAFailure(t *testing.T) {
+	lone := java.StringValueOfChars([]uint16{0xD800})
+	cases := []string{"", "password", strings.Repeat("x", 73), lone}
+	got := diffMatchPasswords("bcrypt", cases)
+	for _, want := range cases {
+		if !stringIn(got, want) {
+			t.Errorf("bcrypt matrix dropped a seeded password")
+		}
+	}
+	short := []string{"password"}
+	caught := 0
+	for _, want := range cases {
+		if stringIn(short, want) {
+			caught++
+		}
+	}
+	if caught != 1 || len(got) != len(cases) {
+		t.Fatalf("short list catches %d of %d, full list has %d", caught, len(cases), len(got))
+	}
+	if len(diffEncodePasswords("bcrypt")) != 4 {
+		t.Errorf("bcrypt encode list was shortened")
+	}
+	if diffClass("false", "true") != "go-admits-where-spring-denies" {
+		t.Fatal("seeded disagreement was not a failure")
+	}
+	if diffClass("true", "false") != "go-denies-where-spring-admits" {
+		t.Fatal("seeded disagreement was not a failure")
+	}
+	if diffClass("false", "false") != "same" {
+		t.Fatal("agreement was classified as a failure")
+	}
+}
+
+func stringIn(list []string, want string) bool {
+	for _, s := range list {
+		if s == want {
+			return true
+		}
+	}
+	return false
 }
 
 func sortedKeys[V any](m map[string]V) []string {

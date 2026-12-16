@@ -4,62 +4,199 @@
 package security_test
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
+
+	"github.com/marcelocantos/jago/rt/security"
 )
 
-// securityLineEnv selects one recorded Spring line. UseVersion is
-// process-wide, so the four lines run as four processes, not four
-// goroutines. Unset, the test is the parent and only waits.
-const securityLineEnv = "JAGO_SECURITY_LINE"
+const (
+	// securityLineEnv is the boot line a spawned child runs. The parent
+	// does not read it: an inherited value must not drop a line.
+	securityLineEnv = "JAGO_SECURITY_LINE"
+	// securityChildEnv marks the process the parent spawned. The child
+	// test skips without it, so a normal suite run does not run one line
+	// and pass.
+	securityChildEnv = "JAGO_SECURITY_CHILD"
+	// securityWhichEnv selects the work the child runs.
+	securityWhichEnv = "JAGO_SECURITY_WHICH"
+	// securityTrackEnv makes the parent open its inputs and return. The
+	// cache check uses it so a withheld file fails without the encoders.
+	securityTrackEnv = "JAGO_SECURITY_TRACK_ONLY"
+)
 
-// runAcrossLines runs fn once per line, each in its own process, and
-// fails the parent when a child fails or when a child exits without
-// running that line. A child (the variable is set) runs one line.
-func runAcrossLines(t *testing.T, testName string, lines []bootLine, fn func(*testing.T, bootLine)) {
+// childTest is the child's own entry point. It is not a prefix of the
+// parent names, and the parent's -test.run does not select it.
+const childTest = "TestSecurityLineChild"
+
+// runLineProc runs one line. Tests replace it.
+var runLineProc = func(which, boot string) ([]byte, error) {
+	cmd := exec.Command(os.Args[0], "-test.run", "^"+childTest+"$", "-test.count=1", "-test.v", "-test.timeout", "9m")
+	cmd.Env = childEnv(which, boot)
+	return cmd.CombinedOutput()
+}
+
+// runAcrossLines runs every line in its own process. UseVersion is
+// process-wide, so the lines cannot be goroutines. The parent opens
+// inputs itself: a child-only open is invisible to the test cache.
+// The parent does not consult JAGO_SECURITY_LINE, and it does not use
+// subtests, so a -run suffix cannot keep one line and drop the rest.
+func runAcrossLines(t *testing.T, which string, lines []bootLine, inputs []string) {
 	t.Helper()
-	if only := os.Getenv(securityLineEnv); only != "" {
-		for _, line := range lines {
-			if line.boot == only {
-				t.Run(line.boot, func(t *testing.T) { fn(t, line) })
-				return
+	if which == "diff" {
+		// The seed is an input. Reading it here puts it in the cache key.
+		_ = os.Getenv("JAGO_SECURITY_DIFF_SEED")
+	}
+	if err := openInputs(inputs); err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv(securityTrackEnv) == "1" {
+		return
+	}
+	results := make([]lineResult, len(lines))
+	var wg sync.WaitGroup
+	for i, line := range lines {
+		wg.Add(1)
+		go func(i int, line bootLine) {
+			defer wg.Done()
+			out, err := runLineProc(which, line.boot)
+			text := string(out)
+			results[i] = lineResult{
+				boot: line.boot,
+				why:  lineChildFailed(text, err, line.boot),
+				out:  text,
+				row:  loggedRow(text),
 			}
+		}(i, line)
+	}
+	wg.Wait()
+	failed := false
+	for _, r := range results {
+		if r.why != "" {
+			failed = true
+			t.Errorf("Spring line %s: %s\n%s", r.boot, r.why, tail(r.out, 4000))
+			continue
 		}
-		t.Fatalf("%s: no Spring line %q", testName, only)
+		if r.row != "" {
+			t.Log(r.row)
+		}
 	}
-	for _, line := range lines {
-		t.Run(line.boot, func(t *testing.T) {
-			t.Parallel()
-			cmd := exec.Command(os.Args[0], "-test.run", "^"+testName+"$", "-test.count=1", "-test.v", "-test.timeout", "9m")
-			cmd.Env = append(os.Environ(), securityLineEnv+"="+line.boot)
-			out, err := cmd.CombinedOutput()
-			if why := lineChildFailed(string(out), err, testName, line.boot); why != "" {
-				t.Fatalf("Spring line %s: %s\n%s", line.boot, why, tail(string(out), 4000))
-			}
-			if row := loggedRow(string(out)); row != "" {
-				t.Log(row)
-			}
-		})
+	if failed {
+		t.FailNow()
 	}
+}
+
+type lineResult struct {
+	boot, why, out, row string
+}
+
+// childEnv is the child's environment: one value for each selector, with
+// any inherited copy removed. Appending a second copy leaves the first
+// one in force.
+func childEnv(which, boot string) []string {
+	return setEnv(os.Environ(), map[string]string{
+		securityChildEnv: "1",
+		securityWhichEnv: which,
+		securityLineEnv:  boot,
+		securityTrackEnv: "",
+	})
+}
+
+func setEnv(base []string, replace map[string]string) []string {
+	drop := map[string]bool{}
+	for k := range replace {
+		drop[k] = true
+	}
+	var out []string
+	for _, kv := range base {
+		k, _, _ := strings.Cut(kv, "=")
+		if drop[k] {
+			continue
+		}
+		out = append(out, kv)
+	}
+	for k, v := range replace {
+		if v == "" {
+			continue
+		}
+		out = append(out, k+"="+v)
+	}
+	return out
+}
+
+func openInputs(paths []string) error {
+	seen := map[string]bool{}
+	for _, p := range paths {
+		if seen[p] {
+			continue
+		}
+		seen[p] = true
+		f, err := os.Open(p)
+		if err != nil {
+			return fmt.Errorf("input %s: %w", p, err)
+		}
+		f.Close()
+	}
+	return nil
+}
+
+func encoderFixture(boot string) string {
+	return filepath.Join("testdata", "fixtures", "boot-"+boot, "encoders.jsonl")
+}
+
+func encoderFixturePaths() []string {
+	var paths []string
+	for _, line := range bootLines {
+		paths = append(paths, encoderFixture(line.boot))
+	}
+	return paths
+}
+
+func diffInputPaths(t *testing.T) []string {
+	t.Helper()
+	srcs, err := filepath.Glob(filepath.Join("testdata", "diff", "src", "diff", "*.java"))
+	if err != nil || len(srcs) == 0 {
+		t.Fatal("no differential sources")
+	}
+	return srcs
 }
 
 // lineChildFailed reports why a line process is not evidence. An exit
 // of zero is not enough: a -test.run that matches nothing also exits
-// zero.
-func lineChildFailed(out string, err error, testName, boot string) string {
+// zero. The pass line's name must be exactly this line, so 4.20 does
+// not count as 4.2.
+func lineChildFailed(out string, err error, boot string) string {
 	if err != nil {
 		return err.Error()
 	}
 	if strings.Contains(out, "no tests to run") || strings.Contains(out, "--- FAIL:") {
-		return "child did not pass " + testName
+		return "child did not pass " + childTest
 	}
-	want := "--- PASS: " + testName + "/" + boot
-	if !strings.Contains(out, want) {
-		return "child output has no " + want
+	want := childTest + "/" + boot
+	if !passLineExact(out, want) {
+		return "child output has no exact pass " + want
 	}
 	return ""
+}
+
+func passLineExact(out, name string) bool {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		rest, ok := strings.CutPrefix(line, "--- PASS: ")
+		if !ok {
+			continue
+		}
+		got, _, _ := strings.Cut(rest, " ")
+		if got == name {
+			return true
+		}
+	}
+	return false
 }
 
 func loggedRow(out string) string {
@@ -79,9 +216,43 @@ func tail(s string, n int) string {
 	return s[len(s)-n:]
 }
 
+// TestSecurityLineChild is the spawned entry point. A suite run skips
+// it. The parent names this test explicitly, so the parent's selector
+// is not applied to it.
+func TestSecurityLineChild(t *testing.T) {
+	if os.Getenv(securityChildEnv) != "1" {
+		t.Skip("spawned by a line parent")
+	}
+	bootName := os.Getenv(securityLineEnv)
+	var line bootLine
+	found := false
+	for _, l := range bootLines {
+		if l.boot == bootName {
+			line = l
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("no Spring line %q", bootName)
+	}
+	switch os.Getenv(securityWhichEnv) {
+	case "replay":
+		t.Run(line.boot, func(t *testing.T) {
+			if err := security.UseVersion(line.security); err != nil {
+				t.Fatal(err)
+			}
+			replayEncoders(t, encoderFixture(line.boot))
+		})
+	case "diff":
+		t.Run(line.boot, func(t *testing.T) { diffPasswordLine(t, line) })
+	default:
+		t.Fatalf("unknown line work %q", os.Getenv(securityWhichEnv))
+	}
+}
+
 func TestLineChildFailsClosed(t *testing.T) {
-	const name = "TestEncodersAgainstSpring"
-	pass := "=== RUN   TestEncodersAgainstSpring\n--- PASS: TestEncodersAgainstSpring (1.0s)\n    --- PASS: TestEncodersAgainstSpring/4.2 (1.0s)\nPASS\n"
+	pass := "--- PASS: TestSecurityLineChild/4.2 (1.0s)\n"
 	cases := []struct {
 		out  string
 		err  error
@@ -92,17 +263,108 @@ func TestLineChildFailsClosed(t *testing.T) {
 		{"", nil, "4.2", true},
 		{"PASS\nno tests to run\n", nil, "4.2", true},
 		{pass, errChild("exit status 1"), "4.2", true},
-		{"--- FAIL: TestEncodersAgainstSpring/4.2\n", nil, "4.2", true},
+		{"--- FAIL: TestSecurityLineChild/4.2\n", nil, "4.2", true},
 		{pass, nil, "3.5", true},
+		{"--- PASS: TestSecurityLineChild/4.20 (1.0s)\n", nil, "4.2", true},
+		{"--- PASS: TestSecurityLineChild/4.2/extra (1.0s)\n", nil, "4.2", true},
 	}
 	for _, c := range cases {
-		got := lineChildFailed(c.out, c.err, name, c.boot)
+		got := lineChildFailed(c.out, c.err, c.boot)
 		if c.bad && got == "" {
 			t.Errorf("accepted a child that should fail: %#v", c.out)
 		}
 		if !c.bad && got != "" {
 			t.Errorf("rejected a passing child: %s", got)
 		}
+	}
+}
+
+func TestChildEnvReplacesInheritedSelector(t *testing.T) {
+	t.Setenv(securityLineEnv, "3.5")
+	env := childEnv("replay", "4.2")
+	var saw []string
+	for _, kv := range env {
+		if strings.HasPrefix(kv, securityLineEnv+"=") || strings.HasPrefix(kv, securityTrackEnv+"=") {
+			saw = append(saw, kv)
+		}
+	}
+	if len(saw) != 1 || saw[0] != securityLineEnv+"=4.2" {
+		t.Fatalf("child env kept an inherited selector: %v", saw)
+	}
+}
+
+func TestInheritedLineSelectorRunsEveryBoot(t *testing.T) {
+	t.Setenv(securityLineEnv, "3.5")
+	t.Setenv(securityChildEnv, "1")
+	prev := runLineProc
+	var mu sync.Mutex
+	var got []string
+	runLineProc = func(which, boot string) ([]byte, error) {
+		mu.Lock()
+		got = append(got, which+"/"+boot)
+		mu.Unlock()
+		return []byte("--- PASS: " + childTest + "/" + boot + " (0.01s)\n"), nil
+	}
+	t.Cleanup(func() { runLineProc = prev })
+	runAcrossLines(t, "replay", bootLines, encoderFixturePaths())
+	if len(got) != len(bootLines) {
+		t.Fatalf("ran %v, want every boot", got)
+	}
+	seen := map[string]bool{}
+	for _, g := range got {
+		seen[g] = true
+	}
+	for _, line := range bootLines {
+		if !seen["replay/"+line.boot] {
+			t.Errorf("missing replay/%s in %v", line.boot, got)
+		}
+	}
+}
+
+func TestTrackInputsRejectsAMissingFile(t *testing.T) {
+	err := openInputs(append(encoderFixturePaths(), "testdata/no-such-fixture.jsonl"))
+	if err == nil {
+		t.Fatal("missing fixture was accepted")
+	}
+}
+
+// TestWithheldEncoderFixtureIsNotACachedPass is the maintainer's repro:
+// a passing run, then the same command with one fixture withheld, must
+// not come back from the test cache.
+func TestWithheldEncoderFixtureIsNotACachedPass(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs go test to watch the test cache")
+	}
+	if os.Getenv(securityTrackEnv) == "1" {
+		t.Fatal("the cache check must not run as the track-only parent")
+	}
+	fixture := encoderFixture("4.2")
+	aside := fixture + ".aside"
+	run := func() (string, error) {
+		cmd := exec.Command("go", "test", "-run", "^TestEncodersAgainstSpring$", "-timeout", "4m")
+		cmd.Env = setEnv(os.Environ(), map[string]string{
+			"GOWORK":         "off",
+			securityTrackEnv: "1",
+			securityLineEnv:  "",
+			securityChildEnv: "",
+		})
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+	out, err := run()
+	if err != nil {
+		t.Fatalf("recording the inputs: %v\n%s", err, out)
+	}
+	if err := os.Rename(fixture, aside); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Rename(aside, fixture) })
+	out, err = run()
+	if err == nil || strings.Contains(out, "(cached)") {
+		t.Fatalf("withheld fixture was a pass:\n%s", out)
+	}
+	if !strings.Contains(out, fixture) {
+		t.Fatalf("withheld run failed for another reason:\n%s", out)
 	}
 }
 

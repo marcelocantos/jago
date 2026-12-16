@@ -18,9 +18,12 @@ import (
 	"github.com/marcelocantos/jago/packs"
 )
 
-// An unread dependency is not part of the operation, including one a
-// constructor only stores. A dependency the handler actually reaches, a
-// lifecycle method reaches, or the proof cannot clear, stays a refusal.
+// The container builds every constructor parameter and runs lifecycle
+// on it, so a dependency the handler only stores is still a use. A
+// field that is never injected, never read and never a binding or
+// serialisation root is not. A dependency the handler reaches, a
+// lifecycle method reaches, or a body that did not decode, stays a
+// refusal.
 func TestUnreadDependencyIsNotAUse(t *testing.T) {
 	javac := javacPath(t)
 	stubDir := t.TempDir()
@@ -208,6 +211,18 @@ func TestUnreadDependencyIsNotAUse(t *testing.T) {
 				Api(Base work) { this.work = work; }
 				Object search(String prefix) { return work.search(prefix); }
 			}`,
+		"idle/Api.java": head("idle") + `
+			class Work {
+				private Remote remote;
+				private final Repo repo;
+				Work(Repo repo) { this.repo = repo; }
+				Object search(String prefix) { return repo.findByName(prefix); }
+			}
+			class Api {
+				private final Work work;
+				Api(Work work) { this.work = work; }
+				Object search(String prefix) { return work.search(prefix); }
+			}`,
 	})
 
 	app, err := appjar.Load(appDir, []string{stubJar})
@@ -234,25 +249,23 @@ func TestUnreadDependencyIsNotAUse(t *testing.T) {
 			t.Fatalf("%s first = %+v, want JpaRepository at %s/Repo\n%s", pkg, r.First, pkg, formatBlockers(r))
 		}
 	}
-	repo("pure")
-	repo("stream")
-	repo("sibling")
-	repo("drop")
-	repo("inject")
+	repo("idle")
 
-	for _, pkg := range []string{"calls", "ctor", "branch", "post", "initbean", "injectuse", "chain", "virt"} {
+	for _, pkg := range []string{"pure", "stream", "sibling", "drop", "inject", "calls", "ctor", "branch", "post", "initbean", "injectuse", "chain", "virt"} {
 		r := analyzeSearch(an, pkg)
 		if !hasBlocker(r, "org/springframework/cloud/openfeign/FeignClient") {
-			t.Fatalf("%s dropped a reached Feign client\n%s", pkg, formatBlockers(r))
+			t.Fatalf("%s dropped a Feign client the container builds\n%s", pkg, formatBlockers(r))
 		}
 	}
 
-	// A constructor whose body did not decode is missing evidence.
-	init := findMethod(t, app, "pure/Work", "<init>")
+	// A constructor whose body did not decode can hide a field read.
+	// SlotEffects is left nil with it: the closure does not consult
+	// that proof when deciding which descriptor types run.
+	init := findMethod(t, app, "idle/Work", "<init>")
 	savedErr, savedSlots := init.Code.Err, init.Code.SlotEffects
 	init.Code.Err = errors.New("truncated")
 	init.Code.SlotEffects = nil
-	r := analyzeSearch(an, "pure")
+	r := analyzeSearch(an, "idle")
 	init.Code.Err, init.Code.SlotEffects = savedErr, savedSlots
 	if !hasBlocker(r, "org/springframework/cloud/openfeign/FeignClient") {
 		t.Fatalf("undecoded constructor dropped Feign\n%s", formatBlockers(r))

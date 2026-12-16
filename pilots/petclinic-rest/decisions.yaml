@@ -37,7 +37,7 @@ decisions:
       reason: Holds only when no SecurityFilterChain bean exists; the application declares one under petclinic.security.enable=true (BasicAuthenticationConfig) and under false (DisableSecurityConfig). Sound only with petclinic.security.enable constrained to the values that register a chain (key:petclinic.security.enable).
     - id: key:petclinic.security.enable
       kind: constrain
-      fingerprint: a48566aac17b6765e3b54785364f2349b15902b9af6d1a94be202a0655da157b
+      fingerprint: 7009b9936bac42453a7edc54bcb64f81446da3d73ae2279fd765cf69203cb82d
       answer:
         allowed:
             - "true"
@@ -50,117 +50,117 @@ decisions:
       reason: 'does not close: framework-type jakarta/servlet/http/HttpServletResponse'
     - id: op:DELETE /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: 098e44ed5c76f20086f373cdb566ab25d724b82fe4971828417fe92a0a8d0806
+      fingerprint: 63ae5b70f45e45c98d66f0a8ee55cf6a5fbd28d202db568dd722c24339c607b4
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: d5766de98c57f92f5237b780d15c84bc0e9aea86141a56ccc49fd6dac061dc1c
+      fingerprint: 12d813ee6de804f4433845bff9522cf2d703921a18c565e9f4907991f6bab409
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:DELETE /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: 5a0ee63377358dc665078339c92f4b5f4f4d83c747d5add9e959456bcd9becc3
+      fingerprint: 664019e26a382a432ebf093af55fffad73dcadf58c0d664cfa5b2cb19c2c5b35
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: c2821b2a50dd72581842a6adce5912563a754e0052e22e67ddaba9e6cbbab855
+      fingerprint: c843bd8ded49791625041530680c98c440b5c68c79ff2b71c3cfdc75c3a72a41
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: 3268c77f3a85412acf96da9498b59565f5ce18036da738efb60b91d627f75eb0
+      fingerprint: 3f2b759eb9683e79a7cf2f57a5b9e3920877c5443445b6b37d8f83d40851d4b0
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: e1b9b0719954a102ca5b0f369c3a300dc9afc490dd52b1fc72bd6e5f96fcbfdc
+      fingerprint: 2f1f0d054de981653d5c5dec7054a0e42fac75e53b9424ace937e331f7b7d95b
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:GET /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: 44e9f6aaed6b60c957ffe27cf688a0f045b9ca47eb0cb7b44307bd8f7647c4c9
+      fingerprint: 7d6e57924c4bbe751cdd12c683bef2b9392cd2e98b34d0f7916a2c88798519d1
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/owners/{ownerId}/pets/{petId}
       kind: keep-on-java
-      fingerprint: 0b2f20d349a02bf098ff06c9fa0c4f8811e7696fbbe0e02482c9ed5f7072a3bd
+      fingerprint: a749db09c31192593bad311c01c40f59c2d0ac3cdbf10e400984a173700bb6b3
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pets
       kind: keep-on-java
-      fingerprint: 0ad796c1b4b13aacf908515cdd916d5906b4f7db3dcb1bd75d51238c2af06313
+      fingerprint: 724176e990490bc692bde0f4d7a2fde2815869f508ebac9a55c93ee18895045c
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: ad871ebfe642f066c8e61ffebd9672411550d984bb97dbf020ba43229dbe648c
+      fingerprint: ee827af1797b44acf8c8a4b410c2584f2e60cff2ee5cbefe494e84341c82acc6
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pettypes
       kind: keep-on-java
-      fingerprint: 94ee37a89fe045f93e99ae7ff15fb61a67f7492cbf0a0b74911ef08c879e0714
+      fingerprint: 7cde00b14d8e3e0877c2dd649f2ad8cae93331b66be6f3fbea5c1d4d9b21f4d5
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: 22f6e711023cca0d3f24c0163f2cab39567181a22a124ae4a1f6a32dab3a728e
+      fingerprint: b4b9976d6f590ef539dd84417b4c6ad89db1e974fe1ce6954b0c03f79d6d7b2f
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/specialties
       kind: keep-on-java
-      fingerprint: bc06dd7575253d5125ab711e1b7e9a9c96825f2bd174595e14bd4025a4ed95ee
+      fingerprint: c9d7595fd9a36e6b175f92587aa94bae180894ee0dc76c5e46720dd237b78f46
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: 52071f09080a061221b2d0494f0f79caf040e42a1c0fdec6cf1c9ad2156dd6d4
+      fingerprint: c9d8392131b6be4668f76188c54ba7563c2cf986bea50afe1ccb17adcc2021d1
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/v2/owners
       kind: keep-on-java
-      fingerprint: 00effc1145be93c5547aaa8f0b310a76965ba3e5f9aeb1c65e627142e7813884
+      fingerprint: 98764ca00c42cc603333136bdce6ba744e4e25b439d7c939f582b88c30f6ed00
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type org/springframework/data/domain/Sort'
     - id: op:GET /api/v2/pets
       kind: keep-on-java
-      fingerprint: 8cfc55d288075acf769a1ab103f16789317609e05d3b92935f54fee054d5a714
+      fingerprint: d16cc52d5d58db6d2bf216f51c69f803229bde704f0ccb31f22d5a9ee59d97cc
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type org/springframework/data/domain/Sort'
     - id: op:GET /api/vets
       kind: keep-on-java
-      fingerprint: 007984f4e0a8c82d01c6eb4749bf614dedf2e0b73e28f89581436f44301fd10a
+      fingerprint: 510a47577262f6ce37288c6eccb1fd059cdb17ce1ad79cf2a886f1d0a96ec777
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:GET /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: d6ed83ec12f77c9f13ad24f069cf442733d7b510b0a75d481cc2ae129c8ab70f
+      fingerprint: be7635710b4727ad273a027322770671661c91a5ea46e363abee67d0e7e49ed2
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:GET /api/visits
       kind: keep-on-java
-      fingerprint: e423e48dd1ea5a43abee2dcee711bd6b108950cde16f55d861d5168ac507c6fc
+      fingerprint: bb0194807ce305f82736eadea9dcb1b1baef4158f1781e04e2e47b0afae259ef
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: 8aa36fcc648d2c23db7e1970cea47c7aac2aa7a6dbb9b89ae30995837e088615
+      fingerprint: 9f0c4886b90694ab5f95e665fda2c10ce4794b6c3e03fc4d3332e9b09fd5770a
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/owners/{ownerId}/pets
       kind: keep-on-java
-      fingerprint: 0b51779dc360ddd34463b5fc28d955a0df0119d330835b0809ff9a54872f35c5
+      fingerprint: 1e12ec628a491162e5de2919f62a780f56d3e371e0a6c820dd180aa49ef4372b
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/pettypes
       kind: keep-on-java
-      fingerprint: c1de4c0cc394fc9c1737e5c6f69356fa8a72c47039cabc897fee134251b05be8
+      fingerprint: 8f80076a9674f44211766461f0cee9dc2e93ed40720ff967bc738c0c346b95cb
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/specialties
       kind: keep-on-java
-      fingerprint: a66dfc8297a96e2cbbaeaaaec7827401044fdf4f11cf81be7beb6cd52e9c81c7
+      fingerprint: c02a600c5cc7ec35c80a1bdae259f343901765e933ca7ab9138be468f44f6fca
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/users
@@ -170,47 +170,47 @@ decisions:
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/vets
       kind: keep-on-java
-      fingerprint: 3761bc6bd457509567d035f6bbda9408047dd8abf3e7998f40eca6affcf26b90
+      fingerprint: d6e493477b8e51688f85f89e470f95097fd074e9567947250cdece1778d988f2
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:POST /api/visits
       kind: keep-on-java
-      fingerprint: aa0216f2ac5861c0c7bad39a4c8ef5f573f8a7b5a23fb5dd27fc2f9523771f96
+      fingerprint: 5a27969ae4501d0dc185018b2af6cb469b35b44a505fc9863104a5422d46e031
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: cf73ebb800a37d656a015f46428558a11f1bdcb953176b71da5b559d831e9c9f
+      fingerprint: 17e923be4498fe34636f6de5213585bc647eb079c7e480ca2bbf1a838f39c630
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/owners/{ownerId}/pets/{petId}
       kind: keep-on-java
-      fingerprint: dd5ef30e19530f4354c59fecf6eba7b3a598143dfadd2ccd06010070062dba08
+      fingerprint: f1659ac50a90476abfb711c830fab8f30608a7871597dc2138121f72f510b223
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: 1aef572bcaa4acce38494e82b1211133ecc58ec29063c4c5c09c618e884cbf03
+      fingerprint: a1a501f9b427aebdea1013aeb758e863c5bd1ca5353e3639dc1a373dde747dfa
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: 5f5a15378a3fa0f233162b55aa2c056576507a4fc1bae8ec4596675b39f3073a
+      fingerprint: 71839d42db88e44297de637f407c6187ed9eec118a6e4ea5b43fbfb31d936ec3
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: df1b253c7a5d3f7fe3015cf203e71071ed55ea5d782d9e60bc64ee7c088fd97b
+      fingerprint: 9e370c008bd9cd570ad4e3d84f6267ae0fb214ca8c2edcb04eb06dea1a14a3e6
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: d764b9da2bb3237a3f9e8edf5b7d7b8a5e50265c0598ef9bbee60ffcafc5b4c3
+      fingerprint: 2f5d10e36b8799bf36bd30ffc50e7c2e14b02cf8109df837f6bfcfed31cb4683
       by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:PUT /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: d3691c088820de7a1aa4686c73e89cb64cd1d7de63a7dfdd63585e2f6bedecc3
+      fingerprint: 39077ccfb31925206391101d78c124eb5a1643327ceb5e34f14c729e4bc2e1d2
       by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: participant:org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration#springDocApiVersionCustomizer

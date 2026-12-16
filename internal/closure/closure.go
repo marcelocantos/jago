@@ -87,12 +87,24 @@ type Analysis struct {
 	// bean methods, as class#method.
 	beanClass  map[string]bool
 	beanMethod map[string]bool
+	// factoryHooks is every @Bean method, keyed by the product type
+	// and by each kept subtype of it. class() of that type runs the
+	// factory and the init method the annotation names.
+	factoryHooks map[string][]factoryHook
 	// Inactive, when set, holds bean sources (a class, or
 	// class#method) that no configuration in the supported region
 	// registers. Their code is not part of any operation: the binary
 	// refuses a configuration that would register them. Nil means
 	// every bean may be registered.
 	Inactive map[string]bool
+}
+
+// factoryHook is one @Bean method and the init method it names.
+// Destruction is not here: it does not run for the request.
+type factoryHook struct {
+	owner  string
+	method *classfile.Member
+	init   string
 }
 
 // SetInactive records the bean sources that the supported region never
@@ -144,8 +156,66 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 			a.beanClass[class] = true
 		}
 	}
+	a.indexFactoryHooks()
 	a.findCrossCutting()
 	return a
+}
+
+// indexFactoryHooks records @Bean methods under each kept type the
+// declared product can be. The init method is read here once; class()
+// only looks the name up.
+func (a *Analysis) indexFactoryHooks() {
+	a.factoryHooks = map[string][]factoryHook{}
+	for _, n := range a.App.AppClasses() {
+		c := a.App.Classes[n].Class
+		for _, m := range c.Methods {
+			if !a.Ix.Has(m.Annotations, spring.AnnBean) {
+				continue
+			}
+			_, ret := classfile.SplitDescriptor(m.Descriptor)
+			seen := map[string]bool{}
+			var products []string
+			add := func(t string) {
+				if !a.kept[t] || seen[t] {
+					return
+				}
+				seen[t] = true
+				products = append(products, t)
+			}
+			for _, t := range classfile.DescriptorClasses(ret) {
+				add(t)
+				for _, sub := range a.subclasses[t] {
+					add(sub)
+				}
+			}
+			hook := factoryHook{owner: n, method: m, init: beanInitMethod(m)}
+			for _, p := range products {
+				a.factoryHooks[p] = append(a.factoryHooks[p], hook)
+			}
+		}
+	}
+}
+
+// beanInitMethod is the initMethod element of a direct @Bean, or ""
+// when the bean names none. "(inferred)" is Spring's destroy default
+// and is not an init method.
+func beanInitMethod(m *classfile.Member) string {
+	for _, an := range m.Annotations {
+		if an.TypeName() != spring.AnnBean {
+			continue
+		}
+		for _, el := range an.Elements {
+			if el.Name != "initMethod" {
+				continue
+			}
+			s, _ := el.Value.Const.(string)
+			if s == "" || s == "(inferred)" {
+				return ""
+			}
+			return s
+		}
+	}
+	return ""
 }
 
 // directUse lists the extension types whose implementations are used
@@ -290,18 +360,19 @@ type walker struct {
 	cross    bool
 	digest   []string
 	tx       bool
-	// live is a field (owner, name, descriptor) a reached method reads.
+	// live is a field (owner, name, descriptor) a reached consumer reads.
 	// fields remembers declarations so a read can use the field's type
-	// and annotations. pending holds parameter types proved to be stored
-	// into a field and not otherwise used, until that field is read.
+	// and annotations. exposed is a class whose fields are binding or
+	// serialisation roots, as opposed to a class that was only read in
+	// order to call one of its methods.
 	live    map[string]bool
 	fields  map[string]*classfile.Member
-	pending map[string][]deferredUse
-}
-
-type deferredUse struct {
-	types []string
-	at    sweep.Where
+	exposed map[string]bool
+	// sigRoot is the handler method. Its generic signature is a
+	// binding and serialisation root. Other methods' signatures are
+	// roots only when their class is already exposed: a getter the
+	// framework does not call (a controller's getRequest) is not.
+	sigRoot string
 }
 
 func (a *Analysis) newWalker() *walker {
@@ -312,7 +383,7 @@ func (a *Analysis) newWalker() *walker {
 		seenB:   map[string]bool{},
 		live:    map[string]bool{},
 		fields:  map[string]*classfile.Member{},
-		pending: map[string][]deferredUse{},
+		exposed: map[string]bool{},
 	}
 }
 
@@ -322,6 +393,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	if e, ok := a.App.Classes[op.Class]; ok {
 		name, desc := splitMember(op.Method)
 		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
+			w.sigRoot = m.class + "." + m.method.Name + m.method.Descriptor
 			w.enqueue(m.class, m.method)
 		} else {
 			w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
@@ -422,6 +494,51 @@ func (a *Analysis) declaringSuper(class, name, desc string) string {
 		}
 	}
 	return ""
+}
+
+// findBody is the nearest kept method with this name and descriptor
+// that has code. An abstract declaration on the way (the interface a
+// subclass implements, while the body lives on a superclass that does
+// not) is skipped.
+func (a *Analysis) findBody(class, name, desc string) *found {
+	for _, n := range append([]string{class}, a.Ix.Supers(class)...) {
+		if !a.kept[n] {
+			continue
+		}
+		for _, m := range a.App.Classes[n].Class.Methods {
+			if m.Name == name && m.Descriptor == desc && m.Code != nil {
+				return &found{n, m}
+			}
+		}
+	}
+	return nil
+}
+
+// findInit resolves a @Bean init method. A no-arg void method wins;
+// otherwise every method of that name with code can be the one Spring
+// called. None means the name is missing.
+func (a *Analysis) findInit(class, name string) []found {
+	var voids, rest []found
+	for _, n := range append([]string{class}, a.Ix.Supers(class)...) {
+		if !a.kept[n] {
+			continue
+		}
+		for _, m := range a.App.Classes[n].Class.Methods {
+			if m.Name != name || m.Code == nil {
+				continue
+			}
+			f := found{n, m}
+			if m.Descriptor == "()V" {
+				voids = append(voids, f)
+			} else {
+				rest = append(rest, f)
+			}
+		}
+	}
+	if len(voids) > 0 {
+		return voids[:1]
+	}
+	return rest
 }
 
 func (w *walker) block(b Blocker) {
@@ -543,9 +660,11 @@ func (w *walker) class(name string) {
 	w.annotations(c.Annotations, at)
 	for _, f := range c.Fields {
 		// The declaration still changes the class digest. The type is a
-		// use only when a reached method reads the field: an unread
-		// dependency, including one a constructor only stores, does not
-		// run for this operation.
+		// use when a reached method reads the field, or when this class
+		// is a binding or serialisation root (useSignature marks those
+		// fields live). An unread field of a class that was only
+		// constructed is not a use: construction is the constructors
+		// and lifecycle methods, and they name their own types.
 		fmt.Fprintf(h, "field %s %s %04x %v\n", f.Name, f.Descriptor, f.Access, f.ConstantValue)
 		hashAnnotations(h, f.Annotations)
 		w.fields[fieldKey(name, f.Name, f.Descriptor)] = f
@@ -565,11 +684,13 @@ func (w *walker) class(name string) {
 	for _, m := range c.Methods {
 		// Constructors and the static initialiser run whenever the
 		// class is used. Accessors of a data class are called by the
-		// framework (binding, serialisation), so they come too.
-		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || w.lifecycle(name, m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
+		// framework (binding, serialisation), so they come too, as do
+		// the request callbacks the class declares.
+		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || w.lifecycle(name, m) || w.requestCallback(m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
 			w.enqueue(name, m)
 		}
 	}
+	w.factoryInit(name)
 }
 
 func isAccessor(m *classfile.Member) bool {
@@ -640,6 +761,55 @@ func (w *walker) lifecycle(class string, m *classfile.Member) bool {
 	return m.Name == "afterPropertiesSet" && m.Descriptor == "()V" && w.a.Ix.IsA(class, "org/springframework/beans/factory/InitializingBean")
 }
 
+// requestCallbacks are methods the framework runs for a request
+// because of the annotation, not because the handler calls them.
+// The annotation type is used when the method is processed; one no
+// pack models stays a blocker.
+var requestCallbacks = []string{
+	"org/springframework/web/bind/annotation/InitBinder",
+	"org/springframework/web/bind/annotation/ModelAttribute",
+	"org/springframework/web/bind/annotation/ExceptionHandler",
+	"com/fasterxml/jackson/annotation/JsonValue",
+	"com/fasterxml/jackson/annotation/JsonCreator",
+	"tools/jackson/annotation/JsonValue",
+	"tools/jackson/annotation/JsonCreator",
+}
+
+func (w *walker) requestCallback(m *classfile.Member) bool {
+	if m.Access&classfile.AccSynthetic != 0 {
+		return false
+	}
+	for _, a := range requestCallbacks {
+		if w.a.Ix.Has(m.Annotations, a) {
+			return true
+		}
+	}
+	return false
+}
+
+// factoryInit runs the @Bean methods that produce this type, and the
+// init method each one names. A name that resolves to nothing is
+// missing evidence, which keeps the blocker.
+func (w *walker) factoryInit(name string) {
+	for _, h := range w.a.factoryHooks[name] {
+		if w.a.Inactive[h.owner] || w.a.Inactive[h.owner+"#"+h.method.Name] {
+			continue
+		}
+		w.enqueue(h.owner, h.method)
+		if h.init == "" {
+			continue
+		}
+		bodies := w.a.findInit(name, h.init)
+		if len(bodies) == 0 {
+			w.block(Blocker{Kind: BlockMissing, Name: name + "." + h.init, Where: sweep.Where{Class: name, Member: h.init}})
+			continue
+		}
+		for _, b := range bodies {
+			w.enqueue(b.class, b.method)
+		}
+	}
+}
+
 func fieldKey(owner, name, desc string) string {
 	return owner + "\x00" + name + "\x00" + desc
 }
@@ -650,77 +820,48 @@ func splitFieldKey(key string) (owner, name, desc string) {
 	return owner, name, desc
 }
 
-// useSignature names the types a method's descriptor contributes.
-// A proved body contributes its return type always, and a parameter
-// type only when the value escapes or a field it was stored into is
-// read. An unproved body contributes every descriptor type. A body
-// that did not decode, and a native method, can hide a field read, so
-// every field of the class is then read; a decoded body still names
-// its getfield and getstatic instructions in its refs.
+// useSignature names the types a reached method's descriptor contributes.
+// Every one of them is a consumer the body cannot disown: the container
+// constructs a parameter before the method runs, binding builds a
+// request value the body may ignore, and serialisation reads the return
+// value. SlotEffects proves only what the bytecode itself does with a
+// slot, so it is not consulted; using it to drop a stored or ignored
+// parameter is how a closure reported "closed" while the response still
+// changed. A body that did not decode, and a native method, can hide a
+// field read, so every field of that class is then read.
 func (w *walker) useSignature(class string, m *classfile.Member, at sweep.Where) {
-	unproved := m.Code == nil || m.Code.Err != nil || m.Code.SlotEffects == nil
-	if unproved {
-		for _, t := range classfile.DescriptorClasses(m.Descriptor) {
-			w.useType(t, at)
-		}
-		// A decoded body still lists every field read in its refs.
-		// Native code and a body that did not decode do not.
-		if (m.Code != nil && m.Code.Err != nil) || m.Access&classfile.AccNative != 0 {
-			w.liveAllFields(class, at)
-		}
-		return
+	names := classfile.DescriptorClasses(m.Descriptor)
+	// Type arguments erased from the descriptor are roots for the
+	// handler and for a class already being serialised or bound.
+	// Walking every method's signature made OwnersApi.getRequest's
+	// Optional<NativeWebRequest> a blocker for operations that never
+	// call it.
+	if m.Signature != "" && (w.exposed[class] || class+"."+m.Name+m.Descriptor == w.sigRoot) {
+		names = append(names, classfile.DescriptorClasses(m.Signature)...)
 	}
-	_, ret := classfile.SplitDescriptor(m.Descriptor)
-	for _, t := range classfile.DescriptorClasses(ret) {
+	seen := map[string]bool{}
+	var expose []string
+	construct := m.Name == "<init>" || m.Name == "<clinit>"
+	for _, t := range names {
+		if seen[t] {
+			continue
+		}
+		seen[t] = true
 		w.useType(t, at)
-	}
-	params, _ := classfile.SplitDescriptor(m.Descriptor)
-	slot := 0
-	if m.Access&classfile.AccStatic == 0 {
-		slot = 1
-	}
-	for _, p := range params {
-		types := classfile.DescriptorClasses(p)
-		eff, ok := m.Code.SlotEffects[slot]
-		if p == "J" || p == "D" {
-			slot += 2
-		} else {
-			slot++
-		}
-		if len(types) == 0 {
-			continue
-		}
-		if !ok || eff.Escapes {
-			for _, t := range types {
-				w.useType(t, at)
-			}
-			continue
-		}
-		for _, store := range eff.Stores {
-			w.deferField(store, types, at)
+		// Binding and serialisation read fields the bytecode never
+		// names. Constructor parameters are the other consumer: the
+		// container builds them, and an unread field of something that
+		// was only constructed is not part of the response.
+		if !construct && w.a.kept[t] {
+			expose = append(expose, t)
 		}
 	}
-}
-
-func (w *walker) deferField(ref classfile.MemberRef, types []string, at sweep.Where) {
-	key := fieldKey(ref.Owner, ref.Name, ref.Descriptor)
-	if w.live[key] || w.sameFieldLive(ref.Owner, ref.Name, ref.Descriptor) {
-		for _, t := range types {
-			w.useType(t, at)
-		}
-		return
+	for _, t := range expose {
+		w.liveAllFields(t, at)
 	}
-	w.pending[key] = append(w.pending[key], deferredUse{types, at})
-}
-
-func (w *walker) sameFieldLive(owner, name, desc string) bool {
-	for key := range w.live {
-		o, n, d := splitFieldKey(key)
-		if n == name && d == desc && (o == owner || w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
-			return true
-		}
+	if (m.Code != nil && m.Code.Err != nil) || m.Access&classfile.AccNative != 0 {
+		w.liveAllFields(class, at)
 	}
-	return false
 }
 
 func (w *walker) liveField(owner, name, desc string, at sweep.Where) {
@@ -729,12 +870,6 @@ func (w *walker) liveField(owner, name, desc string, at sweep.Where) {
 		o, n, d := splitFieldKey(key)
 		if f.Name == name && f.Descriptor == desc && o != owner && (w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
 			keys = append(keys, fieldKey(o, n, d))
-		}
-	}
-	for key := range w.pending {
-		o, n, d := splitFieldKey(key)
-		if n == name && d == desc && o != owner && (w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
-			keys = append(keys, key)
 		}
 	}
 	sort.Strings(keys)
@@ -754,31 +889,57 @@ func (w *walker) markLive(key string, at sweep.Where) {
 		where = sweep.Where{Class: owner, Member: name}
 	}
 	if f := w.fields[key]; f != nil {
-		for _, t := range classfile.DescriptorClasses(f.Descriptor) {
-			w.useType(t, where)
-		}
+		// The signature carries type arguments the descriptor erases.
+		// A reader of the field, including Jackson, sees those types.
+		// Nested fields are exposed only when this class itself is a
+		// binding or serialisation root (liveAllFields).
+		w.useNamedTypes(f.Descriptor, f.Signature, where)
 		w.annotations(f.Annotations, where)
 	} else {
-		for _, t := range classfile.DescriptorClasses(desc) {
-			w.useType(t, where)
-		}
+		w.useNamedTypes(desc, "", where)
 	}
-	pending := w.pending[key]
-	delete(w.pending, key)
-	for _, d := range pending {
-		for _, t := range d.types {
-			w.useType(t, d.at)
+}
+
+// useNamedTypes counts the classes a descriptor and an optional
+// generic signature name.
+func (w *walker) useNamedTypes(desc, sig string, at sweep.Where) {
+	names := classfile.DescriptorClasses(desc)
+	if sig != "" {
+		names = append(names, classfile.DescriptorClasses(sig)...)
+	}
+	seen := map[string]bool{}
+	for _, t := range names {
+		if seen[t] {
+			continue
 		}
+		seen[t] = true
+		w.useType(t, at)
 	}
 }
 
 func (w *walker) liveAllFields(class string, at sweep.Where) {
+	if w.exposed[class] {
+		return
+	}
+	w.exposed[class] = true
 	e, ok := w.a.App.Classes[class]
 	if !ok {
 		return
 	}
 	for _, f := range e.Class.Fields {
 		w.liveField(class, f.Name, f.Descriptor, at)
+		names := classfile.DescriptorClasses(f.Descriptor)
+		if f.Signature != "" {
+			names = append(names, classfile.DescriptorClasses(f.Signature)...)
+		}
+		seen := map[string]bool{}
+		for _, t := range names {
+			if seen[t] || !w.a.kept[t] {
+				continue
+			}
+			seen[t] = true
+			w.liveAllFields(t, at)
+		}
 	}
 }
 
@@ -898,16 +1059,17 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, use int, at sweep
 			}
 		}
 		if virtual {
-			// Class-hierarchy analysis: every kept override may run.
+			// Class-hierarchy analysis: every kept subtype may run.
+			// The body can be inherited from a superclass that does
+			// not itself implement the receiver's interface, so the
+			// methods declared on the subtype are not enough.
 			for _, sub := range w.a.subclasses[owner] {
 				if w.a.beanClass[sub] && w.a.Inactive[sub] {
 					// A bean the supported region never registers.
 					continue
 				}
-				for _, sm := range w.a.App.Classes[sub].Class.Methods {
-					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Code != nil {
-						w.enqueue(sub, sm)
-					}
+				if body := w.a.findBody(sub, ref.Name, ref.Descriptor); body != nil {
+					w.enqueue(body.class, body.method)
 				}
 			}
 		}

@@ -70,11 +70,12 @@ func TestLifecycleSpring5(t *testing.T) {
 		tick := ScheduledTask{Holder: "registrar", ScheduledMethod: ScheduledMethod{
 			Class: "jago.witness.LegacyDisposal", Method: "tick", Descriptor: "()V",
 		}}
+		tasks := []ScheduledTask{tick, {Holder: "registrar", Kind: "anonymous-runnable"}, {Holder: "registrar", Kind: "synthetic-runnable"}}
 		if !slices.Equal(result.Scheduled.Holders, []string{"registrar"}) ||
-			!slices.Equal(result.Scheduled.Tasks, []ScheduledTask{tick}) || len(result.Scheduled.Problems) != 0 {
+			!slices.Equal(result.Scheduled.Tasks, tasks) || len(result.Scheduled.Problems) != 0 {
 			t.Fatalf("Spring %s scheduled dispatch: %+v", tc.version, result.Scheduled)
 		}
-		t.Logf("Spring %s called and recorded scheduled %v", tc.version, tick)
+		t.Logf("Spring %s called and recorded scheduled %v", tc.version, tasks)
 		var methods []string
 		for _, c := range result.Lifecycle.Callbacks {
 			if c.Source == "annotation" {

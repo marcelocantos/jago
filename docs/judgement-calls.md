@@ -3314,8 +3314,9 @@ static obligation per boot regardless of trigger count. Comparing
 trigger expressions would require separate evidence about property
 resolution and time. Avoid calling application implementations of
 ScheduledTaskHolder or running tasks in the witness. Unknown holders
-and opaque runnable forms are reported as problems. Incomplete
-observations cannot establish absence. The optional strict check
+and unreadable registrations are problems. Unconfirmed counts include
+every method lacking a match even on incomplete boots. They do not
+establish absence. The optional strict check
 fails after writing the report. A static method that no schedule
 installed stays informational because the profile or cron expression
 can disable it.
@@ -3323,19 +3324,31 @@ can disable it.
 **Correction.** cv 4227 reported three opaque tasks on the jobs
 profile. In the census Spring 6.2.19, 7.0.10 and 7.1.0 bytecode,
 Task wraps its runnable in Task$OutcomeTrackingRunnable. Read that
-specific wrapper's runnable field once. A changed layout stays a
-problem. Do not traverse arbitrary wrappers or infer a method from
-display text. The Spring 5 factory controls also check a direct
-scheduled method against a real dispatch.
+specific wrapper's runnable field until reaching a different class.
+The single read failed in cv 4262 because copying an interval task
+during registration adds another tracker around its callback. Identity
+cycles, a changed layout or an unreadable delegate stay problems.
+
+**Runnable evidence.** cv 4268 also saw application callbacks with
+no method identity even on Spring 5. Record anonymous classes as
+anonymous-runnable and hidden synthetic classes as synthetic-runnable.
+The latter includes method references and lambdas. Neither shape proves
+which method runs. Count these handles separately without failing strict
+or crediting any method. Looking through their captured fields or display
+text would invent evidence. Other opaque types and method subclasses
+remain problems. The Spring 5 controls dispatch all three shapes.
 
 **Checks and limits.** The maker fixture uses a single jar across the
-default, jobs and opaque profiles. Its runner waits for both repeated
+default, jobs, delegate and opaque profiles. The delegate boot adds
+fixed-rate and fixed-delay registrations of a disabled method, a method
+reference and an anonymous wrapper. Its runner waits for both repeated
 dispatches and a composed schedule. The CLI check compares two sweeps
 and requires the opaque holder to produce a refusal. The corpus boots
 in the same gate are observations. Neither is an independent verdict.
 A registration does not establish actual dispatch, trigger equivalence
 or ownership of a proxy target. Programmatic scheduling outside the
-observed holders, child contexts, lazy beans and later changes remain
+observed holders, child contexts, prototype holders, uncreated lazy
+beans and later changes remain
 outside this snapshot. Static alternatives may over-report. The
 optional fields and strict flag are inexpensive to remove. 🎯T15
 still depends on 🎯T8. No init receiver work (🎯T19) is included.

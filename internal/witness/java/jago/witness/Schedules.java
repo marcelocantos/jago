@@ -20,6 +20,24 @@ import org.springframework.util.ClassUtils;
 // Read existing registrations at readiness. Never run a task, instantiate
 // a lazy holder or call an application's implementation of getScheduledTasks.
 final class Schedules {
+    // An interval registration can be copied into another Task. Each
+    // constructor can add a tracker. Only Spring's exact tracker is transparent.
+    private static Runnable unwrap(Runnable task) throws ReflectiveOperationException {
+        var seen = Collections.newSetFromMap(new IdentityHashMap<Runnable, Boolean>());
+        while (true) {
+            Class<?> type = task.getClass();
+            if (!type.getName().equals("org.springframework.scheduling.config.Task$OutcomeTrackingRunnable")
+                    || type.getEnclosingClass() != org.springframework.scheduling.config.Task.class
+                    || type.getClassLoader() != org.springframework.scheduling.config.Task.class.getClassLoader()) {
+                return task;
+            }
+            if (!seen.add(task)) throw new IllegalStateException("cycle in scheduled task");
+            var delegate = type.getDeclaredField("runnable");
+            delegate.setAccessible(true);
+            task = (Runnable) delegate.get(task);
+        }
+    }
+
     static void write(StringBuilder out, ConfigurableListableBeanFactory factory) {
         var holders = new ArrayList<String>();
         var problems = new ArrayList<String>();
@@ -39,25 +57,31 @@ final class Schedules {
                 for (ScheduledTask handle : holder.getScheduledTasks()) {
                     if (!seen.add(handle)) continue;
                     try {
-                        Runnable runnable = handle.getTask().getRunnable();
-                        // Spring 6.2+ puts this private wrapper between Task
-                        // and its callback. Only unwrap that exact layout.
+                        Runnable runnable = unwrap(handle.getTask().getRunnable());
+                        var row = new TreeMap<String, String>();
+                        row.put("holder", name);
                         Class<?> type = runnable.getClass();
-                        if (type.getName().equals("org.springframework.scheduling.config.Task$OutcomeTrackingRunnable")
-                                && type.getEnclosingClass() == org.springframework.scheduling.config.Task.class) {
-                            var delegate = type.getDeclaredField("runnable");
-                            delegate.setAccessible(true);
-                            runnable = (Runnable) delegate.get(runnable);
-                        }
-                        if (runnable.getClass() != ScheduledMethodRunnable.class) {
-                            problems.add(name + ": opaque scheduled runnable");
+                        if (type != ScheduledMethodRunnable.class) {
+                            // An application callback is a registration in its
+                            // own right. Never infer its callee from its fields.
+                            if (runnable instanceof ScheduledMethodRunnable) {
+                                problems.add(name + ": unsupported scheduled method subclass");
+                                continue;
+                            }
+                            if (type.isAnonymousClass()) {
+                                row.put("kind", "anonymous-runnable");
+                            } else if (type.isHidden() && type.isSynthetic()) {
+                                row.put("kind", "synthetic-runnable");
+                            } else {
+                                problems.add(name + ": opaque scheduled runnable");
+                                continue;
+                            }
+                            tasks.add(Json.write(row));
                             continue;
                         }
                         var callback = (ScheduledMethodRunnable) runnable;
                         Method method = callback.getMethod();
                         Class<?> host = AopProxyUtils.ultimateTargetClass(callback.getTarget());
-                        var row = new TreeMap<String, String>();
-                        row.put("holder", name);
                         row.put("class", ClassUtils.getUserClass(host).getName());
                         row.put("method", method.getName());
                         row.put("descriptor", MethodType.methodType(method.getReturnType(),

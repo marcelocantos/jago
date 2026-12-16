@@ -41,7 +41,12 @@ registrations from Spring's scheduling processors and registrars.
 Two triggers on one method give two observed rows and one static
 method. A disabled schedule can remain unconfirmed. The comparison
 covers method registration only, without asserting trigger timing or
-execution. Custom holders and opaque runnables appear in `problems`.
+execution. `runnables` counts anonymous and hidden synthetic callbacks
+(including method references) separately. These rows never confirm a
+method. Custom holders and other opaque callbacks appear in `problems`.
+Unconfirmed methods remain listed even on a partial boot. The snapshot
+covers existing singleton holders, excluding prototype and uncreated
+lazy holders.
 Use `-strict-scheduled` to fail after reporting missing evidence,
 unresolved hosts or mismatches. Older facts require a fresh boot.
 

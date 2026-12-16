@@ -31,6 +31,8 @@ public class LegacyDisposal {
     }
 
     private final CountDownLatch called = new CountDownLatch(1);
+    private final CountDownLatch reference = new CountDownLatch(1);
+    private final CountDownLatch anonymous = new CountDownLatch(1);
     public void tick() { called.countDown(); }
 
     public static void main(String[] args) throws Exception {
@@ -52,9 +54,17 @@ public class LegacyDisposal {
         try {
             var target = new LegacyDisposal();
             registrar.addFixedDelayTask(new ScheduledMethodRunnable(target, "tick"), TimeUnit.DAYS.toMillis(1));
+            registrar.addFixedDelayTask(target.reference::countDown, TimeUnit.DAYS.toMillis(1));
+            registrar.addFixedRateTask(new Runnable() {
+                public void run() { target.anonymous.countDown(); }
+            }, TimeUnit.DAYS.toMillis(1));
             factory.registerSingleton("registrar", registrar);
             registrar.afterPropertiesSet();
-            if (!target.called.await(30, TimeUnit.SECONDS)) throw new AssertionError("no scheduled dispatch");
+            if (!target.called.await(30, TimeUnit.SECONDS)
+                    || !target.reference.await(30, TimeUnit.SECONDS)
+                    || !target.anonymous.await(30, TimeUnit.SECONDS)) {
+                throw new AssertionError("no scheduled dispatch");
+            }
             Schedules.write(out.append(','), factory);
         } finally {
             registrar.destroy();

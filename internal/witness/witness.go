@@ -95,6 +95,8 @@ type ScheduledMethod struct {
 
 type ScheduledTask struct {
 	ScheduledMethod
+	// Kind is empty for method registrations, including older recordings.
+	Kind   string `json:"kind,omitempty"`
 	Holder string `json:"holder"`
 }
 

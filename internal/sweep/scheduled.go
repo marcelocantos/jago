@@ -81,6 +81,7 @@ type ScheduledRegistration struct {
 type ScheduledSummary struct {
 	Config       string `json:"config"`
 	Holders      int    `json:"holders"`
+	Runnables    int    `json:"runnables"`
 	Matched      int    `json:"matched"`
 	Mismatches   int    `json:"mismatches"`
 	Unconfirmed  int    `json:"unconfirmed"`
@@ -93,6 +94,8 @@ func (c ScheduledComparison) summary() ScheduledSummary {
 	s := ScheduledSummary{Config: c.Config, Holders: len(c.Holders), Unconfirmed: len(c.Unconfirmed), Problems: len(c.Problems)}
 	for _, row := range c.Observed {
 		switch row.Status {
+		case "runnable":
+			s.Runnables++
 		case "matched":
 			s.Matched++
 		case "outside-scope":
@@ -110,6 +113,7 @@ func (s *sweeper) compareScheduled(rep *Report, boot Boot) ScheduledComparison {
 	out := ScheduledComparison{Config: boot.Config}
 	record := boot.Scheduled
 	if record == nil || record.Holders == nil || record.Tasks == nil || record.Problems == nil {
+		out.Unconfirmed = slices.Clone(rep.ScheduledMethods)
 		out.Problems = []string{"missing or incomplete scheduled task record"}
 		return out
 	}
@@ -125,8 +129,13 @@ func (s *sweeper) compareScheduled(rep *Report, boot Boot) ScheduledComparison {
 		confirmed[key] = false
 	}
 	for i, task := range record.Tasks {
-		if task.Holder == "" || !slices.Contains(record.Holders, task.Holder) ||
-			task.Class == "" || task.Method == "" || task.Descriptor == "" {
+		holder := task.Holder != "" && slices.Contains(record.Holders, task.Holder)
+		if holder && (task.Kind == "anonymous-runnable" || task.Kind == "synthetic-runnable") &&
+			task.ScheduledMethod == (witness.ScheduledMethod{}) {
+			out.Observed = append(out.Observed, ScheduledRegistration{ScheduledTask: task, Status: "runnable"})
+			continue
+		}
+		if !holder || task.Kind != "" || task.Class == "" || task.Method == "" || task.Descriptor == "" {
 			out.Problems = append(out.Problems, fmt.Sprintf("invalid scheduled registration at index %d", i))
 			continue
 		}
@@ -155,11 +164,10 @@ func (s *sweeper) compareScheduled(rep *Report, boot Boot) ScheduledComparison {
 		}
 		out.Observed = append(out.Observed, row)
 	}
-	if len(out.Problems) == 0 {
-		for _, key := range rep.ScheduledMethods {
-			if !confirmed[key] {
-				out.Unconfirmed = append(out.Unconfirmed, key)
-			}
+	// Unconfirmed means no positive match, even when observation was partial.
+	for _, key := range rep.ScheduledMethods {
+		if !confirmed[key] {
+			out.Unconfirmed = append(out.Unconfirmed, key)
 		}
 	}
 	return out

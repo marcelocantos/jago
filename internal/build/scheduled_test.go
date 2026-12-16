@@ -87,12 +87,41 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	}
 	t.Logf("scheduled JVM dispatch and CLI agree on %v, counts %+v", got, report.Summary.Scheduled)
 
+	// A registrar copies interval tasks. Both named delegates must
+	// survive every tracker. Neither application runnable names a method.
+	delegates := boot("delegate")
+	log, err := exec.Command(cli, "sweep", "-strict-scheduled", "-facts", delegates, fixture.jar).CombinedOutput()
+	if err != nil {
+		t.Fatalf("delegate sweep: %v: %.2000s", err, log)
+	}
+	var delegated sweep.Report
+	if err := json.Unmarshal(log, &delegated); err != nil {
+		t.Fatal(err)
+	}
+	wantDelegate := sweep.ScheduledSummary{Config: "delegate", Holders: 2, Matched: 5, Runnables: 2}
+	if !slices.Equal(delegated.Summary.Scheduled, []sweep.ScheduledSummary{wantDelegate}) {
+		t.Fatalf("wrong delegate summary: %+v", delegated.Scheduled)
+	}
+	var registered []witness.ScheduledTask
+	for _, row := range delegated.Scheduled[0].Observed {
+		if row.Holder == "registrar" {
+			registered = append(registered, row.ScheduledTask)
+		}
+	}
+	interval := witness.ScheduledTask{Holder: "registrar", ScheduledMethod: method("disabled")}
+	if !slices.Equal(registered, []witness.ScheduledTask{
+		interval, interval, {Holder: "registrar", Kind: "anonymous-runnable"}, {Holder: "registrar", Kind: "synthetic-runnable"},
+	}) {
+		t.Fatalf("wrong interval or runnable evidence: %+v", registered)
+	}
+	t.Logf("scheduled delegate JVM and CLI: %+v, registrations %+v", wantDelegate, registered)
+
 	out := filepath.Join(dir, "opaque-summary.json")
 	cmd := exec.Command(cli, "sweep", "-summary", "-strict-scheduled", "-o", out, "-facts", boot("opaque"), fixture.jar)
 	if log, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(log), "scheduled opaque") {
 		t.Fatalf("expected strict refusal for application task holder, got %v: %s", err, log)
 	}
-	data, err := os.ReadFile(out)
+	data, err = os.ReadFile(out)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +129,7 @@ func TestLifecycleScheduledCLI(t *testing.T) {
 	if err := json.Unmarshal(data, &summary); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(summary.Scheduled, []sweep.ScheduledSummary{{Config: "opaque", Holders: 2, Problems: 1}}) {
+	if !slices.Equal(summary.Scheduled, []sweep.ScheduledSummary{{Config: "opaque", Holders: 2, Problems: 1, Unconfirmed: 3}}) {
 		t.Fatalf("unexpected partial evidence: %+v", summary.Scheduled)
 	}
 	t.Logf("scheduled strict refusal %+v", summary.Scheduled)

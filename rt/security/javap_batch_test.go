@@ -130,13 +130,24 @@ func (c *classFiles) install(internal string) *classInfo {
 }
 
 // warm fetches the classes a boot walks, and their supertypes, before
-// the walk. JDK classes stay lazy: they are not in the application
-// jars and the walk stops at java.lang.Object for the member list.
+// the walk. Application classes stay in the waves they already had.
+// JDK classes those waves name used to be one process each, later,
+// when get asked (15 to 19 of the processes a boot started). They are
+// fetched in their own batches. A JDK class's own method descriptors
+// are not followed: that closure is the whole platform, and each wave
+// of it was another JVM (16 processes for four fixture classes).
 // Sixteen waves is a prefetch bound, not a result bound; anything left
 // is fetched when get asks.
 func (c *classFiles) warm(roots []string) {
 	wave := dedupeNames(roots)
 	visited := map[string]bool{}
+	var platform []string
+	note := func(name string, into *[]string) {
+		if name == "" || visited[name] {
+			return
+		}
+		*into = append(*into, name)
+	}
 	for depth := 0; depth < 16 && len(wave) > 0; depth++ {
 		var ask []string
 		for _, n := range wave {
@@ -165,15 +176,23 @@ func (c *classFiles) warm(roots []string) {
 			for _, s := range ci.supers {
 				raw, _ := splitSuper(s)
 				for _, cand := range superCandidates(strings.ReplaceAll(raw, "$", ".")) {
-					if prefetchable(cand) && !visited[cand] {
-						next = append(next, cand)
+					if platformClass(cand) {
+						note(cand, &platform)
+						continue
+					}
+					if prefetchable(cand) {
+						note(cand, &next)
 					}
 				}
 			}
 			for _, m := range ci.members {
 				for _, t := range descriptorTypes(m.descriptor) {
-					if prefetchable(t) && !visited[t] {
-						next = append(next, t)
+					if platformClass(t) {
+						note(t, &platform)
+						continue
+					}
+					if prefetchable(t) {
+						note(t, &next)
 					}
 				}
 			}
@@ -183,17 +202,54 @@ func (c *classFiles) warm(roots []string) {
 		}
 		wave = dedupeNames(next)
 	}
+	// Supers only. Two rounds cover a class and the interfaces it
+	// implements; a third is headroom. Method descriptors stay out.
+	for round := 0; round < 3 && len(platform) > 0; round++ {
+		ask := dedupeNames(platform)
+		platform = nil
+		var need []string
+		for _, n := range ask {
+			if n == "" || visited[n] {
+				continue
+			}
+			need = append(need, n)
+		}
+		if len(need) == 0 {
+			break
+		}
+		c.fetch(need)
+		for _, n := range need {
+			if visited[n] {
+				continue
+			}
+			visited[n] = true
+			ci, _ := parseClass(n, c.pending[n])
+			if ci == nil {
+				continue
+			}
+			for _, s := range ci.supers {
+				raw, _ := splitSuper(s)
+				for _, cand := range superCandidates(strings.ReplaceAll(raw, "$", ".")) {
+					note(cand, &platform)
+				}
+			}
+		}
+	}
 }
 
 func prefetchable(internal string) bool {
+	return internal != "" && !platformClass(internal)
+}
+
+func platformClass(internal string) bool {
 	switch {
 	case strings.HasPrefix(internal, "java/"),
 		strings.HasPrefix(internal, "javax/"),
 		strings.HasPrefix(internal, "jdk/"),
 		strings.HasPrefix(internal, "sun/"):
-		return false
+		return true
 	}
-	return internal != ""
+	return false
 }
 
 // superCandidates lists the spellings toInternal tries, then its
@@ -802,8 +858,12 @@ public class Outer<H extends java.util.List<String>> {
 	warmed := newClassFiles(t, cp)
 	warmed.cacheRoot = filepath.Join(cache, "warm")
 	warmed.warm([]string{"demo/Ping", "demo/Echo", "demo/Outer", "demo/Outer$Inner"})
-	if warmed.procs != 1 {
-		t.Fatalf("warm started %d processes, want 1", warmed.procs)
+	// Measured 2026-12-16: the four fixtures share one JVM, then
+	// String and List, then the interfaces those name (including
+	// SequencedCollection), then Collection. One process per class
+	// would be four fixtures plus each of those JDK types.
+	if warmed.procs != 4 {
+		t.Fatalf("warm started %d processes, want 4 (fixtures, the JDK types they name, and two super rounds)", warmed.procs)
 	}
 	procs := warmed.procs
 	sameInfo(t, onePing, warmed.get("demo/Ping"))

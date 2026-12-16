@@ -70,6 +70,11 @@ func TestPasswordEncoderDifferential(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds the recorder and runs the JVM")
 	}
+	// Each line is its own process. UseVersion is process-wide.
+	runAcrossLines(t, "TestPasswordEncoderDifferential", bootLines, diffPasswordLine)
+}
+
+func diffPasswordLine(t *testing.T, line bootLine) {
 	seed := diffSeed(t)
 	r := rand.New(rand.NewPCG(seed, seed^0xc2b2ae3d27d4eb4f))
 	passwords := []string{"", "a", "password", "Password", " password", "password ", "pässwörd", "密码", "😀",
@@ -94,137 +99,185 @@ func TestPasswordEncoderDifferential(t *testing.T) {
 		"$argon2x$v=19$m=16,t=2,p=1$YWJj$YWJj", "{SSHA}", "{SHA}", "{SSHA}YWJj", "{MD5}", "{SHA-1}xyz", "{ldap}", "{ldap}{SSHA}",
 		"{sha256}", "{sha256}zz", "{MD4}", "{MD4}{x}y", "{pbkdf2}", "{scrypt}", "{argon2}", "{argon2}$argon2id$", "password"}
 
-	for _, line := range bootLines {
-		t.Run(line.boot, func(t *testing.T) {
-			boot := fullBoot(line)
-			if err := security.UseVersion(line.security); err != nil {
-				t.Fatal(err)
-			}
-			names := sortedKeys(diffEncoders())
-			// 1. Spring makes hashes: each encoder, a few passwords.
-			var encodeQ [][]string
-			for _, e := range names {
-				for _, p := range []string{"password", "pässwörd", strings.Repeat("x", 73), "😀"} {
-					encodeQ = append(encodeQ, []string{"encode", e, p})
-				}
-			}
-			encoded := askSpring(t, boot, encodeQ)
-			made := map[string][]string{} // encoder -> stored values Spring made
-			madeFor := map[string]string{}
-			for i, q := range encodeQ {
-				if !strings.HasPrefix(encoded[i], "error: ") && encoded[i] != java.NullString {
-					made[q[1]] = append(made[q[1]], encoded[i])
-					madeFor[q[1]+"\x00"+encoded[i]] = q[2]
-				}
-			}
-			// 2. The matches queries.
-			type query struct{ encoder, raw, stored string }
-			var qs []query
-			for _, e := range names {
-				ps := passwords
-				if expensiveEncoders[e] {
-					ps = []string{"", "password", strings.Repeat("x", 73), java.StringValueOfChars([]uint16{0xD800})}
-				}
-				stored := append(append([]string{}, malformed...), made[e]...)
-				for _, s := range stored {
-					for _, p := range ps {
-						qs = append(qs, query{e, p, s})
-					}
-					// The password the value was made from, and a variant.
-					if p, ok := madeFor[e+"\x00"+s]; ok {
-						qs = append(qs, query{e, p, s}, query{e, p + "x", s})
-					}
-				}
-				// Every prefix of each value Spring made (cheap encoders;
-				// the expensive ones are covered through the delegating
-				// encoder below, with one password).
-				if !expensiveEncoders[e] {
-					for _, s := range made[e] {
-						for _, pre := range prefixesOf(s) {
-							qs = append(qs, query{e, madeFor[e+"\x00"+s], pre})
-						}
-					}
-				}
-			}
-			// Every prefix of what the delegating encoder stores, for each id.
-			prefixes := 0
-			for _, id := range delegatingIDs {
-				if len(made[id[1]]) == 0 {
-					continue
-				}
-				s := made[id[1]][0]
-				full := "{" + id[0] + "}" + s
-				pw := madeFor[id[1]+"\x00"+s]
-				for _, pre := range append(prefixesOf(full), full) {
-					qs = append(qs, query{"delegating", pw, pre})
-					prefixes++
-				}
-				qs = append(qs, query{"delegating", pw + "x", full})
-			}
-			// Hashes this pack makes, for Spring to verify.
-			encs := diffEncoders()
-			goMade := 0
-			for _, e := range names {
-				if expensiveEncoders[e] && e != "bcrypt" {
-					continue
-				}
-				for _, p := range []string{"password", "pässwörd", "😀", strings.Repeat("é", 37)} {
-					h := outcome(func() string { return java.Str(java.SAny(encs[e].Encode(p))) })
-					if strings.HasPrefix(h, "error: ") || h == "null" {
-						continue
-					}
-					qs = append(qs, query{e, p, h}, query{e, p + "x", h})
-					goMade++
-				}
-			}
-			var matchQ [][]string
-			for _, q := range qs {
-				matchQ = append(matchQ, []string{"match", q.encoder, q.raw, q.stored})
-			}
-			answers := askSpring(t, boot, matchQ)
-			if err := security.UseVersion(line.security); err != nil {
-				t.Fatal(err)
-			}
-			encs = diffEncoders()
-			tally := map[string]int{}
-			var blockers, others []string
-			for i, q := range qs {
-				spring := answers[i]
-				goes := outcome(func() string { return fmt.Sprint(encs[q.encoder].Matches(q.raw, q.stored)) })
-				desc := fmt.Sprintf("%s raw=%.60s stored=%.90s: spring %s, go %s", q.encoder, sectest.QuoteJava(q.raw), sectest.QuoteJava(q.stored), spring, goes)
-				switch {
-				case spring == goes:
-					tally["same"]++
-				case goes == "true":
-					tally["go-admits-where-spring-denies"]++
-					blockers = append(blockers, "admits where Spring denies: "+desc)
-				case spring == "true":
-					tally["go-denies-where-spring-admits"]++
-					blockers = append(blockers, "denies where Spring admits: "+desc)
-				case exceptionClass(spring) != "" && exceptionClass(spring) == exceptionClass(goes):
-					// The same exception, another message: the JVM drops the
-					// message of an implicit exception once the code is
-					// compiled (OmitStackTraceInFastThrow), so Spring's own
-					// message varies between runs.
-					tally["same-exception-class"]++
-				default:
-					tally["both-deny-differently"]++
-					others = append(others, desc)
-				}
-			}
-			for _, b := range blockers {
-				t.Error(b)
-			}
-			sort.Strings(others)
-			for i, o := range others {
-				if i < 40 {
-					t.Logf("both deny, differently: %s", o)
-				}
-			}
-			t.Logf("Boot %s (Spring Security %s), seed %d: %d matches pairs (%d prefixes of delegating values over %d ids, %d hashes this pack made): %v",
-				line.boot, line.security, seed, len(qs), prefixes, len(delegatingIDs), goMade, tally)
-		})
+	boot := fullBoot(line)
+	if err := security.UseVersion(line.security); err != nil {
+		t.Fatal(err)
 	}
+	names := sortedKeys(diffEncoders())
+	// 1. Spring makes hashes: each encoder, a few passwords.
+	// Default bcrypt stays at strength 10 for one password. The
+	// cost is the round count, and bcrypt(4) already carries the
+	// full matrix at the lowest cost both sides accept.
+	var encodeQ [][]string
+	fullCost := 0
+	for _, e := range names {
+		for _, p := range diffEncodePasswords(e) {
+			encodeQ = append(encodeQ, []string{"encode", e, p})
+			if e == "bcrypt" {
+				fullCost++
+			}
+		}
+	}
+	if fullCost != 1 {
+		t.Errorf("full-cost bcrypt encodes %d, want 1", fullCost)
+	}
+	encoded := askSpring(t, boot, encodeQ)
+	made := map[string][]string{} // encoder -> stored values Spring made
+	madeFor := map[string]string{}
+	for i, q := range encodeQ {
+		if !strings.HasPrefix(encoded[i], "error: ") && encoded[i] != java.NullString {
+			made[q[1]] = append(made[q[1]], encoded[i])
+			madeFor[q[1]+"\x00"+encoded[i]] = q[2]
+		}
+	}
+	// 2. The matches queries.
+	type query struct{ encoder, raw, stored string }
+	var qs []query
+	for _, e := range names {
+		ps := diffMatchPasswords(e, passwords)
+		stored := append(append([]string{}, malformed...), made[e]...)
+		for _, s := range stored {
+			for _, p := range ps {
+				qs = append(qs, query{e, p, s})
+			}
+			// The password the value was made from, and a variant.
+			if p, ok := madeFor[e+"\x00"+s]; ok {
+				qs = append(qs, query{e, p, s}, query{e, p + "x", s})
+			}
+		}
+		// Every prefix of each value Spring made (cheap encoders;
+		// the expensive ones are covered through the delegating
+		// encoder below, with one password).
+		if !expensiveEncoders[e] {
+			for _, s := range made[e] {
+				for _, pre := range prefixesOf(s) {
+					qs = append(qs, query{e, madeFor[e+"\x00"+s], pre})
+				}
+			}
+		}
+	}
+	// Every prefix of what the delegating encoder stores, for each id.
+	prefixes := 0
+	for _, id := range delegatingIDs {
+		if len(made[id[1]]) == 0 {
+			continue
+		}
+		s := made[id[1]][0]
+		full := "{" + id[0] + "}" + s
+		pw := madeFor[id[1]+"\x00"+s]
+		for _, pre := range append(prefixesOf(full), full) {
+			qs = append(qs, query{"delegating", pw, pre})
+			prefixes++
+		}
+		qs = append(qs, query{"delegating", pw + "x", full})
+	}
+	// Hashes this pack makes, for Spring to verify.
+	encs := diffEncoders()
+	goMade := 0
+	for _, e := range names {
+		if expensiveEncoders[e] && e != "bcrypt" {
+			continue
+		}
+		for _, p := range diffGoMadePasswords(e) {
+			h := outcome(func() string { return java.Str(java.SAny(encs[e].Encode(p))) })
+			if strings.HasPrefix(h, "error: ") || h == "null" {
+				continue
+			}
+			qs = append(qs, query{e, p, h}, query{e, p + "x", h})
+			goMade++
+		}
+	}
+	var matchQ [][]string
+	for _, q := range qs {
+		matchQ = append(matchQ, []string{"match", q.encoder, q.raw, q.stored})
+	}
+	answers := askSpring(t, boot, matchQ)
+	if err := security.UseVersion(line.security); err != nil {
+		t.Fatal(err)
+	}
+	encs = diffEncoders()
+	tally := map[string]int{}
+	var blockers, others []string
+	for i, q := range qs {
+		spring := answers[i]
+		goes := outcome(func() string { return fmt.Sprint(encs[q.encoder].Matches(q.raw, q.stored)) })
+		desc := fmt.Sprintf("%s raw=%.60s stored=%.90s: spring %s, go %s", q.encoder, sectest.QuoteJava(q.raw), sectest.QuoteJava(q.stored), spring, goes)
+		switch {
+		case spring == goes:
+			tally["same"]++
+		case goes == "true":
+			tally["go-admits-where-spring-denies"]++
+			blockers = append(blockers, "admits where Spring denies: "+desc)
+		case spring == "true":
+			tally["go-denies-where-spring-admits"]++
+			blockers = append(blockers, "denies where Spring admits: "+desc)
+		case exceptionClass(spring) != "" && exceptionClass(spring) == exceptionClass(goes):
+			// The same exception, another message: the JVM drops the
+			// message of an implicit exception once the code is
+			// compiled (OmitStackTraceInFastThrow), so Spring's own
+			// message varies between runs.
+			tally["same-exception-class"]++
+		default:
+			tally["both-deny-differently"]++
+			others = append(others, desc)
+		}
+	}
+	for _, b := range blockers {
+		t.Error(b)
+	}
+	sort.Strings(others)
+	for i, o := range others {
+		if i < 40 {
+			t.Logf("both deny, differently: %s", o)
+		}
+	}
+	cheap, fullPairs := 0, 0
+	for _, q := range qs {
+		switch q.encoder {
+		case "bcrypt(4)":
+			cheap++
+		case "bcrypt":
+			fullPairs++
+		}
+	}
+	if cheap <= fullCost {
+		t.Errorf("bcrypt(4) pairs %d, full-cost encodes %d: the low-cost matrix disappeared", cheap, fullCost)
+	}
+	if fullPairs < 1 {
+		t.Errorf("full-cost bcrypt pairs %d; the strength-10 case disappeared", fullPairs)
+	}
+	t.Logf("Boot %s (Spring Security %s), seed %d: %d matches pairs (%d prefixes of delegating values over %d ids, %d hashes this pack made, full-cost bcrypt encodes %d, full-cost bcrypt pairs %d, bcrypt(4) pairs %d): %v",
+		line.boot, line.security, seed, len(qs), prefixes, len(delegatingIDs), goMade, fullCost, fullPairs, cheap, tally)
+}
+
+// diffEncodePasswords is what Spring is asked to hash. Default bcrypt
+// is strength 10, so it hashes one password. Every other encoder keeps
+// the four passwords it had.
+func diffEncodePasswords(encoder string) []string {
+	if encoder == "bcrypt" {
+		return []string{"password"}
+	}
+	return []string{"password", "pässwörd", strings.Repeat("x", 73), "😀"}
+}
+
+// diffMatchPasswords is the raw passwords matched against stored
+// values. bcrypt(4) is not in expensiveEncoders, so it keeps all.
+// Default bcrypt keeps the one full-cost password.
+func diffMatchPasswords(encoder string, all []string) []string {
+	if encoder == "bcrypt" {
+		return []string{"password"}
+	}
+	if expensiveEncoders[encoder] {
+		return []string{"", "password", strings.Repeat("x", 73), java.StringValueOfChars([]uint16{0xD800})}
+	}
+	return all
+}
+
+func diffGoMadePasswords(encoder string) []string {
+	if encoder == "bcrypt" {
+		return []string{"password"}
+	}
+	return []string{"password", "pässwörd", "😀", strings.Repeat("é", 37)}
 }
 
 func sortedKeys[V any](m map[string]V) []string {

@@ -144,13 +144,9 @@ func shape(s string) string {
 func TestEncodersAgainstSpring(t *testing.T) {
 	// The four lines share nothing but the fixture files. UseVersion is
 	// process-wide, so each line is a process. The op counts are the
-	// kill set: dropping a recorded case fails the child.
-	runAcrossLines(t, "TestEncodersAgainstSpring", bootLines, func(t *testing.T, line bootLine) {
-		if err := security.UseVersion(line.security); err != nil {
-			t.Fatal(err)
-		}
-		replayEncoders(t, "testdata/fixtures/boot-"+line.boot+"/encoders.jsonl")
-	})
+	// kill set: dropping a recorded case fails the child. The parent
+	// opens the fixtures so the test cache sees them.
+	runAcrossLines(t, "replay", bootLines, encoderFixturePaths())
 }
 
 func replayEncoders(t *testing.T, path string) {

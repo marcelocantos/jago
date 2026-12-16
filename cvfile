@@ -11,6 +11,10 @@ GOWORK = off
     go vet ./...
     go test ./...
 
+# Inner loop for changes to the operation closure. No corpus or Spring install.
+!closure-check [pool: default] [needs: cpu=2 mem=2G]:
+    make closure-check
+
 !gate [pool: default] [needs: mem=6G cpu=2]:
     make gate
 

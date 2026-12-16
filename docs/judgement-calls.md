@@ -3409,3 +3409,31 @@ A clean git tree alone does not attest external inputs. 🎯T21 still needs
 independent jar replacement and removal controls. Reversing the test
 setup changes is cheap. Restoring cached security passes would require
 a key covering the external inputs.
+
+## J71. Keep operation identity fixed when testing a closure (🎯T20)
+
+**Question.** Which check would have rejected the proposed field
+pruning before running the full integration gate? cv 4503, 4525 and
+4526 each spent ten minutes reaching the security timeout. They stopped
+in different tests. The successful cv 4546 on 72cb90bc took 1,346 s,
+including 715.655 s in security. Its closure tests took 1.158 s but
+varied package and operation names along with the method body. That
+allows a fingerprint to change for the wrong reason.
+
+**Choice.** Use the inherited input field from the POST /base review.
+Compile the same source twice in separate directories, then change only
+the string in Detail's constructor. Hold class names, descriptors and
+the operation fixed. Require identical fingerprints for the controls,
+a different one for the changed body and the constructor in the closure.
+Run the closure and classfile packages first and expose them separately
+as `cv closure-check`. Reverting the ordering costs one Makefile edit.
+A full integration run remains necessary after the focused check passes.
+
+**Evidence and limits.** On JDK 21, Jackson databind 2.21.4 from the
+Boot 3.5 recorder bound `{"detail":{}}` to Input in both variants.
+Calling search returned alpha then beta. The same Go test overlaid on
+72cb90bc took 0.943 s and failed. Both closures omitted Detail's
+constructor and closed with fingerprint ef7504cf8a967051. On 1a0ae40a
+the test passed in 0.976 s. The fast check runs javac and the real
+closure analysis. It does not repeat JSON binding, boot an HTTP service
+or establish FACT route ownership. The rejected pruning stays off master.

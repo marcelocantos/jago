@@ -2,7 +2,7 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate
+.PHONY: all build test vet gate closure-check
 
 all: build
 
@@ -22,6 +22,10 @@ test: apt-libs
 	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
 		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) go test $$rest
 
+# Check callback reachability before provisioning the integration suite.
+closure-check:
+	go test ./internal/closure ./internal/classfile
+
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
 # baseline-check refuses a floor, a typical time or a volume counter
@@ -33,7 +37,7 @@ gate:
 		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
-		$(MAKE) vet oracle-fixture test; \
+		$(MAKE) closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
 			{ echo "gate checkout changed" >&2; exit 1; }; \

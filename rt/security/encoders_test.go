@@ -142,16 +142,15 @@ func shape(s string) string {
 // Spring verified them, and the outcome of matches and upgradeEncoding
 // for right, wrong, empty, malformed and null input.
 func TestEncodersAgainstSpring(t *testing.T) {
-	for _, line := range []struct{ boot, security string }{
-		{"3.5", "6.5.11"}, {"4.0", "7.0.2"}, {"4.1", "7.1.2"}, {"4.2", "7.2.0"},
-	} {
-		t.Run(line.boot, func(t *testing.T) {
-			if err := security.UseVersion(line.security); err != nil {
-				t.Fatal(err)
-			}
-			replayEncoders(t, "testdata/fixtures/boot-"+line.boot+"/encoders.jsonl")
-		})
-	}
+	// The four lines share nothing but the fixture files. UseVersion is
+	// process-wide, so each line is a process. The op counts are the
+	// kill set: dropping a recorded case fails the child.
+	runAcrossLines(t, "TestEncodersAgainstSpring", bootLines, func(t *testing.T, line bootLine) {
+		if err := security.UseVersion(line.security); err != nil {
+			t.Fatal(err)
+		}
+		replayEncoders(t, "testdata/fixtures/boot-"+line.boot+"/encoders.jsonl")
+	})
 }
 
 func replayEncoders(t *testing.T, path string) {
@@ -207,5 +206,17 @@ func replayEncoders(t *testing.T, path string) {
 	if failures > 400 {
 		t.Errorf("%d more differences", failures-400)
 	}
+	for op, want := range replayOps {
+		if counts[op] != want {
+			t.Errorf("replay %s = %d, want %d", op, counts[op], want)
+		}
+	}
 	t.Logf("replayed %v", counts)
+}
+
+// replayOps is the recorded fixture's size, the same on every line
+// (counted 2026-12-16). A smaller map means a case was dropped.
+var replayOps = map[string]int{
+	"hashpw": 187, "encode": 306, "matches": 2868, "upgrade": 1064,
+	"go-matches": 582, "matches-null-raw": 18, "matches-null-stored": 18, "encode-null": 18,
 }

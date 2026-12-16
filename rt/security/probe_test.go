@@ -16,7 +16,6 @@ import (
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/internal/translate"
 	"github.com/marcelocantos/jago/packs"
-	"github.com/marcelocantos/jago/rt/security/sectest"
 )
 
 // TestProbeTranslatesAndBuilds runs the real translator over a probe
@@ -30,20 +29,7 @@ func TestProbeTranslatesAndBuilds(t *testing.T) {
 	if _, err := jdk.Home(); err != nil {
 		t.Fatalf("the translator's front end needs a JDK: %v", err)
 	}
-	lib, err := sectest.RecorderLib(filepath.Join("testdata", "recorder"), "4.0.2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	jars, err := filepath.Glob(filepath.Join(lib, "*.jar"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var cp []string
-	for _, j := range jars {
-		if filepath.Base(j) != "recorder.jar" {
-			cp = append(cp, j)
-		}
-	}
+	cp := recorderClasspath(t, "4.0.2")
 	work := t.TempDir()
 	out := filepath.Join(work, "trees")
 	sum, err := frontend.Export(&frontend.Args{

@@ -21,7 +21,6 @@ import (
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/internal/translate"
 	"github.com/marcelocantos/jago/packs"
-	"github.com/marcelocantos/jago/rt/security/sectest"
 )
 
 // TestModelProbeEveryMember writes a probe for every member of every
@@ -264,20 +263,7 @@ func checkRefusalTable(t *testing.T, measured map[string]*refusalRow) {
 
 func modelProbe(t *testing.T, boot string) (unmatched []string, refusals map[string]string) {
 	refusals = map[string]string{}
-	lib, err := sectest.RecorderLib(filepath.Join("testdata", "recorder"), boot)
-	if err != nil {
-		t.Fatal(err)
-	}
-	jars, err := filepath.Glob(filepath.Join(lib, "*.jar"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var cp []string
-	for _, j := range jars {
-		if filepath.Base(j) != "recorder.jar" {
-			cp = append(cp, j)
-		}
-	}
+	cp := recorderClasspath(t, boot)
 	pm, err := packs.LoadModel()
 	if err != nil {
 		t.Fatal(err)
@@ -569,7 +555,7 @@ func javacErrors(t *testing.T, src string, cp []string, outDir string) map[strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := append([]string{"-proc:none", "-nowarn", "-Xmaxerrs", "10000", "-d", outDir, "-cp", strings.Join(cp, string(os.PathListSeparator))}, files...)
+	args := append([]string{"-J-XX:TieredStopAtLevel=1", "-proc:none", "-nowarn", "-Xmaxerrs", "10000", "-d", outDir, "-cp", strings.Join(cp, string(os.PathListSeparator))}, files...)
 	out, err := exec.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput()
 	if err == nil {
 		return nil

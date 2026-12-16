@@ -15,16 +15,29 @@ vet:
 # The front end's annotation-processor test needs Lombok and MapStruct
 # (see apt-libs below); tests that need Docker or a JDK fail without
 # them rather than passing unrun.
+# External Spring jars aren't inputs of Go's result cache. Always run
+# that package, then let Go cache the rest, including its subpackages.
 test: apt-libs
-	JAGO_APT_LIBS=$(APT_LIBS) go test ./...
+	go test -count=1 ./rt/security
+	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
+		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) go test $$rest
 
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
 # baseline-check refuses a floor, a typical time or a volume counter
 # that was loosened without a logged reason (cvfile.baseline.json).
-gate: vet test
-	cv -baseline-check
-	@echo "gate-tree $$(git rev-parse 'HEAD^{tree}')"
+gate:
+	@set -e; \
+		head=$$(git rev-parse HEAD); tree=$$(git rev-parse "$$head^{tree}"); \
+		echo "starting gate commit=$$head tree=$$tree"; \
+		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
+		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
+			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
+		$(MAKE) vet oracle-fixture test; \
+		cv -baseline-check; \
+		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
+			{ echo "gate checkout changed" >&2; exit 1; }; \
+		echo "gate-tree $$tree commit=$$head"
 
 # --- oracle (owned by the oracle maker; see oracle/README.md) ----------
 ORACLE_BIN := bin/jago-oracle
@@ -126,7 +139,7 @@ SECURITY_BOOTS ?= 3.5.16 4.0.2 4.1.2 4.2.0
 .PHONY: security-test security-record
 security-test:
 	go vet ./rt/security/...
-	go test -timeout 180m ./rt/security/...
+	go test -count=1 -timeout 180m ./rt/security/...
 
 security-record:
 	for b in $(SECURITY_BOOTS); do go run ./rt/security/testdata/recorder/driver -boot $$b || exit 1; done

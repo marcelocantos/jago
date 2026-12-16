@@ -69,7 +69,8 @@ func TestPathPatternDifferential(t *testing.T) {
 			for _, p := range long {
 				queries = append(queries, []string{p.op + "count", p.pattern, p.path})
 			}
-			answers := askSpring(t, fullBoot(line), queries)
+			askSpring := springQueries(t, fullBoot(line))
+			answers := askSpring(queries)
 			if err := security.UseVersion(line.security); err != nil {
 				t.Fatal(err)
 			}

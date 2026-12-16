@@ -133,7 +133,7 @@ func TestLookupScanIsCurrent(t *testing.T) {
 			}
 			sort.Strings(jars)
 			cp := filepath.Join(filepath.Dir(jars[0]), "*")
-			cmd := exec.Command(filepath.Join(home, "bin", "java"), append([]string{"-cp", cp, filepath.Join("testdata", "lookups", "LookupScan.java")}, jars...)...)
+			cmd := exec.Command(filepath.Join(home, "bin", "java"), append([]string{"-XX:TieredStopAtLevel=1", "-cp", cp, filepath.Join("testdata", "lookups", "LookupScan.java")}, jars...)...)
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr
 			got, err := cmd.Output()

@@ -7,8 +7,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -24,10 +26,22 @@ import (
 // Spring Security line it claims (6.5, 7.0, 7.1, 7.2).
 var allBoots = []string{"3.5.16", "4.0.2", "4.1.2", "4.2.0"}
 
+// Share only the installed paths for one test process. Every JVM still
+// reads the actual jars. The gate starts a new process on every run.
+var recorderPaths = struct {
+	sync.Mutex
+	byVersion map[string][]string
+}{byVersion: make(map[string][]string)}
+
 // recorderClasspath is the class path of the recorder built for a Boot
 // line, without the recorder's own jar: real Spring.
 func recorderClasspath(t *testing.T, boot string) []string {
 	t.Helper()
+	recorderPaths.Lock()
+	defer recorderPaths.Unlock()
+	if cp, ok := recorderPaths.byVersion[boot]; ok {
+		return slices.Clone(cp)
+	}
 	lib, err := sectest.RecorderLib(filepath.Join("testdata", "recorder"), boot)
 	if err != nil {
 		t.Fatal(err)
@@ -42,6 +56,11 @@ func recorderClasspath(t *testing.T, boot string) []string {
 			cp = append(cp, j)
 		}
 	}
+	if len(cp) == 0 {
+		t.Fatalf("no Spring jars for Boot %s in %s", boot, lib)
+	}
+	t.Logf("installed recorder for Boot %s (%d jars)", boot, len(cp))
+	recorderPaths.byVersion[boot] = slices.Clone(cp)
 	return cp
 }
 

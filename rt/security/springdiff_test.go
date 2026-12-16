@@ -16,10 +16,9 @@ import (
 	"github.com/marcelocantos/jago/rt/security/sectest"
 )
 
-// askSpring answers queries with real Spring of a Boot line: each query
-// is an operation and its string arguments (testdata/diff/src/diff/Diff.java
-// lists the operations); each answer is what Spring returned.
-func askSpring(t *testing.T, boot string, queries [][]string) []string {
+// Compile the driver once for this test and Boot line. Each batch
+// still starts a new JVM, including the second batch of encoder queries.
+func springQueries(t *testing.T, boot string) func([][]string) []string {
 	t.Helper()
 	home, err := jdk.Home()
 	if err != nil {
@@ -29,48 +28,52 @@ func askSpring(t *testing.T, boot string, queries [][]string) []string {
 	work := t.TempDir()
 	classes := filepath.Join(work, "classes")
 	srcs, _ := filepath.Glob(filepath.Join("testdata", "diff", "src", "diff", "*.java"))
-	args := append([]string{"-proc:none", "-nowarn", "-d", classes, "-cp", cp}, srcs...)
+	args := append([]string{"-J-XX:TieredStopAtLevel=1", "-proc:none", "-nowarn", "-d", classes, "-cp", cp}, srcs...)
 	if out, err := exec.Command(filepath.Join(home, "bin", "javac"), args...).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, out)
 	}
-	in := filepath.Join(work, "queries.txt")
-	var b strings.Builder
-	for _, q := range queries {
-		for i, f := range q {
-			if i > 0 {
-				b.WriteByte('\t')
+	return func(queries [][]string) []string {
+		t.Helper()
+		work := t.TempDir()
+		in := filepath.Join(work, "queries.txt")
+		var b strings.Builder
+		for _, q := range queries {
+			for i, f := range q {
+				if i > 0 {
+					b.WriteByte('\t')
+				}
+				b.WriteString(sectest.QuoteJava(f))
 			}
-			b.WriteString(sectest.QuoteJava(f))
+			b.WriteByte('\n')
 		}
-		b.WriteByte('\n')
-	}
-	if err := os.WriteFile(in, []byte(b.String()), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	outFile := filepath.Join(work, "answers.txt")
-	cmd := exec.Command(filepath.Join(home, "bin", "java"), "-Xss8m", "-Dfile.encoding=UTF-8", "-cp", classes+string(os.PathListSeparator)+cp, "diff.Diff", in, outFile)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("java: %v\n%.4000s", err, out)
-	}
-	f, err := os.Open(outFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	var answers []string
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
-	for sc.Scan() {
-		v, err := sectest.ParseJavaLiteral(sc.Text())
+		if err := os.WriteFile(in, []byte(b.String()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		outFile := filepath.Join(work, "answers.txt")
+		cmd := exec.Command(filepath.Join(home, "bin", "java"), "-Xss8m", "-Dfile.encoding=UTF-8", "-cp", classes+string(os.PathListSeparator)+cp, "diff.Diff", in, outFile)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("java: %v\n%.4000s", err, out)
+		}
+		f, err := os.Open(outFile)
 		if err != nil {
 			t.Fatal(err)
 		}
-		answers = append(answers, v)
+		defer f.Close()
+		var answers []string
+		sc := bufio.NewScanner(f)
+		sc.Buffer(make([]byte, 1<<20), 1<<24)
+		for sc.Scan() {
+			v, err := sectest.ParseJavaLiteral(sc.Text())
+			if err != nil {
+				t.Fatal(err)
+			}
+			answers = append(answers, v)
+		}
+		if len(answers) != len(queries) {
+			t.Fatalf("Spring answered %d of %d queries", len(answers), len(queries))
+		}
+		return answers
 	}
-	if len(answers) != len(queries) {
-		t.Fatalf("Spring answered %d of %d queries", len(answers), len(queries))
-	}
-	return answers
 }
 
 // diffSeed is the generators' seed: JAGO_SECURITY_DIFF_SEED, else a

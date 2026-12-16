@@ -76,7 +76,8 @@ func (c *classFiles) fetchOne(names []string) {
 	if err != nil {
 		c.t.Fatal(err)
 	}
-	args := []string{"-J-Duser.language=en", "-J-Duser.country=US", "-p", "-s", "-cp", strings.Join(c.cp, string(os.PathListSeparator))}
+	// The reader exits after one batch. Avoid optimizing its JVM for long runs.
+	args := []string{"-J-XX:TieredStopAtLevel=1", "-J-Duser.language=en", "-J-Duser.country=US", "-p", "-s", "-cp", strings.Join(c.cp, string(os.PathListSeparator))}
 	for _, n := range names {
 		args = append(args, strings.ReplaceAll(n, "/", "."))
 	}

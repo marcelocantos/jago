@@ -113,7 +113,8 @@ func diffPasswordLine(t *testing.T, line bootLine) {
 			encodeQ = append(encodeQ, []string{"encode", e, p})
 		}
 	}
-	encoded := askSpring(t, boot, encodeQ)
+	askSpring := springQueries(t, boot)
+	encoded := askSpring(encodeQ)
 	made := map[string][]string{} // encoder -> stored values Spring made
 	madeFor := map[string]string{}
 	for i, q := range encodeQ {
@@ -183,7 +184,7 @@ func diffPasswordLine(t *testing.T, line bootLine) {
 	for _, q := range qs {
 		matchQ = append(matchQ, []string{"match", q.encoder, q.raw, q.stored})
 	}
-	answers := askSpring(t, boot, matchQ)
+	answers := askSpring(matchQ)
 	if err := security.UseVersion(line.security); err != nil {
 		t.Fatal(err)
 	}

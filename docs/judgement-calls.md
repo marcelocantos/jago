@@ -3377,3 +3377,35 @@ changes is cheap. A new javap diagnostic format can require a parser
 update. The seven-minute floor estimates the critical path from prior
 runs. It does not establish an end-to-end saving or equivalence of
 the full seeded-fault set.
+
+## J70. Budget the real Spring checks without shrinking them (🎯T21)
+
+**Question.** How much of the security suite's cost can be removed
+without replacing a comparison with a cached answer? cv 4547 timed out
+in the uncached gate. In cv 4568 the Boot 4.2 HTTP replay compared
+1,211 exchanges across 26 configurations, with 16 container replies.
+Of 24.44 sampled CPU seconds, 22.55 were in bcrypt. Keep the work and
+the full encoder matrix. Neither a lower cost nor a cached authentication
+answer would exercise the original path. Keep the ten-minute timeout.
+
+**Choice.** Reuse the recorder installation paths per exact version for
+one test process, and compile the differential driver once per test and
+Boot line. Each query batch still runs in a fresh JVM. Limit JIT work
+in short-lived javap, javac and lookup scanner processes. Leave the
+differential JVM and production code alone. The comparison for setup
+cost is the same four tests as cv 4570 (lookup scan, model probe, path
+differential and translator probe), 152.92 user and 18.21 system seconds
+on the previous code. Machine load and Gradle daemon work limit how
+closely a process timing predicts gate time.
+
+**Gate.** Run the whole security package uncached before the other
+packages so a prior Go result cannot stand in for the external jars.
+Enumerate the remainder with go list and preserve its error status.
+This costs a fresh security run on warm gates and sacrifices overlap
+with unrelated packages. Build the existing ledger fixture first for
+clean checkouts. Print the measured revision and tree, withhold success
+on dirty or changed checkouts and reject diagnostic security selectors.
+A clean git tree alone does not attest external inputs. 🎯T21 still needs
+independent jar replacement and removal controls. Reversing the test
+setup changes is cheap. Restoring cached security passes would require
+a key covering the external inputs.

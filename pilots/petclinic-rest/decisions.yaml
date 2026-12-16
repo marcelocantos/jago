@@ -37,181 +37,181 @@ decisions:
       reason: Holds only when no SecurityFilterChain bean exists; the application declares one under petclinic.security.enable=true (BasicAuthenticationConfig) and under false (DisableSecurityConfig). Sound only with petclinic.security.enable constrained to the values that register a chain (key:petclinic.security.enable).
     - id: key:petclinic.security.enable
       kind: constrain
-      fingerprint: 3f40919443fdc2d92c835c982fe83708941623922c3938e6ff888e2e2b869f73
+      fingerprint: a48566aac17b6765e3b54785364f2349b15902b9af6d1a94be202a0655da157b
       answer:
         allowed:
             - "true"
-      by: generator maker (Claude Opus 5.5)
+      by: closure relevance (Grok 4.7)
       reason: The reference configuration enables security. Unset or any value but true and false registers no SecurityFilterChain, which would make the DefaultServletWebSecurityCondition assertion false and the binary serve without its filter chain; false registers DisableSecurityConfig, whose code is not converted. Enforced at startup.
     - id: op:* /
       kind: keep-on-java
-      fingerprint: 16ec6399249bfcceb7f2f7b61fc8d757c99a6d5d0b3f52f29a996c5035f5ae6e
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 8371391ae2b776fe8ba6631adcecf8864bf53a9f85973ee106678370bce055be
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/servlet/http/HttpServletResponse'
     - id: op:DELETE /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: 0e26e490dc57dbfbee80cb5d6e93922e6a9a2b874be8015efa90a6af9b0ae969
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 098e44ed5c76f20086f373cdb566ab25d724b82fe4971828417fe92a0a8d0806
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: 4413c3f811b1d8c57e82e121ae651f2286aa821f36957849f3f4c67fe630cd9b
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: d5766de98c57f92f5237b780d15c84bc0e9aea86141a56ccc49fd6dac061dc1c
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:DELETE /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: a4b778f7fb6efd70c7e1f501578fc7268acab02ebe0bb8ffd544f744697a6ea2
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 5a0ee63377358dc665078339c92f4b5f4f4d83c747d5add9e959456bcd9becc3
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: e4ed7a55830c8c3210670a28b197eb5a76e26b2ed1367972093da23f5373d3db
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: c2821b2a50dd72581842a6adce5912563a754e0052e22e67ddaba9e6cbbab855
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: c90d71313b55b27dceef4dd768629276f5346bb37cdd56ef5fc7e234d50656dd
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 3268c77f3a85412acf96da9498b59565f5ce18036da738efb60b91d627f75eb0
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:DELETE /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: 3f3f0ffe8f945ea01824b52efeb9a39687536ccd94409544c0fbaf2a50f5bc14
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: e1b9b0719954a102ca5b0f369c3a300dc9afc490dd52b1fc72bd6e5f96fcbfdc
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
     - id: op:GET /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: 90f9457ab37f9687df4a71c4212ef9b6a8e963bfb0ab66fceb3211e492f6d06d
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 44e9f6aaed6b60c957ffe27cf688a0f045b9ca47eb0cb7b44307bd8f7647c4c9
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/owners/{ownerId}/pets/{petId}
       kind: keep-on-java
-      fingerprint: 56bb712f02c8c7c076576d04517adab8b5c8d458cf70549c86f6665c72d42a69
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 0b2f20d349a02bf098ff06c9fa0c4f8811e7696fbbe0e02482c9ed5f7072a3bd
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pets
       kind: keep-on-java
-      fingerprint: e1183789a324a562e07b2bf2821bc55d9c3f6d6f95883c430703ce339b9b5d3f
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 0ad796c1b4b13aacf908515cdd916d5906b4f7db3dcb1bd75d51238c2af06313
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: 033766045ba9fc9d10cd9b725cdc4270d8c88c75cfeadbf62e1555e33aa6b7d0
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: ad871ebfe642f066c8e61ffebd9672411550d984bb97dbf020ba43229dbe648c
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pettypes
       kind: keep-on-java
-      fingerprint: 4a3faf43cff791c3d02f42e89bf203aadb7ef34e9ae2c10806770312d95aa9ac
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 94ee37a89fe045f93e99ae7ff15fb61a67f7492cbf0a0b74911ef08c879e0714
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: d8af92000f744825ea720976ed8fa35ee162b23433b3a92a93c4e550442b3022
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 22f6e711023cca0d3f24c0163f2cab39567181a22a124ae4a1f6a32dab3a728e
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/specialties
       kind: keep-on-java
-      fingerprint: 3556e5b07dbef951728841f6ffa79ff64a3d71e439cfa3255144b94e4684b60c
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: bc06dd7575253d5125ab711e1b7e9a9c96825f2bd174595e14bd4025a4ed95ee
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: d0b07617ad6f872b092eef542e30dcd6c2f9bbe96d88781e3e13ae5bed658ba0
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 52071f09080a061221b2d0494f0f79caf040e42a1c0fdec6cf1c9ad2156dd6d4
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/v2/owners
       kind: keep-on-java
-      fingerprint: 9506749d4cbd17f368c4b4559352024d8eddd5b08ed8e8f283d6cbef9b596a2a
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 00effc1145be93c5547aaa8f0b310a76965ba3e5f9aeb1c65e627142e7813884
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type org/springframework/data/domain/Sort'
     - id: op:GET /api/v2/pets
       kind: keep-on-java
-      fingerprint: ae0573708465085302d1eb5b6d219abacc561c98699f0b1f63d07f93df369e8e
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 8cfc55d288075acf769a1ab103f16789317609e05d3b92935f54fee054d5a714
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type org/springframework/data/domain/Sort'
     - id: op:GET /api/vets
       kind: keep-on-java
-      fingerprint: 823368817f13ae135c2233803534ecf4f20cd0bba45aecb84a68f1a935d41c98
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 007984f4e0a8c82d01c6eb4749bf614dedf2e0b73e28f89581436f44301fd10a
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:GET /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: 9b495f08c993479f6065f62a9eab696e0c572d3c3bf62c4137d26843d2249c3e
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: d6ed83ec12f77c9f13ad24f069cf442733d7b510b0a75d481cc2ae129c8ab70f
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:GET /api/visits
       kind: keep-on-java
-      fingerprint: 6e27e8077171fcff3672cf6422f834aff28929b45bf05d54dea8cc3525e0d400
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: e423e48dd1ea5a43abee2dcee711bd6b108950cde16f55d861d5168ac507c6fc
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:GET /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: 87345edd4a65b2ec9f8ab2172150b1ad21e65a8aec2e809e5e47c066f8e4887b
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 8aa36fcc648d2c23db7e1970cea47c7aac2aa7a6dbb9b89ae30995837e088615
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/owners/{ownerId}/pets
       kind: keep-on-java
-      fingerprint: 81df506e93a02d0f01b9601312aa086b37e05575c8c0c8bcab85d43546f1ea22
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 0b51779dc360ddd34463b5fc28d955a0df0119d330835b0809ff9a54872f35c5
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/pettypes
       kind: keep-on-java
-      fingerprint: 04194bc7668be17060d656af9ee7ba453d3736ccad9aa8ca10622f31278dd502
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: c1de4c0cc394fc9c1737e5c6f69356fa8a72c47039cabc897fee134251b05be8
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/specialties
       kind: keep-on-java
-      fingerprint: 9318c4f4ba3cb4950e98a222c73d1afd2afd8bc1048531df732d1e9824fb8da5
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: a66dfc8297a96e2cbbaeaaaec7827401044fdf4f11cf81be7beb6cd52e9c81c7
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/users
       kind: keep-on-java
-      fingerprint: 890e392af699d48cb3471b9ab0a575d49b2452250a1f60b0cceb319bd6d444db
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: db75bad39d30fecb9e484d58edeb15e768440a589c4db8169328214dc1ed8a36
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:POST /api/vets
       kind: keep-on-java
-      fingerprint: 678f4d526cc42f541c0c5a302c280eccccde40d4caccd1edf82de2cbd904a2fa
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 3761bc6bd457509567d035f6bbda9408047dd8abf3e7998f40eca6affcf26b90
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:POST /api/visits
       kind: keep-on-java
-      fingerprint: e08148bd528e019b5eccc2d06090db7dfbe7ef3d24cb7cd14f5f8d8feb7e8741
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: aa0216f2ac5861c0c7bad39a4c8ef5f573f8a7b5a23fb5dd27fc2f9523771f96
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/owners/{ownerId}
       kind: keep-on-java
-      fingerprint: bed7666ab0ed8da0ce160a4a5cbe240a3c738d9d71c74bcbb998396851478eb0
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: cf73ebb800a37d656a015f46428558a11f1bdcb953176b71da5b559d831e9c9f
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/owners/{ownerId}/pets/{petId}
       kind: keep-on-java
-      fingerprint: f9a0ae001b94b558a953fac7391f6e8f5958d99f319129ab83b66c97948234ca
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: dd5ef30e19530f4354c59fecf6eba7b3a598143dfadd2ccd06010070062dba08
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/pets/{petId}
       kind: keep-on-java
-      fingerprint: 6c465390e60c90bb17ea9ba8f7084469f3bcac135e47b958437e525bcd157ac5
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 1aef572bcaa4acce38494e82b1211133ecc58ec29063c4c5c09c618e884cbf03
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/pettypes/{petTypeId}
       kind: keep-on-java
-      fingerprint: f7ea5dbd433f366bf872af22d5fd885b8da5815d9494f80393970812d3347d85
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: 5f5a15378a3fa0f233162b55aa2c056576507a4fc1bae8ec4596675b39f3073a
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/specialties/{specialtyId}
       kind: keep-on-java
-      fingerprint: 1968f1ad29a576c056187d69e9cb50a63e1883d9db5bdc65eeef4bf459c57fc6
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: df1b253c7a5d3f7fe3015cf203e71071ed55ea5d782d9e60bc64ee7c088fd97b
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: op:PUT /api/vets/{vetId}
       kind: keep-on-java
-      fingerprint: d308fd9e0531c3392547e39367e5548e7fed8821910ca1bb01c7008eb8825eda
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: d764b9da2bb3237a3f9e8edf5b7d7b8a5e50265c0598ef9bbee60ffcafc5b4c3
+      by: closure relevance (Grok 4.7)
       reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: op:PUT /api/visits/{visitId}
       kind: keep-on-java
-      fingerprint: 747732695b54abf520c919834a1b9eadd161a7c6fcfb5dfdd9e379bc8e575ae5
-      by: generator maker (Claude Opus 5.5)
+      fingerprint: d3691c088820de7a1aa4686c73e89cb64cd1d7de63a7dfdd63585e2f6bedecc3
+      by: closure relevance (Grok 4.7)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
     - id: participant:org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration#springDocApiVersionCustomizer
       kind: assertion

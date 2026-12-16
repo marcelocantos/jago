@@ -400,7 +400,7 @@ func (c *Class) member(r *reader, method bool) *Member {
 			m.AnnotationDefault = &ev
 		case "Code":
 			if method {
-				m.Code = c.code(body)
+				m.Code = c.code(body, m.Access, m.Descriptor)
 				m.TypeAnnotations = append(m.TypeAnnotations, m.Code.typeAnnotations...)
 				m.Code.typeAnnotations = nil
 			}

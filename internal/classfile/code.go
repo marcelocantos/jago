@@ -27,6 +27,23 @@ type Code struct {
 	// typeAnnotations holds the body's type annotations until the
 	// member takes them over.
 	typeAnnotations []*Annotation
+
+	// SlotEffects maps each entry-parameter slot to what a straight-line
+	// body does with that value. Nil means the body is unproved: a join,
+	// a handler, a wide value, an invokedynamic, a decode failure, or any
+	// other shape the proof does not follow. An empty effect is a
+	// parameter the body ignores. Slot 0 of an instance method is this
+	// and is not a key.
+	SlotEffects map[int]SlotEffect
+}
+
+// SlotEffect is the proved effect of one entry parameter.
+// Escapes means the value is passed into a call, returned, thrown,
+// read through, or stored into something other than a field of this.
+// Stores are the fields it is written to and not otherwise used.
+type SlotEffect struct {
+	Escapes bool
+	Stores  []MemberRef
 }
 
 // Ref is one referring instruction.
@@ -105,7 +122,7 @@ func (st *symStack) popN(n int) {
 
 func (st *symStack) clear() { st.s = st.s[:0] }
 
-func (c *Class) code(r *reader) *Code {
+func (c *Class) code(r *reader, access uint16, desc string) *Code {
 	r.u2() // max_stack
 	r.u2() // max_locals
 	bc := r.bytes(int(r.u4()))
@@ -427,6 +444,11 @@ func (c *Class) code(r *reader) *Code {
 		}
 	})
 	copy(out.Digest[:], h.Sum(nil))
+	// The digest above hashes instructions, not origins. The slot proof
+	// is a second walk over the same bytes and does not change Refs.
+	if len(targets) == 0 {
+		out.SlotEffects = c.proveSlots(bc, access, desc)
+	}
 	return out
 }
 

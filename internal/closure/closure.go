@@ -290,11 +290,35 @@ type walker struct {
 	cross    bool
 	digest   []string
 	tx       bool
+	// live is a field (owner, name, descriptor) a reached method reads.
+	// fields remembers declarations so a read can use the field's type
+	// and annotations. pending holds parameter types proved to be stored
+	// into a field and not otherwise used, until that field is read.
+	live    map[string]bool
+	fields  map[string]*classfile.Member
+	pending map[string][]deferredUse
+}
+
+type deferredUse struct {
+	types []string
+	at    sweep.Where
+}
+
+func (a *Analysis) newWalker() *walker {
+	return &walker{
+		a:       a,
+		seenM:   map[string]bool{},
+		seenC:   map[string]bool{},
+		seenB:   map[string]bool{},
+		live:    map[string]bool{},
+		fields:  map[string]*classfile.Member{},
+		pending: map[string][]deferredUse{},
+	}
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
-	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	w := a.newWalker()
 	if e, ok := a.App.Classes[op.Class]; ok {
 		name, desc := splitMember(op.Method)
 		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
@@ -518,13 +542,13 @@ func (w *walker) class(name string) {
 	}
 	w.annotations(c.Annotations, at)
 	for _, f := range c.Fields {
-		fat := sweep.Where{Class: name, Member: f.Name}
+		// The declaration still changes the class digest. The type is a
+		// use only when a reached method reads the field: an unread
+		// dependency, including one a constructor only stores, does not
+		// run for this operation.
 		fmt.Fprintf(h, "field %s %s %04x %v\n", f.Name, f.Descriptor, f.Access, f.ConstantValue)
 		hashAnnotations(h, f.Annotations)
-		for _, t := range classfile.DescriptorClasses(f.Descriptor) {
-			w.useType(t, fat)
-		}
-		w.annotations(f.Annotations, fat)
+		w.fields[fieldKey(name, f.Name, f.Descriptor)] = f
 	}
 	w.digest = append(w.digest, "C "+name+" "+hex.EncodeToString(h.Sum(nil)))
 	// A kept class that extends or implements a framework type is
@@ -542,7 +566,7 @@ func (w *walker) class(name string) {
 		// Constructors and the static initialiser run whenever the
 		// class is used. Accessors of a data class are called by the
 		// framework (binding, serialisation), so they come too.
-		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
+		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || w.lifecycle(name, m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
 			w.enqueue(name, m)
 		}
 	}
@@ -594,6 +618,170 @@ func renderElement(v classfile.ElementValue) string {
 	return fmt.Sprintf("%v", v.Const)
 }
 
+// lifecycle reports a method the framework runs because of the bean's
+// construction, not because the handler calls it. Destruction is not
+// one of them: an unread dependency's close does not run for this
+// operation. A constructor is already enqueued.
+func (w *walker) lifecycle(class string, m *classfile.Member) bool {
+	if m.Name == "<init>" || m.Name == "<clinit>" {
+		return false
+	}
+	for _, a := range []string{
+		"jakarta/annotation/PostConstruct",
+		"javax/annotation/PostConstruct",
+		"jakarta/inject/Inject",
+		"javax/inject/Inject",
+		"org/springframework/beans/factory/annotation/Autowired",
+	} {
+		if w.a.Ix.Has(m.Annotations, a) {
+			return true
+		}
+	}
+	return m.Name == "afterPropertiesSet" && m.Descriptor == "()V" && w.a.Ix.IsA(class, "org/springframework/beans/factory/InitializingBean")
+}
+
+func fieldKey(owner, name, desc string) string {
+	return owner + "\x00" + name + "\x00" + desc
+}
+
+func splitFieldKey(key string) (owner, name, desc string) {
+	owner, rest, _ := strings.Cut(key, "\x00")
+	name, desc, _ = strings.Cut(rest, "\x00")
+	return owner, name, desc
+}
+
+// useSignature names the types a method's descriptor contributes.
+// A proved body contributes its return type always, and a parameter
+// type only when the value escapes or a field it was stored into is
+// read. An unproved body contributes every descriptor type. A body
+// that did not decode, and a native method, can hide a field read, so
+// every field of the class is then read; a decoded body still names
+// its getfield and getstatic instructions in its refs.
+func (w *walker) useSignature(class string, m *classfile.Member, at sweep.Where) {
+	unproved := m.Code == nil || m.Code.Err != nil || m.Code.SlotEffects == nil
+	if unproved {
+		for _, t := range classfile.DescriptorClasses(m.Descriptor) {
+			w.useType(t, at)
+		}
+		// A decoded body still lists every field read in its refs.
+		// Native code and a body that did not decode do not.
+		if (m.Code != nil && m.Code.Err != nil) || m.Access&classfile.AccNative != 0 {
+			w.liveAllFields(class, at)
+		}
+		return
+	}
+	_, ret := classfile.SplitDescriptor(m.Descriptor)
+	for _, t := range classfile.DescriptorClasses(ret) {
+		w.useType(t, at)
+	}
+	params, _ := classfile.SplitDescriptor(m.Descriptor)
+	slot := 0
+	if m.Access&classfile.AccStatic == 0 {
+		slot = 1
+	}
+	for _, p := range params {
+		types := classfile.DescriptorClasses(p)
+		eff, ok := m.Code.SlotEffects[slot]
+		if p == "J" || p == "D" {
+			slot += 2
+		} else {
+			slot++
+		}
+		if len(types) == 0 {
+			continue
+		}
+		if !ok || eff.Escapes {
+			for _, t := range types {
+				w.useType(t, at)
+			}
+			continue
+		}
+		for _, store := range eff.Stores {
+			w.deferField(store, types, at)
+		}
+	}
+}
+
+func (w *walker) deferField(ref classfile.MemberRef, types []string, at sweep.Where) {
+	key := fieldKey(ref.Owner, ref.Name, ref.Descriptor)
+	if w.live[key] || w.sameFieldLive(ref.Owner, ref.Name, ref.Descriptor) {
+		for _, t := range types {
+			w.useType(t, at)
+		}
+		return
+	}
+	w.pending[key] = append(w.pending[key], deferredUse{types, at})
+}
+
+func (w *walker) sameFieldLive(owner, name, desc string) bool {
+	for key := range w.live {
+		o, n, d := splitFieldKey(key)
+		if n == name && d == desc && (o == owner || w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
+			return true
+		}
+	}
+	return false
+}
+
+func (w *walker) liveField(owner, name, desc string, at sweep.Where) {
+	keys := []string{fieldKey(owner, name, desc)}
+	for key, f := range w.fields {
+		o, n, d := splitFieldKey(key)
+		if f.Name == name && f.Descriptor == desc && o != owner && (w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
+			keys = append(keys, fieldKey(o, n, d))
+		}
+	}
+	for key := range w.pending {
+		o, n, d := splitFieldKey(key)
+		if n == name && d == desc && o != owner && (w.a.Ix.IsA(owner, o) || w.a.Ix.IsA(o, owner)) {
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		w.markLive(key, at)
+	}
+}
+
+func (w *walker) markLive(key string, at sweep.Where) {
+	if w.live[key] {
+		return
+	}
+	w.live[key] = true
+	owner, name, desc := splitFieldKey(key)
+	where := at
+	if where.Class == "" {
+		where = sweep.Where{Class: owner, Member: name}
+	}
+	if f := w.fields[key]; f != nil {
+		for _, t := range classfile.DescriptorClasses(f.Descriptor) {
+			w.useType(t, where)
+		}
+		w.annotations(f.Annotations, where)
+	} else {
+		for _, t := range classfile.DescriptorClasses(desc) {
+			w.useType(t, where)
+		}
+	}
+	pending := w.pending[key]
+	delete(w.pending, key)
+	for _, d := range pending {
+		for _, t := range d.types {
+			w.useType(t, d.at)
+		}
+	}
+}
+
+func (w *walker) liveAllFields(class string, at sweep.Where) {
+	e, ok := w.a.App.Classes[class]
+	if !ok {
+		return
+	}
+	for _, f := range e.Class.Fields {
+		w.liveField(class, f.Name, f.Descriptor, at)
+	}
+}
+
 func (w *walker) method(class string, m *classfile.Member) {
 	at := sweep.Where{Class: class, Member: m.Name + m.Descriptor}
 	h := sha256.New()
@@ -607,9 +795,7 @@ func (w *walker) method(class string, m *classfile.Member) {
 	}
 	w.digest = append(w.digest, "M "+class+"."+m.Name+m.Descriptor+" "+hex.EncodeToString(h.Sum(nil)))
 
-	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
-		w.useType(t, at)
-	}
+	w.useSignature(class, m, at)
 	for _, t := range m.Exceptions {
 		w.useType(t, at)
 	}
@@ -639,20 +825,54 @@ func (w *walker) method(class string, m *classfile.Member) {
 			}
 		case r.Dynamic != nil:
 			if r.Dynamic.Bootstrap < len(c.Bootstrap) {
-				for _, arg := range c.Bootstrap[r.Dynamic.Bootstrap].Args {
+				bm := c.Bootstrap[r.Dynamic.Bootstrap]
+				// The bootstrap's own target is a JDK metafactory for the
+				// invokes the translator already models. A field handle,
+				// on the target or an argument, is a read: the proof
+				// cannot see which fields the bootstrap keeps.
+				if bm.Handle.Ref.Owner != "" && !strings.HasPrefix(bm.Handle.Ref.Descriptor, "(") {
+					w.member(bm.Handle.Ref, true, reachRead, rat)
+				}
+				for _, arg := range bm.Args {
 					if mh, ok := arg.(classfile.MethodHandle); ok {
-						w.member(mh.Ref, true, rat)
+						w.member(mh.Ref, true, reachOfHandle(mh.Ref), rat)
 					}
 				}
 			}
 		case r.Member.Owner != "":
-			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
+			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, reachOfRef(r), rat)
 		}
 	}
 }
 
+// How a reference uses its target. A field write is not a read: the
+// stored value's type stays unused until something reads the field.
+const (
+	reachCall = iota
+	reachRead
+	reachWrite
+)
+
+func reachOfRef(r *classfile.Ref) int {
+	switch r.Op {
+	case classfile.OpGetfield, classfile.OpGetstatic:
+		return reachRead
+	case classfile.OpPutfield, classfile.OpPutstatic:
+		return reachWrite
+	default:
+		return reachCall
+	}
+}
+
+func reachOfHandle(ref classfile.MemberRef) int {
+	if !strings.HasPrefix(ref.Descriptor, "(") {
+		return reachRead
+	}
+	return reachCall
+}
+
 // member follows a field or method reference.
-func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
+func (w *walker) member(ref classfile.MemberRef, virtual bool, use int, at sweep.Where) {
 	owner := strings.TrimLeft(ref.Owner, "[")
 	if strings.HasPrefix(owner, "L") && strings.HasSuffix(owner, ";") {
 		owner = owner[1 : len(owner)-1]
@@ -660,7 +880,10 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	if w.a.kept[owner] {
 		w.class(owner)
 		if !strings.HasPrefix(ref.Descriptor, "(") {
-			return // a field
+			if use == reachRead {
+				w.liveField(owner, ref.Name, ref.Descriptor, at)
+			}
+			return
 		}
 		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
 		if f != nil {
@@ -671,7 +894,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			// (an application repository interface extending Spring
 			// Data's): the use is of that framework member.
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
-				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, reachCall, at)
 			}
 		}
 		if virtual {
@@ -771,7 +994,7 @@ type Root struct {
 // cross-cutting code is added; the result's Operation carries only the
 // name given.
 func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
-	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	w := a.newWalker()
 	for _, r := range roots {
 		if _, ok := a.App.Classes[r.Class]; !ok {
 			w.block(Blocker{Kind: BlockMissing, Name: r.Class + "." + r.Method, Where: sweep.Where{Class: r.Class}})

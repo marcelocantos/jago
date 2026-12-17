@@ -504,6 +504,9 @@ func TestRefuseUnsupported(t *testing.T) {
 				return
 			}
 			if file == "Inherited" {
+				if !strings.Contains(w.Denied["/page"], "CustomPage") {
+					t.Error(w.Denied)
+				}
 				if !strings.Contains(w.Denied["/disjunction"], "JPQL requires scalar equality") || !strings.Contains(w.Denied["/native"], "NativeJpaQuery") {
 					t.Fatal(w.Denied)
 				}

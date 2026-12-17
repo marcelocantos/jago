@@ -54,3 +54,12 @@ class UnmodelledCtrl {
     @GetMapping("/native")
     public java.util.List<Recording> raw(@RequestParam("v") String v) { return rows.nativeRead(v); }
 }
+
+@org.springframework.boot.jackson.JacksonComponent
+class CustomPage extends tools.jackson.databind.ValueSerializer<org.springframework.data.domain.PageImpl<?>> {
+    @Override
+    public void serialize(org.springframework.data.domain.PageImpl<?> page, tools.jackson.core.JsonGenerator generator,
+                          tools.jackson.databind.SerializationContext context) {
+        generator.writeString("custom");
+    }
+}

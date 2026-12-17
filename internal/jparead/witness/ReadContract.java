@@ -34,6 +34,22 @@ final class ReadContract {
         }
     }
 
+    // Jackson resolves annotations from interfaces and superclasses as
+    // well as the concrete type. Include Object even for interface roots.
+    static void hierarchy(Class<?> type,java.util.function.Consumer<Class<?>> inspect) {
+        var seen=new HashSet<Class<?>>();
+        var queue=new ArrayDeque<Class<?>>();
+        queue.add(type);
+        queue.add(Object.class);
+        while (!queue.isEmpty()) {
+            var c=queue.remove();
+            if (!seen.add(c)) continue;
+            inspect.accept(c);
+            if (c.getSuperclass()!=null) queue.add(c.getSuperclass());
+            Collections.addAll(queue,c.getInterfaces());
+        }
+    }
+
     static void session(ApplicationContext ctx, SessionFactoryImplementor factory) {
         var env=ctx.getEnvironment();
         check(env.getProperty("server.servlet.context-path","").isEmpty()

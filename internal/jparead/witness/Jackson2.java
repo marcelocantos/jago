@@ -11,15 +11,46 @@ class JsonProperties {
     JsonProperties(ApplicationContext ctx) { mapper = ctx.getBean(ObjectMapper.class); }
     static String encode(Object data) throws Exception { return new ObjectMapper().writeValueAsString(data); }
 
-    boolean directPages() {
-        return mapper.getSerializationConfig().findMixInClassFor(org.springframework.data.domain.PageImpl.class)==null;
+    void checkHierarchy(Class<?> type) {
+        var cfg=mapper.getSerializationConfig();
+        ReadContract.hierarchy(type,c->{
+            ReadWitness.require(cfg.findMixInClassFor(c)==null,"unsupported Jackson mix-in on "+c.getName());
+            ReadWitness.require(com.fasterxml.jackson.annotation.JsonInclude.Value.empty().equals(cfg.getDefaultPropertyInclusion(c)),
+                "unsupported Jackson inclusion on "+c.getName());
+        });
+    }
+
+    void bean(Class<?> type) throws Exception {
+        checkHierarchy(type);
+        var actual=mapper.getSerializerProviderInstance().findValueSerializer(type).getClass().getName();
+        ReadWitness.require(actual.equals("com.fasterxml.jackson.databind.ser.BeanSerializer"),
+            "unsupported Jackson serializer "+actual+" on "+type.getName());
+    }
+
+    void directPages() throws Exception {
+        for (var type:List.of(org.springframework.data.domain.PageImpl.class,
+                org.springframework.data.domain.PageRequest.class,org.springframework.data.domain.Sort.class)) {
+            bean(type);
+            properties(type);
+        }
+    }
+
+    List<com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition> properties(Class<?> type) {
+        var desc = mapper.getSerializationConfig().introspect(mapper.constructType(type));
+        var properties=desc.findProperties();
+        for (var p:properties) {
+            if (p.couldSerialize()) ReadWitness.require(com.fasterxml.jackson.annotation.JsonInclude.Value.empty().equals(p.findInclusion()),
+                "unsupported Jackson inclusion on "+type.getName()+"."+p.getName());
+        }
+        return properties;
     }
 
     Map<String,Method> getters(Class<?> type) throws Exception {
         var cfg=mapper.getSerializationConfig();
         var provider=mapper.getSerializerProviderInstance();
-        ReadWitness.require(cfg.getDefaultPropertyInclusion(type).equals(com.fasterxml.jackson.annotation.JsonInclude.Value.empty())
-            && cfg.getPropertyNamingStrategy()==null && cfg.findMixInClassFor(type)==null
+        bean(type);
+        for (var container:List.of(ArrayList.class,HashMap.class)) checkHierarchy(container);
+        ReadWitness.require(cfg.getPropertyNamingStrategy()==null
             && cfg.getAnnotationIntrospector().getClass().getName().equals("com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair")
             && mapper.getClass().getName().equals("com.fasterxml.jackson.databind.ObjectMapper"),
             "unsupported Jackson inclusion, naming, mixin or introspection");
@@ -37,18 +68,18 @@ class JsonProperties {
                 "Spring Data Geo Mixins","org.springframework.data.web.config.SpringDataJacksonConfiguration$PageModule")
                 .contains(module),"unsupported Jackson module "+module);
         }
-        for (var t0:List.of(type,String.class,Integer.class,Boolean.class,Long.class)) {
+        for (var t0:List.of(String.class,Integer.class,Boolean.class,Long.class)) {
+            checkHierarchy(t0);
             var actual=provider.findValueSerializer(t0).getClass().getName();
             String expected=t0==String.class?"std.StringSerializer":
                 t0==Boolean.class?"std.BooleanSerializer":
                 t0==Long.class?"std.NumberSerializers$LongSerializer":
-                t0==Integer.class?"std.NumberSerializers$IntegerSerializer":"BeanSerializer";
+                "std.NumberSerializers$IntegerSerializer";
             ReadWitness.require(actual.equals("com.fasterxml.jackson.databind.ser."+expected),
                 "unsupported Jackson serializer "+actual);
         }
-        var desc = mapper.getSerializationConfig().introspect(mapper.constructType(type));
         var result = new TreeMap<String,Method>();
-        for (var p : desc.findProperties()) {
+        for (var p : properties(type)) {
             if (!p.couldSerialize()) continue;
             ReadWitness.require(p.getGetter()!=null, "field-only JSON property " + p.getName());
             result.put(p.getName(), p.getGetter().getAnnotated());

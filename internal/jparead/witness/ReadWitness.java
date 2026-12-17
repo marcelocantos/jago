@@ -484,8 +484,9 @@ public class ReadWitness {
         } else if (page) {
             require(required && info.isBaseClassMethod(m) && key(m).equals("findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;")
                 && (rel==null || rel.lazy) && !derived && !declared,"unsupported paginated findAll");
-            require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct")
-                && json.directPages(),"unsupported page serialization");
+            require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct"),
+                "unsupported page serialization");
+            json.directPages();
             kind="page";
         } else if (one || size || multiple || optional) {
             require(info.isBaseClassMethod(m) && key(m).equals("findById(Ljava/lang/Object;)Ljava/util/Optional;")

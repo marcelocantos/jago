@@ -245,6 +245,44 @@ class Api {
 	}
 }
 
+func TestTwoBootClassesWithoutStartClassAreUncertain(t *testing.T) {
+	dir := t.TempDir()
+	classes := filepath.Join(dir, "classes")
+	compileSources(t, classes, map[string]string{
+		"example/App.java": `package example;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+@SpringBootApplication
+public class App { public static void main(String[] args) {} }
+`,
+		"other/Other.java": `package other;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+@SpringBootApplication
+public class Other { public static void main(String[] args) {} }
+`,
+	})
+	files := map[string]string{}
+	filepath.WalkDir(classes, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".class") {
+			return nil
+		}
+		rel, _ := filepath.Rel(classes, p)
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		files["BOOT-INF/classes/"+filepath.ToSlash(rel)] = string(data)
+		return nil
+	})
+	jar := filepath.Join(dir, "app.jar")
+	if err := writeZip(jar, files); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := assess(tryOptions{Path: jar})
+	if err == nil || rep.Status != "incomplete" || !strings.Contains(rep.Diagnostic, "ownership") {
+		t.Fatalf("err=%v status=%s diag=%s", err, statusOf(rep), diagOf(rep))
+	}
+}
+
 func TestLibControllerOwnershipIsUncertain(t *testing.T) {
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")

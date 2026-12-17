@@ -93,6 +93,9 @@ const (
 // application whose start class was read. Zero operations is a
 // complete result only when this stage returns nothing.
 func applicationGaps(app *appjar.App) []Gap {
+	if _, hasManifest := manifestStart(app); !hasManifest && len(bootClasses(app)) > 1 {
+		return []Gap{{Stage: stageApp, Reason: "more than one @SpringBootApplication and no Start-Class; application ownership was not determined"}}
+	}
 	main, ok := startClass(app)
 	if !ok {
 		return []Gap{{Stage: stageApp, Reason: "not a Spring Boot application (no @SpringBootApplication class and no readable Start-Class). Zero operations would not be an analysis."}}
@@ -106,19 +109,37 @@ func applicationGaps(app *appjar.App) []Gap {
 	return nil
 }
 
-func startClass(app *appjar.App) (string, bool) {
-	if mf, ok := app.Resources["META-INF/MANIFEST.MF"]; ok {
-		text := strings.ReplaceAll(strings.ReplaceAll(string(mf), "\r\n", "\n"), "\n ", "")
-		for _, line := range strings.Split(text, "\n") {
-			if v, ok := strings.CutPrefix(line, "Start-Class:"); ok {
-				return strings.ReplaceAll(strings.TrimSpace(v), ".", "/"), true
-			}
+func manifestStart(app *appjar.App) (string, bool) {
+	mf, ok := app.Resources["META-INF/MANIFEST.MF"]
+	if !ok {
+		return "", false
+	}
+	text := strings.ReplaceAll(strings.ReplaceAll(string(mf), "\r\n", "\n"), "\n ", "")
+	for _, line := range strings.Split(text, "\n") {
+		if v, ok := strings.CutPrefix(line, "Start-Class:"); ok {
+			return strings.ReplaceAll(strings.TrimSpace(v), ".", "/"), true
 		}
 	}
+	return "", false
+}
+
+func bootClasses(app *appjar.App) []string {
+	var out []string
 	for _, n := range app.AppClasses() {
 		if isBootClass(app, n) {
-			return n, true
+			out = append(out, n)
 		}
+	}
+	return out
+}
+
+func startClass(app *appjar.App) (string, bool) {
+	if main, ok := manifestStart(app); ok {
+		return main, true
+	}
+	boots := bootClasses(app)
+	if len(boots) == 1 {
+		return boots[0], true
 	}
 	return "", false
 }
@@ -142,6 +163,9 @@ func isBootClass(app *appjar.App, name string) bool {
 // outside the application archive but inside the scan are a gap: they
 // may be routes, and this stage does not decide that they are not.
 func ownership(app *appjar.App, ix *spring.Index) (pkgs []string, gaps []Gap) {
+	if _, hasManifest := manifestStart(app); !hasManifest && len(bootClasses(app)) > 1 {
+		return nil, []Gap{{Stage: stageOwnership, Reason: "more than one @SpringBootApplication and no Start-Class; application ownership was not determined"}}
+	}
 	main, ok := startClass(app)
 	if !ok || app.Classes[main] == nil {
 		return nil, []Gap{{Stage: stageOwnership, Subject: main, Reason: "application ownership was not determined: the start class was not read"}}

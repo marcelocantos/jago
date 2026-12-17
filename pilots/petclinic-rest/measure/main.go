@@ -24,6 +24,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -197,8 +198,17 @@ func measure(p participant, jar, jarSum, javaHome, omitJar, oracle, suite, stand
 	logf, err := os.Create(filepath.Join(dir, "oracle.log"))
 	fatal(err)
 	cmd.Stdout, cmd.Stderr = logf, logf
-	_ = cmd.Run() // 1 is differences, 2 could not judge: the report tells
+	// 0 is no difference, 1 differences, 2 could not judge: the report
+	// tells those apart. Any other end (a crash, a kill, no oracle) leaves
+	// no verdict, whatever report is in the directory.
+	oracleErr := cmd.Run()
 	logf.Close()
+	if oracleErr != nil {
+		var ee *exec.ExitError
+		if !errors.As(oracleErr, &ee) || ee.ExitCode() < 0 || ee.ExitCode() > 2 {
+			os.Remove(reportFile)
+		}
+	}
 
 	report := map[string]any{}
 	if data, err := os.ReadFile(reportFile); err == nil {

@@ -285,15 +285,11 @@ public class Other { public static void main(String[] args) {} }
 	}
 }
 
-func TestLibControllerOwnershipIsUncertain(t *testing.T) {
+func TestNestedControllerWithoutPackageDirectoryAgainstJVM(t *testing.T) {
+	fixture := newSpringFixture(t)
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
-	compileSources(t, classes, map[string]string{
-		"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
-`,
+	fixture.compile(t, classes, map[string]string{
 		"example/Extra.java": `package example;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -304,26 +300,19 @@ public class Extra {
 `,
 	})
 	lib := filepath.Join(dir, "mod.jar")
+	// ZIP class members do not imply that the package directory is a resource.
 	if err := zipDir(lib, classes, map[string]string{"example/Extra.class": "example/Extra.class"}); err != nil {
 		t.Fatal(err)
 	}
-	jar := filepath.Join(dir, "app.jar")
-	extra := annotationLibs(t)
-	extra["BOOT-INF/lib/mod.jar"] = lib
-	if err := bootJar(jar, "example.App", classes, map[string]string{"BOOT-INF/classes/example/App.class": filepath.Join(classes, "example", "App.class")}, extra); err != nil {
-		t.Fatal(err)
+	jar := fixture.jar(t, "example.App", map[string]string{"example/App.java": moduleWitness("/from-lib", "")},
+		nil, map[string]string{"BOOT-INF/lib/mod.jar": lib})
+	jvm, err := fixture.boot(t, jar, "example.App", []string{lib})
+	if err != nil || !strings.Contains(jvm, "RESULT=404 ") || strings.Contains(jvm, "GET [/from-lib]") {
+		t.Fatalf("JVM registered a controller without a scannable package root: %v\n%s", err, jvm)
 	}
 	rep, err := assess(tryOptions{Path: jar})
-	if err == nil || rep.Status != "incomplete" {
-		t.Fatalf("err=%v status=%s\n%s", err, statusOf(rep), renderTry(rep))
-	}
-	if !strings.Contains(strings.ToLower(rep.Diagnostic), "ownership") && !strings.Contains(rep.Diagnostic, "Extra") {
-		t.Fatal(rep.Diagnostic)
-	}
-	for _, op := range rep.Operations {
-		if op.WouldConvert {
-			t.Fatalf("convertible while ownership is uncertain: %s", op.Name)
-		}
+	if err != nil || rep.Status != "complete" || len(rep.Operations) != 0 {
+		t.Fatalf("Jago disagrees with the JVM's empty application inventory: %v\n%s", err, renderTry(rep))
 	}
 }
 

@@ -10,5 +10,8 @@ GOPROXY = off
 !refusals: quick
     go test -tags jpa_journey -count=1 -run TestRefuseUnsupported -v ./pilots/petclinic
 
-!vets: refusals
-    go test -tags jpa_journey -count=1 -timeout 12m -parallel 4 -run TestStandaloneJPA -v ./pilots/petclinic
+# -parallel 8 (cv 5149, same 79 results and 43 caught faults at 4, 8 and
+# 16): 561s at 4, 334s at 8, 284s at 16. 8 keeps about four cores busy;
+# 16 saves 50s more for twice the JVMs and databases on a shared machine.
+!vets [needs: cpu=4]: refusals
+    go test -tags jpa_journey -count=1 -timeout 12m -parallel 8 -run TestStandaloneJPA -v ./pilots/petclinic

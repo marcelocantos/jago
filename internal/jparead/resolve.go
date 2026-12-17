@@ -96,6 +96,26 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		if r.View == nil && (app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil) {
 			return nil, fmt.Errorf("%s: missing witnessed entity", path)
 		}
+		if g := r.Graph; g != nil {
+			if w.Tables[strings.ReplaceAll(g.Root.ClassName, "/", ".")] != g.Root.Table {
+				return nil, fmt.Errorf("%s: root table differs from the repository model", path)
+			}
+			var missing func(n *jpa.GraphNode) bool
+			missing = func(n *jpa.GraphNode) bool {
+				if app.Classes[n.ClassName] == nil {
+					return true
+				}
+				for _, a := range n.Attrs {
+					if a.Join != nil && missing(a.Join) {
+						return true
+					}
+				}
+				return n.Plural != nil && missing(&n.Plural.Element)
+			}
+			if missing(&g.Root) {
+				return nil, fmt.Errorf("%s: missing witnessed entity", path)
+			}
+		}
 		if err := match(app, ops, r); err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
 		}
@@ -179,12 +199,24 @@ func fields(e jpa.Entity) ([]string, error) {
 	return cols, nil
 }
 
-func validateView(view *jpa.View) error {
+// validateView admits value slots only for the given model paths, each
+// with a measured escape table.
+func validateView(view *jpa.View, values map[string]bool) error {
 	if len(view.Parts) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil {
 		return fmt.Errorf("missing view parts or message bundle")
 	}
+	if err := validateEscapes(view); err != nil {
+		return err
+	}
 	for _, part := range view.Parts {
+		if part.Kind != "value" && part.Escape != "" {
+			return fmt.Errorf("unexpected escape on %s", part.Kind)
+		}
 		switch part.Kind {
+		case "value":
+			if !values[part.Value] || view.Escapes[part.Escape] == nil {
+				return fmt.Errorf("unresolved view value %s", part.Value)
+			}
 		case "text", "link":
 		case "message":
 			for _, bundle := range view.Messages {
@@ -205,15 +237,18 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		if r.View != nil || r.ErrorView.Status != 406 || r.Effects.Locale == "" || len(r.Params) != 0 {
 			return empty, fmt.Errorf("invalid error view")
 		}
-		if err := validateView(r.ErrorView); err != nil {
+		if err := validateView(r.ErrorView, nil); err != nil {
 			return empty, err
 		}
 	}
+	if r.Graph != nil {
+		return resolveGraph(r)
+	}
 	if r.View != nil {
-		if r.Kind != "view" || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" {
+		if r.Kind != "view" || len(r.ErrorViews) != 0 || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" {
 			return empty, fmt.Errorf("invalid static view plan")
 		}
-		return jpa.Read{Route: r}, validateView(r.View)
+		return jpa.Read{Route: r}, validateView(r.View, nil)
 	}
 	if !routePath(r) || r.Controller == "" || r.Handler == "" || r.Repository == "" || r.Call == "" {
 		return empty, fmt.Errorf("not a fixed GET with a repository receiver")
@@ -376,7 +411,12 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 		return fmt.Errorf("expected one mapped GET")
 	}
 	controller, repo := app.Classes[r.Controller], app.Classes[r.Repository]
-	if r.View != nil && controller != nil {
+	if g := r.Graph; g != nil {
+		repo = app.Classes[g.Repository]
+		if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
+			return fmt.Errorf("missing controller or repository")
+		}
+	} else if r.View != nil && controller != nil {
 		return nil
 	}
 	if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
@@ -413,6 +453,12 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 		if !exact(r.Controller, r.Handler, "org/springframework/http/ResponseEntity", method, classfile.OpInvokestatic, 1) {
 			return fmt.Errorf("response invocation mismatch")
 		}
+	}
+	if g := r.Graph; g != nil {
+		if !exact(r.Controller, g.Factory, g.Repository, g.Call, classfile.OpInvokeinterface, 1) {
+			return fmt.Errorf("model factory invocation mismatch")
+		}
+		return nil
 	}
 	caller, dispatch, want := r.Controller, r.Handler, 1
 	if svc := r.Service; svc != nil {

@@ -151,11 +151,134 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         }
     }
 
+    public GraphRead.Graph graph(ReadWitness witness,ReadExtensions extensions,Class<?> controller,String path) throws Exception {
+        form=EmptyForm.resolve(controller,extensions);
+        var graph=new GraphRead(witness).lookup(controller,form.factory(),form.name(),path);
+        for (String field:form.fields())
+            ReadWitness.require(graph.root().attrs().stream().anyMatch(a->a.property().equals(field) && a.join()==null
+                && a.type().equals(String.class.getName())),"form property "+field+" is not a mapped text column");
+        ReadWitness.require(graph.root().className().equals(ReadWitness.owner(form.factory().getReturnType())),"form type differs from the loaded entity");
+        return graph;
+    }
+
+    // Every BMP character except NUL and surrogates, then one astral one.
+    static final String ALL;
+    static {
+        var b=new StringBuilder();
+        for (char c=1;c!=0;c++) if (!Character.isSurrogate(c)) b.append(c);
+        ALL=b.append("\ud83d\ude00").toString();
+    }
+    static final String SAMPLE=" !\"#$%&'()*+,-./09:;<=>?@AZ[\\]^_`az{|}~\t\n\r\u00a0\u00eb\u00df\u20ac\u03b1\u2211\u732b\ud83d\ude00";
+
+    static String escape(String value,Map<String,String> table) {
+        var b=new StringBuilder();
+        value.codePoints().forEach(cp->{
+            String c=new String(Character.toChars(cp));
+            b.append(table.getOrDefault(c,c));
+        });
+        return b.toString();
+    }
+
+    // Replace message and link markers by their identity. Thymeleaf may
+    // resolve a slot that a branch then discards, so numbering differs.
+    String canonical(String layout) {
+        return Pattern.compile(prefix+"(\\d+)X").matcher(layout).replaceAll(r->{
+            var slot=slots.get(Integer.parseInt(r.group(1))-1);
+            return java.util.regex.Matcher.quoteReplacement("\0"+slot.kind()+"\0"+slot.value()+"\0");
+        });
+    }
+    static String canonical(ReadWitness.ViewPart part) { return "\0"+part.kind()+"\0"+part.value()+"\0"; }
+
+    // Form values are symbolic. Each loaded property is a marker in the
+    // first render. A second render with every character measures how
+    // that output context escapes, through Spring's and Thymeleaf's own
+    // code. Nulls and a sample string then verify the result.
+    public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name,GraphRead.Graph graph) throws Exception {
+        var ctx=extensions.ctx;
+        ReadWitness.require(form!=null && graph.model().equals(form.name()),"unresolved loaded form");
+        var markers=new TreeMap<String,Object>();
+        var values=new TreeMap<String,String>();
+        var all=new TreeMap<String,Object>();
+        for (String f:form.fields()) {
+            String marker=prefix+"V"+values.size()+"X";
+            values.put(marker,form.name()+"."+f);
+            markers.put(f,marker);
+            all.put(f,ALL);
+        }
+        var symbolic=compile(extensions,name,form.model(ctx,markers,false),values);
+        slots.clear();
+        String measured=canonical(render(name,form.model(ctx,all,false)));
+        var parts=new ArrayList<ReadWitness.ViewPart>();
+        var tables=new LinkedHashMap<Map<String,String>,String>();
+        int pos=0;
+        for (var part:symbolic.parts()) {
+            if (!part.kind().equals("value")) {
+                String expect=part.kind().equals("text")?part.value():canonical(part);
+                ReadWitness.require(measured.startsWith(expect,pos),"unstable template output");
+                pos+=expect.length();
+                parts.add(part);
+                continue;
+            }
+            var table=new TreeMap<String,String>();
+            for (int i=0;i<ALL.length();) {
+                int cp=ALL.codePointAt(i);
+                String c=new String(Character.toChars(cp));
+                i+=c.length();
+                if (cp!='&' && measured.startsWith(c,pos)) { pos+=c.length(); continue; }
+                int end=measured.indexOf(';',pos);
+                ReadWitness.require(measured.startsWith("&",pos) && end>pos && end-pos<12 && cp<0x10000,"unrecognised output escaping");
+                table.put(c,measured.substring(pos,end+1));
+                pos=end+1;
+            }
+            tables.putIfAbsent(table,"e"+tables.size());
+            parts.add(new ReadWitness.ViewPart("value",part.value(),tables.get(table)));
+        }
+        ReadWitness.require(pos==measured.length(),"unstable template output");
+        var escapes=new TreeMap<String,Map<String,String>>();
+        tables.forEach((table,id)->escapes.put(id,table));
+        var view=new ReadWitness.View(0,parts,symbolic.messages(),escapes);
+        var nulls=new TreeMap<String,Object>();
+        var samples=new TreeMap<String,Object>();
+        for (String f:form.fields()) { nulls.put(f,null); samples.put(f,SAMPLE); }
+        for (var sample:List.of(nulls,samples)) {
+            slots.clear();
+            String actual=canonical(render(name,form.model(ctx,sample,false)));
+            var expected=new StringBuilder();
+            for (var part:view.parts()) {
+                switch (part.kind()) {
+                    case "text" -> expected.append(part.value());
+                    case "value" -> {
+                        var v=(String)sample.get(part.value().substring(form.name().length()+1));
+                        expected.append(v==null?"":escape(v,escapes.get(part.escape())));
+                    }
+                    default -> expected.append(canonical(part));
+                }
+            }
+            ReadWitness.require(actual.equals(expected.toString()),"unverified form value rendering");
+        }
+        return view;
+    }
+
+    String render(String name,Map<String,Object> model) {
+        try { return engine.process(name,new Context(Locale.ROOT,model)); }
+        catch (RuntimeException ex) {
+            for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
+            throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);
+        }
+    }
+
+    SpringTemplateEngine engine;
+
     public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception {
         this.status=status;
         var ctx=extensions.ctx;
         form=controller==null ? null : EmptyForm.resolve(controller,extensions);
         if (status!=0) errorDefaults(ctx,status);
+        return compile(extensions,name,status!=0 ? Map.of("status",status) : form==null ? Map.of() : form.model(ctx),Map.of());
+    }
+
+    ReadWitness.View compile(ReadExtensions extensions,String name,Map<String,Object> model,Map<String,String> values) throws Exception {
+        var ctx=extensions.ctx;
         var actual=ctx.getBean(SpringTemplateEngine.class);
         var view=ctx.getBean(ThymeleafViewResolver.class);
         ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
@@ -167,22 +290,19 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             "unsupported Thymeleaf configuration");
         resolver=(SpringResourceTemplateResolver)actual.getTemplateResolvers().iterator().next();
         resources=ctx.getBean("mvcResourceUrlProvider",ResourceUrlProvider.class);
-        var engine=new SpringTemplateEngine();
+        engine=new SpringTemplateEngine();
         engine.setTemplateResolver(this);
         engine.setLinkBuilder(this);
         engine.setMessageResolver(this);
-        String layout;
-        try { layout=engine.process(name,new Context(Locale.ROOT,status!=0 ? Map.of("status",status) : form==null ? Map.of() : form.model(ctx))); }
-        catch (RuntimeException ex) {
-            for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
-            throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);
-        }
+        String layout=render(name,model);
         var parts=new ArrayList<ReadWitness.ViewPart>();
-        var match=Pattern.compile(prefix+"(\\d+)X").matcher(layout);
+        var match=Pattern.compile(prefix+"V?(\\d+)X").matcher(layout);
         int offset=0;
         while (match.find()) {
             if (offset<match.start()) parts.add(new ReadWitness.ViewPart("text",layout.substring(offset,match.start())));
-            parts.add(slots.get(Integer.parseInt(match.group(1))-1));
+            var value=values.get(match.group());
+            ReadWitness.require(match.group().contains("V")==(value!=null),"unknown template marker");
+            parts.add(value!=null ? new ReadWitness.ViewPart("value",value) : slots.get(Integer.parseInt(match.group(1))-1));
             offset=match.end();
         }
         if (offset<layout.length()) parts.add(new ReadWitness.ViewPart("text",layout.substring(offset)));

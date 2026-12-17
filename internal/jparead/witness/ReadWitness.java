@@ -61,7 +61,8 @@ public class ReadWitness {
         List<String> types = new ArrayList<>();
         List<Label> jumps = new ArrayList<>();
         Map<Label,Integer> labels = new HashMap<>();
-        Handle reference;
+        Handle reference, lambda;
+        List<String> indy = new ArrayList<>(), bootstraps = new ArrayList<>();
 
         Body(Method method) throws IOException { this(method.getDeclaringClass(),key(method)); }
         Body(Class<?> c,String member) throws IOException {
@@ -85,9 +86,12 @@ public class ReadWitness {
         public void visitLdcInsn(Object c) { ops.add(LDC); constants.add(c); }
         public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... args) {
             ops.add(INVOKEDYNAMIC);
-            if (h.getOwner().equals("java/lang/invoke/LambdaMetafactory") && h.getName().equals("metafactory")
-                    && args.length == 3 && args[1] instanceof Handle ref && ref.getTag() == H_INVOKEVIRTUAL)
-                reference = ref;
+            indy.add(d);
+            bootstraps.add(h.getOwner() + "." + h.getName());
+            boolean meta = h.getOwner().equals("java/lang/invoke/LambdaMetafactory") && h.getName().equals("metafactory")
+                && args.length == 3 && args[1] instanceof Handle;
+            if (meta) lambda = (Handle)args[1];
+            if (meta && lambda.getTag() == H_INVOKEVIRTUAL) reference = lambda;
         }
         public void visitIntInsn(int op,int v) { ops.add(op); }
         public void visitIincInsn(int slot,int delta) { ops.add(IINC); }
@@ -366,10 +370,21 @@ public class ReadWitness {
         return mapper.describe(this,types,xmlFirst);
     }
 
-    record ViewPart(String kind,String value) {}
-    record View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages) {}
-    interface ViewMapper { View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception; }
-    record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view) {}
+    record ViewPart(String kind,String value,String escape) {
+        ViewPart(String kind,String value) { this(kind,value,""); }
+    }
+    // Escapes maps each measured table name to the characters it replaces.
+    record View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages,Map<String,Map<String,String>> escapes) {
+        View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages) { this(status,parts,messages,Map.of()); }
+    }
+    interface ViewMapper {
+        View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception;
+        // A view whose model factory loads an entity graph by a path variable.
+        GraphRead.Graph graph(ReadWitness witness,ReadExtensions extensions,Class<?> controller,String path) throws Exception;
+        View compile(ReadExtensions extensions,Class<?> controller,String name,GraphRead.Graph graph) throws Exception;
+    }
+    record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view,
+        List<Param> params,GraphRead.Graph graph,Map<String,View> errorViews) {}
 
     static ViewMapper viewCompiler() throws Exception {
         try { return (ViewMapper)Class.forName("ViewCompiler").getDeclaredConstructor().newInstance(); }
@@ -384,9 +399,11 @@ public class ReadWitness {
             var body=new Body(method);
             boolean throwsError=body.is(NEW,DUP,LDC,INVOKESPECIAL,ATHROW) && body.types.equals(List.of("java/lang/RuntimeException"))
                 && body.calls.equals(List.of(new Call("java/lang/RuntimeException","<init>","(Ljava/lang/String;)V")));
+            // A path variable can reach only a proven model factory.
+            boolean variable=path.contains("{");
             require(!jsonOnly && method.getParameterCount()==0 && method.getReturnType()==String.class &&
                 (body.is(LDC,ARETURN) || throwsError) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
-                && c.getInterfaces().length==0 && !path.contains("{"),"view, not a response body: need a constant view name and empty model");
+                && c.getInterfaces().length==0 && !(variable && throwsError),"view, not a response body: need a constant view name and empty model");
             require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
             var extensions=new ReadExtensions(ctx);
             var effects=extensions.resolve(true);
@@ -396,9 +413,26 @@ public class ReadWitness {
                 responseWriter(LinkedHashMap.class,false,List.of());
                 json.errorBody();
             }
+            if (variable) {
+                var compiler=viewCompiler();
+                // The only argument is an Integer path variable. MVC's conversion
+                // service selects no application formatter for that target type.
+                var graph=compiler.graph(this,extensions,c,path);
+                var view=compiler.compile(extensions,c,(String)body.constants.getFirst(),graph);
+                // Conversion failures and the missing row reach Boot's error page.
+                var errors=new TreeMap<String,View>();
+                for (int status:List.of(400,500)) errors.put(Integer.toString(status),viewCompiler().compile(extensions,null,"error",status));
+                responseWriter(LinkedHashMap.class,false,List.of());
+                json.errorBody();
+                ReadContract.controller(ctx,c,effects.roots());
+                // A path variable named in the matched pattern is always
+                // present, so required=false on the factory changes nothing.
+                return new ViewRoute(path,owner(c),key(method),"graph",effects,view,
+                    List.of(new Param(graph.param(),Integer.class.getName(),true,true)),graph,errors);
+            }
             var view=viewCompiler().compile(extensions,c,throwsError ? "error" : (String)body.constants.getFirst(),throwsError ? 500 : 0);
             ReadContract.controller(ctx,c,effects.roots());
-            return new ViewRoute(path,owner(c),key(method),"view",effects,view);
+            return new ViewRoute(path,owner(c),key(method),"view",effects,view,List.of(),null,Map.of());
         }
         Method endpoint=method;
         var receiver=ReadContract.receiver(ctx,c,endpoint,false);

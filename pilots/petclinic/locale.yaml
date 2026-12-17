@@ -33,6 +33,19 @@ cases:
       - request: {name: reset, method: GET, path: '/?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: independent, method: GET, path: /, expect: {status: 200}}
 
+  - name: translated-edit
+    operation: GET /owners/{ownerId}/edit
+    steps:
+      - request:
+          name: language
+          method: GET
+          path: /owners/6/edit?lang=de
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: retained, method: GET, path: /owners/6/edit, headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: reset, method: GET, path: '/owners/6/edit?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: independent, method: GET, path: /owners/6/edit, expect: {status: 200}}
+
   - name: error-json
     operation: GET /oups
     steps:

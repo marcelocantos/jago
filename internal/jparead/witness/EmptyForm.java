@@ -13,7 +13,7 @@ import static org.springframework.asm.Opcodes.*;
 // A no-argument GET receives no form binding. A model factory may initialize
 // a fresh bean when an optional path variable cannot exist on this route.
 // Prove that branch and its initial values without calling application code.
-record EmptyForm(String name,Set<String> fields) {
+record EmptyForm(String name,Set<String> fields,java.lang.reflect.Method factory) {
     static EmptyForm resolve(Class<?> controller,ReadExtensions extensions) throws Exception {
         if (controller.getDeclaredMethods().length==1 && controller.getDeclaredFields().length==0 &&
             new ReadWitness.Body(controller,"<init>()V").is(ALOAD,INVOKESPECIAL,RETURN)) return null;
@@ -61,7 +61,7 @@ record EmptyForm(String name,Set<String> fields) {
                     && b.vars.getFirst()==1 && b.labels.get(b.jumps.getFirst())==6 && b.labels.get(b.jumps.getLast())==14
                     && b.types.getFirst().equals(type) && b.calls.getFirst().equals(new ReadWitness.Call(type,"<init>","()V")),
                     "expected a new form for an absent path variable");
-                result=new EmptyForm(model.name(),properties(m.getReturnType()));
+                result=new EmptyForm(model.name(),properties(m.getReturnType()),m);
                 extensions.account(controller,ReadWitness.key(m));
             } else ReadContract.annotations(m,GetMapping.class,PostMapping.class);
         }
@@ -108,6 +108,14 @@ record EmptyForm(String name,Set<String> fields) {
     // BindStatus and the Spring dialect see an empty binding result. Neither
     // the request nor any form values are sampled from a running endpoint.
     Map<String,Object> model(org.springframework.context.ApplicationContext ctx) {
+        Map<String,Object> values=new TreeMap<>();
+        for (String f:fields) values.put(f,null);
+        return model(ctx,values,true);
+    }
+
+    // A loaded entity has a non-null identifier. Its form values are the
+    // caller's symbolic or sample strings for the same String properties.
+    Map<String,Object> model(org.springframework.context.ApplicationContext ctx,Map<String,Object> values,boolean isNew) {
         ReadWitness.require(!ctx.containsBean("requestDataValueProcessor"),"custom form processor");
         var request=(HttpServletRequest)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{HttpServletRequest.class},
             (proxy,m,args)->switch(m.getName()) {
@@ -116,9 +124,9 @@ record EmptyForm(String name,Set<String> fields) {
                 case "getLocale" -> Locale.ROOT;
                 default -> throw new UnsupportedOperationException("request-dependent form: "+m.getName());
             });
-        Map<String,Object> values=new TreeMap<>();
-        for (String f:fields) values.put(f,null);
-        values.put("new",true);
+        ReadWitness.require(values.keySet().equals(fields),"form values differ from the form properties");
+        values=new TreeMap<>(values);
+        values.put("new",isNew);
         var binding=new org.springframework.validation.MapBindingResult(values,name);
         var model=binding.getModel();
         model.put(SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,

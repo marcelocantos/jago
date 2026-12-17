@@ -80,3 +80,31 @@ cases:
       - DELETE FROM vet_specialties
     steps:
       - request: {name: html, method: GET, path: /oups, headers: {Accept: 'text/html,application/json;q=0.5'}, expect: {status: 500}}
+
+  - name: edit
+    operation: GET /owners/{ownerId}/edit
+    steps: &edit
+      - request: {name: visits, method: GET, path: /owners/6/edit, expect: {status: 200}}
+      - request: {name: multi, method: GET, path: /owners/3/edit, expect: {status: 200}}
+      - request: {name: one, method: GET, path: /owners/1/edit, expect: {status: 200}}
+      - request: {name: hex, method: GET, path: /owners/0x2/edit, expect: {status: 200}}
+      - request: {name: missing, method: GET, path: /owners/9999/edit, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: negative, method: GET, path: /owners/-1/edit, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: invalid, method: GET, path: /owners/abc/edit, headers: {Accept: text/html}, expect: {status: 400}}
+      - request: {name: overflow, method: GET, path: /owners/99999999999/edit, headers: {Accept: text/html}, expect: {status: 400}}
+  - name: edit-changed
+    operation: GET /owners/{ownerId}/edit
+    setup:
+      - UPDATE owners SET first_name = 'Zoë & "猫" ''😀''', last_name = 'O''Brien <West> €', address = NULL, telephone = '' WHERE id = 6
+      - UPDATE owners SET city = NULL, first_name = NULL WHERE id = 3
+      - INSERT INTO owners (id, first_name, last_name, address, city, telephone) VALUES (11, 'No', 'Pets', 'a', 'b', '1')
+      - UPDATE pets SET owner_id = 6 WHERE owner_id IN (1, 2, 3)
+      - INSERT INTO pets (id, name, birth_date, type_id, owner_id) SELECT i, 'p' || i, NULL, 1 + i % 6, 2 FROM generate_series(101, 120) AS i
+      - INSERT INTO visits (pet_id, visit_date, description) SELECT i, '2020-01-01', NULL FROM generate_series(101, 120, 3) AS i
+      - INSERT INTO visits (pet_id, visit_date, description) VALUES (3, NULL, 'x'), (1, '1999-12-31', '<b>')
+    steps:
+      - request: {name: visits, method: GET, path: /owners/6/edit, expect: {status: 200}}
+      - request: {name: nulls, method: GET, path: /owners/3/edit, expect: {status: 200}}
+      - request: {name: empty, method: GET, path: /owners/11/edit, expect: {status: 200}}
+      - request: {name: wide, method: GET, path: /owners/2/edit, expect: {status: 200}}
+      - request: {name: invalid, method: GET, path: /owners/abc/edit, headers: {Accept: text/html}, expect: {status: 400}}

@@ -21,6 +21,7 @@ import (
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/sweep"
 	"github.com/marcelocantos/jago/packs"
+	"github.com/marcelocantos/jago/rt/jpa"
 )
 
 // Blocker kinds.
@@ -289,6 +290,7 @@ type walker struct {
 	witnessed                                                 map[string]bool
 	wrapperType, wrapperGetter                                string
 	declared                                                  bool
+	graph                                                     bool
 	page                                                      bool
 	cached                                                    bool
 	batchOwner, batchField                                    string
@@ -315,6 +317,11 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			w.caller, w.dispatch = r.Controller, r.Handler
 			if r.Service != nil {
 				w.caller, w.dispatch = r.Service.ClassName, r.Service.Method
+			}
+			if g := r.Graph; g != nil {
+				// Spring calls the model factory before the handler; the
+				// factory is the only caller of the witnessed lookup.
+				w.repo, w.call, w.dispatch, w.graph = g.Repository, g.Call, g.Factory, true
 			}
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
 			// JVM descriptors erase generic element types. Keep both
@@ -350,6 +357,27 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 				if f := a.findMethod(r.Repository, name, desc); f != nil {
 					w.enqueue(f.class, f.method)
 				}
+			}
+			if g := r.Graph; g != nil {
+				name, desc := splitMember(g.Factory)
+				if f := a.findMethod(r.Controller, name, desc); f != nil {
+					w.enqueue(f.class, f.method)
+				} else {
+					w.block(Blocker{Kind: BlockMissing, Name: r.Controller + "." + g.Factory, Where: sweep.Where{Class: r.Controller}})
+				}
+				var visit func(n *jpa.GraphNode)
+				visit = func(n *jpa.GraphNode) {
+					w.enqueue(n.ClassName, nil)
+					for _, at := range n.Attrs {
+						if at.Join != nil {
+							visit(at.Join)
+						}
+					}
+					if n.Plural != nil {
+						visit(&n.Plural.Element)
+					}
+				}
+				visit(&g.Root)
 			}
 		}
 	}
@@ -546,7 +574,8 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		declared := w.declared && at.Class == w.repo && at.Member == w.call && (an.TypeName() == "org/springframework/data/jpa/repository/Query" || an.TypeName() == "org/springframework/data/repository/query/Param")
 		wrapper := w.wrapperType != "" && at.Class == w.wrapperType && ((at.Member == "" && an.TypeName() == "jakarta/xml/bind/annotation/XmlRootElement") || (at.Member == w.wrapperGetter && an.TypeName() == "jakarta/xml/bind/annotation/XmlElement"))
 		xml := an.TypeName() == "jakarta/xml/bind/annotation/XmlElement" && w.xmlElements[at.Class+"#"+at.Member]
-		handled := !w.cross && (xml || wrapper || declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
+		factory := w.graph && at.Class == w.caller && at.Member == w.dispatch && an.TypeName() == "org/springframework/web/bind/annotation/ModelAttribute"
+		handled := !w.cross && (xml || wrapper || declared || factory || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
 		if !handled {
 			w.useType(an.TypeName(), at)

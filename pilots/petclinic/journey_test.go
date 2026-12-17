@@ -50,7 +50,7 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
-	if f.name == "field" || f.name == "action" || f.name == "locale" || f.name == "messages" || f.name == "links" {
+	if f.name == "field" || f.name == "action" || f.name == "locale" || f.name == "messages" || f.name == "links" || f.name == "escape" || f.name == "nullvalue" {
 		file = "rt/jpa/view.go"
 	}
 	if f.name == "markup" {
@@ -58,6 +58,9 @@ func variant(t *testing.T, out, dir string, f fault) string {
 	}
 	if f.name == "total" {
 		file = "rt/jpa/page.go"
+	}
+	if strings.HasPrefix(f.name, "graph") {
+		file = "rt/jpa/graph.go"
 	}
 	data, err := os.ReadFile("../../" + file)
 	if err != nil {
@@ -133,7 +136,7 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/oups,/owners/find,/owners/new,/vets,/"
+				paths = "/owners/{ownerId}/edit,/oups,/owners/find,/owners/new,/vets,/"
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
@@ -147,6 +150,13 @@ func TestStandaloneJPA(t *testing.T) {
 					{"markup", "xml.Root, rows", "xml.Root+\"wrong\", rows", "clinic", "http"},
 					{"coldcache", "r.cached.Store(&values)", "r.cached.Store(nil)", "clinic", "sql"},
 					{"batch", "EagerBatches(keys, link.Batch)", "EagerBatches(keys, 1)", "changed", "sql"},
+					{"graphbind", "ps.SetIntArray(1, batch)", "ps.SetIntArray(1, append([]int32{batch[len(batch)-1]}, batch[:len(batch)-1]...))", "edit-changed", "sql"},
+					{"graphbatch", "EagerBatches(keys, set.Batch)", "EagerBatches(keys, set.Batch+1)", "edit-changed", "sql"},
+					{"graphtx", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "edit", "tx"},
+					{"graphmissing", `log.Printf("%s: no %s %d", g.Path, g.Graph.Model, id)`, "_ = log.Printf; g.View.render(w, c, object{g.Graph.Model: object{}}); return", "edit", "http"},
+					{"grapherror", "view := g.ErrorViews[strconv.Itoa(status)]", `view := g.ErrorViews["500"]`, "edit", "http"},
+					{"escape", "b.WriteString(v.escapers[part.Escape].Replace(value))", "b.WriteString(value)", "edit-changed", "http"},
+					{"nullvalue", "case nil:", `case nil: b.WriteString("null")`, "edit-changed", "http"},
 				}
 			} else if name == "roster" {
 				source, err := filepath.Abs("catalog/Roster.java")
@@ -256,8 +266,8 @@ func TestStandaloneJPA(t *testing.T) {
 				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
 			// Keep all 25 original controls (6+11+7+1), plus the Orders
-			// negotiation fault and ten clinic replays. Locale is checked live.
-			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 10}
+			// negotiation fault and seventeen clinic replays. Locale is checked live.
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 17}
 			if len(faults) != expected[name] {
 				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
 			}
@@ -741,7 +751,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 		}
 		result := journey{}
-		for _, scenario := range []string{"locale", "translated"} {
+		for _, scenario := range []string{"locale", "translated", "translated-edit"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
 			var rec struct {
 				HTTP []struct {
@@ -765,7 +775,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 					if id == nil {
 						t.Fatal("wrong session cookie format")
 					}
-					if scenario == "translated" {
+					if strings.HasPrefix(scenario, "translated") {
 						if !bytes.Contains(body, []byte(";jsessionid="+id[1])) {
 							t.Fatal("no rewritten link for session")
 						}
@@ -781,10 +791,13 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		return result
 	}
 	want := record("jvm-session", "jvm", "APP_JAR", jar)
-	translated := want["translated"]
-	if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
-		t.Fatal("JVM did not translate, retain and reset")
+	for _, scenario := range []string{"translated", "translated-edit"} {
+		translated := want[scenario]
+		if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
+			t.Fatalf("JVM did not translate, retain and reset %s", scenario)
+		}
 	}
+	translated := want["translated"]
 	if !maps.Equal(record("go-session", "go", "APP_GO", good), want) {
 		t.Fatal("session responses differ from JVM")
 	}

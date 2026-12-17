@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"maps"
 	"net/http"
 	"slices"
 	"sync/atomic"
@@ -64,9 +65,39 @@ type Effects struct {
 	Roots    []string
 }
 
+// GraphAttr is a scalar column or, with Join, an optional many-to-one
+// whose target columns Hibernate selects in the attribute's position.
+type GraphAttr struct {
+	Property, Column, Type string
+	Join                   *GraphNode
+}
+
+// GraphPlural is an eager one-to-many collection keyed by Key on the
+// element table and ordered by the element column Order.
+type GraphPlural struct {
+	Property, Key, Order string
+	Batch                int
+	Element              GraphNode
+}
+
+type GraphNode struct {
+	ClassName, Table, Alias, ID string
+	Attrs                       []GraphAttr
+	Plural                      *GraphPlural
+}
+
+// Graph is a model attribute loaded by identifier through a controller's
+// model factory. A missing row raises an unhandled exception.
+type Graph struct {
+	Model, Param, Factory, Repository, Call string
+	Root                                    GraphNode
+}
+
 type Route struct {
 	ErrorView                                   *View
 	View                                        *View
+	ErrorViews                                  map[string]*View
+	Graph                                       *Graph
 	XML                                         *XML
 	Effects                                     Effects
 	Path, Controller, Handler, Repository, Call string
@@ -377,7 +408,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 			if status != errorView.Status {
 				return "", "", false
 			}
-			body, language := errorView.content(c)
+			body, language := errorView.content(c, nil)
 			return body, language, true
 		}
 	}
@@ -387,7 +418,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 			response.SendError(int32(r.View.Status), "")
 			return
 		}
-		r.View.render(w, c)
+		r.View.render(w, c, nil)
 		return
 	}
 	// Let MVC handle binding exceptions before entering a transaction.
@@ -477,6 +508,18 @@ type handler func(http.ResponseWriter, *web.Ctx)
 func registerReads(register func(string, string, []string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
 	for _, read := range reads {
+		for _, view := range append([]*View{read.View, read.ErrorView}, slices.Collect(maps.Values(read.ErrorViews))...) {
+			if view != nil {
+				view.compile()
+			}
+		}
+		if read.Graph != nil {
+			g := &graphRead{Read: read, db: db, tm: tm}
+			if err := register(read.Path, read.Handler, nil, g.serve); err != nil {
+				return err
+			}
+			continue
+		}
 		repo := &repository{Read: read, db: db, tm: tm, media: []web.MediaType{web.MediaJSON, web.MediaJSONPlus}}
 		if read.XML != nil {
 			if read.XML.First {

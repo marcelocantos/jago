@@ -583,6 +583,32 @@ unmodelled); spring-petclinic-rest 502, 496, 0, 0, 0, 6 (all from
 registrar variant (`TestT9UnmodelledParticipantIsAQuestion`) asks
 `participant:seed.config.StampRegistrar`.
 
+**Assertions are measured, not reasoned (🎯T29.1).** Three of the sixteen
+petclinic assertions about participants, written from reasoning, were
+refuted when a reviewer booted the real JVM without the participant:
+`entityManagerFactory` (the JDBC profile's JPA transaction manager opens
+an EntityManager on every call, and startup aborts without the factory),
+`methodValidationPostProcessor` (`@Validated` handlers answer a negative
+`@Min` path variable with a 500 `ConstraintViolationException` and no
+row, and with a 201 and an insert without it) and
+`authorizationProxyFactory` (startup aborts). The class is "an assertion
+that a participant does not matter, accepted on a judgement". So an
+assertion on a `participant:` question needs a `measurement` in every
+build, `-provisional` included: the report of `jago-oracle replay` of
+the suite against the original application with the participant's beans
+removed (`pilots/petclinic-rest/measure`), naming the participant and
+what was removed, every case passed, a passed case for each converted
+operation the decision can affect (`decisions.Resolver.MeasurementProblem`).
+A participant whose absence changes an answer or stops the application
+has no passing report, so nothing can assert it away; the three are
+modelled instead, in `packs/participants.yaml`, with the pack that
+reproduces their effect named (rt/web's method validation for
+handlers, rt/jdbc's JPA transaction manager) and the application
+classes that would make them act beyond it
+(`unless_app_annotated`, `web_handlers_covered`). The suite is what
+bounds a measurement, so every handler with a constrained parameter has a
+negative case, and a seeded fault that drops the check is caught on each.
+
 **Not modelled**, and so questions where active: repository registrars
 (they scan for interfaces), the OAuth2 client's registrar and selector,
 `ForwardedHeaderFilter` and `ServerHttpObservationFilter` registrations

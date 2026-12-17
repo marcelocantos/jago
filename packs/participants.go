@@ -115,6 +115,13 @@ type Processor struct {
 	// unmodelled (a question).
 	UnlessAppAnnotated  []string `yaml:"unless_app_annotated"`
 	UnlessAppImplements []string `yaml:"unless_app_implements"`
+	// WebHandlersCovered says that unless_app_annotated does not count a
+	// controller, or an interface that only controllers implement: what
+	// the processor does to their handler methods is implemented by
+	// rt/web (the covering statement says how), and only another bean
+	// carrying the annotation makes the processor act where it does not
+	// reach.
+	WebHandlersCovered bool `yaml:"web_handlers_covered"`
 	// UnlessAppMethodAnnotated names annotation attribute values on an
 	// application method ("org.springframework.context.annotation.Bean.bootstrap":
 	// "BACKGROUND", an enum constant's name or a constant's text) that

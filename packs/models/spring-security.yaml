@@ -616,13 +616,21 @@ types:
     members:
       "<init>()V": {go: "security.NewCsrfTokenRequestAttributeHandler()"}
       setCsrfRequestAttributeName: {go: SetCsrfRequestAttributeName}
-      handle: {go: Handle}
+      # handle(request, response, Supplier<CsrfToken>) is not modelled: the Go
+      # method takes func() CsrfToken, which a java.Supplier does not convert
+      # to. Modelling HttpServletResponse (spring-web.yaml) exposed that; the
+      # framework calls handle, applications do not, and a subclass that
+      # calls super.handle is refused by name.
       resolveCsrfTokenValue: {go: ResolveCsrfTokenValue}
   org/springframework/security/web/csrf/XorCsrfTokenRequestAttributeHandler:
     go: "*security.XorCsrfTokenRequestAttributeHandler"
     members:
       "<init>()V": {go: "security.NewXorCsrfTokenRequestAttributeHandler()"}
-      handle: {go: Handle}
+      # handle(request, response, Supplier<CsrfToken>) is not modelled: the Go
+      # method takes func() CsrfToken, which a java.Supplier does not convert
+      # to. Modelling HttpServletResponse (spring-web.yaml) exposed that; the
+      # framework calls handle, applications do not, and a subclass that
+      # calls super.handle is refused by name.
       resolveCsrfTokenValue: {go: ResolveCsrfTokenValue}
 
   org/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer:

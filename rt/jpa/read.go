@@ -65,6 +65,7 @@ type Effects struct {
 }
 
 type Route struct {
+	View                                        *View
 	XML                                         *XML
 	Effects                                     Effects
 	Path, Controller, Handler, Repository, Call string
@@ -364,6 +365,10 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 	if r.Effects.Locale != "" && !changeLocale(c, r.Effects.Locale) {
 		_, response := c.Servlet()
 		response.SendError(http.StatusInternalServerError, "")
+		return
+	}
+	if r.View != nil {
+		r.View.render(w, c)
 		return
 	}
 	// Let MVC handle binding exceptions before entering a transaction.

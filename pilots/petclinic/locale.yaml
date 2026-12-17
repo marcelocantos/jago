@@ -1,0 +1,34 @@
+name: clinic
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: clinic
+  user: clinic
+  password: clinic
+  init: [schema.sql, data.sql]
+cases:
+  - name: locale
+    operation: GET /vets
+    steps:
+      - request:
+          name: set
+          method: GET
+          path: /vets?lang=de
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: change, method: GET, path: '/vets?lang=fr', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: reset, method: GET, path: '/vets?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: absent, method: GET, path: /vets, expect: {status: 200}}
+
+  - name: translated
+    operation: GET /
+    steps:
+      - request:
+          name: language
+          method: GET
+          path: /?lang=de
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: retained, method: GET, path: /, headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: reset, method: GET, path: '/?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: independent, method: GET, path: /, expect: {status: 200}}

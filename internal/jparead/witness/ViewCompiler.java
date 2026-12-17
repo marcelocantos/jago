@@ -1,0 +1,155 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+import java.util.*;
+import java.util.jar.JarFile;
+import java.util.regex.Pattern;
+import org.attoparser.config.ParseConfiguration;
+import org.attoparser.dom.*;
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.servlet.resource.ResourceUrlProvider;
+import org.thymeleaf.context.*;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
+import org.thymeleaf.templateresolver.*;
+import org.thymeleaf.templatemode.TemplateMode;
+
+// Partial evaluation of a model-free view. Thymeleaf expands the static
+// fragment graph. Links and messages remain symbolic, even on the initial
+// request. There is no servlet request or handler invocation at compile time.
+final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
+        org.thymeleaf.messageresolver.IMessageResolver,org.thymeleaf.linkbuilder.ILinkBuilder {
+    final List<ReadWitness.ViewPart> slots=new ArrayList<>();
+    final Set<String> messages=new TreeSet<>();
+    final String prefix="JAGO"+UUID.randomUUID().toString().replace("-","")+"X";
+    SpringResourceTemplateResolver resolver;
+    ResourceUrlProvider resources;
+
+    public String getName() { return "symbolic"; }
+    public Integer getOrder() { return 1; }
+
+    String slot(String kind,String value) {
+        slots.add(new ReadWitness.ViewPart(kind,value));
+        return prefix+slots.size()+"X";
+    }
+
+    public String buildLink(IExpressionContext ctx,String base,Map<String,Object> params) {
+        ReadWitness.require(base.matches("/[\\w./-]*") && !base.startsWith("//") && !base.contains("..")
+            && (params==null || params.isEmpty()),"unsupported template link");
+        var versioned=resources.getForLookupPath(base);
+        return slot("link",versioned==null ? base : versioned);
+    }
+    public String resolveMessage(ITemplateContext ctx,Class<?> origin,String key,Object[] args) {
+        ReadWitness.require(args==null || args.length==0,"message arguments");
+        messages.add(key);
+        return slot("message",key);
+    }
+    public String createAbsentMessageRepresentation(ITemplateContext ctx,Class<?> origin,String key,Object[] args) {
+        throw new UnsupportedOperationException("unresolved message "+key);
+    }
+
+    // Only fragment arguments can introduce variables. In particular, never
+    // treat request, session or arbitrary model expressions as constants.
+    static void validate(INestableNode node,Set<String> bound) {
+        for (var child:node.getChildren()) if (child instanceof Element e) {
+            var attrs=e.getAttributeMap();
+            var scope=new HashSet<>(bound);
+            var fragment=attrs.get("th:fragment");
+            if (fragment!=null) {
+                ReadWitness.require(fragment.matches("\\w+ *\\(\\w+(, *\\w+)*\\)"),"unknown fragment signature");
+                scope.addAll(Arrays.asList(fragment.substring(fragment.indexOf('(')+1,fragment.length()-1).split(", *")));
+            }
+            ReadWitness.require(!e.getElementName().contains(":") || e.getElementName().equals("th:block"),"unknown template element");
+            for (var a:attrs.entrySet()) {
+                String k=a.getKey(), v=a.getValue();
+                ReadWitness.require(!k.toLowerCase(Locale.ROOT).startsWith("data-th-"),"alternate Thymeleaf syntax");
+                if (!k.toLowerCase(Locale.ROOT).startsWith("th:")) continue;
+                boolean ok=switch(k) {
+                    case "th:fragment" -> true;
+                    case "th:remove" -> v.equals("all");
+                    case "th:replace" -> v.matches("~\\{[\\w/-]* *:: *\\w+ *\\((?:'[- ./\\w]+'|#\\{[\\w.]+\\}|~\\{::\\w+\\}|, *)+\\)\\}");
+                    case "th:href","th:src" -> v.matches("@\\{/[\\w./-]*\\}|@\\{__\\$\\{\\w+\\}__\\}");
+                    case "th:text","th:title","th:insert" -> v.matches("[#$]\\{[\\w.]+\\}");
+                    case "th:class" -> v.matches("[\\w-]+|'[\\w -]+'\\+\\$\\{\\w+\\}|\\$\\{\\w+==\\w+ \\? '[\\w -]+' : '[\\w -]+'\\}");
+                    default -> false;
+                };
+                ReadWitness.require(ok,"unsupported template attribute "+k);
+                var refs=Pattern.compile("(?:\\$\\{|==)([\\w.]+)").matcher(v);
+                while (refs.find()) ReadWitness.require(scope.contains(refs.group(1)),"unbound template variable "+refs.group(1));
+            }
+            validate(e,scope);
+        }
+    }
+
+    public TemplateResolution resolveTemplate(org.thymeleaf.IEngineConfiguration cfg,String owner,String name,Map<String,Object> attrs) {
+        ReadWitness.require(name.matches("[\\w/-]+"),"non-literal view");
+        var resolved=resolver.resolveTemplate(cfg,owner,name,attrs);
+        ReadWitness.require(resolved!=null && resolved.getTemplateMode()==TemplateMode.HTML &&
+            !resolved.getUseDecoupledLogic(),"unsupported template resolver");
+        try (var in=resolved.getTemplateResource().reader()) {
+            var w=new java.io.StringWriter();
+            in.transferTo(w);
+            String src=w.toString();
+            ReadWitness.require(!src.contains("[[") && !src.contains("[(") && !src.contains("<!--"),"inline template expression or comment");
+            validate(new DOMMarkupParser(ParseConfiguration.htmlConfiguration()).parse(src),Set.of());
+        } catch (java.io.IOException | org.attoparser.ParseException ex) {
+            throw new UnsupportedOperationException("cannot read template "+name,ex);
+        }
+        return resolved;
+    }
+
+    public ReadWitness.View compile(ApplicationContext ctx,String name) throws Exception {
+        var actual=ctx.getBean(SpringTemplateEngine.class);
+        var view=ctx.getBean(ThymeleafViewResolver.class);
+        ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
+            && view.getTemplateEngine()==actual && view.getStaticVariables().isEmpty()
+            && view.getViewNames()==null && view.getExcludedViewNames()==null
+            && actual.getDialects().size()==1 && actual.getDialects().iterator().next().getClass()==org.thymeleaf.spring6.dialect.SpringStandardDialect.class
+            && actual.getTemplateResolvers().size()==1 && actual.getTemplateResolvers().iterator().next().getClass()==SpringResourceTemplateResolver.class
+            && actual.getLinkBuilders().size()==1 && actual.getLinkBuilders().iterator().next().getClass()==org.thymeleaf.linkbuilder.StandardLinkBuilder.class,
+            "unsupported Thymeleaf configuration");
+        resolver=(SpringResourceTemplateResolver)actual.getTemplateResolvers().iterator().next();
+        resources=ctx.getBean("mvcResourceUrlProvider",ResourceUrlProvider.class);
+        var engine=new SpringTemplateEngine();
+        engine.setTemplateResolver(this);
+        engine.setLinkBuilder(this);
+        engine.setMessageResolver(this);
+        String layout;
+        try { layout=engine.process(name,new Context(Locale.ROOT)); }
+        catch (RuntimeException ex) {
+            for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
+            throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);
+        }
+        var parts=new ArrayList<ReadWitness.ViewPart>();
+        var match=Pattern.compile(prefix+"(\\d+)X").matcher(layout);
+        int offset=0;
+        while (match.find()) {
+            if (offset<match.start()) parts.add(new ReadWitness.ViewPart("text",layout.substring(offset,match.start())));
+            parts.add(slots.get(Integer.parseInt(match.group(1))-1));
+            offset=match.end();
+        }
+        if (offset<layout.length()) parts.add(new ReadWitness.ViewPart("text",layout.substring(offset)));
+
+        String base=ctx.getEnvironment().getProperty("spring.messages.basename","messages");
+        ReadWitness.require(base.matches("[\\w/-]+") && ctx.getBean("messageSource").getClass()==
+            org.springframework.context.support.ResourceBundleMessageSource.class,"custom message source");
+        var locales=new TreeSet<>(List.of("","en"));
+        try (var jar=new JarFile(System.getProperty("app.jar"))) {
+            String stem="BOOT-INF/classes/"+base+"_";
+            for (var file:jar.stream().map(java.util.jar.JarEntry::getName).filter(n->n.startsWith(stem)).toList()) {
+                var s=file.substring(stem.length());
+                ReadWitness.require(s.matches("[a-z]{2,3}\\.properties"),"regional or custom message bundle");
+                locales.add(s.substring(0,s.indexOf('.')));
+            }
+        }
+        var bundles=new TreeMap<String,Map<String,String>>();
+        for (String language:locales) {
+            var bundle=new TreeMap<String,String>();
+            for (String key:messages) bundle.put(key,org.unbescape.html.HtmlEscape.escapeHtml4Xml(
+                ctx.getMessage(key,null,Locale.forLanguageTag(language))));
+            bundles.put(language,bundle);
+        }
+        return new ReadWitness.View(parts,bundles);
+    }
+}

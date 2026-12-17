@@ -82,14 +82,13 @@ func changeLocale(c *web.Ctx, param string) bool {
 			return false
 		}
 	}
-	const key = "org.springframework.web.servlet.i18n.SessionLocaleResolver"
 	if session := request.GetSession(value != ""); session != nil {
 		if value == "" {
-			session.RemoveAttribute(key + ".LOCALE")
+			session.RemoveAttribute(localeKey + ".LOCALE")
 		} else {
-			session.SetAttribute(key+".LOCALE", value)
+			session.SetAttribute(localeKey+".LOCALE", value)
 		}
-		session.RemoveAttribute(key + ".TIME_ZONE")
+		session.RemoveAttribute(localeKey + ".TIME_ZONE")
 	}
 	return true
 }

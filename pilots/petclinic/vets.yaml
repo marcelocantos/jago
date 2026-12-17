@@ -30,3 +30,16 @@ cases:
       - INSERT INTO vets (id, first_name, last_name) SELECT i, 'B', i::text FROM generate_series(101,119) AS i
       - INSERT INTO vet_specialties (vet_id, specialty_id) VALUES (101, 1), (101, 3), (119, 2)
     steps: *formats
+
+  - name: home
+    operation: GET /
+    steps:
+      - request: {name: html, method: GET, path: /, headers: {Accept: text/html}, expect: {status: 200}}
+      - request: {name: json, method: GET, path: /, headers: {Accept: application/json}, expect: {status: 200}}
+  - name: home-changed
+    operation: GET /
+    setup:
+      - DELETE FROM vet_specialties
+    steps:
+      - request: {name: default, method: GET, path: /, expect: {status: 200}}
+      - request: {name: language, method: GET, path: /, headers: {Accept-Language: de}, expect: {status: 200}}

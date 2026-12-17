@@ -150,8 +150,10 @@ final class ReadExtensions {
         }
         if (noArguments) for (var formatter:ctx.getBeansOfType(org.springframework.format.Formatter.class).values())
             unusedFormatter(formatter.getClass());
-        if (caffeine) for (var c:ctx.getBeansWithAnnotation(org.springframework.cache.annotation.EnableCaching.class).values())
-            unusedJCacheFactory(c.getClass());
+        var manager=ctx.getBeanProvider(org.springframework.cache.CacheManager.class).getIfUnique();
+        if (manager!=null && manager.getClass().getName().equals("org.springframework.cache.caffeine.CaffeineCacheManager"))
+            for (var c:ctx.getBeansWithAnnotation(org.springframework.cache.annotation.EnableCaching.class).values())
+                unusedJCacheFactory(c.getClass());
         return new Effects(locale,caffeine,roots);
     }
 }

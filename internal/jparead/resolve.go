@@ -84,10 +84,10 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	caches := map[string]string{}
 	ops := (&spring.Index{App: app}).Operations()
 	for path, r := range w.Routes {
-		if w.Tables[strings.ReplaceAll(r.Root.ClassName, "/", ".")] != r.Root.Table {
+		if r.View == nil && w.Tables[strings.ReplaceAll(r.Root.ClassName, "/", ".")] != r.Root.Table {
 			return nil, fmt.Errorf("%s: root table differs from the repository model", path)
 		}
-		if app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil {
+		if r.View == nil && (app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil) {
 			return nil, fmt.Errorf("%s: missing witnessed entity", path)
 		}
 		if err := match(app, ops, r); err != nil {
@@ -175,6 +175,25 @@ func fields(e jpa.Entity) ([]string, error) {
 
 func resolve(r jpa.Route) (jpa.Read, error) {
 	var empty jpa.Read
+	if r.View != nil {
+		if r.Kind != "view" || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" || len(r.View.Parts) == 0 || r.View.Messages["en"] == nil {
+			return empty, fmt.Errorf("invalid static view plan")
+		}
+		for _, part := range r.View.Parts {
+			switch part.Kind {
+			case "text", "link":
+			case "message":
+				for _, bundle := range r.View.Messages {
+					if _, ok := bundle[part.Value]; !ok {
+						return empty, fmt.Errorf("missing message %s", part.Value)
+					}
+				}
+			default:
+				return empty, fmt.Errorf("unknown view part %s", part.Kind)
+			}
+		}
+		return jpa.Read{Route: r}, nil
+	}
 	if !routePath(r) || r.Controller == "" || r.Handler == "" || r.Repository == "" || r.Call == "" {
 		return empty, fmt.Errorf("not a fixed GET with a repository receiver")
 	}
@@ -326,7 +345,7 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 			if r.JSONOnly != slices.Equal(op.Produces, []string{"application/json"}) || (!r.JSONOnly && len(op.Produces) > 0) {
 				return fmt.Errorf("response media mismatch")
 			}
-			if op.Class != r.Controller || op.Method != r.Handler || !op.Body {
+			if op.Class != r.Controller || op.Method != r.Handler || op.Body == (r.View != nil) {
 				return fmt.Errorf("handler mismatch")
 			}
 			count++
@@ -336,6 +355,9 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 		return fmt.Errorf("expected one mapped GET")
 	}
 	controller, repo := app.Classes[r.Controller], app.Classes[r.Repository]
+	if r.View != nil && controller != nil {
+		return nil
+	}
 	if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
 		return fmt.Errorf("missing controller or repository")
 	}

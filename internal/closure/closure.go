@@ -337,15 +337,19 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			w.wrapperType, w.wrapperGetter = r.WrapperType, r.WrapperGetter
 			w.declared = r.Kind == "jpql"
 			w.cached = r.Cache != ""
-			w.enqueue(r.Root.ClassName, nil)
+			if r.Root.ClassName != "" {
+				w.enqueue(r.Root.ClassName, nil)
+			}
 			if r.Relation != nil {
 				w.batchOwner = r.Root.ClassName
 				_, w.batchField, _ = strings.Cut(r.Relation.Role, strings.ReplaceAll(w.batchOwner, "/", ".")+".")
 				w.enqueue(r.Relation.Child.ClassName, nil)
 			}
-			name, desc := splitMember(r.Call)
-			if f := a.findMethod(r.Repository, name, desc); f != nil {
-				w.enqueue(f.class, f.method)
+			if r.Call != "" {
+				name, desc := splitMember(r.Call)
+				if f := a.findMethod(r.Repository, name, desc); f != nil {
+					w.enqueue(f.class, f.method)
+				}
 			}
 		}
 	}

@@ -362,11 +362,29 @@ public class ReadWitness {
         return mapper.describe(this,types,xmlFirst);
     }
 
-    Route resolve(String path, Method method, boolean jsonOnly) throws Exception {
+    record ViewPart(String kind,String value) {}
+    record View(List<ViewPart> parts, Map<String,Map<String,String>> messages) {}
+    interface ViewMapper { View compile(ApplicationContext ctx,String name) throws Exception; }
+    record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view) {}
+
+    Object resolve(String path, Method method, boolean jsonOnly) throws Exception {
         require(supportedSession, "need open-in-view off, no lazy loads outside transactions or second-level cache");
         Class<?> c = method.getDeclaringClass();
-        require(AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) ||
-            AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class), "view, not a response body");
+        if (!AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) &&
+            !AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class)) {
+            var body=new Body(method);
+            require(!jsonOnly && method.getParameterCount()==0 && method.getReturnType()==String.class &&
+                body.is(LDC,ARETURN) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
+                && c.getDeclaredMethods().length==1 && c.getDeclaredFields().length==0 && c.getInterfaces().length==0
+                && new Body(c,"<init>()V").is(ALOAD,INVOKESPECIAL,RETURN),"view, not a response body: need a constant view name and empty model");
+            require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
+            var effects=new ReadExtensions(ctx).resolve(true);
+            require(!effects.locale().isEmpty(),"unresolved view locale");
+            ViewMapper compiler;
+            try { compiler=(ViewMapper)Class.forName("ViewCompiler").getDeclaredConstructor().newInstance(); }
+            catch (ClassNotFoundException e) { throw new UnsupportedOperationException("unmeasured view engine"); }
+            return new ViewRoute(path,owner(c),key(method),"view",effects,compiler.compile(ctx,(String)body.constants.getFirst()));
+        }
         Method endpoint=method;
         var receiver=ReadContract.receiver(ctx,c,endpoint,false);
         boolean inside=receiver.transactional();
@@ -617,7 +635,7 @@ public class ReadWitness {
         try (var ctx=SpringApplication.run(Class.forName(main),args)) {
             var witness=new ReadWitness(ctx);
             var mvc=ctx.getBean("requestMappingHandlerMapping",RequestMappingHandlerMapping.class);
-            var routes=new TreeMap<String,Route>();
+            var routes=new TreeMap<String,Object>();
             var denied=new TreeMap<String,String>();
             for (var entry:mvc.getHandlerMethods().entrySet()) {
                 var mapping=entry.getKey();

@@ -8,9 +8,11 @@ package petclinic_test
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -47,6 +49,9 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
+	if f.name == "locale" || f.name == "messages" || f.name == "links" {
+		file = "rt/jpa/view.go"
+	}
 	if f.name == "markup" {
 		file = "rt/jpa/mvc.go"
 	}
@@ -127,10 +132,12 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/vets"
+				paths = "/vets,/"
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
+					{"messages", "bundle[part.Value]", "bundle[part.Value]+\"!\"", "home", "http"},
+					{"links", "b.WriteString(part.Value + suffix)", "b.WriteString(\"/wrong\" + suffix)", "home", "http"},
 					{"format", "c.SelectResponseMedia(r.media)", "web.MediaJSON", "clinic", "http"},
 					{"markup", "xml.Root, rows", "xml.Root+\"wrong\", rows", "clinic", "http"},
 					{"coldcache", "r.cached.Store(&values)", "r.cached.Store(nil)", "clinic", "sql"},
@@ -186,7 +193,7 @@ func TestStandaloneJPA(t *testing.T) {
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres")
 			facts := filepath.Join(work, "mapping.json")
 			out := filepath.Join(work, "candidate")
-			if name == "roster" || name == "clinic" {
+			if name == "roster" {
 				run(t, "", nil, 0, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, jar)
 			}
 			refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", blocked, "-out", out, jar)
@@ -237,10 +244,10 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 			}
 			good := filepath.Join(work, "read.bin")
-			if name == "roster" || name == "clinic" {
+			if name == "roster" {
 				run(t, out, nil, 0, "go", "build", "-o", good, ".")
 			} else {
-				good = buildReads(t, work, cli, jar, facts, len(strings.Split(paths, ",")))
+				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
 			bins := map[string]string{}
 			for _, f := range faults {
@@ -266,6 +273,12 @@ func TestStandaloneJPA(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
+			}
+			if name == "clinic" {
+				t.Run("locale", func(t *testing.T) {
+					t.Parallel()
+					localeJourney(t, work, jar, out, good, oracle)
+				})
 			}
 			// One isolated database and one operation per recording group.
 			// A fault replays only the operation it is designed to change.
@@ -302,6 +315,9 @@ func TestStandaloneJPA(t *testing.T) {
 					t.Fatal(err)
 				}
 				group := strings.ReplaceAll(strings.TrimPrefix(path, "/"), "/", "_")
+				if group == "" {
+					group = "root"
+				}
 				suite := filepath.Join(work, group+".yaml")
 				if err := os.WriteFile(suite, data, 0600); err != nil {
 					t.Fatal(err)
@@ -359,7 +375,14 @@ func TestStandaloneJPA(t *testing.T) {
 	}
 }
 
-func buildReads(t *testing.T, work, cli, jar, facts string, want int) string {
+func buildReads(t *testing.T, work, cli, jar, facts string, paths []string, clinic bool) string {
+	want, total := len(paths), len(paths)+1
+	if clinic {
+		total = 17
+		if err := os.Symlink(jar, filepath.Join(work, "fixture", "app.jar")); err != nil {
+			t.Fatal(err)
+		}
+	}
 	t.Helper()
 	manifest := filepath.Join(work, "jago.yaml")
 	plan := filepath.Join(work, "plan.json")
@@ -395,17 +418,19 @@ go_module: generated
 		Identity  string `json:"build_identity"`
 	}
 	data, err := os.ReadFile(plan)
-	if err != nil || json.Unmarshal(data, &p) != nil || len(p.Questions) != 1 || p.Questions[0].ID != "op:GET /unsupported" {
+	if err != nil || json.Unmarshal(data, &p) != nil || len(p.Questions) != total-want {
 		t.Fatalf("unexpected questions %s", data)
 	}
 	dec := filepath.Join(work, "decisions.yaml")
-	write(dec, `schema: 1
-decisions:
-  - id: op:GET /unsupported
-    kind: keep-on-java
-    by: test
-    reason: Unsupported declared query
-    fingerprint: `+p.Questions[0].Fingerprint+"\n")
+	var decisions strings.Builder
+	decisions.WriteString("schema: 1\ndecisions:\n")
+	for _, q := range p.Questions {
+		if (!clinic && q.ID != "op:GET /unsupported") || !strings.HasPrefix(q.ID, "op:") || slices.Contains(paths, strings.TrimPrefix(q.ID, "op:GET ")) {
+			t.Fatal(q)
+		}
+		decisions.WriteString("  - id: " + q.ID + "\n    kind: keep-on-java\n    by: test\n    reason: Unsupported operation\n    fingerprint: " + q.Fingerprint + "\n")
+	}
+	write(dec, decisions.String())
 	t.Log(run(t, work, nil, 0, cli, "build", "-plan", plan, manifest))
 	bin := filepath.Join(work, "candidate", "bin", "read")
 	data, err = os.ReadFile(plan)
@@ -424,11 +449,11 @@ decisions:
 				Converts bool `json:"would_convert"`
 			}
 		}
-		if json.Unmarshal([]byte(raw), &report) != nil || report.Version != 1 || report.Totals.Count != expected || len(report.Operations) != want+1 {
+		if json.Unmarshal([]byte(raw), &report) != nil || report.Version != 1 || report.Totals.Count != expected || len(report.Operations) != total {
 			t.Fatal(raw)
 		}
 		for _, op := range report.Operations {
-			if op.Converts != (expected > 0 && op.Name != "GET /unsupported") {
+			if op.Converts != (expected > 0 && slices.Contains(paths, strings.TrimPrefix(op.Name, "GET "))) {
 				t.Fatal(op)
 			}
 		}
@@ -584,4 +609,72 @@ func TestRefuseUnsupported(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Cookie values are intentionally random. Compare each live response with
+// the JVM after asserting the cookie format, the exact ID in rewritten URLs,
+// and that returning and independent clients receive no replacement cookie.
+func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
+	t.Helper()
+	suite := filepath.Join(work, "locale.yaml")
+	copyInput(t, "locale.yaml", suite)
+	type response struct{ media, language, body string }
+	type journey map[string][4]response
+	record := func(name, stand, key, app string) journey {
+		dir := filepath.Join(work, name)
+		run(t, "", []string{key + "=" + app}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
+		result := journey{}
+		for _, scenario := range []string{"locale", "translated"} {
+			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
+			var rec struct {
+				HTTP []struct {
+					Status  int
+					Headers map[string]string
+					Body    struct{ Value any }
+				}
+			}
+			if err != nil || json.Unmarshal(data, &rec) != nil || len(rec.HTTP) != 4 {
+				t.Fatal("invalid locale recording")
+			}
+			var steps [4]response
+			for i, r := range rec.HTTP {
+				cookie := r.Headers["Set-Cookie"]
+				body, err := json.Marshal(r.Body.Value)
+				if err != nil || r.Status != 200 {
+					t.Fatal("locale response failed")
+				}
+				if i == 0 {
+					id := regexp.MustCompile("^JSESSIONID=([A-F0-9]{32}); Path=/; HttpOnly$").FindStringSubmatch(cookie)
+					if id == nil {
+						t.Fatal("wrong session cookie format")
+					}
+					if scenario == "translated" {
+						if !bytes.Contains(body, []byte(";jsessionid="+id[1])) {
+							t.Fatal("no rewritten link for session")
+						}
+						body = bytes.ReplaceAll(body, []byte(";jsessionid="+id[1]), []byte(";jsessionid=ID"))
+					}
+				} else if cookie != "" || bytes.Contains(body, []byte(";jsessionid=")) {
+					t.Fatal("unexpected session issuance")
+				}
+				steps[i] = response{r.Headers["Content-Type"], r.Headers["Content-Language"], string(body)}
+			}
+			result[scenario] = steps
+		}
+		return result
+	}
+	want := record("jvm-session", "jvm", "APP_JAR", jar)
+	translated := want["translated"]
+	if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
+		t.Fatal("JVM did not translate, retain and reset")
+	}
+	if !maps.Equal(record("go-session", "go", "APP_GO", good), want) {
+		t.Fatal("session responses differ from JVM")
+	}
+	f := fault{name: "locale", from: ".(string); ok {", to: ".(string); ok && session.IsNew() {"}
+	wrong := record("lost-session", "go", "APP_GO", variant(t, out, work, f))
+	if wrong["translated"][1].language != "en" || wrong["translated"][1].body == translated[1].body {
+		t.Fatal("lost locale escaped comparison")
+	}
+	t.Log("locale fault caught on returning client")
 }

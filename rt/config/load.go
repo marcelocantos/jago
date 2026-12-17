@@ -68,6 +68,21 @@ type PackagedProperty struct {
 	IsString   bool
 }
 
+// PackagedPropertyKeys lists keys across all packaged documents in input order.
+func PackagedPropertyKeys(data []byte, yaml bool) ([]string, error) {
+	docs, err := PackagedPropertyDocuments(data, yaml)
+	if err != nil {
+		return nil, err
+	}
+	var keys []string
+	for _, doc := range docs {
+		for _, property := range doc {
+			keys = append(keys, property.Key)
+		}
+	}
+	return keys, nil
+}
+
 // PackagedPropertyDocuments keeps document boundaries and literal values.
 // It does not resolve activation, placeholders, imports or the environment.
 func PackagedPropertyDocuments(data []byte, yaml bool) ([][]PackagedProperty, error) {

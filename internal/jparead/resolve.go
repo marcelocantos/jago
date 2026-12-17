@@ -173,34 +173,66 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 	if f := r.Failure; f != nil && (!r.Size || r.Inside || f.Status < 400 || f.Status > 599 || f.TypeKey == "" || f.MessageKey == "" || f.TypeKey == f.MessageKey) {
 		return empty, fmt.Errorf("unsupported exception mapping")
 	}
-	if r.Kind != "all" && (r.Cache != "" || r.Argument == "") {
+	if r.Kind != "all" && (r.Cache != "" || len(r.Params) == 0) {
 		return empty, fmt.Errorf("need one uncached argument")
+	}
+	seen := map[string]bool{"": true}
+	for _, p := range r.Params {
+		if seen[p.Name] {
+			return empty, fmt.Errorf("missing or repeated binding %q", p.Name)
+		}
+		seen[p.Name] = true
+	}
+	multi := false
+	if svc := r.Service; svc != nil {
+		multi = len(svc.Lookups) > 0
+		if svc.ClassName == "" || svc.Method == "" || (multi != (len(svc.Accesses) > 0)) {
+			return empty, fmt.Errorf("invalid service delegation")
+		}
+		if multi {
+			if svc.MissingStatus < 400 || svc.MissingStatus >= 500 || len(svc.Lookups) < 2 || r.Kind != "id" || r.Size || !r.Inside || r.Relation == nil || !r.Relation.Lazy || r.Relation.Batch != 1 {
+				return empty, fmt.Errorf("unsupported service sequence")
+			}
+			for _, index := range svc.Lookups {
+				if index < 0 || index >= len(r.Params) {
+					return empty, fmt.Errorf("invalid lookup argument")
+				}
+			}
+			for _, index := range svc.Accesses {
+				if index < 0 || index >= len(svc.Lookups) {
+					return empty, fmt.Errorf("invalid lazy owner")
+				}
+			}
+		}
 	}
 	switch r.Kind {
 	case "all":
-		if r.Argument != "" || (r.Call != "findAll()Ljava/util/List;" && r.Call != "findAll()Ljava/util/Collection;") {
+		if len(r.Params) != 0 || (r.Call != "findAll()Ljava/util/List;" && r.Call != "findAll()Ljava/util/Collection;") {
 			return empty, fmt.Errorf("unsupported findAll overload")
 		}
 	case "page":
-		if !r.Required || r.PageSize == "" || r.Argument == r.PageSize || r.Call != pageCall || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
+		if len(r.Params) != 2 || !r.Params[0].Required || !r.Params[1].Required || r.Params[0].Type != "int" || r.Params[1].Type != "int" || r.Call != pageCall || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
 			return empty, fmt.Errorf("unsupported paginated findAll")
 		}
 		out.Query += " offset ? rows fetch first ? rows only"
 		out.CountQuery = "select count(" + alias + m.RootID + ") from " + m.Root + " " + m.RootAlias + "1_0"
 	case "id":
-		if !r.Required || r.Call != "findById(Ljava/lang/Object;)Ljava/util/Optional;" || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
+		if (!multi && len(r.Params) != 1) || slices.ContainsFunc(r.Params, func(p jpa.Param) bool { return p.Type != "java.lang.Integer" || !p.Required }) || r.Call != "findById(Ljava/lang/Object;)Ljava/util/Optional;" || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
 			return empty, fmt.Errorf("unsupported identifier loader")
 		}
 		out.Query += " where " + alias + m.RootID + "=?"
 	case "derived", "jpql":
-		if r.Kind == "jpql" && (!r.Required || !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;")) {
+		if len(r.Params) != 1 || r.Params[0].Type != "java.lang.String" {
+			return empty, fmt.Errorf("unsupported scalar binding")
+		}
+		if r.Kind == "jpql" && (!r.Params[0].Required || !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;")) {
 			return empty, fmt.Errorf("unsupported declared query signature")
 		}
 		if !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;") && !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/Collection;") {
 			return empty, fmt.Errorf("unsupported derived signature")
 		}
 		scalar := func(property string) string {
-			for _, c := range r.Root.Columns[1:] {
+			for _, c := range r.Root.Columns {
 				if c.Property == property {
 					return alias + c.SQL
 				}
@@ -208,7 +240,7 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			return ""
 		}
 		where := scalar(r.Predicate)
-		if where == "" {
+		if where == "" || r.Root.Columns[0].Property == r.Predicate {
 			return empty, fmt.Errorf("unknown scalar predicate %q", r.Predicate)
 		}
 		order := ""
@@ -251,23 +283,38 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 	if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
 		return fmt.Errorf("missing controller or repository")
 	}
-	for _, m := range controller.Class.Methods {
-		if m.Name+m.Descriptor != r.Handler || m.Code == nil || m.Code.Err != nil {
-			continue
+	exact := func(class, method, owner, call string, opcode byte, want int) bool {
+		target := app.Classes[class]
+		if target == nil {
+			return false
 		}
-		calls := 0
-		for _, ref := range m.Code.Refs {
-			if ref.Op != classfile.OpInvokeinterface || ref.Member.Owner != r.Repository {
+		for _, m := range target.Class.Methods {
+			if m.Name+m.Descriptor != method || m.Code == nil || m.Code.Err != nil {
 				continue
 			}
-			if ref.Member.Name+ref.Member.Descriptor != r.Call {
-				return fmt.Errorf("repository descriptor mismatch")
+			calls := 0
+			for _, ref := range m.Code.Refs {
+				if ref.Op != opcode || ref.Member.Owner != owner {
+					continue
+				}
+				if ref.Member.Name+ref.Member.Descriptor != call {
+					return false
+				}
+				calls++
 			}
-			calls++
+			return calls == want
 		}
-		if calls == 1 {
-			return nil
-		}
+		return false
 	}
-	return fmt.Errorf("expected one exact repository invocation")
+	caller, dispatch, want := r.Controller, r.Handler, 1
+	if svc := r.Service; svc != nil {
+		if !exact(caller, dispatch, svc.ClassName, svc.Method, classfile.OpInvokevirtual, 1) {
+			return fmt.Errorf("service invocation mismatch")
+		}
+		caller, dispatch, want = svc.ClassName, svc.Method, max(1, len(svc.Lookups))
+	}
+	if !exact(caller, dispatch, r.Repository, r.Call, classfile.OpInvokeinterface, want) {
+		return fmt.Errorf("repository invocation mismatch")
+	}
+	return nil
 }

@@ -3,23 +3,12 @@
 
 package jpa
 
-import (
-	"math"
-	"strconv"
-)
+import "math"
 
 type pageRequest struct{ number, size int32 }
 
-func parsePage(number string, sizes []string) (pageRequest, bool) {
-	if len(sizes) != 1 {
-		return pageRequest{}, false
-	}
-	n, e1 := strconv.ParseInt(number, 10, 32)
-	size, e2 := strconv.ParseInt(sizes[0], 10, 32)
-	if e1 != nil || e2 != nil || n < 0 || size <= 0 || n*size > math.MaxInt32 {
-		return pageRequest{}, false
-	}
-	return pageRequest{int32(n), int32(size)}, true
+func (p pageRequest) valid() bool {
+	return p.number >= 0 && p.size > 0 && int64(p.number)*int64(p.size) <= math.MaxInt32
 }
 
 func (p pageRequest) offset() int32 { return p.number * p.size }

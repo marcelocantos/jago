@@ -168,9 +168,16 @@ report consumes the same trusted metadata when requested.
   the compiler nor the runtime has a fixture template or recorded answers.
 * The generated reads cover findAll, Integer findById and a single
   derived text equality with a fixed sort key, including null equality.
-  Lazy access is limited to a witnessed collection size call. A second
-  lookup is a new request. Reuse across multiple repository calls in a
-  single outer transaction still needs a shared persistence context.
+  A controller may forward its arguments unchanged to a concrete Spring
+  service. Both injected receivers, the exact virtual and interface
+  calls, and the effective read-only REQUIRED advice are witnessed.
+  Within one transaction the service may assign several findById
+  results to locals using orElseThrow, then sum lazy set sizes. Lookups
+  retain argument order and projections retain local order. Repeated
+  keys share the row and its loaded set until commit or rollback.
+  This sequence requires a single repository, unbatched lazy loading,
+  and an empty local 4xx handler for NoSuchElementException. Branches,
+  other service computations and controller post-processing stay blocked.
   A direct findAll(PageRequest.of(page, size)) can return a Page.
   Its two integer parameters are required and the sort is unsorted.
   Bind offset and limit, then run Spring's count over the mapped id

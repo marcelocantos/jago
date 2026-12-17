@@ -285,20 +285,20 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
-	declared                                bool
-	page                                    bool
-	cached                                  bool
-	batchOwner, batchField                  string
-	repo, call, controller, handler, denied string
-	a                                       *Analysis
-	seenM                                   map[string]bool
-	seenC                                   map[string]bool
-	seenB                                   map[string]bool
-	queue                                   []root
-	blockers                                []Blocker
-	cross                                   bool
-	digest                                  []string
-	tx                                      bool
+	declared                                                  bool
+	page                                                      bool
+	cached                                                    bool
+	batchOwner, batchField                                    string
+	repo, call, controller, handler, caller, dispatch, denied string
+	a                                                         *Analysis
+	seenM                                                     map[string]bool
+	seenC                                                     map[string]bool
+	seenB                                                     map[string]bool
+	queue                                                     []root
+	blockers                                                  []Blocker
+	cross                                                     bool
+	digest                                                    []string
+	tx                                                        bool
 }
 
 // Analyze computes the closure of one operation.
@@ -308,6 +308,10 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		w.denied = a.JPA.Denied[op.Path]
 		if r, ok := a.JPA.Reads[op.Path]; ok && r.Controller == op.Class && r.Handler == op.Method {
 			w.repo, w.call, w.controller, w.handler = r.Repository, r.Call, r.Controller, r.Handler
+			w.caller, w.dispatch = r.Controller, r.Handler
+			if r.Service != nil {
+				w.caller, w.dispatch = r.Service.ClassName, r.Service.Method
+			}
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
 			// JVM descriptors erase generic element types. Keep both
 			// mapped classes even when the return type is only List.
@@ -472,7 +476,7 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if strings.HasPrefix(name, "L") && strings.HasSuffix(name, ";") {
 		name = name[1 : len(name)-1]
 	}
-	if w.page && !w.cross && at.Class == w.controller && at.Member == w.handler && name == "org/springframework/data/domain/Page" {
+	if w.page && !w.cross && ((at.Class == w.controller && at.Member == w.handler) || (at.Class == w.caller && at.Member == w.dispatch)) && name == "org/springframework/data/domain/Page" {
 		return
 	}
 	if name == "" || len(name) == 1 {
@@ -481,7 +485,7 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if w.a.kept[name] {
 		// Constructor wiring mentions every injected repository. A sibling
 		// field is not a call. Actual invocations still enter member.
-		if !w.cross && w.repo != "" && name != w.repo && at.Class == w.controller &&
+		if !w.cross && w.repo != "" && name != w.repo && (at.Class == w.controller || at.Class == w.caller) &&
 			(!strings.Contains(at.Member, "(") || strings.HasPrefix(at.Member, "<init>(")) {
 			for _, sup := range w.a.Ix.Supers(name) {
 				if sup == "org/springframework/data/repository/Repository" {
@@ -717,7 +721,7 @@ func (w *walker) method(class string, m *classfile.Member) {
 
 // member follows a field or method reference.
 func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
-	if w.page && !w.cross && at.Class == w.controller && at.Member == w.handler && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
+	if w.page && !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
 		return
 	}
 	owner := strings.TrimLeft(ref.Owner, "[")
@@ -727,7 +731,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	if w.a.kept[owner] {
 		w.class(owner)
 		if owner == w.repo && strings.HasPrefix(ref.Descriptor, "(") {
-			if !w.cross && at.Class == w.controller && at.Member == w.handler && ref.Name+ref.Descriptor == w.call {
+			if !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Name+ref.Descriptor == w.call {
 				w.tx = true
 				return
 			}

@@ -16,8 +16,8 @@ func TestPageCount(t *testing.T) {
 			t.Fatal(c)
 		}
 	}
-	for _, c := range [][2]string{{"-1", "1"}, {"1", "0"}, {"2147483647", "2"}, {"x", "2"}} {
-		if _, ok := parsePage(c[0], []string{c[1]}); ok {
+	for _, c := range []pageRequest{{-1, 1}, {1, 0}, {2147483647, 2}} {
+		if c.valid() {
 			t.Fatalf("accepted %v", c)
 		}
 	}

@@ -9,12 +9,12 @@ import (
 	"log"
 	"net/http"
 	"slices"
-	"strconv"
 	"sync/atomic"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/jdbc"
 	"github.com/marcelocantos/jago/rt/tx"
+	"github.com/marcelocantos/jago/rt/web"
 )
 
 // The generator resolves physical and JSON names independently. The
@@ -36,10 +36,22 @@ type Failure struct {
 	Status              int
 	TypeKey, MessageKey string
 }
+type Service struct {
+	ClassName, Method string
+	Lookups, Accesses []int
+	MissingStatus     int
+}
+
+type Param struct {
+	Name, Type string
+	Required   bool
+}
+
 type Route struct {
 	Path, Controller, Handler, Repository, Call string
-	Kind, Argument, PageSize                    string
-	Required                                    bool
+	Kind                                        string
+	Params                                      []Param
+	Service                                     *Service
 	Predicate, Order                            string
 	Descending                                  bool
 	Wrapper                                     string
@@ -98,6 +110,8 @@ type session struct {
 	children map[int32]object
 }
 
+type noSuchElement struct{}
+
 type lazyInitializationException struct {
 	role string
 	key  int32
@@ -144,7 +158,34 @@ func (s *session) load(ids []int32) {
 	})
 }
 
-func (r *repository) execute(th *java.Thread, arg *string, id int32, page pageRequest) any {
+// A service invocation has one persistence context. Resolve all lookups
+// before projecting any collection, including when the same ID occurs twice.
+func (s *session) sequence(args []any) int32 {
+	r := s.repo
+	ids := make([]int32, len(r.Service.Lookups))
+	for i, index := range r.Service.Lookups {
+		ids[i] = args[index].(int32)
+		id := ids[i]
+		if s.roots[id] == nil {
+			r.db.QueryHandleSetter(s.th, r.Query, func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }, func(_ *java.Thread, rs *jdbc.ResultSet) {
+				key, value := decode(rs, r.Root, 1)
+				s.roots[key] = &row{value: value}
+			})
+			if _, found := s.roots[id]; !found {
+				panic(noSuchElement{})
+			}
+		}
+	}
+	var total int32
+	for _, local := range r.Service.Accesses {
+		id := ids[local]
+		s.load([]int32{id})
+		total += int32(len(s.roots[id].children))
+	}
+	return total
+}
+
+func (r *repository) execute(th *java.Thread, args []any, page pageRequest) any {
 	if r.cached != nil {
 		if hit := r.cached.Load(); hit != nil {
 			return *hit
@@ -159,6 +200,18 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32, page pageRe
 		}
 	}()
 	s := session{r, th, status, map[int32]*row{}, map[int32]object{}}
+	if r.Service != nil && len(r.Service.Lookups) > 0 {
+		total := s.sequence(args)
+		r.tm.Commit(th, status)
+		return total
+	}
+	var id int32
+	var arg *string
+	if len(args) > 0 && args[0] != nil {
+		if text, ok := args[0].(string); ok {
+			arg = &text
+		}
+	}
 	sql := r.Query
 	var bind jdbc.PreparedStatementSetter
 	switch r.Kind {
@@ -168,6 +221,7 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32, page pageRe
 			ps.SetInt(2, page.size)
 		}
 	case "id":
+		id = args[0].(int32)
 		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }
 	case "jpql":
 		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, *arg) }
@@ -258,9 +312,25 @@ func respond(w http.ResponseWriter, status int, result any) {
 	}
 }
 
-func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
+func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
+	// Let MVC handle binding exceptions before entering a transaction.
+	args := make([]any, len(r.Params))
+	for i, p := range r.Params {
+		param := web.Param{Name: p.Name, Type: p.Type, Required: p.Required}
+		conv := map[string]*web.Converter{"java.lang.String": web.String, "java.lang.Integer": web.IntBox, "int": web.Int}[p.Type]
+		arg := web.RequestParam(c, &param, conv)
+		if value, ok := arg.(*int32); ok {
+			arg = *value
+		}
+		args[i] = arg
+	}
+	req := c.Request
 	defer func() {
 		if problem := recover(); problem != nil {
+			if _, ok := problem.(noSuchElement); ok && r.Service != nil && r.Service.MissingStatus != 0 {
+				respond(w, r.Service.MissingStatus, nil)
+				return
+			}
 			if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
 				f := r.Failure
 				message := ex.Error()
@@ -274,45 +344,26 @@ func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
 			http.Error(w, "read failed", http.StatusInternalServerError)
 		}
 	}()
-	var arg *string
-	var id int32
-	if r.Argument != "" {
-		values := req.URL.Query()[r.Argument]
-		if len(values) > 1 || len(values) == 0 && r.Required {
-			http.Error(w, "expected one parameter", 400)
-			return
-		}
-		if len(values) == 1 {
-			arg = &values[0]
-		}
-		if r.Kind == "id" {
-			n, err := strconv.ParseInt(*arg, 10, 32)
-			if err != nil {
-				http.Error(w, "invalid id", 400)
-				return
-			}
-			id = int32(n)
-		}
-	}
 	var page pageRequest
 	if r.Kind == "page" {
-		var ok bool
-		page, ok = parsePage(*arg, req.URL.Query()[r.PageSize])
-		if !ok {
+		page = pageRequest{args[0].(int32), args[1].(int32)}
+		if !page.valid() {
 			http.Error(w, "invalid page request", 400)
 			return
 		}
 	}
-	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), arg, id, page)
+	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), args, page)
 	if r.Wrapper != "" {
 		value = object{r.Wrapper: value}
 	}
 	respond(w, 200, value)
 }
 
+type handler func(http.ResponseWriter, *web.Ctx)
+
 // registerReads installs only fully resolved reads. Calls of the same no-argument
 // repository method share one cache across its HTTP handlers.
-func registerReads(register func(string, string, http.HandlerFunc) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
+func registerReads(register func(string, string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
 	for _, read := range reads {
 		repo := &repository{Read: read, db: db, tm: tm}

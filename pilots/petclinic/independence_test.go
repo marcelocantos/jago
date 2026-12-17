@@ -20,7 +20,7 @@ func TestNoFixtureInGenerator(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			if root == "." && d.IsDir() && path == "catalog" {
+			if root == "." && d.IsDir() && (path == "catalog" || path == "orders") {
 				return filepath.SkipDir
 			}
 			if d.IsDir() || strings.HasSuffix(path, "_test.go") {
@@ -37,7 +37,7 @@ func TestNoFixtureInGenerator(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name"} {
+			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name", "sample.orders", "ticketservice", "ticket_id", "/counts"} {
 				if strings.Contains(strings.ToLower(string(data)), name) {
 					t.Errorf("%s depends on %q", path, name)
 				}

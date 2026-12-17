@@ -103,16 +103,16 @@ func Serve(reads []Read, identity string) error {
 	}
 	// The existing MVC listener handles requests for the Java lane,
 	// including the original request bytes on reused connections.
-	register := func(path, method string, handle http.HandlerFunc) error {
+	register := func(path, method string, handle handler) error {
 		return app.Register(&web.Route{Paths: []string{path}, Methods: []string{"GET"}, Method: method, Handler: func(c *web.Ctx) {
 			_, response := c.Servlet()
-			handle(servletWriter{response, c.Header()}, c.Request)
+			handle(servletWriter{response, c.Header()}, c)
 		}})
 	}
 	if err := registerReads(register, jdbc.NewTemplate(ds), tm, reads); err != nil {
 		return err
 	}
-	if err := register("/_jago/ready", "ready", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) }); err != nil {
+	if err := register("/_jago/ready", "ready", func(w http.ResponseWriter, _ *web.Ctx) { w.WriteHeader(200) }); err != nil {
 		return err
 	}
 	ln, err := net.Listen("tcp", os.Getenv("HTTP_ADDR"))

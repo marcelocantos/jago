@@ -248,8 +248,61 @@ public class ReadWitness {
         throw new UnsupportedOperationException("unmodelled detached access handler");
     }
 
+    record Param(String name,String type,boolean required) {}
+    record Service(String className,String method,List<Integer> lookups,List<Integer> accesses,int missingStatus) {}
+
+    // Accept only straight-line findById(...).orElseThrow() assignments,
+    // followed by a sum of sizes of those locals' lazy sets. Both sequences
+    // retain source order. Repeated arguments and repeated locals are legal.
+    Service sequence(Class<?> controller,Method method, Body b, Model model, Relation rel) throws Exception {
+        int n=b.fields.size(), arity=method.getParameterCount();
+        require(rel!=null && rel.lazy && rel.batch==1 && n>=2 && arity>0 && method.getReturnType()==int.class
+            && Arrays.stream(method.getParameterTypes()).allMatch(t->t==Integer.class)
+            && b.types.equals(Collections.nCopies(n,owner(model.type))) && b.fields.stream().distinct().count()==1
+            && b.calls.size()>2*n && b.calls.size()%2==0,"unsupported service sequence");
+        var ops=new ArrayList<Integer>();
+        var lookups=new ArrayList<Integer>();
+        var accesses=new ArrayList<Integer>();
+        for (int i=0;i<n;i++) {
+            ops.addAll(List.of(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,INVOKEVIRTUAL,CHECKCAST,ASTORE));
+            require(b.calls.get(2*i).equals(b.calls.get(0)) &&
+                b.calls.get(2*i+1).equals(new Call("java/util/Optional","orElseThrow","()Ljava/lang/Object;")),
+                "unsupported service lookup");
+        }
+        for (int i=2*n;i<b.calls.size();i+=2) {
+            ops.addAll(List.of(ALOAD,INVOKEVIRTUAL,INVOKEINTERFACE));
+            if (i>2*n) ops.add(IADD);
+            model.source(b.calls.get(i));
+            require(b.calls.get(i+1).equals(new Call("java/util/Set","size","()I")),"unsupported service projection");
+        }
+        ops.add(IRETURN);
+        require(b.ops.equals(ops),"unsupported service body");
+        for (int i=0;i<n;i++) {
+            int arg=b.vars.get(3*i+1)-1;
+            require(b.vars.get(3*i)==0 && arg>=0 && arg<arity && b.vars.get(3*i+2)==arity+1+i,
+                "unsupported lookup local");
+            lookups.add(arg);
+        }
+        for (int slot:b.vars.subList(3*n,b.vars.size())) {
+            int index=slot-arity-1;
+            require(index>=0 && index<n,"unexpected collection owner");
+            accesses.add(index);
+        }
+        for (var m:controller.getDeclaredMethods()) {
+            var handler=AnnotatedElementUtils.findMergedAnnotation(m,ExceptionHandler.class);
+            var status=AnnotatedElementUtils.findMergedAnnotation(m,ResponseStatus.class);
+            if (handler==null || status==null || !Arrays.equals(handler.value(),new Class<?>[]{NoSuchElementException.class})) continue;
+            ReadContract.annotations(m,ExceptionHandler.class,ResponseStatus.class);
+            require(controller.isAnnotationPresent(RestController.class) && handler.produces().length==0 &&
+                status.reason().isEmpty() && status.code().is4xxClientError() && m.getParameterCount()==0
+                && m.getReturnType()==void.class && new Body(m).is(RETURN),"unsupported missing row handler");
+            return new Service(owner(method.getDeclaringClass()),key(method),lookups,accesses,status.code().value());
+        }
+        throw new UnsupportedOperationException("unmodelled missing row handler");
+    }
+
     record Route(String path, String controller, String handler, String repository, String call,
-        String kind, String argument, String pageSize, boolean required, String predicate, String order, boolean descending,
+        String kind, List<Param> params, Service service, String predicate, String order, boolean descending,
         String wrapper, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
@@ -265,8 +318,34 @@ public class ReadWitness {
         Class<?> c = method.getDeclaringClass();
         require(AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) ||
             AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class), "view, not a response body");
-        ReadContract.controller(ctx,c,method);
-        var b=new Body(method);
+        Method endpoint=method;
+        var receiver=ReadContract.receiver(ctx,c,endpoint,false);
+        boolean inside=receiver.transactional();
+        var b=new Body(endpoint);
+        Service service=null;
+        if (b.fields.size()==1 && b.ops.size()>=4 && b.ops.get(0)==ALOAD && b.ops.get(1)==GETFIELD
+                && b.ops.contains(INVOKEVIRTUAL) && !b.ops.contains(INVOKEINTERFACE)) {
+            var expected=new ArrayList<>(List.of(ALOAD,GETFIELD));
+            var slots=new ArrayList<>(List.of(0));
+            for (var t:endpoint.getParameterTypes()) {
+                expected.add(t==int.class?ILOAD:ALOAD);
+                slots.add(slots.size());
+            }
+            expected.add(INVOKEVIRTUAL);
+            expected.add(endpoint.getReturnType()==int.class?IRETURN:ARETURN);
+            require(b.ops.equals(expected) && b.vars.equals(slots),"unsupported controller body");
+            var target=ReadContract.dependency(ctx,receiver,b.fields.get(0));
+            var invoke=b.calls.get(0);
+            method=invoke.resolve(target);
+            require(invoke.owner.equals(owner(target)) && Arrays.equals(method.getParameterTypes(),endpoint.getParameterTypes())
+                && method.getReturnType()==endpoint.getReturnType(),"unsupported service signature");
+            receiver=ReadContract.receiver(ctx,target,method,true);
+            inside|=receiver.transactional();
+            service=new Service(owner(target),key(method),List.of(),List.of(),0);
+            b=new Body(method);
+        }
+        boolean multiple=service!=null && b.fields.size()>1;
+        require(!multiple || inside,"multiple reads require a transaction");
         String wrapper="";
         boolean size=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,INVOKEVIRTUAL,CHECKCAST,INVOKEVIRTUAL,INVOKEINTERFACE,IRETURN);
         boolean one=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ACONST_NULL,INVOKEVIRTUAL,CHECKCAST,ARETURN);
@@ -288,13 +367,13 @@ public class ReadWitness {
             var getter=prop.get(wrapper);
             require(b.calls.get(1).resolve(result).equals(getter),"different list property");
             new Body(getter).collection("java/util/ArrayList");
-        } else {
+        } else if (!multiple) {
             require((size || one || b.is(ALOAD,GETFIELD,INVOKEINTERFACE,ARETURN)
                 || b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ARETURN)) &&
-                b.vars.equals(method.getParameterCount()==0 ? List.of(0) : List.of(0,1)), "unsupported controller body");
+                b.vars.equals(method.getParameterCount()==0 ? List.of(0) : List.of(0,1)), service==null?"unsupported controller body":"unsupported service body");
         }
         Call call=b.calls.get(wrap?2:page?1:0);
-        Class<?> repo=c.getDeclaredField(b.fields.get(0).name).getType();
+        Class<?> repo=ReadContract.dependency(ctx,receiver,b.fields.get(0));
         require(call.owner.equals(owner(repo)) && repo.isInterface() && ctx.getBeanNamesForType(repo).length==1,
             "ambiguous repository receiver");
         var info=repositories.getRepositoryInformation(repo).orElseThrow(
@@ -304,22 +383,20 @@ public class ReadWitness {
         require(!m.isDefault(), "default repository method");
         require(target==org.springframework.data.jpa.repository.support.SimpleJpaRepository.class
             && !info.isCustomMethod(m) && info.getIdType()==Integer.class
-            && (page?m.getParameterCount()==1:method.getParameterCount()==m.getParameterCount()), "custom repository or unsupported signature");
+            && (page || multiple?m.getParameterCount()==1:method.getParameterCount()==m.getParameterCount()), "custom repository or unsupported signature");
         ReadContract.repository(repo,m);
         ReadContract.session(ctx,factory);
         var model=new Model(info.getDomainType());
         var entity=model.describe();
         var rel=model.relation();
 
-        var tx=ctx.getBean(TransactionAttributeSource.class);
-        var outer=tx.getTransactionAttribute(method,c);
-        if (outer!=null) readOnly(outer);
+        if (multiple) service=sequence(c,method,b,model,rel);
         String cache="";
         var source=ctx.getBeanProvider(CacheOperationSource.class).getIfAvailable();
         var caches=source==null?null:source.getCacheOperations(m,repo);
         if (caches!=null && !caches.isEmpty()) {
             require(caches.size()==1 && caches.iterator().next() instanceof CacheableOperation
-                && m.getParameterCount()==0 && outer==null,"unsupported cache advice");
+                && m.getParameterCount()==0 && !inside,"unsupported cache advice");
             var op=(CacheableOperation)caches.iterator().next();
             require(op.getCacheNames().size()==1 && op.getKey().isEmpty() && op.getCondition().isEmpty()
                 && op.getUnless().isEmpty() && !op.isSync() && op.getKeyGenerator().isEmpty()
@@ -362,16 +439,16 @@ public class ReadWitness {
             bean=proxy.getTargetSource().getTarget();
         }
         require(bean!=null && bean.getClass()==target,"unsupported repository target");
-        require(transactional,"missing repository transaction");
+        require(transactional || inside,"missing repository transaction");
         require(cache.isEmpty() || cacheAdvice, "inactive cache advice");
-        String kind, argument="", pageSize="", predicate="", order="";
-        boolean required=false,descending=false;
-        if (m.getParameterCount()>0) {
-            var arg=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[0],RequestParam.class);
+        String kind, predicate="", order="";
+        var params=new ArrayList<Param>();
+        for (var p:endpoint.getParameters()) {
+            var arg=AnnotatedElementUtils.findMergedAnnotation(p,RequestParam.class);
             require(arg!=null && !arg.value().isEmpty() && arg.defaultValue().equals(ValueConstants.DEFAULT_NONE),"unsupported parameter");
-            argument=arg.value();
-            required=arg.required();
+            params.add(new Param(arg.value(),p.getType().getName(),arg.required()));
         }
+        boolean required=params.stream().allMatch(Param::required),descending=false;
         if (declared) {
             require(!page && !size && !one && !wrap && required && m.getReturnType()==List.class
                 && info.isQueryMethod(m) && m.getParameterCount()==1 && m.getParameterTypes()[0]==String.class
@@ -382,25 +459,21 @@ public class ReadWitness {
             order=read.order();
             descending=read.descending();
         } else if (page) {
-            var limit=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[1],RequestParam.class);
-            require(required && limit!=null && limit.required() && !limit.value().isEmpty() && !limit.value().equals(argument)
-                && limit.defaultValue().equals(ValueConstants.DEFAULT_NONE)
-                && info.isBaseClassMethod(m) && key(m).equals("findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;")
+            require(required && info.isBaseClassMethod(m) && key(m).equals("findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;")
                 && (rel==null || rel.lazy) && !derived && !declared,"unsupported paginated findAll");
             require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct")
                 && json.directPages(),"unsupported page serialization");
-            pageSize=limit.value();
             kind="page";
-        } else if (one || size) {
+        } else if (one || size || multiple) {
             require(info.isBaseClassMethod(m) && key(m).equals("findById(Ljava/lang/Object;)Ljava/util/Optional;")
-                && b.types.equals(List.of(owner(model.type))) && method.getParameterTypes()[0]==Integer.class && required
+                && (multiple || b.types.equals(List.of(owner(model.type)))) && method.getParameterTypes()[0]==Integer.class && required
                 && (rel==null || rel.lazy), "unsupported identifier lookup or eager join");
             kind="id";
             if (size) {
                 require(rel!=null && b.calls.get(1).equals(new Call("java/util/Optional","orElseThrow","()Ljava/lang/Object;"))
                     && b.calls.get(3).equals(new Call("java/util/Set","size","()I")), "unsupported lazy access");
                 model.source(b.calls.get(2));
-            } else require(b.calls.get(1).equals(new Call("java/util/Optional","orElse","(Ljava/lang/Object;)Ljava/lang/Object;")),
+            } else if (!multiple) require(b.calls.get(1).equals(new Call("java/util/Optional","orElse","(Ljava/lang/Object;)Ljava/lang/Object;")),
                 "unsupported Optional adaptation");
         } else {
             require(m.getReturnType()==List.class || m.getReturnType()==Collection.class,"unsupported result type");
@@ -423,8 +496,8 @@ public class ReadWitness {
                 }
             }
         }
-        return new Route(path,owner(c),key(method),owner(repo),call.name+call.descriptor,kind,argument,pageSize,required,
-            predicate,order,descending,wrapper,size,outer!=null,size && outer==null?failure(c):null,cache,entity,rel);
+        return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,
+            predicate,order,descending,wrapper,size,inside,size && !inside?failure(c):null,cache,entity,rel);
     }
 
     static String profile(ApplicationContext ctx) {

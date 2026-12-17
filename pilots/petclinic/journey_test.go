@@ -97,7 +97,7 @@ func TestStandaloneJPA(t *testing.T) {
 	cli, oracle := filepath.Join(dir, "jago"), filepath.Join(dir, "oracle")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
-	apps := []string{"roster", "catalog"}
+	apps := []string{"roster", "catalog", "orders"}
 	legacy := os.Getenv("JAGO_LEGACY_JAR")
 	if legacy != "" {
 		apps = append(apps, "legacy")
@@ -128,6 +128,18 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 				run(t, "", nil, 0, "catalog/build.sh", build, original, source)
 				jar = filepath.Join(build, "app.jar")
+			} else if name == "orders" {
+				run(t, "", nil, 0, "catalog/build.sh", build, original, "--orders")
+				jar = filepath.Join(build, "app.jar")
+				paths = "/projects,/counts"
+				why = "unsupported controller body"
+				faults = []fault{
+					{"identity", "if s.roots[id] == nil {", "if true {", "identity", "sql"},
+					{"lazy", "s.load([]int32{id})", "if false { s.load([]int32{id}) }", "identity", "sql"},
+					{"argument", "ids[i] = args[index].(int32)", "ids[i] = args[len(args)-1-index].(int32)", "identity", "sql"},
+					{"rollback", "respond(w, r.Service.MissingStatus, nil)", "respond(w, 500, nil)", "identity", "http"},
+					{"outer", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "identity", "tx"},
+				}
 			} else {
 				libs := original
 				if name == "legacy" {
@@ -215,8 +227,12 @@ func TestStandaloneJPA(t *testing.T) {
 			}
 			suite := filepath.Join(work, "suite.yaml")
 			if name != "roster" {
-				copyInput(t, "catalog/schema.sql", filepath.Join(work, "schema.sql"))
-				copyInput(t, "catalog/suite.yaml", suite)
+				source := "catalog"
+				if name == "orders" {
+					source = name
+				}
+				copyInput(t, source+"/schema.sql", filepath.Join(work, "schema.sql"))
+				copyInput(t, source+"/suite.yaml", suite)
 			} else {
 				copyInput(t, "suite.yaml", suite)
 				for _, file := range []string{"schema.sql", "data.sql"} {
@@ -260,7 +276,7 @@ func TestStandaloneJPA(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				group := strings.TrimPrefix(path, "/")
+				group := strings.ReplaceAll(strings.TrimPrefix(path, "/"), "/", "_")
 				suite := filepath.Join(work, group+".yaml")
 				if err := os.WriteFile(suite, data, 0600); err != nil {
 					t.Fatal(err)

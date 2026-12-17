@@ -116,21 +116,60 @@ final class ReadContract {
             && !scalar.isFormula(),"unsupported read expression or type on "+name);
     }
 
-    static void controller(ApplicationContext ctx,Class<?> c,Method method) throws Exception {
-        annotations(c,RestController.class,org.springframework.stereotype.Controller.class,RequestMapping.class);
-        annotations(method,GetMapping.class,ResponseBody.class,org.springframework.transaction.annotation.Transactional.class);
-        for (var p:method.getParameters()) annotations(p,RequestParam.class);
+    record Receiver(Object target, boolean transactional) {}
+
+    static Receiver receiver(ApplicationContext ctx,Class<?> c,Method method,boolean service) throws Exception {
+        var transaction=org.springframework.transaction.annotation.Transactional.class;
+        if (service) {
+            check(c.isAnnotationPresent(org.springframework.stereotype.Service.class),"expected a Spring service");
+            annotations(c,org.springframework.stereotype.Service.class,transaction);
+            annotations(method,transaction);
+            for (var p:method.getParameters()) annotations(p);
+        } else {
+            annotations(c,RestController.class,org.springframework.stereotype.Controller.class,RequestMapping.class);
+            annotations(method,GetMapping.class,ResponseBody.class,transaction);
+            for (var p:method.getParameters()) annotations(p,RequestParam.class);
+        }
+        check(method.getDeclaringClass()==c && java.lang.reflect.Modifier.isPublic(method.getModifiers())
+            && !java.lang.reflect.Modifier.isStatic(method.getModifiers()),"unsupported receiver method");
         Object bean=ctx.getBean(c);
+        boolean active=false;
         var seen=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
         while (bean instanceof Advised proxy) {
-            check(seen.add(bean) && proxy.getTargetSource().isStatic(),"dynamic or circular controller proxy");
+            check(seen.add(bean) && proxy.getTargetSource().isStatic(),"dynamic or circular proxy");
             for (var advisor:proxy.getAdvisors()) {
                 var advice=advisor.getAdvice();
-                check(advice.getClass()==TransactionInterceptor.class,"unsupported controller advisor "+advice.getClass().getName());
+                check(advice.getClass()==TransactionInterceptor.class && advisor.getClass()==
+                    org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor.class,
+                    "unsupported receiver advisor "+advice.getClass().getName());
+                var interceptor=(TransactionInterceptor)advice;
+                var attr=interceptor.getTransactionAttributeSource().getTransactionAttribute(method,c);
+                if (attr!=null) {
+                    check(!active && !java.lang.reflect.Modifier.isFinal(method.getModifiers())
+                        && org.springframework.aop.support.AopUtils.canApply(advisor,c)
+                        && (interceptor.getTransactionManager()==null ||
+                            interceptor.getTransactionManager()==ctx.getBean(PlatformTransactionManager.class)),
+                        "unsupported transaction advisor");
+                    ReadWitness.readOnly(attr);
+                    active=true;
+                }
             }
             bean=proxy.getTargetSource().getTarget();
         }
-        check(bean!=null && bean.getClass()==c,"unexpected controller target");
+        check(bean!=null && bean.getClass()==c,"unexpected receiver target");
+        check(active==(method.isAnnotationPresent(transaction)||c.isAnnotationPresent(transaction)),
+            "inactive or implicit transaction advice");
+        return new Receiver(bean,active);
+    }
+
+    static Class<?> dependency(ApplicationContext ctx,Receiver receiver,ReadWitness.Call ref) throws Exception {
+        var c=receiver.target().getClass();
+        var field=c.getDeclaredField(ref.name());
+        field.setAccessible(true);
+        check(ref.owner().equals(ReadWitness.owner(c)) && ref.descriptor().equals(Type.getDescriptor(field.getType()))
+            && ctx.getBeanNamesForType(field.getType()).length==1 && field.get(receiver.target())==ctx.getBean(field.getType()),
+            "unresolved dependency "+ref.name());
+        return field.getType();
     }
 
     static void repository(Class<?> repo,Method m) {

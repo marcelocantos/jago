@@ -13,7 +13,7 @@ import (
 func TestDerivedMapping(t *testing.T) {
 	r := jpa.Route{Controller: "demo/Search", Handler: "search", Path: "/lookup", Repository: "demo/Things",
 		Call: "findByCodeOrderByLabelDesc(Ljava/lang/String;)Ljava/util/List;", Kind: "derived",
-		Argument: "q", Predicate: "code", Order: "label", Descending: true,
+		Params: []jpa.Param{{Name: "q", Type: "java.lang.String"}}, Predicate: "code", Order: "label", Descending: true,
 		Root: jpa.Entity{Table: "stock", Alias: "x", Columns: []jpa.Column{
 			{Property: "id", SQL: "inventory_no", JSON: "number"},
 			{Property: "code", SQL: "sku", JSON: "code"},
@@ -45,6 +45,33 @@ func TestDerivedMapping(t *testing.T) {
 		spec.bad(&bad)
 		if _, err := resolve(bad); err == nil || !strings.Contains(err.Error(), spec.reason) {
 			t.Errorf("want %q, got %v", spec.reason, err)
+		}
+	}
+}
+
+func TestServiceSequence(t *testing.T) {
+	svc := &jpa.Service{ClassName: "demo/Lookup", Method: "count", Lookups: []int{1, 0}, Accesses: []int{0, 1}, MissingStatus: 404}
+	arg := jpa.Param{Name: "a", Type: "java.lang.Integer", Required: true}
+	other := arg
+	other.Name = "b"
+	entity := jpa.Entity{Table: "rows", Alias: "r", Columns: []jpa.Column{{Property: "id", SQL: "id", JSON: "id"}}}
+	r := jpa.Route{Controller: "demo/Search", Handler: "get", Path: "/read", Repository: "demo/Rows", Call: "findById(Ljava/lang/Object;)Ljava/util/Optional;", Kind: "id", Inside: true, Params: []jpa.Param{arg, other}, Service: svc, Root: entity, Relation: &jpa.Relation{Role: "demo.Row.links", Table: "links", Alias: "l", OwnerKey: "left_id", ElementKey: "right_id", Batch: 1, Lazy: true, Child: entity}}
+	if _, err := resolve(r); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutate := range []func(*jpa.Route){
+		func(r *jpa.Route) { r.Inside = false },
+		func(r *jpa.Route) { r.Service.Lookups = []int{0, 2} },
+		func(r *jpa.Route) { r.Service.Accesses = []int{-1} },
+		func(r *jpa.Route) { r.Service.MissingStatus = 0 },
+		func(r *jpa.Route) { r.Params = []jpa.Param{arg, arg} },
+		func(r *jpa.Route) { r.Relation.Batch = 4 },
+	} {
+		bad, service, link := r, *svc, *r.Relation
+		bad.Service, bad.Relation = &service, &link
+		mutate(&bad)
+		if _, err := resolve(bad); err == nil {
+			t.Errorf("accepted invalid service plan %+v %+v", bad, service)
 		}
 	}
 }

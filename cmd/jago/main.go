@@ -14,7 +14,7 @@ import (
 
 // version is the transpiler version. Generated output is a function of
 // it, so it changes whenever what the pipeline emits can change.
-const version = "0.5.0"
+const version = "0.6.0"
 
 // revision is the git commit the binary was built from. go build
 // records it (vcs.revision). -X main.revision overrides that.

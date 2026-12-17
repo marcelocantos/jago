@@ -7,6 +7,10 @@
         "measure": "test function",
         "command": "grep -R --include='*_test.go' -E '^func Test' . | wc -l"
       }
+    },
+    "petclinic-measure": {
+      "floor": "12m",
+      "reason": "Critical path, not the sum: 16 independent replays of the suite against the original application, one JVM and one PostgreSQL container per case, run together. One replay is the floor, and the oracle runs a replay's cases one after another: 114 cases at about 6.5 s each (JVM start 4 s, container 2 s), measured in cv 5322 (93 cases, 10 min under load 30). Every participant has its own work directory, containers and port, so nothing makes them wait for each other."
     }
   }
 }

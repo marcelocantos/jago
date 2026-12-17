@@ -18,8 +18,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 28,
-    "equal": 27,
+    "go_registered": 38,
+    "equal": 37,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -49,14 +49,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "jdbcUserRepositoryImpl",
-        "spring": {
-          "name": "jdbcUserRepositoryImpl",
-          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "namedParameterJdbcTemplate",
         "spring": {
           "name": "namedParameterJdbcTemplate",
@@ -82,14 +74,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petRestControllerV1",
-        "spring": {
-          "name": "petRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petRestControllerV2",
         "spring": {
           "name": "petRestControllerV2",
@@ -98,42 +82,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petTypeMapperImpl",
-        "spring": {
-          "name": "petTypeMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petTypeRestControllerV1",
-        "spring": {
-          "name": "petTypeRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "rootRestControllerV1",
         "spring": {
           "name": "rootRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyMapperImpl",
-        "spring": {
-          "name": "specialtyMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyRestControllerV1",
-        "spring": {
-          "name": "specialtyRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -168,30 +120,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "userMapperImpl",
-        "spring": {
-          "name": "userMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userRestControllerV1",
-        "spring": {
-          "name": "userRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userServiceImpl",
-        "spring": {
-          "name": "userServiceImpl",
-          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "vetMapperImpl",
         "spring": {
           "name": "vetMapperImpl",
@@ -204,14 +132,6 @@
         "spring": {
           "name": "vetRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "visitRestControllerV1",
-        "spring": {
-          "name": "visitRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }
@@ -256,8 +176,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 28,
-    "equal": 27,
+    "go_registered": 38,
+    "equal": 37,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -287,14 +207,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "jdbcUserRepositoryImpl",
-        "spring": {
-          "name": "jdbcUserRepositoryImpl",
-          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "namedParameterJdbcTemplate",
         "spring": {
           "name": "namedParameterJdbcTemplate",
@@ -320,14 +232,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petRestControllerV1",
-        "spring": {
-          "name": "petRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petRestControllerV2",
         "spring": {
           "name": "petRestControllerV2",
@@ -336,42 +240,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petTypeMapperImpl",
-        "spring": {
-          "name": "petTypeMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petTypeRestControllerV1",
-        "spring": {
-          "name": "petTypeRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "rootRestControllerV1",
         "spring": {
           "name": "rootRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyMapperImpl",
-        "spring": {
-          "name": "specialtyMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyRestControllerV1",
-        "spring": {
-          "name": "specialtyRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -406,30 +278,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "userMapperImpl",
-        "spring": {
-          "name": "userMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userRestControllerV1",
-        "spring": {
-          "name": "userRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userServiceImpl",
-        "spring": {
-          "name": "userServiceImpl",
-          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "vetMapperImpl",
         "spring": {
           "name": "vetMapperImpl",
@@ -442,14 +290,6 @@
         "spring": {
           "name": "vetRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "visitRestControllerV1",
-        "spring": {
-          "name": "visitRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }
@@ -476,8 +316,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 28,
-    "equal": 27,
+    "go_registered": 38,
+    "equal": 37,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -507,14 +347,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "jdbcUserRepositoryImpl",
-        "spring": {
-          "name": "jdbcUserRepositoryImpl",
-          "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "namedParameterJdbcTemplate",
         "spring": {
           "name": "namedParameterJdbcTemplate",
@@ -540,14 +372,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petRestControllerV1",
-        "spring": {
-          "name": "petRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petRestControllerV2",
         "spring": {
           "name": "petRestControllerV2",
@@ -556,42 +380,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "petTypeMapperImpl",
-        "spring": {
-          "name": "petTypeMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petTypeRestControllerV1",
-        "spring": {
-          "name": "petTypeRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "rootRestControllerV1",
         "spring": {
           "name": "rootRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyMapperImpl",
-        "spring": {
-          "name": "specialtyMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "specialtyRestControllerV1",
-        "spring": {
-          "name": "specialtyRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -626,30 +418,6 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "userMapperImpl",
-        "spring": {
-          "name": "userMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.UserMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userRestControllerV1",
-        "spring": {
-          "name": "userRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "userServiceImpl",
-        "spring": {
-          "name": "userServiceImpl",
-          "type": "org.springframework.samples.petclinic.service.UserServiceImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "vetMapperImpl",
         "spring": {
           "name": "vetMapperImpl",
@@ -662,14 +430,6 @@
         "spring": {
           "name": "vetRestControllerV1",
           "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "visitRestControllerV1",
-        "spring": {
-          "name": "visitRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }

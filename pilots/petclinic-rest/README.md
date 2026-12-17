@@ -12,15 +12,17 @@ clerk's suite and reference are in
 | File | What |
 |---|---|
 | [jago.yaml](jago.yaml) | the manifest: the census checkout and jar (read only), the clerk's reference configuration |
-| [decisions.yaml](decisions.yaml) | 25 operations selected for conversion (T29.1), 12 left on the JVM until T29.2 lands, 16 provisional participant assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
+| [decisions.yaml](decisions.yaml) | 25 operations selected for conversion (T29.1), 12 left on the JVM until T29.2 lands, 13 provisional participant assertions (each with a measurement) and 3 condition assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
 | [facts/reference.json](facts/reference.json) | the witness boot of the reference configuration (PostgreSQL 18.3 in a `jago-gen` container) |
 | [stand-go.yaml](stand-go.yaml) | the candidate stand: `jago hybrid` with the generated binary in front of the jar |
 | [reports/reference-proxy-only.json](reports/reference-proxy-only.json) | the clerk's suite against that stand, nothing converted |
 | [reports/t8-wiring.json](reports/t8-wiring.json) | the provisional binary checked against five witness boots |
 | [seeds/](seeds) | the seeded-fault driver (T29.1) |
-| [reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json](reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json) | the 25 converted operations against the JVM, 68 of 68 cases pass |
-| [reports/t29-1-replay-25ops-master-oracle-2026-12-17.json](reports/t29-1-replay-25ops-master-oracle-2026-12-17.json) | the same stand under master's oracle: 65 of 65 cases fail, all on the startup driver queries |
-| [reports/t29-1-seeds-2026-12-17.json](reports/t29-1-seeds-2026-12-17.json) | 93 seeded faults: 83 caught, 4 missed, 6 not applicable |
+| [measure/](measure) | the present-versus-absent measurement tool: replays the whole suite against the real JVM with one participant's beans removed |
+| [measurements/](measurements) | one report per asserted participant (13) and per refuted control (3), pinned by sha256 in decisions.yaml |
+| [reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json](reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json) | the 25 converted operations against the JVM, 82 of 82 cases pass (rebuilt with the measured participants) |
+| [reports/t29-1-replay-25ops-master-oracle-2026-12-17.json](reports/t29-1-replay-25ops-master-oracle-2026-12-17.json) | the same stand under master's oracle, as measured before the negative-id cases: 65 of 65 cases fail, all on the startup driver queries |
+| [reports/t29-1-seeds-2026-12-17.json](reports/t29-1-seeds-2026-12-17.json) | 118 seeded faults: 98 caught, 4 missed, 16 not applicable, 0 errors (includes 25 `validation-*` seeds, 15 applicable and all caught) |
 
 ## Result
 
@@ -76,11 +78,11 @@ to `jago witness -describe`.
 
 Measured on 17 December 2026 on branch `jago/t29-1-rest`. 25
 operations are in the go lane, 12 stay on the JVM (the ones T29.2
-closes). Build identity `9e157161…`, still provisional because of the
-16 participant assertions.
+closes). Build identity `354f120a…`, still provisional because of the
+13 participant assertions.
 
 **Replay.** The stand is `jago hybrid` with both servers bound to
-127.0.0.1. The cases of the 25 operations (68 of the suite's 93) pass
+127.0.0.1. The cases of the 25 operations (82 of the suite's 114) pass
 against the JVM reference under the T17 oracle (commit `682b4c89`,
 cv job 5299, reference recorded with it under scratch because T17
 refuses a reference recorded before its D54). Under master's oracle
@@ -97,15 +99,48 @@ hybrid passed `--server.address` to the JVM twice; `java.sql.Date`
 read from JDBC was cast to `java.util.Date` and threw (a model-level
 `widen` plus `rt/jdbc` conversions, `sql_date_widening_test.go`).
 
-**Seeded faults** (`seeds/`, cv job 5302): 93 per-operation faults, 83
-caught, 4 missed, 6 not applicable. Missed: commit on a failing request
+**Seeded faults** (`seeds/`, cv job 5412): 118 per-operation faults, 98
+caught, 4 missed, 16 not applicable. Missed: commit on a failing request
 for the owner, pet-type and specialty saves (no request fails inside
 their transaction: validation answers 400 first) and for the user save.
 For the user save a request does fail in the transaction, but
 PostgreSQL answers COMMIT on an aborted transaction with ROLLBACK, so
 the wire shows the same outcome; that is a residue of the oracle, not a
-fault in the Go. Not applicable: the six POST operations have no
-missing-id branch.
+fault in the Go. Not applicable: six POST operations have no
+missing-id branch, and ten operations have no path variable to validate.
+
+**Participant assertions are measured, not reasoned (steer from the
+review of the first 16).** Cursor Grok (cv 5161) refuted three
+assertions written from reasoning: `entityManagerFactory`
+(`JpaTransactionManager` needs it; startup aborts without it),
+`methodValidationPostProcessor` (`OwnersApi` is `@Validated` with
+`@Min(0)` on `ownerId`: `POST /owners/-1/pets/1/visits` answers 500
+with the post-processor and 201 with an insert without it) and
+`authorizationProxyFactory` (startup aborts without it). Two reasons
+were rewritten (`internalAutoProxyCreator`: the advice is the
+persistence-translation advisor, `CallMonitoringAspect` is not a bean;
+`SameManagementContextConfiguration`: the `local.management.port`
+property source).
+
+The class fix: `internal/decisions` refuses a participant assertion
+unless it carries a `measurement:` (report path and sha256) whose
+report omitted exactly that participant from the real JVM, replayed the
+whole suite, covers every converted operation and shows no difference at
+a request a converted operation serves. It applies under `-provisional`
+too. [measure/](measure) builds the report; the three refuted
+assertions are kept as controls and the tool fails if one passes. All
+13 remaining assertions pass 114 of 114 cases except
+`healthEndpointGroupsBeanPostProcessor`, whose one difference is the
+`groups` of `GET /actuator/health`, a request no converted operation
+serves. The three refuted ones are now modelled in
+`packs/participants.yaml` (rt/jdbc `NewJpaTransactionManager`,
+rt/web `MethodValidation`, and the `@AuthorizeReturnObject` condition),
+so they ask no question. 21 `negative-id-*` cases cover every handler
+with a `@Min` path variable; Go already reproduced the 500 (21 of 21
+pass), so the failing-first tests are the decisions gate, the frozen
+participants list and the `validation-*` seeds. Residue: the suite
+bounds the measurement, and a participant that acts only under other
+configuration is unmeasured.
 
 ## The wiring check (T8)
 

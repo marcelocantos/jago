@@ -31,6 +31,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -591,6 +592,20 @@ func allSeeds(p *plan) []seed {
 						}
 						return strings.Replace(r, "int(web.HttpStatus(404))", "int(web.HttpStatus(400))", 1), nil
 					})
+				})
+			}},
+			seed{name: "validation-" + slug, kind: "dropped method validation (@Min on a parameter)", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {
+				// Every handler with a path variable, and the v2 pages, has a
+				// constraint on a parameter; the others have none to drop.
+				if !strings.Contains(o.Name, "{") && !strings.Contains(o.Name, "/v2/") {
+					return fmt.Errorf("%w: %s has no constrained parameter", errNotApplicable, method)
+				}
+				return t.editFile("app/jago_web.go", func(src string) (string, error) {
+					const guard = "\t\tif validation != nil {\n"
+					if strings.Count(src, guard) != 1 {
+						return "", fmt.Errorf("no single method validation guard in jago_web.go")
+					}
+					return strings.Replace(src, guard, "\t\tif validation != nil && !strings.HasSuffix(key, \".\"+"+strconv.Quote(method)+") {\n", 1), nil
 				})
 			}},
 			seed{name: "role-" + slug, kind: "dropped role check", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {

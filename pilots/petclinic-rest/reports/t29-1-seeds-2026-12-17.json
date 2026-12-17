@@ -18,7 +18,7 @@
       "pet-add-ok",
       "pet-update-ok"
     ],
-    "casesReplayed": 4
+    "casesReplayed": 6
   },
   {
     "seed": "bind-user-role",
@@ -66,7 +66,7 @@
       "visit-update-ok",
       "owner-visit-roles"
     ],
-    "casesReplayed": 9
+    "casesReplayed": 11
   },
   {
     "seed": "commit-on-failure-saveOwner",
@@ -77,7 +77,7 @@
     ],
     "expectedChannel": "tx",
     "verdict": "missed",
-    "casesReplayed": 14
+    "casesReplayed": 15
   },
   {
     "seed": "commit-on-failure-savePet",
@@ -95,7 +95,7 @@
       "pet-add-fail",
       "pet-update-fail"
     ],
-    "casesReplayed": 4
+    "casesReplayed": 6
   },
   {
     "seed": "commit-on-failure-savePetType",
@@ -106,7 +106,7 @@
     ],
     "expectedChannel": "tx",
     "verdict": "missed",
-    "casesReplayed": 4
+    "casesReplayed": 5
   },
   {
     "seed": "commit-on-failure-saveSpecialty",
@@ -117,7 +117,7 @@
     ],
     "expectedChannel": "tx",
     "verdict": "missed",
-    "casesReplayed": 4
+    "casesReplayed": 5
   },
   {
     "seed": "commit-on-failure-saveUser",
@@ -144,7 +144,7 @@
     "casesFailing": [
       "visit-rollback"
     ],
-    "casesReplayed": 7
+    "casesReplayed": 8
   },
   {
     "seed": "missing-delete-api-pets-petid",
@@ -160,7 +160,7 @@
     "casesFailing": [
       "pet-delete-fail"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "missing-get-api-owners",
@@ -208,7 +208,7 @@
     "casesFailing": [
       "owner-pet-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-get-api-pets",
@@ -240,7 +240,7 @@
     "casesFailing": [
       "pet-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-get-api-pettypes",
@@ -272,7 +272,7 @@
     "casesFailing": [
       "pettype-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-get-api-specialties",
@@ -304,7 +304,7 @@
     "casesFailing": [
       "specialty-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-get-api-visits",
@@ -336,7 +336,7 @@
     "casesFailing": [
       "visit-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-post-api-owners",
@@ -363,7 +363,7 @@
     "casesFailing": [
       "pet-add-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-post-api-owners-ownerid-pets-petid-visits",
@@ -373,7 +373,7 @@
     ],
     "expectedChannel": "http",
     "verdict": "not applicable",
-    "casesReplayed": 5,
+    "casesReplayed": 6,
     "detail": "app/org_springframework_samples_petclinic_rest_controller_v1__OwnerRestControllerV1.go: not applicable: addVisitToOwner has no 404"
   },
   {
@@ -434,7 +434,7 @@
     "casesFailing": [
       "owner-update-fail"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "missing-put-api-owners-ownerid-pets-petid",
@@ -450,7 +450,7 @@
     "casesFailing": [
       "owner-pet-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-put-api-pets-petid",
@@ -466,7 +466,7 @@
     "casesFailing": [
       "pet-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-put-api-pettypes-pettypeid",
@@ -482,7 +482,7 @@
     "casesFailing": [
       "pettype-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-put-api-specialties-specialtyid",
@@ -498,7 +498,7 @@
     "casesFailing": [
       "specialty-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "missing-put-api-visits-visitid",
@@ -514,7 +514,7 @@
     "casesFailing": [
       "visit-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "reorder-pet-delete",
@@ -535,7 +535,7 @@
       "pet-delete-ok",
       "pet-delete-ack-lost"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "reorder-pet-lookups",
@@ -593,7 +593,7 @@
     "casesFailing": [
       "pet-delete-fail"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "role-get-api-owners",
@@ -647,7 +647,7 @@
     "casesFailing": [
       "owner-pet-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-get-api-pets",
@@ -683,7 +683,7 @@
     "casesFailing": [
       "pet-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-get-api-pettypes",
@@ -719,7 +719,7 @@
     "casesFailing": [
       "pettype-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-get-api-specialties",
@@ -755,7 +755,7 @@
     "casesFailing": [
       "specialty-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-get-api-visits",
@@ -791,7 +791,7 @@
     "casesFailing": [
       "visit-get-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-post-api-owners",
@@ -802,10 +802,6 @@
     "expectedChannel": "http",
     "verdict": "caught",
     "channels": [
-      "http",
-      "peer",
-      "sql",
-      "state",
       "tx"
     ],
     "casesFailing": [
@@ -831,7 +827,7 @@
     "casesFailing": [
       "pet-add-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-post-api-owners-ownerid-pets-petid-visits",
@@ -851,7 +847,7 @@
     "casesFailing": [
       "owner-visit-roles"
     ],
-    "casesReplayed": 5
+    "casesReplayed": 6
   },
   {
     "seed": "role-post-api-pettypes",
@@ -902,10 +898,6 @@
     "expectedChannel": "http",
     "verdict": "caught",
     "channels": [
-      "http",
-      "peer",
-      "sql",
-      "state",
       "tx"
     ],
     "casesFailing": [
@@ -951,7 +943,7 @@
     "casesFailing": [
       "owner-update-fail"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "role-put-api-owners-ownerid-pets-petid",
@@ -971,7 +963,7 @@
     "casesFailing": [
       "owner-pet-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-put-api-pets-petid",
@@ -991,7 +983,7 @@
     "casesFailing": [
       "pet-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-put-api-pettypes-pettypeid",
@@ -1011,7 +1003,7 @@
     "casesFailing": [
       "pettype-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-put-api-specialties-specialtyid",
@@ -1031,7 +1023,7 @@
     "casesFailing": [
       "specialty-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "role-put-api-visits-visitid",
@@ -1051,7 +1043,7 @@
     "casesFailing": [
       "visit-update-fail"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-delete-api-pets-petid",
@@ -1067,7 +1059,7 @@
     "casesFailing": [
       "pet-delete-ok"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "status-get-api-owners",
@@ -1116,7 +1108,7 @@
     "casesFailing": [
       "owner-pet-get-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-get-api-pets",
@@ -1148,7 +1140,7 @@
     "casesFailing": [
       "pet-get-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-get-api-pettypes",
@@ -1180,7 +1172,7 @@
     "casesFailing": [
       "pettype-get-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-get-api-specialties",
@@ -1212,7 +1204,7 @@
     "casesFailing": [
       "specialty-get-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-get-api-visits",
@@ -1244,7 +1236,7 @@
     "casesFailing": [
       "visit-get-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-post-api-owners",
@@ -1281,7 +1273,7 @@
     "casesFailing": [
       "pet-add-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-post-api-owners-ownerid-pets-petid-visits",
@@ -1299,7 +1291,7 @@
       "visit-unknown-owner",
       "owner-visit-roles"
     ],
-    "casesReplayed": 5
+    "casesReplayed": 6
   },
   {
     "seed": "status-post-api-pettypes",
@@ -1380,7 +1372,7 @@
     "casesFailing": [
       "owner-update-ok"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "status-put-api-owners-ownerid-pets-petid",
@@ -1396,7 +1388,7 @@
     "casesFailing": [
       "owner-pet-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-put-api-pets-petid",
@@ -1412,7 +1404,7 @@
     "casesFailing": [
       "pet-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-put-api-pettypes-pettypeid",
@@ -1428,7 +1420,7 @@
     "casesFailing": [
       "pettype-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-put-api-specialties-specialtyid",
@@ -1444,7 +1436,7 @@
     "casesFailing": [
       "specialty-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "status-put-api-visits-visitid",
@@ -1460,7 +1452,7 @@
     "casesFailing": [
       "visit-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "update-column-owners-put-api-owners-ownerid",
@@ -1480,7 +1472,7 @@
       "owner-update-ok",
       "owner-update-commit-dropped"
     ],
-    "casesReplayed": 3
+    "casesReplayed": 4
   },
   {
     "seed": "update-column-pets-put-api-owners-ownerid-pets-petid",
@@ -1496,7 +1488,7 @@
     "casesFailing": [
       "owner-pet-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "update-column-pets-put-api-pets-petid",
@@ -1512,7 +1504,7 @@
     "casesFailing": [
       "pet-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "update-column-visits-put-api-visits-visitid",
@@ -1528,7 +1520,7 @@
     "casesFailing": [
       "visit-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "update-value-specialties-put-api-specialties-specialtyid",
@@ -1544,7 +1536,7 @@
     "casesFailing": [
       "specialty-update-ok"
     ],
-    "casesReplayed": 2
+    "casesReplayed": 3
   },
   {
     "seed": "update-value-types-put-api-pettypes-pettypeid",
@@ -1560,6 +1552,388 @@
     "casesFailing": [
       "pettype-update-ok"
     ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-delete-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "DELETE /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-delete"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "validation-get-api-owners",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listOwners has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-owners-ownerid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "owner-get-fail"
+    ],
     "casesReplayed": 2
+  },
+  {
+    "seed": "validation-get-api-owners-ownerid-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-pets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: listPets has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-pettypes",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listPetTypes has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-pettypes-pettypeid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pettype-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-specialties",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: listSpecialties has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-specialties-specialtyid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-specialty-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-get-api-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: listVisits has no constrained parameter"
+  },
+  {
+    "seed": "validation-get-api-visits-visitid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "GET /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-visit-get"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-post-api-owners",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 11,
+    "detail": "not applicable: addOwner has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-owners-ownerid-pets",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-add"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-post-api-owners-ownerid-pets-petid-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/owners/{ownerId}/pets/{petId}/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "peer",
+      "sql",
+      "state",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-visit-add"
+    ],
+    "casesReplayed": 6
+  },
+  {
+    "seed": "validation-post-api-pettypes",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/pettypes"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addPetType has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-specialties",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/specialties"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addSpecialty has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-users",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/users"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 3,
+    "detail": "not applicable: addUser has no constrained parameter"
+  },
+  {
+    "seed": "validation-post-api-visits",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "POST /api/visits"
+    ],
+    "expectedChannel": "http",
+    "verdict": "not applicable",
+    "casesReplayed": 2,
+    "detail": "not applicable: addVisit has no constrained parameter"
+  },
+  {
+    "seed": "validation-put-api-owners-ownerid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/owners/{ownerId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-update"
+    ],
+    "casesReplayed": 4
+  },
+  {
+    "seed": "validation-put-api-owners-ownerid-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/owners/{ownerId}/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-owner-pet-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-pets-petid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/pets/{petId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pet-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-pettypes-pettypeid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/pettypes/{petTypeId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-pettype-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-specialties-specialtyid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/specialties/{specialtyId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-specialty-update"
+    ],
+    "casesReplayed": 3
+  },
+  {
+    "seed": "validation-put-api-visits-visitid",
+    "kind": "dropped method validation (@Min on a parameter)",
+    "operations": [
+      "PUT /api/visits/{visitId}"
+    ],
+    "expectedChannel": "http",
+    "verdict": "caught",
+    "channels": [
+      "http",
+      "sql",
+      "tx"
+    ],
+    "casesFailing": [
+      "negative-id-visit-update"
+    ],
+    "casesReplayed": 3
   }
 ]

@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "vets": {
+      "floor": "2m30s",
+      "reason": "Critical path of one application, not the sum: build jago and the oracle (cached, seconds), one witness JVM against its own PostgreSQL (about 25s), the generated module and fault overlays (about 30s), then one recording group: a JVM record plus two noise runs (about 45s for the two edit cases, cv 5030) and the Go replays, which run beside each other with their own databases (about 20s, cv 5032). The groups and applications are independent and could all run at once on 16 cores. cv 5124 took 583s for vets at moderate load with about 2 of 16 cores busy: the go test -parallel 4 cap queues roughly 70 replays behind each other. That cap, not the work, is the gap; raising it was not measured here because each replay holds a JVM and a PostgreSQL instance."
+    }
+  }
+}

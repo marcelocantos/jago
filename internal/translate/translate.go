@@ -457,7 +457,17 @@ func (tr *translator) wanted(m *methodInfo) bool {
 	if m.name == "<clinit>" {
 		return true
 	}
-	return tr.want[m.key()]
+	if tr.want[m.key()] {
+		return true
+	}
+	// The constructor of a member (non-static) class takes the enclosing
+	// instance as its first parameter in the class file, where the
+	// source has none: a request built from bytecode, as the closure
+	// analysis does, names it <init>(LOuter;...)V.
+	if m.isCtor && m.class.hasOuter && m.class.outer != nil && strings.HasPrefix(m.desc, "(") {
+		return tr.want[methodKey(m.class.name, m.name, "(L"+m.class.outer.name+";"+m.desc[1:])]
+	}
+	return false
 }
 
 func sortDiagnostics(diags []Diagnostic) {

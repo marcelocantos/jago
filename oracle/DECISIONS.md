@@ -1507,3 +1507,36 @@ pid. The oracle's own listeners (proxy, stubs, forwarders, container
 ports) were already on 127.0.0.1. Tests: `TestStandsListenOnLoopbackByDefault`,
 `TestParseListenersAndLoopback`, `TestGroupListenersSeesThisProcess`
 (loopback only: a test that opened a wider listener would prompt).
+
+## D54. A body is compared byte for byte (17 December 2026)
+
+**Fault** (a reviewer's finding, relayed by the Overseer on 17
+December). Generated Go JSON bodies ended in a newline the JVM does not
+send (798 bytes against 797 on `/vets`) and the replay passed. A JSON
+body was recorded only as its parsed value, so whitespace, key order,
+a repeated key and the escaping of a string were never seen, and
+`Content-Length` was a transport header, not compared.
+
+**Rule.** Every JSON body (a response, a request, an outbound call's
+body, a message value) keeps its bytes (`raw`) beside its value, and its
+view carries a `layout` leaf: the bytes with each value the parsed body
+already compares replaced by a placeholder (a plainly written string by
+`"?"`, a number by `0`). Keys, whitespace, separators, `true`, `false`,
+`null` and any string written other than plainly (an HTML escape, `\/`)
+stay as sent. Equal layouts and equal values are equal bytes, and a
+masked value stays masked without hiding the bytes around it. A layout
+that varies between reference runs is noise like any value and is listed
+under `leniencies`. Text and binary bodies were already compared as
+bytes. Framing (`Content-Length` against chunked) is listed under
+`leniencies` as not compared: the bytes, and so the length, are; Go's
+client reports a body shorter than its declared length as a transport
+error. A reference recorded before this rule against a candidate
+recorded after (or the reverse) is an error asking for a new recording,
+not a weaker comparison.
+
+**Tests.** `TestBodiesAreComparedByteForByte`: a trailing newline, keys
+in another order, spaces after colons and an HTML-escaped `<` each fail
+on HTTP; the same bytes with other generated values pass; an old
+reference is an error. With the layout switched off (go test -overlay)
+all four seeded faults pass, the fault as reported. `TestJSONLayout` for
+the layout itself.

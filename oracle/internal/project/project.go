@@ -140,7 +140,17 @@ func body(b model.Body) any {
 	case "", "empty":
 		return map[string]any{"kind": "empty"}
 	}
-	return map[string]any{"kind": b.Kind, "value": b.Value}
+	out := map[string]any{"kind": b.Kind, "value": b.Value}
+	if b.Kind == "json" && b.Raw != "" {
+		// The bytes around the values (D54): whitespace, keys and their
+		// order, escapes. A recording without them is refused when judged.
+		layout, err := JSONLayout(b.Raw)
+		if err != nil {
+			layout = "unreadable JSON: " + err.Error()
+		}
+		out["layout"] = layout
+	}
+	return out
 }
 
 func httpView(c *model.Case, o Options) []any {

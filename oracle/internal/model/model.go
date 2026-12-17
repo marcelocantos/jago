@@ -58,6 +58,9 @@ type Body struct {
 	// Kind is "empty", "json", "text" or "base64".
 	Kind  string `json:"kind"`
 	Value any    `json:"value,omitempty"`
+	// Raw is a JSON body's bytes as they came (D54). Its layout is
+	// compared beside the parsed value, so the two are the bytes.
+	Raw string `json:"raw,omitempty"`
 }
 
 // Exchange is one HTTP request the oracle made and what came back.

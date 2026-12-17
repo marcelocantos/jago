@@ -24,7 +24,9 @@ func TestRandomIdShapeIsNotLearnt(t *testing.T) {
 	opts := opts
 	opts.AllResponseHeaders = true
 	cookie := func(id string) string { return "JSESSIONID=" + id + "; Path=/petclinic; HttpOnly" }
-	ref := func() *model.Case { return withCookie(exact(fixture(id1, ts1)), cookie("80577DB193D64EB45E1197D11195A923")) }
+	ref := func() *model.Case {
+		return withCookie(exact(fixture(id1, ts1)), cookie("80577DB193D64EB45E1197D11195A923"))
+	}
 	n, errs := DeriveNoise(ref(), []*model.Case{
 		withCookie(exact(fixture(id2, ts2)), cookie("797410B70A7BD9EFCA3E715D1ECA7C2A")),
 		withCookie(exact(fixture(id3, ts3)), cookie("4927528DAD8D5FF3A7FA619DAF2EC0C1")),

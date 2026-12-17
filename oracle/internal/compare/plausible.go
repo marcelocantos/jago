@@ -520,6 +520,9 @@ func skippedPositions(ref, cand *model.Case) []model.Leniency {
 		out = append(out, model.Leniency{Channel: model.ChanHTTP, What: "order of response headers",
 			Check:    "not recorded: response headers are compared by name and value, a repeated header's values joined in the order they arrived",
 			Residual: "the same headers in another order pass"})
+		out = append(out, model.Leniency{Channel: model.ChanHTTP, What: "message framing (Content-Length or chunked transfer)",
+			Check:    "not compared as headers: each body's bytes are compared exactly (a JSON body by its values and its layout, D54), so its length is; a declared length longer than the body is a transport error",
+			Residual: "the same bytes sent with Content-Length by one and chunked by the other pass, and bytes sent after a declared length are not read"})
 	}
 	if len(ref.Messages)+len(cand.Messages) > 0 {
 		out = append(out, model.Leniency{Channel: model.ChanMessage, What: "each record's offset in its partition, and when the oracle read it",

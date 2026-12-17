@@ -220,6 +220,10 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Result = model.ResultError
 		rep.Error = "the candidate SQL record has anomalies: " + strings.Join(cand.Anomalies, "; ")
 		return rep, nil, nil
+	case bytesMissing(ref, cand) != "":
+		rep.Result = model.ResultError
+		rep.Error = bytesMissing(ref, cand)
+		return rep, nil, nil
 	case len(idx.unstable) > 0:
 		// An old noise file switched these subtrees off. That is how a
 		// missing message once passed; it is not accepted any more.
@@ -939,4 +943,39 @@ func crossCase(seen map[string]crossSeen, name string, gen []Generated) *model.D
 		}
 	}
 	return found
+}
+
+// bytesMissing names a JSON body one run kept the bytes of and the other
+// did not: a recording made before D54 cannot be compared byte for byte
+// with one made after, and is recorded again rather than judged on less.
+func bytesMissing(ref, cand *model.Case) string {
+	kept := func(c *model.Case) []bool {
+		var out []bool
+		add := func(b model.Body) {
+			if b.Kind == "json" {
+				out = append(out, b.Raw != "")
+			}
+		}
+		for _, ex := range c.HTTP {
+			add(ex.RequestBody)
+			add(ex.Body)
+		}
+		for _, o := range c.Outbound {
+			add(o.Body)
+		}
+		for _, m := range c.Messages {
+			add(m.Value)
+		}
+		return out
+	}
+	r, k := kept(ref), kept(cand)
+	for i := 0; i < len(r) && i < len(k); i++ {
+		switch {
+		case !r[i] && k[i]:
+			return "the reference was recorded before JSON bodies kept their bytes (D54) and the candidate's were: record the reference again"
+		case r[i] && !k[i]:
+			return "the candidate was recorded without its JSON bodies' bytes (D54) and the reference with them: record it again"
+		}
+	}
+	return ""
 }

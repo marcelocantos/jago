@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -35,12 +36,30 @@ import org.springframework.web.servlet.HandlerInterceptor;
     return true;
   }
 }`
+	const bodyAdvice = `package example;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.server.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
+@ControllerAdvice(basePackages = "%s")
+public class Advice implements ResponseBodyAdvice<Object> {
+  public boolean supports(MethodParameter parameter, Class<? extends HttpMessageConverter<?>> converter) { return true; }
+  public Object beforeBodyWrite(Object body, MethodParameter parameter, MediaType type,
+      Class<? extends HttpMessageConverter<?>> converter, ServerHttpRequest request, ServerHttpResponse response) {
+    System.out.println("INVOKED=body-advice");
+    %s
+    return body;
+  }
+}`
 	cases := []struct {
 		name                                              string
 		sources                                           map[string]string
 		resources                                         map[string][]byte
 		request, jvm, absent, route, method, blocker, gap string
 		analyzes, ignores                                 string
+		bootMVC                                           bool
 	}{
 		{name: "generic interface", sources: map[string]string{
 			"example/Gen.java": `package example;
@@ -97,6 +116,40 @@ import org.springframework.web.servlet.config.annotation.*;
  }
 }`,
 		}, resources: map[string][]byte{"BOOT-INF/classes/hidden/probe.txt": []byte("registered resource")}, request: "/hidden/probe.txt", jvm: "RESULT=200 registered resource", gap: "addResourceHandlers"},
+		{name: "Boot MVC registrations install interceptor", sources: map[string]string{
+			"example/Registrations.java": `package example;
+import java.util.List;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+@Component public class Registrations implements WebMvcRegistrations {
+  public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
+    return new RequestMappingHandlerMapping() {
+      @Override protected void extendInterceptors(List<Object> interceptors) { interceptors.add(new Gate()); }
+    };
+  }
+}`,
+			"example/Gate.java": strings.Replace(fmt.Sprintf(interceptor, blocker), "@Component public class", "public class", 1),
+		}, request: "/ok", jvm: "INVOKED=interceptor", gap: "WebMvcRegistrations", bootMVC: true},
+		{name: "adapter bean replaces handler dispatch", sources: map[string]string{
+			"example/Web.java": `package example;
+import jakarta.servlet.http.*;
+import org.springframework.context.annotation.*;
+import org.springframework.core.Ordered;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.*;
+@Configuration public class Web {
+  @Bean HandlerAdapter adapter() { return new CustomAdapter(); }
+}
+class CustomAdapter implements HandlerAdapter, Ordered {
+  public int getOrder() { return HIGHEST_PRECEDENCE; }
+  public boolean supports(Object handler) { return handler instanceof HandlerMethod; }
+  public ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    response.getWriter().write("custom dispatch");
+    return null;
+  }
+}`,
+		}, request: "/ok", jvm: "RESULT=200 custom dispatch", gap: "HandlerAdapter"},
 		{name: "advice outside package", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `basePackages = "example.sub"`, blocker)},
 			request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=advice", route: "GET /ok"},
 		{name: "advice package match", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `value = "example"`, blocker)},
@@ -108,8 +161,39 @@ import org.springframework.web.servlet.config.annotation.*;
 
 		{name: "advice annotation selector OR", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `basePackages = "outside", assignableTypes = Runnable.class, annotations = RestController.class`, blocker)},
 			request: "/ok", jvm: "INVOKED=advice", route: "GET /ok", blocker: "example/Advice"},
+		{name: "body advice outside package", sources: map[string]string{"example/Advice.java": fmt.Sprintf(bodyAdvice, "example.other", blocker)},
+			request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=body-advice", route: "GET /ok"},
+		{name: "body advice package match", sources: map[string]string{"example/Advice.java": fmt.Sprintf(bodyAdvice, "example", blocker)},
+			request: "/ok", jvm: "INVOKED=body-advice", route: "GET /ok", blocker: "example/Advice"},
 		{name: "bare interceptor", sources: map[string]string{"example/Gate.java": fmt.Sprintf(interceptor, blocker)},
 			request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=interceptor", route: "GET /ok"},
+		{name: "bare interceptor bean", sources: map[string]string{
+			"example/Gate.java": strings.Replace(fmt.Sprintf(interceptor, blocker), "@Component public class", "public class", 1),
+			"example/Web.java": `package example;
+import org.springframework.context.annotation.*;
+import org.springframework.web.servlet.HandlerInterceptor;
+@Configuration public class Web {
+  @Bean HandlerInterceptor gate() { return new Gate(); }
+}`,
+		}, request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=interceptor", route: "GET /ok"},
+		{name: "installed interceptor bean", sources: map[string]string{
+			"example/Gate.java": strings.Replace(fmt.Sprintf(interceptor, blocker), "@Component public class", "public class", 1),
+			"example/Gates.java": `package example;
+import org.springframework.context.annotation.*;
+import org.springframework.web.servlet.HandlerInterceptor;
+@Configuration public class Gates {
+  @Bean HandlerInterceptor gate() { return new Gate(); }
+}`,
+			"example/Web.java": `package example;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.config.annotation.*;
+@Component public class Web implements WebMvcConfigurer {
+  private final HandlerInterceptor gate;
+  public Web(HandlerInterceptor gate) { this.gate = gate; }
+  public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(gate); }
+}`,
+		}, request: "/ok", jvm: "INVOKED=interceptor", route: "GET /ok", blocker: "example/Gate"},
 		{name: "installed interceptor", sources: map[string]string{
 			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
 			"example/Web.java": `package example;
@@ -162,7 +246,19 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 			if _, ok := tc.sources["example/Api.java"]; !ok {
 				tc.sources["example/Api.java"] = controller
 			}
-			jar := fixture.jar(t, "example.App", tc.sources, tc.resources, nil)
+			var libs map[string]string
+			if tc.bootMVC {
+				for _, file := range filepath.SplitList(fixture.cp) {
+					if name := filepath.Base(file); strings.HasPrefix(name, "spring-boot-webmvc-") {
+						libs = map[string]string{"BOOT-INF/lib/" + name: file}
+						break
+					}
+				}
+				if libs == nil {
+					t.Fatal("the PetClinic fixture lacks its Spring Boot MVC dependency")
+				}
+			}
+			jar := fixture.jar(t, "example.App", tc.sources, tc.resources, libs)
 			jvm, jerr := fixture.boot(t, jar, "example.App", nil)
 			if jerr != nil || !strings.Contains(jvm, tc.jvm) || tc.absent != "" && strings.Contains(jvm, tc.absent) {
 				t.Fatalf("JVM result: %v\n%s", jerr, jvm)

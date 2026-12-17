@@ -77,6 +77,12 @@ func Serve(reads []Read, identity string) error {
 				return err
 			}
 		}
+		if read.PageView != nil {
+			read.View.compile()
+			if err := read.verifyPage(); err != nil {
+				return err
+			}
+		}
 	}
 	env, err := config.Load(&config.Args{Defaults: map[string]string{
 		"spring.datasource.url":      os.Getenv("JDBC_URL"),

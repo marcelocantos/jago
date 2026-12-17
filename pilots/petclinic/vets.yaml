@@ -143,3 +143,55 @@ cases:
       - request: {name: nulls, method: GET, path: /owners/3, expect: {status: 200}}
       - request: {name: empty, method: GET, path: /owners/11, expect: {status: 200}}
       - request: {name: wide, method: GET, path: /owners/2, expect: {status: 200}}
+
+  - name: vets-html
+    operation: GET /vets.html
+    steps:
+      - request: {name: first, method: GET, path: /vets.html, expect: {status: 200}}
+      - request: {name: cached, method: GET, path: /vets.html, expect: {status: 200}}
+      - request: {name: explicit, method: GET, path: '/vets.html?page=1', expect: {status: 200}}
+      - request: {name: second, method: GET, path: '/vets.html?page=2', expect: {status: 200}}
+      - request: {name: hex, method: GET, path: '/vets.html?page=0x2', expect: {status: 200}}
+      - request: {name: repeated, method: GET, path: '/vets.html?page=2&page=1', expect: {status: 200}}
+      - request: {name: blank, method: GET, path: '/vets.html?page=', expect: {status: 200}}
+      - request: {name: beyond, method: GET, path: '/vets.html?page=3', expect: {status: 302}}
+      - request: {name: zero, method: GET, path: '/vets.html?page=0', expect: {status: 302}}
+      - request: {name: negative, method: GET, path: '/vets.html?page=-4', expect: {status: 302}}
+      - request: {name: far, method: GET, path: '/vets.html?page=429496730', expect: {status: 302}}
+      - request: {name: offset, method: GET, path: '/vets.html?page=429496731', headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: invalid, method: GET, path: '/vets.html?page=abc', headers: {Accept: text/html}, expect: {status: 400}}
+      - request: {name: overflow, method: GET, path: '/vets.html?page=2147483648', headers: {Accept: text/html}, expect: {status: 400}}
+  - name: vets-html-changed
+    operation: GET /vets.html
+    setup:
+      - UPDATE vets SET first_name = 'Zoë & <A>', last_name = NULL WHERE id = 1
+      - UPDATE vets SET first_name = NULL, last_name = '"猫" ''😀''' WHERE id = 2
+      - UPDATE specialties SET name = 'Zebra' WHERE id = 1
+      - INSERT INTO specialties (id, name) VALUES (4, 'apple'), (5, E'�'), (6, '😀'), (7, NULL), (8, '<b>&amp;</b>')
+      - INSERT INTO vet_specialties (vet_id, specialty_id) VALUES (3, 1), (3, 4), (3, 5), (3, 6), (3, 8), (6, 7)
+      - INSERT INTO vets (id, first_name, last_name) SELECT i, 'V' || i, NULL FROM generate_series(101, 118) AS i
+      - INSERT INTO vet_specialties (vet_id, specialty_id) SELECT i, 1 + i % 3 FROM generate_series(101, 118, 4) AS i
+    steps:
+      - request: {name: first, method: GET, path: /vets.html, expect: {status: 200}}
+      - request: {name: second, method: GET, path: '/vets.html?page=2', expect: {status: 200}}
+      - request: {name: middle, method: GET, path: '/vets.html?page=3', expect: {status: 200}}
+      - request: {name: last, method: GET, path: '/vets.html?page=5', expect: {status: 200}}
+      - request: {name: beyond, method: GET, path: '/vets.html?page=6', expect: {status: 302}}
+      - request: {name: cached, method: GET, path: '/vets.html?page=3', expect: {status: 200}}
+  - name: vets-html-nullsort
+    operation: GET /vets.html
+    setup:
+      - INSERT INTO specialties (id, name) VALUES (4, NULL)
+      - INSERT INTO vet_specialties (vet_id, specialty_id) VALUES (3, 4)
+    steps:
+      - request: {name: failure, method: GET, path: /vets.html, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: cached, method: GET, path: /vets.html, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: other, method: GET, path: '/vets.html?page=2', expect: {status: 200}}
+  - name: vets-html-empty
+    operation: GET /vets.html
+    setup:
+      - DELETE FROM vet_specialties
+      - DELETE FROM vets
+    steps:
+      - request: {name: none, method: GET, path: /vets.html, expect: {status: 200}}
+      - request: {name: beyond, method: GET, path: '/vets.html?page=2', expect: {status: 302}}

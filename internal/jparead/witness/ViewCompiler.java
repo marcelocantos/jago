@@ -48,7 +48,8 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         try { v=view.text(s.val); }
         catch (RuntimeException e) { throw e; }
         catch (Exception e) { throw new UnsupportedOperationException("unsupported view value",e); }
-        ReadWitness.require(v.kind()==SymbolicView.Kind.STRING || v.kind()==SymbolicView.Kind.INT || v.kind()==SymbolicView.Kind.ABSENT,
+        ReadWitness.require(v.kind()==SymbolicView.Kind.STRING || v.kind()==SymbolicView.Kind.INT || v.kind()==SymbolicView.Kind.LONG
+            || v.kind()==SymbolicView.Kind.ABSENT,
             "view writes a "+v.kind()+" value");
         slots.add(new ReadWitness.ViewPart("eval",v.kind().name(),"",v.expr(),List.of(),""));
         int n=slots.size();
@@ -72,6 +73,21 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             while (embedded.find()) ReadWitness.require(slots.get(Integer.parseInt(embedded.group(1))-1).value().equals("INT"),
                 "a link embeds a non-integer value");
             ReadWitness.require(base.contains(prefix) || resources.getForLookupPath(base)==null,"versioned relative link");
+            return slot("link",base);
+        }
+        // Over a loaded model, a context-relative link may carry a query
+        // whose values embed integers. The resource chain looks up the path
+        // alone; it must be no versioned resource.
+        if (view!=null && (base.contains(prefix) || base.contains("?"))) {
+            int q=base.indexOf('?');
+            String file=q<0 ? base : base.substring(0,q);
+            ReadWitness.require((params==null || params.isEmpty()) && file.matches("/[\\w./-]*") && !file.contains(prefix)
+                && !base.startsWith("//") && !base.contains("..") && q>=0
+                && base.substring(q+1).matches("(?:"+prefix+"\\d+X|[\\w.=-])*"),"unsupported template link");
+            var embedded=Pattern.compile(prefix+"(\\d+)X").matcher(base);
+            while (embedded.find()) ReadWitness.require(slots.get(Integer.parseInt(embedded.group(1))-1).value().equals("INT"),
+                "a link embeds a non-integer value");
+            ReadWitness.require(resources.getForLookupPath(file)==null,"versioned link with a query");
             return slot("link",base);
         }
         ReadWitness.require(base.matches("/[\\w./-]*") && !base.startsWith("//") && !base.contains("..")
@@ -119,11 +135,12 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                 // Over a loaded graph, Thymeleaf's own parse of each of these
                 // goes through SymbolicView, which accepts only what it models.
                 if (view!=null && switch(k) {
-                    case "th:each" -> v.matches("\\w+(, *\\w+)? : \\$\\{[\\w.]+\\}");
-                    case "th:if","th:unless" -> v.matches("\\$\\{\\w+\\}");
+                    case "th:each" -> v.matches("\\w+(, *\\w+)? *: *\\$\\{(?:[\\w.]+|#numbers\\.sequence\\([\\w.]+, *[\\w.]+\\))\\}");
+                    case "th:if","th:unless" -> v.matches("\\$\\{[\\w.]+(?: *(?:==|!=|>=|<=|>|<) *[\\w.]+)?\\}");
                     case "th:object" -> v.matches("\\$\\{\\w+\\}");
                     case "th:text" -> v.matches("[$*]\\{[^{}]+\\}");
-                    case "th:href" -> v.matches("@\\{(?:[\\w./-]|__\\$\\{[\\w.]+\\}__)+\\}");
+                    case "th:href" -> v.matches("@\\{(?:[\\w./-]|__\\$\\{[\\w.]+\\}__)+\\}")
+                        || v.matches("@\\{'(?:[\\w./?=-]|__\\$\\{[\\w.]+(?: [-+] [\\w.]+)?\\}__)+'\\}");
                     default -> false;
                 }) continue;
                 boolean ok=switch(k) {
@@ -169,7 +186,11 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             var w=new java.io.StringWriter();
             in.transferTo(w);
             String src=w.toString();
-            ReadWitness.require(!src.contains("[[") && !src.contains("[(") && !src.replaceAll("<!-- [ ()a-zA-Z:-]+ -->","").contains("<!--"),"inline template expression or comment");
+            // Over a loaded model, Thymeleaf's text inlining of an escaped
+            // [[${...}]] evaluates through SymbolicView like th:text.
+            String inline=view!=null ? src.replaceAll("\\[\\[\\$\\{[^{}\\[\\]]+\\}\\]\\]","") : src;
+            ReadWitness.require(!inline.contains("[[") && !inline.contains("[(") && !src.replaceAll("<!-- [ ()a-zA-Z:-]+ -->","").contains("<!--"),
+                inline.contains("[(") ? "inline unescaped text" : "inline template expression or comment");
             var dom=new DOMMarkupParser(ParseConfiguration.htmlConfiguration()).parse(src);
             sources.put(name,dom);
             validate(dom,Set.of());
@@ -325,6 +346,19 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     // sample graphs through the app's own Thymeleaf configuration in
     // several locales. The runtime must reproduce each sample to serve.
     public ReadWitness.View symbolic(ReadExtensions extensions,String name,GraphRead.Graph graph) throws Exception {
+        var models=new ArrayList<Map<String,Object>>();
+        for (int seed=0;seed<SAMPLE_ROOTS.length;seed++) models.add(sample(graph.root(),seed,0));
+        return symbolic(extensions,name,v->Map.of(graph.model(),v.root(graph.model(),graph.root())),
+            models,model->Map.of(graph.model(),instance(graph.root(),model)));
+    }
+
+    interface Instantiate { Map<String,Object> apply(Map<String,Object> model) throws Exception; }
+
+    // roots: the symbolic model, built afresh for each render. models: the
+    // samples as the runtime receives them; instantiate turns one into the
+    // model of real objects the app's own engine renders.
+    ReadWitness.View symbolic(ReadExtensions extensions,String name,java.util.function.Function<SymbolicView,Map<String,Object>> roots,
+            List<Map<String,Object>> models,Instantiate instantiate) throws Exception {
         var ctx=extensions.ctx;
         view=new SymbolicView(this);
         engine=engine(ctx);
@@ -335,13 +369,13 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             @Override public org.thymeleaf.standard.expression.IStandardVariableExpressionEvaluator getVariableExpressionEvaluator() { return evaluator; }
         });
         engine.addDialect(view.new Dialect());
-        String layout=render(name,Map.of(graph.model(),view.root(graph.model(),graph.root())));
+        String layout=render(name,roots.apply(view));
         var found=new ArrayList<>(slots);
         var marked=new ArrayList<>(blocks);
         slots.clear();
         blocks.clear();
         measuring=true;
-        String measured=render(name,Map.of(graph.model(),view.root(graph.model(),graph.root())));
+        String measured=render(name,roots.apply(view));
         measuring=false;
         ReadWitness.require(slots.equals(found) && blocks.equals(marked),"unstable template output");
         var tables=new LinkedHashMap<Map<String,String>,String>();
@@ -361,12 +395,11 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         // The app's own dialect and evaluator over real entities.
         engine=engine(ctx);
         var samples=new ArrayList<ReadWitness.Sample>();
-        for (int seed=0;seed<SAMPLE_ROOTS.length;seed++) {
-            var model=sample(graph.root(),seed,0);
+        for (var model:models) {
             String output=null;
             for (var locale:SAMPLE_LOCALES) {
                 slots.clear();
-                String out=canonical(render(name,Map.of(graph.model(),instance(graph.root(),model)),Locale.forLanguageTag(locale)));
+                String out=canonical(render(name,instantiate.apply(model),Locale.forLanguageTag(locale)));
                 ReadWitness.require(output==null || output.equals(out),"view output depends on the locale beyond its messages ("+locale+")");
                 output=out;
             }
@@ -374,6 +407,123 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         }
         view=null;
         return new ReadWitness.View(0,parts,bundles(ctx),escapes,samples);
+    }
+
+    // A view over one page of a repository's findAll (PageView): the page
+    // number and total pages are ints, the total elements a long, and the
+    // content a list of the root entity, whose many-to-many set its getter
+    // returns sorted (SymbolicView.relations).
+    public ReadWitness.View paged(ReadExtensions extensions,PageView.Plan plan,ReadWitness.Entity root,ReadWitness.Relation rel) throws Exception {
+        var ctx=extensions.ctx;
+        var resolver=ctx.getBean(ThymeleafViewResolver.class);
+        // RedirectView with the context path and sendRedirect's 302.
+        ReadWitness.require(resolver.isRedirectContextRelative() && resolver.isRedirectHttp10Compatible(),"unsupported redirect view");
+        var node=node(root);
+        var element=rel==null ? null : node(rel.child());
+        java.util.function.Function<SymbolicView,Map<String,Object>> roots=v->{
+            if (rel!=null) {
+                v.relations.put(node.className(),rel);
+                v.elements.put(node.className(),element);
+                v.orderedBy.put(element.className(),rel.sort());
+            }
+            var m=new LinkedHashMap<String,Object>();
+            m.put(plan.current(),v.root(plan.current(),new SymbolicView.Val(ReadWitness.Expr.of("var",plan.current()),SymbolicView.Kind.INT,null,false)));
+            m.put(plan.total(),v.root(plan.total(),new SymbolicView.Val(ReadWitness.Expr.of("var",plan.total()),SymbolicView.Kind.INT,null,false)));
+            m.put(plan.items(),v.root(plan.items(),new SymbolicView.Val(ReadWitness.Expr.of("var",plan.items()),SymbolicView.Kind.LONG,null,false)));
+            m.put(plan.list(),v.root(plan.list(),new SymbolicView.Val(ReadWitness.Expr.of("var",plan.list()),SymbolicView.Kind.LIST,node,false)));
+            return m;
+        };
+        return symbolic(extensions,plan.view(),roots,pageSamples(plan,root,rel),model->pageInstance(plan,root,rel,model));
+    }
+
+    static GraphRead.Node node(ReadWitness.Entity e) {
+        var attrs=new ArrayList<GraphRead.Attr>();
+        for (var c:e.columns().subList(1,e.columns().size())) attrs.add(new GraphRead.Attr(c.property(),c.sql(),c.type(),null));
+        return new GraphRead.Node(e.className(),e.table(),e.alias(),e.columns().get(0).sql(),attrs,null);
+    }
+
+    // Page samples: the first, a middle and the last of several pages, a
+    // single page and an empty one; entities with nulls, the special
+    // characters, and sets whose sort keys order differently by UTF-16
+    // unit, code point and case, or have one element with a null key.
+    static final String[] SAMPLE_KEYS={"surgery","Zebra","apple","\uFFFD","\ud83d\ude00","\u00c4rzte",SAMPLE};
+
+    List<Map<String,Object>> pageSamples(PageView.Plan plan,ReadWitness.Entity root,ReadWitness.Relation rel) {
+        int[][] pages={{1,3,11,3},{2,2,7,1},{1,1,0,0},{3,5,23,2},{5,5,25,4}};
+        var out=new ArrayList<Map<String,Object>>();
+        int seed=0;
+        for (var p:pages) {
+            var m=new LinkedHashMap<String,Object>();
+            m.put(plan.current(),p[0]);
+            m.put(plan.total(),p[1]);
+            m.put(plan.items(),(long)p[2]);
+            var list=new ArrayList<Object>();
+            for (int k=0;k<p[3];k++,seed++) {
+                var e=sampleEntity(root,seed);
+                if (rel!=null) {
+                    var children=new ArrayList<Object>();
+                    // 0: none; 1: one with a null key; otherwise several, distinct.
+                    int n=seed%4==0 ? 0 : seed%4==1 ? 1 : 2+seed%5;
+                    for (int c=0;c<n;c++) {
+                        var child=sampleEntity(rel.child(),seed*7+c);
+                        if (n==1) child.put(rel.sort(),null);
+                        else child.put(rel.sort(),SAMPLE_KEYS[(seed+c)%SAMPLE_KEYS.length]+(c>=SAMPLE_KEYS.length?c:""));
+                        children.add(child);
+                    }
+                    e.put(rel.json(),children);
+                }
+                list.add(e);
+            }
+            m.put(plan.list(),list);
+            out.add(m);
+        }
+        return out;
+    }
+
+    Map<String,Object> sampleEntity(ReadWitness.Entity e,int seed) {
+        var m=new LinkedHashMap<String,Object>();
+        m.put(e.columns().get(0).property(),seed==3 ? Integer.MAX_VALUE : ++nextId);
+        int i=0;
+        for (var c:e.columns().subList(1,e.columns().size())) {
+            i++;
+            boolean none=(seed+i)%3==1;
+            m.put(c.property(),none ? null : switch (c.type()) {
+                case "java.lang.String" -> SAMPLE+" "+c.property()+seed;
+                case "java.lang.Integer" -> seed*1000+i;
+                case "java.lang.Long" -> Long.MAX_VALUE-seed;
+                case "java.lang.Boolean" -> seed%2==0;
+                default -> throw new UnsupportedOperationException("unsupported sample type "+c.type());
+            });
+        }
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    Map<String,Object> pageInstance(PageView.Plan plan,ReadWitness.Entity root,ReadWitness.Relation rel,Map<String,Object> model) throws Exception {
+        var m=new LinkedHashMap<String,Object>();
+        m.put(plan.current(),model.get(plan.current()));
+        m.put(plan.total(),model.get(plan.total()));
+        m.put(plan.items(),model.get(plan.items()));
+        var list=new ArrayList<Object>();
+        for (var e:(List<Map<String,Object>>)model.get(plan.list())) {
+            Object o=entity(root,e);
+            if (rel!=null) {
+                var set=new HashSet<Object>();
+                for (var child:(List<Map<String,Object>>)e.get(rel.json())) set.add(entity(rel.child(),child));
+                set(o,rel.role().substring(rel.role().lastIndexOf('.')+1),set);
+            }
+            list.add(o);
+        }
+        m.put(plan.list(),list);
+        return m;
+    }
+
+    static Object entity(ReadWitness.Entity e,Map<String,Object> json) throws Exception {
+        var ctor=Class.forName(e.className().replace('/','.'),false,ViewCompiler.class.getClassLoader()).getDeclaredConstructor();
+        ctor.setAccessible(true);
+        Object o=ctor.newInstance();
+        for (var c:e.columns()) set(o,c.property(),json.get(c.property()));
+        return o;
     }
 
     // How a context wrote every character: the characters it changed.

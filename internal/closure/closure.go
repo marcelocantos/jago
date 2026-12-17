@@ -293,6 +293,8 @@ type walker struct {
 	graph                                                     bool
 	reload                                                    bool
 	page                                                      bool
+	pageModel                                                 string
+	pageGetter                                                string
 	cached                                                    bool
 	batchOwner, batchField                                    string
 	repo, call, controller, handler, caller, dispatch, denied string
@@ -344,6 +346,19 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 				}
 			}
 			w.page = r.Kind == "page"
+			if pv := r.PageView; pv != nil {
+				// The handler pages through its own private methods: one
+				// calls the repository, one fills the model; the witness
+				// proved all three bodies.
+				w.dispatch, w.pageModel = pv.Dispatch, pv.Model
+				// The view reads the relation through its getter, which
+				// the witness proved returns the relation sorted. JAXB
+				// metadata on that getter matters only to a marshaller,
+				// and a page view renders a template.
+				if r.Relation != nil && r.Relation.JSON != "" {
+					w.pageGetter = r.Root.ClassName + "#get" + strings.ToUpper(r.Relation.JSON[:1]) + r.Relation.JSON[1:] + "()"
+				}
+			}
 			w.optional = r.Response == "of"
 			w.wrapperType, w.wrapperGetter = r.WrapperType, r.WrapperGetter
 			w.declared = r.Kind == "jpql"
@@ -541,6 +556,14 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if w.reloading(at) && name == modelAndView {
 		return
 	}
+	// The repository method the plan calls declares Pageable and Page;
+	// the witness proved that one call, so its signature is no use.
+	if w.pageModel != "" && !w.cross && at.Class == w.repo && at.Member == w.call && (name == pageType || name == pageableType) {
+		return
+	}
+	if w.paging(at) && (name == pageType || name == modelType || name == redirectAttributes || name == pageableType || name == pageRequestType) {
+		return
+	}
 	if name == "" || len(name) == 1 {
 		return
 	}
@@ -572,6 +595,31 @@ func (w *walker) useType(name string, at sweep.Where) {
 
 const modelAndView = "org/springframework/web/servlet/ModelAndView"
 
+const (
+	pageType           = "org/springframework/data/domain/Page"
+	pageableType       = "org/springframework/data/domain/Pageable"
+	pageRequestType    = "org/springframework/data/domain/PageRequest"
+	modelType          = "org/springframework/ui/Model"
+	redirectAttributes = "org/springframework/web/servlet/mvc/support/RedirectAttributes"
+)
+
+// paging reports a site in a page view's handler or its two private
+// methods (jpa.PageView).
+func (w *walker) paging(at sweep.Where) bool {
+	return w.pageModel != "" && !w.cross && at.Class == w.controller &&
+		(at.Member == w.handler || at.Member == w.dispatch || at.Member == w.pageModel)
+}
+
+// pageMembers are the framework calls the witness proved in a page view.
+var pageMembers = map[string]bool{
+	pageRequestType + ".of(II)L" + pageRequestType + ";":                                                   true,
+	pageType + ".getTotalPages()I":                                                                         true,
+	pageType + ".getContent()Ljava/util/List;":                                                             true,
+	pageType + ".getTotalElements()J":                                                                      true,
+	modelType + ".addAttribute(Ljava/lang/String;Ljava/lang/Object;)L" + modelType + ";":                   true,
+	redirectAttributes + ".addAttribute(Ljava/lang/String;Ljava/lang/Object;)L" + redirectAttributes + ";": true,
+}
+
 // reloading reports a site in the handler of a graph view that loads the
 // entity again (jpa.Graph.Reload).
 func (w *walker) reloading(at sweep.Where) bool {
@@ -588,7 +636,8 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		// site. Other methods, attributes and cross-cutters still walk.
 		declared := w.declared && at.Class == w.repo && at.Member == w.call && (an.TypeName() == "org/springframework/data/jpa/repository/Query" || an.TypeName() == "org/springframework/data/repository/query/Param")
 		wrapper := w.wrapperType != "" && at.Class == w.wrapperType && ((at.Member == "" && an.TypeName() == "jakarta/xml/bind/annotation/XmlRootElement") || (at.Member == w.wrapperGetter && an.TypeName() == "jakarta/xml/bind/annotation/XmlElement"))
-		xml := an.TypeName() == "jakarta/xml/bind/annotation/XmlElement" && w.xmlElements[at.Class+"#"+at.Member]
+		xml := an.TypeName() == "jakarta/xml/bind/annotation/XmlElement" && (w.xmlElements[at.Class+"#"+at.Member] ||
+			w.pageGetter != "" && !w.cross && strings.HasPrefix(at.Class+"#"+at.Member, w.pageGetter))
 		factory := w.graph && at.Class == w.caller && at.Member == w.dispatch && an.TypeName() == "org/springframework/web/bind/annotation/ModelAttribute"
 		handled := !w.cross && (xml || wrapper || declared || factory || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
@@ -800,6 +849,9 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		return
 	}
 	if w.page && !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
+		return
+	}
+	if w.paging(at) && pageMembers[ref.Owner+"."+ref.Name+ref.Descriptor] {
 		return
 	}
 	if w.reloading(at) && ref.Owner == modelAndView && (ref.Name+ref.Descriptor == "<init>(Ljava/lang/String;)V" ||

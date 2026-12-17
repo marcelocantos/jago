@@ -31,7 +31,8 @@ import static org.springframework.asm.Opcodes.*;
 // renders through the app's own engine (ViewCompiler.symbolic) are the
 // evidence that it does so as Thymeleaf would.
 final class SymbolicView {
-    enum Kind { STRING, INT, DATE, ENTITY, LIST, ABSENT }
+    // INTS is a list of Integer (#numbers.sequence); BOOL a comparison.
+    enum Kind { STRING, INT, LONG, BOOL, DATE, ENTITY, LIST, INTS, ABSENT }
 
     // A typed expression. node describes an ENTITY, or a LIST's element.
     // nullable: the value can be null at run time.
@@ -54,6 +55,19 @@ final class SymbolicView {
     // the app unless a flash attribute or request attribute supplies them.
     final Set<String> absent=new TreeSet<>();
     final Set<String> roots=new TreeSet<>();
+    // A page view's root entity reaches its many-to-many set through a
+    // getter that sorts the elements by one text property (ReadWitness
+    // Model.relation): relations and elements are keyed by the owning
+    // class. With equal keys the set's order shows through, so only the
+    // sort property of such an element may be read (orderedBy).
+    final Map<String,ReadWitness.Relation> relations=new HashMap<>();
+    final Map<String,GraphRead.Node> elements=new HashMap<>();
+    final Map<String,String> orderedBy=new HashMap<>();
+
+    Sym root(String name,Val val) {
+        roots.add(name);
+        return new Sym(compiler,val);
+    }
 
     Sym root(String name,GraphRead.Node node) {
         roots.add(name);
@@ -64,6 +78,7 @@ final class SymbolicView {
         return switch(type) {
             case "java.lang.String" -> Kind.STRING;
             case "java.lang.Integer" -> Kind.INT;
+            case "java.lang.Long" -> Kind.LONG;
             case "java.time.LocalDate" -> Kind.DATE;
             default -> throw new UnsupportedOperationException("unsupported view value type "+type);
         };
@@ -92,7 +107,15 @@ final class SymbolicView {
         ReadWitness.require(base.kind()==Kind.ENTITY,"property "+name+" of a "+base.kind()+" value");
         ReadWitness.require(nullSafe || !base.nullable(),"property "+name+" of a value that can be null");
         var node=base.node();
+        String only=orderedBy.get(node.className());
+        ReadWitness.require(only==null || only.equals(name),"property "+name+" of an element ordered only by "+only);
         var e=ReadWitness.Expr.of("prop",name,base.expr());
+        var rel=relations.get(node.className());
+        if (rel!=null && name.equals(rel.json())) {
+            ReadWitness.require(!base.nullable(),"collection of a value that can be null");
+            return new Val(ReadWitness.Expr.of("sorted",rel.sort(),e),Kind.LIST,elements.get(node.className()),false);
+        }
+        if (rel!=null && name.equals(rel.count())) return new Val(e,Kind.INT,null,base.nullable());
         if (name.equals("id")) { plainGetter(node,name); return new Val(e,Kind.INT,null,base.nullable()); }
         for (var a:node.attrs()) if (a.property().equals(name)) {
             plainGetter(node,name);
@@ -155,6 +178,26 @@ final class SymbolicView {
         }
         if (n instanceof StringLiteral s) return new Val(ReadWitness.Expr.of("str",(String)s.getLiteralValue().getValue()),Kind.STRING,null,false);
         if (n instanceof IntLiteral i) return new Val(ReadWitness.Expr.of("int",i.getLiteralValue().getValue().toString()),Kind.INT,null,false);
+        if (n instanceof OpEQ || n instanceof OpNE || n instanceof OpGT || n instanceof OpLT || n instanceof OpGE || n instanceof OpLE) {
+            // SpEL compares two Integers by int value. Any other operand
+            // types, or one that can be null, are not modelled.
+            var a=eval(n.getChild(0),ctx,selection);
+            var b=eval(n.getChild(1),ctx,selection);
+            ReadWitness.require(a.kind()==Kind.INT && b.kind()==Kind.INT && !a.nullable() && !b.nullable(),
+                "comparison of "+(a.nullable()?"nullable ":"")+a.kind()+" and "+(b.nullable()?"nullable ":"")+b.kind());
+            String op=n instanceof OpEQ?"eq":n instanceof OpNE?"ne":n instanceof OpGT?"gt":n instanceof OpLT?"lt":n instanceof OpGE?"ge":"le";
+            return new Val(ReadWitness.Expr.of(op,"",a.expr(),b.expr()),Kind.BOOL,null,false);
+        }
+        if (n instanceof OpMinus || (n instanceof OpPlus && n.getChildCount()==2 && ints(n,ctx,selection))) {
+            // SpEL adds and subtracts two Integers in int arithmetic, which
+            // wraps on overflow.
+            ReadWitness.require(n.getChildCount()==2,"unary arithmetic in a view");
+            var a=eval(n.getChild(0),ctx,selection);
+            var b=eval(n.getChild(1),ctx,selection);
+            ReadWitness.require(a.kind()==Kind.INT && b.kind()==Kind.INT && !a.nullable() && !b.nullable(),
+                "arithmetic on "+(a.nullable()?"nullable ":"")+a.kind()+" and "+(b.nullable()?"nullable ":"")+b.kind());
+            return new Val(ReadWitness.Expr.of(n instanceof OpPlus?"add":"sub","",a.expr(),b.expr()),Kind.INT,null,false);
+        }
         if (n instanceof OpPlus) {
             // SpEL's string concatenation: a null operand reads "null", an
             // Integer its decimal form. Two operands that can both be null
@@ -169,12 +212,26 @@ final class SymbolicView {
         throw new UnsupportedOperationException("unsupported view expression "+n.getClass().getSimpleName()+" "+n.toStringAST());
     }
 
-    static boolean textual(Val v) { return v.kind()==Kind.STRING || v.kind()==Kind.INT; }
+    static boolean textual(Val v) { return v.kind()==Kind.STRING || v.kind()==Kind.INT || v.kind()==Kind.LONG; }
+
+    // Both operands of a + are integers: SpEL adds instead of concatenating.
+    boolean ints(SpelNode n,IExpressionContext ctx,Object selection) throws Exception {
+        return eval(n.getChild(0),ctx,selection).kind()==Kind.INT && eval(n.getChild(1),ctx,selection).kind()==Kind.INT;
+    }
 
     Val helperCall(String helper,SpelNode call,IExpressionContext ctx,Object selection) throws Exception {
         ReadWitness.require(call instanceof MethodReference,"unsupported use of "+helper);
         var m=(MethodReference)call;
         String key=helper+"."+m.getName()+"/"+m.getChildCount();
+        if (key.equals("#numbers.sequence/2")) {
+            // Thymeleaf's NumberUtils.sequence(from, to): from to to
+            // inclusive, counting down when from is greater.
+            var from=eval(m.getChild(0),ctx,selection);
+            var to=eval(m.getChild(1),ctx,selection);
+            ReadWitness.require(from.kind()==Kind.INT && to.kind()==Kind.INT && !from.nullable() && !to.nullable(),
+                "#numbers.sequence over a "+from.kind()+" and a "+to.kind());
+            return new Val(ReadWitness.Expr.of("seq","",from.expr(),to.expr()),Kind.INTS,null,false);
+        }
         ReadWitness.require(key.equals("#temporals.format/2"),"unsupported view utility "+key);
         var target=eval(m.getChild(0),ctx,selection);
         ReadWitness.require(target.kind()==Kind.DATE && m.getChild(1) instanceof StringLiteral,"unsupported #temporals.format");
@@ -275,9 +332,10 @@ final class SymbolicView {
                 String var=each.getIterVar().getStringRepresentation();
                 ReadWitness.require(var.matches("\\w+") && !roots.contains(var) && ctx.getVariable(var)==null,"unsupported iteration variable "+var);
                 var it=each.getIterable().execute(ctx);
-                ReadWitness.require(it instanceof Sym s && s.val.kind()==Kind.LIST,"iteration over a constant or a non-list");
+                ReadWitness.require(it instanceof Sym s && (s.val.kind()==Kind.LIST || s.val.kind()==Kind.INTS),"iteration over a constant or a non-list");
                 var v=((Sym)it).val;
-                var item=new Val(ReadWitness.Expr.of("var",var),Kind.ENTITY,v.node(),false);
+                var item=v.kind()==Kind.INTS ? new Val(ReadWitness.Expr.of("var",var),Kind.INT,null,false)
+                    : new Val(ReadWitness.Expr.of("var",var),Kind.ENTITY,v.node(),false);
                 String ws=precedingWhitespace((IProcessableElementTag)model.get(0));
                 int id=compiler.block(new ReadWitness.ViewPart("each",var,"",v.expr(),List.of(),ws));
                 sh.setLocalVariable(var,new Sym(compiler,item));
@@ -288,8 +346,10 @@ final class SymbolicView {
     }
 
     // A condition is decided now when it reads constants or absent names
-    // only, as Thymeleaf would decide it. A condition on loaded values is
-    // not yet understood.
+    // only, as Thymeleaf would decide it. A comparison of loaded values
+    // becomes an if block, which Thymeleaf decides as the Boolean itself;
+    // a bare loaded value (Thymeleaf's truthiness of numbers and text) is
+    // not understood.
     final class Cond extends Marking {
         final boolean negate;
         Cond(boolean negate) {
@@ -298,6 +358,11 @@ final class SymbolicView {
         }
         protected void doProcess(ITemplateContext ctx,IModel model,AttributeName name,String value,IElementModelStructureHandler sh) {
             Object r=StandardExpressions.getExpressionParser(ctx.getConfiguration()).parseExpression(ctx,value).execute(ctx);
+            if (r instanceof Sym s && s.val.kind()==Kind.BOOL) {
+                int id=compiler.block(new ReadWitness.ViewPart("if",negate?"unless":"if","",s.val.expr(),List.of(),""));
+                wrap(ctx,model,name,compiler.prefix+"L"+id+"X",compiler.prefix+"E"+id+"X");
+                return;
+            }
             if (r instanceof Sym s) {
                 ReadWitness.require(s.val.kind()==Kind.ABSENT,"condition on a loaded value: "+value);
                 r=null;

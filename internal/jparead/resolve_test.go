@@ -87,3 +87,16 @@ func TestWitnessPredatingMVCDiscovery(t *testing.T) {
 		t.Fatalf("expected a stale witness refusal, got %v", err)
 	}
 }
+
+// A dotted literal is one segment to Spring's PathPattern, so it is a
+// fixed path; dot segments are normalised away by Tomcat and never are.
+func TestRoutePathDots(t *testing.T) {
+	for path, want := range map[string]bool{
+		"/vets.html": true, "/a/b.c.d": true, "/a/x-y_z": true,
+		"/.": false, "/..": false, "/a/../b": false, "/a.": false, "/.a": false, "/a..b": false, "/a/": false, "/": false,
+	} {
+		if got := routePath(jpa.Route{Path: path}); got != want {
+			t.Errorf("routePath(%q) = %v, want %v", path, got, want)
+		}
+	}
+}

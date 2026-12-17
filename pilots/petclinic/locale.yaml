@@ -59,6 +59,24 @@ cases:
       - request: {name: reset, method: GET, path: '/owners/6?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: independent, method: GET, path: /owners/6, expect: {status: 200}}
 
+  - name: translated-vets
+    operation: GET /vets.html
+    steps:
+      - request:
+          name: language
+          method: GET
+          path: /vets.html?page=2&lang=de
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: retained, method: GET, path: '/vets.html?page=2', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: reset, method: GET, path: '/vets.html?page=2&lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: independent, method: GET, path: '/vets.html?page=2', expect: {status: 200}}
+  - name: redirect-vets
+    operation: GET /vets.html
+    steps:
+      - request: {name: new-session, method: GET, path: '/vets.html?page=0&lang=de', expect: {status: 302}}
+      - request: {name: no-session, method: GET, path: '/vets.html?page=0', expect: {status: 302}}
+
   - name: translated-odd
     operation: GET /
     steps:

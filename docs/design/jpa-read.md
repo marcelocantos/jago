@@ -280,9 +280,11 @@ and configuration. A matching jar digest alone cannot recover missing facts.
   to the application error page when only HTML is acceptable. Invalid
   page ranges and unhandled read failures use Boot error dispatch.
 
-GET /owners/{ownerId}/edit now converts too (see below). The remaining
-six GETs require loops over a populated model, a paged list or select
-options.
+GET /owners/{ownerId}/edit, GET /owners/{ownerId} and GET /vets.html now
+convert too (see below). Four GETs remain: the owner search (binding, a
+derived paged query and a single-result redirect), the two pet forms
+(select options and the form controller's constructor) and the new-visit
+form (a date of today, which needs the zone recorded).
 An ID lookup can select a parent and its ordered children in one join
 and still issue a separate ordered read for each child's collection.
 A plan that drops those reads because the form only displays scalar
@@ -426,3 +428,47 @@ over its pets and, inside it, a loop over each pet's visits.
   hybrid deployment a POST served by Java that redirects here with a
   flash message loses it; that, with the session-held locale, is the
   session-split residue.
+
+### A paged list view (🎯T29.3)
+
+GET /vets.html pages the vets five at a time and renders each vet's
+specialties sorted by name.
+
+* **The handler** takes `int page` as a request parameter with a
+  default, calls a private method that builds `PageRequest.of(page - 1,
+  size)` and calls the repository's `findAll(Pageable)`, and a second
+  private method that adds the current page, the page count, the item
+  count and the list to the model. When the page is below 1 or above
+  the page count (at least 1), it redirects to page 1 instead.
+  `PageView` proves the three bodies opcode by opcode, the size from its
+  constant and the redirect target from the view name. The repository
+  call must be the base `findAll(Pageable)` with its read-only
+  transaction; a `@Cacheable` on it must use the simple key generator,
+  so the runtime caches by page index, apart from the same cache's
+  unkeyed entry.
+* **Conversion.** The witness asks the binding initializer's conversion
+  service which converter it picks for `String` to `int` and requires
+  one of Spring's own, with no property editor registrars. Only then
+  are the application's formatters counted as constructed and unused.
+* **The view** is compiled symbolically like the owner page, with three
+  further constructs: comparisons and `+`/`-` over two integers (SpEL's
+  wrapping arithmetic), `#numbers.sequence` (inclusive, step ±1) in
+  `th:each`, and a condition on a compared value, which becomes a
+  runtime branch. A relation read through a getter that sorts it with
+  `Comparator.comparing` becomes a stable sort by that key, with the
+  JVM's `NullPointerException` (a 500) when a key is null and the list
+  has two or more elements. Links with a query keep Tomcat's order:
+  path, `;jsessionid`, anchor, query.
+* **Samples.** Five page samples (first, middle, last, empty, and a
+  last page that is short) render through the app's engine in six
+  locales and again in the binary at start-up. Six more evaluation
+  faults are refused there.
+* **The oracle** records `vets-html` (defaults, cache, the bounds, an
+  overflow of `page * size` that the JVM reports as a 500, and
+  unparsable numbers as 400), `vets-html-changed` (special characters,
+  nulls and 21 vets), `vets-html-nullsort` (a null specialty name) and
+  `vets-html-empty`. Locale cases add a translated page and its
+  redirect with and without a session. Seeded faults: a cache keyed one
+  page off (`pagecache`, SQL), a redirect bound without the `max(…, 1)`
+  (`pageredirect`, HTTP), and the session id written after the query
+  (`linkquery`).

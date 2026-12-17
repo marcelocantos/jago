@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -51,12 +52,16 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
-	if slices.Contains([]string{"field", "action", "locale", "messages", "links", "escape", "nullvalue", "linksuffix",
-		"itersep", "nullname", "concatnull", "datefields", "evalescape", "eachorder", "linkbody"}, f.name) {
+	if slices.Contains([]string{"field", "action", "locale", "messages", "links", "escape", "nullvalue", "linksuffix", "linkquery",
+		"itersep", "nullname", "concatnull", "datefields", "evalescape", "eachorder", "linkbody",
+		"sortkey", "sortsingle", "comparison", "sequence", "arithmetic", "unless"}, f.name) {
 		file = "rt/jpa/view.go"
 	}
 	if f.name == "markup" {
 		file = "rt/jpa/mvc.go"
+	}
+	if f.name == "pagecache" || f.name == "pageredirect" {
+		file = "rt/jpa/pageview.go"
 	}
 	if f.name == "total" {
 		file = "rt/jpa/page.go"
@@ -141,8 +146,8 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/owners/{ownerId}/edit,/owners/{ownerId},/oups,/owners/find,/owners/new,/vets,/"
-				blocked = "/vets.html"
+				paths = "/owners/{ownerId}/edit,/owners/{ownerId},/vets.html,/oups,/owners/find,/owners/new,/vets,/"
+				blocked = "/owners"
 				why = "view, not a response body"
 				faults = []fault{
 					{"errorview", "errorView := r.ErrorView", "errorView := (*View)(nil)", "clinic", "http"},
@@ -150,7 +155,7 @@ func TestStandaloneJPA(t *testing.T) {
 					{"field", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " value=\"\"", " value=\"wrong\""))`, "new", "http"},
 					{"action", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " action=", " wrong="))`, "find", "http"},
 					{"messages", "bundle[part.Value]", "bundle[part.Value]+\"!\"", "home", "http"},
-					{"links", "b.WriteString(part.Value + suffix)", "b.WriteString(\"/wrong\" + suffix)", "home", "http"},
+					{"links", "b.WriteString(sessionURL(part.Value, suffix))", "b.WriteString(sessionURL(\"/wrong\", suffix))", "home", "http"},
 					{"format", "c.SelectResponseMedia(r.media)", "web.MediaJSON", "clinic", "http"},
 					{"markup", "xml.Root, rows", "xml.Root+\"wrong\", rows", "clinic", "http"},
 					{"coldcache", "r.cached.Store(&values)", "r.cached.Store(nil)", "clinic", "sql"},
@@ -164,6 +169,8 @@ func TestStandaloneJPA(t *testing.T) {
 					{"nullvalue", "case nil:", `case nil: b.WriteString("null")`, "edit-changed", "http"},
 					{"graphreload", "if model != nil && g.Graph.Reload {", "if false {", "owner", "sql"},
 					{"graphcutover", "day >= 5 && day <= 14", "day < 0", "owner-changed", "http"},
+					{"pagecache", "p.pages.put(request.number, page)", "p.pages.put(request.number+1, page)", "vets-html", "sql"},
+					{"pageredirect", "number > max(total, 1)", "number > total", "vets-html-empty", "http"},
 				}
 			} else if name == "roster" {
 				source, err := filepath.Abs("catalog/Roster.java")
@@ -273,8 +280,8 @@ func TestStandaloneJPA(t *testing.T) {
 				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
 			// Keep all 25 original controls (6+11+7+1), plus the Orders
-			// negotiation fault and nineteen clinic replays. Locale is checked live.
-			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 19}
+			// negotiation fault and twenty-one clinic replays. Locale is checked live.
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 21}
 			if len(faults) != expected[name] {
 				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
 			}
@@ -860,7 +867,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 		}
 		result := journey{}
-		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-owner", "translated-odd", "translated-tags", "translated-legacy"} {
+		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-owner", "translated-vets", "translated-odd", "translated-tags", "translated-legacy"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
 			var rec struct {
 				HTTP []struct {
@@ -897,10 +904,36 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 			result[scenario] = steps
 		}
+		// A redirect that creates a session carries its id before the
+		// query, as encodeRedirectURL writes it; without one it has none.
+		data, err = os.ReadFile(filepath.Join(dir, "cases", "redirect-vets.json"))
+		var redirect struct {
+			HTTP []struct {
+				Status  int
+				Headers map[string]string
+			}
+		}
+		if err != nil || json.Unmarshal(data, &redirect) != nil || len(redirect.HTTP) != 2 {
+			t.Fatal("invalid redirect recording")
+		}
+		var steps [4]response
+		for i, r := range redirect.HTTP {
+			location := r.Headers["Location"]
+			if id := regexp.MustCompile("^JSESSIONID=([A-F0-9]{32}); Path=/; HttpOnly$").FindStringSubmatch(r.Headers["Set-Cookie"]); i == 0 && id != nil {
+				location = strings.ReplaceAll(location, ";jsessionid="+id[1], ";jsessionid=ID")
+			} else if i == 0 || r.Headers["Set-Cookie"] != "" {
+				t.Fatal("unexpected redirect session")
+			}
+			steps[i] = response{location, r.Headers["Content-Language"], strconv.Itoa(r.Status)}
+		}
+		result["redirect-vets"] = steps
 		return result
 	}
 	want := record("jvm-session", "jvm", "APP_JAR", jar)
-	for _, scenario := range []string{"translated", "translated-edit", "translated-owner"} {
+	if r := want["redirect-vets"]; r[0].media != "/vets.html;jsessionid=ID?page=1" || r[1].media != "/vets.html?page=1" || r[0].body != "302" {
+		t.Fatalf("JVM redirect changed: %v", r)
+	}
+	for _, scenario := range []string{"translated", "translated-edit", "translated-owner", "translated-vets"} {
 		translated := want[scenario]
 		if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
 			t.Fatalf("JVM did not translate, retain and reset %s", scenario)
@@ -932,11 +965,17 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 	}
 	t.Log("locale fault caught on returning client")
 	// Links that embed loaded values carry the new session's id too.
-	f = fault{name: "linksuffix", from: "b.WriteString(v.address(part, model, r) + suffix)", to: "b.WriteString(v.address(part, model, r))"}
+	f = fault{name: "linksuffix", from: "b.WriteString(sessionURL(v.address(part, model, r), suffix))", to: "b.WriteString(v.address(part, model, r))"}
 	if record("lost-suffix", "go", "APP_GO", variant(t, out, work, f))["translated-owner"][0] == want["translated-owner"][0] {
 		t.Fatal("a value link without its session id escaped comparison")
 	}
 	t.Log("link suffix fault caught on the owner page")
+	// The session id goes before a link's or redirect's query.
+	f = fault{name: "linkquery", from: "return path + suffix + anchor + query", to: "return path + anchor + query + suffix"}
+	if wrong := record("query-suffix", "go", "APP_GO", variant(t, out, work, f)); wrong["translated-vets"][0] == want["translated-vets"][0] || wrong["redirect-vets"][0] == want["redirect-vets"][0] {
+		t.Fatal("a session id after the query escaped comparison")
+	}
+	t.Log("session id placement fault caught on the vets page and its redirect")
 }
 
 // A view over a loaded graph is verified when the binary starts: it must
@@ -951,15 +990,22 @@ func startupJourney(t *testing.T, work, out string) {
 		{name: "concatnull", from: `return "null"`, to: `return ""`},
 		{name: "datefields", from: `"MM", iso[5:7], "dd", iso[8:10]`, to: `"MM", iso[8:10], "dd", iso[5:7]`},
 		{name: "evalescape", from: "b.WriteString(v.escapers[escape].Replace(value))", to: "b.WriteString(value)"},
-		{name: "eachorder", from: "scope[part.Value] = element", to: "scope[part.Value] = eval(part.Expr, model).([]object)[0]; _ = element"},
+		{name: "eachorder", from: "scope[part.Value] = element", to: "scope[part.Value] = elements(eval(part.Expr, model))[0]; _ = element"},
 		{name: "linkbody", from: "v.write(&b, part.Body, model, r)", to: "v.write(&b, part.Body[:1], model, r)"},
+		// The page view (/vets.html).
+		{name: "sortkey", from: "java.StringCompareTo(a[e.Value].(string), b[e.Value].(string))", to: "java.StringCompareTo(b[e.Value].(string), a[e.Value].(string))"},
+		{name: "sortsingle", from: "if len(list) > 1 {", to: "if len(list) > 0 {"},
+		{name: "comparison", from: "return a > b", to: "return a >= b"},
+		{name: "sequence", from: "i*step <= to*step", to: "i*step < to*step"},
+		{name: "arithmetic", from: "return intValue(eval(e.Args[0], model)) - intValue(eval(e.Args[1], model))", to: "return intValue(eval(e.Args[0], model)) + intValue(eval(e.Args[1], model))"},
+		{name: "unless", from: "if eval(part.Expr, model).(bool) != (part.Value == \"unless\") {", to: "if eval(part.Expr, model).(bool) {"},
 	} {
 		refusal := run(t, "", env, 1, variant(t, out, work, f))
 		if !strings.Contains(refusal, "differs from witnessed sample") {
 			t.Fatalf("%s: %s", f.name, refusal)
 		}
 	}
-	t.Log("seven view evaluation faults refused at startup")
+	t.Log("thirteen view evaluation faults refused at startup")
 }
 
 func errorJourney(t *testing.T, work, jar, good, oracle, name string) {

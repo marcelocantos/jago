@@ -9,9 +9,11 @@ import (
 	"log"
 	"maps"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/web"
 )
 
@@ -34,7 +36,8 @@ type View struct {
 // Part is text, a message, a link, a form value (Value names it), or, in a
 // view over a loaded graph: eval writes Expr; each writes Body once for
 // every element of Expr, bound to Value, with Sep before every element
-// after the first; a link with a Body builds its address from it.
+// after the first; if writes Body when Expr holds, or with Value "unless"
+// when it does not; a link with a Body builds its address from it.
 type Part struct {
 	Kind, Value, Escape string
 	Expr                *Expr
@@ -46,8 +49,11 @@ type Part struct {
 // that Thymeleaf evaluates: var, prop (null when its base is null, which
 // the witness admits only through ?.), str, int, concat (SpEL's string
 // concatenation, null reading "null"), text (an entity's toString: its
-// name, Value for a null name, null for a null entity) and date
-// (#temporals.format of an ISO date with the pattern in Value).
+// name, Value for a null name, null for a null entity), date
+// (#temporals.format of an ISO date with the pattern in Value), add and
+// sub (int arithmetic, which wraps), eq, ne, gt, lt, ge and le (two ints),
+// seq (Thymeleaf's #numbers.sequence) and sorted (a getter that returns a
+// set sorted by the text property Value).
 type Expr struct {
 	Op, Value string
 	Args      []*Expr
@@ -105,6 +111,15 @@ type writer struct {
 }
 
 func (v *View) content(c *web.Ctx, model object) (string, string) {
+	tag, bundle, suffix := v.locale(c)
+	var b strings.Builder
+	v.write(&b, v.Parts, model, &writer{bundle: bundle, suffix: suffix})
+	return b.String(), tag
+}
+
+// locale is the resolved locale's tag and message bundle, and the session
+// path parameter that encodeURL adds to a link.
+func (v *View) locale(c *web.Ctx) (string, map[string]string, string) {
 	request, _ := c.Servlet()
 	// The resolver's default locale is Locale.ENGLISH (witnessed).
 	tag, bundle, suffix := "en", v.Messages["en"], ""
@@ -118,9 +133,7 @@ func (v *View) content(c *web.Ctx, model object) (string, string) {
 			suffix = ";jsessionid=" + session.GetId()
 		}
 	}
-	var b strings.Builder
-	v.write(&b, v.Parts, model, &writer{bundle: bundle, suffix: suffix})
-	return b.String(), tag
+	return tag, bundle, suffix
 }
 
 func (v *View) write(b *strings.Builder, parts []Part, model object, r *writer) {
@@ -134,9 +147,9 @@ func (v *View) write(b *strings.Builder, parts []Part, model object, r *writer) 
 			case r.canonical:
 				b.WriteString("\x00link\x00" + v.address(part, model, r) + "\x00")
 			case len(part.Body) > 0:
-				b.WriteString(v.address(part, model, r) + suffix)
+				b.WriteString(sessionURL(v.address(part, model, r), suffix))
 			default:
-				b.WriteString(part.Value + suffix)
+				b.WriteString(sessionURL(part.Value, suffix))
 			}
 		case "message":
 			if r.canonical {
@@ -148,8 +161,12 @@ func (v *View) write(b *strings.Builder, parts []Part, model object, r *writer) 
 			if value := eval(part.Expr, model); value != nil {
 				v.writeValue(b, value, part.Escape)
 			}
+		case "if":
+			if eval(part.Expr, model).(bool) != (part.Value == "unless") {
+				v.write(b, part.Body, model, r)
+			}
 		case "each":
-			for i, element := range eval(part.Expr, model).([]object) {
+			for i, element := range elements(eval(part.Expr, model)) {
 				if i > 0 {
 					b.WriteString(part.Sep)
 				}
@@ -188,6 +205,10 @@ func (v *View) writeValue(b *strings.Builder, value any, escape string) {
 		b.WriteString(v.escapers[escape].Replace(value))
 	case int32:
 		b.WriteString(strconv.Itoa(int(value)))
+	case int:
+		b.WriteString(strconv.Itoa(value))
+	case int64:
+		b.WriteString(strconv.FormatInt(value, 10))
 	default:
 		panic(fmt.Sprintf("jpa: unwritable view value %T", value))
 	}
@@ -221,6 +242,56 @@ func eval(e *Expr, model object) any {
 			return name
 		}
 		return e.Value
+	case "add":
+		return intValue(eval(e.Args[0], model)) + intValue(eval(e.Args[1], model))
+	case "sub":
+		return intValue(eval(e.Args[0], model)) - intValue(eval(e.Args[1], model))
+	case "eq", "ne", "gt", "lt", "ge", "le":
+		a, b := intValue(eval(e.Args[0], model)), intValue(eval(e.Args[1], model))
+		switch e.Op {
+		case "eq":
+			return a == b
+		case "ne":
+			return a != b
+		case "gt":
+			return a > b
+		case "lt":
+			return a < b
+		case "ge":
+			return a >= b
+		}
+		return a <= b
+	case "seq":
+		// NumberUtils.sequence: from to to inclusive, by one, counting
+		// down when from is greater. Java's int loop never ends for a to
+		// of Integer.MAX_VALUE; this one does.
+		from, to := int64(intValue(eval(e.Args[0], model))), int64(intValue(eval(e.Args[1], model)))
+		step := int64(1)
+		if from > to {
+			step = -1
+		}
+		list := []any{}
+		for i := from; i*step <= to*step; i += step {
+			list = append(list, int32(i))
+		}
+		return list
+	case "sorted":
+		// stream().sorted(Comparator.comparing(getter)): String.compareTo,
+		// stable; a null key fails the comparison, which a single element
+		// never reaches. Only the key is readable, so the set's own order
+		// among equal keys does not show.
+		list := slices.Clone(eval(e.Args[0], model).([]object))
+		if len(list) > 1 {
+			for _, element := range list {
+				if element[e.Value] == nil {
+					panic(nullPointer{"sort key " + e.Value})
+				}
+			}
+			slices.SortStableFunc(list, func(a, b object) int {
+				return int(java.StringCompareTo(a[e.Value].(string), b[e.Value].(string)))
+			})
+		}
+		return list
 	case "date":
 		value := eval(e.Args[0], model)
 		if value == nil {
@@ -234,6 +305,52 @@ func eval(e *Expr, model object) any {
 	panic("jpa: unresolved view expression " + e.Op)
 }
 
+// nullPointer is a NullPointerException that fails a render.
+type nullPointer struct{ what string }
+
+// intValue is an Integer the view reads: a loaded int column or literal,
+// or the size of a set.
+func intValue(value any) int32 {
+	switch value := value.(type) {
+	case int32:
+		return value
+	case int:
+		return int32(value)
+	}
+	panic(fmt.Sprintf("jpa: non-integer view value %T", value))
+}
+
+// elements is what th:each iterates: a loaded list or a sequence.
+func elements(value any) []any {
+	switch value := value.(type) {
+	case []object:
+		list := make([]any, len(value))
+		for i, element := range value {
+			list[i] = element
+		}
+		return list
+	case []any:
+		return value
+	}
+	panic(fmt.Sprintf("jpa: non-list view value %T", value))
+}
+
+// sessionURL is Tomcat's Response.toEncoded: the session path parameter
+// goes after the path, before any anchor and query.
+func sessionURL(url, suffix string) string {
+	path, query, anchor := url, "", ""
+	if i := strings.IndexByte(path, '?'); i >= 0 {
+		path, query = path[:i], path[i:]
+	}
+	if i := strings.IndexByte(path, '#'); i >= 0 {
+		path, anchor = path[:i], path[i:]
+	}
+	if path == "" {
+		return url
+	}
+	return path + suffix + anchor + query
+}
+
 // javaString is String.valueOf for the values a view reads.
 func javaString(value any) string {
 	if value == nil {
@@ -244,6 +361,10 @@ func javaString(value any) string {
 		return value
 	case int32:
 		return strconv.Itoa(int(value))
+	case int:
+		return strconv.Itoa(value)
+	case int64:
+		return strconv.FormatInt(value, 10)
 	}
 	panic(fmt.Sprintf("jpa: unconcatenable view value %T", value))
 }

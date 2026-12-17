@@ -101,10 +101,11 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	caches := map[string]string{}
 	ops := (&spring.Index{App: app}).Operations()
 	for path, r := range w.Routes {
-		if r.View == nil && w.Tables[strings.ReplaceAll(r.Root.ClassName, "/", ".")] != r.Root.Table {
+		repositoryRead := r.View == nil || r.PageView != nil
+		if repositoryRead && w.Tables[strings.ReplaceAll(r.Root.ClassName, "/", ".")] != r.Root.Table {
 			return nil, fmt.Errorf("%s: root table differs from the repository model", path)
 		}
-		if r.View == nil && (app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil) {
+		if repositoryRead && (app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil) {
 			return nil, fmt.Errorf("%s: missing witnessed entity", path)
 		}
 		if g := r.Graph; g != nil {
@@ -150,11 +151,17 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 			}
 		}
 		if r.Cache != "" {
-			key := r.Repository + "." + r.Call
-			if prior, ok := caches[r.Cache]; ok && prior != key {
+			// SimpleKeyGenerator keys a call without arguments by
+			// SimpleKey.EMPTY and a page view's by its PageRequest. Two
+			// methods may share a cache only under keys that never meet.
+			key, space := r.Repository+"."+r.Call, r.Cache+" EMPTY"
+			if r.PageView != nil {
+				space = r.Cache + " PageRequest"
+			}
+			if prior, ok := caches[space]; ok && prior != key {
 				return nil, fmt.Errorf("unsupported cache key collision on %s", r.Cache)
 			}
-			caches[r.Cache] = key
+			caches[space] = key
 		}
 		read, err := resolve(r)
 		if err != nil {
@@ -189,7 +196,11 @@ func routePath(r jpa.Route) bool {
 	return fixedPath.MatchString(path) && path != "/_jago/ready"
 }
 
-var fixedPath = regexp.MustCompile("^/[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$")
+// fixedPath admits literal segments only. A dot is literal to Spring's
+// PathPattern (suffix matching is gone since Spring 6), so a segment may
+// hold dots between word characters; "." and ".." never pass, because
+// Tomcat normalises them away before Spring sees the path.
+var fixedPath = regexp.MustCompile(`^(/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*)+$`)
 
 func fields(e jpa.Entity) ([]string, error) {
 	if len(e.Columns) == 0 {
@@ -257,7 +268,11 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 	if r.Graph != nil {
 		return resolveGraph(r)
 	}
-	if r.View != nil {
+	if r.PageView != nil {
+		if err := validatePageView(r); err != nil {
+			return empty, err
+		}
+	} else if r.View != nil {
 		if r.Kind != "view" || len(r.ErrorViews) != 0 || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" {
 			return empty, fmt.Errorf("invalid static view plan")
 		}
@@ -297,7 +312,7 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 	if f := r.Failure; f != nil && (!r.Size || r.Inside || f.Status < 400 || f.Status > 599 || f.TypeKey == "" || f.MessageKey == "" || f.TypeKey == f.MessageKey) {
 		return empty, fmt.Errorf("unsupported exception mapping")
 	}
-	if r.Kind != "all" && (r.Cache != "" || len(r.Params) == 0) {
+	if r.Kind != "all" && (r.Cache != "" && r.PageView == nil || len(r.Params) == 0) {
 		return empty, fmt.Errorf("need one uncached argument")
 	}
 	seen := map[string]bool{"": true}
@@ -351,7 +366,7 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			return empty, fmt.Errorf("unsupported findAll overload")
 		}
 	case "page":
-		if len(r.Params) != 2 || !r.Params[0].Required || !r.Params[1].Required || r.Params[0].Type != "int" || r.Params[1].Type != "int" || r.Call != pageCall || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
+		if r.PageView == nil && (len(r.Params) != 2 || !r.Params[0].Required || !r.Params[1].Required || r.Params[0].Type != "int" || r.Params[1].Type != "int" || r.Relation != nil && !r.Relation.Lazy) || r.Call != pageCall || r.Wrapper != "" {
 			return empty, fmt.Errorf("unsupported paginated findAll")
 		}
 		out.Query += " offset ? rows fetch first ? rows only"
@@ -429,7 +444,7 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 		if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
 			return fmt.Errorf("missing controller or repository")
 		}
-	} else if r.View != nil && controller != nil {
+	} else if r.View != nil && r.PageView == nil && controller != nil {
 		return nil
 	}
 	if controller == nil || repo == nil || repo.Class.Access&classfile.AccInterface == 0 {
@@ -474,6 +489,25 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 		return nil
 	}
 	caller, dispatch, want := r.Controller, r.Handler, 1
+	if pv := r.PageView; pv != nil {
+		// The handler calls the private method that calls the repository,
+		// and the one that fills the model, once each.
+		var own []string
+		for _, m := range controller.Class.Methods {
+			if m.Name+m.Descriptor != r.Handler || m.Code == nil || m.Code.Err != nil {
+				continue
+			}
+			for _, ref := range m.Code.Refs {
+				if ref.Op == classfile.OpInvokevirtual && ref.Member.Owner == r.Controller {
+					own = append(own, ref.Member.Name+ref.Member.Descriptor)
+				}
+			}
+		}
+		if !slices.Equal(own, []string{pv.Dispatch, pv.Model}) {
+			return fmt.Errorf("page dispatch mismatch")
+		}
+		dispatch = pv.Dispatch
+	}
 	if svc := r.Service; svc != nil {
 		if !exact(caller, dispatch, svc.ClassName, svc.Method, classfile.OpInvokevirtual, 1) {
 			return fmt.Errorf("service invocation mismatch")

@@ -139,6 +139,35 @@ final class ReadExtensions {
         account(c,ReadWitness.key(add));
     }
 
+    // MVC binds a simple request parameter through the conversion service of
+    // its binding initializer. Show that, for this target type, the service
+    // selects one of Spring's own converters, so no application Formatter
+    // runs and resolve(true) may account for them as constructed only.
+    void builtInConversion(Class<?> target) throws Exception {
+        var adapter=ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
+        var init=adapter.getWebBindingInitializer();
+        ReadWitness.require(init!=null && init.getClass()==org.springframework.web.bind.support.ConfigurableWebBindingInitializer.class,
+            "unsupported web binding initializer");
+        var binding=(org.springframework.web.bind.support.ConfigurableWebBindingInitializer)init;
+        var registrars=binding.getPropertyEditorRegistrars();
+        ReadWitness.require(registrars==null || registrars.length==0,"property editor registrars");
+        var service=binding.getConversionService();
+        ReadWitness.require(service instanceof org.springframework.core.convert.support.GenericConversionService,"unsupported conversion service");
+        var get=org.springframework.core.convert.support.GenericConversionService.class.getDeclaredMethod("getConverter",
+            org.springframework.core.convert.TypeDescriptor.class,org.springframework.core.convert.TypeDescriptor.class);
+        get.setAccessible(true);
+        Object converter=get.invoke(service,org.springframework.core.convert.TypeDescriptor.valueOf(String.class),
+            org.springframework.core.convert.TypeDescriptor.valueOf(target));
+        // Converters and factories added through the registry are wrapped
+        // in an adapter; look through it to the one that does the work.
+        Object inner=null;
+        if (converter!=null) for (String name:List.of("converterFactory","converter")) {
+            try { inner=field(converter,name); break; } catch (NoSuchFieldException e) {}
+        }
+        ReadWitness.require(inner!=null && inner.getClass().getName().startsWith("org.springframework.core.convert.support."),
+            "request parameter conversion to "+target.getName()+" through "+(inner==null ? converter : inner));
+    }
+
     Effects resolve(boolean noArguments) throws Exception {
         var mvc=ctx.getBean("requestMappingHandlerMapping",RequestMappingHandlerMapping.class);
         for (var interceptor:mvc.getAdaptedInterceptors()) {

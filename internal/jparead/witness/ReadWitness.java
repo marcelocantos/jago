@@ -257,7 +257,9 @@ public class ReadWitness {
         throw new UnsupportedOperationException("unmodelled detached access handler");
     }
 
-    record Param(String name,String type,boolean required,boolean path) {
+    // defaultValue: the annotation's defaultValue, or null without one.
+    record Param(String name,String type,boolean required,boolean path,String defaultValue) {
+        Param(String name,String type,boolean required,boolean path) { this(name,type,required,path,null); }
         static Param of(java.lang.reflect.Parameter p) {
             var query=AnnotatedElementUtils.findMergedAnnotation(p,RequestParam.class);
             var path=AnnotatedElementUtils.findMergedAnnotation(p,PathVariable.class);
@@ -402,6 +404,8 @@ public class ReadWitness {
         View compile(ReadExtensions extensions,Class<?> controller,String name,GraphRead.Graph graph) throws Exception;
         // A view rendered from the whole loaded graph (SymbolicView).
         View symbolic(ReadExtensions extensions,String name,GraphRead.Graph graph) throws Exception;
+        // A view over one page of a repository's findAll (PageView).
+        View paged(ReadExtensions extensions,PageView.Plan plan,Entity root,Relation relation) throws Exception;
     }
     record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view,
         List<Param> params,GraphRead.Graph graph,Map<String,View> errorViews) {}
@@ -443,6 +447,7 @@ public class ReadWitness {
                 return new ViewRoute(path,owner(c),key(method),"graph",effects,view,
                     List.of(new Param(graph.param(),Integer.class.getName(),true,true)),graph,errors);
             }
+            if (!jsonOnly && PageView.handles(method)) return PageView.resolve(this,path,c,method);
             require(!jsonOnly && method.getParameterCount()==0 && method.getReturnType()==String.class &&
                 (body.is(LDC,ARETURN) || throwsError) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
                 && c.getInterfaces().length==0 && !(variable && throwsError),"view, not a response body: need a constant view name and empty model");
@@ -582,53 +587,10 @@ public class ReadWitness {
 
         if (multiple) service=sequence(c,method,b,model,rel);
         var extensions=new ReadExtensions(ctx);
-        String cache="";
-        var source=ctx.getBeanProvider(CacheOperationSource.class).getIfAvailable();
-        var caches=source==null?null:source.getCacheOperations(m,repo);
-        if (caches!=null && !caches.isEmpty()) {
-            require(caches.size()==1 && caches.iterator().next() instanceof CacheableOperation
-                && m.getParameterCount()==0 && !inside,"unsupported cache advice");
-            var op=(CacheableOperation)caches.iterator().next();
-            require(op.getCacheNames().size()==1 && op.getKey().isEmpty() && op.getCondition().isEmpty()
-                && op.getUnless().isEmpty() && !op.isSync() && op.getKeyGenerator().isEmpty()
-                && op.getCacheManager().isEmpty() && op.getCacheResolver().isEmpty(),"nondefault cache key or provider");
-            cache=op.getCacheNames().iterator().next();
-            extensions.cache(cache);
-        }
+        String cache=cacheable(m,repo,inside,false,extensions);
 
-        // Verify what the proxy actually selected. A parsed method name alone
-        // would misclassify a named or annotated query as a derived one.
-        boolean declared=false, derived=false, transactional=false, cacheAdvice=false;
-        Object bean=ctx.getBean(repo);
-        var seen=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
-        while (bean instanceof Advised proxy && seen.add(bean)) {
-            for (var advisor:proxy.getAdvisors()) {
-                var advice=advisor.getAdvice();
-                ReadContract.advisor(advice);
-                if (advice instanceof CacheInterceptor) {
-                    require(!transactional,"cache inside transaction");
-                    cacheAdvice=true;
-                }
-                if (advice instanceof TransactionInterceptor interceptor) {
-                    var attr=interceptor.getTransactionAttributeSource().getTransactionAttribute(m,target);
-                    if (attr!=null) {readOnly(attr); transactional=true;}
-                }
-                if (advice.getClass().getName().equals("org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor")) {
-                    var field=advice.getClass().getDeclaredField("queries");
-                    field.setAccessible(true);
-                    Object selected=((Map<?,?>)field.get(advice)).get(m);
-                    if (selected!=null) {
-                        var implementation=selected.getClass().getName();
-                        declared=implementation.equals("org.springframework.data.jpa.repository.query.SimpleJpaQuery");
-                        derived=implementation.equals("org.springframework.data.jpa.repository.query.PartTreeJpaQuery");
-                        require(declared || derived,"unsupported selected query "+selected.getClass().getSimpleName());
-                    }
-                }
-            }
-            require(proxy.getTargetSource().isStatic(),"dynamic repository target");
-            bean=proxy.getTargetSource().getTarget();
-        }
-        require(bean!=null && bean.getClass()==target,"unsupported repository target");
+        var advice=advice(repo,m,target);
+        boolean declared=advice.declared(), derived=advice.derived(), transactional=advice.transactional(), cacheAdvice=advice.cache();
         require(transactional || inside,"missing repository transaction");
         require(cache.isEmpty() || cacheAdvice, "inactive cache advice");
         String kind, predicate="", order="";
@@ -708,6 +670,70 @@ public class ReadWitness {
         }
         return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
             predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,xml,size,inside,size && !inside?failure(c):null,cache,effects,entity,rel,errorView);
+    }
+
+    record Advice(boolean declared,boolean derived,boolean transactional,boolean cache) {}
+
+    // Verify what the proxy actually selected. A parsed method name alone
+    // would misclassify a named or annotated query as a derived one.
+    // Cache advice must run outside the transaction.
+    Advice advice(Class<?> repo,Method m,Class<?> target) throws Exception {
+        boolean declared=false, derived=false, transactional=false, cacheAdvice=false;
+        Object bean=ctx.getBean(repo);
+        var seen=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
+        while (bean instanceof Advised proxy && seen.add(bean)) {
+            for (var advisor:proxy.getAdvisors()) {
+                var advice=advisor.getAdvice();
+                ReadContract.advisor(advice);
+                if (advice instanceof CacheInterceptor) {
+                    require(!transactional,"cache inside transaction");
+                    cacheAdvice=true;
+                }
+                if (advice instanceof TransactionInterceptor interceptor) {
+                    var attr=interceptor.getTransactionAttributeSource().getTransactionAttribute(m,target);
+                    if (attr!=null) {readOnly(attr); transactional=true;}
+                }
+                if (advice.getClass().getName().equals("org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor")) {
+                    var field=advice.getClass().getDeclaredField("queries");
+                    field.setAccessible(true);
+                    Object selected=((Map<?,?>)field.get(advice)).get(m);
+                    if (selected!=null) {
+                        var implementation=selected.getClass().getName();
+                        declared=implementation.equals("org.springframework.data.jpa.repository.query.SimpleJpaQuery");
+                        derived=implementation.equals("org.springframework.data.jpa.repository.query.PartTreeJpaQuery");
+                        require(declared || derived,"unsupported selected query "+selected.getClass().getSimpleName());
+                    }
+                }
+            }
+            require(proxy.getTargetSource().isStatic(),"dynamic repository target");
+            bean=proxy.getTargetSource().getTarget();
+        }
+        require(bean!=null && bean.getClass()==target,"unsupported repository target");
+        return new Advice(declared,derived,transactional,cacheAdvice);
+    }
+
+    // The repository method's single @Cacheable under Spring's default
+    // key, or "" without one. keyed: the method's one argument is the key
+    // (SimpleKeyGenerator returns a single argument itself); otherwise it
+    // takes none and the key is SimpleKey.EMPTY.
+    String cacheable(Method m,Class<?> repo,boolean inside,boolean keyed,ReadExtensions extensions) throws Exception {
+        var source=ctx.getBeanProvider(CacheOperationSource.class).getIfAvailable();
+        var caches=source==null?null:source.getCacheOperations(m,repo);
+        if (caches==null || caches.isEmpty()) return "";
+        require(caches.size()==1 && caches.iterator().next() instanceof CacheableOperation
+            && m.getParameterCount()==(keyed?1:0) && !inside,"unsupported cache advice");
+        var op=(CacheableOperation)caches.iterator().next();
+        require(op.getCacheNames().size()==1 && op.getKey().isEmpty() && op.getCondition().isEmpty()
+            && op.getUnless().isEmpty() && !op.isSync() && op.getKeyGenerator().isEmpty()
+            && op.getCacheManager().isEmpty() && op.getCacheResolver().isEmpty(),"nondefault cache key or provider");
+        if (keyed) {
+            var interceptors=ctx.getBeansOfType(CacheInterceptor.class).values();
+            require(interceptors.size()==1 && interceptors.iterator().next().getKeyGenerator().getClass()==SimpleKeyGenerator.class,
+                "nondefault cache key generator");
+        }
+        String cache=op.getCacheNames().iterator().next();
+        extensions.cache(cache);
+        return cache;
     }
 
     static String profile(ApplicationContext ctx) {

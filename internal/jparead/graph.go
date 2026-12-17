@@ -180,10 +180,92 @@ func validateEscapes(view *jpa.View) error {
 }
 
 // vtype is what a view expression yields: entity (with its node), list
-// (of node), string, int, date, or absent (a name the model never holds).
+// (of node), set (a sorted getter's set before sorting), string, int,
+// long, bool, ints (a sequence), date, or absent (a name the model never
+// holds). rel and elem describe an entity's sorted set; only is the one
+// property an element of such a set may read.
 type vtype struct {
-	kind string
-	node *jpa.GraphNode
+	kind       string
+	node, elem *jpa.GraphNode
+	rel        *jpa.Relation
+	only       string
+}
+
+var redirectTarget = regexp.MustCompile(`^/[a-zA-Z0-9_./-]*\?[a-zA-Z0-9_]+=1$`)
+
+// validatePageView checks a view over one page of a repository's findAll:
+// its plan, error views, and every expression over the page model.
+func validatePageView(r jpa.Route) error {
+	pv := r.PageView
+	if r.View == nil || r.View.Status != 0 || r.ErrorView != nil || r.Kind != "page" || r.Effects.Locale == "" || !routePath(r) ||
+		len(r.Params) != 1 || r.Params[0].Path || r.Params[0].Required || r.Params[0].Type != "int" || r.Params[0].DefaultValue == nil ||
+		r.Service != nil || r.XML != nil || r.Response != "" || r.Size || r.Inside || r.Failure != nil ||
+		pv.Size < 1 || !redirectTarget.MatchString(pv.Redirect) || strings.Contains(pv.Redirect, "..") || strings.Contains(pv.Redirect, "//") {
+		return fmt.Errorf("invalid page view plan")
+	}
+	if _, err := strconv.ParseInt(*r.Params[0].DefaultValue, 10, 32); err != nil {
+		return fmt.Errorf("invalid page default %q", *r.Params[0].DefaultValue)
+	}
+	names := []string{pv.Current, pv.Total, pv.Items, pv.List}
+	for i, name := range names {
+		if !variableName.MatchString(name) || slices.Contains(names[:i], name) {
+			return fmt.Errorf("invalid page model name %q", name)
+		}
+	}
+	if !slices.Equal(slices.Sorted(maps.Keys(r.ErrorViews)), []string{"400", "500"}) {
+		return fmt.Errorf("missing page view error views")
+	}
+	for status, view := range r.ErrorViews {
+		if fmt.Sprint(view.Status) != status {
+			return fmt.Errorf("mismatched error view %s", status)
+		}
+		if err := validateView(view, nil); err != nil {
+			return err
+		}
+	}
+	root, err := pageNode(r.Root)
+	if err != nil {
+		return err
+	}
+	list := vtype{kind: "list", node: root}
+	if l := r.Relation; l != nil {
+		if l.Lazy || l.JSON == "" || l.Sort == "" {
+			return fmt.Errorf("unsupported page view collection")
+		}
+		elem, err := pageNode(l.Child)
+		if err != nil {
+			return err
+		}
+		list.rel, list.elem = l, elem
+	}
+	view := r.View
+	if len(view.Parts) == 0 || len(view.Samples) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil || view.Messages["*"] == nil {
+		return fmt.Errorf("page view without parts, samples or message bundles")
+	}
+	if err := validateEscapes(view); err != nil {
+		return err
+	}
+	return checkParts(view, view.Parts, map[string]vtype{
+		pv.Current: {kind: "int"}, pv.Total: {kind: "int"}, pv.Items: {kind: "long"}, pv.List: list,
+	}, false)
+}
+
+// pageNode describes a page entity's columns as a graph node. SpEL reads
+// the bean property; the runtime holds Jackson's name, so they must agree.
+func pageNode(e jpa.Entity) (*jpa.GraphNode, error) {
+	if len(e.Columns) == 0 || e.Columns[0].Property != "id" {
+		return nil, fmt.Errorf("page entity without an id property")
+	}
+	n := &jpa.GraphNode{ClassName: e.ClassName, Table: e.Table, Alias: e.Alias, ID: e.Columns[0].SQL}
+	for _, c := range e.Columns {
+		if c.Property != c.JSON {
+			return nil, fmt.Errorf("renamed property %s", c.Property)
+		}
+	}
+	for _, c := range e.Columns[1:] {
+		n.Attrs = append(n.Attrs, jpa.GraphAttr{Property: c.Property, Column: c.SQL, Type: c.Type})
+	}
+	return n, nil
 }
 
 var datePattern = regexp.MustCompile(`^(yyyy|MM|dd)([-/. ](yyyy|MM|dd))*$`)
@@ -199,12 +281,12 @@ func validateGraphView(view *jpa.View, g *jpa.Graph) error {
 	if err := validateEscapes(view); err != nil {
 		return err
 	}
-	return checkParts(view, view.Parts, map[string]vtype{g.Model: {"entity", &g.Root}}, false)
+	return checkParts(view, view.Parts, map[string]vtype{g.Model: {kind: "entity", node: &g.Root}}, false)
 }
 
 func checkParts(view *jpa.View, parts []jpa.Part, scope map[string]vtype, link bool) error {
 	for _, part := range parts {
-		if part.Kind != "eval" && part.Escape != "" || part.Kind != "each" && part.Kind != "link" && len(part.Body) > 0 {
+		if part.Kind != "eval" && part.Escape != "" || part.Kind != "each" && part.Kind != "link" && part.Kind != "if" && len(part.Body) > 0 {
 			return fmt.Errorf("malformed %s part", part.Kind)
 		}
 		if link && part.Kind != "text" && part.Kind != "eval" {
@@ -232,7 +314,7 @@ func checkParts(view *jpa.View, parts []jpa.Part, scope map[string]vtype, link b
 			}
 			switch {
 			case t.kind == "string" && !link && view.Escapes[part.Escape] != nil:
-			case (t.kind == "int" || t.kind == "absent" && !link) && part.Escape == "":
+			case (t.kind == "int" || t.kind == "long" || t.kind == "absent" && !link) && part.Escape == "":
 			default:
 				return fmt.Errorf("unwritable %s view value", t.kind)
 			}
@@ -241,12 +323,26 @@ func checkParts(view *jpa.View, parts []jpa.Part, scope map[string]vtype, link b
 			if err != nil {
 				return err
 			}
-			if _, bound := scope[part.Value]; t.kind != "list" || bound || !variableName.MatchString(part.Value) {
+			if _, bound := scope[part.Value]; t.kind != "list" && t.kind != "ints" || bound || !variableName.MatchString(part.Value) {
 				return fmt.Errorf("unsupported iteration %s", part.Value)
 			}
 			inner := maps.Clone(scope)
-			inner[part.Value] = vtype{"entity", t.node}
+			inner[part.Value] = vtype{kind: "entity", node: t.node, rel: t.rel, elem: t.elem, only: t.only}
+			if t.kind == "ints" {
+				inner[part.Value] = vtype{kind: "int"}
+			}
 			if err := checkParts(view, part.Body, inner, false); err != nil {
+				return err
+			}
+		case "if":
+			t, err := typeOf(part.Expr, scope)
+			if err != nil {
+				return err
+			}
+			if t.kind != "bool" || part.Value != "if" && part.Value != "unless" {
+				return fmt.Errorf("unsupported condition %s on a %s", part.Value, t.kind)
+			}
+			if err := checkParts(view, part.Body, scope, false); err != nil {
 				return err
 			}
 		default:
@@ -260,7 +356,8 @@ func typeOf(e *jpa.Expr, scope map[string]vtype) (vtype, error) {
 	if e == nil {
 		return vtype{}, fmt.Errorf("missing view expression")
 	}
-	arity := map[string]int{"var": 0, "str": 0, "int": 0, "prop": 1, "date": 1, "concat": 2, "text": 2}
+	arity := map[string]int{"var": 0, "str": 0, "int": 0, "prop": 1, "date": 1, "concat": 2, "text": 2, "sorted": 1, "seq": 2,
+		"add": 2, "sub": 2, "eq": 2, "ne": 2, "gt": 2, "lt": 2, "ge": 2, "le": 2}
 	if n, ok := arity[e.Op]; !ok || len(e.Args) != n {
 		return vtype{}, fmt.Errorf("unknown view expression %s", e.Op)
 	}
@@ -272,7 +369,7 @@ func typeOf(e *jpa.Expr, scope map[string]vtype) (vtype, error) {
 		}
 		args = append(args, t)
 	}
-	scalar := map[string]string{"java.lang.String": "string", "java.lang.Integer": "int", "java.time.LocalDate": "date"}
+	scalar := map[string]string{"java.lang.String": "string", "java.lang.Integer": "int", "java.lang.Long": "long", "java.time.LocalDate": "date"}
 	switch e.Op {
 	case "var":
 		if t, ok := scope[e.Value]; ok {
@@ -294,6 +391,15 @@ func typeOf(e *jpa.Expr, scope map[string]vtype) (vtype, error) {
 		if args[0].kind != "entity" {
 			return vtype{}, fmt.Errorf("property %s of a %s", e.Value, args[0].kind)
 		}
+		if only := args[0].only; only != "" && e.Value != only {
+			return vtype{}, fmt.Errorf("property %s of an element ordered only by %s", e.Value, only)
+		}
+		if l := args[0].rel; l != nil && e.Value == l.JSON {
+			return vtype{kind: "set", node: args[0].elem, only: l.Sort}, nil
+		}
+		if l := args[0].rel; l != nil && l.Count != "" && e.Value == l.Count {
+			return vtype{kind: "int"}, nil
+		}
 		if e.Value == "id" {
 			return vtype{kind: "int"}, nil
 		}
@@ -302,19 +408,35 @@ func typeOf(e *jpa.Expr, scope map[string]vtype) (vtype, error) {
 				continue
 			}
 			if a.Join != nil {
-				return vtype{"entity", a.Join}, nil
+				return vtype{kind: "entity", node: a.Join}, nil
 			}
 			if kind := scalar[a.Type]; kind != "" {
 				return vtype{kind: kind}, nil
 			}
 		}
 		if n.Plural != nil && n.Plural.Property == e.Value {
-			return vtype{"list", &n.Plural.Element}, nil
+			return vtype{kind: "list", node: &n.Plural.Element}, nil
 		}
 		return vtype{}, fmt.Errorf("unmapped view property %s of %s", e.Value, n.ClassName)
+	case "sorted":
+		if args[0].kind != "set" || e.Value != args[0].only {
+			return vtype{}, fmt.Errorf("sorted %s by %s", args[0].kind, e.Value)
+		}
+		return vtype{kind: "list", node: args[0].node, only: args[0].only}, nil
+	case "seq", "add", "sub", "eq", "ne", "gt", "lt", "ge", "le":
+		if args[0].kind != "int" || args[1].kind != "int" {
+			return vtype{}, fmt.Errorf("%s of a %s and a %s", e.Op, args[0].kind, args[1].kind)
+		}
+		switch e.Op {
+		case "seq":
+			return vtype{kind: "ints"}, nil
+		case "add", "sub":
+			return vtype{kind: "int"}, nil
+		}
+		return vtype{kind: "bool"}, nil
 	case "concat":
 		for _, a := range args {
-			if a.kind != "string" && a.kind != "int" {
+			if a.kind != "string" && a.kind != "int" && a.kind != "long" {
 				return vtype{}, fmt.Errorf("concatenation of a %s", a.kind)
 			}
 		}

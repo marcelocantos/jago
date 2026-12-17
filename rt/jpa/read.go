@@ -45,6 +45,21 @@ type Service struct {
 type Param struct {
 	Name, Type     string
 	Required, Path bool
+	// DefaultValue is the annotation's defaultValue; nil without one.
+	DefaultValue *string
+}
+
+// PageView renders one page of a repository's findAll (the witness's
+// PageView). Dispatch calls the repository with PageRequest.of(max(page,
+// 1) - 1, Size). A page number below one or beyond the last page (at least
+// one) redirects to Redirect; otherwise Model adds the page number, the
+// total pages, the total elements and the content as Current, Total,
+// Items and List, and View renders them.
+type PageView struct {
+	Dispatch, Model                   string
+	Size                              int32
+	Current, Total, Items, List, View string
+	Redirect                          string
 }
 
 type XMLField struct {
@@ -115,6 +130,7 @@ type Route struct {
 	Cache                                       string
 	Root                                        Entity
 	Relation                                    *Relation
+	PageView                                    *PageView
 }
 
 // Read is one fully selected repository method and its handler projection.
@@ -175,6 +191,9 @@ type repository struct {
 	// SimpleKey.EMPTY. Only detached immutable values escape.
 	cached *atomic.Pointer[[]object]
 	json   *jsonStrings
+	// deferSort leaves a sorted getter's set unsorted: a view sorts it
+	// when it reads it, as the getter does.
+	deferSort bool
 }
 
 type session struct {
@@ -358,9 +377,11 @@ func (r *repository) execute(th *java.Thread, args []any, page pageRequest) any 
 				record.value[link.Count] = len(record.children)
 			}
 			if link.JSON != "" {
-				slices.SortStableFunc(record.children, func(a, b object) int {
-					return int(java.StringCompareTo(a[link.Sort].(string), b[link.Sort].(string)))
-				})
+				if !r.deferSort {
+					slices.SortStableFunc(record.children, func(a, b object) int {
+						return int(java.StringCompareTo(a[link.Sort].(string), b[link.Sort].(string)))
+					})
+				}
 				record.value[link.JSON] = record.children
 			}
 		}
@@ -514,11 +535,23 @@ type handler func(http.ResponseWriter, *web.Ctx)
 // repository method share one cache across its HTTP handlers.
 func registerReads(register func(string, string, []string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
+	pageCaches := map[string]*pageCache{}
 	for _, read := range reads {
 		for _, view := range append([]*View{read.View, read.ErrorView}, slices.Collect(maps.Values(read.ErrorViews))...) {
 			if view != nil {
 				view.compile()
 			}
+		}
+		if read.PageView != nil {
+			p := &pageView{repository: &repository{Read: read, db: db, tm: tm, deferSort: true}, pages: pageCaches[read.Cache]}
+			if read.Cache != "" && p.pages == nil {
+				p.pages = &pageCache{pages: map[int32]object{}}
+				pageCaches[read.Cache] = p.pages
+			}
+			if err := register(read.Path, read.Handler, nil, p.serve); err != nil {
+				return err
+			}
+			continue
 		}
 		if read.Graph != nil {
 			g := &graphRead{Read: read, db: db, tm: tm}

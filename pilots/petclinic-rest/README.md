@@ -120,7 +120,7 @@ verb: the proxy takes COMMIT or ROLLBACK from the command tag the server
 sends (`oracle/internal/pgwire/proxy.go`, `verb := ...firstWord(tag)`),
 PostgreSQL answers a COMMIT on an aborted transaction with ROLLBACK, and in
 `sqlMode: exact` both the SQL and the tx views drop the client's own
-COMMIT and ROLLBACK statements. Four cases follow.
+COMMIT and ROLLBACK statements. Three cases follow.
 - *Unreachable, "not applicable"* (`saveOwner`, `savePetType`,
   `saveSpecialty`): no request of the suite fails inside their
   transaction (validation answers 400 first), so the fault cannot fire
@@ -131,21 +131,46 @@ COMMIT and ROLLBACK statements. Four cases follow.
   (`saveVisit`, `saveUser`): the failure is a database error (a foreign
   key, a column too long), PostgreSQL rolls back either way, and the
   outcome is the same. The Go binary does send COMMIT where Spring sends
-  ROLLBACK: the candidate's recording of `user-add-duplicate` has COMMIT
-  where the reference has ROLLBACK at the same statement. So `rt/tx` does
-  not stop it: the status is not rollback-only after a statement error
-  here (`manager.go` `Commit` sends a rollback-only status to
-  `processRollback`, and this one never reaches it). Only a
+  ROLLBACK: the seeded candidate's recording of `user-add-duplicate` had
+  COMMIT where the reference has ROLLBACK at the same statement. So
+  `rt/tx` does not stop it: the status is not rollback-only after a
+  statement error here (`manager.go` `Commit` sends a rollback-only
+  status to `processRollback`, and this one never reaches it). Only a
   `before-commit` trigger sees the client's verb (it fires when the
-  client sends COMMIT, never on ROLLBACK): `visit-rollback` has one, so
-  `saveVisit` is caught, on the peer channel, where its `before-commit`
-  fired in the candidate and not in the reference; `user-add-duplicate`
-  has none, so `saveUser` is missed. That is a gap in the suite, not in
-  the oracle and not a case of no fault: the fix is a `before-commit`
-  entry on the failing request of `user-add-duplicate` (or a case of its
-  own, as `visit-rollback`), with the reference recorded again. Until
-  then the seed is "missed", with that reason, and the driver exits
-  non-zero.
+  client sends COMMIT, never on ROLLBACK). `visit-rollback` had one, so
+  `saveVisit` was caught, on the peer channel. `user-add-duplicate` had
+  none, so `saveUser` was missed, and `visit-post-fail`'s foreign-key
+  failure was as blind as it.
+  **What changed in the reference (by the Overseer's ruling):** the
+  failing request of each of the two cases (`long-role` in
+  `user-add-duplicate`, `missing-pet` in `visit-post-fail`) now has a
+  `before-commit` trigger, `expectAbsent`, as `visit-rollback`'s. Both
+  cases were recorded again from the JVM, never from Go: the oracle's
+  `record --case` and `noise` on those two cases only, merged into the
+  reference with their logs and noise entries (the committed reference
+  by the oracle on this branch, the scratch reference the seeds use by
+  the T17 oracle). The recorded trigger is `fired: false` in both,
+  because Spring sends ROLLBACK; a service that commits makes it fire,
+  which the seeds show (`saveUser` and `saveVisit` caught on the peer
+  channel). The other 112 cases are untouched.
+  **The class.** Every case in the reference whose failing request ends
+  its transaction with a rollback, found from the 114 recordings: the
+  two above, `visit-rollback` (has the trigger), and `pet-add-fail`
+  (`unknown-type`), `pet-update-fail` (`unknown-type`) and
+  `owner-pet-update-fail` (`unknown-type`). Those three fail with an
+  exception that is no statement error, so the transaction is healthy,
+  the server obeys the client's verb, and the tx channel sees COMMIT
+  where Spring's is ROLLBACK (the `savePet` seed is caught on tx); they
+  need no trigger. No other case rolls back.
+  **Should the tx channel compare the client's verb?** Yes, that would
+  make the trigger unnecessary, and it is not small: the proxy keeps
+  only the server's tag (`proxy.go`, `verb := ...firstWord(tag)`) and
+  drops the client's own COMMIT and ROLLBACK from both views in
+  `sqlMode: exact`, so the transaction record would need a field for the
+  verb sent, projected by `txView`, and every reference re-recorded
+  (a reference without the field would differ from every candidate). It
+  is a change in `oracle/`, in the same proxy the 🎯T17 oracle maker is
+  changing, so it is theirs, with this paragraph as the case for it.
 - *A non-database failure* (`savePet`): the exception is not a statement
   error, so the transaction is still healthy and the server's outcome is
   COMMIT where Spring's is ROLLBACK: caught on the tx channel.

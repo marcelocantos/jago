@@ -29,10 +29,8 @@ not run or whose exit status and report disagree).
 Verdicts: a seed whose edit has nothing to act on is `not applicable`; so is
 one whose fault no request of the suite can reach (`saveOwner`,
 `savePetType`, `saveSpecialty`: validation answers 400 first), which is
-still replayed, so a case that later reaches it makes the seed caught. One
-fault the suite reaches and the oracle cannot see (`saveUser`, which has no
-`before-commit` trigger on its failing request; README.md of the pilot)
-stays `missed`, with that reason in `detail`.
+still replayed, so a case that later reaches it makes the seed caught.
+
 
 Seeds per operation: wrong success status, wrong status on a missing id
 (404 to 400), dropped role check, dropped method validation (the `@Min` path variable guard; not applicable without a path variable), and for a handler that redirects, the target changed and the context path dropped. Repository seeds: UPDATE loses a column

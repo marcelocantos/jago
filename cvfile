@@ -130,7 +130,11 @@ jdbcBoot ?= 3.5.16
 # every case), SEEDS_BASELINE (the unmodified binary's report) and
 # SEEDS_OUT (the results file) must be set, with PILOT_JAR. Replays
 # SEEDS_JOBS seeds at once (default 12), each with its own work
-# directory, ports, JVM and PostgreSQL container per case. In a fix-and-check
+# directory, ports, JVM and PostgreSQL container per case. The rule exits
+# non-zero unless the baseline passes and every seed is caught on its
+# channel or not applicable (a missed seed, one caught on another channel
+# and one in error are failures), and it keeps the scratch directories then.
+# In a fix-and-check
 # loop set SEEDS_ONLY to part of a seed's name ("commit-on-failure", "role-"):
 # only the seeds it names run, and the full set runs once, at the end.
 !petclinic-seeds [pool: default] [needs: cpu=4 mem=16G]:
@@ -142,6 +146,14 @@ jdbcBoot ?= 3.5.16
         -only "$${SEEDS_ONLY:-}" -baseline "$$SEEDS_BASELINE" -tree "$$SEEDS_TREE" -plan "$$SEEDS_PLAN" \
         -work "$(scratch-root)/jago-petclinic-seeds" -out "$$SEEDS_OUT"; \
     rm -rf "$(scratch-root)/jago-petclinic-seeds"
+
+# The seeds driver's own tests (🎯T29.1): a fake oracle and a tiny tree, no
+# JVM, no container. They pin the driver's exit status: anything but a
+# passing baseline and every seed caught on its channel (or not
+# applicable) exits non-zero. Seconds.
+!petclinic-seeds-test:
+    go vet ./pilots/petclinic-rest/seeds ./pilots/petclinic-rest/measure
+    go test -count=1 ./pilots/petclinic-rest/seeds
 
 # Both recorded Boot lines of the JDBC and transaction packs, one after
 # the other: Boot 3.5 (Spring Framework 6.2, pgjdbc 42.7.11) and Boot

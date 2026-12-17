@@ -104,24 +104,62 @@ read from JDBC was cast to `java.util.Date` and threw (a model-level
 `widen` plus `rt/jdbc` conversions, `sql_date_widening_test.go`).
 
 **Seeded faults** (`seeds/`, cv job 5567): 240 per-operation faults over
-the 37 operations, 139 caught, 4 missed, 97 not applicable, 0 errors.
-Every operation of T29.2 has at least two caught: each DELETE four or
-five, the vets operations two to four, the v2 pages three, and the root
-two (the redirect target and the redirect's context path, the two seeds
-its handler has: it has no status literal, missing-id branch,
-constrained parameter or method proxy to seed). Missed: commit on a
-failing request for the owner, pet-type and specialty saves (no request
-fails inside their transaction: validation answers 400 first) and for
-the user save. The user save is a gap in what is checked, not a case of
-no fault: when a request fails inside its transaction, Go sends COMMIT
-where Spring sends ROLLBACK. PostgreSQL answers a COMMIT on an aborted
-transaction as ROLLBACK, so the database effect matches, but the client
-verb differs, and the oracle's SQL channel drops COMMIT and ROLLBACK, so
-it cannot see the difference. The oracle does not record it yet (a
-change for the 🎯T17 oracle maker; nothing under `oracle/` is edited
-here). The other three misses are unreachable on this suite.
-Not applicable: seeds whose edit has nothing to act on (a POST has no missing-id branch, an operation without a path variable
-has no `@Min` to drop, only the root redirects).
+the 37 operations, 139 caught, 4 missed, 97 not applicable, 0 errors
+(that run counted the three unreachable seeds below as missed; the driver
+now says "not applicable" for them, so a full run reads 139 caught, 1
+missed, 100 not applicable). Every operation of T29.2 has at least two
+caught: each DELETE four or five, the vets operations two to four, the v2
+pages three, and the root two (the redirect target and the redirect's
+context path, the two seeds its handler has: it has no status literal,
+missing-id branch, constrained parameter or method proxy to seed).
+
+*Commit on a failing request* (`NoRollbackFor` Throwable on a service
+method) shows only when a request fails inside the method's transaction,
+and what the oracle then records is PostgreSQL's answer, not the client's
+verb: the proxy takes COMMIT or ROLLBACK from the command tag the server
+sends (`oracle/internal/pgwire/proxy.go`, `verb := ...firstWord(tag)`),
+PostgreSQL answers a COMMIT on an aborted transaction with ROLLBACK, and in
+`sqlMode: exact` both the SQL and the tx views drop the client's own
+COMMIT and ROLLBACK statements. Four cases follow.
+- *Unreachable, "not applicable"* (`saveOwner`, `savePetType`,
+  `saveSpecialty`): no request of the suite fails inside their
+  transaction (validation answers 400 first), so the fault cannot fire
+  under this recording. The driver says so as the verdict and the reason,
+  and it still replays them: if a case ever fails inside one, the seed is
+  judged like any other.
+- *A statement error, seen by the verb only through a trigger*
+  (`saveVisit`, `saveUser`): the failure is a database error (a foreign
+  key, a column too long), PostgreSQL rolls back either way, and the
+  outcome is the same. The Go binary does send COMMIT where Spring sends
+  ROLLBACK: the candidate's recording of `user-add-duplicate` has COMMIT
+  where the reference has ROLLBACK at the same statement. So `rt/tx` does
+  not stop it: the status is not rollback-only after a statement error
+  here (`manager.go` `Commit` sends a rollback-only status to
+  `processRollback`, and this one never reaches it). Only a
+  `before-commit` trigger sees the client's verb (it fires when the
+  client sends COMMIT, never on ROLLBACK): `visit-rollback` has one, so
+  `saveVisit` is caught, on the peer channel, where its `before-commit`
+  fired in the candidate and not in the reference; `user-add-duplicate`
+  has none, so `saveUser` is missed. That is a gap in the suite, not in
+  the oracle and not a case of no fault: the fix is a `before-commit`
+  entry on the failing request of `user-add-duplicate` (or a case of its
+  own, as `visit-rollback`), with the reference recorded again. Until
+  then the seed is "missed", with that reason, and the driver exits
+  non-zero.
+- *A non-database failure* (`savePet`): the exception is not a statement
+  error, so the transaction is still healthy and the server's outcome is
+  COMMIT where Spring's is ROLLBACK: caught on the tx channel.
+
+Not applicable: seeds whose edit has nothing to act on (a POST has no
+missing-id branch, an operation without a path variable has no `@Min` to
+drop, only the root redirects).
+
+**The driver exits non-zero unless the evidence passes.** The baseline
+must be `pass`; every seed must be caught on the channel it was written
+for or be not applicable; a missed seed, one caught on another channel,
+and one in error fail the run. The oracle's exit status and its report
+must agree, and a report left over from an earlier run is removed first
+(`seeds/main_test.go`, `cv petclinic-seeds-test`).
 
 **Participant assertions are measured, not reasoned (steer from the
 review of the first 16).** Cursor Grok (cv 5161) refuted three

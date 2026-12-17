@@ -105,3 +105,68 @@ func TestReclassifyRefusesWhatItCannotJudge(t *testing.T) {
 		t.Fatalf("want an error naming the statement: %s %q", rep.Result, rep.Error)
 	}
 }
+
+// atStartup adds statements the service sends before the first step, each
+// in its own autocommit transaction, as a recording shows a pool's or a
+// provider's start, then classifies them as the comparator does.
+func atStartup(c *model.Case, sqls ...string) *model.Case {
+	var pre []model.Statement
+	for i, sql := range sqls {
+		seq, tx := 100+i, 100+i
+		tag := "SELECT 1"
+		if strings.HasPrefix(strings.ToUpper(sql), "INSERT") {
+			tag = "INSERT 0 1"
+		}
+		pre = append(pre, model.Statement{Seq: seq, Step: -1, Tx: tx, Kind: "read", SQL: sql, Tags: []string{tag}})
+		c.Tx = append(c.Tx, model.Tx{ID: tx, Step: -1, Implicit: true, Outcome: "commit", Isolation: "read committed", Statements: []int{seq}})
+	}
+	c.SQL = append(pre, c.SQL...)
+	project.Reclassify(c)
+	return c
+}
+
+// TestHousekeepingStaysNarrowAtStartup is the J46 ruling's narrowness
+// (J72, D30, D35). The reference's start reads an application relation
+// and asks the catalog once, as a JPA provider's start does; a hybrid
+// candidate asks the catalog once more from a second process's pool and
+// passes. A candidate that drops the real startup read, puts the catalog
+// question in its place, or adds a real statement at startup fails on
+// SQL, and an extra catalog question in a request step's autocommit
+// transaction is set aside as it is at startup.
+func TestHousekeepingStaysNarrowAtStartup(t *testing.T) {
+	const real = "select version from schema_meta"
+	const catalog = "select current_catalog"
+	run := func(id, ts string, sqls ...string) *model.Case {
+		return atStartup(exact(fixture(id, ts)), sqls...)
+	}
+	n, errs := DeriveNoise(run(id1, ts1, real, catalog), []*model.Case{run(id2, ts2, real, catalog), run(id3, ts3, real, catalog)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	ref := func() *model.Case { return run(id1, ts1, real, catalog) }
+
+	if rep := CompareCase(ref(), run(id4, ts4, real, catalog, catalog), n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("a second pool's catalog question at startup must be set aside: %s %+v", rep.Result, rep.Differences)
+	}
+	inRequest := run(id4, ts4, real, catalog)
+	inRequest.SQL = append(inRequest.SQL, model.Statement{Seq: 50, Step: 1, Tx: 50, Kind: "read", SQL: catalog, Tags: []string{"SELECT 1"}})
+	inRequest.Tx = append(inRequest.Tx, model.Tx{ID: 50, Step: 1, Implicit: true, Outcome: "commit", Isolation: "read committed", Statements: []int{50}})
+	project.Reclassify(inRequest)
+	if rep := CompareCase(ref(), inRequest, n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("a pool opened inside a request asks the catalog as it does at startup; it must be set aside: %s %+v", rep.Result, rep.Differences)
+	}
+
+	for name, cand := range map[string]*model.Case{
+		"drops the real startup read":           run(id4, ts4, catalog),
+		"asks the catalog in its place":         run(id4, ts4, catalog, catalog),
+		"adds a real read at startup":           run(id4, ts4, real, real, catalog),
+		"adds a write at startup":               run(id4, ts4, real, catalog, "INSERT INTO schema_meta VALUES (2)"),
+		"reads an application table with it":    run(id4, ts4, real, catalog, "select current_catalog, version from schema_meta"),
+		"adds a real read in a request instead": withStatement(run(id4, ts4, real, catalog), "select amount from things"),
+	} {
+		rep := CompareCase(ref(), cand, n, opts)
+		if rep.Result != model.ResultFail || len(rep.Differences) == 0 || rep.Differences[0].Channel != model.ChanSQL {
+			t.Errorf("%s: must fail on sql, got %s %+v", name, rep.Result, rep.Differences)
+		}
+	}
+}

@@ -627,7 +627,7 @@ targets:
     discovered: 2026-12-18
   T34:
     name: The Temporal Spring Boot starter 1.38 providers, WorkflowClient, WorkflowInterface, and ActivityInterface are modeled
-    status: identified
+    status: converging
     value: 0.0
     cost: 0.0
     acceptance:
@@ -635,7 +635,7 @@ targets:
     - GET /start in TestTryTemporalInventoryAgainstJVM is not blocked on io.temporal.client.WorkflowClient, io.temporal.workflow.WorkflowInterface, or io.temporal.activity.ActivityInterface.
     - That test's in-process server path returns 200 and the body hello sample from generated Go, or the report names the one starter bean still unmodeled.
     - The public fixtures are that test and the Temporal Java SDK samples that use the Spring Boot starter. No work-service sources. 🎯T14 names a Temporal accommodation and does not cover this starter surface; this target does not depend on it. 🎯T32 clears the runtime-evidence wording and is not a prerequisite for the model.
-    context: 'Owner gap 1 is @WorkflowInterface, @ActivityInterface, and WorkflowClient unsupported. Owner gap 3''s other count is 12 Temporal starter 1.38 auto-configuration providers. walker.useType (internal/closure/closure.go) files BlockSeamType when a framework type has no packs/models entry, and plainBlocker renders "type <name> at <place>: not yet supported". The catalog prefix io/temporal/ makes these framework types. modeledProvider rejects the starter''s providers because the temporal family is not spring-* and is not self_contained. The existing test expects WorkflowClient as the first blocker of GET /start. This is a Go model of the client, the worker, and the test server, which is why it is large.'
+    context: 'Owner gap 1 is @WorkflowInterface, @ActivityInterface, and WorkflowClient unsupported. Owner gap 3''s other count is 12 Temporal starter 1.38 auto-configuration providers. walker.useType (internal/closure/closure.go) files BlockSeamType when a framework type has no packs/models entry, and plainBlocker renders "type <name> at <place>: not yet supported". The catalog prefix io/temporal/ makes these framework types. modeledProvider rejects the starter''s providers because the temporal family is not spring-* and is not self_contained. The existing test expects WorkflowClient as the first blocker of GET /start. This is a Go model of the client, the worker, and the test server, which is why it is large. Progress: First criterion met on the public starter 1.38 fixture: temporal joins the route_checked catalog family, so the six providers (twelve lines) are admitted because each is proven route-neutral, and a packaged spring.temporal.workers key (entry_properties in packs/catalog.yaml) keeps them refused by name. GET /start is now decided by its own Temporal types: WorkflowClient first, then WorkflowOptions and its Builder, Workflow, ActivityOptions and its Builder, and the six annotations WorkflowInterface, WorkflowMethod, WorkflowImpl, ActivityInterface, ActivityMethod, ActivityImpl. Criteria 2 and 3 are not met: they need a Go runtime for the client, the worker and the in-process test service (an rt/temporal package, stub proxies generated for the workflow and activity interfaces, the starter beans in the wiring, and an oracle replay of GET /start). Nothing is modeled without that replay.'
     tags:
     - try
     - temporal

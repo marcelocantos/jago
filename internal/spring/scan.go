@@ -8,6 +8,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"unicode"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -21,7 +22,7 @@ const annPropertySource = "org/springframework/context/annotation/PropertySource
 // imports. These reach application participants without assuming that a
 // library's file name identifies who wrote it.
 func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string) {
-	a := ScanAttestation{app: ix.App, classes: map[string]bool{}, explicit: map[string]bool{start: true}}
+	a := ScanAttestation{app: ix.App, classes: map[string]bool{}, beans: map[string]bool{}, explicit: map[string]bool{start: true}}
 	jars := map[string]bool{}
 	for _, name := range ix.App.Jars {
 		if jars[name] {
@@ -35,35 +36,70 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	}
 	sort.Strings(names)
 	var todo []string
+	var problems []string
 	scanned := map[string]bool{}
 	imports := map[string][]string{}
-	add := func(name string) {
-		if !a.classes[name] {
-			a.classes[name] = true
+	addBean := func(name string) {
+		a.classes[name] = true
+		if !a.beans[name] {
+			a.beans[name] = true
 			todo = append(todo, name)
 		}
 	}
-	packages := map[string]bool{}
-	addPackage := func(pkg string) {
-		if packages[pkg] {
-			return
-		}
-		packages[pkg] = true
+	defaults := sync.OnceValues(ix.defaultScanFilters)
+	typeExclusion := false
+	addPackage := func(pkg string, filters scanFilters) {
+		typeExclusion = typeExclusion || filters.typeExclude
 		for _, name := range names {
 			if underPackage(name, pkg) && ix.classpathScanCanSee(name, pkg) {
+				a.classes[name] = true
+				if !ix.App.UniqueOrdinaryClass(name) {
+					problems = append(problems, name+": registration scope can see alternate class definitions")
+					continue
+				}
+				c := ix.App.Classes[name].Class
+				if !independentClass(c) || c.Access&(classfile.AccInterface|classfile.AccAnnotation) != 0 || !ix.scanIncludes(c, filters) {
+					continue
+				}
+				if c.Access&classfile.AccAbstract != 0 {
+					for _, m := range c.Methods {
+						if ix.Has(m.Annotations, "org/springframework/beans/factory/annotation/Lookup") {
+							problems = append(problems, name+": abstract component uses @Lookup")
+						}
+					}
+					continue
+				}
 				scanned[name] = true
-				add(name)
+				addBean(name)
 			}
 		}
 	}
-	add(start)
+	addBean(start)
 	// A directly declared ComponentScan hides the Boot meta-annotation's
 	// scan on the same class. Process it before adding the default package.
 	if !hasDirectAnnotation(ix.App.Classes[start].Class, annScan) {
-		addPackage(base)
+		var scans []*classfile.Annotation
+		if boot := ix.App.Classes[annBoot]; boot != nil && ix.App.UniqueOrdinaryClass(annBoot) {
+			for _, ann := range boot.Class.Annotations {
+				if ann.Visible && ann.TypeName() == annScan {
+					scans = append(scans, ann)
+				}
+			}
+		}
+		if len(scans) != 1 {
+			return ScanAttestation{}, []string{"@SpringBootApplication must declare one readable @ComponentScan"}
+		}
+		filters, err := ix.readScanFilters(scans[0], defaults)
+		if err != nil {
+			return ScanAttestation{}, []string{err.Error()}
+		}
+		pkgs, ok := ix.literalScanPackages(start, scans[0])
+		if !ok || len(pkgs) != 1 || pkgs[0] != base {
+			return ScanAttestation{}, []string{"unsupported @SpringBootApplication scan base packages"}
+		}
+		addPackage(base, filters)
 	}
 
-	var problems []string
 	for len(todo) != 0 {
 		name := todo[0]
 		todo = todo[1:]
@@ -71,7 +107,6 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 			problems = append(problems, name+": registration scope can see alternate class definitions")
 			continue
 		}
-		registered := a.explicit[name] || ix.Has(ix.ClassAnnotations(name), AnnComponent)
 		for _, owner := range append([]string{name}, ix.Supers(name)...) {
 			e := ix.App.Classes[owner]
 			if e == nil {
@@ -83,21 +118,21 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 				}
 				kind := ann.TypeName()
 				if owner == name && (kind == annScan || kind == annImport || kind == annPropertySource) {
-					if !registered {
-						continue // a plain class is not a Spring registration source
-					}
 					if ix.Has(ix.ClassAnnotations(name), annConditional) || !independentClass(e.Class) {
 						problems = append(problems, name+": conditional or dependent registration via @"+path.Base(kind))
 						continue
 					}
 					switch kind {
 					case annScan:
-						if pkgs, ok := ix.literalScanPackages(name, ann); ok {
+						filters, err := ix.readScanFilters(ann, defaults)
+						if err != nil {
+							problems = append(problems, name+": "+err.Error())
+						} else if pkgs, ok := ix.literalScanPackages(name, ann); ok {
 							for _, pkg := range pkgs {
-								addPackage(pkg)
+								addPackage(pkg, filters)
 							}
 						} else {
-							problems = append(problems, name+": @ComponentScan must use literal packages and the default filters")
+							problems = append(problems, name+": @ComponentScan must use literal packages and supported scan settings")
 						}
 					case annImport:
 						targets := directAttrs(ann).Attrs.Classes("value")
@@ -110,16 +145,8 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 								continue
 							}
 							imports[name] = append(imports[name], target)
-							if !a.explicit[target] {
-								a.explicit[target] = true
-								if a.classes[target] {
-									// An already visited plain class now participates
-									// as an explicitly registered bean.
-									todo = append(todo, target)
-								} else {
-									add(target)
-								}
-							}
+							a.explicit[target] = true
+							addBean(target)
 						}
 					case annPropertySource:
 						if reason := ix.checkPropertySource(ann); reason != "" {
@@ -159,13 +186,28 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	}
 	beanNames := map[string]string{}
 	for _, name := range names {
-		e := ix.App.Classes[name]
-		if !scanned[name] || !independentClass(e.Class) ||
-			e.Class.Access&(classfile.AccInterface|classfile.AccAbstract) != 0 ||
-			!ix.Has(ix.ClassAnnotations(name), AnnComponent) {
+		if typeExclusion && name != typeExcludeFilter && ix.IsA(name, typeExcludeFilter) {
+			problems = append(problems, name+": a TypeExcludeFilter can change the component scan")
+		}
+		if typeExclusion && a.beans[name] {
+			for _, m := range ix.App.Classes[name].Class.Methods {
+				if !ix.Has(m.Annotations, AnnBean) {
+					continue
+				}
+				_, result := classfile.SplitDescriptor(m.Descriptor)
+				if result == "L"+typeExcludeFilter+";" || m.Code != nil && m.Code.ReturnAllocation == typeExcludeFilter {
+					problems = append(problems, name+"."+m.Name+": @Bean provides a TypeExcludeFilter")
+				}
+			}
+		}
+		if !scanned[name] {
 			continue
 		}
-		bean := ix.componentName(name)
+		bean, ok := ix.scanBeanName(name)
+		if !ok {
+			problems = append(problems, name+": scanned stereotypes declare conflicting bean names")
+			continue
+		}
 		if previous := beanNames[bean]; previous != "" {
 			problems = append(problems, name+": scanned component name "+bean+" also belongs to "+previous)
 		} else {
@@ -179,6 +221,40 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	sort.Strings(a.propertySources)
 	a.propertySources = slices.Compact(a.propertySources)
 	return a, nil
+}
+
+// A supported scan uses Spring's annotation bean-name generator. Track
+// conventional values and Component aliases, including the JSR stereotypes
+// recognized by Spring 6 and 7. Conflicting names need registrar evidence.
+func (ix *Index) scanBeanName(name string) (string, bool) {
+	var values []string
+	for _, ann := range ix.App.Classes[name].Class.Annotations {
+		if !ann.Visible {
+			continue
+		}
+		switch ann.TypeName() {
+		case "jakarta/inject/Named", "javax/inject/Named", "jakarta/annotation/ManagedBean", "javax/annotation/ManagedBean":
+			values = append(values, directAttrs(ann).Attrs.String("value"))
+		default:
+			if component := ix.Find([]*classfile.Annotation{ann}, AnnComponent); component != nil {
+				values = append(values, component.Attrs.String("value"), directAttrs(ann).Attrs.String("value"))
+			}
+		}
+	}
+	var chosen string
+	for _, value := range values {
+		if strings.TrimSpace(value) == "" {
+			continue
+		}
+		if chosen != "" && chosen != value {
+			return "", false
+		}
+		chosen = value
+	}
+	if chosen == "" {
+		chosen = decapitalize(shortName(name))
+	}
+	return chosen, true
 }
 
 func (ix *Index) classpathScanCanSee(name, pkg string) bool {
@@ -230,14 +306,16 @@ func (ix *Index) literalImport(name string) bool {
 }
 
 func (ix *Index) literalScanPackages(owner string, ann *classfile.Annotation) ([]string, bool) {
-	attrs := directAttrs(ann).Attrs
-	for key := range attrs {
+	scan := directAttrs(ann)
+	for key := range scan.Attrs {
 		switch key {
-		case "value", "basePackages", "basePackageClasses":
+		case "value", "basePackages", "basePackageClasses", "useDefaultFilters", "includeFilters", "excludeFilters":
 		default:
 			return nil, false
 		}
 	}
+	ix.fillDefaults(scan)
+	attrs := scan.Attrs
 	if len(attrs.Strings("value")) != 0 && len(attrs.Strings("basePackages")) != 0 {
 		return nil, false // conflicting Spring aliases need actual configuration evidence
 	}

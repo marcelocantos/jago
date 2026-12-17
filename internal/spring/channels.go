@@ -575,7 +575,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		if cl.Access&classfile.AccEnum != 0 && ix.Has(anns, AnnController) {
 			gaps = append(gaps, name+": enum controller registration is unsupported")
 		}
-		if ix.Has(anns, AnnComponent) || c.scan.explicit[name] {
+		if c.scan.Registers(ix.App, name) || !c.scan.Covers(ix.App, "") && ix.Has(anns, AnnComponent) {
 			if kind := c.handlerType(name); kind != "" && kind != AnnController && kind != AnnControllerAdv {
 				add(name, name, "component implements "+kind)
 			}

@@ -230,10 +230,6 @@ func TestTryScanFiltersAgainstJVM(t *testing.T) {
 	t.Run("named_filter", func(t *testing.T) {
 		t.Parallel()
 		lib := fixtureModule(t, fixture, "feature.jar", map[string]string{
-			"jakarta/inject/Named.java": `package jakarta.inject;
-import java.lang.annotation.*;
-@Documented @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD, ElementType.PARAMETER})
-public @interface Named { String value() default ""; }`,
 			"example/feature/Gate.java": `package example.feature;
 import jakarta.inject.Named;
 import jakarta.servlet.*;
@@ -248,7 +244,7 @@ import java.io.IOException;
 		}, nil)
 		extra := map[string]string{"BOOT-INF/lib/feature.jar": lib}
 		for _, file := range filepath.SplitList(fixture.cp) {
-			if name := filepath.Base(file); strings.HasPrefix(name, "tomcat-embed-core-") {
+			if name := filepath.Base(file); strings.HasPrefix(name, "tomcat-embed-core-") || strings.HasPrefix(name, "jakarta.inject-api-") {
 				extra["BOOT-INF/lib/"+name] = file
 			}
 		}
@@ -284,5 +280,81 @@ import org.springframework.web.bind.annotation.*;
 		if err != nil || rep.Status != "complete" || len(rep.Operations) != 1 || rep.Operations[0].Name != "GET /visible" || !rep.Operations[0].WouldConvert {
 			t.Fatalf("want only the visible route, got %v", err)
 		}
+	})
+	t.Run("custom_exclude_is_named", func(t *testing.T) {
+		t.Parallel()
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/hidden", `@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.CUSTOM, classes = Drop.class))`),
+			"example/Api.java": fmt.Sprintf(moduleFixtureAPI, "example", "/visible", "visible"),
+			"example/Hidden.java": `package example;
+import org.springframework.web.bind.annotation.*;
+@RestController public class Hidden { @GetMapping("/hidden") public String hidden() { return "hidden"; } }`,
+			"example/Drop.java": `package example;
+import org.springframework.core.type.classreading.*;
+import org.springframework.core.type.filter.TypeFilter;
+public class Drop implements TypeFilter {
+  public boolean match(MetadataReader reader, MetadataReaderFactory factory) {
+    return reader.getClassMetadata().getClassName().equals("example.Hidden");
+  }
+}`,
+		}, nil, nil)
+		jvm, err := fixture.boot(t, jar, "example.App", nil)
+		if err != nil || !strings.Contains(jvm, "RESULT=404 ") || !strings.Contains(jvm, "GET [/visible]") {
+			t.Fatalf("custom Spring filter did not exclude /hidden: %v\n%s", err, jvm)
+		}
+		rep, err := assess(tryOptions{Path: jar})
+		checkUnconfirmed(t, rep, err, "example/Drop")
+	})
+	t.Run("literal_annotation_filters", func(t *testing.T) {
+		t.Parallel()
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/visible", `@ComponentScan(useDefaultFilters = false,
+  includeFilters = @ComponentScan.Filter(Select.class), excludeFilters = @ComponentScan.Filter(Skip.class))`),
+			"example/Select.java": "package example; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Select {}",
+			"example/Skip.java":   "package example; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Skip {}",
+			"example/Api.java": `package example;
+import org.springframework.web.bind.annotation.*;
+@Select @RestController public class Api { @GetMapping("/visible") public String visible() { return "visible"; } }`,
+			"example/Hidden.java": `package example;
+import org.springframework.web.bind.annotation.*;
+@Select @Skip @RestController public class Hidden { @GetMapping("/hidden") public String hidden() { return "hidden"; } }`,
+			"example/DefaultOnly.java": `package example;
+import org.springframework.web.bind.annotation.*;
+@RestController public class DefaultOnly { @GetMapping("/default") public String hidden() { return "default"; } }`,
+		}, nil, nil)
+		jvm, err := fixture.boot(t, jar, "example.App", nil)
+		if err != nil || !strings.Contains(jvm, "RESULT=200 visible") || strings.Contains(jvm, "GET [/hidden]") || strings.Contains(jvm, "GET [/default]") {
+			t.Fatalf("Spring annotation filter result differs: %v\n%s", err, jvm)
+		}
+		rep, err := assess(tryOptions{Path: jar})
+		if err != nil || rep.Status != "complete" || len(rep.Operations) != 1 || rep.Operations[0].Name != "GET /visible" || !rep.Operations[0].WouldConvert {
+			t.Fatalf("Jago disagrees with the JVM scan: %v\n%s", err, renderTry(rep))
+		}
+	})
+	t.Run("application_type_exclude_is_named", func(t *testing.T) {
+		t.Parallel()
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/visible", ""),
+			"example/Api.java": fmt.Sprintf(moduleFixtureAPI, "example", "/visible", "visible"),
+			"example/Config.java": `package example;
+import org.springframework.boot.context.TypeExcludeFilter;
+import org.springframework.context.annotation.*;
+@Configuration public class Config {
+  @Bean TypeExcludeFilter appFilter() {
+    System.out.println("REGISTERED=app-filter");
+    return new Gate();
+  }
+}
+class Gate extends TypeExcludeFilter {
+  public boolean equals(Object other) { return other instanceof Gate; }
+  public int hashCode() { return Gate.class.hashCode(); }
+}`,
+		}, nil, nil)
+		jvm, err := fixture.boot(t, jar, "example.App", nil)
+		if err != nil || !strings.Contains(jvm, "REGISTERED=app-filter") || !strings.Contains(jvm, "RESULT=200 visible") {
+			t.Fatalf("Spring did not install the TypeExcludeFilter bean: %v\n%s", err, jvm)
+		}
+		rep, err := assess(tryOptions{Path: jar})
+		checkUnconfirmed(t, rep, err, "example/Gate")
 	})
 }

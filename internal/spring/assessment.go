@@ -28,12 +28,19 @@ const (
 type ScanAttestation struct {
 	app             *appjar.App
 	classes         map[string]bool
+	beans           map[string]bool
 	explicit        map[string]bool
 	propertySources []string
 }
 
 func (a ScanAttestation) Covers(app *appjar.App, name string) bool {
 	return app != nil && a.app == app && (name == "" || a.classes[name])
+}
+
+// Registers reports whether the supported scan or an explicit import
+// registers this class. Covers also includes non-beans in the scan scope.
+func (a ScanAttestation) Registers(app *appjar.App, name string) bool {
+	return a.Covers(app, name) && a.beans[name]
 }
 
 // PropertySources lists packaged resources in supported @PropertySource
@@ -62,7 +69,7 @@ type AssessedOperation struct {
 func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation {
 	var operations []AssessedOperation
 	for _, op := range ix.Operations() {
-		if scan.Covers(ix.App, "") && !scan.Covers(ix.App, op.Class) {
+		if scan.Covers(ix.App, "") && (!scan.Covers(ix.App, op.Class) || op.Kind == "http" && !scan.Registers(ix.App, op.Class)) {
 			continue
 		}
 		operations = append(operations, AssessedOperation{op, scan.attestHTTP(ix, op)})
@@ -73,7 +80,7 @@ func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation 
 // attestHTTP attests an unconditional annotation-mapped handler on
 // an independent component the supported scan owns.
 func (a ScanAttestation) attestHTTP(ix *Index, op Operation) RegistrationAttestation {
-	if op.Kind != "http" || !a.Covers(ix.App, op.Class) ||
+	if op.Kind != "http" || !a.Registers(ix.App, op.Class) ||
 		strings.Contains(op.Name, "${") || strings.Contains(op.Name, "#{") ||
 		ix.Has(ix.ClassAnnotations(op.Class), annConditional) {
 		return RegistrationAttestation{}
@@ -88,12 +95,7 @@ func (a ScanAttestation) attestHTTP(ix *Index, op Operation) RegistrationAttesta
 	if ix.Has(op.HandlerAnnotations(), annConditional) {
 		return RegistrationAttestation{}
 	}
-	for _, ann := range c.Annotations {
-		if ann.Visible && ix.Has([]*classfile.Annotation{ann}, AnnComponent) {
-			return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
-		}
-	}
-	return RegistrationAttestation{}
+	return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
 }
 
 func underPackage(class, base string) bool {

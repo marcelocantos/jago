@@ -1,0 +1,330 @@
+{
+  "jta": [
+    {
+      "method": "dontRollbackIllegalState",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,+java.lang.IllegalStateException",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": false,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "dontRollbackRuntime",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,+java.lang.RuntimeException",
+      "rollback": {
+        "java.lang.RuntimeException": false,
+        "java.lang.IllegalStateException": false,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "mandatory",
+      "propagation": 2,
+      "text": "PROPAGATION_MANDATORY,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "never",
+      "propagation": 5,
+      "text": "PROPAGATION_NEVER,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "notSupported",
+      "propagation": 4,
+      "text": "PROPAGATION_NOT_SUPPORTED,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "plain",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "required",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "requiresNew",
+      "propagation": 3,
+      "text": "PROPAGATION_REQUIRES_NEW,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "rollbackAndDontOnException",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,-java.lang.Exception,+java.lang.Exception",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": true,
+        "java.io.IOException": true,
+        "java.io.FileNotFoundException": true,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "rollbackExceptionExceptIllegalState",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,-java.lang.Exception,+java.lang.IllegalStateException",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": false,
+        "java.lang.Exception": true,
+        "java.io.IOException": true,
+        "java.io.FileNotFoundException": true,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "rollbackOnException",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,-java.lang.Exception",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": true,
+        "java.io.IOException": true,
+        "java.io.FileNotFoundException": true,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "rollbackOnIO",
+      "propagation": 0,
+      "text": "PROPAGATION_REQUIRED,ISOLATION_DEFAULT,-java.io.IOException",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": true,
+        "java.io.FileNotFoundException": true,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    },
+    {
+      "method": "supports",
+      "propagation": 1,
+      "text": "PROPAGATION_SUPPORTS,ISOLATION_DEFAULT",
+      "rollback": {
+        "java.lang.RuntimeException": true,
+        "java.lang.IllegalStateException": true,
+        "java.lang.Exception": false,
+        "java.io.IOException": false,
+        "java.io.FileNotFoundException": false,
+        "java.lang.Error": true,
+        "java.lang.OutOfMemoryError": true
+      }
+    }
+  ],
+  "pages": [
+    {
+      "page": 0,
+      "size": 20,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 0,
+      "pageSize": 20,
+      "pageNumber": 0,
+      "total": 0,
+      "content": 1,
+      "number": 0,
+      "gotSize": 20,
+      "totalElements": 1,
+      "totalPages": 1
+    },
+    {
+      "page": 0,
+      "size": 20,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 0,
+      "pageSize": 20,
+      "pageNumber": 0,
+      "total": 1,
+      "content": 1,
+      "number": 0,
+      "gotSize": 20,
+      "totalElements": 1,
+      "totalPages": 1
+    },
+    {
+      "page": 0,
+      "size": 20,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 0,
+      "pageSize": 20,
+      "pageNumber": 0,
+      "total": 20,
+      "content": 0,
+      "number": 0,
+      "gotSize": 20,
+      "totalElements": 20,
+      "totalPages": 1
+    },
+    {
+      "page": 0,
+      "size": 20,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 0,
+      "pageSize": 20,
+      "pageNumber": 0,
+      "total": 21,
+      "content": 0,
+      "number": 0,
+      "gotSize": 20,
+      "totalElements": 21,
+      "totalPages": 2
+    },
+    {
+      "page": 1,
+      "size": 20,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 20,
+      "pageSize": 20,
+      "pageNumber": 1,
+      "total": 41,
+      "content": 2,
+      "number": 1,
+      "gotSize": 20,
+      "totalElements": 41,
+      "totalPages": 3
+    },
+    {
+      "page": 2,
+      "size": 5,
+      "property": "name",
+      "ascending": false,
+      "direction": "DESC",
+      "offset": 10,
+      "pageSize": 5,
+      "pageNumber": 2,
+      "total": 0,
+      "content": 0,
+      "number": 2,
+      "gotSize": 5,
+      "totalElements": 0,
+      "totalPages": 0
+    },
+    {
+      "page": 0,
+      "size": 1,
+      "property": "id",
+      "ascending": true,
+      "direction": "ASC",
+      "offset": 0,
+      "pageSize": 1,
+      "pageNumber": 0,
+      "total": 2,
+      "content": 1,
+      "number": 0,
+      "gotSize": 1,
+      "totalElements": 2,
+      "totalPages": 2
+    }
+  ],
+  "pageRejected": [
+    {
+      "page": -1,
+      "size": 20,
+      "exception": "java.lang.IllegalArgumentException",
+      "message": "Page index must not be less than zero"
+    },
+    {
+      "page": 0,
+      "size": 0,
+      "exception": "java.lang.IllegalArgumentException",
+      "message": "Page size must not be less than one"
+    },
+    {
+      "page": 0,
+      "size": -1,
+      "exception": "java.lang.IllegalArgumentException",
+      "message": "Page size must not be less than one"
+    }
+  ],
+  "jackson": {
+    "modules": [],
+    "json": "{\"specialties\":[\"surgery\",\"dentistry\"],\"wrapped\":[\"surgery\",\"dentistry\"]}"
+  },
+  "redirect": {
+    "contextPath": "/petclinic",
+    "status": 302,
+    "location": "/petclinic/swagger-ui/index.html",
+    "bound": "127.0.0.1"
+  }
+}

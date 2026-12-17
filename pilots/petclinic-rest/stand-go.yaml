@@ -32,6 +32,10 @@ env:
   POSTGRES_URL: ${JDBC_URL}
   POSTGRES_USER: ${DB_USER}
   POSTGRES_PASS: ${DB_PASSWORD}
+# The build identity the oracle records as candidate_identity, read from
+# the generated binary before and after every case (🎯T17). It covers the
+# jar the hybrid runs beside it (internal/gen/regiondoc.go, "Inputs").
+identity: ["${env:PETCLINIC_GO}", "--jago.identity"]
 ready:
   http: /petclinic/actuator/health
   timeout: 180s

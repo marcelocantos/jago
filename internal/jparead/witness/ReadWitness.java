@@ -331,7 +331,7 @@ public class ReadWitness {
 
         // Verify what the proxy actually selected. A parsed method name alone
         // would misclassify a named or annotated query as a derived one.
-        boolean derived=false, transactional=false, cacheAdvice=false;
+        boolean declared=false, derived=false, transactional=false, cacheAdvice=false;
         Object bean=ctx.getBean(repo);
         var seen=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
         while (bean instanceof Advised proxy && seen.add(bean)) {
@@ -351,9 +351,10 @@ public class ReadWitness {
                     field.setAccessible(true);
                     Object selected=((Map<?,?>)field.get(advice)).get(m);
                     if (selected!=null) {
-                        require(selected.getClass().getName().equals("org.springframework.data.jpa.repository.query.PartTreeJpaQuery"),
-                            "unsupported selected query "+selected.getClass().getSimpleName());
-                        derived=true;
+                        var implementation=selected.getClass().getName();
+                        declared=implementation.equals("org.springframework.data.jpa.repository.query.SimpleJpaQuery");
+                        derived=implementation.equals("org.springframework.data.jpa.repository.query.PartTreeJpaQuery");
+                        require(declared || derived,"unsupported selected query "+selected.getClass().getSimpleName());
                     }
                 }
             }
@@ -371,12 +372,21 @@ public class ReadWitness {
             argument=arg.value();
             required=arg.required();
         }
-        if (page) {
+        if (declared) {
+            require(!page && !size && !one && !wrap && required && m.getReturnType()==List.class
+                && info.isQueryMethod(m) && m.getParameterCount()==1 && m.getParameterTypes()[0]==String.class
+                && method.getParameterTypes()[0]==String.class, "unsupported declared query signature");
+            var read=DeclaredRead.resolve(factory,m,model.type);
+            kind="jpql";
+            predicate=read.predicate();
+            order=read.order();
+            descending=read.descending();
+        } else if (page) {
             var limit=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[1],RequestParam.class);
             require(required && limit!=null && limit.required() && !limit.value().isEmpty() && !limit.value().equals(argument)
                 && limit.defaultValue().equals(ValueConstants.DEFAULT_NONE)
                 && info.isBaseClassMethod(m) && key(m).equals("findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;")
-                && (rel==null || rel.lazy) && !derived,"unsupported paginated findAll");
+                && (rel==null || rel.lazy) && !derived && !declared,"unsupported paginated findAll");
             require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct")
                 && json.directPages(),"unsupported page serialization");
             pageSize=limit.value();

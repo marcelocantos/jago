@@ -135,12 +135,13 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 				run(t, "", nil, 0, "catalog/build.sh", build, libs)
 				jar = filepath.Join(build, "app.jar")
-				paths = "/albums,/album,/filter,/credits,/detached,/page"
+				paths = "/albums,/album,/filter,/credits,/detached,/page,/named"
 
 				faults = []fault{
-					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "filter", "sql"},
+					{"predicate", `case "derived":`, `case "derived": if arg!=nil{wrong:=*arg+"!";arg=&wrong}`, "filter", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "detached", "http"},
 					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "detached", "http"},
+					{"declared", `case "jpql":`, `case "jpql": sql += " desc";`, "declared", "sql"},
 					{"count", "if page.needsCount(len(values)) {", "if true {", "page", "sql"},
 					{"total", `"totalElements": total`, `"totalElements": total+1`, "page", "http"},
 					{"transaction", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "library", "tx"},
@@ -449,6 +450,9 @@ func TestRefuseUnsupported(t *testing.T) {
 				t.Fatal(err)
 			}
 			if file == "Inherited" {
+				if !strings.Contains(w.Denied["/disjunction"], "JPQL requires scalar equality") || !strings.Contains(w.Denied["/native"], "NativeJpaQuery") {
+					t.Fatal(w.Denied)
+				}
 				if w.Denied["/inherited"] == "" || w.Routes["/albums"] == nil || w.Routes["/other"] == nil {
 					t.Fatal(w.Denied)
 				}

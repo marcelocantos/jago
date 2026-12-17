@@ -44,13 +44,15 @@ observes the cache through the second request.
   two lazy collections inside a controller transaction, and one access
   after detach. The exception handler exposes Hibernate's exception type
   and exact message, including the role and key. The second data set
-  changes both the sort order and the relationship. An annotated query
-  with a derivable name must stay blocked.
+  changes both the sort order and the relationship. Pages include a
+  third empty database. A named JPQL equality orders by a second field.
+  An annotated query with an unused argument must stay blocked.
 
 Test-only Go build overlays reverse the getter sort, omit a collection
 read even when it would return zero rows, bypass the cache, change the
 predicate bind, swap owner IDs in the array, change the JSON charset,
-suppress the detached exception and drop read-only mode.
+suppress the detached exception, drop read-only mode, force a redundant
+count, corrupt the total and reverse the JPQL sort.
 Each must produce a difference on the intended channel. Exit 2 never
 counts. No overlay changes a generated file.
 
@@ -101,7 +103,7 @@ case happens to pass.
 
 A bare closure invocation has no selected configuration. The optional
 witness is a trusted build input tied to its jar SHA-256, fixed handler
-and exact interface invocation. Unsupported overloads, declared queries
+and exact interface invocation. Unsupported overloads, query forms
 and unrelated handlers keep their blockers. See the measurements in
 [the design](../../docs/design/jpa-read.md).
 

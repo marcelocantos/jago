@@ -72,3 +72,13 @@ cases:
     operation: GET /page
     setup: [DELETE FROM credits, DELETE FROM releases]
     steps: *pages
+  - name: declared
+    operation: GET /named
+    steps: &declared
+      - request: {name: ascending, method: GET, path: '/named?v=jazz', expect: {status: 200}}
+      - request: {name: alternate, method: GET, path: '/named?v=folk', expect: {status: 200}}
+      - request: {name: missing, method: GET, path: '/named?v=pop', expect: {status: 200}}
+  - name: declared-changed
+    operation: GET /named
+    setup: *changed
+    steps: *declared

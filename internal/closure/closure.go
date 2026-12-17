@@ -285,6 +285,7 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
+	declared                                bool
 	page                                    bool
 	cached                                  bool
 	batchOwner, batchField                  string
@@ -311,6 +312,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			// JVM descriptors erase generic element types. Keep both
 			// mapped classes even when the return type is only List.
 			w.page = r.Kind == "page"
+			w.declared = r.Kind == "jpql"
 			w.cached = r.Cache != ""
 			w.enqueue(r.Root.ClassName, nil)
 			if r.Relation != nil {
@@ -510,7 +512,8 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 	for _, an := range as {
 		// A verified plan discharges only the annotation at its exact
 		// site. Other methods, attributes and cross-cutters still walk.
-		handled := !w.cross && ((w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
+		declared := w.declared && at.Class == w.repo && at.Member == w.call && (an.TypeName() == "org/springframework/data/jpa/repository/Query" || an.TypeName() == "org/springframework/data/repository/query/Param")
+		handled := !w.cross && (declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
 		if !handled {
 			w.useType(an.TypeName(), at)

@@ -171,8 +171,19 @@ report consumes the same trusted metadata when requested.
   Lazy access is limited to a witnessed collection size call. A second
   lookup is a new request. Reuse across multiple repository calls in a
   single outer transaction still needs a shared persistence context.
-  Pagination, JPQL, multi-part predicates and general controller translation
-  remain design work above.
+  A direct findAll(PageRequest.of(page, size)) can return a Page.
+  Its two integer parameters are required and the sort is unsorted.
+  Bind offset and limit, then run Spring's count over the mapped id
+  for a full page or an empty later page. Short first or non-empty
+  short later pages infer the total. The query and count share one
+  transaction. The pilot covers full, partial, empty and beyond-end
+  pages, and checks page metadata and count suppression separately.
+* Declared queries must select one unjoined entity with equality on a
+  direct text property to a single required named text parameter.
+  Optionally order by one text property. The witness checks the selected
+  Spring query and Hibernate semantic nodes. The compiler uses mapped
+  columns for both the predicate and sort. Joins, native SQL, custom
+  rewriters, disjunctions and expression values stay on Java.
 
 ### Closure after the independent review
 
@@ -188,7 +199,7 @@ witness, repository inheritance alone grants no credit.
 | Executable application | Before | After | What moved |
 |---|---:|---:|---|
 | Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets retains all 17 blockers. Its XML wrapper is explicitly refused. |
-| Music library | 0/6 | 5/6 | Five JpaRepository handlers close. The sixth resolves to SimpleJpaQuery and remains a blocker. |
+| Music library | 5/6 | 7/8 | The two new operations close. The query with an unused argument remains blocked. |
 | FACT, jar SHA-256 beginning c0f8833a | 0/98 | 0/98 | No first blocker moves. JpaRepository is still first on 87 operations. |
 
 FACT contains Spring Data JPA 3.5.13, Hibernate 6.6.53.Final and pgjdbc

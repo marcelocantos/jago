@@ -192,7 +192,10 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			return empty, fmt.Errorf("unsupported identifier loader")
 		}
 		out.Query += " where " + alias + m.RootID + "=?"
-	case "derived":
+	case "derived", "jpql":
+		if r.Kind == "jpql" && (!r.Required || !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;")) {
+			return empty, fmt.Errorf("unsupported declared query signature")
+		}
 		if !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;") && !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/Collection;") {
 			return empty, fmt.Errorf("unsupported derived signature")
 		}
@@ -220,7 +223,9 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			}
 		}
 		out.Query += " where " + where + "=?" + order
-		out.NullQuery = p.Root + " where " + where + " is null" + order
+		if r.Kind == "derived" {
+			out.NullQuery = p.Root + " where " + where + " is null" + order
+		}
 	default:
 		return empty, fmt.Errorf("unsupported dispatch %q", r.Kind)
 	}

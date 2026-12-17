@@ -53,6 +53,10 @@ interface Albums extends JpaRepository<Album, Integer> {
     @Transactional(readOnly = true)
     List<Album> findByGenreOrderByTitleDesc(String genre);
 
+    @Query("select r from Album r where r.genre = :kind order by r.title asc")
+    @Transactional(readOnly = true)
+    List<Album> catalog(@org.springframework.data.repository.query.Param("kind") String value);
+
     @Query("select a from Album a")
     @Transactional(readOnly = true)
     List<Album> findByTitle(String title);
@@ -96,6 +100,9 @@ class Catalog {
     public Map<String,String> failure(LazyInitializationException error) {
         return Map.of("exception", error.getClass().getName(), "message", error.getMessage());
     }
+
+    @GetMapping("/named")
+    public List<Album> named(@RequestParam("v") String value) { return albums.catalog(value); }
 
     @GetMapping("/unsupported")
     public List<Album> declared(@RequestParam("t") String title) { return albums.findByTitle(title); }

@@ -169,6 +169,8 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32, page pageRe
 		}
 	case "id":
 		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }
+	case "jpql":
+		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, *arg) }
 	case "derived":
 		if arg == nil {
 			sql = r.NullQuery

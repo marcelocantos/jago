@@ -10,8 +10,12 @@ import (
 )
 
 func clinicGraph() *jpa.Graph {
-	text := func(p, c string) jpa.GraphAttr { return jpa.GraphAttr{Property: p, Column: c, Type: "java.lang.String"} }
-	date := func(p, c string) jpa.GraphAttr { return jpa.GraphAttr{Property: p, Column: c, Type: "java.time.LocalDate"} }
+	text := func(p, c string) jpa.GraphAttr {
+		return jpa.GraphAttr{Property: p, Column: c, Type: "java.lang.String"}
+	}
+	date := func(p, c string) jpa.GraphAttr {
+		return jpa.GraphAttr{Property: p, Column: c, Type: "java.time.LocalDate"}
+	}
 	visit := jpa.GraphNode{ClassName: "x/Visit", Table: "visits", Alias: "v", ID: "id", Attrs: []jpa.GraphAttr{date("date", "visit_date"), text("description", "description")}}
 	kind := &jpa.GraphNode{ClassName: "x/PetType", Table: "types", Alias: "t", ID: "id", Attrs: []jpa.GraphAttr{text("name", "name")}}
 	pet := jpa.GraphNode{ClassName: "x/Pet", Table: "pets", Alias: "p", ID: "id",

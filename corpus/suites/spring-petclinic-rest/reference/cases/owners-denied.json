@@ -10,8 +10,8 @@
       "name": "anonymous",
       "seqStart": 19,
       "seqEnd": 19,
-      "start": "2026-12-17T03:41:22.490726Z",
-      "end": "2026-12-17T03:41:22.494414Z"
+      "start": "2026-12-17T06:32:37.384339Z",
+      "end": "2026-12-17T06:32:37.387224Z"
     },
     {
       "index": 1,
@@ -19,8 +19,8 @@
       "name": "unchanged",
       "seqStart": 19,
       "seqEnd": 19,
-      "start": "2026-12-17T03:41:22.494414Z",
-      "end": "2026-12-17T03:41:23.001592Z"
+      "start": "2026-12-17T06:32:37.387224Z",
+      "end": "2026-12-17T06:32:37.892101Z"
     }
   ],
   "http": [
@@ -36,10 +36,10 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 03:41:22 GMT",
+        "Date": "Thu, 17 Dec 2026 06:32:37 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
-        "Set-Cookie": "JSESSIONID=27CE2F9E7E499868E163E6BDAFA2DF26; Path=/petclinic; HttpOnly",
+        "Set-Cookie": "JSESSIONID=2B13EB707188B06C3B3B8FE504D06626; Path=/petclinic; HttpOnly",
         "Www-Authenticate": "Basic realm=\"Realm\", charset=\"UTF-8\"",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -48,8 +48,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T03:41:22.490748Z",
-      "received": "2026-12-17T03:41:22.494381Z"
+      "sent": "2026-12-17T06:32:37.384366Z",
+      "received": "2026-12-17T06:32:37.38721Z"
     }
   ],
   "sql": [
@@ -64,7 +64,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.710347Z"
+      "at": "2026-12-17T06:32:35.77079Z"
     }
   ],
   "tx": [
@@ -508,7 +508,7 @@
           "int:10"
         ]
       ],
-      "time": "2026-12-17T03:41:22.495647Z"
+      "time": "2026-12-17T06:32:37.388316Z"
     }
   ],
   "housekeeping": [
@@ -523,7 +523,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.51623Z"
+      "at": "2026-12-17T06:32:35.588796Z"
     },
     {
       "seq": 2,
@@ -536,7 +536,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.52142Z"
+      "at": "2026-12-17T06:32:35.593654Z"
     },
     {
       "seq": 3,
@@ -549,7 +549,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.522005Z"
+      "at": "2026-12-17T06:32:35.594034Z"
     },
     {
       "seq": 4,
@@ -562,7 +562,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.64192Z"
+      "at": "2026-12-17T06:32:35.709173Z"
     },
     {
       "seq": 5,
@@ -575,7 +575,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.688992Z"
+      "at": "2026-12-17T06:32:35.752043Z"
     },
     {
       "seq": 7,
@@ -588,7 +588,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.719487Z"
+      "at": "2026-12-17T06:32:35.78091Z"
     },
     {
       "seq": 8,
@@ -601,7 +601,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.73139Z"
+      "at": "2026-12-17T06:32:35.788643Z"
     },
     {
       "seq": 9,
@@ -614,7 +614,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.732217Z"
+      "at": "2026-12-17T06:32:35.789367Z"
     },
     {
       "seq": 10,
@@ -627,23 +627,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:41:20.732906Z"
+      "at": "2026-12-17T06:32:35.791975Z"
     },
     {
       "seq": 11,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
-      "tags": [
-        "SHOW"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T03:41:20.734704Z"
-    },
-    {
-      "seq": 12,
       "step": -1,
       "conn": 4,
       "tx": 0,
@@ -653,7 +640,20 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.735868Z"
+      "at": "2026-12-17T06:32:35.795326Z"
+    },
+    {
+      "seq": 12,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T06:32:35.795944Z"
     },
     {
       "seq": 13,
@@ -666,7 +666,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.78083Z"
+      "at": "2026-12-17T06:32:35.838316Z"
     },
     {
       "seq": 14,
@@ -679,7 +679,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.827321Z"
+      "at": "2026-12-17T06:32:35.88565Z"
     },
     {
       "seq": 15,
@@ -692,7 +692,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.868176Z"
+      "at": "2026-12-17T06:32:35.95616Z"
     },
     {
       "seq": 16,
@@ -705,7 +705,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.909704Z"
+      "at": "2026-12-17T06:32:36.001481Z"
     },
     {
       "seq": 17,
@@ -718,7 +718,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.95096Z"
+      "at": "2026-12-17T06:32:36.044736Z"
     },
     {
       "seq": 18,
@@ -731,7 +731,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:41:20.991748Z"
+      "at": "2026-12-17T06:32:36.088738Z"
     }
   ],
   "sessions": [
@@ -817,12 +817,12 @@
     }
   ],
   "log": "logs/owners-denied.log",
-  "started": "2026-12-17T03:41:18.997162Z",
-  "dumped": "2026-12-17T03:41:23.045476Z",
+  "started": "2026-12-17T06:32:34.282733Z",
+  "dumped": "2026-12-17T06:32:37.933213Z",
   "clock": {
-    "service": "host: listener pid [2442] is in the implementation's process group",
-    "dbOffsetNs": -363104,
-    "dbUncertaintyNs": 73104,
+    "service": "host: listener pid [99323] is in the implementation's process group",
+    "dbOffsetNs": -5573,
+    "dbUncertaintyNs": 79261,
     "dbSamples": 10
   }
 }

@@ -8,73 +8,73 @@
       "index": 0,
       "kind": "request",
       "name": "missing",
-      "seqStart": 20,
-      "seqEnd": 26,
-      "start": "2026-12-17T03:45:55.322451Z",
-      "end": "2026-12-17T03:45:55.652148Z"
+      "seqStart": 19,
+      "seqEnd": 25,
+      "start": "2026-12-17T06:35:52.067762Z",
+      "end": "2026-12-17T06:35:52.313153Z"
     },
     {
       "index": 1,
       "kind": "request",
       "name": "missing-date",
-      "seqStart": 26,
-      "seqEnd": 28,
-      "start": "2026-12-17T03:45:55.652148Z",
-      "end": "2026-12-17T03:45:55.761676Z"
+      "seqStart": 25,
+      "seqEnd": 27,
+      "start": "2026-12-17T06:35:52.313153Z",
+      "end": "2026-12-17T06:35:52.405009Z"
     },
     {
       "index": 2,
       "kind": "request",
       "name": "missing-description",
-      "seqStart": 28,
-      "seqEnd": 30,
-      "start": "2026-12-17T03:45:55.761676Z",
-      "end": "2026-12-17T03:45:55.844799Z"
+      "seqStart": 27,
+      "seqEnd": 29,
+      "start": "2026-12-17T06:35:52.405009Z",
+      "end": "2026-12-17T06:35:52.480074Z"
     },
     {
       "index": 3,
       "kind": "request",
       "name": "bad-date",
-      "seqStart": 30,
-      "seqEnd": 32,
-      "start": "2026-12-17T03:45:55.844799Z",
-      "end": "2026-12-17T03:45:55.934025Z"
+      "seqStart": 29,
+      "seqEnd": 31,
+      "start": "2026-12-17T06:35:52.480074Z",
+      "end": "2026-12-17T06:35:52.555938Z"
     },
     {
       "index": 4,
       "kind": "request",
       "name": "malformed-json",
-      "seqStart": 32,
-      "seqEnd": 34,
-      "start": "2026-12-17T03:45:55.934025Z",
-      "end": "2026-12-17T03:45:56.023826Z"
+      "seqStart": 31,
+      "seqEnd": 33,
+      "start": "2026-12-17T06:35:52.555938Z",
+      "end": "2026-12-17T06:35:52.629609Z"
     },
     {
       "index": 5,
       "kind": "request",
       "name": "no-auth",
-      "seqStart": 34,
-      "seqEnd": 34,
-      "start": "2026-12-17T03:45:56.023826Z",
-      "end": "2026-12-17T03:45:56.029325Z"
+      "seqStart": 33,
+      "seqEnd": 33,
+      "start": "2026-12-17T06:35:52.629609Z",
+      "end": "2026-12-17T06:35:52.631726Z"
     },
     {
       "index": 6,
       "kind": "request",
       "name": "vet-role",
-      "seqStart": 34,
-      "seqEnd": 36,
-      "start": "2026-12-17T03:45:56.029325Z",
-      "end": "2026-12-17T03:45:56.111635Z"
+      "seqStart": 33,
+      "seqEnd": 35,
+      "start": "2026-12-17T06:35:52.631726Z",
+      "end": "2026-12-17T06:35:52.706422Z"
     },
     {
       "index": 7,
       "kind": "peer",
       "name": "unchanged",
-      "seqStart": 36,
-      "seqEnd": 36,
-      "start": "2026-12-17T03:45:56.111635Z",
-      "end": "2026-12-17T03:45:56.625024Z"
+      "seqStart": 35,
+      "seqEnd": 35,
+      "start": "2026-12-17T06:35:52.706422Z",
+      "end": "2026-12-17T06:35:53.216708Z"
     }
   ],
   "http": [
@@ -98,7 +98,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 03:45:55 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -109,8 +109,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T03:45:55.322534Z",
-      "received": "2026-12-17T03:45:55.65213Z"
+      "sent": "2026-12-17T06:35:52.067824Z",
+      "received": "2026-12-17T06:35:52.313134Z"
     },
     {
       "step": 1,
@@ -131,7 +131,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 03:45:55 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -152,13 +152,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-17T03:45:55.742301Z",
+          "timestamp": "2026-12-17T06:35:52.391775Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:64157/petclinic/api/visits/2"
+          "type": "http://127.0.0.1:61861/petclinic/api/visits/2"
         }
       },
-      "sent": "2026-12-17T03:45:55.652189Z",
-      "received": "2026-12-17T03:45:55.761614Z"
+      "sent": "2026-12-17T06:35:52.313215Z",
+      "received": "2026-12-17T06:35:52.404972Z"
     },
     {
       "step": 2,
@@ -179,7 +179,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 03:45:55 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -200,13 +200,13 @@
             }
           ],
           "status": 400,
-          "timestamp": "2026-12-17T03:45:55.843151Z",
+          "timestamp": "2026-12-17T06:35:52.478837Z",
           "title": "MethodArgumentNotValidException",
-          "type": "http://127.0.0.1:64157/petclinic/api/visits/2"
+          "type": "http://127.0.0.1:61861/petclinic/api/visits/2"
         }
       },
-      "sent": "2026-12-17T03:45:55.761693Z",
-      "received": "2026-12-17T03:45:55.844754Z"
+      "sent": "2026-12-17T06:35:52.405022Z",
+      "received": "2026-12-17T06:35:52.480038Z"
     },
     {
       "step": 3,
@@ -228,7 +228,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 03:45:55 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -242,13 +242,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-17T03:45:55.931771Z",
+          "timestamp": "2026-12-17T06:35:52.555062Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:64157/petclinic/api/visits/2"
+          "type": "http://127.0.0.1:61861/petclinic/api/visits/2"
         }
       },
-      "sent": "2026-12-17T03:45:55.844818Z",
-      "received": "2026-12-17T03:45:55.933982Z"
+      "sent": "2026-12-17T06:35:52.480089Z",
+      "received": "2026-12-17T06:35:52.555912Z"
     },
     {
       "step": 4,
@@ -267,7 +267,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 03:45:56 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -281,13 +281,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-17T03:45:56.018336Z",
+          "timestamp": "2026-12-17T06:35:52.628847Z",
           "title": "HttpMessageNotReadableException",
-          "type": "http://127.0.0.1:64157/petclinic/api/visits/2"
+          "type": "http://127.0.0.1:61861/petclinic/api/visits/2"
         }
       },
-      "sent": "2026-12-17T03:45:55.934042Z",
-      "received": "2026-12-17T03:45:56.023766Z"
+      "sent": "2026-12-17T06:35:52.555954Z",
+      "received": "2026-12-17T06:35:52.629572Z"
     },
     {
       "step": 5,
@@ -308,10 +308,10 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 03:45:56 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
-        "Set-Cookie": "JSESSIONID=4F5ACE2DA5AA6C1B44599AF58B914D08; Path=/petclinic; HttpOnly",
+        "Set-Cookie": "JSESSIONID=983BD44BE218929475FBF00B1635B308; Path=/petclinic; HttpOnly",
         "Www-Authenticate": "Basic realm=\"Realm\", charset=\"UTF-8\"",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -320,8 +320,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T03:45:56.023858Z",
-      "received": "2026-12-17T03:45:56.029319Z"
+      "sent": "2026-12-17T06:35:52.62963Z",
+      "received": "2026-12-17T06:35:52.631722Z"
     },
     {
       "step": 6,
@@ -343,7 +343,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 03:45:56 GMT",
+        "Date": "Thu, 17 Dec 2026 06:35:52 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -357,18 +357,18 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-17T03:45:56.110387Z",
+          "timestamp": "2026-12-17T06:35:52.705814Z",
           "title": "AuthorizationDeniedException",
-          "type": "http://127.0.0.1:64157/petclinic/api/visits/2"
+          "type": "http://127.0.0.1:61861/petclinic/api/visits/2"
         }
       },
-      "sent": "2026-12-17T03:45:56.029352Z",
-      "received": "2026-12-17T03:45:56.111597Z"
+      "sent": "2026-12-17T06:35:52.631747Z",
+      "received": "2026-12-17T06:35:52.706402Z"
     }
   ],
   "sql": [
     {
-      "seq": 12,
+      "seq": 5,
       "step": -1,
       "conn": 1,
       "tx": 1,
@@ -378,10 +378,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.252193Z"
+      "at": "2026-12-17T06:35:50.573956Z"
     },
     {
-      "seq": 21,
+      "seq": 20,
       "step": 0,
       "conn": 1,
       "tx": 2,
@@ -394,10 +394,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:55.449304Z"
+      "at": "2026-12-17T06:35:52.145024Z"
     },
     {
-      "seq": 22,
+      "seq": 21,
       "step": 0,
       "conn": 1,
       "tx": 3,
@@ -410,10 +410,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T03:45:55.452338Z"
+      "at": "2026-12-17T06:35:52.151284Z"
     },
     {
-      "seq": 23,
+      "seq": 22,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -423,10 +423,10 @@
         "BEGIN"
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:55.637594Z"
+      "at": "2026-12-17T06:35:52.303372Z"
     },
     {
-      "seq": 24,
+      "seq": 23,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -438,10 +438,10 @@
       "tags": [
         "SELECT 0"
       ],
-      "at": "2026-12-17T03:45:55.637606Z"
+      "at": "2026-12-17T06:35:52.303393Z"
     },
     {
-      "seq": 25,
+      "seq": 24,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -451,10 +451,10 @@
         "COMMIT"
       ],
       "name": "S_1",
-      "at": "2026-12-17T03:45:55.642124Z"
+      "at": "2026-12-17T06:35:52.307049Z"
     },
     {
-      "seq": 26,
+      "seq": 25,
       "step": 1,
       "conn": 1,
       "tx": 5,
@@ -467,10 +467,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:55.653381Z"
+      "at": "2026-12-17T06:35:52.314065Z"
     },
     {
-      "seq": 27,
+      "seq": 26,
       "step": 1,
       "conn": 1,
       "tx": 6,
@@ -483,10 +483,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T03:45:55.654276Z"
+      "at": "2026-12-17T06:35:52.314847Z"
     },
     {
-      "seq": 28,
+      "seq": 27,
       "step": 2,
       "conn": 1,
       "tx": 7,
@@ -499,10 +499,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:55.763005Z"
+      "at": "2026-12-17T06:35:52.40623Z"
     },
     {
-      "seq": 29,
+      "seq": 28,
       "step": 2,
       "conn": 1,
       "tx": 8,
@@ -515,10 +515,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T03:45:55.763592Z"
+      "at": "2026-12-17T06:35:52.407061Z"
     },
     {
-      "seq": 30,
+      "seq": 29,
       "step": 3,
       "conn": 1,
       "tx": 9,
@@ -531,10 +531,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:55.846859Z"
+      "at": "2026-12-17T06:35:52.48108Z"
     },
     {
-      "seq": 31,
+      "seq": 30,
       "step": 3,
       "conn": 1,
       "tx": 10,
@@ -547,10 +547,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T03:45:55.84769Z"
+      "at": "2026-12-17T06:35:52.482226Z"
     },
     {
-      "seq": 32,
+      "seq": 31,
       "step": 4,
       "conn": 1,
       "tx": 11,
@@ -564,10 +564,10 @@
       ],
       "rows": 1,
       "name": "S_2",
-      "at": "2026-12-17T03:45:55.936382Z"
+      "at": "2026-12-17T06:35:52.55693Z"
     },
     {
-      "seq": 33,
+      "seq": 32,
       "step": 4,
       "conn": 1,
       "tx": 12,
@@ -581,10 +581,10 @@
       ],
       "rows": 3,
       "name": "S_3",
-      "at": "2026-12-17T03:45:55.938041Z"
+      "at": "2026-12-17T06:35:52.55775Z"
     },
     {
-      "seq": 34,
+      "seq": 33,
       "step": 6,
       "conn": 1,
       "tx": 13,
@@ -598,10 +598,10 @@
       ],
       "rows": 1,
       "name": "S_2",
-      "at": "2026-12-17T03:45:56.030254Z"
+      "at": "2026-12-17T06:35:52.632414Z"
     },
     {
-      "seq": 35,
+      "seq": 34,
       "step": 6,
       "conn": 1,
       "tx": 14,
@@ -615,7 +615,7 @@
       ],
       "rows": 1,
       "name": "S_3",
-      "at": "2026-12-17T03:45:56.031359Z"
+      "at": "2026-12-17T06:35:52.635074Z"
     }
   ],
   "tx": [
@@ -627,7 +627,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        12
+        5
       ]
     },
     {
@@ -638,7 +638,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        21
+        20
       ]
     },
     {
@@ -649,7 +649,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        22
+        21
       ]
     },
     {
@@ -660,9 +660,9 @@
       "readOnly": true,
       "outcome": "commit",
       "statements": [
+        22,
         23,
-        24,
-        25
+        24
       ]
     },
     {
@@ -673,7 +673,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        26
+        25
       ]
     },
     {
@@ -684,7 +684,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        27
+        26
       ]
     },
     {
@@ -695,7 +695,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        28
+        27
       ]
     },
     {
@@ -706,7 +706,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        29
+        28
       ]
     },
     {
@@ -717,7 +717,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        30
+        29
       ]
     },
     {
@@ -728,7 +728,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        31
+        30
       ]
     },
     {
@@ -739,7 +739,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        32
+        31
       ]
     },
     {
@@ -750,7 +750,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        33
+        32
       ]
     },
     {
@@ -761,7 +761,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        34
+        33
       ]
     },
     {
@@ -772,7 +772,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        35
+        34
       ]
     }
   ],
@@ -1245,7 +1245,7 @@
           "text:rabies shot"
         ]
       ],
-      "time": "2026-12-17T03:45:56.112685Z"
+      "time": "2026-12-17T06:35:52.707889Z"
     }
   ],
   "housekeeping": [
@@ -1260,7 +1260,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:51.614689Z"
+      "at": "2026-12-17T06:35:50.414661Z"
     },
     {
       "seq": 2,
@@ -1273,7 +1273,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:51.636735Z"
+      "at": "2026-12-17T06:35:50.418773Z"
     },
     {
       "seq": 3,
@@ -1286,7 +1286,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:51.641159Z"
+      "at": "2026-12-17T06:35:50.419356Z"
     },
     {
       "seq": 4,
@@ -1299,101 +1299,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:51.763975Z"
-    },
-    {
-      "seq": 5,
-      "step": -1,
-      "conn": 3,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:51.820872Z"
+      "at": "2026-12-17T06:35:50.540822Z"
     },
     {
       "seq": 6,
-      "step": -1,
-      "conn": 4,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:51.873511Z"
-    },
-    {
-      "seq": 7,
-      "step": -1,
-      "conn": 5,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:51.928625Z"
-    },
-    {
-      "seq": 8,
-      "step": -1,
-      "conn": 6,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:51.983669Z"
-    },
-    {
-      "seq": 9,
-      "step": -1,
-      "conn": 7,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:52.07487Z"
-    },
-    {
-      "seq": 10,
-      "step": -1,
-      "conn": 8,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:52.163346Z"
-    },
-    {
-      "seq": 11,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "",
-      "tags": [
-        ""
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:52.22037Z"
-    },
-    {
-      "seq": 13,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -1403,12 +1312,12 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.26845Z"
+      "at": "2026-12-17T06:35:50.582591Z"
     },
     {
-      "seq": 14,
+      "seq": 7,
       "step": -1,
-      "conn": 9,
+      "conn": 3,
       "tx": 0,
       "kind": "housekeeping",
       "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
@@ -1416,23 +1325,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:52.290659Z"
+      "at": "2026-12-17T06:35:50.587589Z"
     },
     {
-      "seq": 15,
-      "step": -1,
-      "conn": 10,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-      "tags": [
-        "SET"
-      ],
-      "simple": true,
-      "at": "2026-12-17T03:45:52.401231Z"
-    },
-    {
-      "seq": 16,
+      "seq": 8,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -1442,10 +1338,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.409005Z"
+      "at": "2026-12-17T06:35:50.589197Z"
     },
     {
-      "seq": 17,
+      "seq": 9,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -1455,10 +1351,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.431116Z"
+      "at": "2026-12-17T06:35:50.589808Z"
     },
     {
-      "seq": 18,
+      "seq": 10,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -1468,10 +1364,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.512332Z"
+      "at": "2026-12-17T06:35:50.590436Z"
     },
     {
-      "seq": 19,
+      "seq": 11,
       "step": -1,
       "conn": 1,
       "tx": 0,
@@ -1481,10 +1377,101 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T03:45:52.538026Z"
+      "at": "2026-12-17T06:35:50.592494Z"
     },
     {
-      "seq": 20,
+      "seq": 12,
+      "step": -1,
+      "conn": 4,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.634878Z"
+    },
+    {
+      "seq": 13,
+      "step": -1,
+      "conn": 5,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.682872Z"
+    },
+    {
+      "seq": 14,
+      "step": -1,
+      "conn": 6,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.731371Z"
+    },
+    {
+      "seq": 15,
+      "step": -1,
+      "conn": 7,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.777484Z"
+    },
+    {
+      "seq": 16,
+      "step": -1,
+      "conn": 8,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.825059Z"
+    },
+    {
+      "seq": 17,
+      "step": -1,
+      "conn": 9,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.869434Z"
+    },
+    {
+      "seq": 18,
+      "step": -1,
+      "conn": 10,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true,
+      "at": "2026-12-17T06:35:50.910624Z"
+    },
+    {
+      "seq": 19,
       "step": 0,
       "conn": 1,
       "tx": 0,
@@ -1494,7 +1481,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T03:45:55.444934Z"
+      "at": "2026-12-17T06:35:52.142084Z"
     }
   ],
   "sessions": [
@@ -1580,12 +1567,12 @@
     }
   ],
   "log": "logs/visit-update-fail.log",
-  "started": "2026-12-17T03:45:44.535366Z",
-  "dumped": "2026-12-17T03:45:56.668433Z",
+  "started": "2026-12-17T06:35:49.290724Z",
+  "dumped": "2026-12-17T06:35:53.247055Z",
   "clock": {
-    "service": "host: listener pid [99305] is in the implementation's process group",
-    "dbOffsetNs": 105917,
-    "dbUncertaintyNs": 161083,
+    "service": "host: listener pid [46938] is in the implementation's process group",
+    "dbOffsetNs": -1291,
+    "dbUncertaintyNs": 57291,
     "dbSamples": 10
   }
 }

@@ -512,7 +512,7 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if w.a.kept[name] {
 		// Constructor wiring mentions every injected repository. A sibling
 		// field is not a call. Actual invocations still enter member.
-		if !w.cross && w.repo != "" && name != w.repo && (at.Class == w.controller || at.Class == w.caller) &&
+		if !w.cross && w.controller != "" && name != w.repo && (at.Class == w.controller || at.Class == w.caller) &&
 			(!strings.Contains(at.Member, "(") || strings.HasPrefix(at.Member, "<init>(")) {
 			for _, sup := range w.a.Ix.Supers(name) {
 				if sup == "org/springframework/data/repository/Repository" {
@@ -639,7 +639,9 @@ func (w *walker) class(name string) {
 		// Constructors and the static initialiser run whenever the
 		// class is used. Accessors of a data class are called by the
 		// framework (binding, serialisation), so they come too.
-		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
+		// A proven @InitBinder method can look like a JavaBean setter.
+		accessor := isAccessor(m) && !(name == w.controller && w.witnessed[name+"#"+m.Name+m.Descriptor])
+		if m.Name == "<init>" || m.Name == "<clinit>" || accessor || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
 			w.enqueue(name, m)
 		}
 	}

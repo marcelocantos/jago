@@ -25,6 +25,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     final String prefix="JAGO"+UUID.randomUUID().toString().replace("-","")+"X";
     SpringResourceTemplateResolver resolver;
     ResourceUrlProvider resources;
+    EmptyForm form;
 
     public String getName() { return "symbolic"; }
     public Integer getOrder() { return 1; }
@@ -51,7 +52,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
 
     // Only fragment arguments can introduce variables. In particular, never
     // treat request, session or arbitrary model expressions as constants.
-    static void validate(INestableNode node,Set<String> bound) {
+    void validate(INestableNode node,Set<String> bound) {
         for (var child:node.getChildren()) if (child instanceof Element e) {
             var attrs=e.getAttributeMap();
             var scope=new HashSet<>(bound);
@@ -61,10 +62,19 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                 scope.addAll(Arrays.asList(fragment.substring(fragment.indexOf('(')+1,fragment.length()-1).split(", *")));
             }
             ReadWitness.require(!e.getElementName().contains(":") || e.getElementName().equals("th:block"),"unknown template element");
+            if (form!=null && attrs.containsKey("th:with")) {
+                var assignment=attrs.get("th:with");
+                ReadWitness.require(assignment.matches("\\w+=.+"),"unsupported form expression");
+                String rhs=assignment.substring(assignment.indexOf('=')+1);
+                ReadWitness.require(rhs.matches("\\$\\{"+Pattern.quote(form.name())+"\\['new'\\]\\} \\? #\\{\\w+\\} : #\\{\\w+\\}") ||
+                    rhs.matches("\\$\\{!#fields.hasErrors\\(\\w+\\)\\}"),"unsupported form binding");
+                scope.add(assignment.substring(0,assignment.indexOf('=')));
+            }
             for (var a:attrs.entrySet()) {
                 String k=a.getKey(), v=a.getValue();
                 ReadWitness.require(!k.toLowerCase(Locale.ROOT).startsWith("data-th-"),"alternate Thymeleaf syntax");
                 if (!k.toLowerCase(Locale.ROOT).startsWith("th:")) continue;
+                if (form!=null && formAttribute(k,v,scope)) continue;
                 boolean ok=switch(k) {
                     case "th:fragment" -> true;
                     case "th:remove" -> v.equals("all");
@@ -80,6 +90,23 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             }
             validate(e,scope);
         }
+    }
+
+    boolean formAttribute(String key,String v,Set<String> scope) {
+        return switch(key) {
+            case "th:object" -> v.equals("$"+"{"+form.name()+"}");
+            case "th:action" -> v.matches("@\\{/[\\w/-]+\\}");
+            case "th:with" -> true; // validated before variable references
+            case "th:for","th:switch","th:if" -> v.equals("$"+"{#fields.hasAnyErrors()}") ||
+                (v.matches("\\$\\{!?\\w+\\}") && scope.contains(v.substring(2,v.length()-1).replace("!","")));
+            case "th:case" -> v.equals("'text'") || v.equals("'date'");
+            case "th:min" -> v.matches("\\$\\{\\w+\\}");
+            case "th:class" -> v.matches("\\$\\{'[\\w-]+' \\+ \\(\\w+ \\? '' : ' [\\w-]+'\\)\\}");
+            case "th:field","th:errors" -> (v.matches("\\*\\{\\w+\\}") && form.fields().contains(v.substring(2,v.length()-1))) ||
+                (v.matches("\\*\\{__\\$\\{\\w+\\}__\\}") && scope.contains(v.substring(6,v.length()-4)));
+            case "th:each" -> v.matches("\\w+ : \\$\\{#fields.allErrors\\(\\)\\}") && scope.add(v.split(" ")[0]);
+            default -> false;
+        };
     }
 
     public TemplateResolution resolveTemplate(org.thymeleaf.IEngineConfiguration cfg,String owner,String name,Map<String,Object> attrs) {
@@ -99,7 +126,9 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         return resolved;
     }
 
-    public ReadWitness.View compile(ApplicationContext ctx,String name) throws Exception {
+    public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name) throws Exception {
+        var ctx=extensions.ctx;
+        form=EmptyForm.resolve(controller,extensions);
         var actual=ctx.getBean(SpringTemplateEngine.class);
         var view=ctx.getBean(ThymeleafViewResolver.class);
         ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
@@ -116,7 +145,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         engine.setLinkBuilder(this);
         engine.setMessageResolver(this);
         String layout;
-        try { layout=engine.process(name,new Context(Locale.ROOT)); }
+        try { layout=engine.process(name,new Context(Locale.ROOT,form==null ? Map.of() : form.model(ctx))); }
         catch (RuntimeException ex) {
             for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
             throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);

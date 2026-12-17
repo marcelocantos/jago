@@ -22,7 +22,7 @@ if [[ -f BOOT-INF/lib/jaxb-runtime-4.0.9.jar && -f BOOT-INF/lib/jaxb-core-4.0.9.
     extra+=("$src/XmlRead.java")
 fi
 if [[ -f BOOT-INF/lib/thymeleaf-spring6-3.1.7.RELEASE.jar && -f BOOT-INF/lib/thymeleaf-3.1.7.RELEASE.jar && -f BOOT-INF/lib/attoparser-2.0.10.RELEASE.jar ]]; then
-    extra+=("$src/ViewCompiler.java")
+    extra+=("$src/ViewCompiler.java" "$src/EmptyForm.java")
 fi
 javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/ReadContract.java" "$src/ReadExtensions.java" "$src/DeclaredRead.java" "$src/$adapter.java" ${extra[@]+"${extra[@]}"}
 # The bootstrap server accepts Unix sockets before the final TCP server starts.

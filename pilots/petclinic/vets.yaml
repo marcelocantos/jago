@@ -43,3 +43,27 @@ cases:
     steps:
       - request: {name: default, method: GET, path: /, expect: {status: 200}}
       - request: {name: language, method: GET, path: /, headers: {Accept-Language: de}, expect: {status: 200}}
+
+  - name: find
+    operation: GET /owners/find
+    steps:
+      - request: {name: blank, method: GET, path: /owners/find, expect: {status: 200}}
+      - request: {name: unused, method: GET, path: '/owners/find?ownerId=1&lastName=Changed', expect: {status: 200}}
+  - name: find-changed
+    operation: GET /owners/find
+    setup:
+      - UPDATE owners SET last_name='Renamed' WHERE id=1
+    steps:
+      - request: {name: empty, method: GET, path: /owners/find, headers: {Accept: text/html}, expect: {status: 200}}
+
+  - name: new
+    operation: GET /owners/new
+    steps:
+      - request: {name: blank, method: GET, path: /owners/new, expect: {status: 200}}
+      - request: {name: unused, method: GET, path: '/owners/new?ownerId=1&lastName=Changed', expect: {status: 200}}
+  - name: new-changed
+    operation: GET /owners/new
+    setup:
+      - UPDATE owners SET last_name='Renamed' WHERE id=1
+    steps:
+      - request: {name: empty, method: GET, path: /owners/new, headers: {Accept: text/html}, expect: {status: 200}}

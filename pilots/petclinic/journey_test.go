@@ -49,7 +49,7 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
-	if f.name == "locale" || f.name == "messages" || f.name == "links" {
+	if f.name == "field" || f.name == "action" || f.name == "locale" || f.name == "messages" || f.name == "links" {
 		file = "rt/jpa/view.go"
 	}
 	if f.name == "markup" {
@@ -132,10 +132,12 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/vets,/"
+				paths = "/owners/find,/owners/new,/vets,/"
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
+					{"field", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " value=\"\"", " value=\"wrong\""))`, "new", "http"},
+					{"action", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " action=", " wrong="))`, "find", "http"},
 					{"messages", "bundle[part.Value]", "bundle[part.Value]+\"!\"", "home", "http"},
 					{"links", "b.WriteString(part.Value + suffix)", "b.WriteString(\"/wrong\" + suffix)", "home", "http"},
 					{"format", "c.SelectResponseMedia(r.media)", "web.MediaJSON", "clinic", "http"},

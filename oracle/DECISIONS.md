@@ -1419,3 +1419,91 @@ and failed the same 12 cases on transaction evidence. A clean build
 from `8e98a77c` rejudged the live recordings after verdict sealing
 landed during the matrix. It reproduced all 36 T6 verdicts, all 17 T2
 outcomes, the four controls and all 50 held-schedule results.
+
+## D50. Driver housekeeping from a second process, at startup or in a step (17 December 2026)
+
+**Question** (🎯T17, J46, J47; the Overseer's brief of 17 December).
+D30 set `select current_catalog` aside. The brief asked again whether
+housekeeping a candidate's driver issues on its own connection belongs
+with what is already set aside, and asked that the rule stay narrow: a
+statement the application issues, or any statement inside a request
+step, must still count, and a seeded fault that adds or drops a real
+statement at startup must still fail.
+
+**Choice.** Set aside, as D30 and D35 rule, by what the statement can
+reach and never by its step or its sender. The oracle sees connections,
+not processes, so "who issued it" is not observable. And the step is not
+a safe line either: before rt/jdbc 35110f6e the hybrid's Go pool asked
+for the catalog at its first insert, inside a request, and on the 17
+December replay it sent pgjdbc's keyword query inside `owner-create`'s
+first step in two cases (its pool opened its first connection there).
+Comparing housekeeping inside steps would fail every strangler stand by
+how its pools happen to open. What stays compared is everything that
+can reach application data, at startup and in every step, from any
+process: the narrowness lives in the statement's shape (D42), not in
+its position.
+
+**Tests.** `TestHousekeepingStaysNarrowAtStartup`: the reference's start
+reads an application relation and asks the catalog once; a candidate
+asking the catalog again at startup, or in a request step's autocommit
+transaction, passes; one that drops the real startup read, asks the
+catalog in its place, adds a real read or a write at startup, reads an
+application table beside the catalog, or adds a real read in a request
+fails on SQL. Measured against five seeded oracle faults (go test
+-overlay, the worktree untouched): pre-D30 (catalog compared), any
+mention of `current_catalog`, a prefix match, everything at startup set
+aside, startup not compared. The new test fails on all five, and is the
+only test that fails on "everything at startup set aside".
+
+## D51. pgjdbc's keyword query, whatever its list holds (17 December 2026)
+
+**Fault.** On the first PetClinic REST replay after D30 every case still
+failed: the hybrid sends pgjdbc's `getSQLKeywords()` statement twice
+(Hibernate's start in the JVM and the generated pool's start), and the
+oracle compared it as a read. The pattern allowed `[a-z0-9_",]` inside
+the array literal; pgjdbc's SQL:2003 list holds `end-exec`. On a JVM
+stand the miss was invisible (one copy against one).
+
+**Class and rule.** A fixed statement whose only varying part is a
+literal: what the literal holds cannot change what the statement reads,
+provided it cannot leave the quotes. The pattern now accepts any content
+without a quote or a backslash. `TestDriverKeywordsQueryIsHousekeeping`
+holds the statement recorded on 17 December and four near misses (a
+UNION, a subquery beside the literal, a concatenation that leaves the
+literal, an application relation in the same shape), all compared.
+
+## D52. A random id is one token (17 December 2026)
+
+**Fault.** `owner-create-auth` failed on `Set-Cookie`: the three
+reference runs' `JSESSIONID` values each began with digits
+(`80577DB1…`), so each was tokenised as a number and a word and the noise
+masked the two tokens; the candidate's began with a letter (`C457C2A8…`),
+one token, so the shapes differed and the value was reported. Nothing
+differed. Chance: with three reference runs all starting with a digit
+(about one in four) a candidate fails about three times in eight.
+
+**Rule.** A run of letters, digits and underscores with a letter in it is
+one word token; a number is a run of digits not followed by a letter.
+`TestRandomIdShapeIsNotLearnt` reproduces the replay's values (it failed
+before the change) and keeps a cookie of another name, another path or
+without `HttpOnly` failing on HTTP. Noise derived before this change may
+name token positions that have moved: derive it again (D34).
+
+## D53. Every stand listens on loopback (17 December 2026)
+
+**Fault.** Services the oracle started listened on every address. On
+macOS each new executable that does so makes the application firewall
+ask the owner whether to accept incoming connections; generated binaries
+are new executables every build. The owner's screen held such a prompt
+on 17 December.
+
+**Rule.** Every stand command gets `SERVER_ADDRESS=127.0.0.1`, which
+Spring Boot and the binaries jago generates read as `server.address`;
+it overrides an inherited value, and a stand's own `env` overrides it.
+Once the service is ready the runner lists, with `lsof -g`, the
+listening TCP sockets of the service's process group; one bound
+anywhere but loopback makes the case an error naming the address and
+pid. The oracle's own listeners (proxy, stubs, forwarders, container
+ports) were already on 127.0.0.1. Tests: `TestStandsListenOnLoopbackByDefault`,
+`TestParseListenersAndLoopback`, `TestGroupListenersSeesThisProcess`
+(loopback only: a test that opened a wider listener would prompt).

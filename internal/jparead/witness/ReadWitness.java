@@ -692,7 +692,7 @@ public class ReadWitness {
                     tables.put(domain.getName(), entity.getTableName());
             }
             var dialect=witness.factory.getJdbcServices().getDialect();
-            var facts=Map.of("libraries",libs,"dialect",dialect.getClass().getName(),
+            var facts=Map.of("schema",1,"libraries",libs,"dialect",dialect.getClass().getName(),
                 "serverMajor",dialect.getVersion().getMajor(),"openInView",
                 ctx.getEnvironment().getProperty("spring.jpa.open-in-view",Boolean.class,true),"profile",profile(ctx),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
             Files.writeString(Path.of("mapping.json"),JsonProperties.encode(facts));

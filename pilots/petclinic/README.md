@@ -30,8 +30,12 @@ observes the cache through the second request.
 
 ## What the applications test
 
-* Spring PetClinic itself must refuse GET /vets. The result wrapper
-  has a live JAXB XML writer alongside JSON. Cross-cutting blockers remain.
+* Spring PetClinic runs the original jar against the normal build. It
+  verifies GET /vets with cold and warm Caffeine reads, JSON and JAXB,
+  wildcards, quality values, suffixes and two different 406 responses.
+  GET /, GET /owners/find, GET /owners/new and GET /oups exercise the
+  shared Thymeleaf layout, form initialization and error handling.
+  These five handlers need no upstream. The other twelve stay on Java.
 * [The roster](catalog/Roster.java) exercises the supported cached
   findAll, eager set, sorted getter and count on the same real schema
   and data. Its XML-annotated wrapper is served only as application/json.
@@ -65,12 +69,18 @@ change wrapper keys, remove media negotiation, bypass identity reuse,
 skip lazy loading, swap service arguments, commit on failure, change
 the error status or transaction mode, misbind a path or Boolean, narrow
 a long bind or result and turn Optional absence into a successful response.
+The original 25 overlays are counted by fixture with the legacy jar set.
+The orders app also loses vendor JSON negotiation in a separate replay.
+Ten clinic overlays target JAXB markup, writer selection, cache reuse,
+batching, links, translations, a field, a form action and error dispatch.
 Each must produce a difference on the intended channel. Exit 2 never
 counts. No overlay changes a generated file.
 
 ## Trying the read lane separately
 
-The witness starts application code. Use only a trusted local jar whose
+Regenerate any unversioned witness with the current compiler. The
+loader requires schema 1 because the old facts predate callback and
+configuration checks. The witness starts application code. Use only a trusted local jar whose
 startup dependencies are isolated. The script assigns a loopback port,
 a private database and the profile selected by the caller. The current witness supports
 Spring Data JPA 4.2.0, Hibernate 7.4.15.Final, Spring JDBC 7.1.0 and
@@ -121,7 +131,18 @@ and unrelated handlers keep their blockers. See the measurements in
 
 ## Verification
 
-Every noise entry list must exist and be empty. Each recording must
+Every noise entry list must exist and be empty. Separate live JVM
+and Go cases check random session IDs and error clocks. They verify
+the cookie format, reuse, link rewriting, language, status, body and
+request-time bounds without accepting noise masks. The locale control
+forgets the language on the second request. The callback fixture checks
+that Spring actually applies a trimmer, an inherited model method and
+an interface exception handler on the JVM, then requires named refusals.
+These cases add service starts. The long run is dominated by three
+JVM launches per replay case plus a PostgreSQL instance per replay
+group, even for operations that execute no SQL.
+
+Every recorded replay must
 pass the oracle self-check. The denial jar covers lifecycle callbacks,
 auto-apply converters, serialization annotations, merged repository
 annotations, filters, transformed columns, controller caching and a

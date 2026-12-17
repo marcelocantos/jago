@@ -21,6 +21,7 @@ import (
 )
 
 type Witness struct {
+	Schema      int
 	Profile     string
 	Dialect     string
 	ServerMajor int
@@ -54,6 +55,11 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	}
 	if !json.Valid(data) || w.Profile == "" || w.Routes == nil || w.Denied == nil {
 		return nil, fmt.Errorf("incomplete JPA witness")
+	}
+	// An old witness can match the jar while omitting newly required
+	// discovery of controller callbacks, configuration and serialization.
+	if w.Schema != 1 {
+		return nil, fmt.Errorf("unsupported JPA witness schema %d: regenerate the witness with this compiler", w.Schema)
 	}
 	f, err := os.Open(jar)
 	if err != nil {

@@ -238,7 +238,7 @@ The starting point is 69caf62e. Each compiler gets its own fresh witness.
 
 The older dependency set installs a YAML writer. An unrestricted
 operation can select it. The JSON-only compiler cannot replace that
-operation. The same rule keeps the real XML-capable /vets on Java.
+operation. At that checkpoint the same rule kept the XML-capable /vets on Java.
 A JAXB root and element annotation on a plain list wrapper are inert
 when the witnessed JSON writer is the only eligible writer. Check the
 actual MVC converter and mapper, not only the bean type. Walk the
@@ -246,8 +246,44 @@ serialized hierarchy including interfaces and Object, default and
 property inclusion, feature settings and the serializers for the page,
 page request and sort. A mix-in or unsupported serializer is a blocker.
 
-The remaining PetClinic work includes XML negotiation and serialization,
-Caffeine cache configuration, validation annotations and MVC extensions.
-The locale interceptor can change a session on a request carrying lang.
-A successful JSON replay without that parameter cannot justify removing
-the interceptor. No cross-cutting blocker is waived.
+### Spring MVC discovery and the original clinic
+
+The current compiler closes five of the original 17 operations with a
+fresh schema 1 PostgreSQL witness. The previous unversioned format
+cannot establish the MVC discovery rules. Regenerate it for the same jar
+and configuration. A matching jar digest alone cannot recover missing facts.
+
+* Spring's handler adapter filters discover binder and model methods.
+  Its exception resolver discovers local and inherited mappings. Only
+  specifically recognized callbacks can run. Jackson's merged class
+  annotations must all be accounted for, including annotations inherited
+  from interfaces. Both adapters check per-type configuration overrides.
+  The witness lists unsupported MVC, server, data source and JPA property
+  names without storing their values in the diagnostic.
+* For GET /vets the witness preserves writer order and JAXB names, fields
+  and ordering. MVC selects a response after the read, so an unacceptable
+  media type can still populate the cache. Only the default synchronous,
+  unbounded Caffeine builder, manual cache and no-argument key qualify.
+  A warm hit bypasses both SQL and transaction creation. An inactive
+  JCache customizer cannot be assumed harmless until its factory and the
+  selected manager have been checked.
+* GET /, GET /owners/find and GET /owners/new have constant view names.
+  The latter two construct empty models because no ID can be bound from
+  those paths. The witness validates the branch, constructors, accessors
+  and binder. Thymeleaf expands the static fragment structure using
+  symbolic messages and links. Request-time Go code selects translations,
+  rewrites URLs with the new session ID and honors locale changes and
+  resets. No request, response recording or repository call is used to
+  compile a view.
+* GET /oups selects Boot's error controller. HTML uses the verified status
+  view. JSON contains the current request time. GET /vets also dispatches
+  to the application error page when only HTML is acceptable. Invalid
+  page ranges and unhandled read failures use Boot error dispatch.
+
+The remaining seven GETs require a populated model or a paged list.
+An ID lookup can select a parent and its ordered children in one join
+and still issue a separate ordered read for each child's collection.
+A plan that drops those reads because the form only displays scalar
+fields would give the wrong SQL. The five POSTs also require binding,
+validation, mutation, flush and redirect or flash semantics. All twelve
+remain blocked. The pilot checks the count through both try and build.

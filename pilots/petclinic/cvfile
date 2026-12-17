@@ -3,7 +3,7 @@ GOWORK = off
 GOPROXY = off
 
 !quick:
-    go test ./oracle/internal/compare ./oracle/internal/project ./internal/jparead ./internal/closure ./rt/jpa ./pilots/petclinic
+    go test ./oracle/internal/compare ./oracle/internal/project ./internal/jparead ./internal/closure ./rt/jpa ./rt/web ./pilots/petclinic
     go test ./internal/build ./cmd/jago -run 'TestManifest|TestTry|TestIdentity'
     go vet ./internal/build ./internal/gen ./internal/jparead ./internal/closure ./rt/jpa ./rt/jdbc ./pilots/petclinic ./cmd/jago
 

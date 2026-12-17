@@ -4,6 +4,8 @@
 package jparead
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -73,5 +75,15 @@ func TestServiceSequence(t *testing.T) {
 		if _, err := resolve(bad); err == nil {
 			t.Errorf("accepted invalid service plan %+v %+v", bad, service)
 		}
+	}
+}
+
+func TestWitnessPredatingMVCDiscovery(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "mapping.json")
+	if err := os.WriteFile(file, []byte(`{"profile":"postgres","routes":{},"denied":{}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(nil, "unused.jar", file); err == nil || !strings.Contains(err.Error(), "regenerate") {
+		t.Fatalf("expected a stale witness refusal, got %v", err)
 	}
 }

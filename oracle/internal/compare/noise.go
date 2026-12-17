@@ -211,11 +211,44 @@ func DeriveNoise(ref *model.Case, controls []*model.Case, o project.Options) (*m
 		case project.ClassUUID:
 			e.Version = uuidVersion(vals)
 			e.Random = e.Version == "4" && e.Distinct && randomPairs(vals)
+		case project.ClassWord:
+			e.Fixed = fixedSegments(vals)
 		}
 		out.Entries = append(out.Entries, e)
 	}
 	out.Order = orderings(out.Entries, values, positions)
 	return out, nil
+}
+
+// fixedSegments finds the parts of a varying word that every run kept
+// (D56): nil unless every run split it into the same number of parts,
+// digits and not digits alike, and at least one part was the same in all.
+func fixedSegments(vals []string) []string {
+	if len(vals) < 2 {
+		return nil
+	}
+	first := project.Segments(vals[0])
+	fixed := append([]string(nil), first...)
+	for _, v := range vals[1:] {
+		segs := project.Segments(v)
+		if len(segs) != len(first) {
+			return nil
+		}
+		for i, seg := range segs {
+			if project.IsDigit(seg[0]) != project.IsDigit(first[i][0]) {
+				return nil
+			}
+			if seg != fixed[i] {
+				fixed[i] = ""
+			}
+		}
+	}
+	for _, f := range fixed {
+		if f != "" {
+			return fixed
+		}
+	}
+	return nil
 }
 
 func pairwiseDistinct(vals []string) bool {

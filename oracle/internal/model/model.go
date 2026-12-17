@@ -398,6 +398,14 @@ type NoiseEntry struct {
 	Hi     *int64 `json:"hi,omitempty"`
 	// Version is a UUID's version digit when every run agreed on it.
 	Version string `json:"version,omitempty"`
+	// Fixed is a varying word's parts (runs of digits and of other
+	// characters) when every run split it the same way and at least one
+	// part was the same in all: that part's text, or "" where the part
+	// varied. A candidate's word must split the same way, keep each fixed
+	// part, and keep each varying part digits or not as the reference's
+	// was (D56). Absent when the parts fell differently, as a random id's
+	// do: the whole word varies.
+	Fixed []string `json:"fixed,omitempty"`
 	// Rule names how Lo and Hi bound an instant. "" (files written before
 	// 10 December 2026, second review): Lo/Hi in milliseconds against the
 	// anchor step's start and end, widened by timeouts.clockTolerance.

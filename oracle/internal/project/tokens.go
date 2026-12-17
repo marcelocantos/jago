@@ -68,6 +68,23 @@ func Tokenize(s string) []Token {
 	return out
 }
 
+// Segments splits a word into its runs of ASCII digits and runs of other
+// characters: "100px" is "100" and "px" (D56).
+func Segments(s string) []string {
+	var out []string
+	start := 0
+	for i := 1; i <= len(s); i++ {
+		if i == len(s) || IsDigit(s[i]) != IsDigit(s[i-1]) {
+			out = append(out, s[start:i])
+			start = i
+		}
+	}
+	return out
+}
+
+// IsDigit reports whether c is an ASCII digit.
+func IsDigit(c byte) bool { return c >= '0' && c <= '9' }
+
 // NormalizeToken gives a token's identity for correlation: instants are
 // rewritten in one UTC form and UUIDs in lower case, so two renderings of
 // the same generated value are the same value.

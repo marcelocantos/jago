@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -154,7 +155,7 @@ func TestStandaloneJPA(t *testing.T) {
 					{"graphbatch", "EagerBatches(keys, set.Batch)", "EagerBatches(keys, set.Batch+1)", "edit-changed", "sql"},
 					{"graphtx", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "edit", "tx"},
 					{"graphmissing", `log.Printf("%s: no %s %d", g.Path, g.Graph.Model, id)`, "_ = log.Printf; g.View.render(w, c, object{g.Graph.Model: object{}}); return", "edit", "http"},
-					{"grapherror", "view := g.ErrorViews[strconv.Itoa(status)]", `view := g.ErrorViews["500"]`, "edit", "http"},
+					{"grapherror", "view := g.ErrorViews[strconv.Itoa(status)]", `view := g.ErrorViews[strconv.Itoa(500)]`, "edit", "http"},
 					{"escape", "b.WriteString(v.escapers[part.Escape].Replace(value))", "b.WriteString(value)", "edit-changed", "http"},
 					{"nullvalue", "case nil:", `case nil: b.WriteString("null")`, "edit-changed", "http"},
 				}
@@ -310,6 +311,10 @@ func TestStandaloneJPA(t *testing.T) {
 					t.Parallel()
 					localeJourney(t, work, jar, out, good, oracle)
 				})
+				t.Run("bytes", func(t *testing.T) {
+					t.Parallel()
+					bytesJourney(t, work, jar, out, good, oracle)
+				})
 			}
 			// One isolated database and one operation per recording group.
 			// A fault replays only the operation it is designed to change.
@@ -321,6 +326,17 @@ func TestStandaloneJPA(t *testing.T) {
 			if err != nil || yaml.Unmarshal(raw, &fixture) != nil {
 				t.Fatal("invalid fixture")
 			}
+			// Every declared fault must replay and be caught, not merely be
+			// named by a case: a fault no group runs is a silent gap.
+			var mu sync.Mutex
+			caught := map[string]bool{}
+			t.Cleanup(func() {
+				for _, f := range faults {
+					if !caught[f.name] && !t.Failed() {
+						t.Errorf("fault %s never replayed", f.name)
+					}
+				}
+			})
 			groups := map[string][]map[string]any{}
 			for _, scenario := range fixture.Cases {
 				op := scenario["operation"].(string)
@@ -398,6 +414,9 @@ func TestStandaloneJPA(t *testing.T) {
 							t.Parallel()
 							report := replay(t, bins[f.name], 1)
 							t.Logf("%s: %s", f.name, run(t, "", nil, 0, oracle, "expect", "--report", report, "--case", f.scenario, "--channel", f.channel))
+							mu.Lock()
+							caught[f.name] = true
+							mu.Unlock()
 						})
 					}
 				})
@@ -865,4 +884,57 @@ func errorJourney(t *testing.T, work, jar, good, oracle, name string) {
 			}
 		}
 	}
+}
+
+// The oracle compares JSON bodies as values, so it cannot see the bytes
+// Jackson chose: whitespace, a trailing newline, or which characters it
+// escaped. Content-Length can. Record the escape-heavy case on both stands
+// and require the same length for every JSON answer, then show a body one
+// byte longer is caught.
+func bytesJourney(t *testing.T, work, jar, out, good, oracle string) {
+	raw, err := os.ReadFile(filepath.Join(work, "suite.yaml"))
+	var fixture struct {
+		Cases  []map[string]any `yaml:"cases"`
+		Header map[string]any   `yaml:",inline"`
+	}
+	if err != nil || yaml.Unmarshal(raw, &fixture) != nil {
+		t.Fatal("invalid fixture")
+	}
+	fixture.Cases = slices.DeleteFunc(fixture.Cases, func(c map[string]any) bool { return c["name"] != "json-bytes" })
+	data, err := yaml.Marshal(fixture)
+	suite := filepath.Join(work, "bytes.yaml")
+	if err != nil || len(fixture.Cases) != 1 || os.WriteFile(suite, data, 0600) != nil {
+		t.Fatal("no json-bytes case")
+	}
+	lengths := func(name, stand, key, app string) []string {
+		dir := filepath.Join(work, name)
+		run(t, "", []string{key + "=" + app}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
+		data, err := os.ReadFile(filepath.Join(dir, "cases", "json-bytes.json"))
+		var rec struct {
+			HTTP []struct {
+				Status  int
+				Headers map[string]string
+			}
+		}
+		if err != nil || json.Unmarshal(data, &rec) != nil || len(rec.HTTP) == 0 {
+			t.Fatalf("%s: invalid recording", name)
+		}
+		var result []string
+		for _, r := range rec.HTTP {
+			if r.Status != 200 || !strings.Contains(r.Headers["Content-Type"], "json") || r.Headers["Content-Length"] == "" {
+				t.Fatalf("%s: not a sized JSON answer %v", name, r)
+			}
+			result = append(result, r.Headers["Content-Length"])
+		}
+		return result
+	}
+	want := lengths("bytes-jvm", "jvm", "APP_JAR", jar)
+	if got := lengths("bytes-go", "go", "APP_GO", good); !slices.Equal(got, want) {
+		t.Fatalf("JSON body lengths differ: JVM %v, Go %v", want, got)
+	}
+	f := fault{name: "newline", from: "body := js.appendValue(nil, result)", to: "body := append(js.appendValue(nil, result), '\\n')"}
+	if got := lengths("bytes-newline", "go", "APP_GO", variant(t, out, work, f)); slices.Equal(got, want) {
+		t.Fatal("a trailing newline escaped the length check")
+	}
+	t.Logf("JSON lengths %v match; newline fault caught", want)
 }

@@ -4,7 +4,6 @@
 package jpa
 
 import (
-	"encoding/json"
 	"fmt"
 	"log"
 	"maps"
@@ -120,6 +119,8 @@ type Route struct {
 type Read struct {
 	Profile    string
 	Hibernate6 bool
+	// JSONEscapes is the witnessed Jackson string escape table.
+	JSONEscapes map[string]string
 	Route
 	Query, NullQuery, One, Many, CountQuery string
 }
@@ -167,6 +168,7 @@ type repository struct {
 	tm *tx.Manager
 	// SimpleKey.EMPTY. Only detached immutable values escape.
 	cached *atomic.Pointer[[]object]
+	json   *jsonStrings
 }
 
 type session struct {
@@ -372,18 +374,17 @@ func (r *repository) execute(th *java.Thread, args []any, page pageRequest) any 
 	return values
 }
 
-func respond(w http.ResponseWriter, status int, result any) {
+func respond(w http.ResponseWriter, status int, result any, js *jsonStrings) {
 	if result == nil {
 		w.WriteHeader(status)
 		return
 	}
+	body := js.appendValue(nil, result)
 	if w.Header().Get("Content-Type") == "" {
 		w.Header().Set("Content-Type", "application/json")
 	}
 	w.WriteHeader(status)
-	encoder := json.NewEncoder(w)
-	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(result); err != nil {
+	if _, err := w.Write(body); err != nil {
 		log.Print(err)
 	}
 }
@@ -449,7 +450,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		defer func() {
 			if problem := recover(); problem != nil {
 				if _, ok := problem.(noSuchElement); ok && r.Service != nil && r.Service.MissingStatus != 0 {
-					respond(w, r.Service.MissingStatus, nil)
+					respond(w, r.Service.MissingStatus, nil, nil)
 					return
 				}
 				if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
@@ -460,7 +461,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 					}
 					media := c.SelectResponseMedia([]web.MediaType{web.MediaJSON, web.MediaJSONPlus})
 					w.Header().Set("Content-Type", media.String())
-					respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message})
+					respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message}, r.json)
 					return
 				}
 				log.Printf("%s.%s: %T", r.Repository, r.Call, problem)
@@ -484,7 +485,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		return
 	}
 	if r.Response == "of" && value == nil {
-		respond(w, http.StatusNotFound, nil)
+		respond(w, http.StatusNotFound, nil, nil)
 		return
 	}
 	if value != nil {
@@ -498,7 +499,7 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 	if r.Wrapper != "" {
 		value = object{r.Wrapper: value}
 	}
-	respond(w, 200, value)
+	respond(w, 200, value, r.json)
 }
 
 type handler func(http.ResponseWriter, *web.Ctx)
@@ -520,7 +521,11 @@ func registerReads(register func(string, string, []string, handler) error, db *j
 			}
 			continue
 		}
-		repo := &repository{Read: read, db: db, tm: tm, media: []web.MediaType{web.MediaJSON, web.MediaJSONPlus}}
+		js, err := newJSONStrings(read.JSONEscapes)
+		if err != nil {
+			return err
+		}
+		repo := &repository{Read: read, db: db, tm: tm, media: []web.MediaType{web.MediaJSON, web.MediaJSONPlus}, json: js}
 		if read.XML != nil {
 			if read.XML.First {
 				repo.media = slices.Concat(xmlMedia, repo.media)

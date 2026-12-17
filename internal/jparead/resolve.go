@@ -31,6 +31,9 @@ type Witness struct {
 	SHA256      string
 	Routes      map[string]jpa.Route
 	Denied      map[string]string
+	// JSONEscapes is what the app's Jackson mapper writes for every
+	// character it does not write as itself.
+	JSONEscapes map[string]string
 }
 
 type Model struct {
@@ -58,7 +61,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	}
 	// An old witness can match the jar while omitting newly required
 	// discovery of controller callbacks, configuration and serialization.
-	if w.Schema != 1 {
+	if w.Schema != 2 {
 		return nil, fmt.Errorf("unsupported JPA witness schema %d: regenerate the witness with this compiler", w.Schema)
 	}
 	f, err := os.Open(jar)
@@ -85,6 +88,9 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		if !slices.Contains(app.Jars, lib) || !slices.Contains(w.Libraries, strings.TrimSuffix(lib, ".jar")) {
 			return nil, fmt.Errorf("unmeasured JPA provider combination, missing %s", lib)
 		}
+	}
+	if err := jpa.CheckJSONEscapes(w.JSONEscapes); err != nil {
+		return nil, err
 	}
 	model := &Model{Profile: w.Profile, Reads: map[string]jpa.Read{}, Denied: w.Denied, Digest: fmt.Sprintf("%x", sha256.Sum256(data))}
 	caches := map[string]string{}
@@ -151,6 +157,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 			continue
 		}
 		read.Hibernate6 = legacy
+		read.JSONEscapes = w.JSONEscapes
 		read.Profile = w.Profile
 		model.Reads[path] = read
 	}

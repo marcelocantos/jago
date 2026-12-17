@@ -11,6 +11,27 @@ class JsonProperties {
     JsonProperties(ApplicationContext ctx) { mapper = ctx.getBean(ObjectMapper.class); }
     static String encode(Object data) throws Exception { return new ObjectMapper().writeValueAsString(data); }
 
+    // What the app's own mapper writes for each character, through the
+    // UTF-8 generator HTTP bodies use: every BMP character but the
+    // surrogates, then one astral sample. Only written forms that differ
+    // from the character are kept.
+    Map<String,String> escapes() throws Exception {
+        var chars=new ArrayList<String>();
+        for (char c=0;;c++) {
+            if (!Character.isSurrogate(c)) chars.add(String.valueOf(c));
+            if (c==Character.MAX_VALUE) break;
+        }
+        chars.add("\uD83D\uDE00");
+        var out=new TreeMap<String,String>();
+        for (String s:chars) {
+            String written=new String(mapper.writeValueAsBytes(s),java.nio.charset.StandardCharsets.UTF_8);
+            ReadWitness.require(written.length()>=2 && written.startsWith("\"") && written.endsWith("\""),"unmeasured JSON string writing");
+            written=written.substring(1,written.length()-1);
+            if (!written.equals(s)) out.put(s,written);
+        }
+        return out;
+    }
+
     boolean writes(org.springframework.http.converter.HttpMessageConverter<?> converter, Class<?> type) {
         if (converter.getClass()!=org.springframework.http.converter.json.MappingJackson2HttpMessageConverter.class) return false;
         var json=(org.springframework.http.converter.json.MappingJackson2HttpMessageConverter)converter;

@@ -22,8 +22,13 @@ const (
 	ClassSep  = "sep"
 )
 
+// A run of letters, digits and underscores with a letter in it is one
+// word, even when it starts with digits: a random id (a session cookie's
+// hex) starts with a digit or a letter by chance, and splitting it there
+// would make its token count a matter of chance too (J72). A number is a
+// run of digits not followed by a letter.
 var tokenRE = regexp.MustCompile(`(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})|(` +
-	timestampPattern + `)|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([^A-Za-z0-9_])`)
+	timestampPattern + `)|([0-9_]*[A-Za-z_][A-Za-z0-9_]*)|(\d+(?:\.\d+)?)|([^A-Za-z0-9_])`)
 
 // Token is one piece of a string leaf.
 type Token struct {
@@ -45,9 +50,9 @@ func Tokenize(s string) []Token {
 		case m[4] >= 0:
 			cls = ClassTime
 		case m[6] >= 0:
-			cls = ClassNum
-		case m[8] >= 0:
 			cls = ClassWord
+		case m[8] >= 0:
+			cls = ClassNum
 		}
 		out = append(out, Token{Text: s[m[0]:m[1]], Class: cls})
 	}

@@ -1,6 +1,6 @@
 jago try version 1
-tool: jago 0.1.0-dev d4b00b1dfbfc43913943bce21dd0739c1e5e6920 dirty
-revision: d4b00b1dfbfc43913943bce21dd0739c1e5e6920
+tool: jago 0.1.0-dev 2857fe9c4d9326ebec475d709e30643840cf377b
+revision: 2857fe9c4d9326ebec475d709e30643840cf377b
 input: /Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/fact-api/build/libs/fact-api.jar
 kind: executable-jar
 status: complete

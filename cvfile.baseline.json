@@ -11,6 +11,10 @@
     "petclinic-measure": {
       "floor": "12m",
       "reason": "Critical path, not the sum: 16 independent replays of the suite against the original application, one JVM and one PostgreSQL container per case, run together. One replay is the floor, and the oracle runs a replay's cases one after another: 114 cases at about 6.5 s each (JVM start 4 s, container 2 s), measured in cv 5322 (93 cases, 10 min under load 30). Every participant has its own work directory, containers and port, so nothing makes them wait for each other."
+    },
+    "petclinic-replay": {
+      "floor": "3m",
+      "reason": "Critical path, not the sum: record, noise and replay of 114 cases, each case one JVM start (4 s) and one PostgreSQL container (2 s), about 6.5 s of work and almost no CPU. Cases share nothing (each has its own port, work directory and container), so sharded 16 ways a phase is 8 cases, about 52 s, and the three phases one after another are about 3 minutes. Today the oracle runs a phase's cases one after another: cv 5551 (master oracle replay, 114 cases) ran over 10 minutes and kept 0.9 of 16 cores busy. That serial loop is in oracle/, which this branch does not edit; sharding the case list across processes is for the T17 oracle maker. The floor stays at the sharded figure until then."
     }
   }
 }

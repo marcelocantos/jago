@@ -88,27 +88,28 @@ type tryOptions struct {
 
 // tryReport is version 1 of the assessment.
 type tryReport struct {
-	Version               int             `json:"version"`
-	Tool                  string          `json:"tool"`
-	Revision              string          `json:"revision"`
-	Input                 string          `json:"input"`
-	Kind                  string          `json:"kind"`
-	Status                string          `json:"status"` // complete or incomplete
-	Static                bool            `json:"static"`
-	Network               bool            `json:"network"`
-	NetworkPermitted      bool            `json:"network_permitted,omitempty"`
-	Diagnostic            string          `json:"diagnostic,omitempty"`
-	Gaps                  []Gap           `json:"gaps,omitempty"`
-	Build                 buildInfo       `json:"build"`
-	Preflight             preflightInfo   `json:"preflight"`
-	Operations            []operationView `json:"operations"`
-	Shared                []sharedView    `json:"shared_blockers"`
-	Unknowns              []unknownView   `json:"unknowns"`
-	UnknownsChecked       unknownsChecked `json:"unknowns_checked"`
-	Sweep                 *sweepNote      `json:"sweep,omitempty"`
-	Totals                tryTotals       `json:"totals"`
-	ExternalConfiguration []string        `json:"external_configuration,omitempty"`
-	Analyses              []string        `json:"analyses"`
+	Version                 int             `json:"version"`
+	Tool                    string          `json:"tool"`
+	Revision                string          `json:"revision"`
+	Input                   string          `json:"input"`
+	Kind                    string          `json:"kind"`
+	Status                  string          `json:"status"` // complete or incomplete
+	Static                  bool            `json:"static"`
+	Network                 bool            `json:"network"`
+	NetworkPermitted        bool            `json:"network_permitted,omitempty"`
+	Diagnostic              string          `json:"diagnostic,omitempty"`
+	Gaps                    []Gap           `json:"gaps,omitempty"`
+	Build                   buildInfo       `json:"build"`
+	Preflight               preflightInfo   `json:"preflight"`
+	Operations              []operationView `json:"operations"`
+	Shared                  []sharedView    `json:"shared_blockers"`
+	Unknowns                []unknownView   `json:"unknowns"`
+	UnknownsChecked         unknownsChecked `json:"unknowns_checked"`
+	Sweep                   *sweepNote      `json:"sweep,omitempty"`
+	Totals                  tryTotals       `json:"totals"`
+	ExternalConfiguration   []string        `json:"external_configuration,omitempty"`
+	PackagedPropertySources []string        `json:"packaged_property_sources,omitempty"`
+	Analyses                []string        `json:"analyses"`
 }
 
 type buildInfo struct {
@@ -263,13 +264,20 @@ func fillReport(rep *tryReport, source jarSource) error {
 		rep.Analyses = []string{}
 		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
+	ix := &spring.Index{App: app}
+	scan, scanProblems := ix.AssessScan(application.start)
+	evidence.scan = scan
+	rep.PackagedPropertySources = scan.PropertySources()
+	if scan.Covers(app, "") {
+		// Sweep and close classes Spring can register as application code,
+		// including those supplied by a nested archive.
+		app.AdoptClasses(func(name string) bool { return scan.Covers(app, name) })
+	}
 	an := closure.New(app, cat, model)
-	sw, ix := an.Sweep(), an.Ix
+	sw := an.Sweep()
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
 	evidence.sweep = sw.BodyAttestation()
 	gaps = append(gaps, readGaps(sw.Skipped)...)
-	scan, scanProblems := ix.AssessScan(application.start)
-	evidence.scan = scan
 	for _, problem := range scanProblems {
 		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
 	}
@@ -319,6 +327,13 @@ func fillReport(rep *tryReport, source jarSource) error {
 				Detail: "A message or endpoint listener found from annotations. Whether it is registered depends on configuration. No boot was run.",
 			})
 			rep.UnknownsChecked.Dynamic++
+		case "workflow", "activity":
+			view.ConfigurationDependent = true
+			rep.Unknowns = append(rep.Unknowns, unknownView{
+				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
+				Detail: "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence.",
+			})
+			rep.UnknownsChecked.ConfigurationDependent++
 		}
 		blockers := res.Blockers
 		// Keep the known primary blockers in their existing order. A
@@ -884,6 +899,9 @@ func renderTry(rep *tryReport) string {
 		fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
 		for _, reason := range rep.ExternalConfiguration {
 			fmt.Fprintf(&b, "  External configuration: %s\n", reason)
+		}
+		for _, source := range rep.PackagedPropertySources {
+			fmt.Fprintf(&b, "  Packaged @PropertySource: %s needs Go configuration binding\n", source)
 		}
 	}
 	if len(rep.Operations) == 0 {

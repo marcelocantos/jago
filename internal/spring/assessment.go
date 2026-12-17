@@ -26,13 +26,19 @@ const (
 // ScanAttestation binds the supported scan to the archive it was checked
 // against. A failed assessment supplies only diagnostic candidates.
 type ScanAttestation struct {
-	app  *appjar.App
-	base string
+	app             *appjar.App
+	classes         map[string]bool
+	explicit        map[string]bool
+	propertySources []string
 }
 
 func (a ScanAttestation) Covers(app *appjar.App, name string) bool {
-	return app != nil && a.app == app && (name == "" || underPackage(name, a.base))
+	return app != nil && a.app == app && (name == "" || a.classes[name])
 }
+
+// PropertySources lists packaged resources in supported @PropertySource
+// declarations. The scan establishes registration, not Go-side binding.
+func (a ScanAttestation) PropertySources() []string { return a.propertySources }
 
 // RegistrationAttestation binds the static registration to one archive
 // and one operation. An unchecked declaration cannot issue it.
@@ -61,7 +67,7 @@ func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation 
 		}
 		operations = append(operations, AssessedOperation{op, scan.attestHTTP(ix, op)})
 	}
-	return operations
+	return append(operations, ix.temporalCandidates()...)
 }
 
 // attestHTTP attests an unconditional annotation-mapped handler on
@@ -118,45 +124,7 @@ func (ix *Index) AssessScan(start string) (ScanAttestation, []string) {
 		return ScanAttestation{}, []string{"the start class's component scan is conditional"}
 	}
 
-	var problems []string
-	for _, name := range ix.App.AppClasses() {
-		if !underPackage(name, base) {
-			continue
-		}
-		for _, class := range append([]string{name}, ix.Supers(name)...) {
-			e := ix.App.Classes[class]
-			if e == nil {
-				continue // the discovery check covers unresolved supertypes
-			}
-			for _, a := range e.Class.Annotations {
-				if !a.Visible {
-					continue
-				}
-				if reason := ix.scanEffect(class, start, a, map[string]bool{}); reason != "" {
-					problems = append(problems, class+": "+reason)
-				}
-			}
-		}
-	}
-	for name, e := range ix.App.Classes {
-		if e.Origin == appjar.OriginApp || !underPackage(name, base) {
-			continue
-		}
-		if e.VersionDir != "" || len(ix.App.Variants[name]) != 0 {
-			problems = append(problems, name+": component scan can see alternate class definitions")
-		}
-		// Dependency annotations and configuration in the scan can
-		// contribute application entry points outside the archive.
-		if anns := ix.ClassAnnotations(name); ix.Has(anns, AnnComponent) ||
-			ix.Has(anns, AnnController) || ix.Has(anns, annScan) || ix.Has(anns, annImport) {
-			problems = append(problems, name+": component in "+e.Origin+" inside the start class's scan")
-		}
-	}
-	if len(problems) > 0 {
-		sort.Strings(problems)
-		return ScanAttestation{}, slices.Compact(problems)
-	}
-	return ScanAttestation{app: ix.App, base: base}, nil
+	return ix.assessScanGraph(start, base)
 }
 
 // scanEffect inspects the annotation graph for mechanisms that change
@@ -246,7 +214,7 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 			problems = append(problems, name+" used as an annotation but has no annotation definition")
 			return
 		}
-		if e.Resource != "" || e.VersionDir != "" || len(ix.App.Variants[name]) != 0 {
+		if !ix.App.UniqueOrdinaryClass(name) {
 			problems = append(problems, name+" has no unique ordinary class definition")
 		}
 		visit(c.Super, name, false)

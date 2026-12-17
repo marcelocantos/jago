@@ -307,7 +307,7 @@ func (c *registrationChannels) modeledProvider(class, jar string) bool {
 	// A telemetry or similar library that decorates clients, data
 	// sources and meters is admitted per provider, when its code is
 	// proven to leave the application's routes alone.
-	return entry.Origin == jar && c.cat.IsRouteChecked(family) && c.routeEffect(class, jar) == ""
+	return entry.Origin == jar && c.cat.IsRouteChecked(family) && c.routeEffect(class, jar) == "" && c.entryProperty(family) == ""
 }
 
 // providerRefusal says why a route-checked provider was refused.
@@ -318,6 +318,9 @@ func (c *registrationChannels) providerRefusal(class, jar string) string {
 	}
 	if effect := c.routeEffect(class, jar); effect != "" {
 		return " (reaches " + strings.ReplaceAll(effect, "/", ".") + ", which can change the application's routes)"
+	}
+	if key := c.entryProperty(c.cat.FrameworkOf(class)); key != "" {
+		return " (" + key + " registers entry points by name that no operation accounts for)"
 	}
 	return ""
 }

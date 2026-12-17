@@ -728,6 +728,11 @@ public class ReadWitness {
             var dialect=witness.factory.getJdbcServices().getDialect();
             var facts=new HashMap<String,Object>();
             facts.put("jsonEscapes",witness.json.escapes());
+            // Message fallback ("*") and anything else locale-, zone- or
+            // charset-sensitive was measured under these. A deployment JVM
+            // with other defaults is not what the replay evidence covers.
+            facts.put("jvmDefaults",Map.of("locale",Locale.getDefault().toLanguageTag(),
+                "zone",java.time.ZoneId.systemDefault().getId(),"charset",java.nio.charset.Charset.defaultCharset().name()));
             facts.putAll(Map.of("schema",2,"libraries",libs,"dialect",dialect.getClass().getName(),
                 "serverMajor",dialect.getVersion().getMajor(),"openInView",
                 ctx.getEnvironment().getProperty("spring.jpa.open-in-view",Boolean.class,true),"profile",profile(ctx),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied));

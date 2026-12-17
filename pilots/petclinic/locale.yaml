@@ -46,6 +46,19 @@ cases:
       - request: {name: reset, method: GET, path: '/owners/6/edit?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: independent, method: GET, path: /owners/6/edit, expect: {status: 200}}
 
+  - name: translated-odd
+    operation: GET /
+    steps:
+      - request:
+          name: space
+          method: GET
+          path: /?lang=%20de
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: script, method: GET, path: '/?lang=zh_Hant_TW', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: root, method: GET, path: '/?lang=_', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: short, method: GET, path: '/?lang=a', headers: {Cookie: '${session}'}, expect: {status: 200}}
+
   - name: error-json
     operation: GET /oups
     steps:

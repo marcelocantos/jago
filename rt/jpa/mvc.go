@@ -82,6 +82,14 @@ func changeLocale(c *web.Ctx, param string) bool {
 			return false
 		}
 	}
+	if value != "" {
+		if _, ok := parseLocale(value); !ok {
+			// The JVM keeps the extension, private use or legacy tag in the
+			// locale it answers with; this runtime fails visibly instead.
+			log.Printf("jpa: locale %q has a BCP 47 extension, private use or legacy form, which is not modelled", value)
+			return false
+		}
+	}
 	if session := request.GetSession(value != ""); session != nil {
 		if value == "" {
 			session.RemoveAttribute(localeKey + ".LOCALE")

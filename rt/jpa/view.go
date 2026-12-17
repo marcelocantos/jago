@@ -40,6 +40,20 @@ func (v *View) compile() {
 	}
 }
 
+// bundle is ResourceBundleMessageSource's choice for a locale when every
+// bundle is a plain language: the root locale reads the base bundle, a
+// language with its own bundle reads it, and anything else falls back as
+// the witness measured ("*").
+func (v *View) bundle(l jlocale) map[string]string {
+	if l == (jlocale{}) {
+		return v.Messages[""]
+	}
+	if bundle := v.Messages[l.language]; bundle != nil && l.language != "" && l.language != "*" {
+		return bundle
+	}
+	return v.Messages["*"]
+}
+
 func (v *View) render(w http.ResponseWriter, c *web.Ctx, model object) {
 	body, tag := v.content(c, model)
 	w.Header().Set("Content-Type", "text/html;charset=UTF-8")
@@ -51,24 +65,17 @@ func (v *View) render(w http.ResponseWriter, c *web.Ctx, model object) {
 
 func (v *View) content(c *web.Ctx, model object) (string, string) {
 	request, _ := c.Servlet()
-	tag, suffix := "en", ""
+	// The resolver's default locale is Locale.ENGLISH (witnessed).
+	tag, bundle, suffix := "en", v.Messages["en"], ""
 	if session := request.GetSession(false); session != nil {
-		if language, ok := session.GetAttribute(localeKey + ".LOCALE").(string); ok {
-			tag = strings.NewReplacer("_", "-", " ", "-").Replace(language)
+		if value, ok := session.GetAttribute(localeKey + ".LOCALE").(string); ok {
+			// changeLocale stored only values parseLocale models.
+			l, _ := parseLocale(value)
+			tag, bundle = l.tag(), v.bundle(l)
 		}
 		if !request.IsRequestedSessionIdValid() {
 			suffix = ";jsessionid=" + session.GetId()
 		}
-	}
-	lang, region, _ := strings.Cut(tag, "-")
-	lang = strings.ToLower(lang)
-	tag = lang
-	if region != "" {
-		tag += "-" + strings.ToUpper(region)
-	}
-	bundle := v.Messages[lang]
-	if bundle == nil {
-		bundle = v.Messages[""]
 	}
 	var b strings.Builder
 	for _, part := range v.Parts {

@@ -315,7 +315,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             String stem="BOOT-INF/classes/"+base+"_";
             for (var file:jar.stream().map(java.util.jar.JarEntry::getName).filter(n->n.startsWith(stem)).toList()) {
                 var s=file.substring(stem.length());
-                ReadWitness.require(s.matches("[a-z]{2,3}\\.properties"),"regional or custom message bundle");
+                ReadWitness.require(s.matches("[a-z]{2,3}\\.properties") && !s.matches("(iw|ji|in|qaa)\\..*"),"regional, withdrawn-code or custom message bundle");
                 locales.add(s.substring(0,s.indexOf('.')));
             }
         }
@@ -326,6 +326,13 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                 ctx.getMessage(key,null,Locale.forLanguageTag(language))));
             bundles.put(language,bundle);
         }
+        // "*" is what a locale with no bundle of its own gets: ResourceBundle
+        // falls back to the JVM's default locale before the base bundle.
+        // qaa is reserved for local use, so no bundle file can name it.
+        var fallback=new TreeMap<String,String>();
+        for (String key:messages) fallback.put(key,org.unbescape.html.HtmlEscape.escapeHtml4Xml(
+            ctx.getMessage(key,null,Locale.forLanguageTag("qaa"))));
+        bundles.put("*",fallback);
         return new ReadWitness.View(status,parts,bundles);
     }
 }

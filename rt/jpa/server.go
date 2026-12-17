@@ -44,6 +44,8 @@ func Serve(reads []Read, identity string) error {
 	if len(os.Args) > 1 {
 		return fmt.Errorf("JPA read module does not accept configuration arguments")
 	}
+	d := reads[0].JVMDefaults
+	log.Printf("jpa: reproduces a JVM with default locale %s, zone %s and charset %s", d["locale"], d["zone"], d["charset"])
 	if profile := os.Getenv("SPRING_PROFILES_ACTIVE"); profile != "" && profile != reads[0].Profile {
 		return fmt.Errorf("unwitnessed JPA profile %q", profile)
 	}

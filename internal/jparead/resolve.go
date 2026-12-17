@@ -34,6 +34,8 @@ type Witness struct {
 	// JSONEscapes is what the app's Jackson mapper writes for every
 	// character it does not write as itself.
 	JSONEscapes map[string]string
+	// JVMDefaults are the witness JVM's default locale, zone and charset.
+	JVMDefaults map[string]string
 }
 
 type Model struct {
@@ -88,6 +90,9 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		if !slices.Contains(app.Jars, lib) || !slices.Contains(w.Libraries, strings.TrimSuffix(lib, ".jar")) {
 			return nil, fmt.Errorf("unmeasured JPA provider combination, missing %s", lib)
 		}
+	}
+	if w.JVMDefaults["locale"] == "" || w.JVMDefaults["zone"] == "" || w.JVMDefaults["charset"] == "" || len(w.JVMDefaults) != 3 {
+		return nil, fmt.Errorf("unrecorded JVM defaults: regenerate the witness with this compiler")
 	}
 	if err := jpa.CheckJSONEscapes(w.JSONEscapes); err != nil {
 		return nil, err
@@ -158,6 +163,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		}
 		read.Hibernate6 = legacy
 		read.JSONEscapes = w.JSONEscapes
+		read.JVMDefaults = w.JVMDefaults
 		read.Profile = w.Profile
 		model.Reads[path] = read
 	}
@@ -209,7 +215,7 @@ func fields(e jpa.Entity) ([]string, error) {
 // validateView admits value slots only for the given model paths, each
 // with a measured escape table.
 func validateView(view *jpa.View, values map[string]bool) error {
-	if len(view.Parts) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil {
+	if len(view.Parts) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil || view.Messages["*"] == nil {
 		return fmt.Errorf("missing view parts or message bundle")
 	}
 	if err := validateEscapes(view); err != nil {

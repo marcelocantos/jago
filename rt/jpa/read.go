@@ -121,6 +121,9 @@ type Read struct {
 	Hibernate6 bool
 	// JSONEscapes is the witnessed Jackson string escape table.
 	JSONEscapes map[string]string
+	// JVMDefaults are the reference JVM's default locale, zone and charset,
+	// under which the witness measured and the oracle recorded.
+	JVMDefaults map[string]string
 	Route
 	Query, NullQuery, One, Many, CountQuery string
 }

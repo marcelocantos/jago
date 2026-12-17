@@ -117,14 +117,28 @@ final class ReadContract {
                 unsupported.add("property source "+source.getName());
                 continue;
             }
+            boolean relaxed=source instanceof org.springframework.core.env.SystemEnvironmentPropertySource;
             for (var key:enumerable.getPropertyNames()) {
-                String name=uniform(source instanceof org.springframework.core.env.SystemEnvironmentPropertySource?key.replace('_','.'):key);
+                // Name the key as it was written, so the owner can find it.
+                String written=(relaxed?key.replace('_','.'):key).toLowerCase(Locale.ROOT);
+                String name=uniform(written);
                 String bound=null;
                 if (exact.contains(name)) bound=name;
                 for (String map:maps) if (name.startsWith(map+".")) bound=map;
                 if (bound==null) continue;
-                var rule=PROPERTIES.get(bound);
-                if (rule==null || !rule.test(env.getProperty(key))) unsupported.add(bound.equals(name)?name:bound+".*");
+                String value=env.getProperty(key);
+                boolean ok;
+                if (bound.equals("spring.jpa.properties") && !relaxed) {
+                    // An entry is a Hibernate setting under its own name.
+                    var rule=HIBERNATE.get(key.substring(key.indexOf('.',key.indexOf("properties"))+1));
+                    ok=rule!=null && rule.test(value);
+                } else {
+                    var rule=PROPERTIES.get(bound);
+                    for (var entry:PROPERTIES.entrySet())
+                        if (rule==null && entry.getKey().endsWith(".") && name.startsWith(entry.getKey())) rule=entry.getValue();
+                    ok=rule!=null && rule.test(value);
+                }
+                if (!ok) unsupported.add(written);
             }
         }
         var settings=factory.getServiceRegistry().requireService(org.hibernate.engine.config.spi.ConfigurationService.class).getSettings();
@@ -150,8 +164,6 @@ final class ReadContract {
     static final Map<String,java.util.function.Predicate<String>> PROPERTIES=Map.ofEntries(
         // The generated binary connects with its own environment's settings.
         Map.entry("spring.datasource.url",ANY),Map.entry("spring.datasource.username",ANY),Map.entry("spring.datasource.password",ANY),
-        // Entries reach Hibernate and are checked among its merged settings.
-        Map.entry("spring.jpa.properties",ANY),
         Map.entry("spring.jpa.openinview",is("false")),
         Map.entry("spring.jpa.hibernate.ddlauto",is("none")),
         Map.entry("spring.jpa.hibernate.naming.physicalstrategy",is("org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl")),
@@ -168,6 +180,10 @@ final class ReadContract {
         // The witness reads each cache's built Caffeine policy and refuses
         // options it does not model, so the cache type and spec are measured.
         Map.entry("spring.cache.caffeine.spec",ANY),Map.entry("spring.cache.type",ANY),
+        // Every mapper, generator and serialization feature of the app's own
+        // mapper is checked against the defaults, and properties are found
+        // through its own introspection, so spring.jackson.* is measured.
+        Map.entry("spring.jackson.",ANY),
         // Logs only.
         Map.entry("logging.level",ANY),
         // Actuator endpoints answer under the default /actuator base path and

@@ -558,7 +558,7 @@ func TestRefuseUnsupported(t *testing.T) {
 		run(t, "", []string{"SPRING_DATA_WEB_PAGEABLE_DEFAULTPAGESIZE=5"}, 0, "../../internal/jparead/witness/run.sh", work, jar,
 			"--spring.profiles.active=postgres", "--spring.web.locale=fr", "--spring.web.locale-resolver=fixed")
 		why := run(t, "", nil, 1, cli, "jpa-read", "-witness", filepath.Join(work, "mapping.json"), "-paths", "/vets", "-out", filepath.Join(work, "out"), jar)
-		for _, key := range []string{"hibernate.order_by.default_null_ordering", "spring.web.locale,", "spring.web.localeresolver", "spring.data.web.pageable.defaultpagesize"} {
+		for _, key := range []string{"hibernate.order_by.default_null_ordering", "spring.web.locale,", "spring.web.locale-resolver", "spring.data.web.pageable.defaultpagesize"} {
 			if !strings.Contains(why, key) {
 				t.Errorf("%s not refused: %s", key, why)
 			}
@@ -791,7 +791,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 		}
 		result := journey{}
-		for _, scenario := range []string{"locale", "translated", "translated-edit"} {
+		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-odd"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
 			var rec struct {
 				HTTP []struct {
@@ -836,6 +836,10 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
 			t.Fatalf("JVM did not translate, retain and reset %s", scenario)
 		}
+	}
+	// Spring's parseLocale and the JDK's toLanguageTag on odd values.
+	if odd := want["translated-odd"]; odd[0].language != "und-DE" || odd[1].language != "zh-x-lvariant-TW" || odd[2].language != "und" || odd[3].language != "und" {
+		t.Fatalf("JVM locale tags changed: %v", odd)
 	}
 	translated := want["translated"]
 	if !maps.Equal(record("go-session", "go", "APP_GO", good), want) {

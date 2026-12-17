@@ -32,6 +32,10 @@ func TestModelledInterfaceWithOwnMembersIsNotFunctional(t *testing.T) {
 			"org/springframework/data/util/Streamable": {"java/lang/Iterable", "java/util/function/Supplier"},
 			"java/lang/Iterable":                       nil,
 			"java/util/function/Supplier":              nil,
+			"java/util/function/UnaryOperator":         {"java/util/function/Function"},
+			"java/util/function/BinaryOperator":        {"java/util/function/BiFunction"},
+			"java/util/function/Function":              nil,
+			"java/util/function/BiFunction":            nil,
 		},
 	}
 	if tr.samOf(page) != nil {
@@ -40,9 +44,13 @@ func TestModelledInterfaceWithOwnMembersIsNotFunctional(t *testing.T) {
 	if got := tr.repOf(&jtype{k: 'L', name: page}); got != rNamed {
 		t.Fatalf("Page is represented as %d, want rNamed (%d)", got, rNamed)
 	}
-	// The Go func types the packs model as functional interfaces stay so.
-	if tr.samOf("java/util/function/Supplier") == nil {
-		t.Fatal("Supplier is no longer functional")
+	// The Go func types the packs model as functional interfaces stay so,
+	// those that only add statics to an inherited functional method too
+	// (UnaryOperator.identity, BinaryOperator.minBy).
+	for _, n := range []string{"java/util/function/Supplier", "java/util/function/UnaryOperator", "java/util/function/BinaryOperator"} {
+		if tr.samOf(n) == nil {
+			t.Fatalf("%s is no longer functional", n)
+		}
 	}
 }
 

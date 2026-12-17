@@ -57,13 +57,15 @@ func (tr *translator) samOf(name string) *samInfo {
 				found = &samInfo{owner: n, name: k[:i], desc: k[i:], member: mt.Members[k]}
 				return
 			}
-			// A type that models methods of its own, none of them a
-			// functional method, has more than one abstract method
-			// (Spring Data's Page: getContent, getNumber, ... beside
-			// the Supplier.get of its Streamable ancestor), so what
-			// its supertypes make functional does not make it so.
+			// A type that models instance methods of its own, none of
+			// them a functional method, has more than one abstract
+			// method (Spring Data's Page: getContent, getNumber, ...
+			// beside the Supplier.get of its Streamable ancestor), so
+			// what its supertypes make functional does not make it so.
+			// An instance method is modelled as a bare Go method name;
+			// a static one (UnaryOperator.identity) is a Go expression.
 			for k, mm := range mt.Members {
-				if !strings.HasPrefix(k, "lambda:") && !strings.HasPrefix(mm.Go, "$recv(") {
+				if strings.Contains(k, "(") && !strings.HasPrefix(k, "<") && isBareGoName(mm.Go) {
 					return
 				}
 			}
@@ -75,6 +77,21 @@ func (tr *translator) samOf(name string) *samInfo {
 	walk(name)
 	tr.samCache[name] = found
 	return found
+}
+
+// isBareGoName reports whether a model member's Go text is only a method
+// name, which is how the packs model a method called on the receiver.
+func isBareGoName(s string) bool {
+	if s == "" || strings.HasPrefix(s, "$") {
+		return false
+	}
+	for i, r := range s {
+		if r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || i > 0 && r >= '0' && r <= '9' {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // lookupCovariant finds, on the owner or a modelled supertype, the

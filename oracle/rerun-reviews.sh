@@ -131,6 +131,7 @@ t2)
 	# Expected: 1 where the review found the defect reported or T17 asks
 	# for it to be; 0 where the review named a limit that remains.
 	while read -r name stand ref want; do
+		[[ $name == \#* ]] && continue
 		replay "$out" "$name" "$stand" "$dir/ref-$ref" "$want" || ok=1
 	done <<-END
 		stock $fx/stand-jvm.yaml transfer-ok 0

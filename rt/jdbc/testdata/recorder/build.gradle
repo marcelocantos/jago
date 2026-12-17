@@ -28,7 +28,17 @@ repositories {
     mavenCentral()
 }
 
+// Libraries the model probe compiles against but the recorder does not
+// run with: the pack models jakarta.transaction.Transactional (read by
+// Spring's JtaTransactionAnnotationParser when it is on the class
+// path), whose API jar the recorder itself has no use for. The version
+// is the Boot BOM's.
+configurations {
+    probeOnly
+}
+
 dependencies {
+    probeOnly 'jakarta.transaction:jakarta.transaction-api'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     implementation 'com.fasterxml.jackson.core:jackson-databind'
     implementation 'org.postgresql:postgresql'
@@ -67,7 +77,8 @@ tasks.register('recordedVersions') {
 // recorded from.
 tasks.register('probeClasspath') {
     def cc = configurations.compileClasspath
+    def po = configurations.probeOnly
     doLast {
-        cc.files.each { println "@@classpath ${it.absolutePath}" }
+        (cc.files + po.files).unique().each { println "@@classpath ${it.absolutePath}" }
     }
 }

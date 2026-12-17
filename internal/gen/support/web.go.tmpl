@@ -462,9 +462,11 @@ func (w *jagoWeb) writer(returns string) (func(c *web.Ctx, v any), error) {
 			p, _ := v.(*web.ProblemDetail)
 			c.Problem(p)
 		}, nil
-	case jagoRaw(generic) == jagoEntity && jagoTypeArg(generic) == "org.springframework.http.ProblemDetail":
+	case jagoRaw(generic) == jagoEntity && (jagoTypeArg(generic) == "org.springframework.http.ProblemDetail" || jagoTypeArg(generic) == "java.lang.Void"):
 		// rt/web writes a ProblemDetail body itself (Ctx.Entity); the
-		// JSON dump does not describe it.
+		// JSON dump does not describe it. A ResponseEntity<Void> has no
+		// body to describe (rt/web README: nil type for a wildcard, Void
+		// or String); the dump has no java.lang.Void either.
 		return func(c *web.Ctx, v any) {
 			e, _ := v.(*web.ResponseEntity)
 			c.Entity(e, nil)

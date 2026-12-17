@@ -128,7 +128,7 @@ final class ReadContract {
         } else {
             annotations(c,RestController.class,org.springframework.stereotype.Controller.class,RequestMapping.class);
             annotations(method,GetMapping.class,ResponseBody.class,transaction);
-            for (var p:method.getParameters()) annotations(p,RequestParam.class);
+            for (var p:method.getParameters()) annotations(p,RequestParam.class,PathVariable.class);
         }
         check(method.getDeclaringClass()==c && java.lang.reflect.Modifier.isPublic(method.getModifiers())
             && !java.lang.reflect.Modifier.isStatic(method.getModifiers()),"unsupported receiver method");

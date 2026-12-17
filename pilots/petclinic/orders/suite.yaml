@@ -17,7 +17,7 @@ cases:
   - name: service-changed
     operation: GET /projects
     setup: &changed
-      - UPDATE tickets SET project = 'shipping' WHERE id = 501
+      - UPDATE tickets SET project = 'shipping', effort = -1, open = false WHERE id = 501
       - DELETE FROM labels WHERE ticket_id = 707
       - INSERT INTO labels VALUES (808,1)
     steps: *projects
@@ -32,3 +32,32 @@ cases:
     operation: GET /counts
     setup: *changed
     steps: *counts
+
+  - name: lookup
+    operation: GET /tickets/{number}
+    steps: &lookup
+      - request: {name: present, method: GET, path: '/tickets/501', expect: {status: 200}}
+      - request: {name: missing, method: GET, path: '/tickets/1111', expect: {status: 404}}
+  - name: lookup-changed
+    operation: GET /tickets/{number}
+    setup: *changed
+    steps: *lookup
+  - name: wide
+    operation: GET /effort/{hours}
+    steps: &wide
+      - request: {name: large, method: GET, path: '/effort/6000000000', expect: {status: 200}}
+      - request: {name: negative, method: GET, path: '/effort/-1', expect: {status: 200}}
+  - name: wide-changed
+    operation: GET /effort/{hours}
+    setup: *changed
+    steps: *wide
+  - name: status
+    operation: GET /status
+    steps: &status
+      - request: {name: active, method: GET, path: '/status?active=yes', expect: {status: 200}}
+      - request: {name: inactive, method: GET, path: '/status?active=0', expect: {status: 200}}
+      - request: {name: absent, method: GET, path: '/status', expect: {status: 200}}
+  - name: status-changed
+    operation: GET /status
+    setup: *changed
+    steps: *status

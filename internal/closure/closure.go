@@ -290,6 +290,7 @@ type walker struct {
 	cached                                                    bool
 	batchOwner, batchField                                    string
 	repo, call, controller, handler, caller, dispatch, denied string
+	optional                                                  bool
 	a                                                         *Analysis
 	seenM                                                     map[string]bool
 	seenC                                                     map[string]bool
@@ -316,6 +317,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			// JVM descriptors erase generic element types. Keep both
 			// mapped classes even when the return type is only List.
 			w.page = r.Kind == "page"
+			w.optional = r.Response == "of"
 			w.declared = r.Kind == "jpql"
 			w.cached = r.Cache != ""
 			w.enqueue(r.Root.ClassName, nil)
@@ -721,6 +723,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 
 // member follows a field or method reference.
 func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
+	if w.optional && !w.cross && at.Class == w.controller && at.Member == w.handler && ref.Owner == "org/springframework/http/ResponseEntity" && ref.Name == "of" && ref.Descriptor == "(Ljava/util/Optional;)Lorg/springframework/http/ResponseEntity;" {
+		return
+	}
 	if w.page && !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
 		return
 	}

@@ -132,7 +132,7 @@ public class ReadWitness {
 
     // Column and JSON property names are deliberately separate. The id is
     // decoded first even when a different property sorts before it.
-    record Column(String property, String sql, String json) {}
+    record Column(String property, String sql, String json,String type) {}
     record Entity(String className, String table, String alias, List<Column> columns, String transientFlag) {}
     record Relation(String role, String table, String alias, String ownerKey, String elementKey,
                     int batch, boolean lazy, Entity child, String json, String count, String sort) {}
@@ -167,7 +167,7 @@ public class ReadWitness {
             }
             var cols = new ArrayList<Column>();
             String id = entity.getIdentifierPropertyName();
-            cols.add(new Column(id,single(entity.getIdentifierColumnNames()),names.remove(id)));
+            cols.add(new Column(id,single(entity.getIdentifierColumnNames()),names.remove(id),Integer.class.getName()));
             for (String name : entity.getPropertyNames()) {
                 var t = entity.getPropertyType(name);
                 if (t.isCollectionType()) {
@@ -175,9 +175,9 @@ public class ReadWitness {
                     role = name;
                     continue;
                 }
-                require(t.getReturnedClass()==String.class && !t.isAssociationType(), "unsupported scalar "+name);
-                ReadContract.scalar(entity,name,String.class);
-                cols.add(new Column(name,single(entity.getPropertyColumnNames(name)),names.remove(name)));
+                require(Set.of(String.class,Integer.class,Long.class,Boolean.class).contains(t.getReturnedClass()) && !t.isAssociationType(), "unsupported scalar "+name);
+                ReadContract.scalar(entity,name,t.getReturnedClass());
+                cols.add(new Column(name,single(entity.getPropertyColumnNames(name)),names.remove(name),t.getReturnedClass().getName()));
             }
             require(names.isEmpty() && cols.stream().allMatch(c -> c.json!=null), "unmapped or hidden scalar");
             return new Entity(owner(type),entity.getRootTableName(), entity.getSqlAliasStem(),cols,flag);
@@ -248,7 +248,18 @@ public class ReadWitness {
         throw new UnsupportedOperationException("unmodelled detached access handler");
     }
 
-    record Param(String name,String type,boolean required) {}
+    record Param(String name,String type,boolean required,boolean path) {
+        static Param of(java.lang.reflect.Parameter p) {
+            var query=AnnotatedElementUtils.findMergedAnnotation(p,RequestParam.class);
+            var path=AnnotatedElementUtils.findMergedAnnotation(p,PathVariable.class);
+            require((path==null)!=(query==null) && (query==null || query.defaultValue().equals(ValueConstants.DEFAULT_NONE))
+                && (path==null || path.required()),"unsupported parameter");
+            String name=path==null?query.value():path.value();
+            if (name.isEmpty() && p.isNamePresent()) name=p.getName();
+            require(!name.isEmpty(),"unresolved parameter name");
+            return new Param(name,p.getType().getName(),path!=null || query.required(),path!=null);
+        }
+    }
     record Service(String className,String method,List<Integer> lookups,List<Integer> accesses,int missingStatus) {}
 
     // Accept only straight-line findById(...).orElseThrow() assignments,
@@ -302,7 +313,7 @@ public class ReadWitness {
     }
 
     record Route(String path, String controller, String handler, String repository, String call,
-        String kind, List<Param> params, Service service, String predicate, String order, boolean descending,
+        String kind, List<Param> params, Service service, String response, String predicate, String order, boolean descending,
         String wrapper, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
@@ -322,6 +333,19 @@ public class ReadWitness {
         var receiver=ReadContract.receiver(ctx,c,endpoint,false);
         boolean inside=receiver.transactional();
         var b=new Body(endpoint);
+        // Remove only an exact terminal ResponseEntity factory. The
+        // remaining instructions must still prove direct delegation.
+        String response="";
+        if (endpoint.getReturnType()==org.springframework.http.ResponseEntity.class) {
+            require(b.ops.size()>=2 && b.ops.get(b.ops.size()-2)==INVOKESTATIC && b.ops.getLast()==ARETURN,
+                "unsupported ResponseEntity body");
+            var factory=b.calls.removeLast();
+            String type="org/springframework/http/ResponseEntity";
+            if (factory.equals(new Call(type,"of","(Ljava/util/Optional;)L"+type+";"))) response="of";
+            else if (factory.equals(new Call(type,"ok","(Ljava/lang/Object;)L"+type+";"))) response="ok";
+            else throw new UnsupportedOperationException("unsupported ResponseEntity factory "+factory);
+            b.ops.remove(b.ops.size()-2);
+        }
         Service service=null;
         if (b.fields.size()==1 && b.ops.size()>=4 && b.ops.get(0)==ALOAD && b.ops.get(1)==GETFIELD
                 && b.ops.contains(INVOKEVIRTUAL) && !b.ops.contains(INVOKEINTERFACE)) {
@@ -338,12 +362,14 @@ public class ReadWitness {
             var invoke=b.calls.get(0);
             method=invoke.resolve(target);
             require(invoke.owner.equals(owner(target)) && Arrays.equals(method.getParameterTypes(),endpoint.getParameterTypes())
-                && method.getReturnType()==endpoint.getReturnType(),"unsupported service signature");
+                && (response.isEmpty()?method.getReturnType()==endpoint.getReturnType():
+                    response.equals("of")?method.getReturnType()==Optional.class:method.getReturnType()==List.class),"unsupported service signature");
             receiver=ReadContract.receiver(ctx,target,method,true);
             inside|=receiver.transactional();
             service=new Service(owner(target),key(method),List.of(),List.of(),0);
             b=new Body(method);
         }
+        boolean optional=response.equals("of");
         boolean multiple=service!=null && b.fields.size()>1;
         require(!multiple || inside,"multiple reads require a transaction");
         String wrapper="";
@@ -351,6 +377,7 @@ public class ReadWitness {
         boolean one=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ACONST_NULL,INVOKEVIRTUAL,CHECKCAST,ARETURN);
         boolean wrap=b.is(NEW,DUP,INVOKESPECIAL,ASTORE,ALOAD,INVOKEVIRTUAL,ALOAD,GETFIELD,INVOKEINTERFACE,INVOKEINTERFACE,POP,ALOAD,ARETURN);
         boolean page=b.is(ALOAD,GETFIELD,ILOAD,ILOAD,INVOKESTATIC,INVOKEINTERFACE,ARETURN);
+        require(response.isEmpty() || !(multiple || size || one || page || wrap),"unsupported ResponseEntity projection");
         if (page) {
             require(b.vars.equals(List.of(0,1,2)) && Arrays.equals(method.getParameterTypes(),new Class<?>[]{int.class,int.class})
                 && b.calls.get(0).equals(new Call("org/springframework/data/domain/PageRequest","of",
@@ -443,14 +470,10 @@ public class ReadWitness {
         require(cache.isEmpty() || cacheAdvice, "inactive cache advice");
         String kind, predicate="", order="";
         var params=new ArrayList<Param>();
-        for (var p:endpoint.getParameters()) {
-            var arg=AnnotatedElementUtils.findMergedAnnotation(p,RequestParam.class);
-            require(arg!=null && !arg.value().isEmpty() && arg.defaultValue().equals(ValueConstants.DEFAULT_NONE),"unsupported parameter");
-            params.add(new Param(arg.value(),p.getType().getName(),arg.required()));
-        }
+        for (var p:endpoint.getParameters()) params.add(Param.of(p));
         boolean required=params.stream().allMatch(Param::required),descending=false;
         if (declared) {
-            require(!page && !size && !one && !wrap && required && m.getReturnType()==List.class
+            require(!optional && !page && !size && !one && !wrap && required && m.getReturnType()==List.class
                 && info.isQueryMethod(m) && m.getParameterCount()==1 && m.getParameterTypes()[0]==String.class
                 && method.getParameterTypes()[0]==String.class, "unsupported declared query signature");
             var read=DeclaredRead.resolve(factory,m,model.type);
@@ -464,24 +487,24 @@ public class ReadWitness {
             require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct")
                 && json.directPages(),"unsupported page serialization");
             kind="page";
-        } else if (one || size || multiple) {
+        } else if (one || size || multiple || optional) {
             require(info.isBaseClassMethod(m) && key(m).equals("findById(Ljava/lang/Object;)Ljava/util/Optional;")
-                && (multiple || b.types.equals(List.of(owner(model.type)))) && method.getParameterTypes()[0]==Integer.class && required
+                && (multiple || optional || b.types.equals(List.of(owner(model.type)))) && method.getParameterTypes()[0]==Integer.class && required
                 && (rel==null || rel.lazy), "unsupported identifier lookup or eager join");
             kind="id";
             if (size) {
                 require(rel!=null && b.calls.get(1).equals(new Call("java/util/Optional","orElseThrow","()Ljava/lang/Object;"))
                     && b.calls.get(3).equals(new Call("java/util/Set","size","()I")), "unsupported lazy access");
                 model.source(b.calls.get(2));
-            } else if (!multiple) require(b.calls.get(1).equals(new Call("java/util/Optional","orElse","(Ljava/lang/Object;)Ljava/lang/Object;")),
+            } else if (!multiple && !optional) require(b.calls.get(1).equals(new Call("java/util/Optional","orElse","(Ljava/lang/Object;)Ljava/lang/Object;")),
                 "unsupported Optional adaptation");
         } else {
             require(m.getReturnType()==List.class || m.getReturnType()==Collection.class,"unsupported result type");
             if (m.getName().equals("findAll") && m.getParameterCount()==0 && info.isBaseClassMethod(m)) {
                 kind="all";
             } else {
-                require(derived && info.isQueryMethod(m) && m.getParameterCount()==1 && m.getParameterTypes()[0]==String.class
-                    && method.getParameterTypes()[0]==String.class,"expected single text PartTree argument");
+                require(derived && info.isQueryMethod(m) && m.getParameterCount()==1 && m.getParameterTypes()[0]==method.getParameterTypes()[0],
+                    "expected one matching scalar PartTree argument");
                 var tree=new PartTree(m.getName(),model.type);
                 var parts=tree.getParts().toList();
                 require(!tree.isDistinct() && !tree.isCountProjection() && !tree.isExistsProjection() && !tree.isDelete()
@@ -490,13 +513,15 @@ public class ReadWitness {
                     "unsupported derived predicate or sort");
                 kind="derived";
                 predicate=parts.get(0).getProperty().toDotPath();
+                require(model.entity.getPropertyType(predicate).getReturnedClass()==m.getParameterTypes()[0],
+                    "predicate argument does not match attribute");
                 for (var sort:tree.getSort()) {
                     order=sort.getProperty();
                     descending=sort.isDescending();
                 }
             }
         }
-        return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,
+        return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
             predicate,order,descending,wrapper,size,inside,size && !inside?failure(c):null,cache,entity,rel);
     }
 

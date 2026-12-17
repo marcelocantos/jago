@@ -15,9 +15,9 @@ func TestDerivedMapping(t *testing.T) {
 		Call: "findByCodeOrderByLabelDesc(Ljava/lang/String;)Ljava/util/List;", Kind: "derived",
 		Params: []jpa.Param{{Name: "q", Type: "java.lang.String"}}, Predicate: "code", Order: "label", Descending: true,
 		Root: jpa.Entity{Table: "stock", Alias: "x", Columns: []jpa.Column{
-			{Property: "id", SQL: "inventory_no", JSON: "number"},
-			{Property: "code", SQL: "sku", JSON: "code"},
-			{Property: "label", SQL: "description", JSON: "title"},
+			{Property: "id", Type: "java.lang.Integer", SQL: "inventory_no", JSON: "number"},
+			{Property: "code", Type: "java.lang.String", SQL: "sku", JSON: "code"},
+			{Property: "label", Type: "java.lang.String", SQL: "description", JSON: "title"},
 		}}}
 	plan, err := resolve(r)
 	if err != nil {
@@ -54,7 +54,7 @@ func TestServiceSequence(t *testing.T) {
 	arg := jpa.Param{Name: "a", Type: "java.lang.Integer", Required: true}
 	other := arg
 	other.Name = "b"
-	entity := jpa.Entity{Table: "rows", Alias: "r", Columns: []jpa.Column{{Property: "id", SQL: "id", JSON: "id"}}}
+	entity := jpa.Entity{Table: "rows", Alias: "r", Columns: []jpa.Column{{Property: "id", Type: "java.lang.Integer", SQL: "id", JSON: "id"}}}
 	r := jpa.Route{Controller: "demo/Search", Handler: "get", Path: "/read", Repository: "demo/Rows", Call: "findById(Ljava/lang/Object;)Ljava/util/Optional;", Kind: "id", Inside: true, Params: []jpa.Param{arg, other}, Service: svc, Root: entity, Relation: &jpa.Relation{Role: "demo.Row.links", Table: "links", Alias: "l", OwnerKey: "left_id", ElementKey: "right_id", Batch: 1, Lazy: true, Child: entity}}
 	if _, err := resolve(r); err != nil {
 		t.Fatal(err)

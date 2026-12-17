@@ -18,8 +18,8 @@ import (
 )
 
 // The generator resolves physical and JSON names independently. The
-// first column is the integer identifier. Other slots are nullable text.
-type Column struct{ Property, SQL, JSON string }
+// first column is the integer identifier. Other slots are nullable scalars.
+type Column struct{ Property, SQL, JSON, Type string }
 type Entity struct {
 	ClassName, Table, Alias string
 	Columns                 []Column
@@ -43,13 +43,13 @@ type Service struct {
 }
 
 type Param struct {
-	Name, Type string
-	Required   bool
+	Name, Type     string
+	Required, Path bool
 }
 
 type Route struct {
 	Path, Controller, Handler, Repository, Call string
-	Kind                                        string
+	Kind, Response                              string
 	Params                                      []Param
 	Service                                     *Service
 	Predicate, Order                            string
@@ -84,11 +84,24 @@ func decode(rs *jdbc.ResultSet, e Entity, offset int32) (int32, object) {
 		value[e.TransientFlag] = false
 	}
 	for i, c := range e.Columns[1:] {
-		s := rs.GetString(offset + 1 + int32(i))
+		index := offset + 1 + int32(i)
+		var scalar any
+		switch c.Type {
+		case "java.lang.String":
+			scalar = rs.GetString(index)
+		case "java.lang.Integer":
+			scalar = rs.GetInt(index)
+		case "java.lang.Long":
+			scalar = rs.GetLong(index)
+		case "java.lang.Boolean":
+			scalar = rs.GetBoolean(index)
+		default:
+			panic("unresolved column type")
+		}
 		if rs.WasNull() {
 			value[c.JSON] = nil
 		} else {
-			value[c.JSON] = s
+			value[c.JSON] = scalar
 		}
 	}
 	return id, value
@@ -206,12 +219,6 @@ func (r *repository) execute(th *java.Thread, args []any, page pageRequest) any 
 		return total
 	}
 	var id int32
-	var arg *string
-	if len(args) > 0 && args[0] != nil {
-		if text, ok := args[0].(string); ok {
-			arg = &text
-		}
-	}
 	sql := r.Query
 	var bind jdbc.PreparedStatementSetter
 	switch r.Kind {
@@ -224,12 +231,25 @@ func (r *repository) execute(th *java.Thread, args []any, page pageRequest) any 
 		id = args[0].(int32)
 		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }
 	case "jpql":
-		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, *arg) }
+		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, args[0].(string)) }
 	case "derived":
-		if arg == nil {
+		if args[0] == nil {
 			sql = r.NullQuery
 		} else {
-			bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, *arg) }
+			bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) {
+				switch value := args[0].(type) {
+				case string:
+					ps.SetString(1, value)
+				case int32:
+					ps.SetInt(1, value)
+				case int64:
+					ps.SetLong(1, value)
+				case bool:
+					ps.SetBoolean(1, value)
+				default:
+					panic("unresolved predicate type")
+				}
+			}
 		}
 	}
 	var keys []int32
@@ -312,15 +332,30 @@ func respond(w http.ResponseWriter, status int, result any) {
 	}
 }
 
+var converters = map[string]*web.Converter{
+	"java.lang.String": web.String, "java.lang.Integer": web.IntBox,
+	"java.lang.Long": web.LongBox, "java.lang.Boolean": web.BoolBox, "int": web.Int,
+}
+
 func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 	// Let MVC handle binding exceptions before entering a transaction.
 	args := make([]any, len(r.Params))
 	for i, p := range r.Params {
 		param := web.Param{Name: p.Name, Type: p.Type, Required: p.Required}
-		conv := map[string]*web.Converter{"java.lang.String": web.String, "java.lang.Integer": web.IntBox, "int": web.Int}[p.Type]
-		arg := web.RequestParam(c, &param, conv)
-		if value, ok := arg.(*int32); ok {
-			arg = *value
+		conv := converters[p.Type]
+		var arg any
+		if p.Path {
+			arg = web.PathVariable(c, &param, conv)
+		} else {
+			arg = web.RequestParam(c, &param, conv)
+		}
+		switch v := arg.(type) {
+		case *int32:
+			arg = *v
+		case *int64:
+			arg = *v
+		case *bool:
+			arg = *v
 		}
 		args[i] = arg
 	}
@@ -353,6 +388,10 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		}
 	}
 	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), args, page)
+	if r.Response == "of" && value == nil {
+		respond(w, http.StatusNotFound, nil)
+		return
+	}
 	if r.Wrapper != "" {
 		value = object{r.Wrapper: value}
 	}

@@ -10,6 +10,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,12 +24,16 @@ public class Orders {
 class Ticket {
     @Id Integer id;
     String project;
+    Long effort;
+    Boolean open;
     @ManyToMany(fetch=FetchType.LAZY)
     @JoinTable(name="labels", joinColumns=@JoinColumn(name="ticket_id"),
         inverseJoinColumns=@JoinColumn(name="tag_id"))
     Set<Tag> tags;
 
     public Integer getId() { return id; }
+    public Long getEffort() { return effort; }
+    public Boolean getOpen() { return open; }
     public String getProject() { return project; }
     @JsonIgnore public Set<Tag> getTags() { return tags; }
 }
@@ -43,6 +48,8 @@ class Tag {
 }
 
 interface Tickets extends JpaRepository<Ticket,Integer> {
+    List<Ticket> findByOpenOrderById(Boolean open);
+    List<Ticket> findByEffortOrderById(Long effort);
     List<Ticket> findByProjectOrderByIdDesc(String project);
 }
 
@@ -55,6 +62,10 @@ class TicketService {
     public List<Ticket> forProject(String project) {
         return tickets.findByProjectOrderByIdDesc(project);
     }
+
+    public Optional<Ticket> lookup(Integer number) { return tickets.findById(number); }
+    public List<Ticket> byEffort(Long hours) { return tickets.findByEffortOrderById(hours); }
+    public List<Ticket> byStatus(Boolean active) { return tickets.findByOpenOrderById(active); }
 
     public int tagCount(Integer first, Integer second) {
         Ticket a = tickets.findById(first).orElseThrow();
@@ -76,6 +87,21 @@ class TicketController {
     @GetMapping("/counts")
     public int counts(@RequestParam("a") Integer first, @RequestParam("b") Integer second) {
         return service.tagCount(first, second);
+    }
+
+    @GetMapping("/tickets/{number}")
+    public ResponseEntity<Ticket> lookup(@PathVariable(name="number") Integer id) {
+        return ResponseEntity.of(service.lookup(id));
+    }
+
+    @GetMapping("/effort/{hours}")
+    public ResponseEntity<List<Ticket>> effort(@PathVariable Long hours) {
+        return ResponseEntity.ok(service.byEffort(hours));
+    }
+
+    @GetMapping("/status")
+    public List<Ticket> status(@RequestParam(name="active", required=false) Boolean active) {
+        return service.byStatus(active);
     }
 
     @ExceptionHandler(NoSuchElementException.class)

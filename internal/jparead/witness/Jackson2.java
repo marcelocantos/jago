@@ -37,9 +37,11 @@ class JsonProperties {
                 "Spring Data Geo Mixins","org.springframework.data.web.config.SpringDataJacksonConfiguration$PageModule")
                 .contains(module),"unsupported Jackson module "+module);
         }
-        for (var t0:List.of(type,String.class,Integer.class)) {
+        for (var t0:List.of(type,String.class,Integer.class,Boolean.class,Long.class)) {
             var actual=provider.findValueSerializer(t0).getClass().getName();
             String expected=t0==String.class?"std.StringSerializer":
+                t0==Boolean.class?"std.BooleanSerializer":
+                t0==Long.class?"std.NumberSerializers$LongSerializer":
                 t0==Integer.class?"std.NumberSerializers$IntegerSerializer":"BeanSerializer";
             ReadWitness.require(actual.equals("com.fasterxml.jackson.databind.ser."+expected),
                 "unsupported Jackson serializer "+actual);

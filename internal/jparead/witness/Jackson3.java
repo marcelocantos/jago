@@ -34,9 +34,11 @@ class JsonProperties {
                 "org.springframework.boot.jackson.JacksonMixinModule","org.springframework.boot.jackson.JacksonComponentModule")
                 .contains(module),"unsupported Jackson module "+module);
         }
-        for (var t0:List.of(type,String.class,Integer.class)) {
+        for (var t0:List.of(type,String.class,Integer.class,Boolean.class,Long.class)) {
             var actual=provider.findValueSerializer(t0).getClass().getName();
             String expected=t0==String.class?"jdk.StringSerializer":
+                t0==Boolean.class?"jdk.BooleanSerializer":
+                t0==Long.class?"jdk.NumberSerializers$LongSerializer":
                 t0==Integer.class?"jdk.NumberSerializers$IntegerSerializer":"BeanSerializer";
             ReadWitness.require(actual.equals("tools.jackson.databind.ser."+expected)
                 || t0==type && actual.equals("tools.jackson.databind.ser.UnrolledBeanSerializer"),

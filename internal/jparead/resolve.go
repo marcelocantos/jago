@@ -117,6 +117,23 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 
 const pageCall = "findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;"
 
+var variableName = regexp.MustCompile("^[a-zA-Z_][a-zA-Z0-9_]*$")
+
+func routePath(r jpa.Route) bool {
+	path := r.Path
+	for _, p := range r.Params {
+		if !p.Path {
+			continue
+		}
+		token := "{" + p.Name + "}"
+		if !p.Required || !variableName.MatchString(p.Name) || strings.Count(path, token) != 1 || !slices.Contains(strings.Split(path, "/"), token) {
+			return false
+		}
+		path = strings.Replace(path, token, "x", 1)
+	}
+	return fixedPath.MatchString(path) && path != "/_jago/ready"
+}
+
 var fixedPath = regexp.MustCompile("^/[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$")
 
 func fields(e jpa.Entity) ([]string, error) {
@@ -129,6 +146,9 @@ func fields(e jpa.Entity) ([]string, error) {
 		if c.Property == "" || seen[c.JSON] {
 			return nil, fmt.Errorf("missing or duplicate property %q", c.JSON)
 		}
+		if (i == 0 && c.Type != "java.lang.Integer") || (c.Type != "java.lang.Integer" && c.Type != "java.lang.Long" && c.Type != "java.lang.Boolean" && c.Type != "java.lang.String") {
+			return nil, fmt.Errorf("unsupported scalar type %q", c.Type)
+		}
 		seen[c.JSON] = true
 		if i > 0 {
 			cols = append(cols, c.SQL)
@@ -139,7 +159,7 @@ func fields(e jpa.Entity) ([]string, error) {
 
 func resolve(r jpa.Route) (jpa.Read, error) {
 	var empty jpa.Read
-	if !fixedPath.MatchString(r.Path) || r.Path == "/_jago/ready" || r.Controller == "" || r.Handler == "" || r.Repository == "" || r.Call == "" {
+	if !routePath(r) || r.Controller == "" || r.Handler == "" || r.Repository == "" || r.Call == "" {
 		return empty, fmt.Errorf("not a fixed GET with a repository receiver")
 	}
 	cols, err := fields(r.Root)
@@ -183,6 +203,9 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		}
 		seen[p.Name] = true
 	}
+	if r.Response != "" && (r.Wrapper != "" || r.Size || !(r.Response == "of" && r.Kind == "id" || r.Response == "ok" && (r.Kind == "derived" || r.Kind == "jpql" || r.Kind == "all"))) {
+		return empty, fmt.Errorf("unsupported ResponseEntity adaptation")
+	}
 	multi := false
 	if svc := r.Service; svc != nil {
 		multi = len(svc.Lookups) > 0
@@ -190,7 +213,7 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			return empty, fmt.Errorf("invalid service delegation")
 		}
 		if multi {
-			if svc.MissingStatus < 400 || svc.MissingStatus >= 500 || len(svc.Lookups) < 2 || r.Kind != "id" || r.Size || !r.Inside || r.Relation == nil || !r.Relation.Lazy || r.Relation.Batch != 1 {
+			if r.Response != "" || svc.MissingStatus < 400 || svc.MissingStatus >= 500 || len(svc.Lookups) < 2 || r.Kind != "id" || r.Size || !r.Inside || r.Relation == nil || !r.Relation.Lazy || r.Relation.Batch != 1 {
 				return empty, fmt.Errorf("unsupported service sequence")
 			}
 			for _, index := range svc.Lookups {
@@ -222,18 +245,19 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		}
 		out.Query += " where " + alias + m.RootID + "=?"
 	case "derived", "jpql":
-		if len(r.Params) != 1 || r.Params[0].Type != "java.lang.String" {
+		if len(r.Params) != 1 {
 			return empty, fmt.Errorf("unsupported scalar binding")
 		}
 		if r.Kind == "jpql" && (!r.Params[0].Required || !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;")) {
 			return empty, fmt.Errorf("unsupported declared query signature")
 		}
-		if !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/List;") && !strings.HasSuffix(r.Call, "(Ljava/lang/String;)Ljava/util/Collection;") {
+		desc := "(L" + strings.ReplaceAll(r.Params[0].Type, ".", "/") + ";)"
+		if !strings.HasSuffix(r.Call, desc+"Ljava/util/List;") && !strings.HasSuffix(r.Call, desc+"Ljava/util/Collection;") {
 			return empty, fmt.Errorf("unsupported derived signature")
 		}
 		scalar := func(property string) string {
 			for _, c := range r.Root.Columns {
-				if c.Property == property {
+				if c.Property == property && (property != r.Predicate || c.Type == r.Params[0].Type) {
 					return alias + c.SQL
 				}
 			}
@@ -305,6 +329,15 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 			return calls == want
 		}
 		return false
+	}
+	if r.Response != "" {
+		method := "of(Ljava/util/Optional;)Lorg/springframework/http/ResponseEntity;"
+		if r.Response == "ok" {
+			method = "ok(Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;"
+		}
+		if !exact(r.Controller, r.Handler, "org/springframework/http/ResponseEntity", method, classfile.OpInvokestatic, 1) {
+			return fmt.Errorf("response invocation mismatch")
+		}
 	}
 	caller, dispatch, want := r.Controller, r.Handler, 1
 	if svc := r.Service; svc != nil {

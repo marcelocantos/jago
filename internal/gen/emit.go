@@ -1119,12 +1119,10 @@ func jagoRecover(name string, err *error) {
 func jagoValue[T any](env *config.Environment, expr string) T {
 	var text string
 	var err error
-	if expr == "#{servletContext.contextPath}" {
-		// ServletContext.getContextPath(), recorded from Tomcat for the
-		// root redirect. Every other SpEL expression is refused before
-		// this function is emitted.
-		raw, _ := env.Get("server.servlet.context-path")
-		text = web.ServletContextPath(raw)
+	if sp, ok := web.ResolveSpEL(env, expr); ok {
+		// A SpEL expression the pack supports (the generator refuses
+		// every other before this function is emitted).
+		text = sp
 	} else {
 		text, err = jagoResolve(env, expr)
 		if err != nil {

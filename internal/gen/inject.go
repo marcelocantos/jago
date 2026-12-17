@@ -12,6 +12,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/spring"
+	"github.com/marcelocantos/jago/rt/web"
 )
 
 // Injection kinds.
@@ -75,7 +76,7 @@ func injectionOf(ix *spring.Index, where, name, desc, sig string, anns []*classf
 		in.Kind = InjectValue
 		in.Placeholder = v.Attrs.String("value")
 		in.Type = desc
-		if strings.Contains(in.Placeholder, "#{") && in.Placeholder != "#{servletContext.contextPath}" {
+		if strings.Contains(in.Placeholder, "#{") && !web.SpELSupported(in.Placeholder) {
 			return in, Unsupported{where, "@Value with a SpEL expression: " + in.Placeholder}
 		}
 		return in, nil

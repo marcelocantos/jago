@@ -443,7 +443,14 @@ public class Record {
             HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
             HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/petclinic/")).GET().build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            o.append("  \"redirect\": {\"contextPath\": ").append(q(contextPath));
+            // The expression the application itself injects, read off its
+            // controller, and the value it is configured with.
+            String expression = Class.forName("org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1")
+                    .getDeclaredField("servletContextPath")
+                    .getAnnotation(org.springframework.beans.factory.annotation.Value.class).value();
+            o.append("  \"redirect\": {\"expression\": ").append(q(expression));
+            o.append(", \"configured\": ").append(q("/petclinic/"));
+            o.append(", \"contextPath\": ").append(q(contextPath));
             o.append(", \"status\": ").append(response.statusCode());
             o.append(", \"location\": ").append(q(response.headers().firstValue("location").orElse("")));
             o.append(", \"bound\": \"127.0.0.1\"}");

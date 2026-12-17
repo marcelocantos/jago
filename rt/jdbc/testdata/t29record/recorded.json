@@ -572,5 +572,5 @@
   ],
   "pageContent": {"afterSourceGrew": 2, "add": "java.lang.UnsupportedOperationException"},
   "jackson": {"modules": ["org.openapitools.jackson.nullable.JsonNullableJackson3Module", "org.springframework.boot.jackson.JacksonMixinModule", "org.springframework.boot.jackson.JacksonComponentModule"], "vetJson": "{\"firstName\":\"James\",\"id\":7,\"lastName\":\"Carter\",\"specialties\":[{\"id\":1,\"name\":\"radiology\"},{\"id\":2,\"name\":\"surgery\"}]}", "vetRoundTrip": "{\"firstName\":\"James\",\"id\":7,\"lastName\":\"Carter\",\"specialties\":[{\"id\":1,\"name\":\"radiology\"},{\"id\":2,\"name\":\"surgery\"}]}", "jaxbModuleOnClassPath": false},
-  "redirect": {"contextPath": "/petclinic", "status": 302, "location": "/petclinic/swagger-ui/index.html", "bound": "127.0.0.1"}
+  "redirect": {"expression": "#{servletContext.contextPath}", "configured": "/petclinic/", "contextPath": "/petclinic", "status": 302, "location": "/petclinic/swagger-ui/index.html", "bound": "127.0.0.1"}
 }

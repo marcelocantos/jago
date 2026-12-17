@@ -170,3 +170,25 @@ func TestHousekeepingStaysNarrowAtStartup(t *testing.T) {
 		}
 	}
 }
+
+// TestQuotedCommentHidesNothing (D55): the 17 December review's two
+// statements, a write and a read each behind a comment that holds a
+// quote, are compared, whether alone or batched after a driver question.
+func TestQuotedCommentHidesNothing(t *testing.T) {
+	n, errs := DeriveNoise(exact(fixture(id1, ts1)), []*model.Case{exact(fixture(id2, ts2)), exact(fixture(id3, ts3))}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	for _, sql := range []string{
+		"-- it's fine\ninsert into accounts(secret) values (1)",
+		"select current_catalog;\n-- it's fine\nselect secret from accounts",
+		"-- it's fine\nselect secret from accounts", // its second part, as the proxy splits it
+		"/* it's */ select secret from accounts",
+		"-- $$\nselect secret from accounts",
+	} {
+		rep := CompareCase(exact(fixture(id1, ts1)), withStatement(exact(fixture(id4, ts4)), sql), n, opts)
+		if rep.Result != model.ResultFail || rep.Differences[0].Channel != model.ChanSQL {
+			t.Errorf("%q must be compared: %s %+v", sql, rep.Result, rep.Differences)
+		}
+	}
+}

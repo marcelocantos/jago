@@ -429,6 +429,10 @@ func (cc *caseCheck) leniencies(repeated bool) []model.Leniency {
 		default:
 			l.Check = "only its kind (" + e.Class + ")"
 			l.Residual = "any value of that kind passes"
+			if len(e.Fixed) > 0 {
+				l.Check = fmt.Sprintf("its kind and its constant parts %q (D56)", e.Fixed)
+				l.Residual = "the parts that varied may take any value of their kind (digits or not)"
+			}
 		}
 		if !checked {
 			l.Check = "not reached in this comparison (the item differed or was absent); " + l.Check

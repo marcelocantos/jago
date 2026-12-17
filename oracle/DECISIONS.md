@@ -1556,3 +1556,76 @@ first on its body's layout (an extra key), its value difference behind
 it. Wall time under a load average of 25 to 80: about 500 s per 26-case
 variant replay (D40 measured 3.5 to 4 s a case unloaded), and the 36
 variant jars built one after another in about 15 minutes.
+
+## D55. Housekeeping is a positive, exact form (17 December 2026)
+
+**Fault** (the independent review of D50–D54). A statement was set
+aside as housekeeping when nothing was left after a hand-written
+stripper removed its string literals and then its comments. The
+stripper took a quote inside a `--` comment for the start of a string
+and removed everything after it, so `-- it's fine` followed by any
+insert or read became "empty" and was never compared, alone or as the
+second statement of a batch after `select current_catalog`. The class:
+any place where that stripper read text differently from PostgreSQL (a
+quote in a comment, a line ended by `\r`, `$$` bodies, `E''` strings,
+nested comments) could hide a statement, because the decision rested on
+the absence of text, not on its presence.
+
+**Rule.** A statement is housekeeping only by a positive, exact match:
+the empty query, or an allowlisted form (D35, D42, D51). "Empty" is
+decided by PostgreSQL's own lexical rules (`scan.l`): only white space
+(space, tab, newline, carriage return, form feed, vertical tab) and
+comments, with `--` running to the end of the line whatever it holds and
+`/* */` nesting; an unterminated comment is not empty, it is compared. A
+driver `SET` is exact too: the setting, `=` or `TO`, and one literal
+value, nothing after it. One scanner (`scanSQL`) finds comments and
+quoted tokens for both the classifier and `SplitStatements`: `'…'` with
+doubled quotes, `E'…'` (after a lone E) with backslash escapes, `"…"`,
+and `$tag$…$tag$` where `$` does not continue a word or start a
+parameter; a quote or comment marker inside any of these opens nothing.
+What the scanner strips now only tells a write from a read, and both are
+compared. A text holding several statements (a batch the server would
+refuse to prepare) is housekeeping only if every one is, and otherwise
+takes the strongest kind among them.
+
+**Tests.** `TestHousekeepingIsAnExactForm` (pgwire): the review's two
+statements, a carriage-return line end, comments holding quotes, `$$`
+and `E'\`, nested comments, unterminated comments, a statement batched
+after a driver question and a `SET` with anything after its value are
+all compared, three of them as writes; empty and comment-only queries
+(nested included), a batch of driver questions and the drivers' own
+`SET` forms stay housekeeping. `TestSplitStatementsReadsLikePostgreSQL`
+for the splitter. `TestQuotedCommentHidesNothing` (compare): each
+statement, added to a candidate, fails on SQL. On the classifier as it
+was (go test -overlay) the first two tests fail on 12 and 1 inputs, and
+the third passes a candidate holding `-- it's fine` before an insert or
+a read. The ten statement forms the 17 December PetClinic REST replay
+set aside (`replay-2026-12-17c.json`) are all still housekeeping.
+
+## D56. A varying word keeps its constant parts (17 December 2026)
+
+**Fault** (the same review). Since D52 a run of letters and digits is
+one token, so when `100px`, `200px` and `300px` were the reference
+values the whole token was learnt as varying and a candidate's `100em`
+passed: the varying digits carried the constant `px` along with them.
+
+**Rule.** A token stays whole, so a random id's shape is still not
+learnt (D52), but a varying word also records its parts (runs of digits
+and runs of other characters) when every reference run split it the
+same way and at least one part was the same in all: `fixed` in the
+noise entry, that part's text or `""` where it varied. A candidate's
+word must split into the same parts, keep every fixed part exactly, and
+keep every varying part digits or not as the reference's was. When the
+runs split differently (a random hex id) nothing is recorded and any
+word passes, as before. The report names the fixed parts in the
+leniency's check. Chance of a false alarm on a random id: its three
+reference values would have to split identically and share a part,
+negligible for the 32-character session ids seen so far, larger for
+short random words.
+
+**Tests.** `TestConstantPartOfAVaryingWordStaysCompared`: with those
+references, `150px`, `4000px` and `1px` pass; `100em`, `100PX`,
+`px100`, `100px2` and `abc` fail on HTTP. All five passed before the
+change. `TestRandomIdShapeIsNotLearnt` still passes unchanged.
+`TestFixedPartsAreNamedInTheReport`. Noise derived before this change
+lacks `fixed` and judges such words as before: derive it again.

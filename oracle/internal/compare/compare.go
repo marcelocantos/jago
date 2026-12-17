@@ -370,6 +370,9 @@ func (cc *caseCheck) leaf(entries []indexedEntry, a, c any, where string) (strin
 		if len(at) == 1 && (len(ct) != 1 || at[0].Class != ct[0].Class) {
 			return fmt.Sprintf("a generated %s became %q", at[0].Class, cs), false
 		}
+		if !keepsFixed(e.Fixed, as, cs) {
+			return fmt.Sprintf("a varying word's constant part changed: %q became %q", as, cs), false
+		}
 		return cc.noisy(ie, project.NormalizeLeaf(as), project.NormalizeLeaf(cs), where)
 	}
 	if !aok || !cok {
@@ -394,11 +397,36 @@ func (cc *caseCheck) leaf(entries []indexedEntry, a, c any, where string) (strin
 		if at[i].Class != ct[i].Class {
 			return fmt.Sprintf("a generated %s became a %s", at[i].Class, ct[i].Class), false
 		}
+		if !keepsFixed(ie.e.Fixed, at[i].Text, ct[i].Text) {
+			return fmt.Sprintf("a varying word's constant part changed: %q became %q", at[i].Text, ct[i].Text), false
+		}
 		if msg, ok := cc.noisy(ie, project.NormalizeToken(at[i]), project.NormalizeToken(ct[i]), fmt.Sprintf("%s#%d", where, i)); !ok {
 			return msg, false
 		}
 	}
 	return "", true
+}
+
+// keepsFixed checks a varying word against the parts every reference run
+// kept (D56): the same parts, each fixed one unchanged, each varying one
+// still digits or still not.
+func keepsFixed(fixed []string, ref, cand string) bool {
+	if len(fixed) == 0 {
+		return true
+	}
+	rs, cs := project.Segments(ref), project.Segments(cand)
+	if len(rs) != len(fixed) || len(cs) != len(fixed) {
+		return false
+	}
+	for i, f := range fixed {
+		if f != "" && cs[i] != f {
+			return false
+		}
+		if f == "" && project.IsDigit(rs[i][0]) != project.IsDigit(cs[i][0]) {
+			return false
+		}
+	}
+	return true
 }
 
 // noisy checks one varying value: correlation, and what can be checked

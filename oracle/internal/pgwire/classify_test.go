@@ -5,6 +5,7 @@ package pgwire
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -174,6 +175,86 @@ func TestDriverKeywordsQueryIsHousekeeping(t *testing.T) {
 	} {
 		if got := Classify(c.sql, "SELECT 1"); got != c.want {
 			t.Errorf("Classify(%.120q…) = %s, want %s", c.sql, got, c.want)
+		}
+	}
+}
+
+// TestHousekeepingIsAnExactForm (D55): a statement is set aside only when
+// it is, as PostgreSQL reads it, an empty query or one of the allowlisted
+// forms. Comments and quoting are read by PostgreSQL's rules (-- to the
+// end of the line whatever it holds, nested /* */, ” and E” strings,
+// $tag$ bodies); a statement that hides behind a quote or a comment the
+// classifier misreads is compared, as is anything batched after a driver
+// question. The first two inputs are the 17 December review's.
+func TestHousekeepingIsAnExactForm(t *testing.T) {
+	compared := []string{
+		"-- it's fine\ninsert into accounts(secret) values (1)",
+		"-- it's fine\nselect secret from accounts",
+		"-- it's fine\rselect secret from accounts",
+		"/* it's */ select secret from accounts",
+		"/* a /* it's */ b */ select secret from accounts",
+		"/* a /* b */ */ insert into accounts(secret) values (1)",
+		"-- $$\ninsert into accounts(secret) values (1)",
+		"-- E'\\\ninsert into accounts(secret) values (1)",
+		"/* \" */ select secret from accounts",
+		"select current_catalog; -- it's fine\nselect secret from accounts",
+		"select current_catalog; insert into accounts(secret) values (1)",
+		"select current_catalog -- it's fine\n; select secret from accounts",
+		"select 1; select secret from accounts",
+		"/* unterminated",
+		"/* a /* b */ still open",
+		"set application_name = 'x', secret",
+		"set extra_float_digits = 3 -- '\n, 4",
+	}
+	for _, sql := range compared {
+		if got := Classify(sql, ""); got == KindHousekeeping {
+			t.Errorf("Classify(%q) = housekeeping; it must be compared", sql)
+		}
+	}
+	for _, sql := range []string{
+		"-- it's fine\ninsert into accounts(secret) values (1)",
+		"/* a /* b */ */ insert into accounts(secret) values (1)",
+		"select current_catalog; insert into accounts(secret) values (1)",
+	} {
+		if got := Classify(sql, ""); got != KindWrite {
+			t.Errorf("Classify(%q) = %s, want write", sql, got)
+		}
+	}
+	for _, sql := range []string{
+		"",
+		" \t\n",
+		"-- it's only a comment",
+		"/* it's */ -- and \"another\"\n",
+		"/* a /* select secret from accounts */ b */",
+		"select current_catalog; select current_schema()",
+		"SET application_name = 'PostgreSQL JDBC Driver'",
+		"set extra_float_digits = 3",
+		"SET DateStyle TO 'ISO, MDY'",
+	} {
+		if got := Classify(sql, ""); got != KindHousekeeping {
+			t.Errorf("Classify(%q) = %s, want housekeeping", sql, got)
+		}
+	}
+}
+
+// TestSplitStatementsReadsLikePostgreSQL: a quote inside a comment opens
+// nothing, and a comment marker inside a string closes nothing.
+func TestSplitStatementsReadsLikePostgreSQL(t *testing.T) {
+	cases := map[string][]string{
+		"select current_catalog; -- it's fine\nselect secret from accounts": {"select current_catalog", "-- it's fine\nselect secret from accounts"},
+		"select '--'; select 2":                       {"select '--'", "select 2"},
+		"select '/*'; select 3":                       {"select '/*'", "select 3"},
+		"select $a$ ' $a$; select 4":                  {"select $a$ ' $a$", "select 4"},
+		"select x$a$; select 5":                       {"select x$a$", "select 5"},
+		`select "a""b;"; select 6`:                    {`select "a""b;"`, "select 6"},
+		"select U&'d\\0061t;'; select 7":              {"select U&'d\\0061t;'", "select 7"},
+		"select 1 -- ' ; \r; select 8":                {"select 1 -- ' ;", "select 8"},
+		"-- it's\n/* \" */ select current_catalog; ;": {"-- it's\n/* \" */ select current_catalog"},
+	}
+	for in, want := range cases {
+		got := SplitStatements(in)
+		if strings.Join(got, "\x00") != strings.Join(want, "\x00") {
+			t.Errorf("%q: %q, want %q", in, got, want)
 		}
 	}
 }

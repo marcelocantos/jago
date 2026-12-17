@@ -4,6 +4,7 @@
 package compare
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
@@ -48,4 +49,63 @@ func TestRandomIdShapeIsNotLearnt(t *testing.T) {
 			t.Errorf("%s must fail on http: %s %+v", name, rep.Result, rep.Differences)
 		}
 	}
+}
+
+// TestConstantPartOfAVaryingWordStaysCompared (D56): a word whose digits
+// vary while its letters stay ("100px", "200px", "300px") learns which
+// parts stay. A candidate that changes a constant part ("100em") fails;
+// one that changes only the varying digits passes. A random id, whose
+// parts fall differently in every run, still learns nothing (D52).
+func TestConstantPartOfAVaryingWordStaysCompared(t *testing.T) {
+	opts := opts
+	opts.AllResponseHeaders = true
+	with := func(c *model.Case, v string) *model.Case {
+		c.HTTP[1].Headers = map[string]string{"X-Unit": v}
+		return c
+	}
+	n, errs := DeriveNoise(with(exact(fixture(id1, ts1)), "100px"), []*model.Case{
+		with(exact(fixture(id2, ts2)), "200px"),
+		with(exact(fixture(id3, ts3)), "300px"),
+	}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	for _, v := range []string{"150px", "4000px", "1px"} {
+		if rep := CompareCase(with(exact(fixture(id1, ts1)), "100px"), with(exact(fixture(id4, ts4)), v), n, opts); rep.Result != model.ResultPass {
+			t.Errorf("%s: %s %+v", v, rep.Result, rep.Differences)
+		}
+	}
+	for _, v := range []string{"100em", "100PX", "px100", "100px2", "abc"} {
+		if rep := CompareCase(with(exact(fixture(id1, ts1)), "100px"), with(exact(fixture(id4, ts4)), v), n, opts); rep.Result != model.ResultFail || rep.Differences[0].Channel != model.ChanHTTP {
+			t.Errorf("%s must fail on http: %s %+v", v, rep.Result, rep.Differences)
+		}
+	}
+}
+
+// TestFixedPartsAreNamedInTheReport: the report says which parts of a
+// varying word were still compared.
+func TestFixedPartsAreNamedInTheReport(t *testing.T) {
+	opts := opts
+	opts.AllResponseHeaders = true
+	with := func(c *model.Case, v string) *model.Case {
+		c.HTTP[1].Headers = map[string]string{"X-Unit": v}
+		return c
+	}
+	n, errs := DeriveNoise(with(exact(fixture(id1, ts1)), "100px"), []*model.Case{
+		with(exact(fixture(id2, ts2)), "200px"),
+		with(exact(fixture(id3, ts3)), "300px"),
+	}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	rep := CompareCase(with(exact(fixture(id1, ts1)), "100px"), with(exact(fixture(id4, ts4)), "150px"), n, opts)
+	for _, l := range rep.Leniencies {
+		if strings.Contains(l.Path, "X-Unit") || strings.Contains(l.Path, "x-unit") {
+			if !strings.Contains(l.Check, `"px"`) {
+				t.Errorf("the report must name the constant part: %+v", l)
+			}
+			return
+		}
+	}
+	t.Errorf("no leniency for X-Unit: %+v", rep.Leniencies)
 }

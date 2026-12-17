@@ -42,7 +42,11 @@ const (
 // transaction instead).
 const driverSetting = `(?:extra_float_digits|application_name|client_encoding|datestyle|intervalstyle|bytea_output|client_min_messages)`
 
-var driverSettingRE = regexp.MustCompile(`(?i)^(?:reset ` + driverSetting + `$|set (?:session |local )?` + driverSetting + `(?: *=| to ))`)
+// A setting's value is one literal: a quoted string, a number or a word.
+// Anything else after it (a list, a comment, an expression) is compared.
+const settingValue = `(?:'(?:[^']|'')*'|[a-z0-9_.+-]+)`
+
+var driverSettingRE = regexp.MustCompile(`(?i)^(?:reset ` + driverSetting + `|set (?:session |local )?` + driverSetting + `(?: *= *| to )` + settingValue + `)$`)
 
 const transactionCharacteristic = `(?:isolation level (?:serializable|repeatable read|read committed|read uncommitted)|read (?:only|write))`
 
@@ -51,7 +55,6 @@ var transactionSettingRE = regexp.MustCompile(`(?i)^set (?:session characteristi
 var (
 	lockRE      = regexp.MustCompile(`(?i)\bfor\s+(no\s+key\s+update|update|key\s+share|share)\b`)
 	withWriteRE = regexp.MustCompile(`(?i)\b(insert|update|delete|merge)\b`)
-	commentRE   = regexp.MustCompile(`(?s)/\*.*?\*/|--[^\n]*`)
 )
 
 // These are complete query shapes, observed in driver/pool setup or
@@ -155,12 +158,23 @@ var validationQueryRE = regexp.MustCompile(`^select 1( as [a-z_][a-z0-9_]*)?$`)
 
 // Classify decides a statement's kind from its text and, when known, the
 // command tag the server returned.
+//
+// Housekeeping is decided only by a positive, exact match (D55): the
+// empty query, as PostgreSQL reads it, or an allowlisted form. Nothing
+// becomes housekeeping because text was stripped away; the stripping
+// below only tells a write from a read, and both are compared.
 func Classify(sql, tag string) Kind {
-	text := strings.TrimSpace(commentRE.ReplaceAllString(stripLiterals(sql), " "))
-	text = strings.TrimRight(text, "; \t\n")
-	if text == "" {
-		return KindHousekeeping
+	spans, ok := scanSQL(sql)
+	if ok && blank(sql, spans) {
+		return KindHousekeeping // an empty query: comments and white space only
 	}
+	if parts := SplitStatements(sql); len(parts) > 1 {
+		// Several statements in one text (a batch the server would refuse
+		// to prepare, or a classifier's caller that did not split): set
+		// aside only if every one is housekeeping, else the strongest.
+		return strongest(parts)
+	}
+	text := strings.Trim(skeleton(sql, spans), "; \t\n\r\f\v")
 	word := strings.ToUpper(firstWord(text))
 	switch word {
 	case "BEGIN", "START", "COMMIT", "END", "ROLLBACK", "ABORT", "SAVEPOINT", "RELEASE":
@@ -203,27 +217,152 @@ func Classify(sql, tag string) Kind {
 	return KindRead
 }
 
-// stripLiterals empties single-quoted string literals, so their contents
-// cannot look like keywords.
-func stripLiterals(sql string) string {
-	var b strings.Builder
-	in := false
-	for i := 0; i < len(sql); i++ {
-		ch := sql[i]
-		if ch == '\'' {
-			if in && i+1 < len(sql) && sql[i+1] == '\'' {
-				i++ // doubled quote inside a literal
-				continue
+// span is a comment or a quoted token (string, quoted identifier, dollar
+// body) found by scanSQL.
+type span struct {
+	start, end int // sql[start:end]
+	comment    bool
+}
+
+// scanSQL finds comments and quoted tokens by PostgreSQL's lexical rules
+// (src/backend/parser/scan.l, standard_conforming_strings on): -- runs
+// to the end of the line (\n or \r) whatever it holds; /* */ nests;
+// '…' doubles its quote, and after a lone E also escapes with a
+// backslash; "…" doubles its quote; $tag$…$tag$ (or $$) holds anything,
+// but $ inside a word or before a digit is not a quote. A quote or
+// comment marker inside one of these opens nothing. ok is false when a
+// comment or quoted token is still open at the end: the server would
+// refuse the text, and the caller must not take it as understood.
+func scanSQL(sql string) (spans []span, ok bool) {
+	n := len(sql)
+	for i := 0; i < n; i++ {
+		c := sql[i]
+		switch {
+		case c == '-' && i+1 < n && sql[i+1] == '-':
+			j := i + 2
+			for j < n && sql[j] != '\n' && sql[j] != '\r' {
+				j++
 			}
-			in = !in
-			b.WriteByte(ch)
-			continue
-		}
-		if !in {
-			b.WriteByte(ch)
+			spans = append(spans, span{i, j, true})
+			i = j - 1
+		case c == '/' && i+1 < n && sql[i+1] == '*':
+			depth, j := 1, i+2
+			for j < n && depth > 0 {
+				switch {
+				case j+1 < n && sql[j] == '/' && sql[j+1] == '*':
+					depth++
+					j += 2
+				case j+1 < n && sql[j] == '*' && sql[j+1] == '/':
+					depth--
+					j += 2
+				default:
+					j++
+				}
+			}
+			if depth > 0 {
+				return append(spans, span{i, n, true}), false
+			}
+			spans = append(spans, span{i, j, true})
+			i = j - 1
+		case c == '\'' || c == '"':
+			escapes := c == '\'' && i > 0 && (sql[i-1] == 'E' || sql[i-1] == 'e') && (i < 2 || !isIdent(sql[i-2]))
+			j := i + 1
+			closed := false
+			for j < n {
+				if escapes && sql[j] == '\\' {
+					j += 2
+					continue
+				}
+				if sql[j] == c {
+					if j+1 < n && sql[j+1] == c {
+						j += 2
+						continue
+					}
+					closed = true
+					j++
+					break
+				}
+				j++
+			}
+			if !closed {
+				return append(spans, span{i, n, false}), false
+			}
+			spans = append(spans, span{i, j, false})
+			i = j - 1
+		case c == '$' && (i == 0 || !isIdent(sql[i-1])):
+			j := i + 1
+			if j < n && sql[j] >= '0' && sql[j] <= '9' {
+				continue // a parameter, $1
+			}
+			for j < n && isIdent(sql[j]) && sql[j] != '$' {
+				j++
+			}
+			if j >= n || sql[j] != '$' {
+				continue // not a dollar quote; the server decides what it is
+			}
+			tag := sql[i : j+1]
+			k := strings.Index(sql[j+1:], tag)
+			if k < 0 {
+				return append(spans, span{i, n, false}), false
+			}
+			end := j + 1 + k + len(tag)
+			spans = append(spans, span{i, end, false})
+			i = end - 1
 		}
 	}
+	return spans, true
+}
+
+// blank reports whether sql holds only comments and PostgreSQL's white
+// space (space, tab, newline, carriage return, form feed, vertical tab).
+func blank(sql string, spans []span) bool {
+	at := 0
+	for _, sp := range spans {
+		if !sp.comment || !pgSpace(sql[at:sp.start]) {
+			return false
+		}
+		at = sp.end
+	}
+	return pgSpace(sql[at:])
+}
+
+func pgSpace(s string) bool {
+	return strings.Trim(s, " \t\n\r\f\v") == ""
+}
+
+// skeleton replaces each comment with a space and empties each quoted
+// token (keeping its quotes), so their contents cannot look like
+// keywords. It serves only to tell kinds of compared statement apart.
+func skeleton(sql string, spans []span) string {
+	var b strings.Builder
+	at := 0
+	for _, sp := range spans {
+		b.WriteString(sql[at:sp.start])
+		if sp.comment {
+			b.WriteByte(' ')
+		} else {
+			b.WriteString("''")
+		}
+		at = sp.end
+	}
+	b.WriteString(sql[at:])
 	return b.String()
+}
+
+// strongest classifies several statements as one: housekeeping only when
+// every one is, otherwise the kind that compares most.
+func strongest(parts []string) Kind {
+	rank := []Kind{KindWrite, KindDDL, KindLock, KindSession, KindRead, KindTx}
+	kinds := map[Kind]bool{}
+	for _, p := range parts {
+		kinds[Classify(p, "")] = true
+	}
+	for _, k := range rank {
+		if kinds[k] {
+			return k
+		}
+	}
+	return KindHousekeeping
 }
 
 // Normalize collapses runs of white space outside quoted text and strips
@@ -300,81 +439,28 @@ func CanonicalParams(st *Statement, describe Describer, cat pgval.Catalog) ([]st
 }
 
 // SplitStatements splits a simple-query string into its statements, the
-// way the server does: on semicolons outside quotes ('…' with ”
-// escapes, E'…' with backslash escapes, "…" identifiers, $tag$…$tag$
-// bodies) and comments (-- and nested /* */). Parts that hold only white
-// space or comments are dropped; the server answers nothing for them.
+// way the server does: on semicolons outside comments and quoted tokens,
+// as scanSQL finds them. Parts that hold only white space or comments are
+// dropped; the server answers nothing for them. Text after an unterminated
+// comment or quote stays in the last part.
 func SplitStatements(sql string) []string {
+	spans, _ := scanSQL(sql)
 	var out []string
 	start := 0
 	emit := func(end int) {
-		part := strings.TrimSpace(sql[start:end])
-		if strings.TrimSpace(commentRE.ReplaceAllString(part, " ")) != "" {
+		part := strings.Trim(sql[start:end], " \t\n\r\f\v")
+		if ps, ok := scanSQL(part); !(ok && blank(part, ps)) {
 			out = append(out, part)
 		}
 	}
+	next := 0
 	for i := 0; i < len(sql); i++ {
-		c := sql[i]
-		switch {
-		case c == '\'':
-			escapes := i > 0 && (sql[i-1] == 'E' || sql[i-1] == 'e') && (i < 2 || !isIdent(sql[i-2]))
-			i++
-			for i < len(sql) {
-				if escapes && sql[i] == '\\' {
-					i += 2
-					continue
-				}
-				if sql[i] == '\'' {
-					if i+1 < len(sql) && sql[i+1] == '\'' {
-						i += 2
-						continue
-					}
-					break
-				}
-				i++
-			}
-		case c == '"':
-			i++
-			for i < len(sql) && sql[i] != '"' {
-				i++
-			}
-		case c == '-' && i+1 < len(sql) && sql[i+1] == '-':
-			for i < len(sql) && sql[i] != '\n' {
-				i++
-			}
-		case c == '/' && i+1 < len(sql) && sql[i+1] == '*':
-			depth := 0
-			for i < len(sql) {
-				if i+1 < len(sql) && sql[i] == '/' && sql[i+1] == '*' {
-					depth++
-					i += 2
-					continue
-				}
-				if i+1 < len(sql) && sql[i] == '*' && sql[i+1] == '/' {
-					depth--
-					i += 2
-					if depth == 0 {
-						i--
-						break
-					}
-					continue
-				}
-				i++
-			}
-		case c == '$' && (i == 0 || !isIdent(sql[i-1])):
-			j := i + 1
-			for j < len(sql) && isIdent(sql[j]) && !(sql[j] >= '0' && sql[j] <= '9' && j == i+1) {
-				j++
-			}
-			if j < len(sql) && sql[j] == '$' {
-				tag := sql[i : j+1]
-				if k := strings.Index(sql[j+1:], tag); k >= 0 {
-					i = j + 1 + k + len(tag) - 1
-				} else {
-					i = len(sql)
-				}
-			}
-		case c == ';':
+		if next < len(spans) && i == spans[next].start {
+			i = spans[next].end - 1
+			next++
+			continue
+		}
+		if sql[i] == ';' {
 			emit(i)
 			start = i + 1
 		}
@@ -385,6 +471,8 @@ func SplitStatements(sql string) []string {
 	return out
 }
 
+// isIdent reports whether c continues a PostgreSQL identifier: letters,
+// digits, underscore, dollar and any byte of a multi-byte character.
 func isIdent(c byte) bool {
-	return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+	return c == '_' || c == '$' || c >= 0x80 || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
 }

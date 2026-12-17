@@ -315,7 +315,9 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             String stem="BOOT-INF/classes/"+base+"_";
             for (var file:jar.stream().map(java.util.jar.JarEntry::getName).filter(n->n.startsWith(stem)).toList()) {
                 var s=file.substring(stem.length());
-                ReadWitness.require(s.matches("[a-z]{2,3}\\.properties") && !s.matches("(iw|ji|in|qaa)\\..*"),"regional, withdrawn-code or custom message bundle");
+                // ResourceBundle maps nb and nn to no among its candidates; the
+                // runtime selects a bundle by language alone, so refuse them.
+                ReadWitness.require(s.matches("[a-z]{2,3}\\.properties") && !s.matches("(iw|ji|in|qaa|no|nb|nn)\\..*"),"regional, withdrawn-code, Norwegian or custom message bundle");
                 locales.add(s.substring(0,s.indexOf('.')));
             }
         }

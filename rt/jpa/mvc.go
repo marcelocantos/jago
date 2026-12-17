@@ -77,18 +77,8 @@ func changeLocale(c *web.Ctx, param string) bool {
 	if value == web.NullString {
 		return true
 	}
-	for _, r := range value {
-		if r > 0xffff || (!unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" _-#", r)) {
-			return false
-		}
-	}
-	if value != "" {
-		if _, ok := parseLocale(value); !ok {
-			// The JVM keeps the extension, private use or legacy tag in the
-			// locale it answers with; this runtime fails visibly instead.
-			log.Printf("jpa: locale %q has a BCP 47 extension, private use or legacy form, which is not modelled", value)
-			return false
-		}
+	if !validLocaleValue(value) {
+		return false
 	}
 	if session := request.GetSession(value != ""); session != nil {
 		if value == "" {
@@ -97,6 +87,19 @@ func changeLocale(c *web.Ctx, param string) bool {
 			session.SetAttribute(localeKey+".LOCALE", value)
 		}
 		session.RemoveAttribute(localeKey + ".TIME_ZONE")
+	}
+	return true
+}
+
+// validLocaleValue is Spring's validateLocalePart over the whole value:
+// letters, digits, space, '_', '-' and '#' (a char outside the BMP is two
+// surrogates, neither a letter nor a digit). Anything else is an
+// IllegalArgumentException, which the interceptor does not catch.
+func validLocaleValue(value string) bool {
+	for _, r := range value {
+		if r > 0xffff || (!unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" _-#", r)) {
+			return false
+		}
 	}
 	return true
 }

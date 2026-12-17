@@ -59,6 +59,32 @@ cases:
       - request: {name: root, method: GET, path: '/?lang=_', headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: short, method: GET, path: '/?lang=a', headers: {Cookie: '${session}'}, expect: {status: 200}}
 
+  - name: translated-tags
+    operation: GET /
+    steps:
+      - request:
+          name: extension
+          method: GET
+          path: /?lang=de-CH-u-nu-thai-ca-buddhist
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: retained, method: GET, path: /, headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: private, method: GET, path: '/?lang=en-x-foo', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: variant, method: GET, path: '/?lang=de-DE-x-lvariant-POSIX', headers: {Cookie: '${session}'}, expect: {status: 200}}
+
+  - name: translated-legacy
+    operation: GET /
+    steps:
+      - request:
+          name: klingon
+          method: GET
+          path: /?lang=i-klingon
+          capture: {session: header.Set-Cookie}
+          expect: {status: 200}
+      - request: {name: default, method: GET, path: '/?lang=i-default', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: repeated, method: GET, path: '/?lang=en-a-bb-a-cc', headers: {Cookie: '${session}'}, expect: {status: 200}}
+      - request: {name: compatibility, method: GET, path: '/?lang=ja-JP-x-lvariant-JP', headers: {Cookie: '${session}'}, expect: {status: 200}}
+
   - name: error-json
     operation: GET /oups
     steps:

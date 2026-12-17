@@ -328,11 +328,12 @@ func TestStandaloneJPA(t *testing.T) {
 			}
 			// Every declared fault must replay and be caught, not merely be
 			// named by a case: a fault no group runs is a silent gap.
+			// A group that -run filters out excuses its faults, nothing else.
 			var mu sync.Mutex
-			caught := map[string]bool{}
+			caught, ran, operation := map[string]bool{}, map[string]bool{}, map[string]string{}
 			t.Cleanup(func() {
 				for _, f := range faults {
-					if !caught[f.name] && !t.Failed() {
+					if !caught[f.name] && ran[operation[f.scenario]] && !t.Failed() {
 						t.Errorf("fault %s never replayed", f.name)
 					}
 				}
@@ -341,6 +342,7 @@ func TestStandaloneJPA(t *testing.T) {
 			for _, scenario := range fixture.Cases {
 				op := scenario["operation"].(string)
 				groups[op] = append(groups[op], scenario)
+				operation[scenario["name"].(string)] = op
 			}
 			for _, f := range faults {
 				if !slices.ContainsFunc(fixture.Cases, func(s map[string]any) bool { return s["name"] == f.scenario }) {
@@ -371,6 +373,9 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 				t.Run(group, func(t *testing.T) {
 					t.Parallel()
+					mu.Lock()
+					ran["GET "+path] = true
+					mu.Unlock()
 					work := filepath.Join(work, group)
 					if err := os.Mkdir(work, 0700); err != nil {
 						t.Fatal(err)
@@ -791,7 +796,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 		}
 		result := journey{}
-		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-odd"} {
+		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-odd", "translated-tags", "translated-legacy"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
 			var rec struct {
 				HTTP []struct {
@@ -840,6 +845,17 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 	// Spring's parseLocale and the JDK's toLanguageTag on odd values.
 	if odd := want["translated-odd"]; odd[0].language != "und-DE" || odd[1].language != "zh-x-lvariant-TW" || odd[2].language != "und" || odd[3].language != "und" {
 		t.Fatalf("JVM locale tags changed: %v", odd)
+	}
+	// Extensions, private use, an lvariant sequence, legacy tags, a
+	// repeated singleton and a compatibility variant are kept or mapped,
+	// not dropped (rt/jpa/testdata/locale/corpus.tsv has the rest).
+	if tags := want["translated-tags"]; tags[0].language != "de-CH-u-ca-buddhist-nu-thai" || tags[1].language != tags[0].language ||
+		tags[2].language != "en-x-foo" || tags[3].language != "de-DE-POSIX" || tags[1].body != want["translated"][1].body {
+		t.Fatalf("JVM extension tags changed: %v", tags)
+	}
+	if tags := want["translated-legacy"]; tags[0].language != "tlh" || tags[1].language != "en-x-i-default" ||
+		tags[2].language != "en-a-bb" || tags[3].language != "ja-JP-u-ca-japanese-x-lvariant-JP" {
+		t.Fatalf("JVM legacy tags changed: %v", tags)
 	}
 	translated := want["translated"]
 	if !maps.Equal(record("go-session", "go", "APP_GO", good), want) {

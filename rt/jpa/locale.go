@@ -3,26 +3,26 @@
 
 package jpa
 
-import "strings"
+import (
+	"maps"
+	"slices"
+	"strings"
+)
 
-// jlocale is the part of a java.util.Locale that a LocaleChangeInterceptor
-// value can produce: its base locale and, for the two JDK compatibility
-// variants, the extension the constructor adds.
-type jlocale struct{ language, script, region, variant, ext string }
+// jlocale is a java.util.Locale as a LocaleChangeInterceptor value can
+// produce it: the base locale, its extensions other than private use in
+// their canonical form ("a-bb-u-ca-buddhist", including the extension the
+// constructor adds for the two JDK compatibility variants), and its
+// private use without the "x-" prefix.
+type jlocale struct{ language, script, region, variant, ext, private string }
 
 // parseLocale is Spring's StringUtils.parseLocale, which the interceptor
-// uses, over the JDK's Locale. The value has passed validateLocalePart.
-// ok is false for a well-formed tag with a BCP 47 extension, private use
-// or a legacy (grandfathered) form: the JDK keeps those, and this runtime
-// does not model them, so the caller answers with a visible failure.
-func parseLocale(value string) (l jlocale, ok bool) {
+// uses, over the JDK's Locale. The value has passed validLocaleValue. It
+// models every value: testdata/locale/corpus.tsv pins it to the JVM.
+func parseLocale(value string) jlocale {
 	if !strings.ContainsAny(value, "_ ") {
-		tag, modelled := forLanguageTag(value)
-		if !modelled {
-			return jlocale{}, false
-		}
-		if tag.language != "" {
-			return tag, true
+		if tag := forLanguageTag(value); tag.language != "" {
+			return tag
 		}
 	}
 	delimiter := "_"
@@ -32,11 +32,11 @@ func parseLocale(value string) (l jlocale, ok bool) {
 	tokens := strings.Split(value, delimiter)
 	switch len(tokens) {
 	case 1:
-		return newLocale(tokens[0], "", ""), true
+		return newLocale(tokens[0], "", "")
 	case 2:
-		return newLocale(tokens[0], tokens[1], ""), true
+		return newLocale(tokens[0], tokens[1], "")
 	}
-	return newLocale(tokens[0], tokens[1], strings.Join(tokens[2:], delimiter)), true
+	return newLocale(tokens[0], tokens[1], strings.Join(tokens[2:], delimiter))
 }
 
 func asciiLower(s string) string {
@@ -75,12 +75,7 @@ func oldISO(language string) string {
 // newLocale is the Locale(language, country, variant) constructor.
 func newLocale(language, country, variant string) jlocale {
 	l := jlocale{language: oldISO(asciiLower(language)), region: asciiUpper(country), variant: variant}
-	switch {
-	case l.language == "ja" && l.region == "JP" && variant == "JP":
-		l.ext = "u-ca-japanese"
-	case l.language == "th" && l.region == "TH" && variant == "TH":
-		l.ext = "u-nu-thai"
-	}
+	l.ext = compatibility(l.language, "", l.region, variant)
 	return l
 }
 
@@ -121,25 +116,36 @@ func isVariant(s string) bool {
 }
 func isPrivateuseSubtag(s string) bool { return len(s) >= 1 && len(s) <= 8 && isAlnum(s) }
 
-// legacy are the JDK's grandfathered tags, which map to other tags.
-var legacy = map[string]bool{
-	"art-lojban": true, "cel-gaulish": true, "en-gb-oed": true, "i-ami": true, "i-bnn": true, "i-default": true,
-	"i-enochian": true, "i-hak": true, "i-klingon": true, "i-lux": true, "i-mingo": true, "i-navajo": true,
-	"i-pwn": true, "i-tao": true, "i-tay": true, "i-tsu": true, "no-bok": true, "no-nyn": true, "sgn-be-fr": true,
-	"sgn-be-nl": true, "sgn-ch-de": true, "zh-guoyu": true, "zh-hakka": true, "zh-min": true, "zh-min-nan": true,
-	"zh-xiang": true,
+// legacy are the JDK's grandfathered tags (LanguageTag.LEGACY): the whole
+// tag, in any case, is parsed as its preferred form instead.
+var legacy = map[string]string{
+	"art-lojban": "jbo", "cel-gaulish": "xtg-x-cel-gaulish", "en-gb-oed": "en-GB-x-oed", "i-ami": "ami",
+	"i-bnn": "bnn", "i-default": "en-x-i-default", "i-enochian": "und-x-i-enochian", "i-hak": "hak",
+	"i-klingon": "tlh", "i-lux": "lb", "i-mingo": "see-x-i-mingo", "i-navajo": "nv", "i-pwn": "pwn",
+	"i-tao": "tao", "i-tay": "tay", "i-tsu": "tsu", "no-bok": "nb", "no-nyn": "nn", "sgn-be-fr": "sfb",
+	"sgn-be-nl": "vgt", "sgn-ch-de": "sgg", "zh-guoyu": "cmn", "zh-hakka": "hak", "zh-min": "nan-x-zh-min",
+	"zh-min-nan": "nan", "zh-xiang": "hsn",
 }
 
+func isSingleton(s string) bool        { return len(s) == 1 && isAlpha(s) && s != "x" && s != "X" }
+func isExtensionSubtag(s string) bool  { return len(s) >= 2 && len(s) <= 8 && isAlnum(s) }
+func isUnicodeAttribute(s string) bool { return len(s) >= 3 && len(s) <= 8 && isAlnum(s) }
+func isUnicodeKey(s string) bool       { return len(s) == 2 && isAlnum(s) }
+
 // forLanguageTag is Locale.forLanguageTag: LanguageTag.parse, which keeps
-// the well-formed prefix and stops at the first subtag that does not fit.
-func forLanguageTag(tag string) (jlocale, bool) {
-	if legacy[asciiLower(tag)] {
-		return jlocale{}, false
+// the well-formed prefix and stops at the first subtag that does not fit,
+// then InternalLocaleBuilder (the first of a repeated extension or Unicode
+// keyword wins; a private use "lvariant" sequence becomes the variant)
+// and LocaleExtensions (lower case, sorted by singleton).
+func forLanguageTag(tag string) jlocale {
+	if preferred, ok := legacy[asciiLower(tag)]; ok {
+		tag = preferred
 	}
 	tokens := strings.Split(tag, "-")
 	i := 0
 	var l jlocale
-	extension := false
+	var exts []string
+	private := ""
 	if isLanguage(tokens[0]) {
 		l.language = tokens[0]
 		i = 1
@@ -163,21 +169,130 @@ func forLanguageTag(tag string) (jlocale, bool) {
 			variants = append(variants, tokens[i])
 		}
 		l.variant = strings.Join(variants, "_")
-		// An extension is a singleton and at least one subtag of 2 to 8.
-		extension = i+1 < len(tokens) && len(tokens[i]) == 1 && isAlnum(tokens[i]) && tokens[i] != "x" && tokens[i] != "X" &&
-			len(tokens[i+1]) >= 2 && len(tokens[i+1]) <= 8 && isAlnum(tokens[i+1])
+		for i < len(tokens) && isSingleton(tokens[i]) {
+			j := i + 1
+			for j < len(tokens) && isExtensionSubtag(tokens[j]) {
+				j++
+			}
+			if j == i+1 {
+				// An incomplete extension ends the parse, private use included.
+				i = len(tokens) + 1
+				break
+			}
+			exts = append(exts, strings.Join(tokens[i:j], "-"))
+			i = j
+		}
 	}
-	l.language = oldISO(asciiLower(l.language))
+	if i < len(tokens) && (tokens[i] == "x" || tokens[i] == "X") {
+		j := i + 1
+		for j < len(tokens) && isPrivateuseSubtag(tokens[j]) {
+			j++
+		}
+		if j > i+1 {
+			private = strings.Join(tokens[i+1:j], "-")
+		}
+	}
 	if l.language == "und" {
 		l.language = ""
 	}
-	// Extensions and private use are kept only with a language; without
-	// one, parseLocale falls back to the constructor and drops them.
-	private := i < len(tokens) && (tokens[i] == "x" || tokens[i] == "X") && i+1 < len(tokens) && isPrivateuseSubtag(tokens[i+1])
-	if l.language != "" && (extension || private) {
-		return jlocale{}, false
+	l.language = oldISO(asciiLower(l.language))
+	// The base locale takes what follows the first "lvariant" in private
+	// use as variants; private use keeps only what precedes it.
+	if private != "" {
+		parts := strings.Split(private, "-")
+		for k, part := range parts {
+			if asciiLower(part) == "lvariant" && k+1 < len(parts) {
+				if l.variant != "" {
+					l.variant += "_"
+				}
+				l.variant += strings.Join(parts[k+1:], "_")
+				private = strings.Join(parts[:k], "-")
+				break
+			}
+		}
 	}
-	return l, true
+	l.private = asciiLower(private)
+	others := map[byte]string{}
+	var unicode []string
+	for _, e := range exts {
+		key := asciiLower(e[:1])[0]
+		if _, seen := others[key]; seen || key == 'u' && unicode != nil {
+			continue
+		}
+		if key == 'u' {
+			unicode = strings.Split(e, "-")[1:]
+			continue
+		}
+		others[key] = asciiLower(e[2:])
+	}
+	if unicode != nil {
+		if value := unicodeExtension(unicode); value != "" {
+			others['u'] = value
+		}
+	}
+	keys := slices.Sorted(maps.Keys(others))
+	var parts []string
+	for _, key := range keys {
+		parts = append(parts, string(key)+"-"+others[key])
+	}
+	l.ext = strings.Join(parts, "-")
+	if l.ext == "" && l.private == "" {
+		l.ext = compatibility(l.language, l.script, l.region, l.variant)
+	}
+	return l
+}
+
+// unicodeExtension is InternalLocaleBuilder.setUnicodeLocaleExtension and
+// UnicodeLocaleExtension: attributes, then keywords, each lower case,
+// sorted and without repeats (the first keyword wins), a keyword's type
+// being the subtags up to the next key.
+func unicodeExtension(subtags []string) string {
+	attributes := map[string]bool{}
+	k := 0
+	for ; k < len(subtags) && isUnicodeAttribute(subtags[k]); k++ {
+		attributes[asciiLower(subtags[k])] = true
+	}
+	keywords := map[string]string{}
+	key := ""
+	var typ []string
+	emit := func() {
+		if key != "" {
+			keywords[key] = asciiLower(strings.Join(typ, "-"))
+		}
+	}
+	for ; k < len(subtags); k++ {
+		s := subtags[k]
+		if isUnicodeKey(s) {
+			emit()
+			key, typ = asciiLower(s), nil
+			if _, seen := keywords[key]; seen {
+				key = ""
+			}
+		} else if key != "" {
+			typ = append(typ, s)
+		}
+	}
+	emit()
+	parts := slices.Sorted(maps.Keys(attributes))
+	for _, key := range slices.Sorted(maps.Keys(keywords)) {
+		parts = append(parts, key)
+		if keywords[key] != "" {
+			parts = append(parts, keywords[key])
+		}
+	}
+	return strings.Join(parts, "-")
+}
+
+// compatibility is Locale.getCompatibilityExtensions, applied when a
+// locale has no extensions: ja_JP_JP and th_TH_TH.
+func compatibility(language, script, region, variant string) string {
+	switch {
+	case language == "ja" && script == "" && region == "JP" && variant == "JP":
+		return "u-ca-japanese"
+	case language == "th" && script == "" && region == "TH" && variant == "TH":
+		return "u-nu-thai"
+	}
+	return ""
 }
 
 // tag is Locale.toLanguageTag (LanguageTag.parseLocale): ill-formed parts
@@ -219,10 +334,20 @@ func (l jlocale) tag() string {
 	if l.ext != "" {
 		parts = append(parts, l.ext)
 	}
-	if len(private) > 0 {
-		parts = append(parts, "x-lvariant-"+strings.Join(private, "-"))
+	if l.ext != "" {
+		hasSubtag = true
 	}
-	if language == "" && (hasSubtag || len(private) == 0) {
+	privateuse := l.private
+	if len(private) > 0 {
+		if privateuse != "" {
+			privateuse += "-"
+		}
+		privateuse += "lvariant-" + strings.Join(private, "-")
+	}
+	if privateuse != "" {
+		parts = append(parts, "x-"+privateuse)
+	}
+	if language == "" && (hasSubtag || privateuse == "") {
 		language = "und"
 	}
 	if language != "" {

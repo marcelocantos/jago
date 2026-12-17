@@ -69,8 +69,8 @@ func (v *View) content(c *web.Ctx, model object) (string, string) {
 	tag, bundle, suffix := "en", v.Messages["en"], ""
 	if session := request.GetSession(false); session != nil {
 		if value, ok := session.GetAttribute(localeKey + ".LOCALE").(string); ok {
-			// changeLocale stored only values parseLocale models.
-			l, _ := parseLocale(value)
+			// changeLocale stored only values validLocaleValue accepts.
+			l := parseLocale(value)
 			tag, bundle = l.tag(), v.bundle(l)
 		}
 		if !request.IsRequestedSessionIdValid() {

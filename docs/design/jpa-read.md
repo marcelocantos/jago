@@ -335,13 +335,21 @@ to regenerate it.
   `hibernate.properties` and system properties) are judged the same way.
   Each allowed entry carries its reason in `ReadContract`.
 * **Locale.** `?lang=` values go through a port of Spring 7.1's
-  `StringUtils.parseLocale`, the `Locale` constructor and
-  `toLanguageTag`, pinned to 64 answers recorded from the JVM. A value
-  the JVM keeps as a BCP 47 extension, private use or legacy tag is
-  answered with a 500 and a log line; that is a known divergence. A locale
-  without its own bundle reads a measured fallback bundle, because
-  `ResourceBundle` falls back to the JVM's default locale before the base
-  bundle.
+  `StringUtils.parseLocale` and the JDK's `Locale`: `forLanguageTag`
+  (legacy tags, extensions, Unicode keywords, private use and its
+  `lvariant` sequence), the constructor with its compatibility variants,
+  and `toLanguageTag`. `rt/jpa/testdata/locale/corpus.tsv` pins it to
+  3,305 answers recorded from the JVM (`record.sh`): a fixed list and a
+  seeded walk over both grammars. Every value the JVM accepts is modelled,
+  so no value falls back to an unexplained failure; the values it refuses
+  (`validateLocalePart`) are a 500 on both. Routing an odd value to the
+  Java service instead was rejected: the locale lives in the session, and
+  the hybrid stand's sessions are not shared, so the next page would
+  diverge. A locale without its own bundle reads a measured fallback
+  bundle, because `ResourceBundle` falls back to the JVM's default locale
+  before the base bundle; Norwegian bundle names are refused, because
+  `ResourceBundle` maps `nb` and `nn` to `no` and the runtime selects by
+  language alone.
 * **JVM defaults.** The witness records the default locale, zone and
   charset it ran under; the oracle's reference JVM runs on the same host.
   The generated binary logs them at startup as what its evidence covers.

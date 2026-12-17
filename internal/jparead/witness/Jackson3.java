@@ -20,6 +20,7 @@ class JsonProperties {
     void checkHierarchy(Class<?> type) {
         var cfg=mapper.serializationConfig();
         ReadContract.hierarchy(type,c->{
+            ReadWitness.require(cfg.findConfigOverride(c)==null,"unsupported Jackson ConfigOverride on "+c.getName());
             ReadWitness.require(cfg.findMixInClassFor(c)==null,"unsupported Jackson mix-in on "+c.getName());
             ReadWitness.require(com.fasterxml.jackson.annotation.JsonInclude.Value.empty().equals(cfg.getDefaultPropertyInclusion(c)),
                 "unsupported Jackson inclusion on "+c.getName());
@@ -28,6 +29,10 @@ class JsonProperties {
 
     void bean(Class<?> type) throws Exception {
         checkHierarchy(type);
+        var cfg=mapper.serializationConfig();
+        var introspector=cfg.classIntrospectorInstance().forOperation(cfg);
+        var annotations=introspector.introspectClassAnnotations(mapper.constructType(type)).getAnnotations();
+        ReadContract.jsonAnnotations(type,annotations.size(),annotations::has);
         var actual=mapper._serializationContext().findValueSerializer(type).getClass().getName();
         ReadWitness.require(actual.equals("tools.jackson.databind.ser.BeanSerializer")
             || actual.equals("tools.jackson.databind.ser.UnrolledBeanSerializer"),

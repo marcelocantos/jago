@@ -3,6 +3,7 @@
 
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.*;
 import jakarta.persistence.*;
 import org.hibernate.engine.spi.SessionFactoryImplementor;
@@ -47,6 +48,86 @@ final class ReadContract {
             if (c.getSuperclass()!=null) queue.add(c.getSuperclass());
             Collections.addAll(queue,c.getInterfaces());
         }
+    }
+
+    // Walk the same callbacks MVC discovers, including inherited and
+    // interface default methods. A view may already have proved the exact
+    // binder and model factory it consumed. No class-wide exemption.
+    static void controller(ApplicationContext ctx,Class<?> controller,Set<String> accounted) throws Exception {
+        var binders=org.springframework.core.MethodIntrospector.selectMethods(controller,
+            org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.INIT_BINDER_METHODS);
+        var models=org.springframework.core.MethodIntrospector.selectMethods(controller,
+            org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.MODEL_ATTRIBUTE_METHODS);
+        for (var method:binders) check(accounted.contains(ReadWitness.owner(method.getDeclaringClass())+"#"+ReadWitness.key(method)),
+            "unsupported @InitBinder "+method);
+        for (var method:models) check(accounted.contains(ReadWitness.owner(method.getDeclaringClass())+"#"+ReadWitness.key(method)),
+            "unsupported @ModelAttribute "+method);
+        var resolver=new org.springframework.web.method.annotation.ExceptionHandlerMethodResolver(controller);
+        if (resolver.hasExceptionMappings()) {
+            var handlers=org.springframework.core.MethodIntrospector.selectMethods(controller,
+                (org.springframework.util.ReflectionUtils.MethodFilter)m->
+                    org.springframework.core.annotation.AnnotationUtils.findAnnotation(m,ExceptionHandler.class)!=null);
+            check(!handlers.isEmpty(),"unresolved @ExceptionHandler");
+            for (var m:handlers) {
+                var handler=AnnotatedElementUtils.findMergedAnnotation(m,ExceptionHandler.class);
+                var status=AnnotatedElementUtils.findMergedAnnotation(m,ResponseStatus.class);
+                annotations(m,ExceptionHandler.class,ResponseStatus.class);
+                check(handler!=null && handler.value().length==1 && handler.produces().length==0 && status!=null &&
+                    status.reason().isEmpty() && status.code().is4xxClientError() && controller.isAnnotationPresent(RestController.class)
+                    && m.getDeclaringClass()==controller && Modifier.isPublic(m.getModifiers()) && !Modifier.isStatic(m.getModifiers())
+                    && m.equals(resolver.resolveMethodByExceptionType(handler.value()[0])),"unsupported @ExceptionHandler "+m);
+                if (handler.value()[0]==org.hibernate.LazyInitializationException.class) ReadWitness.failure(controller);
+                else check(handler.value()[0]==NoSuchElementException.class && m.getParameterCount()==0
+                    && m.getReturnType()==void.class && new ReadWitness.Body(m).is(Opcodes.RETURN),"unsupported @ExceptionHandler "+m);
+            }
+        }
+        check(ctx.getBeansWithAnnotation(ControllerAdvice.class).isEmpty(),"unmodelled @ControllerAdvice");
+    }
+
+    // Look at effective, enumerable property names, including relaxed
+    // environment variables. Diagnostics contain names only, never values.
+    static String configuration(ApplicationContext ctx) {
+        var env=(org.springframework.core.env.ConfigurableEnvironment)ctx.getEnvironment();
+        var unsupported=new TreeSet<String>();
+        for (var source:env.getPropertySources()) {
+            if (!(source instanceof org.springframework.core.env.EnumerablePropertySource<?> enumerable)) continue;
+            for (var key:enumerable.getPropertyNames()) {
+                String name=key.toLowerCase(Locale.ROOT);
+                if (source instanceof org.springframework.core.env.SystemEnvironmentPropertySource) name=name.replace('_','.');
+                if (!(name.startsWith("server.") || name.startsWith("spring.datasource.") ||
+                    name.startsWith("spring.jpa.") || name.startsWith("spring.mvc."))) continue;
+                boolean known=switch(name) {
+                    case "spring.datasource.url","spring.datasource.username","spring.datasource.password",
+                         "spring.jpa.properties.hibernate.default_batch_fetch_size" -> true;
+                    case "server.port" -> "0".equals(env.getProperty(key));
+                    case "server.address" -> "127.0.0.1".equals(env.getProperty(key));
+                    case "server.servlet.context-path" -> "".equals(env.getProperty(key));
+                    case "spring.mvc.servlet.path" -> "/".equals(env.getProperty(key));
+                    case "spring.jpa.open-in-view" -> "false".equals(env.getProperty(key));
+                    case "spring.jpa.hibernate.ddl-auto" -> "none".equals(env.getProperty(key));
+                    case "spring.jpa.hibernate.naming.physical-strategy" ->
+                        "org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl".equals(env.getProperty(key));
+                    default -> false;
+                };
+                if (!known) unsupported.add(name);
+            }
+        }
+        return unsupported.isEmpty()?"":"unsupported configuration: "+String.join(", ",unsupported);
+    }
+
+    // Both Jackson generations expose size and membership on the
+    // merged class annotations. Jackson 2's compact representations
+    // cannot enumerate them. Require every entry to be accounted for.
+    static void jsonAnnotations(Class<?> type,int count,
+            java.util.function.Predicate<Class<? extends java.lang.annotation.Annotation>> present) {
+        var known=Set.of(FunctionalInterface.class,Entity.class,Table.class,MappedSuperclass.class,jakarta.xml.bind.annotation.XmlRootElement.class);
+        hierarchy(type,c->{
+            for (var a:c.getDeclaredAnnotations()) {
+                var annotation=a.annotationType();
+                check(!present.test(annotation) || known.contains(annotation),"unsupported merged @"+annotation.getName());
+            }
+        });
+        check(known.stream().filter(present).count()==count,"unknown merged Jackson annotations on "+type.getName());
     }
 
     static void session(ApplicationContext ctx, SessionFactoryImplementor factory) {

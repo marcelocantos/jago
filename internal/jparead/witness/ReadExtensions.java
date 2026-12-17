@@ -41,11 +41,13 @@ final class ReadExtensions {
         // references, statistics and schedulers also change semantics.
         var builder=field(manager,"cacheBuilder");
         var defaults=builder.getClass().getMethod("newBuilder").invoke(null);
+        var differences=new TreeSet<String>();
         for (var f:builder.getClass().getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             f.setAccessible(true);
-            ReadWitness.require(Objects.equals(f.get(builder),f.get(defaults)),"unsupported Caffeine option "+f.getName());
+            if (!Objects.equals(f.get(builder),f.get(defaults))) differences.add(f.getName());
         }
+        ReadWitness.require(differences.isEmpty(),"unsupported Caffeine option "+String.join(", ",differences));
         var cache=manager.getCache(name);
         ReadWitness.require(cache!=null && cache.getClass().getName().equals("org.springframework.cache.caffeine.CaffeineCache")
             && cache.getNativeCache().getClass().getName().equals("com.github.benmanes.caffeine.cache.UnboundedLocalCache$UnboundedLocalManualCache"),

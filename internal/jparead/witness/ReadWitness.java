@@ -233,11 +233,15 @@ public class ReadWitness {
         }
     }
     record Failure(int status, String typeKey, String messageKey) {}
-    Failure failure(Class<?> c) throws Exception {
+    static Failure failure(Class<?> c) throws Exception {
         for (var m : c.getDeclaredMethods()) {
             var ex=m.getAnnotation(ExceptionHandler.class);
             var status=m.getAnnotation(ResponseStatus.class);
             if (ex==null || status==null || !Arrays.equals(ex.value(),new Class<?>[]{LazyInitializationException.class})) continue;
+            ReadContract.annotations(m,ExceptionHandler.class,ResponseStatus.class);
+            require(m.getParameterCount()==1 && m.getParameterTypes()[0]==LazyInitializationException.class &&
+                ex.produces().length==0 && status.reason().isEmpty(),"unsupported @ExceptionHandler "+m);
+            ReadContract.annotations(m.getParameters()[0]);
             var b=new Body(m);
             if (b.is(LDC,ALOAD,INVOKEVIRTUAL,INVOKEVIRTUAL,LDC,ALOAD,INVOKEVIRTUAL,INVOKESTATIC,ARETURN)
                 && b.calls("java/lang/Object.getClass","java/lang/Class.getName",
@@ -391,6 +395,7 @@ public class ReadWitness {
                 json.errorBody();
             }
             var view=compiler.compile(extensions,c,throwsError ? "error" : (String)body.constants.getFirst(),throwsError ? 500 : 0);
+            ReadContract.controller(ctx,c,effects.roots());
             return new ViewRoute(path,owner(c),key(method),"view",effects,view);
         }
         Method endpoint=method;
@@ -614,6 +619,7 @@ public class ReadWitness {
                 size || multiple?Integer.class:kind.equals("id")?model.type:ArrayList.class;
             responseWriter(payload,jsonOnly,List.of());
         }
+        ReadContract.controller(ctx,c,Set.of());
         return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
             predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,xml,size,inside,size && !inside?failure(c):null,cache,extensions.resolve(params.isEmpty()),entity,rel);
     }
@@ -643,6 +649,7 @@ public class ReadWitness {
         try (var ctx=SpringApplication.run(Class.forName(main),args)) {
             var witness=new ReadWitness(ctx);
             var mvc=ctx.getBean("requestMappingHandlerMapping",RequestMappingHandlerMapping.class);
+            var configuration=ReadContract.configuration(ctx);
             var routes=new TreeMap<String,Object>();
             var denied=new TreeMap<String,String>();
             for (var entry:mvc.getHandlerMethods().entrySet()) {
@@ -661,6 +668,7 @@ public class ReadWitness {
                         require(mapping.getParamsCondition().isEmpty() && mapping.getHeadersCondition().isEmpty()
                             && (produces.isEmpty() || jsonOnly) && mapping.getConsumesCondition().isEmpty(),
                             "conditional mapping");
+                        require(configuration.isEmpty(),configuration);
                         routes.put(path,witness.resolve(path,method,jsonOnly));
                     } catch (Exception ex) {
                         denied.put(path,ex instanceof UnsupportedOperationException ? ex.getMessage() : "cannot resolve "+method.getName()+": "+ex.getClass().getSimpleName());

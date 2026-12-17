@@ -61,3 +61,24 @@ func (l *loader) load(r *cdResource) ([]*source, error) {
 	}
 	return out, nil
 }
+
+// PackagedPropertyKeys reads all documents without resolving profiles,
+// placeholders, imports or the environment. Assessment uses the keys
+// from every profile to recognize settings that can change its scope.
+func PackagedPropertyKeys(data []byte, yaml bool) ([]string, error) {
+	var docs []*document
+	var err error
+	if yaml {
+		docs, err = parseYAML(data)
+	} else {
+		docs, err = parseProperties(data, "")
+	}
+	if err != nil {
+		return nil, err
+	}
+	var keys []string
+	for _, doc := range docs {
+		keys = append(keys, doc.keys...)
+	}
+	return keys, nil
+}

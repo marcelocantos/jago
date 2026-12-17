@@ -85,9 +85,15 @@ commit you built. The operation lines, the blocker lines, and the
 totals match the reference:
 
 ```sh
-./jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt &&
-diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' petclinic.txt) \
-        <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
+(
+  set -e
+  reports=$(mktemp -d)
+  trap 'rm -r "$reports"' EXIT
+  ./jago try /path/to/spring-petclinic.jar > "$reports/actual"
+  sed '/^input:/d; /^revision:/d; /^tool:/d' petclinic.txt > "$reports/reference"
+  sed '/^input:/d; /^revision:/d; /^tool:/d' "$reports/actual" > "$reports/normalized"
+  diff -u "$reports/reference" "$reports/normalized"
+)
 ```
 
 Run the comparison beside the copied binary and PetClinic report.

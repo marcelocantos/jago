@@ -1874,7 +1874,7 @@ func (s *sweeper) closeKept() {
 				}
 				e, ok := s.app.Classes[ref]
 				if !ok {
-					if !isJDK(ref) {
+					if !classfile.IsPlatformType(ref) {
 						s.missing[ref] = true
 					}
 					continue
@@ -1944,7 +1944,7 @@ func (s *sweeper) frameworkOf(name string) string {
 		return ""
 	}
 	if _, ok := s.app.Classes[name]; !ok {
-		if isJDK(name) {
+		if classfile.IsPlatformType(name) {
 			return ""
 		}
 		// Not on the class path (an optional dependency, a provided
@@ -1968,7 +1968,7 @@ func (s *sweeper) isJDKClass(name string) bool {
 	if _, onPath := s.app.Classes[name]; onPath {
 		return false
 	}
-	return isJDK(name)
+	return classfile.IsPlatformType(name)
 }
 
 // jdkPackages is the JDK runtime image's own package set.
@@ -2160,26 +2160,6 @@ func elementClass(name string) string {
 		return name[1 : len(name)-1]
 	}
 	return ""
-}
-
-// jdkJavax lists the javax packages that belong to the JDK; every other
-// javax package is Java EE and comes from a dependency jar.
-var jdkJavax = []string{"accessibility", "annotation/processing", "crypto", "imageio", "lang/model", "management", "naming", "net", "print", "rmi", "script", "security", "smartcardio", "sound", "sql", "swing", "tools", "transaction/xa", "xml"}
-
-func isJDK(name string) bool {
-	for _, p := range []string{"java/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/"} {
-		if strings.HasPrefix(name, p) {
-			return true
-		}
-	}
-	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
-		for _, p := range jdkJavax {
-			if strings.HasPrefix(rest, p+"/") {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // keysOf returns a map's keys as a set.

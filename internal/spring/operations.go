@@ -56,21 +56,27 @@ type Operation struct {
 
 // Operations lists every entry point declared by the application's
 // own classes, sorted by name.
+
+// controllerTypeAnnotations includes the implemented interface mappings
+// that Spring can use when it examines a concrete controller.
+func (ix *Index) controllerTypeAnnotations(name string) []*classfile.Annotation {
+	anns := append([]*classfile.Annotation{}, ix.ClassAnnotations(name)...)
+	for _, sup := range ix.Supers(name) {
+		if e := ix.App.Classes[sup]; e != nil && e.Class.Access&classfile.AccInterface != 0 {
+			anns = append(anns, e.Class.Annotations...)
+		}
+	}
+	return anns
+}
+
 func (ix *Index) Operations() []Operation {
 	var out []Operation
 	for _, name := range ix.App.AppClasses() {
 		c := ix.App.Classes[name].Class
-		if c.Access&(classfile.AccInterface|classfile.AccAbstract|classfile.AccAnnotation) != 0 {
+		if c.Access&(classfile.AccInterface|classfile.AccAbstract|classfile.AccAnnotation|classfile.AccEnum) != 0 {
 			continue
 		}
-		classAnns := ix.ClassAnnotations(name)
-		// Annotations on implemented interfaces count for mappings.
-		typeAnns := append([]*classfile.Annotation{}, classAnns...)
-		for _, s := range ix.Supers(name) {
-			if e, ok := ix.App.Classes[s]; ok && e.Class.Access&classfile.AccInterface != 0 {
-				typeAnns = append(typeAnns, e.Class.Annotations...)
-			}
-		}
+		typeAnns := ix.controllerTypeAnnotations(name)
 		isController := ix.Has(typeAnns, AnnController)
 		classMapping := ix.Find(typeAnns, AnnRequestMapping)
 		classBody := ix.Has(typeAnns, AnnResponseBody)

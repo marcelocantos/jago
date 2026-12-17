@@ -54,7 +54,8 @@ type Result struct {
 	// call tree breadth-first, then cross-cutting code.
 	First *Blocker `json:"first_blocker,omitempty"`
 	// Blockers are the distinct blockers, in discovery order.
-	Blockers []Blocker `json:"blockers"`
+	Blockers                   []Blocker `json:"blockers"`
+	ControllerCallbackBlockers []Blocker `json:"controller_callback_blockers,omitempty"`
 	// Methods are the kept methods in the closure, sorted
 	// (class.name+descriptor), and Classes the kept classes whose
 	// declarations are in it.
@@ -322,13 +323,16 @@ type walker struct {
 func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
 	name, desc := splitMember(op.Method)
-	entry := a.findMethod(op.Class, name, desc)
+	entry := a.findMethod(op.Class, name, desc, true)
 	if entry != nil && entry.method.Access&classfile.AccAbstract == 0 {
 		w.enqueue(entry.class, entry.method)
 	} else {
 		w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
 		w.unreadable = append(w.unreadable, op.Class+"."+op.Method+": concrete entry method not resolved")
 	}
+	// Spring invokes an inherited handler on the concrete controller.
+	// Its own construction and state belong to the operation too.
+	w.class(op.Class)
 	w.drain()
 	w.cross = true
 	if op.Kind == "http" {
@@ -341,10 +345,33 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	w.drain()
 
+	baseBlockers := len(w.blockers)
+	if op.Kind == "http" {
+		for _, n := range append([]string{op.Class}, a.Ix.Supers(op.Class)...) {
+			if !a.kept[n] {
+				continue
+			}
+			for _, m := range a.App.Classes[n].Class.Methods {
+				if m.Access&(classfile.AccSynthetic|classfile.AccAbstract) != 0 {
+					continue
+				}
+				if spring.ControllerCallback(a.Ix, a.Ix.MethodAnnotations(n, m)) {
+					resolved := a.findMethod(op.Class, m.Name, m.Descriptor, true)
+					if resolved != nil {
+						w.enqueue(resolved.class, resolved.method)
+					} else {
+						w.enqueue(n, m)
+					}
+				}
+			}
+		}
+		w.drain()
+	}
 	res := &Result{Operation: op, Blockers: w.blockers, Closes: len(w.blockers) == 0, Transactional: w.tx}
 	if len(w.blockers) > 0 {
 		res.First = &w.blockers[0]
 	}
+	res.ControllerCallbackBlockers = w.blockers[baseBlockers:]
 	if res.Blockers == nil {
 		res.Blockers = []Blocker{}
 	}
@@ -364,6 +391,13 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	res.unreadable = w.unreadable
+	for class := range w.seenC {
+		e := a.App.Classes[class]
+		if e.Resource != "" || e.VersionDir != "" || len(a.App.Variants[class]) != 0 {
+			res.unreadable = append(res.unreadable, class+": no unique ordinary class definition for closure")
+		}
+	}
+	sort.Strings(res.unreadable)
 	// The sweep can reach optional library paths on platforms other
 	// than this application's. An established blocker decides the
 	// negative verdict, but unresolved dispatch cannot prove closure.
@@ -402,13 +436,14 @@ type found struct {
 // findMethod follows class precedence and then the most specific
 // interface declarations. Walking all supertypes in class-file order
 // can stop at an abstract ancestor of the actual default method.
-func (a *Analysis) findMethod(class, name, desc string) *found {
+func (a *Analysis) findMethod(class, name, desc string, instance bool) *found {
 	declared := func(n string) *classfile.Member {
 		if !a.kept[n] {
 			return nil
 		}
 		for _, m := range a.App.Classes[n].Class.Methods {
-			if m.Name == name && m.Descriptor == desc {
+			if m.Name == name && m.Descriptor == desc &&
+				(!instance || m.Access&classfile.AccStatic == 0 && (n == class || m.Access&classfile.AccPrivate == 0)) {
 				return m
 			}
 		}
@@ -537,16 +572,12 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if fw == "" {
 		return
 	}
-	if _, onPath := w.a.App.Classes[name]; !onPath && isJDKName(name) {
+	if _, onPath := w.a.App.Classes[name]; !onPath && classfile.IsPlatformType(name) {
 		return
 	}
 	if _, ok := w.a.Model.Types[name]; !ok {
 		w.block(Blocker{Kind: BlockSeamType, Name: name, Framework: fw, Where: at})
 	}
-}
-
-func isJDKName(name string) bool {
-	return strings.HasPrefix(name, "java/") || strings.HasPrefix(name, "javax/sql/") || strings.HasPrefix(name, "javax/naming/") || strings.HasPrefix(name, "javax/crypto/") || strings.HasPrefix(name, "javax/net/") || strings.HasPrefix(name, "javax/xml/") || strings.HasPrefix(name, "javax/security/")
 }
 
 func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
@@ -732,7 +763,7 @@ func (w *walker) method(class string, m *classfile.Member) {
 			if r.Dynamic.Bootstrap < len(c.Bootstrap) {
 				for _, arg := range c.Bootstrap[r.Dynamic.Bootstrap].Args {
 					if mh, ok := arg.(classfile.MethodHandle); ok {
-						w.member(mh.Ref, true, rat)
+						w.member(mh.Ref, mh.Virtual(), rat)
 					}
 				}
 			}
@@ -753,7 +784,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		if !strings.HasPrefix(ref.Descriptor, "(") {
 			return // a field
 		}
-		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
+		f := w.a.findMethod(owner, ref.Name, ref.Descriptor, virtual)
 		concrete := f != nil && f.method.Access&classfile.AccAbstract == 0
 		if f != nil {
 			w.enqueue(f.class, f.method)
@@ -773,11 +804,10 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 					// A bean the supported region never registers.
 					continue
 				}
-				for _, sm := range w.a.App.Classes[sub].Class.Methods {
-					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Access&classfile.AccAbstract == 0 {
-						w.enqueue(sub, sm)
-						concrete = true
-					}
+				if selected := w.a.findMethod(sub, ref.Name, ref.Descriptor, true); selected != nil &&
+					selected.method.Access&(classfile.AccAbstract|classfile.AccPrivate) == 0 {
+					w.enqueue(selected.class, selected.method)
+					concrete = true
 				}
 			}
 		}
@@ -786,7 +816,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		}
 		return
 	}
-	if w.a.App.Classes[owner] == nil && !isJDKName(owner) && !strings.HasPrefix(ref.Owner, "[") {
+	if w.a.App.Classes[owner] == nil && !classfile.IsPlatformType(owner) && !strings.HasPrefix(ref.Owner, "[") {
 		w.unresolved = append(w.unresolved, ref.String()+": reference owner is missing")
 	}
 	fw := w.a.Cat.FrameworkOf(owner)
@@ -796,7 +826,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		}
 		return
 	}
-	if _, onPath := w.a.App.Classes[owner]; !onPath && isJDKName(owner) {
+	if _, onPath := w.a.App.Classes[owner]; !onPath && classfile.IsPlatformType(owner) {
 		return
 	}
 	mt, ok := w.a.Model.Types[owner]
@@ -851,7 +881,7 @@ func (a *Analysis) modelled(owner, name, desc string, seen map[string]bool) bool
 		if _, ok := mt.Members[name]; ok {
 			return true
 		}
-	} else if _, onPath := a.App.Classes[owner]; !onPath && isJDKName(owner) {
+	} else if _, onPath := a.App.Classes[owner]; !onPath && classfile.IsPlatformType(owner) {
 		return strings.HasPrefix(owner, "java/")
 	}
 	supers := append([]string{}, mt.Supers...)
@@ -889,7 +919,7 @@ func (a *Analysis) AnalyzeRoots(name string, roots []Root) *Result {
 			continue
 		}
 		mname, desc := splitMember(r.Method)
-		if f := a.findMethod(r.Class, mname, desc); f != nil {
+		if f := a.findMethod(r.Class, mname, desc, false); f != nil {
 			w.enqueue(f.class, f.method)
 		} else {
 			w.block(Blocker{Kind: BlockMissing, Name: r.Class + "." + r.Method, Where: sweep.Where{Class: r.Class}})

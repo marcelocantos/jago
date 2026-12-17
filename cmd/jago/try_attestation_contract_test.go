@@ -4,6 +4,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -83,5 +84,30 @@ func TestInstallGuideShellAndVersion(t *testing.T) {
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Errorf("shell block %d: %v\n%s", i+1, err, out)
 		}
+	}
+}
+
+func TestPropertiesLauncherIsUnconfirmed(t *testing.T) {
+	jar := attestJar(t, "/route")
+	if err := replaceZipEntry(jar, "META-INF/MANIFEST.MF", []byte(
+		"Manifest-Version: 1.0\nStart-Class: example.App\nMain-Class: org.springframework.boot.loader.launch.PropertiesLauncher\n",
+	)); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := assess(tryOptions{Path: jar})
+	checkUnconfirmed(t, rep, err, "PropertiesLauncher")
+}
+
+func TestImportedConfigurationCannotAttestConversion(t *testing.T) {
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java": `package example;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+@SpringBootApplication public class App {}`,
+		"example/Api.java": fmt.Sprintf(attestController, "example", "example", "/local"),
+	}, map[string][]byte{"BOOT-INF/classes/application.properties": []byte("spring.config.import=optional:configtree:/srv/jago-fixture/\n")}, nil)
+	rep, err := assess(tryOptions{Path: jar})
+	if err != nil || len(rep.ExternalConfiguration) != 1 || len(rep.Operations) != 1 || rep.Operations[0].Verdict != verdictUnconfirmed {
+		t.Fatalf("expected unconfirmed external configuration: %v\n%s", err, renderTry(rep))
 	}
 }

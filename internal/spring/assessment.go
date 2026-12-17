@@ -34,25 +34,62 @@ func (a ScanAttestation) Covers(app *appjar.App, name string) bool {
 	return app != nil && a.app == app && (name == "" || underPackage(name, a.base))
 }
 
-// RegistersHTTP reports a class that the supported scan can register
-// by its own component stereotype. A mapping on an interface, or on a
-// non-static member class, alone gives no registration evidence.
-func (a ScanAttestation) RegistersHTTP(ix *Index, op Operation) bool {
-	if op.Kind != "http" || !a.Covers(ix.App, op.Class) {
-		return false
+// RegistrationAttestation binds the static registration to one archive
+// and one operation. An unchecked declaration cannot issue it.
+type RegistrationAttestation struct {
+	app                 *appjar.App
+	name, class, method string
+}
+
+func (a RegistrationAttestation) Covers(app *appjar.App, op Operation) bool {
+	return app != nil && a.app == app && op.Kind == "http" &&
+		a.name == op.Name && a.class == op.Class && a.method == op.Method
+}
+
+// AssessedOperation pairs a discovered operation with any registration
+// proof the supported scan can issue for it.
+type AssessedOperation struct {
+	Operation    Operation
+	Registration RegistrationAttestation
+}
+
+func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation {
+	var operations []AssessedOperation
+	for _, op := range ix.Operations() {
+		if scan.Covers(ix.App, "") && !scan.Covers(ix.App, op.Class) {
+			continue
+		}
+		operations = append(operations, AssessedOperation{op, scan.attestHTTP(ix, op)})
+	}
+	return operations
+}
+
+// attestHTTP attests an unconditional annotation-mapped handler on
+// an independent component the supported scan owns.
+func (a ScanAttestation) attestHTTP(ix *Index, op Operation) RegistrationAttestation {
+	if op.Kind != "http" || !a.Covers(ix.App, op.Class) ||
+		strings.Contains(op.Name, "${") || strings.Contains(op.Name, "#{") ||
+		ix.Has(ix.ClassAnnotations(op.Class), annConditional) {
+		return RegistrationAttestation{}
 	}
 	c := ix.App.Classes[op.Class].Class
 	for _, inner := range c.InnerClasses {
-		if inner.Inner == c.Name && (inner.Outer == "" || inner.Access&classfile.AccStatic == 0) {
-			return false
+		if inner.Inner == c.Name && (inner.Outer == "" || inner.Access&classfile.AccStatic == 0 ||
+			ix.Has(ix.ClassAnnotations(inner.Outer), annConditional)) {
+			return RegistrationAttestation{}
+		}
+	}
+	for _, m := range ix.declaredAndInherited(op.Class) {
+		if m.Name+m.Descriptor == op.Method && ix.Has(ix.MethodAnnotations(op.Class, m), annConditional) {
+			return RegistrationAttestation{}
 		}
 	}
 	for _, ann := range c.Annotations {
 		if ann.Visible && ix.Has([]*classfile.Annotation{ann}, AnnComponent) {
-			return true
+			return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
 		}
 	}
-	return false
+	return RegistrationAttestation{}
 }
 
 func underPackage(class, base string) bool {
@@ -107,6 +144,9 @@ func (ix *Index) AssessScan(start string) (ScanAttestation, []string) {
 		if e.Origin == appjar.OriginApp || !underPackage(name, base) {
 			continue
 		}
+		if e.VersionDir != "" || len(ix.App.Variants[name]) != 0 {
+			problems = append(problems, name+": component scan can see alternate class definitions")
+		}
 		// Dependency annotations and configuration in the scan can
 		// contribute application entry points outside the archive.
 		if anns := ix.ClassAnnotations(name); ix.Has(anns, AnnComponent) ||
@@ -126,7 +166,7 @@ func (ix *Index) AssessScan(start string) (ScanAttestation, []string) {
 // specific framework facilities, without adding a controller scan.
 func (ix *Index) scanEffect(class, start string, a *classfile.Annotation, seen map[string]bool) string {
 	name := a.TypeName()
-	if seen[name] || platformType(name) {
+	if seen[name] || classfile.IsPlatformType(name) {
 		return ""
 	}
 	seen[name] = true
@@ -136,7 +176,9 @@ func (ix *Index) scanEffect(class, start string, a *classfile.Annotation, seen m
 			return ""
 		}
 		return "another @SpringBootApplication is inside the component scan"
-	case annScan, annScans, annImport, annImportResource:
+	case annScan, annScans, annImport, annImportResource,
+		"org/springframework/context/annotation/PropertySource",
+		"org/springframework/context/annotation/PropertySources":
 		return "unsupported component registration via @" + name[strings.LastIndexByte(name, '/')+1:]
 	case annAutoImport:
 		attrs := directAttrs(a).Attrs
@@ -189,7 +231,7 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 	var problems []string
 	var visit func(string, string, bool)
 	visit = func(name, from string, annotation bool) {
-		if name == "" || platformType(name) || seen[name] {
+		if name == "" || classfile.IsPlatformType(name) || seen[name] {
 			return
 		}
 		seen[name] = true
@@ -228,10 +270,10 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 			continue
 		}
 		visit(name, "application discovery", false)
-		if ix.Has(ix.ClassAnnotations(name), AnnController) {
+		if ix.Has(ix.controllerTypeAnnotations(name), AnnController) {
 			for _, method := range ix.declaredAndInherited(name) {
 				for _, ref := range classfile.DescriptorClasses(method.Descriptor) {
-					if absent[ref] || ix.App.Classes[ref] == nil && !platformType(ref) {
+					if absent[ref] || ix.App.Classes[ref] == nil && !classfile.IsPlatformType(ref) {
 						problems = append(problems, ref+" needed by controller method "+name+"."+method.Name+" is missing")
 					}
 				}
@@ -243,8 +285,4 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 		return DiscoveryAttestation{}, slices.Compact(problems)
 	}
 	return DiscoveryAttestation{app: ix.App}, nil
-}
-
-func platformType(name string) bool {
-	return strings.HasPrefix(name, "java/")
 }

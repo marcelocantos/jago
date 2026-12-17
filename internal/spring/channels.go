@@ -1,0 +1,471 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package spring
+
+import (
+	"path"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/packs"
+	"github.com/marcelocantos/jago/rt/config"
+)
+
+const (
+	springFactories    = "META-INF/spring.factories"
+	springComponents   = "META-INF/spring.components"
+	springImports      = "META-INF/spring/"
+	springApplication  = "org/springframework/boot/SpringApplication"
+	classLoaderFactory = "java/lang/ClassLoader"
+)
+
+// ControllerCallback names hooks invoked by MVC outside the handler's
+// bytecode. Closure attests their bodies when the controller can run them.
+func ControllerCallback(ix *Index, anns []*classfile.Annotation) bool {
+	for _, name := range controllerCallbacks {
+		if ix.Has(anns, name) {
+			return true
+		}
+	}
+	return false
+}
+
+var controllerCallbacks = []string{
+	"org/springframework/web/bind/annotation/InitBinder",
+	"org/springframework/web/bind/annotation/ModelAttribute",
+	AnnExceptionHandle,
+}
+
+type ChannelAttestation struct {
+	app      *appjar.App
+	external []string
+}
+
+func (a ChannelAttestation) ExternalConfiguration() []string { return a.external }
+
+func (a ChannelAttestation) Covers(app *appjar.App) bool { return app != nil && a.app == app }
+
+type DynamicRegistration struct {
+	Class, Name, Reason string
+}
+
+type registrationChannels struct {
+	ix       *Index
+	cat      *packs.Catalog
+	start    string
+	scan     ScanAttestation
+	dynamic  []DynamicRegistration
+	external []string
+}
+
+// AssessChannels applies the closed registration rule: every channel
+// that can change the application's handlers must be modeled or refused.
+// The registration inventory is explicit. An unsupported channel is a
+// failed check and cannot issue coverage for the archive.
+func (ix *Index) AssessChannels(start string, scan ScanAttestation, cat *packs.Catalog) (ChannelAttestation, []string, []DynamicRegistration) {
+	check := registrationChannels{ix: ix, cat: cat, start: start, scan: scan}
+	channels := []func() []string{
+		check.launchSource,      // Main-Class is checked when selecting Start-Class.
+		check.classpathMetadata, // Import candidates, factories, indexes, service providers.
+		check.routingProperties, // Packaged config changes the route prefix or registration.
+		check.beanRegistrations, // Factory products, component types and programmatic mappings.
+	}
+	var gaps []string
+	for _, channel := range channels {
+		gaps = append(gaps, channel()...)
+	}
+	sort.Strings(gaps)
+	sort.Slice(check.dynamic, func(i, j int) bool {
+		a, b := check.dynamic[i], check.dynamic[j]
+		if a.Class != b.Class {
+			return a.Class < b.Class
+		}
+		return a.Name < b.Name
+	})
+	if len(gaps) != 0 {
+		return ChannelAttestation{}, slices.Compact(gaps), check.dynamic
+	}
+	if !scan.Covers(ix.App, "") {
+		return ChannelAttestation{}, nil, check.dynamic
+	}
+	sort.Strings(check.external)
+	return ChannelAttestation{app: ix.App, external: slices.Compact(check.external)}, nil, check.dynamic
+}
+
+func (c *registrationChannels) launchSource() []string {
+	e := c.ix.App.Classes[c.start]
+	if e == nil {
+		return []string{"Start-Class is unavailable for main-method analysis"}
+	}
+	for _, m := range e.Class.Methods {
+		if m.Name == "<clinit>" {
+			return []string{c.start + ": class initializer can change startup before main"}
+		}
+	}
+	for _, m := range e.Class.Methods {
+		if m.Name != "main" || m.Descriptor != "([Ljava/lang/String;)V" {
+			continue
+		}
+		if defaultBootMain(c.start, m) {
+			return nil
+		}
+		break
+	}
+	return []string{c.start + ": main must launch only Start-Class with SpringApplication.run(Class, String[])"}
+}
+
+func defaultBootMain(start string, m *classfile.Member) bool {
+	const launch = "(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;"
+	const loadFirstLocal, pop, ret = 0x2a, 0x57, 0xb1
+	if m.Code == nil || m.Code.Err != nil || m.Access&(classfile.AccPublic|classfile.AccStatic) != classfile.AccPublic|classfile.AccStatic ||
+		len(m.Code.Handlers) != 0 || len(m.Code.Refs) != 2 {
+		return false
+	}
+	literal, call := m.Code.Refs[0], m.Code.Refs[1]
+	class, ok := literal.Const.(classfile.ClassConst)
+	return ok && class.Name == start &&
+		m.Code.MatchesOpcodes(literal.Op, loadFirstLocal, classfile.OpInvokestatic, pop, ret) &&
+		call.Member.Owner == springApplication && call.Member.Name == "run" && call.Member.Descriptor == launch
+}
+
+// Metadata the framework and JDK consume independently of component
+// scanning. A dependency's class registrations must name a modeled
+// provider from that library. Artifact filenames alone grant no proof.
+func (c *registrationChannels) classpathMetadata() []string {
+	var gaps []string
+	for name, data := range c.ix.App.Resources {
+		if !registrationResource(name) || strings.TrimSpace(string(data)) == "" {
+			continue
+		}
+		gaps = append(gaps, name+": application registration metadata needs Spring evidence")
+	}
+	manifest := appjar.MainAttributes(c.ix.App.Resources["META-INF/MANIFEST.MF"])
+	war := strings.HasSuffix(appjar.ManifestAttribute(manifest, "Main-Class"), ".WarLauncher")
+	for name, files := range c.ix.App.LibMeta {
+		if !registrationResource(name) || strings.HasSuffix(name, ".xml") && !war {
+			continue
+		}
+		for _, file := range files {
+			if strings.TrimSpace(string(file.Data)) == "" {
+				continue
+			}
+			if name == springComponents || strings.HasSuffix(name, ".xml") {
+				gaps = append(gaps, file.Jar+"!"+name+": component indexing changes the classes scanned")
+				continue
+			}
+			for _, registration := range metadataProviders(name, file.Data) {
+				if nonRegistrationFactory(registration.key) {
+					continue
+				}
+				class := strings.ReplaceAll(registration.provider, ".", "/")
+				if !c.modeledProvider(class, file.Jar) {
+					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider)
+				}
+			}
+		}
+	}
+	return gaps
+}
+
+func registrationResource(name string) bool {
+	switch {
+	case name == springFactories || name == springComponents || name == "WEB-INF/web.xml" ||
+		name == "META-INF/web-fragment.xml" || name == "META-INF/context.xml":
+		return true
+	case strings.HasPrefix(name, springImports) && strings.HasSuffix(name, ".imports"):
+		return true
+	case strings.HasPrefix(name, "META-INF/services/"):
+		api := strings.TrimPrefix(name, "META-INF/services/")
+		switch api {
+		case "jakarta.servlet.ServletContainerInitializer", "javax.servlet.ServletContainerInitializer",
+			"org.springframework.boot.BootstrapRegistryInitializer", "org.springframework.boot.env.EnvironmentPostProcessor",
+			"org.springframework.context.ApplicationContextInitializer":
+			return true
+		}
+	}
+	return false
+}
+
+type metadataRegistration struct{ key, provider string }
+
+func metadataProviders(name string, data []byte) []metadataRegistration {
+	var registrations []metadataRegistration
+	text := strings.NewReplacer("\\\r\n", "", "\\\n", "").Replace(string(data))
+	for _, line := range strings.Split(text, "\n") {
+		line, _, _ = strings.Cut(line, "#")
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "!") {
+			continue
+		}
+		var key string
+		if name == springFactories {
+			key, line, _ = strings.Cut(line, "=")
+			if line == "" {
+				if k, v, ok := strings.Cut(key, ":"); ok {
+					key, line = k, v
+				} else {
+					line = key
+					key = ""
+				}
+			}
+		}
+		for _, provider := range strings.FieldsFunc(line, func(r rune) bool { return r == ',' || r == ' ' || r == '\t' || r == '\r' }) {
+			registrations = append(registrations, metadataRegistration{strings.TrimSpace(key), provider})
+		}
+	}
+	return registrations
+}
+
+func nonRegistrationFactory(key string) bool {
+	switch key {
+	case "org.springframework.beans.factory.generator.BeanRegistrationContributionProvider",
+		"org.springframework.beans.factory.aot.BeanRegistrationAotProcessor",
+		"org.springframework.beans.factory.aot.BeanFactoryInitializationAotProcessor",
+		"org.springframework.boot.diagnostics.FailureAnalyzer",
+		"org.springframework.data.core.CustomCollectionRegistrar",
+		"org.springframework.data.util.CustomCollectionRegistrar",
+		"org.springframework.data.web.config.SpringDataJacksonModules",
+		"org.springframework.beans.BeanInfoFactory":
+		return true
+	}
+	return false
+}
+
+func (c *registrationChannels) modeledProvider(class, jar string) bool {
+	entry := c.ix.App.Classes[class]
+	if entry == nil || entry.Origin == appjar.OriginApp {
+		return false
+	}
+	family := c.cat.FrameworkOf(class)
+	if entry.Origin == jar {
+		if strings.HasPrefix(family, "spring-") || c.cat.IsSelfContained(family) {
+			return true
+		}
+		switch class {
+		case "ch/qos/logback/classic/servlet/LogbackServletContainerInitializer",
+			"org/apache/tomcat/websocket/server/WsSci":
+			return true
+		}
+	} else if c.cat.IsSelfContained(family) || class == "org/springframework/boot/autoconfigure/context/PropertyPlaceholderAutoConfiguration" {
+		// Split framework assemblies can declare a provider from a
+		// sibling artifact. Require an actual class from the declaring
+		// framework in that jar as well.
+		for name, e := range c.ix.App.Classes {
+			supplier := c.cat.FrameworkOf(name)
+			if e.Origin == jar && (supplier == family || supplier == "spring-cloud" && family == "spring-boot") {
+				return true
+			}
+		}
+	}
+	// These library providers register their own metrics, annotations
+	// and actuator facilities. They do not scan application controllers.
+	return entry.Origin == jar && slices.Contains(resilienceProviders, class)
+}
+
+var resilienceProviders = []string{
+	"io/github/resilience4j/springboot3/verifier/autoconfigure/SpringBootVerifierFailureAnalyzer",
+	"io/github/resilience4j/springboot3/verifier/autoconfigure/SpringBoot3VerifierAutoConfiguration",
+	"io/github/resilience4j/springboot3/bulkhead/autoconfigure/BulkheadAutoConfiguration",
+	"io/github/resilience4j/springboot3/bulkhead/autoconfigure/BulkheadMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/bulkhead/autoconfigure/ThreadPoolBulkheadMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/retry/autoconfigure/RetryAutoConfiguration",
+	"io/github/resilience4j/springboot3/retry/autoconfigure/RetryMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/circuitbreaker/autoconfigure/CircuitBreakerAutoConfiguration",
+	"io/github/resilience4j/springboot3/circuitbreaker/autoconfigure/CircuitBreakerStreamEventsAutoConfiguration",
+	"io/github/resilience4j/springboot3/circuitbreaker/autoconfigure/CircuitBreakerMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/circuitbreaker/autoconfigure/CircuitBreakersHealthIndicatorAutoConfiguration",
+	"io/github/resilience4j/springboot3/ratelimiter/autoconfigure/RateLimiterAutoConfiguration",
+	"io/github/resilience4j/springboot3/ratelimiter/autoconfigure/RateLimiterMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/ratelimiter/autoconfigure/RateLimitersHealthIndicatorAutoConfiguration",
+	"io/github/resilience4j/springboot3/timelimiter/autoconfigure/TimeLimiterAutoConfiguration",
+	"io/github/resilience4j/springboot3/timelimiter/autoconfigure/TimeLimiterMetricsAutoConfiguration",
+	"io/github/resilience4j/springboot3/micrometer/autoconfigure/TimerAutoConfiguration",
+	"io/github/resilience4j/springboot3/scheduled/threadpool/autoconfigure/ContextAwareScheduledThreadPoolAutoConfiguration",
+}
+
+func (c *registrationChannels) routingProperties() []string {
+	var gaps []string
+	for name, data := range c.ix.App.Resources {
+		gaps = append(gaps, c.checkRoutingProperties(name, name, data)...)
+	}
+	for name, files := range c.ix.App.LibMeta {
+		for _, f := range files {
+			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data)...)
+		}
+	}
+	return gaps
+}
+
+func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte) []string {
+	if !appjar.IsBootConfiguration(name) {
+		return nil
+	}
+	keys, err := config.PackagedPropertyKeys(data, path.Ext(name) != ".properties")
+	if err != nil {
+		return []string{label + ": " + err.Error()}
+	}
+	var gaps []string
+	normalize := strings.NewReplacer("_", "", "-", "", ".", "")
+	for _, key := range keys {
+		switch normalize.Replace(strings.ToLower(key)) {
+		case "springconfigimport":
+			c.external = append(c.external, label+": "+key+" can supply additional configuration outside this assessment")
+		case "serverservletcontextpath", "springmvcservletpath", "springwebfluxbasepath",
+			"servercontextpath", "springdatarestbasepath", "springjerseyapplicationpath",
+			"springconfigname", "springconfiglocation", "springconfigadditionallocation",
+			"springmainsources", "springmainwebapplicationtype":
+			gaps = append(gaps, label+": "+key+" changes route registration or its configuration")
+		}
+	}
+	return gaps
+}
+
+var unmodeledHandlerTypes = []string{
+	"org/springframework/web/servlet/function/RouterFunction",
+	"org/springframework/web/reactive/function/server/RouterFunction",
+	"org/springframework/web/HttpRequestHandler",
+	"org/springframework/web/servlet/mvc/Controller",
+	"org/springframework/web/servlet/HandlerMapping",
+	"org/springframework/web/reactive/HandlerMapping",
+	"org/springframework/boot/web/servlet/ServletRegistrationBean",
+	"org/springframework/boot/web/server/servlet/ServletRegistrationBean",
+	"jakarta/servlet/Servlet", "javax/servlet/Servlet",
+}
+
+var registrationHooks = []string{
+	"org/springframework/context/ApplicationContextInitializer",
+	"org/springframework/boot/web/servlet/ServletContextInitializer",
+	"org/springframework/boot/web/server/servlet/ServletContextInitializer",
+	"org/springframework/boot/web/server/WebServerFactoryCustomizer",
+	"org/springframework/beans/factory/support/BeanDefinitionRegistryPostProcessor",
+	"org/springframework/beans/factory/config/BeanFactoryPostProcessor",
+	"org/springframework/context/annotation/ImportBeanDefinitionRegistrar",
+	"org/springframework/context/annotation/ImportSelector",
+	"org/springframework/boot/BootstrapRegistryInitializer",
+	"org/springframework/boot/env/EnvironmentPostProcessor",
+	"jakarta/servlet/ServletContainerInitializer", "javax/servlet/ServletContainerInitializer",
+}
+
+func (c *registrationChannels) beanRegistrations() []string {
+	var gaps []string
+	ix := c.ix
+	seen := map[[2]string]bool{}
+	add := func(class, name, reason string) {
+		id := [2]string{class, name}
+		if seen[id] {
+			return
+		}
+		seen[id] = true
+		c.dynamic = append(c.dynamic, DynamicRegistration{Class: class, Name: name, Reason: reason})
+		gaps = append(gaps, name+": "+reason)
+	}
+	for _, name := range ix.App.AppClasses() {
+		if c.scan.Covers(ix.App, "") && !c.scan.Covers(ix.App, name) {
+			continue
+		}
+		cl := ix.App.Classes[name].Class
+		anns := ix.ClassAnnotations(name)
+		if cl.Access&classfile.AccEnum != 0 && ix.Has(anns, AnnController) {
+			gaps = append(gaps, name+": enum controller registration is unsupported")
+		}
+		if ix.Has(anns, AnnComponent) {
+			if kind := c.handlerType(name); kind != "" && kind != AnnController && kind != AnnControllerAdv {
+				add(name, name, "component implements "+kind)
+			}
+			for _, hook := range registrationHooks {
+				if ix.IsA(name, hook) {
+					add(name, name, "component implements "+hook)
+				}
+			}
+		}
+		for _, m := range cl.Methods {
+			member := name + "." + m.Name
+			if ix.Has(m.Annotations, AnnBean) {
+				_, desc := classfile.SplitDescriptor(m.Descriptor)
+				for _, product := range classfile.DescriptorClasses(desc) {
+					if kind := c.handlerType(product); kind != "" {
+						add(name, member, "@Bean returns "+product+" ("+kind+")")
+					}
+					for _, hook := range registrationHooks {
+						if ix.IsA(product, hook) {
+							add(name, member, "@Bean returns registration hook "+product)
+						}
+					}
+					if product == "java/lang/Object" || ix.IsA(product, "org/springframework/beans/factory/FactoryBean") {
+						add(name, member, "@Bean product type does not identify what Spring registers")
+					}
+				}
+				if m.Code != nil {
+					for _, ref := range m.Code.Refs {
+						if ref.Op == classfile.OpNew {
+							if kind := c.handlerType(ref.Class); kind == AnnController || kind == AnnControllerAdv {
+								add(name, member, "@Bean constructs "+ref.Class+" ("+kind+")")
+							}
+						}
+					}
+				}
+			}
+			if m.Code == nil {
+				continue
+			}
+			if (m.Name == "addViewControllers" || m.Name == "configurePathMatch" && !onlyTrailingSlashMatch(m)) &&
+				ix.IsA(name, "org/springframework/web/servlet/config/annotation/WebMvcConfigurer") {
+				add(name, member, "configures route registration in code")
+			}
+			for _, ref := range m.Code.Refs {
+				switch owner := ref.Member.Owner; {
+				case owner == "org/springframework/web/servlet/function/RouterFunctions" ||
+					owner == "org/springframework/web/reactive/function/server/RouterFunctions":
+					add(name, member, "calls "+owner)
+				case ref.Member.Name == "registerMapping" &&
+					(strings.Contains(owner, "HandlerMapping") || strings.Contains(owner, "HandlerMethodMapping")):
+					add(name, member, "calls "+owner+".registerMapping")
+				case strings.HasPrefix(owner, "org/springframework/") &&
+					slices.Contains([]string{"registerBean", "registerBeanDefinition", "registerSingleton", "addBeanFactoryPostProcessor"}, ref.Member.Name):
+					add(name, member, "calls "+owner+"."+ref.Member.Name)
+				case owner == "java/lang/System" && (ref.Member.Name == "setProperty" || ref.Member.Name == "setProperties"):
+					add(name, member, "sets JVM properties that can change route registration")
+				case owner == springApplication && (ref.Member.Name == "addPrimarySources" || ref.Member.Name == "setSources"):
+					add(name, member, "sets additional SpringApplication sources")
+				case (ref.Member.Name == "loadClass" || ref.Member.Name == "defineClass") && ix.IsA(owner, classLoaderFactory):
+					add(name, member, "uses a custom class-loading channel through "+owner+"."+ref.Member.Name)
+				}
+			}
+		}
+	}
+	return gaps
+}
+
+// Matching the trailing-slash spelling does not change the declared
+// mapping prefix. Other path-match customizations need a runtime witness.
+func onlyTrailingSlashMatch(m *classfile.Member) bool {
+	for _, r := range m.Code.Refs {
+		if r.Member.Owner == "java/lang/Boolean" && r.Member.Name == "valueOf" ||
+			r.Member.Owner == "org/springframework/web/servlet/config/annotation/PathMatchConfigurer" &&
+				r.Member.Name == "setUseTrailingSlashMatch" {
+			continue
+		}
+		return false
+	}
+	return m.Code.Err == nil
+}
+
+func (c *registrationChannels) handlerType(name string) string {
+	ix := c.ix
+	for _, kind := range unmodeledHandlerTypes {
+		if ix.IsA(name, kind) {
+			return kind
+		}
+	}
+	if ix.Has(ix.controllerTypeAnnotations(name), AnnController) {
+		return AnnController
+	}
+	if ix.Has(ix.ClassAnnotations(name), AnnControllerAdv) {
+		return AnnControllerAdv
+	}
+	return ""
+}

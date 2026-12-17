@@ -98,18 +98,36 @@ func manifestStart(app *appjar.App) (string, error) {
 	text := strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(string(app.Resources["META-INF/MANIFEST.MF"]))
 	main, _, _ := strings.Cut(text, "\n\n")
 	main = strings.ReplaceAll(main, "\n ", "")
-	var start string
-	count := 0
+	var start, launcher string
+	starts, launchers := 0, 0
 	for _, line := range strings.Split(main, "\n") {
-		if key, value, ok := strings.Cut(line, ":"); ok && strings.EqualFold(key, "Start-Class") {
-			start = strings.TrimSpace(value)
-			count++
+		key, value, ok := strings.Cut(line, ":")
+		if !ok {
+			continue
+		}
+		switch {
+		case strings.EqualFold(key, "Start-Class"):
+			start, starts = strings.TrimSpace(value), starts+1
+		case strings.EqualFold(key, "Main-Class"):
+			launcher, launchers = strings.TrimSpace(value), launchers+1
+		case strings.EqualFold(key, "Class-Path"), strings.EqualFold(key, "Launcher-Agent-Class"):
+			if strings.TrimSpace(value) != "" {
+				return "", fmt.Errorf("%s can load code outside the supported Boot entry path", key)
+			}
 		}
 	}
-	if count != 1 || start == "" {
+	if starts != 1 || start == "" {
 		return "", fmt.Errorf("the main manifest must name exactly one non-empty Start-Class")
 	}
-	return strings.ReplaceAll(start, ".", "/"), nil
+	switch launcher {
+	case "org.springframework.boot.loader.JarLauncher", "org.springframework.boot.loader.WarLauncher",
+		"org.springframework.boot.loader.launch.JarLauncher", "org.springframework.boot.loader.launch.WarLauncher":
+		if launchers == 1 {
+			return strings.ReplaceAll(start, ".", "/"), nil
+		}
+	}
+	return "", fmt.Errorf("Main-Class %q does not uniquely identify the Spring Boot JarLauncher or WarLauncher", launcher)
+
 }
 
 func isBootClass(app *appjar.App, name string) bool {
@@ -178,48 +196,13 @@ func countScheduled(anns []*classfile.Annotation) int {
 }
 
 func placeholderUnknown(op spring.Operation) (unknownView, bool) {
-	if !strings.Contains(op.Path, "${") && !strings.Contains(op.Name, "${") {
+	if !strings.Contains(op.Name, "${") && !strings.Contains(op.Name, "#{") {
 		return unknownView{}, false
 	}
 	return unknownView{
 		Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
-		Detail: "The mapping contains a ${…} placeholder. The path depends on configuration. No boot was run, so this is not a conversion claim.",
+		Detail: "The mapping contains a property placeholder or expression. The path depends on configuration. No boot was run, so this is not a conversion claim.",
 	}, true
-}
-
-func dynamicRefUnknowns(app *appjar.App) []unknownView {
-	var out []unknownView
-	seen := map[string]bool{}
-	for _, name := range app.AppClasses() {
-		e := app.Classes[name]
-		if e == nil || e.Class == nil {
-			continue
-		}
-		for _, m := range e.Class.Methods {
-			if m.Code == nil {
-				continue
-			}
-			for _, r := range m.Code.Refs {
-				owner := r.Member.Owner
-				if r.Member.Name != "registerMapping" {
-					continue
-				}
-				if !strings.Contains(owner, "HandlerMapping") && !strings.Contains(owner, "HandlerMethodMapping") {
-					continue
-				}
-				key := name + "." + m.Name
-				if seen[key] {
-					continue
-				}
-				seen[key] = true
-				out = append(out, unknownView{
-					Kind: "dynamic", Name: key, Class: name,
-					Detail: "Calls " + strings.ReplaceAll(owner, "/", ".") + ".registerMapping. Routes registered that way are not in the static list. No boot was run.",
-				})
-			}
-		}
-	}
-	return out
 }
 
 const (
@@ -229,17 +212,18 @@ const (
 )
 
 type assessmentEvidence struct {
-	source      jarSource
+	source      sourceAttestation
 	application applicationAttestation
 	sweep       sweep.BodyAttestation
 	discovery   spring.DiscoveryAttestation
 	scan        spring.ScanAttestation
+	channels    spring.ChannelAttestation
 }
 
 func (e assessmentEvidence) missingStages() []string {
 	var missing []string
 	app := e.application.app
-	if !e.source.checked() {
+	if !e.source.covers(app) {
 		missing = append(missing, stageBuild)
 	}
 	if app == nil || e.application.start == "" {
@@ -251,7 +235,7 @@ func (e assessmentEvidence) missingStages() []string {
 	if !e.discovery.Covers(app) {
 		missing = append(missing, stageRead)
 	}
-	if !e.scan.Covers(app, "") {
+	if !e.scan.Covers(app, "") || !e.channels.Covers(app) {
 		missing = append(missing, stageOwnership)
 	}
 	return missing
@@ -260,20 +244,22 @@ func (e assessmentEvidence) missingStages() []string {
 type operationEvidence struct {
 	op           spring.Operation
 	closure      closure.Attestation
-	registration bool
+	registration spring.RegistrationAttestation
 }
 
 // operationVerdict can neither infer success from zero blockers nor
 // assume that a missing stage ran. Closure evidence is for this operation
 // and this archive only.
 func operationVerdict(e assessmentEvidence, op operationEvidence) string {
-	if len(e.missingStages()) != 0 || !op.registration ||
+	if len(e.missingStages()) != 0 || !op.registration.Covers(e.application.app, op.op) ||
 		!e.scan.Covers(e.application.app, op.op.Class) {
 		return verdictUnconfirmed
 	}
 	closes, covered := op.closure.Covers(e.application.app, op.op)
 	switch {
 	case !covered:
+		return verdictUnconfirmed
+	case closes && e.channels.ExternalConfiguration() != nil:
 		return verdictUnconfirmed
 	case closes:
 		return verdictConvertible
@@ -292,6 +278,7 @@ func addMissingEvidence(gaps []Gap, stage string) []Gap {
 }
 
 func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEvidence, gaps []Gap) error {
+	rep.Totals = tryTotals{Operations: len(rep.Operations), SharedBlockers: len(rep.Shared), Unknowns: len(rep.Unknowns)}
 	missing := e.missingStages()
 	if len(rep.Analyses) != 0 || len(gaps) == 0 {
 		for _, stage := range missing {
@@ -337,5 +324,6 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 		return fmt.Errorf("incomplete analysis")
 	}
 	rep.Status = "complete"
+	rep.Diagnostic = ""
 	return nil
 }

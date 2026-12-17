@@ -12,6 +12,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -233,7 +234,8 @@ func (app *App) loadJar(data []byte, origin string) error {
 			name = strings.TrimPrefix(name, "WEB-INF/classes/")
 		case boot && origin == OriginApp:
 			// The Boot loader and archive metadata are not application code.
-			if name == "BOOT-INF/classpath.idx" || name == "META-INF/MANIFEST.MF" {
+			if name == "BOOT-INF/classpath.idx" || name == "META-INF/MANIFEST.MF" ||
+				name == "WEB-INF/web.xml" || name == "META-INF/context.xml" {
 				b, err := readZip(f)
 				if err != nil {
 					return err
@@ -348,6 +350,19 @@ func readZip(f *zip.File) ([]byte, error) {
 	return io.ReadAll(rc)
 }
 
+// IsBootConfiguration identifies the conventional packaged Boot
+// and Cloud configuration names, including profile documents.
+func IsBootConfiguration(name string) bool {
+	base := path.Base(name)
+	ext := path.Ext(base)
+	if ext != ".properties" && ext != ".yaml" && ext != ".yml" {
+		return false
+	}
+	base = strings.TrimSuffix(base, ext)
+	return base == "application" || base == "bootstrap" ||
+		strings.HasPrefix(base, "application-") || strings.HasPrefix(base, "bootstrap-")
+}
+
 func (app *App) add(name string, data []byte, origin string) {
 	if !strings.HasSuffix(name, ".class") {
 		// A class file under another name: a loader of the
@@ -367,7 +382,8 @@ func (app *App) add(name string, data []byte, origin string) {
 			return
 		}
 		app.LibResources[name] = true
-		if name == "META-INF/spring.factories" || name == "META-INF/spring.components" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
+		if IsBootConfiguration(name) || name == "META-INF/web-fragment.xml" ||
+			name == "META-INF/context.xml" || name == "META-INF/spring.factories" || name == "META-INF/spring.components" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
 			app.LibMeta[name] = append(app.LibMeta[name], LibFile{Jar: origin, Data: data})
 		}
 		return

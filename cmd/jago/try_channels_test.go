@@ -8,14 +8,16 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
 type springFixture struct {
-	cp   string
-	libs map[string]string
+	cp      string
+	libs    map[string]string
+	witness string
 }
 
 func (f springFixture) classpath() (string, map[string]string) { return f.cp, f.libs }
@@ -35,7 +37,25 @@ func newSpringFixture(t *testing.T) springFixture {
 			libs["BOOT-INF/lib/"+name] = file
 		}
 	}
-	return springFixture{cp: cp, libs: libs}
+	witness := t.TempDir()
+	const runner = `public class AssessmentWitness {
+  public static void main(String[] args) throws Exception {
+    Class<?> entry = Class.forName(args[0]);
+    java.lang.reflect.Method main;
+    try { main = entry.getMethod("witnessMain", String[].class); }
+    catch (NoSuchMethodException absent) { main = entry.getMethod("main", String[].class); }
+    main.invoke(null, (Object) new String[0]);
+  }
+}`
+	source := filepath.Join(witness, "AssessmentWitness.java")
+	if err := os.WriteFile(source, []byte(runner), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("javac", "--release", "17", "-d", witness, source)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("compile JVM witness: %v\n%s", err, out)
+	}
+	return springFixture{cp: cp, libs: libs, witness: witness}
 }
 func (fixture springFixture) compile(t *testing.T, dest string, sources map[string]string) {
 	t.Helper()
@@ -67,6 +87,12 @@ func (fixture springFixture) jar(t *testing.T, start string, sources map[string]
 	_, annLibs := fixture.classpath()
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
+	file := strings.ReplaceAll(start, ".", "/") + ".java"
+	if source, ok := sources[file]; ok {
+		if !strings.Contains(source, "new SpringApplication(App.class, remote.RemoteApi.class)") {
+			sources[file] = installFixtureMain(strings.Replace(source, "public static void main(", "public static void witnessMain(", 1), path.Base(strings.TrimSuffix(file, ".java")))
+		}
+	}
 	fixture.compile(t, classes, sources)
 
 	jar := filepath.Join(dir, "app.jar")
@@ -158,7 +184,8 @@ func (fixture springFixture) boot(t *testing.T, jar string, mainClass string, ex
 	libCP = append(libCP, classes)
 	libCP = append(libCP, extraCP...)
 	libCP = append(libCP, cp)
-	cmd := exec.Command("java", "-cp", strings.Join(libCP, string(os.PathListSeparator)), mainClass)
+	libCP = append(libCP, fixture.witness)
+	cmd := exec.Command("java", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return string(out), err
@@ -721,9 +748,9 @@ import org.springframework.web.bind.annotation.*;
 			w, _ := jw.Create(k)
 			w.Write(b)
 		}
-		for name, p := range map[string]string{"BOOT-INF/lib/a-good.jar": j1, "BOOT-INF/lib/b-bad.jar": j2} {
+		for _, p := range []string{j1, j2} {
 			b, _ := os.ReadFile(p)
-			w, _ := jw.Create(name)
+			w, _ := jw.Create("BOOT-INF/lib/" + filepath.Base(p))
 			w.Write(b)
 		}
 		jw.Close()
@@ -764,8 +791,8 @@ public class ConcreteApi extends BaseApi {
 			t.Fatalf("JVM: %v\n%s", jerr, jvm)
 		}
 		rep, err := assess(tryOptions{Path: jar})
-		if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/Api") {
-			t.Fatalf("expected a blocker from example/Api, got %v\n%s", err, renderTry(rep))
+		if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/ConcreteApi") {
+			t.Fatalf("expected a blocker from example/ConcreteApi, got %v\n%s", err, renderTry(rep))
 		}
 	})
 	t.Run("VirtualDispatchInheritedFromBase", func(t *testing.T) {
@@ -867,87 +894,43 @@ public class Api extends Base implements DefaultApi {}`,
 			t.Fatalf("expected a blocker from example/DefaultApi, got %v\n%s", err, renderTry(rep))
 		}
 	})
-	t.Run("ControllerInitBinderBlocker", func(t *testing.T) {
-		t.Parallel()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": `package example;
+	for _, callback := range []struct{ name, declaration, handler string }{
+		{"InitBinder", "@InitBinder void hook(WebDataBinder b)", `return "ok";`},
+		{"ModelAttribute", "@ModelAttribute void hook()", `return "ok";`},
+		{"ExceptionHandler", "@ExceptionHandler(IllegalArgumentException.class) void hook(IllegalArgumentException e)", `throw new IllegalArgumentException();`},
+	} {
+		t.Run(callback.name, func(t *testing.T) {
+			t.Parallel()
+			witness := strings.Replace(bootDumpMain, "      System.out.println(\"MAP done\");", `
+      String port = ctx.getEnvironment().getProperty("local.server.port");
+      var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/callback?q=1")).build();
+      java.net.http.HttpClient.newHttpClient().send(request, java.net.http.HttpResponse.BodyHandlers.discarding());
+`, 1)
+			jar := fixture.jar(t, "example.App", map[string]string{
+				"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App {` + bootDumpMain + `}`,
-			"example/Api.java": `package example;
+@SpringBootApplication public class App {` + witness + `}`,
+				"example/Api.java": `package example;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-@RestController
-public class Api {
-  @InitBinder void init(WebDataBinder b) {
-    if (Boolean.getBoolean("never")) System.loadLibrary("jago_assessment_fixture");
+@RestController public class Api {
+  ` + callback.declaration + ` {
+    System.out.println("INVOKED=" + "` + callback.name + `");
+    if (Boolean.getBoolean("jago.fixture.load")) System.loadLibrary("jago_assessment_fixture");
   }
-  @GetMapping("/ib") public String get() { return "ok"; }
+  @GetMapping("/callback") public String get(@RequestParam("q") String q) { ` + callback.handler + ` }
 }`,
-		}, nil, nil)
-		jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-		if jerr != nil || !strings.Contains(jvm, "GET [/ib]") {
-			t.Fatalf("JVM: %v\n%s", jerr, jvm)
-		}
-		rep, err := assess(tryOptions{Path: jar})
-		if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/Api") {
-			t.Fatalf("expected a blocker from example/Api, got %v\n%s", err, renderTry(rep))
-		}
-	})
-	t.Run("ControllerModelAttributeBlocker", func(t *testing.T) {
-		t.Parallel()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App {` + bootDumpMain + `}`,
-			"example/Api.java": `package example;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.*;
-@RestController
-public class Api {
-  @ModelAttribute void init() {
-    if (Boolean.getBoolean("never")) System.loadLibrary("jago_assessment_fixture");
-  }
-  @GetMapping("/ib") public String get() { return "ok"; }
-}`,
-		}, nil, nil)
-		jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-		if jerr != nil || !strings.Contains(jvm, "GET [/ib]") {
-			t.Fatalf("JVM: %v\n%s", jerr, jvm)
-		}
-		rep, err := assess(tryOptions{Path: jar})
-		if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/Api") {
-			t.Fatalf("expected a blocker from example/Api, got %v\n%s", err, renderTry(rep))
-		}
-	})
-	t.Run("ControllerExceptionHandlerBlocker", func(t *testing.T) {
-		t.Parallel()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App {` + bootDumpMain + `}`,
-			"example/Api.java": `package example;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.*;
-@RestController
-public class Api {
-  @ExceptionHandler(Exception.class) void init(Exception e) {
-    if (Boolean.getBoolean("never")) System.loadLibrary("jago_assessment_fixture");
-  }
-  @GetMapping("/ib") public String get() { return "ok"; }
-}`,
-		}, nil, nil)
-		jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-		if jerr != nil || !strings.Contains(jvm, "GET [/ib]") {
-			t.Fatalf("JVM: %v\n%s", jerr, jvm)
-		}
-		rep, err := assess(tryOptions{Path: jar})
-		if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/Api") {
-			t.Fatalf("expected a blocker from example/Api, got %v\n%s", err, renderTry(rep))
-		}
-	})
+			}, nil, nil)
+			jvm, jerr := fixture.boot(t, jar, "example.App", nil)
+			if jerr != nil || !strings.Contains(jvm, "INVOKED="+callback.name) {
+				t.Fatalf("JVM: %v\n%s", jerr, jvm)
+			}
+			rep, err := assess(tryOptions{Path: jar})
+			if err != nil || len(rep.Operations) != 1 || !hasBlockerAt(rep.Operations[0], "example/Api") {
+				t.Fatalf("expected callback blocker, got %v\n%s", err, renderTry(rep))
+			}
+		})
+	}
 	t.Run("InvisibleMethodMetaAnnotation", func(t *testing.T) {
 		t.Parallel()
 		jar := fixture.jar(t, "example.App", map[string]string{
@@ -1091,9 +1074,11 @@ public class Outer {
 }
 
 func hasBlockerAt(op operationView, class string) bool {
-	for _, blocker := range op.Blockers {
-		if blocker.Class == class && strings.Contains(blocker.Name, "loadLibrary") {
-			return true
+	for _, group := range [][]blockerView{op.Blockers, op.ControllerCallbackBlockers} {
+		for _, blocker := range group {
+			if blocker.Class == class && strings.Contains(blocker.Name, "loadLibrary") {
+				return true
+			}
 		}
 	}
 	return false

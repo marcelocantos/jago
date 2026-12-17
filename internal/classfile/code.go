@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"slices"
 	"sort"
 )
 
@@ -24,9 +25,20 @@ type Code struct {
 	// changes and not when the constant pool is merely renumbered.
 	Digest [32]byte
 
+	// A short opcode prefix lets callers recognize compiler idioms
+	// without treating an instruction-reference list as the body.
+	opcodes [6]byte
+	opcount uint8
+
 	// typeAnnotations holds the body's type annotations until the
 	// member takes them over.
 	typeAnnotations []*Annotation
+}
+
+// MatchesOpcodes requires the entire decoded instruction sequence.
+func (c *Code) MatchesOpcodes(ops ...byte) bool {
+	return c.Err == nil && int(c.opcount) == len(ops) &&
+		len(ops) < len(c.opcodes) && slices.Equal(c.opcodes[:len(ops)], ops)
 }
 
 // Ref is one referring instruction.
@@ -160,6 +172,10 @@ func (c *Class) code(r *reader) *Code {
 
 	// Pass 1: branch targets.
 	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		if int(out.opcount) < len(out.opcodes) {
+			out.opcodes[out.opcount] = op
+			out.opcount++
+		}
 		switch {
 		case op >= 0x99 && op <= 0xa8, op == 0xc6, op == 0xc7:
 			targets[pc+int(int16(binary.BigEndian.Uint16(operand)))] = true

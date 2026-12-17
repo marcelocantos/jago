@@ -88,26 +88,27 @@ type tryOptions struct {
 
 // tryReport is version 1 of the assessment.
 type tryReport struct {
-	Version          int             `json:"version"`
-	Tool             string          `json:"tool"`
-	Revision         string          `json:"revision"`
-	Input            string          `json:"input"`
-	Kind             string          `json:"kind"`
-	Status           string          `json:"status"` // complete or incomplete
-	Static           bool            `json:"static"`
-	Network          bool            `json:"network"`
-	NetworkPermitted bool            `json:"network_permitted,omitempty"`
-	Diagnostic       string          `json:"diagnostic,omitempty"`
-	Gaps             []Gap           `json:"gaps,omitempty"`
-	Build            buildInfo       `json:"build"`
-	Preflight        preflightInfo   `json:"preflight"`
-	Operations       []operationView `json:"operations"`
-	Shared           []sharedView    `json:"shared_blockers"`
-	Unknowns         []unknownView   `json:"unknowns"`
-	UnknownsChecked  unknownsChecked `json:"unknowns_checked"`
-	Sweep            *sweepNote      `json:"sweep,omitempty"`
-	Totals           tryTotals       `json:"totals"`
-	Analyses         []string        `json:"analyses"`
+	Version               int             `json:"version"`
+	Tool                  string          `json:"tool"`
+	Revision              string          `json:"revision"`
+	Input                 string          `json:"input"`
+	Kind                  string          `json:"kind"`
+	Status                string          `json:"status"` // complete or incomplete
+	Static                bool            `json:"static"`
+	Network               bool            `json:"network"`
+	NetworkPermitted      bool            `json:"network_permitted,omitempty"`
+	Diagnostic            string          `json:"diagnostic,omitempty"`
+	Gaps                  []Gap           `json:"gaps,omitempty"`
+	Build                 buildInfo       `json:"build"`
+	Preflight             preflightInfo   `json:"preflight"`
+	Operations            []operationView `json:"operations"`
+	Shared                []sharedView    `json:"shared_blockers"`
+	Unknowns              []unknownView   `json:"unknowns"`
+	UnknownsChecked       unknownsChecked `json:"unknowns_checked"`
+	Sweep                 *sweepNote      `json:"sweep,omitempty"`
+	Totals                tryTotals       `json:"totals"`
+	ExternalConfiguration []string        `json:"external_configuration,omitempty"`
+	Analyses              []string        `json:"analyses"`
 }
 
 type buildInfo struct {
@@ -127,18 +128,19 @@ type preflightInfo struct {
 }
 
 type operationView struct {
-	Name                   string        `json:"name"`
-	Kind                   string        `json:"kind"`
-	Class                  string        `json:"class"`
-	Method                 string        `json:"method"`
-	Line                   int           `json:"line,omitempty"`
-	Closes                 bool          `json:"closes"`
-	WouldConvert           bool          `json:"would_convert"`
-	Claim                  string        `json:"claim"`
-	ConfigurationDependent bool          `json:"configuration_dependent,omitempty"`
-	Verdict                string        `json:"verdict,omitempty"`
-	First                  *blockerView  `json:"first_blocker,omitempty"`
-	Blockers               []blockerView `json:"blockers"`
+	Name                       string        `json:"name"`
+	Kind                       string        `json:"kind"`
+	Class                      string        `json:"class"`
+	Method                     string        `json:"method"`
+	Line                       int           `json:"line,omitempty"`
+	Closes                     bool          `json:"closes"`
+	WouldConvert               bool          `json:"would_convert"`
+	Claim                      string        `json:"claim"`
+	ConfigurationDependent     bool          `json:"configuration_dependent,omitempty"`
+	Verdict                    string        `json:"verdict,omitempty"`
+	First                      *blockerView  `json:"first_blocker,omitempty"`
+	ControllerCallbackBlockers []blockerView `json:"controller_callback_blockers,omitempty"`
+	Blockers                   []blockerView `json:"blockers"`
 }
 
 type blockerView struct {
@@ -242,8 +244,8 @@ func assess(opt tryOptions) (*tryReport, error) {
 }
 
 func fillReport(rep *tryReport, source jarSource) error {
-	evidence := assessmentEvidence{source: source}
-	app, err := source.load()
+	app, origin, err := source.load()
+	evidence := assessmentEvidence{source: origin}
 	if err != nil {
 		rep.Analyses = []string{}
 		return finishReport(rep, evidence, nil, []Gap{{Stage: stageLoad, Reason: err.Error()}})
@@ -270,22 +272,22 @@ func fillReport(rep *tryReport, source jarSource) error {
 	for _, problem := range scanProblems {
 		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
 	}
+	channels, channelProblems, dynamic := ix.AssessChannels(application.start, scan, cat)
+	evidence.channels = channels
+	rep.ExternalConfiguration = channels.ExternalConfiguration()
+	for _, problem := range channelProblems {
+		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
+	}
 	discovery, discoveryProblems := ix.AssessDiscovery(scan, sw.Missing)
 	evidence.discovery = discovery
 	for _, problem := range discoveryProblems {
 		gaps = append(gaps, Gap{Stage: stageRead, Reason: problem})
 	}
-	var ops []spring.Operation
-	for _, op := range ix.Operations() {
-		if scan.Covers(app, "") && !scan.Covers(app, op.Class) {
-			continue
-		}
-		ops = append(ops, op)
-	}
 	var attestations []operationEvidence
 	shared := map[string]*sharedView{}
 	var order []string
-	for _, op := range ops {
+	for _, checked := range ix.AssessmentOperations(scan) {
+		op := checked.Operation
 		res := an.Analyze(op)
 		view := operationView{
 			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
@@ -316,7 +318,17 @@ func fillReport(rep *tryReport, source jarSource) error {
 			})
 			rep.UnknownsChecked.Dynamic++
 		}
-		for i, b := range res.Blockers {
+		blockers := res.Blockers
+		// Keep the known primary blockers in their existing order. A
+		// controller hook can independently decide the negative verdict
+		// when no earlier blocker did.
+		if count := len(res.ControllerCallbackBlockers); count > 0 && count < len(blockers) {
+			for _, b := range res.ControllerCallbackBlockers {
+				view.ControllerCallbackBlockers = append(view.ControllerCallbackBlockers, viewBlocker(b))
+			}
+			blockers = blockers[:len(blockers)-count]
+		}
+		for i, b := range blockers {
 			bv := viewBlocker(b)
 			view.Blockers = append(view.Blockers, bv)
 			if i == 0 {
@@ -335,7 +347,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		}
 		attestations = append(attestations, operationEvidence{
 			op: op, closure: res.Attestation(),
-			registration: scan.RegistersHTTP(ix, op) && !view.ConfigurationDependent,
+			registration: checked.Registration,
 		})
 		rep.Operations = append(rep.Operations, view)
 	}
@@ -343,12 +355,8 @@ func fillReport(rep *tryReport, source jarSource) error {
 		rep.Unknowns = append(rep.Unknowns, u)
 		rep.UnknownsChecked.Scheduled++
 	}
-	for _, u := range dynamicUnknowns(app, ix) {
-		rep.Unknowns = append(rep.Unknowns, u)
-		rep.UnknownsChecked.Dynamic++
-	}
-	for _, u := range dynamicRefUnknowns(app) {
-		rep.Unknowns = append(rep.Unknowns, u)
+	for _, u := range dynamic {
+		rep.Unknowns = append(rep.Unknowns, unknownView{Kind: "dynamic", Class: u.Class, Name: u.Name, Detail: u.Reason})
 		rep.UnknownsChecked.Dynamic++
 	}
 	for _, key := range order {
@@ -370,9 +378,6 @@ func fillReport(rep *tryReport, source jarSource) error {
 		}
 		return rep.Unknowns[i].Name < rep.Unknowns[j].Name
 	})
-	rep.Totals.Operations = len(rep.Operations)
-	rep.Totals.SharedBlockers = len(rep.Shared)
-	rep.Totals.Unknowns = len(rep.Unknowns)
 	return finishReport(rep, evidence, attestations, gaps)
 }
 
@@ -510,65 +515,6 @@ func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
 	return ""
 }
 
-func dynamicUnknowns(app *appjar.App, ix *spring.Index) []unknownView {
-	var out []unknownView
-	seen := map[string]bool{}
-	add := func(u unknownView) {
-		k := u.Kind + "\x00" + u.Class + "\x00" + u.Detail
-		if seen[k] {
-			return
-		}
-		seen[k] = true
-		out = append(out, u)
-	}
-	for _, name := range app.AppClasses() {
-		e := app.Classes[name]
-		if e == nil {
-			continue
-		}
-		c := e.Class
-		for _, m := range c.Methods {
-			if m.Name == "addViewControllers" {
-				add(unknownView{Kind: "dynamic", Class: name, Name: name + ".addViewControllers", Detail: "Registers view-controller routes in code. They are not in the static operation list. No boot was run."})
-			}
-			ret := returnClass(m.Descriptor)
-			if ix.Has(m.Annotations, spring.AnnBean) && dynamicReturn(ret) {
-				add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Bean method returns " + strings.ReplaceAll(ret, "/", ".") + ", which can register an entry point at startup. No boot was run."})
-			}
-			if m.Code == nil {
-				continue
-			}
-			for _, r := range m.Code.Refs {
-				switch {
-				case r.Member.Owner == "org/springframework/web/servlet/function/RouterFunctions" || r.Member.Owner == "org/springframework/web/reactive/function/server/RouterFunctions":
-					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls " + strings.ReplaceAll(r.Member.Owner, "/", ".") + ". Routes built that way are not in the static operation list."})
-				case r.Member.Name == "registerMapping" && strings.Contains(r.Member.Owner, "RequestMappingHandlerMapping"):
-					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls RequestMappingHandlerMapping.registerMapping. Those routes are not in the static operation list."})
-				}
-			}
-		}
-	}
-	return out
-}
-
-func returnClass(desc string) string {
-	_, ret := classfile.SplitDescriptor(desc)
-	ret = strings.TrimLeft(ret, "[")
-	ret = strings.TrimSuffix(strings.TrimPrefix(ret, "L"), ";")
-	return ret
-}
-
-func dynamicReturn(ret string) bool {
-	switch ret {
-	case "org/springframework/web/servlet/function/RouterFunction",
-		"org/springframework/web/reactive/function/server/RouterFunction",
-		"org/springframework/boot/web/servlet/ServletRegistrationBean":
-		return true
-	default:
-		return strings.HasPrefix(ret, "org/springframework/web/servlet/function/RouterFunction")
-	}
-}
-
 const minBuildFree = 2 << 30
 
 func assessBuild(dir string) (*tryReport, error) {
@@ -587,11 +533,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	rep.Preflight.FreeBytes = free
 	rep.Preflight.Problems = problems
 	if len(problems) > 0 {
-		rep.Status = "incomplete"
-		rep.Kind = kindSource
-		rep.Diagnostic = "Preflight failed. Nothing from the project was run.\n" + strings.Join(problems, "\n")
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("preflight failed")
+		return rep, incompleteBuild(rep, "Preflight failed. Nothing from the project was run.\n"+strings.Join(problems, "\n"))
 	}
 	before, err := inventoryJars(dir)
 	if err != nil {
@@ -610,20 +552,14 @@ func assessBuild(dir string) (*tryReport, error) {
 		rep.Build.Ran = false
 		rep.Network = false
 		rep.NetworkPermitted = false
-		rep.Status = "incomplete"
-		rep.Diagnostic = fmt.Sprintf("Build did not start (%s).\n%s", tool.argv[0], runErr)
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("build did not start")
+		return rep, incompleteBuild(rep, fmt.Sprintf("Build did not start (%s).\n%s", tool.argv[0], runErr))
 	}
 	rep.Build.Ran = true
 	rep.NetworkPermitted = true
 	rep.Network = false
 	rep.Build.Note = "Ran because --build was set. jago did not observe a network call. The build was permitted to use the network; the default path is not."
 	if runErr != nil {
-		rep.Status = "incomplete"
-		rep.Diagnostic = fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40))
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("build failed")
+		return rep, incompleteBuild(rep, fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40)))
 	}
 	after, err := inventoryJars(dir)
 	if err != nil {
@@ -633,23 +569,22 @@ func assessBuild(dir string) (*tryReport, error) {
 	built, produced := after.changedJar(before)
 	switch len(produced) {
 	case 0:
-		rep.Status = "incomplete"
-		rep.Diagnostic = "the build finished and no executable jar was new or changed. jago did not pick a pre-existing jar."
-		rep.Analyses = []string{}
-		return rep, fmt.Errorf("no jar produced")
+		return rep, incompleteBuild(rep, "the build finished and no executable jar was new or changed. jago did not pick a pre-existing jar.")
 	case 1:
 		rep.Build.Jar = produced[0]
 	default:
-		rep.Status = "incomplete"
-		rep.Diagnostic = "the build changed more than one executable jar; which application to assess is ambiguous:\n" + strings.Join(produced, "\n")
-		rep.Analyses = []string{}
 		rep.Build.Also = produced
-		return rep, fmt.Errorf("ambiguous build output")
+		return rep, incompleteBuild(rep, "the build changed more than one executable jar; which application to assess is ambiguous:\n"+strings.Join(produced, "\n"))
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
 	err = fillReport(rep, jarSource{built: built})
 	return rep, err
+}
+
+func incompleteBuild(rep *tryReport, reason string) error {
+	rep.Analyses = []string{}
+	return finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: reason}})
 }
 
 type buildTool struct {
@@ -743,25 +678,34 @@ type jarSource struct {
 	built  builtJar
 }
 
-func (s jarSource) checked() bool {
-	return s.direct != "" || s.built.path != ""
+// sourceAttestation ties the verified source to the exact archive read.
+type sourceAttestation struct {
+	app *appjar.App
 }
 
-func (s jarSource) load() (*appjar.App, error) {
+func (a sourceAttestation) covers(app *appjar.App) bool { return app != nil && a.app == app }
+
+func (s jarSource) load() (*appjar.App, sourceAttestation, error) {
+	var app *appjar.App
+	var err error
 	if s.direct != "" {
-		return appjar.Load(s.direct, nil)
+		app, err = appjar.Load(s.direct, nil)
+	} else if s.built.path != "" {
+		var data []byte
+		data, err = os.ReadFile(s.built.path)
+		if err == nil && sha256.Sum256(data) != s.built.digest {
+			err = fmt.Errorf("%s changed after the build inventory", s.built.path)
+		}
+		if err == nil {
+			app, err = appjar.LoadArchive(data)
+		}
+	} else {
+		err = fmt.Errorf("no executable jar was selected")
 	}
-	if s.built.path == "" {
-		return nil, fmt.Errorf("no executable jar was selected")
-	}
-	data, err := os.ReadFile(s.built.path)
 	if err != nil {
-		return nil, err
+		return nil, sourceAttestation{}, err
 	}
-	if sha256.Sum256(data) != s.built.digest {
-		return nil, fmt.Errorf("%s changed after the build inventory", s.built.path)
-	}
-	return appjar.LoadArchive(data)
+	return app, sourceAttestation{app: app}, nil
 }
 
 type builtJar struct {

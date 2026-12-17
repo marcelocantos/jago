@@ -254,7 +254,7 @@ func TestTwoBootClassesWithoutStartClassAreUncertain(t *testing.T) {
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
-public class App { public static void main(String[] args) {} }
+public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
 `,
 		"other/Other.java": `package other;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -292,7 +292,7 @@ func TestLibControllerOwnershipIsUncertain(t *testing.T) {
 		"example/App.java": `package example;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
-public class App { public static void main(String[] args) {} }
+public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
 `,
 		"example/Extra.java": `package example;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -334,7 +334,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
-public class App { public static void main(String[] args) {} }
+public class App { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(App.class, args); } }
 @RestController
 class Mine { @GetMapping("/mine") public String get() { return "ok"; } }
 `,
@@ -343,7 +343,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
-public class OtherApp { public static void main(String[] args) {} }
+public class OtherApp { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(OtherApp.class, args); } }
 @RestController
 class Theirs { @GetMapping("/other") public String get() { return "ok"; } }
 `,
@@ -505,6 +505,15 @@ func springJar(t *testing.T, sources map[string]string, start string) string {
 	t.Helper()
 	dir := t.TempDir()
 	classes := filepath.Join(dir, "classes")
+	file := strings.ReplaceAll(start, ".", "/") + ".java"
+	if source, ok := sources[file]; ok {
+		_, simple, _ := strings.Cut(file, "/")
+		for strings.Contains(simple, "/") {
+			_, simple, _ = strings.Cut(simple, "/")
+		}
+		simple = strings.TrimSuffix(simple, ".java")
+		sources[file] = installFixtureMain(source, simple)
+	}
 	compileSources(t, classes, sources)
 	jar := filepath.Join(dir, "app.jar")
 	rel := map[string]string{}
@@ -523,6 +532,19 @@ func springJar(t *testing.T, sources map[string]string, start string) string {
 		t.Fatal(err)
 	}
 	return jar
+}
+
+func installFixtureMain(source, name string) string {
+	launch := "public static void main(String[] args) { org.springframework.boot.SpringApplication.run(" + name + ".class, args); }"
+	const empty = "public static void main(String[] args) {}"
+	if strings.Contains(source, empty) {
+		return strings.Replace(source, empty, launch, 1)
+	}
+	if strings.Contains(source, " void main(") {
+		return source
+	}
+	class := "class " + name + " {"
+	return strings.Replace(source, class, class+"\n"+launch, 1)
 }
 
 func compileSources(t *testing.T, dest string, sources map[string]string) {

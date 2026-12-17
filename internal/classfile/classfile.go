@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"strings"
 )
 
 // Access flags used by the readers of this package.
@@ -93,6 +94,12 @@ type MethodHandle struct {
 	Ref  MemberRef
 }
 
+// Virtual reports an invocation whose receiver can select an override.
+func (h MethodHandle) Virtual() bool {
+	const invokeVirtual, invokeInterface = 5, 9
+	return h.Kind == invokeVirtual || h.Kind == invokeInterface
+}
+
 // BodyError reports when a method that needs bytecode cannot be read.
 // Abstract and native methods have no Code attribute by definition.
 func (m *Member) BodyError() error {
@@ -106,6 +113,27 @@ func (m *Member) BodyError() error {
 		return fmt.Errorf("unexpected Code attribute for an abstract or native method")
 	}
 	return m.Code.Err
+}
+
+// jdkJavax lists the javax packages that belong to the JDK; every other
+// javax package is Java EE and comes from a dependency jar.
+var jdkJavax = []string{"accessibility", "annotation/processing", "crypto", "imageio", "lang/model", "management", "naming", "net", "print", "rmi", "script", "security", "smartcardio", "sound", "sql", "swing", "tools", "transaction/xa", "xml"}
+
+// IsPlatformType recognizes the platform packages outside the app archive.
+func IsPlatformType(name string) bool {
+	for _, p := range []string{"java/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/"} {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
+		for _, p := range jdkJavax {
+			if strings.HasPrefix(rest, p+"/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // MemberRef names a field or method of another class.

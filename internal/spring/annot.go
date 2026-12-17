@@ -39,6 +39,9 @@ func (ix *Index) Imports(declared []*classfile.Annotation) []string {
 	var visit func(anns []*classfile.Annotation)
 	visit = func(anns []*classfile.Annotation) {
 		for _, a := range anns {
+			if !a.Visible {
+				continue
+			}
 			name := a.TypeName()
 			if name == "org/springframework/context/annotation/Import" {
 				m := directAttrs(a)
@@ -151,6 +154,9 @@ func (ix *Index) Has(declared []*classfile.Annotation, want string) bool {
 }
 
 func (ix *Index) resolve(a *classfile.Annotation, want string, seen map[string]bool) *Merged {
+	if !a.Visible {
+		return nil
+	}
 	name := a.TypeName()
 	if name == want {
 		m := directAttrs(a)
@@ -181,7 +187,7 @@ func (ix *Index) resolve(a *classfile.Annotation, want string, seen map[string]b
 			var target, attr string
 			explicit := false
 			for _, ma := range meth.Annotations {
-				if ma.TypeName() != aliasFor {
+				if !ma.Visible || ma.TypeName() != aliasFor {
 					continue
 				}
 				explicit = true
@@ -250,7 +256,7 @@ func (ix *Index) aliasPairs(typ string) map[string]string {
 	}
 	for _, meth := range e.Class.Methods {
 		for _, ma := range meth.Annotations {
-			if ma.TypeName() != aliasFor {
+			if !ma.Visible || ma.TypeName() != aliasFor {
 				continue
 			}
 			al := directAttrs(ma)

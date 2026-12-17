@@ -40,7 +40,7 @@ public class App {}`,
 func TestTryRequiresEachAttestation(t *testing.T) {
 	jar := attestJar(t, "/local")
 	source := jarSource{direct: jar}
-	app, err := source.load()
+	app, origin, err := source.load()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,16 +56,17 @@ func TestTryRequiresEachAttestation(t *testing.T) {
 	application, _ := identifyApplication(app)
 	scan, _ := an.Ix.AssessScan(application.start)
 	discovery, _ := an.Ix.AssessDiscovery(scan, an.Sweep().Missing)
-	items := an.Ix.Operations()
+	channels, _, _ := an.Ix.AssessChannels(application.start, scan, cat)
+	items := an.Ix.AssessmentOperations(scan)
 	if len(items) != 1 {
 		t.Fatalf("operations: %v", items)
 	}
-	op := items[0]
+	op := items[0].Operation
 	checked := assessmentEvidence{
-		source: source, application: application, sweep: an.Sweep().BodyAttestation(),
-		discovery: discovery, scan: scan,
+		source: origin, application: application, sweep: an.Sweep().BodyAttestation(),
+		discovery: discovery, scan: scan, channels: channels,
 	}
-	operation := operationEvidence{op: op, closure: an.Analyze(op).Attestation(), registration: scan.RegistersHTTP(an.Ix, op)}
+	operation := operationEvidence{op: op, closure: an.Analyze(op).Attestation(), registration: items[0].Registration}
 	report, err := assess(tryOptions{Path: jar})
 	if err != nil || len(report.Operations) != 1 || report.Operations[0].Verdict != verdictConvertible {
 		t.Fatalf("positive control: err=%v report=%+v", err, report)
@@ -75,7 +76,7 @@ func TestTryRequiresEachAttestation(t *testing.T) {
 			e, o := checked, operation
 			switch stage {
 			case stageBuild:
-				e.source = jarSource{}
+				e.source = sourceAttestation{}
 			case stageApp:
 				e.application = applicationAttestation{}
 			case stageSweep:

@@ -21,11 +21,15 @@ import (
 )
 
 type Witness struct {
-	Profile string
-	Tables  map[string]string
-	SHA256  string
-	Routes  map[string]jpa.Route
-	Denied  map[string]string
+	Profile     string
+	Dialect     string
+	ServerMajor int
+	Libraries   []string
+	OpenInView  bool
+	Tables      map[string]string
+	SHA256      string
+	Routes      map[string]jpa.Route
+	Denied      map[string]string
 }
 
 type Model struct {
@@ -48,7 +52,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	if err := d.Decode(&w); err != nil {
 		return nil, err
 	}
-	if !json.Valid(data) || w.Routes == nil || w.Denied == nil {
+	if !json.Valid(data) || w.Profile == "" || w.Routes == nil || w.Denied == nil {
 		return nil, fmt.Errorf("incomplete JPA witness")
 	}
 	f, err := os.Open(jar)
@@ -68,8 +72,11 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	if legacy {
 		libs = []string{"spring-data-jpa-3.5.13.jar", "spring-data-commons-3.5.13.jar", "spring-jdbc-6.2.19.jar", "hibernate-core-6.6.53.Final.jar", "postgresql-42.7.15.jar"}
 	}
+	if w.Dialect != "org.hibernate.dialect.PostgreSQLDialect" || w.ServerMajor != 16 || (w.OpenInView && len(w.Routes) > 0) {
+		return nil, fmt.Errorf("unsupported witnessed JPA configuration")
+	}
 	for _, lib := range libs {
-		if !slices.Contains(app.Jars, lib) {
+		if !slices.Contains(app.Jars, lib) || !slices.Contains(w.Libraries, strings.TrimSuffix(lib, ".jar")) {
 			return nil, fmt.Errorf("unmeasured JPA provider combination, missing %s", lib)
 		}
 	}
@@ -77,6 +84,12 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	caches := map[string]string{}
 	ops := (&spring.Index{App: app}).Operations()
 	for path, r := range w.Routes {
+		if w.Tables[strings.ReplaceAll(r.Root.ClassName, "/", ".")] != r.Root.Table {
+			return nil, fmt.Errorf("%s: root table differs from the repository model", path)
+		}
+		if app.Classes[r.Root.ClassName] == nil || r.Relation != nil && app.Classes[r.Relation.Child.ClassName] == nil {
+			return nil, fmt.Errorf("%s: missing witnessed entity", path)
+		}
 		if err := match(app, ops, r); err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)
 		}
@@ -96,6 +109,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 			continue
 		}
 		read.Hibernate6 = legacy
+		read.Profile = w.Profile
 		model.Reads[path] = read
 	}
 	return model, nil
@@ -136,7 +150,7 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		if err != nil {
 			return empty, err
 		}
-		if l.Role == "" || l.Batch < 2 || l.Lazy && (l.JSON != "" || l.Count != "") {
+		if l.Role == "" || l.Batch < 1 || l.Lazy && (l.JSON != "" || l.Count != "") {
 			return empty, fmt.Errorf("unsupported collection fetch")
 		}
 		if l.JSON != "" && !slices.ContainsFunc(l.Child.Columns[1:], func(c jpa.Column) bool { return c.JSON == l.Sort }) {

@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/marcelocantos/jago/rt/config"
@@ -39,6 +40,18 @@ func Serve(reads []Read, identity string) error {
 	}
 	if len(reads) == 0 {
 		return fmt.Errorf("no JPA reads")
+	}
+	if len(os.Args) > 1 {
+		return fmt.Errorf("JPA read module does not accept configuration arguments")
+	}
+	if profile := os.Getenv("SPRING_PROFILES_ACTIVE"); profile != "" && profile != reads[0].Profile {
+		return fmt.Errorf("unwitnessed JPA profile %q", profile)
+	}
+	for _, entry := range os.Environ() {
+		key, _, _ := strings.Cut(entry, "=")
+		if strings.HasPrefix(key, "SPRING_") && key != "SPRING_PROFILES_ACTIVE" {
+			return fmt.Errorf("unwitnessed configuration key %s", key)
+		}
 	}
 	// The 42.7.15 read path matches 42.7.14. No batch writes are admitted.
 	versions := jdbc.LibraryVersions{SpringFramework: "7.1.0", PgJDBC: "42.7.14"}

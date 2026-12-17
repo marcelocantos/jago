@@ -45,6 +45,8 @@ class Artist {
     public String getAlias() { return alias; }
 }
 
+interface Artists extends JpaRepository<Artist,Integer> {}
+
 interface Albums extends JpaRepository<Album, Integer> {
     @Transactional(readOnly = true)
     List<Album> findByGenreOrderByTitleDesc(String genre);
@@ -57,7 +59,8 @@ interface Albums extends JpaRepository<Album, Integer> {
 @RestController
 class Catalog {
     private final Albums albums;
-    Catalog(Albums albums) { this.albums = albums; }
+    private final Artists artists;
+    Catalog(Albums albums, Artists artists) { this.albums = albums; this.artists = artists; }
 
     @GetMapping("/albums")
     public List<Album> all() { return albums.findAll(); }
@@ -66,7 +69,7 @@ class Catalog {
     public Album lookup(@RequestParam("n") Integer n) { return albums.findById(n).orElse(null); }
 
     @GetMapping("/filter")
-    public List<Album> filter(@RequestParam(value = "g", required = false) String genre) {
+    public List<Album> filter(@RequestParam(name = "g", required = false) String genre) {
         return albums.findByGenreOrderByTitleDesc(genre);
     }
 

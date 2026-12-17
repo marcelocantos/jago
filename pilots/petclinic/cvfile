@@ -3,9 +3,12 @@ GOWORK = off
 GOPROXY = off
 
 !quick:
-    go test ./internal/jparead ./internal/closure ./rt/jpa ./pilots/petclinic
+    go test ./oracle/internal/compare ./oracle/internal/project ./internal/jparead ./internal/closure ./rt/jpa ./pilots/petclinic
     go test ./internal/build ./cmd/jago -run 'TestManifest|TestTry|TestIdentity'
     go vet ./internal/build ./internal/gen ./internal/jparead ./internal/closure ./rt/jpa ./rt/jdbc ./pilots/petclinic ./cmd/jago
 
-!vets: quick
-    go test -tags jpa_journey -count=1 -timeout 9m -v ./pilots/petclinic
+!refusals: quick
+    go test -tags jpa_journey -count=1 -run TestRefuseUnsupported -v ./pilots/petclinic
+
+!vets: refusals
+    go test -tags jpa_journey -count=1 -timeout 12m -parallel 4 -run TestStandaloneJPA -v ./pilots/petclinic

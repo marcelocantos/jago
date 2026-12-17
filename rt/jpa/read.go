@@ -21,9 +21,9 @@ import (
 // first column is the integer identifier. Other slots are nullable text.
 type Column struct{ Property, SQL, JSON string }
 type Entity struct {
-	Table, Alias  string
-	Columns       []Column
-	TransientFlag string
+	ClassName, Table, Alias string
+	Columns                 []Column
+	TransientFlag           string
 }
 type Relation struct {
 	Role, Table, Alias, OwnerKey, ElementKey string
@@ -53,6 +53,7 @@ type Route struct {
 // Read is one fully selected repository method and its handler projection.
 // SQL is supplied by the generator. Only values enter from the request.
 type Read struct {
+	Profile    string
 	Hibernate6 bool
 	Route
 	Query, NullQuery, One, Many string
@@ -233,7 +234,9 @@ func respond(w http.ResponseWriter, status int, result any) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(result); err != nil {
+	encoder := json.NewEncoder(w)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(result); err != nil {
 		log.Print(err)
 	}
 }

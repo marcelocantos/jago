@@ -9,8 +9,10 @@ import (
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/jparead"
+	"github.com/marcelocantos/jago/packs"
 	"github.com/marcelocantos/jago/rt/jpa"
 )
 
@@ -41,6 +43,32 @@ func runJPA(args []string) error {
 	if err != nil {
 		return err
 	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		return err
+	}
+	supported, err := packs.LoadModel()
+	if err != nil {
+		return err
+	}
+	analysis := closure.New(app, cat, supported)
+	analysis.JPA = model
+	closed := map[string]bool{}
+	blocked := map[string]string{}
+	for _, op := range analysis.Ix.Operations() {
+		if op.HTTPMethod != "GET" {
+			continue
+		}
+		if _, ok := model.Reads[op.Path]; !ok {
+			continue
+		}
+		res := analysis.Analyze(op)
+		if res.Closes {
+			closed[op.Path] = true
+		} else {
+			blocked[op.Path] = res.First.Name
+		}
+	}
 	var reads []jpa.Read
 	seen := map[string]bool{}
 	for _, path := range strings.Split(*paths, ",") {
@@ -55,6 +83,9 @@ func runJPA(args []string) error {
 				reason = "no witnessed read"
 			}
 			return fmt.Errorf("GET %s: %s", path, reason)
+		}
+		if !closed[path] || blocked[path] != "" {
+			return fmt.Errorf("GET %s does not close: %s", path, blocked[path])
 		}
 		reads = append(reads, read)
 	}

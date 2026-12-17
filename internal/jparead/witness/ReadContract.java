@@ -1,0 +1,160 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Method;
+import java.util.*;
+import jakarta.persistence.*;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.event.spi.EventType;
+import org.hibernate.jpa.event.spi.CallbackType;
+import org.hibernate.metamodel.mapping.BasicValuedModelPart;
+import org.hibernate.persister.entity.AbstractEntityPersister;
+import org.springframework.aop.framework.Advised;
+import org.springframework.asm.*;
+import org.springframework.cache.interceptor.CacheInterceptor;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.interceptor.TransactionInterceptor;
+import org.springframework.web.bind.annotation.*;
+
+// A closed vocabulary for the parts of an application model that a read
+// plan replaces. A new framework feature needs a model and a recording
+// before it can be admitted. An unrecognised name is the route's blocker.
+final class ReadContract {
+    static void check(boolean ok, String why) { ReadWitness.require(ok, why); }
+
+    static void annotations(AnnotatedElement element, Class<?>... allowed) {
+        var known=List.of(allowed);
+        for (var a:element.getDeclaredAnnotations()) {
+            check(known.contains(a.annotationType()), "unsupported @"+a.annotationType().getName()+" on "+element);
+        }
+    }
+
+    static void session(ApplicationContext ctx, SessionFactoryImplementor factory) {
+        var env=ctx.getEnvironment();
+        check(env.getProperty("server.servlet.context-path","").isEmpty()
+            && env.getProperty("spring.mvc.servlet.path","/").equals("/"),"unsupported servlet mapping");
+        var managers=ctx.getBeansOfType(PlatformTransactionManager.class);
+        check(ctx.getBeanNamesForType(EntityManagerFactory.class).length==1 && managers.size()==1,
+            "need one entity manager factory and transaction manager");
+        var tm=managers.values().iterator().next();
+        check(tm.getClass()==JpaTransactionManager.class
+            && ((JpaTransactionManager)tm).getEntityManagerFactory().unwrap(SessionFactoryImplementor.class)==factory,
+            "unrecognised JPA transaction manager");
+        var options=factory.getSessionFactoryOptions();
+        check(!options.isQueryCacheEnabled() && options.getInterceptor().getClass().getName().equals("org.hibernate.internal.EmptyInterceptor"),
+            "query cache or custom Hibernate interceptor");
+        var registry=factory.getEventEngine().getListenerRegistry();
+        var events=Map.of(EventType.LOAD,"DefaultLoadEventListener",EventType.PRE_LOAD,"DefaultPreLoadEventListener",
+            EventType.POST_LOAD,"DefaultPostLoadEventListener",EventType.INIT_COLLECTION,"DefaultInitializeCollectionEventListener");
+        for (var event:events.entrySet()) {
+            var listeners=registry.getEventListenerGroup(event.getKey());
+            check(listeners.count()==1, "unsupported listeners for "+event.getKey());
+            for (var listener:listeners.listeners())
+                check(listener.getClass().getName().equals("org.hibernate.event.internal."+event.getValue()),
+                    "unsupported Hibernate listener "+listener.getClass().getName());
+        }
+    }
+
+    // Reflection omits annotations with CLASS retention. With no runtime
+    // semantics available to inspect, reject those declarations too.
+    static void invisible(Class<?> c) throws java.io.IOException {
+        try (var in=c.getResourceAsStream("/"+ReadWitness.owner(c)+".class")) {
+            new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+                public AnnotationVisitor visitAnnotation(String desc,boolean visible) {
+                    check(visible,"unrecognised annotation "+desc+" on "+c.getName());
+                    return null;
+                }
+                public FieldVisitor visitField(int access,String name,String desc,String sig,Object value) {
+                    return new FieldVisitor(Opcodes.ASM9) {
+                        public AnnotationVisitor visitAnnotation(String type,boolean visible) {
+                            check(visible,"unrecognised annotation "+type+" on "+c.getName()+"."+name);
+                            return null;
+                        }
+                    };
+                }
+                public MethodVisitor visitMethod(int access,String name,String desc,String sig,String[] exceptions) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        public AnnotationVisitor visitAnnotation(String type,boolean visible) {
+                            check(visible,"unrecognised annotation "+type+" on "+c.getName()+"."+name);
+                            return null;
+                        }
+                    };
+                }
+            },ClassReader.SKIP_CODE);
+        }
+    }
+
+    static void entity(Class<?> type, SessionFactoryImplementor factory) throws java.io.IOException {
+        for (var c=type; c!=Object.class; c=c.getSuperclass()) {
+            invisible(c);
+            annotations(c,Entity.class,Table.class,MappedSuperclass.class);
+            for (var f:c.getDeclaredFields()) {
+                annotations(f,Id.class,Column.class,ManyToMany.class,JoinTable.class,GeneratedValue.class,org.hibernate.annotations.BatchSize.class,
+                    com.fasterxml.jackson.annotation.JsonIgnore.class);
+            }
+            for (var m:c.getDeclaredMethods()) annotations(m,com.fasterxml.jackson.annotation.JsonIgnore.class);
+            for (var ctor:c.getDeclaredConstructors()) annotations(ctor);
+        }
+        var callbacks=factory.getEventEngine().getCallbackRegistry();
+        for (var kind:CallbackType.values())
+            check(!callbacks.hasRegisteredCallbacks(type,kind),"unsupported callback "+kind+" on "+type.getName());
+    }
+
+    static void scalar(AbstractEntityPersister entity,String name,Class<?> type) {
+        var attr=entity.findAttributeMapping(name);
+        check(attr instanceof BasicValuedModelPart,"unsupported attribute "+name);
+        var scalar=(BasicValuedModelPart)attr;
+        var jdbc=scalar.getJdbcMapping();
+        check(jdbc.getValueConverter()==null,"unsupported converter on "+name);
+        String column=org.hibernate.sql.Template.TEMPLATE+"."+scalar.getSelectionExpression();
+        check(jdbc.getJavaTypeDescriptor().getJavaTypeClass()==type && column.equals(scalar.getCustomReadExpression())
+            && !scalar.isFormula(),"unsupported read expression or type on "+name);
+    }
+
+    static void controller(ApplicationContext ctx,Class<?> c,Method method) throws Exception {
+        annotations(c,RestController.class,org.springframework.stereotype.Controller.class,RequestMapping.class);
+        annotations(method,GetMapping.class,ResponseBody.class,org.springframework.transaction.annotation.Transactional.class);
+        for (var p:method.getParameters()) annotations(p,RequestParam.class);
+        Object bean=ctx.getBean(c);
+        var seen=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
+        while (bean instanceof Advised proxy) {
+            check(seen.add(bean) && proxy.getTargetSource().isStatic(),"dynamic or circular controller proxy");
+            for (var advisor:proxy.getAdvisors()) {
+                var advice=advisor.getAdvice();
+                check(advice.getClass()==TransactionInterceptor.class,"unsupported controller advisor "+advice.getClass().getName());
+            }
+            bean=proxy.getTargetSource().getTarget();
+        }
+        check(bean!=null && bean.getClass()==c,"unexpected controller target");
+    }
+
+    static void repository(Class<?> repo,Method m) {
+        annotations(repo,org.springframework.stereotype.Repository.class);
+        for (var parent:repo.getInterfaces()) {
+            check(parent==JpaRepository.class || parent==org.springframework.data.repository.Repository.class,
+                "unsupported repository parent "+parent.getName());
+        }
+        for (var annotation:List.of(org.springframework.data.jpa.repository.EntityGraph.class,Lock.class,QueryHints.class,Modifying.class)) {
+            check(!AnnotatedElementUtils.hasAnnotation(m,annotation),"unsupported merged @"+annotation.getSimpleName());
+        }
+        annotations(m,org.springframework.transaction.annotation.Transactional.class,
+            org.springframework.cache.annotation.Cacheable.class,org.springframework.data.jpa.repository.Query.class);
+        for (var p:m.getParameters()) annotations(p,org.springframework.data.repository.query.Param.class);
+    }
+
+    static void advisor(Object advice) {
+        var name=advice.getClass().getName();
+        check(advice.getClass()==TransactionInterceptor.class || advice.getClass()==CacheInterceptor.class ||
+            Set.of("org.springframework.dao.support.PersistenceExceptionTranslationInterceptor",
+                "org.springframework.data.jpa.repository.support.CrudMethodMetadataPostProcessor$CrudMethodMetadataPopulatingMethodInterceptor",
+                "org.springframework.data.projection.DefaultMethodInvokingMethodInterceptor",
+                "org.springframework.data.repository.core.support.QueryExecutorMethodInterceptor",
+                "org.springframework.data.repository.core.support.RepositoryFactorySupport$ImplementationMethodExecutionInterceptor").contains(name),
+            "unsupported repository advisor "+name);
+    }
+}

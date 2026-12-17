@@ -1,4 +1,4 @@
-# Two JPA applications through the same generator
+# Witnessed reads through the CLI
 
 [The design](../../docs/design/jpa-read.md) separates static support for
 a method from an oracle verdict for a particular binary. This suite runs
@@ -14,7 +14,11 @@ timeout 590 cv -f pilots/petclinic/cvfile -d -wait -label jago-jpa-two-apps vets
 ```
 
 The quick rule checks the planner, closure and absence of application
-branches first. The two journeys run concurrently in separate directories.
+branches first. The refusal checks run before recording. Each operation runs in
+its own directory with its own database. Four operations can run
+concurrently. The three JVM starts per case include schema setup and
+the oracle's quiet period. The full check needs minutes because every
+operation has two or more fresh data sets.
 Each compiles its module before recording anything. The real application
 runs three times on each data set (reference and two noise controls).
 Startup, SQL reads and binds, transactions, HTTP and final state are
@@ -25,10 +29,13 @@ observes the cache through the second request.
 
 ## What the applications test
 
-* Spring PetClinic uses Repository.findAll(), a no-argument cache, an
-  inherited integer id and text properties, an eager many-to-many set,
-  a sorted getter, a count and a wrapper. Sample, nineteen sparse keys,
-  singleton and empty cases each exercise cold and warm GET /vets.
+* Spring PetClinic itself must refuse GET /vets. The result wrapper
+  carries XmlRootElement and further cross-cutting blockers remain.
+* [The roster](catalog/Roster.java) exercises the supported cached
+  findAll, eager set, sorted getter and count on the same real schema
+  and data. Sample, nineteen sparse keys, singleton and empty cases
+  each exercise cold and warm GET /roster. This is a separate jar and
+  its verdict grants no conversion credit to PetClinic.
 * [The music library](catalog/Library.java) is an independent application.
   Its build reuses only the launcher and dependency jars. Its
   JpaRepository methods return a plain list, an optional by integer
@@ -42,7 +49,8 @@ observes the cache through the second request.
 
 Test-only Go build overlays reverse the getter sort, omit a collection
 read even when it would return zero rows, bypass the cache, change the
-predicate bind, suppress the detached exception and drop read-only mode.
+predicate bind, swap owner IDs in the array, change the JSON charset,
+suppress the detached exception and drop read-only mode.
 Each must produce a difference on the intended channel. Exit 2 never
 counts. No overlay changes a generated file.
 
@@ -50,7 +58,7 @@ counts. No overlay changes a generated file.
 
 The witness starts application code. Use only a trusted local jar whose
 startup dependencies are isolated. The script assigns a loopback port,
-a private database and the postgres profile. The current witness supports
+a private database and the profile selected by the caller. The current witness supports
 Spring Data JPA 4.2.0, Hibernate 7.4.15.Final, Spring JDBC 7.1.0 and
 pgjdbc 42.7.14 against PostgreSQL 16. It uses a version-specific Spring
 Data interceptor field to verify which query implementation was chosen.
@@ -60,20 +68,23 @@ export GOWORK=off GOPROXY=off
 run="$(mktemp -d "$(scratch-root)/jago-read.XXXXXXXX")"
 jar="${JAGO_INPUTS:-$(scratch-root)/jago-census}/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar"
 go build -o "$run/jago" ./cmd/jago
-internal/jparead/witness/run.sh "$run" "$jar"
+mkdir "$run/fixture"
+pilots/petclinic/catalog/build.sh "$run/fixture" "$jar"
+jar="$run/fixture/app.jar"
+internal/jparead/witness/run.sh "$run" "$jar" --spring.profiles.active=postgres
 "$run/jago" closure -brief -jpa-witness "$run/mapping.json" "$jar"
-"$run/jago" jpa-read -witness "$run/mapping.json" -paths /vets -out "$run/module" "$jar"
+"$run/jago" jpa-read -witness "$run/mapping.json" -paths /albums,/filter -out "$run/module" "$jar"
 (cd "$run/module" && go build -o "$run/read" .)
 ```
 
 The module needs HTTP_ADDR, JDBC_URL, DB_USER and DB_PASSWORD at runtime.
 Use a local test database and bind to loopback. GET /_jago/ready is its
-readiness check. It contains no JVM fallback.
+readiness check. Set JAGO_UPSTREAM_URL to forward residual routes.
 
 ## Boundaries
 
-The generated module evaluates selected read plans. It is an isolated
-verification candidate, separate from the full jago build pipeline.
+The generated module evaluates selected read plans. Both jago build and
+jpa-read require all selected routes to close.
 The route compiler recognizes fixed GET handlers with one direct
 repository call. The current scalar predicate is equality on one text
 property, optionally with one fixed order key. Identifier lookup accepts
@@ -94,21 +105,14 @@ and exact interface invocation. Unsupported overloads, declared queries
 and unrelated handlers keep their blockers. See the measurements in
 [the design](../../docs/design/jpa-read.md).
 
-## Measured 17 December 2026
+## Verification
 
-Local cv job 4826 passed both suites with no variable positions in the
-two JVM controls. The four PetClinic cases exercised eight requests
-and the two library cases exercised eighteen. All six negative controls
-produced their expected differences. The candidate binary hashes were
-
-* PetClinic ab081f6fd5f6984b62dfb527ecf1adddd339076c72be499abad803a7ded04b2f
-* Library 1221d8adbe1b927a0cf893c86ceedbc597b502f18cd9090c1dccb016f6170d28
-
-The job took 202 seconds under load 96. The parallel library and
-PetClinic checks took 151 and 196 seconds. The PetClinic reference
-cases took 6.2–7.1 seconds apiece, up from 3.5–3.8 in the earlier
-single-application run. This includes JVM startup, Docker and the
-oracle's quiet period. No comparison was disabled for speed.
+Every noise entry list must exist and be empty. Each recording must
+pass the oracle self-check. The denial jar covers lifecycle callbacks,
+auto-apply converters, serialization annotations, merged repository
+annotations, filters, transformed columns, controller caching and a
+previously unknown annotation. A second jar verifies per-route isolation
+and the refusal to emit a witnessed route when closure has a blocker.
 
 Set JAGO_LEGACY_JAR to a local Boot 3.5.16 application jar with
 Spring Data JPA 3.5.13, Hibernate 6.6.53.Final, Spring JDBC 6.2.19

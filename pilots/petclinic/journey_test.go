@@ -11,8 +11,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 func run(t *testing.T, dir string, env []string, code int, command string, args ...string) string {
@@ -90,7 +93,7 @@ func TestStandaloneJPA(t *testing.T) {
 	cli, oracle := filepath.Join(dir, "jago"), filepath.Join(dir, "oracle")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
-	apps := []string{"petclinic", "catalog"}
+	apps := []string{"roster", "catalog"}
 	legacy := os.Getenv("JAGO_LEGACY_JAR")
 	if legacy != "" {
 		apps = append(apps, "legacy")
@@ -102,18 +105,26 @@ func TestStandaloneJPA(t *testing.T) {
 			if err := os.Mkdir(work, 0700); err != nil {
 				t.Fatal(err)
 			}
-			jar, paths := original, "/vets"
-			blocked, why := "/vets.html", "view, not a response body"
+			jar, paths := original, "/roster"
+			blocked, why := "/unsupported", "unsupported selected query SimpleJpaQuery"
 			faults := []fault{
 				{"order", "a[link.Sort].(string), b[link.Sort].(string)", "b[link.Sort].(string), a[link.Sort].(string)", "sample", "http"},
+				{"ownerbind", "ps.SetIntArray(1, ids)", "wrong:=slices.Clone(ids); wrong[0],wrong[1]=wrong[1],wrong[0]; ps.SetIntArray(1, wrong)", "sample", "sql"},
 				{"missing", "EagerBatches(keys,", "EagerBatches(keys[:0],", "singleton", "sql"},
 				{"uncached", "r.cached.Store(&values)", "r.cached.Store(nil)", "sample", "sql"},
 			}
-			if name != "petclinic" {
-				build := filepath.Join(work, "fixture")
-				if err := os.Mkdir(build, 0700); err != nil {
+			build := filepath.Join(work, "fixture")
+			if err := os.Mkdir(build, 0700); err != nil {
+				t.Fatal(err)
+			}
+			if name == "roster" {
+				source, err := filepath.Abs("catalog/Roster.java")
+				if err != nil {
 					t.Fatal(err)
 				}
+				run(t, "", nil, 0, "catalog/build.sh", build, original, source)
+				jar = filepath.Join(build, "app.jar")
+			} else {
 				libs := original
 				if name == "legacy" {
 					libs = legacy
@@ -121,28 +132,28 @@ func TestStandaloneJPA(t *testing.T) {
 				run(t, "", nil, 0, "catalog/build.sh", build, libs)
 				jar = filepath.Join(build, "app.jar")
 				paths = "/albums,/album,/filter,/credits,/detached"
-				blocked, why = "/unsupported", "unsupported selected query SimpleJpaQuery"
+
 				faults = []fault{
-					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "library", "sql"},
-					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "library", "http"},
-					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "library", "http"},
+					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "filter", "sql"},
+					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "detached", "http"},
+					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "detached", "http"},
 					{"transaction", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "library", "tx"},
 				}
 				if name == "legacy" {
-					faults = []fault{{"generation", "if r.Hibernate6 {", "if !r.Hibernate6 {", "library", "http"}}
+					faults = []fault{{"generation", "if r.Hibernate6 {", "if !r.Hibernate6 {", "detached", "http"}}
 				}
 			}
-			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar)
+			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres")
 			facts := filepath.Join(work, "mapping.json")
 			out := filepath.Join(work, "candidate")
-			if name == "petclinic" {
+			if name == "roster" {
 				run(t, "", nil, 0, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, jar)
 			}
 			refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", blocked, "-out", out, jar)
 			if !strings.Contains(refusal, why) {
 				t.Fatal(refusal)
 			}
-			if name != "petclinic" {
+			if name != "roster" {
 				mismatch := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, original)
 				if !strings.Contains(mismatch, "different jar") {
 					t.Fatal(mismatch)
@@ -150,6 +161,21 @@ func TestStandaloneJPA(t *testing.T) {
 			}
 			brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", facts, jar)
 			t.Log(brief)
+			if name != "roster" {
+				raw := run(t, "", nil, 0, cli, "closure", "-jpa-witness", facts, jar)
+				var results []struct {
+					Operation        struct{ Path string }
+					Classes, Methods []string
+				}
+				if json.Unmarshal([]byte(raw), &results) != nil {
+					t.Fatal(raw)
+				}
+				for _, result := range results {
+					if result.Operation.Path == "/filter" && (!slices.Contains(result.Classes, "sample/library/Album") || !slices.Contains(result.Classes, "sample/library/Artist") || !strings.Contains(strings.Join(result.Methods, " "), "Albums.findByGenreOrderByTitleDesc")) {
+						t.Fatal(result)
+					}
+				}
+			}
 			for _, path := range strings.Split(paths+", "+blocked, ",") {
 				path = strings.TrimSpace(path)
 				found := false
@@ -162,11 +188,7 @@ func TestStandaloneJPA(t *testing.T) {
 						if !strings.Contains(line, why) {
 							t.Fatal(line)
 						}
-					} else if name != "petclinic" {
-						if !strings.HasSuffix(strings.TrimSpace(line), " closes") {
-							t.Fatal(line)
-						}
-					} else if !strings.Contains(line, "XmlRootElement") {
+					} else if !strings.HasSuffix(strings.TrimSpace(line), " closes") {
 						t.Fatal(line)
 					}
 				}
@@ -175,7 +197,7 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 			}
 			good := filepath.Join(work, "read.bin")
-			if name == "petclinic" {
+			if name == "roster" {
 				run(t, out, nil, 0, "go", "build", "-o", good, ".")
 			} else {
 				good = buildReads(t, work, cli, jar, facts, len(strings.Split(paths, ",")))
@@ -185,34 +207,100 @@ func TestStandaloneJPA(t *testing.T) {
 				bins[f.name] = variant(t, out, work, f)
 			}
 			suite := filepath.Join(work, "suite.yaml")
-			if name != "petclinic" {
+			if name != "roster" {
 				copyInput(t, "catalog/schema.sql", filepath.Join(work, "schema.sql"))
 				copyInput(t, "catalog/suite.yaml", suite)
 			} else {
 				copyInput(t, "suite.yaml", suite)
 				for _, file := range []string{"schema.sql", "data.sql"} {
-					copyInput(t, filepath.Join(work, "BOOT-INF/classes/db/postgres", file), filepath.Join(work, file))
-				}
-			}
-			ref, noise := filepath.Join(work, "ref"), filepath.Join(work, "noise.json")
-			env := []string{"APP_JAR=" + jar}
-			t.Log(run(t, "", env, 0, oracle, "record", "--suite", suite, "--stand", "stand-jvm.yaml", "--out", ref))
-			run(t, "", env, 0, oracle, "noise", "--suite", suite, "--stand", "stand-jvm.yaml", "--ref", ref, "--out", noise)
-			replay := func(bin string, exit int) string {
-				file := bin + ".report.json"
-				log := run(t, "", []string{"APP_GO=" + bin}, exit, oracle, "replay", "--suite", suite, "--stand", "stand-go.yaml", "--ref", ref, "--noise", noise, "--report", file)
-				for line := range strings.Lines(log) {
-					if strings.HasPrefix(line, "result:") {
-						t.Log(strings.TrimSpace(line))
+					data := run(t, "", nil, 0, "unzip", "-p", original, "BOOT-INF/classes/db/postgres/"+file)
+					if err := os.WriteFile(filepath.Join(work, file), []byte(data), 0600); err != nil {
+						t.Fatal(err)
 					}
 				}
-				return file
 			}
-			replay(good, 0)
-			t.Logf("verified executable %s", strings.TrimSpace(run(t, "", nil, 0, good, "--jago.identity")))
+			// One isolated database and one operation per recording group.
+			// A fault replays only the operation it is designed to change.
+			raw, err := os.ReadFile(suite)
+			var fixture struct {
+				Cases  []map[string]any `yaml:"cases"`
+				Header map[string]any   `yaml:",inline"`
+			}
+			if err != nil || yaml.Unmarshal(raw, &fixture) != nil {
+				t.Fatal("invalid fixture")
+			}
+			groups := map[string][]map[string]any{}
+			for _, scenario := range fixture.Cases {
+				op := scenario["operation"].(string)
+				groups[op] = append(groups[op], scenario)
+			}
 			for _, f := range faults {
-				report := replay(bins[f.name], 1)
-				t.Logf("%s: %s", f.name, run(t, "", nil, 0, oracle, "expect", "--report", report, "--case", f.scenario, "--channel", f.channel))
+				if !slices.ContainsFunc(fixture.Cases, func(s map[string]any) bool { return s["name"] == f.scenario }) {
+					t.Fatalf("no case exercises %s", f.name)
+				}
+			}
+			if len(groups) != len(strings.Split(paths, ",")) {
+				t.Fatal("operation coverage mismatch", groups)
+			}
+			for _, path := range strings.Split(paths, ",") {
+				scenarios := groups["GET "+path]
+				if len(scenarios) < 2 {
+					t.Fatalf("need two data sets for %s", path)
+				}
+				subset := fixture
+				subset.Cases = scenarios
+				data, err := yaml.Marshal(subset)
+				if err != nil {
+					t.Fatal(err)
+				}
+				group := strings.TrimPrefix(path, "/")
+				suite := filepath.Join(work, group+".yaml")
+				if err := os.WriteFile(suite, data, 0600); err != nil {
+					t.Fatal(err)
+				}
+				t.Run(group, func(t *testing.T) {
+					t.Parallel()
+					work := filepath.Join(work, group)
+					if err := os.Mkdir(work, 0700); err != nil {
+						t.Fatal(err)
+					}
+					ref, noise := filepath.Join(work, "ref"), filepath.Join(work, "noise.json")
+					env := []string{"APP_JAR=" + jar}
+					t.Log(run(t, "", env, 0, oracle, "record", "--suite", suite, "--stand", "stand-jvm.yaml", "--out", ref))
+					run(t, "", env, 0, oracle, "noise", "--suite", suite, "--stand", "stand-jvm.yaml", "--ref", ref, "--out", noise)
+					var masks struct {
+						Cases map[string]struct{ Entries []json.RawMessage }
+					}
+					data, err := os.ReadFile(noise)
+					if err != nil || json.Unmarshal(data, &masks) != nil || len(masks.Cases) != len(scenarios) {
+						t.Fatal("invalid noise evidence")
+					}
+					for scenario, result := range masks.Cases {
+						if result.Entries == nil || len(result.Entries) > 0 {
+							t.Fatalf("%s: unexpected noise %s", scenario, data)
+						}
+					}
+					run(t, "", nil, 0, oracle, "selfcheck", "--suite", suite, "--ref", ref, "--noise", noise)
+					replay := func(bin string, exit int) string {
+						file := filepath.Join(work, filepath.Base(bin)+".report.json")
+						log := run(t, "", []string{"APP_GO=" + bin}, exit, oracle, "replay", "--suite", suite, "--stand", "stand-go.yaml", "--ref", ref, "--noise", noise, "--report", file)
+						for line := range strings.Lines(log) {
+							if strings.HasPrefix(line, "result:") {
+								t.Log(strings.TrimSpace(line))
+							}
+						}
+						return file
+					}
+					replay(good, 0)
+					t.Logf("verified executable %s", strings.TrimSpace(run(t, "", nil, 0, good, "--jago.identity")))
+					for _, f := range faults {
+						if !slices.ContainsFunc(scenarios, func(s map[string]any) bool { return s["name"] == f.scenario }) {
+							continue
+						}
+						report := replay(bins[f.name], 1)
+						t.Logf("%s: %s", f.name, run(t, "", nil, 0, oracle, "expect", "--report", report, "--case", f.scenario, "--channel", f.channel))
+					}
+				})
 			}
 		})
 	}
@@ -292,7 +380,91 @@ decisions:
 			}
 		}
 	}
+	refusal := run(t, work, []string{"SPRING_PROFILES_ACTIVE=wrong"}, 1, bin)
+	if !strings.Contains(refusal, "profile") {
+		t.Fatal(refusal)
+	}
 	check(0)
 	check(want, "-jpa-witness", facts)
 	return bin
+}
+
+func TestRefuseUnsupported(t *testing.T) {
+	root := strings.TrimSpace(run(t, "", nil, 0, "scratch-root"))
+	dir, err := os.MkdirTemp(root, "jago-deny-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
+		}
+	})
+	jar := filepath.Join(root, "jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar")
+	cli := filepath.Join(dir, "jago")
+	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
+	t.Run("PetClinic", func(t *testing.T) {
+		t.Parallel()
+		work := filepath.Join(dir, "petclinic")
+		if err := os.Mkdir(work, 0700); err != nil {
+			t.Fatal(err)
+		}
+		run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres")
+		facts := filepath.Join(work, "mapping.json")
+		brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", facts, jar)
+		t.Log(brief)
+		refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", "/vets", "-out", filepath.Join(work, "candidate"), jar)
+		if !strings.Contains(refusal, "XmlRootElement") || !strings.Contains(brief, "XmlRootElement") {
+			t.Fatal(refusal)
+		}
+	})
+	for _, file := range []string{"Unsupported", "Inherited"} {
+		t.Run(file, func(t *testing.T) {
+			t.Parallel()
+			work := filepath.Join(dir, file)
+			build := filepath.Join(work, "app")
+			if err := os.MkdirAll(build, 0700); err != nil {
+				t.Fatal(err)
+			}
+			extra, err := filepath.Abs("catalog/" + file + ".java")
+			if err != nil {
+				t.Fatal(err)
+			}
+			run(t, "", nil, 0, "catalog/build.sh", build, jar, extra)
+			app := filepath.Join(build, "app.jar")
+			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, app)
+			witness := filepath.Join(work, "mapping.json")
+			var w struct {
+				Denied map[string]string
+				Routes map[string]json.RawMessage
+			}
+			b, err := os.ReadFile(witness)
+			if err != nil || json.Unmarshal(b, &w) != nil {
+				t.Fatal(err)
+			}
+			if file == "Inherited" {
+				if w.Denied["/inherited"] == "" || w.Routes["/albums"] == nil || w.Routes["/other"] == nil {
+					t.Fatal(w.Denied)
+				}
+				refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", witness, "-paths", "/other", "-out", filepath.Join(work, "out"), app)
+				if !strings.Contains(refusal, "does not close") {
+					t.Fatal(refusal)
+				}
+				return
+			}
+			brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", witness, app)
+			for path, want := range map[string]string{
+				"/listener": "EntityListeners", "/life": "PostLoad", "/inclusion": "JsonInclude", "/converted": "converter", "/transform": "ColumnTransformer", "/scoped": "Filter", "/novel": "Unknown", "/graph": "EntityGraph", "/locked": "Lock", "/cached": "Cacheable",
+			} {
+				if !strings.Contains(w.Denied[path], want) {
+					t.Errorf("%s want %s, denial %q", path, want, w.Denied[path])
+				}
+				for line := range strings.Lines(brief) {
+					if strings.HasPrefix(line, "GET "+path+" ") && strings.Contains(line, " closes") {
+						t.Error(line)
+					}
+				}
+			}
+		})
+	}
 }

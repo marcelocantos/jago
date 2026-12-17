@@ -17,14 +17,14 @@ addr="$(docker port "$db" 5432/tcp)"
 cp="BOOT-INF/classes:BOOT-INF/lib/*"
 adapter=Jackson3
 if [[ -f BOOT-INF/lib/spring-data-jpa-3.5.13.jar ]]; then adapter=Jackson2; fi
-javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/$adapter.java"
+javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/ReadContract.java" "$src/$adapter.java"
 # The bootstrap server accepts Unix sockets before the final TCP server starts.
 timeout 60 docker exec "$db" sh -c 'until pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.2; done'
 if [[ -n "${JAGO_WITNESS_INIT:-}" ]]; then
     docker exec -i "$db" psql -1 -q -v ON_ERROR_STOP=1 -U postgres < "$JAGO_WITNESS_INIT" >/dev/null
 fi
 java -XX:TieredStopAtLevel=1 -Dapp.jar="$jar" -cp ".:$cp" ReadWitness \
-    --server.port=0 --server.address=127.0.0.1 --spring.profiles.active=postgres \
+    --server.port=0 --server.address=127.0.0.1 \
     --spring.docker.compose.enabled=false --spring.sql.init.mode=never \
     "--spring.datasource.url=jdbc:postgresql://$addr/postgres" \
     --spring.datasource.username=postgres --spring.datasource.password=jago_fixture "$@"

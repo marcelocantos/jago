@@ -128,12 +128,12 @@ public class ReadWitness {
              && !factory.getSessionFactoryOptions().isSecondLevelCacheEnabled();
     }
 
-    Map<String,Method> getters(Class<?> type) { return json.getters(type); }
+    Map<String,Method> getters(Class<?> type) throws Exception { return json.getters(type); }
 
     // Column and JSON property names are deliberately separate. The id is
     // decoded first even when a different property sorts before it.
     record Column(String property, String sql, String json) {}
-    record Entity(String table, String alias, List<Column> columns, String transientFlag) {}
+    record Entity(String className, String table, String alias, List<Column> columns, String transientFlag) {}
     record Relation(String role, String table, String alias, String ownerKey, String elementKey,
                     int batch, boolean lazy, Entity child, String json, String count, String sort) {}
 
@@ -149,6 +149,7 @@ public class ReadWitness {
         }
 
         Entity describe() throws Exception {
+            ReadContract.entity(type,factory);
             require(entity.getIdentifierType().getReturnedClass()==Integer.class && !entity.isInherited()
                 && !entity.hasSubclasses() && !entity.hasFormulaProperties() && !entity.hasWhereRestrictions()
                 && entity.getTableNames().length==1, "need a single unfiltered table and Integer id");
@@ -175,10 +176,11 @@ public class ReadWitness {
                     continue;
                 }
                 require(t.getReturnedClass()==String.class && !t.isAssociationType(), "unsupported scalar "+name);
+                ReadContract.scalar(entity,name,String.class);
                 cols.add(new Column(name,single(entity.getPropertyColumnNames(name)),names.remove(name)));
             }
             require(names.isEmpty() && cols.stream().allMatch(c -> c.json!=null), "unmapped or hidden scalar");
-            return new Entity(entity.getRootTableName(), entity.getSqlAliasStem(),cols,flag);
+            return new Entity(owner(type),entity.getRootTableName(), entity.getSqlAliasStem(),cols,flag);
         }
 
         void source(Call call) throws Exception {
@@ -195,7 +197,7 @@ public class ReadWitness {
             var link = (AbstractCollectionPersister)factory.getMappingMetamodel()
                 .getCollectionDescriptor(entity.getEntityName()+"."+role);
             require(link.isManyToMany() && !link.isInverse() && !link.hasWhereRestrictions()
-                && !link.hasOrdering() && !link.hasManyToManyOrdering() && link.getBatchSize()>1,
+                && !link.hasOrdering() && !link.hasManyToManyOrdering(),
                 "unsupported association loader");
             var child = new Model(link.getElementPersister().getMappedClass());
             var value = child.describe();
@@ -225,7 +227,7 @@ public class ReadWitness {
             }
             require(!link.isLazy() || computed.isEmpty(),"lazy serialization outside transaction");
             return new Relation(link.getRole(),link.getTableName(),link.getAttributeMapping().getSqlAliasStem(),
-                single(link.getKeyColumnNames()),single(link.getElementColumnNames()),link.getBatchSize(),
+                single(link.getKeyColumnNames()),single(link.getElementColumnNames()),Math.max(1,link.getBatchSize()),
                 link.isLazy(),value,json,count,sort);
         }
     }
@@ -251,7 +253,9 @@ public class ReadWitness {
         String wrapper, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
-        require(tx!=null && tx.isReadOnly() && tx.getPropagationBehavior()==TransactionAttribute.PROPAGATION_REQUIRED
+        require(tx!=null && (tx.getQualifier()==null || tx.getQualifier().isEmpty())
+            && (!(tx instanceof RuleBasedTransactionAttribute rules) || rules.getRollbackRules().isEmpty())
+            && tx.isReadOnly() && tx.getPropagationBehavior()==TransactionAttribute.PROPAGATION_REQUIRED
             && tx.getIsolationLevel()==TransactionAttribute.ISOLATION_DEFAULT && tx.getTimeout()==TransactionAttribute.TIMEOUT_DEFAULT,
             "need read-only REQUIRED advice");
     }
@@ -261,6 +265,7 @@ public class ReadWitness {
         Class<?> c = method.getDeclaringClass();
         require(AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) ||
             AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class), "view, not a response body");
+        ReadContract.controller(ctx,c,method);
         var b=new Body(method);
         String wrapper="";
         boolean size=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,INVOKEVIRTUAL,CHECKCAST,INVOKEVIRTUAL,INVOKEINTERFACE,IRETURN);
@@ -268,6 +273,7 @@ public class ReadWitness {
         boolean wrap=b.is(NEW,DUP,INVOKESPECIAL,ASTORE,ALOAD,INVOKEVIRTUAL,ALOAD,GETFIELD,INVOKEINTERFACE,INVOKEINTERFACE,POP,ALOAD,ARETURN);
         if (wrap) {
             var result=method.getReturnType();
+            ReadContract.annotations(result);
             var prop=getters(result);
             require(prop.size()==1 && b.types.equals(List.of(owner(result))) && b.vars.equals(List.of(1,1,0,1))
                 && b.calls.get(0).equals(new Call(owner(result),"<init>","()V"))
@@ -293,11 +299,8 @@ public class ReadWitness {
         require(target==org.springframework.data.jpa.repository.support.SimpleJpaRepository.class
             && !info.isCustomMethod(m) && info.getIdType()==Integer.class
             && method.getParameterCount()==m.getParameterCount(), "custom repository or unsupported signature");
-        require(m.getAnnotation(org.springframework.data.jpa.repository.EntityGraph.class)==null
-            && m.getAnnotation(org.springframework.data.jpa.repository.Lock.class)==null
-            && m.getAnnotation(org.springframework.data.jpa.repository.QueryHints.class)==null
-            && m.getAnnotation(org.springframework.data.jpa.repository.Modifying.class)==null,
-            "unsupported graph, lock, hints or mutation");
+        ReadContract.repository(repo,m);
+        ReadContract.session(ctx,factory);
         var model=new Model(info.getDomainType());
         var entity=model.describe();
         var rel=model.relation();
@@ -315,6 +318,8 @@ public class ReadWitness {
             require(op.getCacheNames().size()==1 && op.getKey().isEmpty() && op.getCondition().isEmpty()
                 && op.getUnless().isEmpty() && !op.isSync() && op.getKeyGenerator().isEmpty()
                 && op.getCacheManager().isEmpty() && op.getCacheResolver().isEmpty(),"nondefault cache key or provider");
+            require(ctx.getBean(org.springframework.cache.CacheManager.class).getClass()
+                ==org.springframework.cache.concurrent.ConcurrentMapCacheManager.class,"unsupported cache manager");
             cache=op.getCacheNames().iterator().next();
         }
 
@@ -326,6 +331,7 @@ public class ReadWitness {
         while (bean instanceof Advised proxy && seen.add(bean)) {
             for (var advisor:proxy.getAdvisors()) {
                 var advice=advisor.getAdvice();
+                ReadContract.advisor(advice);
                 if (advice instanceof CacheInterceptor) {
                     require(!transactional,"cache inside transaction");
                     cacheAdvice=true;
@@ -348,12 +354,13 @@ public class ReadWitness {
             require(proxy.getTargetSource().isStatic(),"dynamic repository target");
             bean=proxy.getTargetSource().getTarget();
         }
+        require(bean!=null && bean.getClass()==target,"unsupported repository target");
         require(transactional,"missing repository transaction");
         require(cache.isEmpty() || cacheAdvice, "inactive cache advice");
         String kind, argument="", predicate="", order="";
         boolean required=false,descending=false;
         if (m.getParameterCount()>0) {
-            var arg=method.getParameters()[0].getAnnotation(RequestParam.class);
+            var arg=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[0],RequestParam.class);
             require(arg!=null && !arg.value().isEmpty() && arg.defaultValue().equals(ValueConstants.DEFAULT_NONE),"unsupported parameter");
             argument=arg.value();
             required=arg.required();
@@ -394,11 +401,17 @@ public class ReadWitness {
             predicate,order,descending,wrapper,size,outer!=null,size && outer==null?failure(c):null,cache,entity,rel);
     }
 
+    static String profile(ApplicationContext ctx) {
+        var profiles=ctx.getEnvironment().getActiveProfiles();
+        return String.join(",",profiles.length==0?ctx.getEnvironment().getDefaultProfiles():profiles);
+    }
+
     public static void main(String[] args) throws Exception {
         var archive=Path.of(System.getProperty("app.jar"));
         String main;
+        List<String> libs;
         try (var jar = new JarFile(archive.toFile())) {
-            var libs = jar.getEntry("BOOT-INF/lib/spring-data-jpa-3.5.13.jar") != null
+            libs = jar.getEntry("BOOT-INF/lib/spring-data-jpa-3.5.13.jar") != null
                 ? List.of("spring-data-jpa-3.5.13","spring-data-commons-3.5.13","spring-jdbc-6.2.19","hibernate-core-6.6.53.Final","postgresql-42.7.15")
                 : List.of("spring-data-jpa-4.2.0","spring-data-commons-4.2.0","spring-jdbc-7.1.0","hibernate-core-7.4.15.Final","postgresql-42.7.14");
             for (String lib : libs) {
@@ -429,8 +442,8 @@ public class ReadWitness {
                             && mapping.getProducesCondition().isEmpty() && mapping.getConsumesCondition().isEmpty(),
                             "conditional mapping");
                         routes.put(path,witness.resolve(path,method));
-                    } catch (UnsupportedOperationException ex) {
-                        denied.put(path,ex.getMessage());
+                    } catch (Exception ex) {
+                        denied.put(path,ex instanceof UnsupportedOperationException ? ex.getMessage() : "cannot resolve "+method.getName()+": "+ex.getClass().getSimpleName());
                     }
                 }
             }
@@ -440,7 +453,10 @@ public class ReadWitness {
                 if (descriptor instanceof AbstractEntityPersister entity)
                     tables.put(domain.getName(), entity.getTableName());
             }
-            var facts=Map.of("profile",single(ctx.getEnvironment().getActiveProfiles()),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
+            var dialect=witness.factory.getJdbcServices().getDialect();
+            var facts=Map.of("libraries",libs,"dialect",dialect.getClass().getName(),
+                "serverMajor",dialect.getVersion().getMajor(),"openInView",
+                ctx.getEnvironment().getProperty("spring.jpa.open-in-view",Boolean.class,true),"profile",profile(ctx),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
             Files.writeString(Path.of("mapping.json"),JsonProperties.encode(facts));
         }
     }

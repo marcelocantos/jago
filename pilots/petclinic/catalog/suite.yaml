@@ -11,20 +11,48 @@ defaults:
 cases:
   - name: library
     operation: GET /albums
-    steps: &reads
+    steps: &library
       - request: {name: list, method: GET, path: /albums, expect: {status: 200}}
-      - request: {name: present, method: GET, path: '/album?n=7', expect: {status: 200}}
-      - request: {name: absent, method: GET, path: '/album?n=888', expect: {status: 200}}
-      - request: {name: sorted, method: GET, path: '/filter?g=jazz', expect: {status: 200}}
-      - request: {name: other, method: GET, path: '/filter?g=folk', expect: {status: 200}}
-      - request: {name: nullable, method: GET, path: /filter, expect: {status: 200}}
-      - request: {name: inside, method: GET, path: '/credits?n=7', expect: {status: 200}}
-      - request: {name: empty, method: GET, path: '/credits?n=23', expect: {status: 200}}
-      - request: {name: outside, method: GET, path: '/detached?n=7', expect: {status: 409}}
-  - name: changed
+  - name: library-changed
     operation: GET /albums
-    setup:
+    setup: &changed
       - UPDATE releases SET caption = 'Zig' WHERE catalog_no = 7
       - DELETE FROM credits WHERE performer_id = 61
       - INSERT INTO releases (catalog_no, category, caption) VALUES (55, 'jazz', 'Fine')
-    steps: *reads
+    steps: *library
+  - name: lookup
+    operation: GET /album
+    steps: &lookup
+      - request: {name: present, method: GET, path: '/album?n=7', expect: {status: 200}}
+      - request: {name: absent, method: GET, path: '/album?n=888', expect: {status: 200}}
+  - name: lookup-changed
+    operation: GET /album
+    setup: *changed
+    steps: *lookup
+  - name: filter
+    operation: GET /filter
+    steps: &filter
+      - request: {name: sorted, method: GET, path: '/filter?g=jazz', expect: {status: 200}}
+      - request: {name: other, method: GET, path: '/filter?g=folk', expect: {status: 200}}
+      - request: {name: nullable, method: GET, path: /filter, expect: {status: 200}}
+  - name: filter-changed
+    operation: GET /filter
+    setup: *changed
+    steps: *filter
+  - name: credits
+    operation: GET /credits
+    steps: &credits
+      - request: {name: inside, method: GET, path: '/credits?n=7', expect: {status: 200}}
+      - request: {name: empty, method: GET, path: '/credits?n=23', expect: {status: 200}}
+  - name: credits-changed
+    operation: GET /credits
+    setup: *changed
+    steps: *credits
+  - name: detached
+    operation: GET /detached
+    steps: &detached
+      - request: {name: outside, method: GET, path: '/detached?n=7', expect: {status: 409}}
+  - name: detached-changed
+    operation: GET /detached
+    setup: *changed
+    steps: *detached

@@ -285,6 +285,8 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
+	cached                                  bool
+	batchOwner, batchField                  string
 	repo, call, controller, handler, denied string
 	a                                       *Analysis
 	seenM                                   map[string]bool
@@ -305,6 +307,19 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		if r, ok := a.JPA.Reads[op.Path]; ok && r.Controller == op.Class && r.Handler == op.Method {
 			w.repo, w.call, w.controller, w.handler = r.Repository, r.Call, r.Controller, r.Handler
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
+			// JVM descriptors erase generic element types. Keep both
+			// mapped classes even when the return type is only List.
+			w.cached = r.Cache != ""
+			w.enqueue(r.Root.ClassName, nil)
+			if r.Relation != nil {
+				w.batchOwner = r.Root.ClassName
+				_, w.batchField, _ = strings.Cut(r.Relation.Role, strings.ReplaceAll(w.batchOwner, "/", ".")+".")
+				w.enqueue(r.Relation.Child.ClassName, nil)
+			}
+			name, desc := splitMember(r.Call)
+			if f := a.findMethod(r.Repository, name, desc); f != nil {
+				w.enqueue(f.class, f.method)
+			}
 		}
 	}
 	if e, ok := a.App.Classes[op.Class]; ok {
@@ -457,6 +472,16 @@ func (w *walker) useType(name string, at sweep.Where) {
 		return
 	}
 	if w.a.kept[name] {
+		// Constructor wiring mentions every injected repository. A sibling
+		// field is not a call. Actual invocations still enter member.
+		if !w.cross && w.repo != "" && name != w.repo && at.Class == w.controller &&
+			(!strings.Contains(at.Member, "(") || strings.HasPrefix(at.Member, "<init>(")) {
+			for _, sup := range w.a.Ix.Supers(name) {
+				if sup == "org/springframework/data/repository/Repository" {
+					return
+				}
+			}
+		}
 		w.class(name)
 		return
 	}
@@ -478,7 +503,13 @@ func isJDKName(name string) bool {
 
 func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 	for _, an := range as {
-		w.useType(an.TypeName(), at)
+		// A verified plan discharges only the annotation at its exact
+		// site. Other methods, attributes and cross-cutters still walk.
+		handled := !w.cross && ((w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
+			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
+		if !handled {
+			w.useType(an.TypeName(), at)
+		}
 		if an.TypeName() == spring.AnnTransactional {
 			w.tx = true
 		}

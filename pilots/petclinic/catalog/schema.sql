@@ -6,6 +6,6 @@ CREATE TABLE credits (
     PRIMARY KEY (release_id, performer_id)
 );
 INSERT INTO releases (catalog_no, category, caption)
-VALUES (7, 'jazz', 'Arch'), (23, 'folk', 'Sea'), (1, 'jazz', 'Blue'), (47, NULL, 'Cloud');
+VALUES (7, 'jazz', 'Arch & <Rock>'), (23, 'folk', 'Sea'), (1, 'jazz', 'Blue'), (47, NULL, 'Cloud');
 INSERT INTO performers (artist_no, stage_name) VALUES (61, 'Jo'), (12, 'Yan');
 INSERT INTO credits (release_id, performer_id) VALUES (7, 61), (7, 12), (1, 12);

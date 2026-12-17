@@ -1,4 +1,4 @@
-name: petclinic-vets
+name: eager-roster
 sqlMode: exact
 postgres:
   image: postgres:16
@@ -10,12 +10,12 @@ defaults:
   headers: {Accept: application/json}
 cases:
   - name: sample
-    operation: GET /vets
+    operation: GET /roster
     steps: &visits
-      - request: {name: cold, method: GET, path: /vets, expect: {status: 200}}
-      - request: {name: warm, method: GET, path: /vets, expect: {status: 200}}
+      - request: {name: cold, method: GET, path: /roster, expect: {status: 200}}
+      - request: {name: warm, method: GET, path: /roster, expect: {status: 200}}
   - name: sparse
-    operation: GET /vets
+    operation: GET /roster
     setup:
       - |
         TRUNCATE vet_specialties, vets, specialties;
@@ -25,12 +25,12 @@ cases:
         INSERT INTO vet_specialties (vet_id, specialty_id) VALUES (98, 17), (98, 31), (44, 17);
     steps: *visits
   - name: singleton
-    operation: GET /vets
+    operation: GET /roster
     setup:
       - TRUNCATE vet_specialties, vets
       - INSERT INTO vets (id, first_name, last_name) VALUES (47, 'Ada', 'Li')
     steps: *visits
   - name: empty
-    operation: GET /vets
+    operation: GET /roster
     setup: [TRUNCATE vet_specialties CASCADE, TRUNCATE vets CASCADE]
     steps: *visits

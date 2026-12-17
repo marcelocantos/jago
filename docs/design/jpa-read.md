@@ -148,9 +148,10 @@ failed check. A reviewer independent of the maker judges the result.
 ## Implemented boundary, 17 December 2026
 
 The [two-application check](../../pilots/petclinic/README.md) replaces
-the original pinned pilot template. The implementation is a standalone
-read lane, accessible through jago jpa-read. The ordinary jago build
-pipeline still has its own wiring, body translation and evidence gates.
+the original pinned pilot template. The build manifest selects a single witnessed profile.
+Both jago build and jago jpa-read require a closed operation. A source
+translation and a witnessed read cannot yet share one output. The try
+report consumes the same trusted metadata when requested.
 
 * ReadWitness boots Spring against an empty PostgreSQL database. It
   inspects MVC mappings, Spring Data base dispatch, the query object
@@ -173,7 +174,12 @@ pipeline still has its own wiring, body translation and evidence gates.
   Pagination, JPQL, multi-part predicates and general controller translation
   remain design work above.
 
-### Closure measured against 82c62e41
+### Closure after the independent review
+
+The earlier standalone PetClinic oracle comparison proved only the
+observed JSON cases. It did not justify generating a route that had
+unmodelled cross-cutting code. A separate eligible roster now holds
+the eager and cached behaviours to the same four data sets.
 
 These are whole-operation static results from jago closure -brief. The
 new run uses -jpa-witness for the two supported configurations. With no
@@ -181,10 +187,13 @@ witness, repository inheritance alone grants no credit.
 
 | Executable application | Before | After | What moved |
 |---|---:|---:|---|
-| Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets moves from Repository to XmlRootElement, 17 blockers to 15. The HTML overload remains open. |
+| Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets retains all 17 blockers. Its XML wrapper is explicitly refused. |
 | Music library | 0/6 | 5/6 | Five JpaRepository handlers close. The sixth resolves to SimpleJpaQuery and remains a blocker. |
 | FACT, jar SHA-256 beginning c0f8833a | 0/98 | 0/98 | No first blocker moves. JpaRepository is still first on 87 operations. |
 
 FACT contains Spring Data JPA 3.5.13, Hibernate 6.6.53.Final and pgjdbc
-42.7.15. The new witness and dialect rules target the 4.2.0 / 7.4.15.Final /
-42.7.14 line. No FACT profile was booted or passed off as supported.
+42.7.15. The legacy witness resolved 35 FACT repository tables. No route
+advanced. Of the 60 GET mappings, 56 had mapping conditions. With
+open-in-view disabled the remaining four were three unsupported
+controller bodies and one view. The default configuration enables
+open-in-view and cannot satisfy this read contract.

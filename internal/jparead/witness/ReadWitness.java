@@ -431,6 +431,9 @@ public class ReadWitness {
                 require(!jsonOnly && variable,"model and view without a path variable");
                 require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
                 var extensions=new ReadExtensions(ctx);
+                // The Integer path variable must convert through Spring's own
+                // converter before the application's formatters count as unused.
+                extensions.builtInConversion(Integer.class);
                 var effects=extensions.resolve(true);
                 require(!effects.locale().isEmpty(),"unresolved view locale");
                 var compiler=viewCompiler();
@@ -453,6 +456,9 @@ public class ReadWitness {
                 && c.getInterfaces().length==0 && !(variable && throwsError),"view, not a response body: need a constant view name and empty model");
             require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
             var extensions=new ReadExtensions(ctx);
+            // A path variable converts through the conversion service; prove
+            // it selects Spring's own converter, not an application formatter.
+            if (variable) extensions.builtInConversion(Integer.class);
             var effects=extensions.resolve(true);
             require(!effects.locale().isEmpty(),"unresolved view locale");
             if (throwsError) {
@@ -462,8 +468,8 @@ public class ReadWitness {
             }
             if (variable) {
                 var compiler=viewCompiler();
-                // The only argument is an Integer path variable. MVC's conversion
-                // service selects no application formatter for that target type.
+                // The only argument is an Integer path variable, converted as
+                // proven above.
                 var graph=compiler.graph(this,extensions,c,path);
                 var view=compiler.compile(extensions,c,(String)body.constants.getFirst(),graph);
                 // Conversion failures and the missing row reach Boot's error page.

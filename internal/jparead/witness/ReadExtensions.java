@@ -165,7 +165,7 @@ final class ReadExtensions {
             try { inner=field(converter,name); break; } catch (NoSuchFieldException e) {}
         }
         ReadWitness.require(inner!=null && inner.getClass().getName().startsWith("org.springframework.core.convert.support."),
-            "request parameter conversion to "+target.getName()+" through "+(inner==null ? converter : inner));
+            "request value conversion to "+target.getName()+" through "+(inner==null ? converter : inner));
     }
 
     Effects resolve(boolean noArguments) throws Exception {

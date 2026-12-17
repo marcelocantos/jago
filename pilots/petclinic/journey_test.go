@@ -640,6 +640,51 @@ func TestRefuseUnsupported(t *testing.T) {
 			})
 		}
 	})
+	// An application Formatter for Integer would parse a page number or a
+	// path variable in place of Spring's converter. The witness asks the
+	// conversion service which converter it selects and refuses by name.
+	t.Run("Conversion", func(t *testing.T) {
+		t.Parallel()
+		work := filepath.Join(dir, "conversion")
+		classes := filepath.Join(work, "edit", "BOOT-INF", "classes")
+		if err := os.MkdirAll(classes, 0700); err != nil {
+			t.Fatal(err)
+		}
+		source := filepath.Join(work, "IntegerFormatter.java")
+		if err := os.WriteFile(source, []byte(`package org.springframework.samples.petclinic.jagotest;
+@org.springframework.stereotype.Component
+public class IntegerFormatter implements org.springframework.format.Formatter<Integer> {
+	public Integer parse(String text, java.util.Locale locale) { return Integer.valueOf(text.trim()); }
+	public String print(Integer value, java.util.Locale locale) { return value.toString(); }
+}
+`), 0600); err != nil {
+			t.Fatal(err)
+		}
+		run(t, work, nil, 0, "unzip", "-q", jar, "BOOT-INF/lib/*")
+		run(t, work, nil, 0, "javac", "-proc:none", "-nowarn", "-cp", "BOOT-INF/lib/*", "-d", classes, source)
+		app := filepath.Join(work, "app.jar")
+		data, err := os.ReadFile(jar)
+		if err != nil || os.WriteFile(app, data, 0600) != nil {
+			t.Fatal("cannot copy the jar")
+		}
+		run(t, filepath.Join(work, "edit"), nil, 0, "zip", "-q", app, "BOOT-INF/classes/org/springframework/samples/petclinic/jagotest/IntegerFormatter.class")
+		witness := filepath.Join(work, "witness")
+		if err := os.Mkdir(witness, 0700); err != nil {
+			t.Fatal(err)
+		}
+		run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", witness, app, "--spring.profiles.active=postgres")
+		var w struct{ Denied map[string]string }
+		b, err := os.ReadFile(filepath.Join(witness, "mapping.json"))
+		if err != nil || json.Unmarshal(b, &w) != nil {
+			t.Fatal(err)
+		}
+		for path, target := range map[string]string{"/vets.html": "conversion to int through", "/owners/{ownerId}": "conversion to java.lang.Integer through",
+			"/owners/{ownerId}/edit": "conversion to java.lang.Integer through"} {
+			if !strings.Contains(w.Denied[path], target) || !strings.Contains(w.Denied[path], "IntegerFormatter") {
+				t.Errorf("%s: expected refusal %q naming the formatter, got %q", path, target, w.Denied[path])
+			}
+		}
+	})
 	fixtures := []string{"Unsupported", "Inherited", "Mixins", "Discovered"}
 	if os.Getenv("JAGO_LEGACY_JAR") != "" {
 		fixtures = append(fixtures, "MixinsLegacy")

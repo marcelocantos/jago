@@ -107,6 +107,21 @@ jdbcBoot ?= 3.5.16
 !petclinic-rest-reference:
     make petclinic-rest-reference
 
+# The measurement behind every assertion about a participant in
+# pilots/petclinic-rest/decisions.yaml (🎯T29.1): the original application
+# run with the participant's beans left out, the suite replayed against
+# it by the oracle, one report per participant in
+# pilots/petclinic-rest/measurements. jago build refuses an assertion
+# without one that passed. PILOT_JAR is the census jar of
+# spring-petclinic-rest. Replays eight participants at a time, each its own
+# JVM and PostgreSQL container per case.
+!petclinic-measure [pool: default]:
+    set -e; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/measure ./pilots/petclinic-rest/measure; \
+    bin/measure -work "$(scratch-root)/jago-petclinic-measure" -j 8; \
+    rm -rf "$(scratch-root)/jago-petclinic-measure"
+
 # Both recorded Boot lines of the JDBC and transaction packs, one after
 # the other: Boot 3.5 (Spring Framework 6.2, pgjdbc 42.7.11) and Boot
 # 4.2 (Spring Framework 7.1, pgjdbc 42.7.14), the pilot service's.

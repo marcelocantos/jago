@@ -457,7 +457,15 @@ func (tr *translator) wanted(m *methodInfo) bool {
 	if m.name == "<clinit>" {
 		return true
 	}
-	return tr.want[m.key()]
+	if tr.want[m.key()] {
+		return true
+	}
+	// A member inner class's constructor is named by its class-file
+	// descriptor, which begins with the enclosing instance.
+	if m.isCtor && m.class.hasOuter && m.class.outer != nil && strings.HasPrefix(m.desc, "(") {
+		return tr.want[methodKey(m.class.name, m.name, "(L"+m.class.outer.name+";"+m.desc[1:])]
+	}
+	return false
 }
 
 func sortDiagnostics(diags []Diagnostic) {

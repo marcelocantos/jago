@@ -57,6 +57,16 @@ func (tr *translator) samOf(name string) *samInfo {
 				found = &samInfo{owner: n, name: k[:i], desc: k[i:], member: mt.Members[k]}
 				return
 			}
+			// A type that models methods of its own, none of them a
+			// functional method, has more than one abstract method
+			// (Spring Data's Page: getContent, getNumber, ... beside
+			// the Supplier.get of its Streamable ancestor), so what
+			// its supertypes make functional does not make it so.
+			for k, mm := range mt.Members {
+				if !strings.HasPrefix(k, "lambda:") && !strings.HasPrefix(mm.Go, "$recv(") {
+					return
+				}
+			}
 		}
 		for _, s := range tr.supersOf(n) {
 			walk(s)

@@ -122,6 +122,25 @@ jdbcBoot ?= 3.5.16
     bin/measure -work "$(scratch-root)/jago-petclinic-measure" -j 8; \
     rm -rf "$(scratch-root)/jago-petclinic-measure"
 
+# The seeded faults of the PetClinic REST pilot (🎯T29.1): each fault is a
+# copy of the generated tree with one edit, built and replayed on the cases
+# of its operations, and the verdict is whether the oracle caught it.
+# SEEDS_TREE (the jago-out/petclinic directory), SEEDS_PLAN (the file
+# jago build -plan wrote), SEEDS_ORACLE, SEEDS_REF (a reference holding
+# every case), SEEDS_BASELINE (the unmodified binary's report) and
+# SEEDS_OUT (the results file) must be set, with PILOT_JAR. Replays
+# SEEDS_JOBS seeds at once (default 12), each with its own work
+# directory, ports, JVM and PostgreSQL container per case.
+!petclinic-seeds [pool: default] [needs: cpu=4 mem=16G]:
+    set -e; \
+    export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; \
+    go build -o bin/seeds ./pilots/petclinic-rest/seeds; \
+    mkdir -p "$(scratch-root)/jago-petclinic-seeds"; \
+    bin/seeds -mode seeds -j "$${SEEDS_JOBS:-12}" -oracle "$$SEEDS_ORACLE" -ref "$$SEEDS_REF" \
+        -baseline "$$SEEDS_BASELINE" -tree "$$SEEDS_TREE" -plan "$$SEEDS_PLAN" \
+        -work "$(scratch-root)/jago-petclinic-seeds" -out "$$SEEDS_OUT"; \
+    rm -rf "$(scratch-root)/jago-petclinic-seeds"
+
 # Both recorded Boot lines of the JDBC and transaction packs, one after
 # the other: Boot 3.5 (Spring Framework 6.2, pgjdbc 42.7.11) and Boot
 # 4.2 (Spring Framework 7.1, pgjdbc 42.7.14), the pilot service's.

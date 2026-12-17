@@ -302,9 +302,28 @@ func (c *Class) code(r *reader) *Code {
 	for _, hc := range out.Handlers {
 		fmt.Fprintf(h, "catch %s\n", hc)
 	}
+	// What is known of a local variable's reference: the allocation
+	// type of a new object stored in it. Only the instructions between
+	// two branch targets are followed, so the value read is always the
+	// one stored (a method that branches before it returns a local
+	// variable has no known allocation).
+	locals := map[int]any{}
+	localIndex := func(op uint8, operand []byte) int {
+		switch {
+		case op == 0x19 || op == 0x3a:
+			if len(operand) == 2 {
+				return int(u2(operand))
+			}
+			return int(operand[0])
+		case op >= 0x2a && op <= 0x2d:
+			return int(op - 0x2a)
+		}
+		return int(op - 0x4b)
+	}
 	_ = walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
 		if targets[pc] {
 			st.clear()
+			clear(locals)
 		}
 		switch {
 		case op == 0x12:
@@ -374,7 +393,16 @@ func (c *Class) code(r *reader) *Code {
 				emit = true
 			}
 			st.push(sval{wide: true})
-		case op == 0x15, op == 0x17, op == 0x19:
+		case op == 0x19, op >= 0x2a && op <= 0x2d:
+			st.push(sval{c: locals[localIndex(op, operand)]})
+		case op == 0x3a, op >= 0x4b && op <= 0x4e:
+			v := st.pop()
+			if v.c != nil {
+				locals[localIndex(op, operand)] = v.c
+			} else {
+				delete(locals, localIndex(op, operand))
+			}
+		case op == 0x15, op == 0x17:
 			st.push(sval{})
 		case op == 0x16, op == 0x18:
 			st.push(sval{wide: true})

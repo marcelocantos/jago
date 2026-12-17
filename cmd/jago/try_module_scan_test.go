@@ -224,3 +224,65 @@ func checkModuleFixture(t *testing.T, fixture springFixture, jar string, libs []
 	}
 	return rep
 }
+
+func TestTryScanFiltersAgainstJVM(t *testing.T) {
+	fixture := newSpringFixture(t)
+	t.Run("named_filter", func(t *testing.T) {
+		t.Parallel()
+		lib := fixtureModule(t, fixture, "feature.jar", map[string]string{
+			"jakarta/inject/Named.java": `package jakarta.inject;
+import java.lang.annotation.*;
+@Documented @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD, ElementType.PARAMETER})
+public @interface Named { String value() default ""; }`,
+			"example/feature/Gate.java": `package example.feature;
+import jakarta.inject.Named;
+import jakarta.servlet.*;
+import java.io.IOException;
+@Named public class Gate implements Filter {
+  public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
+    System.out.println("INVOKED=named-filter");
+    if (Boolean.getBoolean("fixture.native")) System.loadLibrary("fixture_gate");
+    chain.doFilter(req, res);
+  }
+}`,
+		}, nil)
+		extra := map[string]string{"BOOT-INF/lib/feature.jar": lib}
+		for _, file := range filepath.SplitList(fixture.cp) {
+			if name := filepath.Base(file); strings.HasPrefix(name, "tomcat-embed-core-") {
+				extra["BOOT-INF/lib/"+name] = file
+			}
+		}
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/visible", ""),
+			"example/Api.java": fmt.Sprintf(moduleFixtureAPI, "example", "/visible", "visible"),
+		}, nil, extra)
+		rep := checkModuleFixture(t, fixture, jar, []string{lib}, "/visible", "INVOKED=named-filter", verdictBlocked)
+		if !hasBlockerAt(rep.Operations[0], "example/feature/Gate") {
+			t.Fatal("Spring's installed filter did not enter the operation closure")
+		}
+	})
+	t.Run("boot_excludes_auto_configuration", func(t *testing.T) {
+		t.Parallel()
+		lib := fixtureModule(t, fixture, "feature.jar", map[string]string{
+			"example/feature/Hidden.java": `package example.feature;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.web.bind.annotation.*;
+@AutoConfiguration @RestController public class Hidden {
+  @GetMapping("/hidden") public String hidden() { return "hidden"; }
+}`,
+		}, nil)
+		jar := fixture.jar(t, "example.App", map[string]string{
+			"example/App.java": moduleWitness("/hidden", ""),
+			"example/Api.java": fmt.Sprintf(moduleFixtureAPI, "example", "/visible", "visible"),
+		}, nil, map[string]string{"BOOT-INF/lib/feature.jar": lib})
+		jvm, err := fixture.boot(t, jar, "example.App", []string{lib})
+		if err != nil || !strings.Contains(jvm, "RESULT=404 ") || strings.Contains(jvm, "GET [/hidden]") || !strings.Contains(jvm, "GET [/visible]") {
+			t.Fatalf("Spring's Boot scan did not exclude the auto-configuration: %v\n%s", err, jvm)
+		}
+		rep, err := assess(tryOptions{Path: jar})
+		t.Log("\n" + renderTry(rep))
+		if err != nil || rep.Status != "complete" || len(rep.Operations) != 1 || rep.Operations[0].Name != "GET /visible" || !rep.Operations[0].WouldConvert {
+			t.Fatalf("want only the visible route, got %v", err)
+		}
+	})
+}

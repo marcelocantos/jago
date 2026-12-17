@@ -66,8 +66,26 @@ self_contained:
 # (internal/spring/provider_routes.go). One that does stays refused by
 # name. This is not self_contained: the family's behaviour stays in
 # every operation's closure.
+#
+# A family joins this list only when what it can call into the
+# application is inventoried as operations (temporal: the workflow and
+# activity candidates), or the family calls nothing in (opentelemetry),
+# so that admitting its providers hides no entry point.
 route_checked:
   - opentelemetry
+  - temporal
+
+# Property prefixes that make a route-checked family call into
+# application code by name, which no annotation announces and no
+# operation inventories. While the application's packaged configuration
+# sets one (the key itself, or any key below it), the family's providers
+# stay refused and the refusal names the key. spring.temporal.workers is
+# the starter's explicit worker list; its auto-discovery keys
+# (spring.temporal.workers-auto-discovery) only find annotated classes
+# and are not listed.
+entry_properties:
+  temporal:
+    - spring.temporal.workers
 
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not

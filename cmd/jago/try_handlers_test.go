@@ -53,6 +53,24 @@ public class Advice implements ResponseBodyAdvice<Object> {
     return body;
   }
 }`
+	const adapterBean = `package example;
+import jakarta.servlet.http.*;
+import org.springframework.context.annotation.*;
+import org.springframework.core.Ordered;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.*;
+@Configuration public class Web {
+  @Bean %[1]s adapter() { return createAdapter(); }
+  private static %[1]s createAdapter() { return new CustomAdapter(); }
+}
+class CustomAdapter implements HandlerAdapter, Ordered {
+  public int getOrder() { return HIGHEST_PRECEDENCE; }
+  public boolean supports(Object handler) { return handler instanceof HandlerMethod; }
+  public ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    response.getWriter().write("custom dispatch");
+    return null;
+  }
+}`
 	cases := []struct {
 		name                                              string
 		sources                                           map[string]string
@@ -132,23 +150,10 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 			"example/Gate.java": strings.Replace(fmt.Sprintf(interceptor, blocker), "@Component public class", "public class", 1),
 		}, request: "/ok", jvm: "INVOKED=interceptor", gap: "WebMvcRegistrations", bootMVC: true},
 		{name: "adapter bean replaces handler dispatch", sources: map[string]string{
-			"example/Web.java": `package example;
-import jakarta.servlet.http.*;
-import org.springframework.context.annotation.*;
-import org.springframework.core.Ordered;
-import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.*;
-@Configuration public class Web {
-  @Bean HandlerAdapter adapter() { return new CustomAdapter(); }
-}
-class CustomAdapter implements HandlerAdapter, Ordered {
-  public int getOrder() { return HIGHEST_PRECEDENCE; }
-  public boolean supports(Object handler) { return handler instanceof HandlerMethod; }
-  public ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-    response.getWriter().write("custom dispatch");
-    return null;
-  }
-}`,
+			"example/Web.java": fmt.Sprintf(adapterBean, "HandlerAdapter"),
+		}, request: "/ok", jvm: "RESULT=200 custom dispatch", gap: "HandlerAdapter"},
+		{name: "adapter bean hides framework type behind factory", sources: map[string]string{
+			"example/Web.java": fmt.Sprintf(adapterBean, "Ordered"),
 		}, request: "/ok", jvm: "RESULT=200 custom dispatch", gap: "HandlerAdapter"},
 		{name: "advice outside package", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `basePackages = "example.sub"`, blocker)},
 			request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=advice", route: "GET /ok"},

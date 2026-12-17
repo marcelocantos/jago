@@ -12,11 +12,15 @@ clerk's suite and reference are in
 | File | What |
 |---|---|
 | [jago.yaml](jago.yaml) | the manifest: the census checkout and jar (read only), the clerk's reference configuration |
-| [decisions.yaml](decisions.yaml) | three operations selected for conversion, 16 provisional participant assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
+| [decisions.yaml](decisions.yaml) | 25 operations selected for conversion (T29.1), 12 left on the JVM until T29.2 lands, 16 provisional participant assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
 | [facts/reference.json](facts/reference.json) | the witness boot of the reference configuration (PostgreSQL 18.3 in a `jago-gen` container) |
 | [stand-go.yaml](stand-go.yaml) | the candidate stand: `jago hybrid` with the generated binary in front of the jar |
 | [reports/reference-proxy-only.json](reports/reference-proxy-only.json) | the clerk's suite against that stand, nothing converted |
 | [reports/t8-wiring.json](reports/t8-wiring.json) | the provisional binary checked against five witness boots |
+| [seeds/](seeds) | the seeded-fault driver (T29.1) |
+| [reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json](reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json) | the 25 converted operations against the JVM, 68 of 68 cases pass |
+| [reports/t29-1-replay-25ops-master-oracle-2026-12-17.json](reports/t29-1-replay-25ops-master-oracle-2026-12-17.json) | the same stand under master's oracle: 65 of 65 cases fail, all on the startup driver queries |
+| [reports/t29-1-seeds-2026-12-17.json](reports/t29-1-seeds-2026-12-17.json) | 93 seeded faults: 83 caught, 4 missed, 6 not applicable |
 
 ## Result
 
@@ -67,6 +71,41 @@ oracle's maker and reviewer (target T17), not decided here
 (`ValidationMessageDto`, which the advice stores in a `ProblemDetail`
 property); [witness-variants.sh](witness-variants.sh) passes the list
 to `jago witness -describe`.
+
+## The 25 closing operations (T29.1)
+
+Measured on 17 December 2026 on branch `jago/t29-1-rest`. 25
+operations are in the go lane, 12 stay on the JVM (the ones T29.2
+closes). Build identity `9e157161…`, still provisional because of the
+16 participant assertions.
+
+**Replay.** The stand is `jago hybrid` with both servers bound to
+127.0.0.1. The cases of the 25 operations (68 of the suite's 93) pass
+against the JVM reference under the T17 oracle (commit `682b4c89`,
+cv job 5299, reference recorded with it under scratch because T17
+refuses a reference recorded before its D54). Under master's oracle
+every case fails, on the startup `select current_catalog` and pgjdbc's
+`pg_get_keywords()` query and nothing else (T17 sets both aside).
+
+**Faults the replay found, each fixed in the pack that owns it with a
+failing test first:** the translator missed member-class constructors
+named by the enclosing-instance form (`inner_member_closure`); the
+generated server did not wire the application's custom constraint
+validators (`custom_validator_test.go`); `ResponseEntity<Void>` was
+written without the entity writer, which panicked the witness; the
+hybrid passed `--server.address` to the JVM twice; `java.sql.Date`
+read from JDBC was cast to `java.util.Date` and threw (a model-level
+`widen` plus `rt/jdbc` conversions, `sql_date_widening_test.go`).
+
+**Seeded faults** (`seeds/`, cv job 5302): 93 per-operation faults, 83
+caught, 4 missed, 6 not applicable. Missed: commit on a failing request
+for the owner, pet-type and specialty saves (no request fails inside
+their transaction: validation answers 400 first) and for the user save.
+For the user save a request does fail in the transaction, but
+PostgreSQL answers COMMIT on an aborted transaction with ROLLBACK, so
+the wire shows the same outcome; that is a residue of the oracle, not a
+fault in the Go. Not applicable: the six POST operations have no
+missing-id branch.
 
 ## The wiring check (T8)
 

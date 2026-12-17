@@ -1,0 +1,22 @@
+name: discovered
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: discovered
+  user: discovered
+  password: discovered
+  init: [schema.sql]
+cases:
+  - name: trimmed
+    operation: GET /trim
+    steps:
+      - request: {name: padded, method: GET, path: '/trim?q=%20jazz%20', expect: {status: 200}}
+      - request: {name: empty, method: GET, path: '/trim?q=', expect: {status: 400}}
+  - name: model
+    operation: GET /parent
+    steps:
+      - request: {name: inherited, method: GET, path: /parent, expect: {status: 200}}
+  - name: handler
+    operation: GET /interface
+    steps:
+      - request: {name: mismatch, method: GET, path: '/interface?n=abc', expect: {status: 226}}

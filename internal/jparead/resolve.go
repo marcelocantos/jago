@@ -173,26 +173,41 @@ func fields(e jpa.Entity) ([]string, error) {
 	return cols, nil
 }
 
+func validateView(view *jpa.View) error {
+	if len(view.Parts) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil {
+		return fmt.Errorf("missing view parts or message bundle")
+	}
+	for _, part := range view.Parts {
+		switch part.Kind {
+		case "text", "link":
+		case "message":
+			for _, bundle := range view.Messages {
+				if _, ok := bundle[part.Value]; !ok {
+					return fmt.Errorf("missing message %s", part.Value)
+				}
+			}
+		default:
+			return fmt.Errorf("unknown view part %s", part.Kind)
+		}
+	}
+	return nil
+}
+
 func resolve(r jpa.Route) (jpa.Read, error) {
 	var empty jpa.Read
+	if r.ErrorView != nil {
+		if r.View != nil || r.ErrorView.Status != 406 || r.Effects.Locale == "" || len(r.Params) != 0 {
+			return empty, fmt.Errorf("invalid error view")
+		}
+		if err := validateView(r.ErrorView); err != nil {
+			return empty, err
+		}
+	}
 	if r.View != nil {
-		if r.Kind != "view" || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" || len(r.View.Parts) == 0 || r.View.Messages["en"] == nil {
+		if r.Kind != "view" || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" {
 			return empty, fmt.Errorf("invalid static view plan")
 		}
-		for _, part := range r.View.Parts {
-			switch part.Kind {
-			case "text", "link":
-			case "message":
-				for _, bundle := range r.View.Messages {
-					if _, ok := bundle[part.Value]; !ok {
-						return empty, fmt.Errorf("missing message %s", part.Value)
-					}
-				}
-			default:
-				return empty, fmt.Errorf("unknown view part %s", part.Kind)
-			}
-		}
-		return jpa.Read{Route: r}, nil
+		return jpa.Read{Route: r}, validateView(r.View)
 	}
 	if !routePath(r) || r.Controller == "" || r.Handler == "" || r.Repository == "" || r.Call == "" {
 		return empty, fmt.Errorf("not a fixed GET with a repository receiver")

@@ -65,6 +65,7 @@ type Effects struct {
 }
 
 type Route struct {
+	ErrorView                                   *View
 	View                                        *View
 	XML                                         *XML
 	Effects                                     Effects
@@ -367,15 +368,21 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		response.SendError(http.StatusInternalServerError, "")
 		return
 	}
+	errorView := r.ErrorView
+	if r.View != nil && r.View.Status != 0 {
+		errorView = r.View
+	}
+	if errorView != nil {
+		c.ErrorHTML = func(status int) (string, string, bool) {
+			if status != errorView.Status {
+				return "", "", false
+			}
+			body, language := errorView.content(c)
+			return body, language, true
+		}
+	}
 	if r.View != nil {
 		if r.View.Status != 0 {
-			c.ErrorHTML = func(status int) (string, string, bool) {
-				if status != r.View.Status {
-					return "", "", false
-				}
-				body, language := r.View.content(c)
-				return body, language, true
-			}
 			_, response := c.Servlet()
 			response.SendError(int32(r.View.Status), "")
 			return

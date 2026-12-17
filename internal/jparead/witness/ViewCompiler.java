@@ -154,7 +154,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception {
         this.status=status;
         var ctx=extensions.ctx;
-        form=EmptyForm.resolve(controller,extensions);
+        form=controller==null ? null : EmptyForm.resolve(controller,extensions);
         if (status!=0) errorDefaults(ctx,status);
         var actual=ctx.getBean(SpringTemplateEngine.class);
         var view=ctx.getBean(ThymeleafViewResolver.class);

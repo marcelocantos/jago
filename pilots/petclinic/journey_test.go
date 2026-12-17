@@ -137,6 +137,7 @@ func TestStandaloneJPA(t *testing.T) {
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
+					{"errorview", "errorView := r.ErrorView", "errorView := (*View)(nil)", "clinic", "http"},
 					{"errorstatus", "response.SendError(int32(r.View.Status),", "response.SendError(400,", "fault", "http"},
 					{"field", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " value=\"\"", " value=\"wrong\""))`, "new", "http"},
 					{"action", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " action=", " wrong="))`, "find", "http"},
@@ -255,8 +256,8 @@ func TestStandaloneJPA(t *testing.T) {
 				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
 			// Keep all 25 original controls (6+11+7+1), plus the Orders
-			// negotiation fault and nine clinic replays. Locale is checked live.
-			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 9}
+			// negotiation fault and ten clinic replays. Locale is checked live.
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 10}
 			if len(faults) != expected[name] {
 				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
 			}
@@ -555,14 +556,54 @@ func TestRefuseUnsupported(t *testing.T) {
 				t.Fatal(err)
 			}
 			if file == "Discovered" {
+				brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", witness, app)
 				for path, why := range map[string]string{"/trim": "InitBinder", "/parent": "ModelAttribute", "/interface": "ExceptionHandler", "/hidden": "JsonIgnoreProperties", "/sparse": "JsonInclude", "/ordered": "JsonPropertyOrder", "/overridden": "ConfigOverride"} {
-					if w.Routes[path] != nil || !strings.Contains(w.Denied[path], why) {
+					if w.Routes[path] != nil || !strings.Contains(w.Denied[path], why) || !strings.Contains(brief, "GET "+path+" ") {
+						t.Log(brief)
 						t.Errorf("%s: expected %s, got %q", path, why, w.Denied[path])
 					}
 				}
 				if w.Routes["/albums"] == nil {
 					t.Error(w.Denied)
 				}
+				t.Run("callbacks", func(t *testing.T) {
+					t.Parallel()
+					oracle := filepath.Join(work, "oracle")
+					run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
+					suite, ref := filepath.Join(work, "discovered.yaml"), filepath.Join(work, "callbacks")
+					copyInput(t, "catalog/discovered.yaml", suite)
+					copyInput(t, "catalog/schema.sql", filepath.Join(work, "schema.sql"))
+					run(t, "", []string{"APP_JAR=" + app}, 0, oracle, "record", "--stand", "stand-jvm.yaml", "--suite", suite, "--out", ref)
+					for _, scenario := range []string{"trimmed", "model", "handler"} {
+						var observed struct {
+							HTTP []struct {
+								Status  int
+								Headers map[string]string
+								Body    struct{ Value any }
+							}
+						}
+						b, err := os.ReadFile(filepath.Join(ref, "cases", scenario+".json"))
+						if err != nil || json.Unmarshal(b, &observed) != nil || len(observed.HTTP) == 0 {
+							t.Fatal("invalid callback evidence", scenario)
+						}
+						first := observed.HTTP[0]
+						switch scenario {
+						case "trimmed":
+							rows, _ := first.Body.Value.([]any)
+							if len(rows) != 2 || len(observed.HTTP) != 2 || observed.HTTP[1].Status != 400 {
+								t.Fatal("trim binder did not run")
+							}
+						case "model":
+							if first.Headers["X-Model"] != "parent" {
+								t.Fatal("inherited model method did not run")
+							}
+						case "handler":
+							if first.Status != 226 {
+								t.Fatal("default interface exception handler did not run")
+							}
+						}
+					}
+				})
 				variant := filepath.Join(work, "config")
 				if err := os.Mkdir(variant, 0700); err != nil {
 					t.Fatal(err)

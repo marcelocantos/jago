@@ -325,7 +325,7 @@ public class ReadWitness {
 
     record Route(String path, String controller, String handler, String repository, String call,
         String kind, List<Param> params, Service service, String response, String predicate, String order, boolean descending,
-        String wrapper, String wrapperType, String wrapperGetter, boolean jsonOnly, Xml xml, boolean size, boolean inside, Failure failure, String cache, ReadExtensions.Effects effects, Entity root, Relation relation) {}
+        String wrapper, String wrapperType, String wrapperGetter, boolean jsonOnly, Xml xml, boolean size, boolean inside, Failure failure, String cache, ReadExtensions.Effects effects, Entity root, Relation relation, View errorView) {}
 
     static void readOnly(TransactionAttribute tx) {
         require(tx!=null && (tx.getQualifier()==null || tx.getQualifier().isEmpty())
@@ -371,6 +371,11 @@ public class ReadWitness {
     interface ViewMapper { View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception; }
     record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view) {}
 
+    static ViewMapper viewCompiler() throws Exception {
+        try { return (ViewMapper)Class.forName("ViewCompiler").getDeclaredConstructor().newInstance(); }
+        catch (ClassNotFoundException e) { throw new UnsupportedOperationException("unmeasured view engine"); }
+    }
+
     Object resolve(String path, Method method, boolean jsonOnly) throws Exception {
         require(supportedSession, "need open-in-view off, no lazy loads outside transactions or second-level cache");
         Class<?> c = method.getDeclaringClass();
@@ -386,15 +391,12 @@ public class ReadWitness {
             var extensions=new ReadExtensions(ctx);
             var effects=extensions.resolve(true);
             require(!effects.locale().isEmpty(),"unresolved view locale");
-            ViewMapper compiler;
-            try { compiler=(ViewMapper)Class.forName("ViewCompiler").getDeclaredConstructor().newInstance(); }
-            catch (ClassNotFoundException e) { throw new UnsupportedOperationException("unmeasured view engine"); }
             if (throwsError) {
                 require(c.getDeclaredMethods().length==1,"additional exception handling");
                 responseWriter(LinkedHashMap.class,false,List.of());
                 json.errorBody();
             }
-            var view=compiler.compile(extensions,c,throwsError ? "error" : (String)body.constants.getFirst(),throwsError ? 500 : 0);
+            var view=viewCompiler().compile(extensions,c,throwsError ? "error" : (String)body.constants.getFirst(),throwsError ? 500 : 0);
             ReadContract.controller(ctx,c,effects.roots());
             return new ViewRoute(path,owner(c),key(method),"view",effects,view);
         }
@@ -620,8 +622,16 @@ public class ReadWitness {
             responseWriter(payload,jsonOnly,List.of());
         }
         ReadContract.controller(ctx,c,Set.of());
+        // A write-time 406 is dispatched through Boot's error view.
+        // HTML can thus be selected even for an otherwise JSON-only body.
+        var effects=extensions.resolve(params.isEmpty());
+        View errorView=null;
+        if (ctx.getResource("classpath:/templates/error.html").exists()) {
+            require(!effects.locale().isEmpty() && params.isEmpty(),"unsupported error view locale or binding");
+            errorView=viewCompiler().compile(extensions,null,"error",406);
+        }
         return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
-            predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,xml,size,inside,size && !inside?failure(c):null,cache,extensions.resolve(params.isEmpty()),entity,rel);
+            predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,xml,size,inside,size && !inside?failure(c):null,cache,effects,entity,rel,errorView);
     }
 
     static String profile(ApplicationContext ctx) {

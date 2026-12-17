@@ -37,7 +37,7 @@ func TestNoFixtureInGenerator(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name", "sample.orders", "ticketservice", "ticket_id", "/counts"} {
+			for _, name := range []string{"petclinic", "vetrepository", "specialties", "vetlist", "/vets", "first_name", "sample.library", "album", "musicians", "catalog_no", "stage_name", "sample.orders", "ticketservice", "ticket_id", "/counts", "/owners", "/oups", "ownercontroller", "vetcontroller", "findowners", "ticketcontroller"} {
 				if strings.Contains(strings.ToLower(string(data)), name) {
 					t.Errorf("%s depends on %q", path, name)
 				}

@@ -226,6 +226,22 @@ class Only implements HandlerInterceptor {
 }`,
 		}, request: "/ok", jvm: "INVOKED=only", absent: "INVOKED=interceptor", route: "GET /ok", analyzes: "example/Only", ignores: "example/Gate"},
 
+		{name: "mapped interceptor exposed as ordinary interceptor", sources: map[string]string{
+			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
+			"example/Web.java": `package example;
+import org.springframework.context.annotation.*;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.handler.MappedInterceptor;
+@Configuration public class Web {
+  @Bean HandlerInterceptor mapped() { return new MappedInterceptor(new String[]{"/ok"}, new Gate()); }
+}`,
+			"example/Configurer.java": `package example;
+import org.springframework.context.annotation.DependsOn;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+@Component @DependsOn("mapped") public class Configurer implements WebMvcConfigurer {}
+`,
+		}, request: "/ok", jvm: "INVOKED=interceptor", route: "GET /ok", blocker: "example/Gate"},
 		{name: "mapped interceptor bean", sources: map[string]string{
 			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
 			"example/Web.java": `package example;

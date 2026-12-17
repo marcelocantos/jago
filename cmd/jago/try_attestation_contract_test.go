@@ -111,3 +111,37 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 		t.Fatalf("expected unconfirmed external configuration: %v\n%s", err, renderTry(rep))
 	}
 }
+
+func TestTryReadsStaticallyLoadedClass(t *testing.T) {
+	fixture := newSpringFixture(t)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java": `package example;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+@SpringBootApplication public class App {
+  public static void main(String[] args) throws Exception { new Api().get(); }
+}`,
+		"example/Api.java": `package example;
+import org.springframework.web.bind.annotation.*;
+@RestController public class Api {
+  @GetMapping("/load") public String get() throws Exception {
+    Class.forName("example.Loaded");
+    return "ok";
+  }
+}
+class Loaded {
+  static {
+    System.out.println("INITIALIZED");
+    if (Boolean.getBoolean("jago.fixture.load")) System.loadLibrary("jago_assessment_fixture");
+  }
+}`,
+	}, nil, nil)
+	jvm, jerr := fixture.boot(t, jar, "example.App", nil)
+	if jerr != nil || !strings.Contains(jvm, "INITIALIZED") {
+		t.Fatalf("JVM: %v\n%s", jerr, jvm)
+	}
+	rep, err := assess(tryOptions{Path: jar})
+	if err != nil || len(rep.Operations) != 1 || rep.Operations[0].Verdict != verdictBlocked ||
+		!hasBlockerAt(rep.Operations[0], "example/Loaded") {
+		t.Fatalf("loaded class initializer was not assessed: %v\n%s", err, renderTry(rep))
+	}
+}

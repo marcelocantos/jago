@@ -440,7 +440,7 @@ public class ReadWitness {
                 if (descriptor instanceof AbstractEntityPersister entity)
                     tables.put(domain.getName(), entity.getTableName());
             }
-            var facts=Map.of("tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
+            var facts=Map.of("profile",single(ctx.getEnvironment().getActiveProfiles()),"tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
             Files.writeString(Path.of("mapping.json"),JsonProperties.encode(facts));
         }
     }

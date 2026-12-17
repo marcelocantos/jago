@@ -21,16 +21,18 @@ import (
 )
 
 type Witness struct {
-	Tables map[string]string
-	SHA256 string
-	Routes map[string]jpa.Route
-	Denied map[string]string
+	Profile string
+	Tables  map[string]string
+	SHA256  string
+	Routes  map[string]jpa.Route
+	Denied  map[string]string
 }
 
 type Model struct {
-	Reads  map[string]jpa.Read
-	Denied map[string]string
-	Digest string
+	Profile string
+	Reads   map[string]jpa.Read
+	Denied  map[string]string
+	Digest  string
 }
 
 // Load checks artifact identity even for closure-only callers. The same
@@ -71,7 +73,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 			return nil, fmt.Errorf("unmeasured JPA provider combination, missing %s", lib)
 		}
 	}
-	model := &Model{map[string]jpa.Read{}, w.Denied, fmt.Sprintf("%x", sha256.Sum256(data))}
+	model := &Model{Profile: w.Profile, Reads: map[string]jpa.Read{}, Denied: w.Denied, Digest: fmt.Sprintf("%x", sha256.Sum256(data))}
 	caches := map[string]string{}
 	ops := (&spring.Index{App: app}).Operations()
 	for path, r := range w.Routes {

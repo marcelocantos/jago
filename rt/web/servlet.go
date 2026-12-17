@@ -397,6 +397,12 @@ func (w *ServletResponse) SetContentType(contentType string) {
 
 func (w *ServletResponse) IsCommitted() bool { return w.committed }
 
+// WriteBytes appends already encoded output like ServletOutputStream.
+// Unlike getWriter, it leaves the converter's content type unchanged.
+func (w *ServletResponse) WriteBytes(data []byte) {
+	w.body = append(w.body, data...)
+}
+
 // Writer is the response's PrintWriter.
 type Writer struct{ w *ServletResponse }
 

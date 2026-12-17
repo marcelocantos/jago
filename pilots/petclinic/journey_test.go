@@ -125,6 +125,7 @@ func TestStandaloneJPA(t *testing.T) {
 				faults = []fault{
 					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "library", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "library", "http"},
+					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "library", "http"},
 					{"transaction", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "library", "tx"},
 				}
 				if name == "legacy" {
@@ -134,7 +135,9 @@ func TestStandaloneJPA(t *testing.T) {
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar)
 			facts := filepath.Join(work, "mapping.json")
 			out := filepath.Join(work, "candidate")
-			run(t, "", nil, 0, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, jar)
+			if name == "petclinic" {
+				run(t, "", nil, 0, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, jar)
+			}
 			refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", blocked, "-out", out, jar)
 			if !strings.Contains(refusal, why) {
 				t.Fatal(refusal)
@@ -172,7 +175,11 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 			}
 			good := filepath.Join(work, "read.bin")
-			run(t, out, nil, 0, "go", "build", "-o", good, ".")
+			if name == "petclinic" {
+				run(t, out, nil, 0, "go", "build", "-o", good, ".")
+			} else {
+				good = buildReads(t, work, cli, jar, facts, len(strings.Split(paths, ",")))
+			}
 			bins := map[string]string{}
 			for _, f := range faults {
 				bins[f.name] = variant(t, out, work, f)
@@ -209,4 +216,83 @@ func TestStandaloneJPA(t *testing.T) {
 			}
 		})
 	}
+}
+
+func buildReads(t *testing.T, work, cli, jar, facts string, want int) string {
+	t.Helper()
+	manifest := filepath.Join(work, "jago.yaml")
+	plan := filepath.Join(work, "plan.json")
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(manifest, `name: read
+jar: fixture/app.jar
+external_code: [none]
+reference_configs: [{name: postgres}]
+jpa_witness: mapping.json
+output: candidate
+go_module: generated
+`)
+	bad, err := os.ReadFile(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(manifest, strings.Replace(string(bad), "name: postgres", "name: wrong", 1))
+	if refusal := run(t, work, nil, 1, cli, "build", manifest); !strings.Contains(refusal, "profile") {
+		t.Fatal(refusal)
+	}
+	write(manifest, string(bad))
+	run(t, work, nil, 3, cli, "build", "-plan", plan, manifest)
+	if _, err := os.Stat(filepath.Join(work, "candidate")); !os.IsNotExist(err) {
+		t.Fatal("open question wrote output")
+	}
+	var p struct {
+		Questions []struct{ ID, Fingerprint string }
+		Identity  string `json:"build_identity"`
+	}
+	data, err := os.ReadFile(plan)
+	if err != nil || json.Unmarshal(data, &p) != nil || len(p.Questions) != 1 || p.Questions[0].ID != "op:GET /unsupported" {
+		t.Fatalf("unexpected questions %s", data)
+	}
+	dec := filepath.Join(work, "decisions.yaml")
+	write(dec, `schema: 1
+decisions:
+  - id: op:GET /unsupported
+    kind: keep-on-java
+    by: test
+    reason: Unsupported declared query
+    fingerprint: `+p.Questions[0].Fingerprint+"\n")
+	t.Log(run(t, work, nil, 0, cli, "build", "-plan", plan, manifest))
+	bin := filepath.Join(work, "candidate", "bin", "read")
+	data, err = os.ReadFile(plan)
+	if err != nil || json.Unmarshal(data, &p) != nil || p.Identity == "" || strings.TrimSpace(run(t, work, nil, 0, bin, "--jago.identity")) != p.Identity {
+		t.Fatal("binary and plan identity differ")
+	}
+	check := func(expected int, args ...string) {
+		raw := run(t, work, nil, 0, cli, append(append([]string{"try", "-json"}, args...), jar)...)
+		var report struct {
+			Version int
+			Totals  struct {
+				Count int `json:"would_convert"`
+			}
+			Operations []struct {
+				Name     string
+				Converts bool `json:"would_convert"`
+			}
+		}
+		if json.Unmarshal([]byte(raw), &report) != nil || report.Version != 1 || report.Totals.Count != expected || len(report.Operations) != want+1 {
+			t.Fatal(raw)
+		}
+		for _, op := range report.Operations {
+			if op.Converts != (expected > 0 && op.Name != "GET /unsupported") {
+				t.Fatal(op)
+			}
+		}
+	}
+	check(0)
+	check(want, "-jpa-witness", facts)
+	return bin
 }

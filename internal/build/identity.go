@@ -33,6 +33,9 @@ func Identity(m *Manifest, version string, dec *decisions.File) string {
 	fmt.Fprintf(h, "jago %s\n", version)
 	fmt.Fprintf(h, "transpiler %s\n", TranspilerDigest())
 	fmt.Fprintf(h, "jar %s\n", fileSum(m.Path(m.Jar)))
+	if m.JPAWitness != "" {
+		fmt.Fprintf(h, "jpa %s\n", fileSum(m.Path(m.JPAWitness)))
+	}
 	// Every manifest field that changes the output (second review,
 	// finding 6): the binary's name and module path, and the compile
 	// class path by the jars' file names (their versions; the paths are

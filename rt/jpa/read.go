@@ -281,9 +281,9 @@ func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
 	respond(w, 200, value)
 }
 
-// Register installs only fully resolved reads. Calls of the same no-argument
+// registerReads installs only fully resolved reads. Calls of the same no-argument
 // repository method share one cache across its HTTP handlers.
-func Register(mux *http.ServeMux, db *jdbc.Template, tm *tx.Manager, reads []Read) {
+func registerReads(register func(string, string, http.HandlerFunc) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
 	for _, read := range reads {
 		repo := &repository{Read: read, db: db, tm: tm}
@@ -293,6 +293,9 @@ func Register(mux *http.ServeMux, db *jdbc.Template, tm *tx.Manager, reads []Rea
 			}
 			repo.cached = caches[read.Cache]
 		}
-		mux.HandleFunc("GET "+read.Path, repo.serve)
+		if err := register(read.Path, read.Handler, repo.serve); err != nil {
+			return err
+		}
 	}
+	return nil
 }

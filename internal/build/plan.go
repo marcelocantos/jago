@@ -16,6 +16,7 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
 	"github.com/marcelocantos/jago/internal/decisions"
+	"github.com/marcelocantos/jago/internal/jparead"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -139,6 +140,12 @@ func newState(m *Manifest, version string) (*State, error) {
 	st := &State{Manifest: m, App: app, Catalog: cat, Model: model}
 	st.Analysis = closure.New(app, cat, model)
 	st.Analysis.Ix.Participants = parts
+	if m.JPAWitness != "" {
+		st.Analysis.JPA, err = jparead.Load(app, m.Path(m.Jar), m.Path(m.JPAWitness))
+		if err != nil {
+			return nil, err
+		}
+	}
 	st.decisionsFile, st.decisionsDir = file, filepath.Dir(decPath)
 	st.identity = Identity(m, version, file)
 	st.witnessGuards = map[string]string{}

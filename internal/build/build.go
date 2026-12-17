@@ -120,6 +120,9 @@ func Build(m *Manifest, opt *Options) (*Result, error) {
 		return nil, err
 	}
 
+	if st.Analysis.JPA != nil {
+		return st.buildReads(opt, out)
+	}
 	// Stage 2: the region. Every reference configuration's environment,
 	// the candidate universe evaluated under each, and the bean sources
 	// none of them registers.
@@ -530,15 +533,22 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		return nil, err
 	}
 	result := &Result{State: st, Region: region, Output: output, Digest: output.Digest(), Dir: a.out, Wiring: wplan, Asserted: asserted, Constrained: constrained, Identity: st.identity}
-	if err := output.Write(a.out); err != nil {
+	return checkOutput(result, a.opt)
+}
+
+func checkOutput(result *Result, opt *Options) (*Result, error) {
+	if err := result.Output.Write(result.Dir); err != nil {
 		return nil, err
 	}
 
 	// Stage 6: check.
-	if !a.opt.NoCheck {
-		bin := filepath.Join(a.out, "bin", m.Name)
+	if !opt.NoCheck {
+		bin, err := filepath.Abs(filepath.Join(result.Dir, "bin", result.State.Manifest.Name))
+		if err != nil {
+			return nil, err
+		}
 		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, ".")
-		cmd.Dir = a.out
+		cmd.Dir = result.Dir
 		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {
 			return result, fmt.Errorf("stage 6: the output does not compile; each error is a defect in a generator or a pack model entry (never fix the output):\n%s", data)

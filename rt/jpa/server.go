@@ -7,17 +7,25 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"time"
 
 	"github.com/marcelocantos/jago/rt/config"
 	"github.com/marcelocantos/jago/rt/jdbc"
+	"github.com/marcelocantos/jago/rt/json"
+	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
 )
 
-// Serve starts the standalone read module for the witnessed library line.
-func Serve(reads []Read) error {
+// Serve starts the generated read module for the witnessed library line.
+func Serve(reads []Read, identity string) error {
 	if len(os.Args) == 2 && os.Args[1] == "--jago.identity" {
+		if identity != "" {
+			fmt.Println(identity)
+			return nil
+		}
 		file, err := os.Executable()
 		if err != nil {
 			return err
@@ -68,9 +76,48 @@ func Serve(reads []Read) error {
 	if err != nil {
 		return err
 	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /_jago/ready", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
-	Register(mux, jdbc.NewTemplate(ds), tm, reads)
-	server := http.Server{Addr: os.Getenv("HTTP_ADDR"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
-	return server.ListenAndServe()
+	boot := "4.2"
+	if reads[0].Hibernate6 {
+		boot = "3.5"
+	}
+	mapper, err := json.NewMapper(json.BootDefaults(webjava.JDK()))
+	if err != nil {
+		return err
+	}
+	app, err := web.New(&web.Config{Boot: boot, JSON: mapper, Upstream: os.Getenv("JAGO_UPSTREAM_URL")})
+	if err != nil {
+		return err
+	}
+	// The existing MVC listener handles requests for the Java lane,
+	// including the original request bytes on reused connections.
+	register := func(path, method string, handle http.HandlerFunc) error {
+		return app.Register(&web.Route{Paths: []string{path}, Methods: []string{"GET"}, Method: method, Handler: func(c *web.Ctx) {
+			_, response := c.Servlet()
+			handle(servletWriter{response, c.Header()}, c.Request)
+		}})
+	}
+	if err := registerReads(register, jdbc.NewTemplate(ds), tm, reads); err != nil {
+		return err
+	}
+	if err := register("/_jago/ready", "ready", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) }); err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", os.Getenv("HTTP_ADDR"))
+	if err != nil {
+		return err
+	}
+	server := http.Server{Handler: app, ReadHeaderTimeout: 5 * time.Second}
+	return server.Serve(web.Listen(ln))
+}
+
+type servletWriter struct {
+	response *web.ServletResponse
+	header   http.Header
+}
+
+func (w servletWriter) Header() http.Header  { return w.header }
+func (w servletWriter) WriteHeader(code int) { w.response.SetStatus(int32(code)) }
+func (w servletWriter) Write(data []byte) (int, error) {
+	w.response.WriteBytes(data)
+	return len(data), nil
 }

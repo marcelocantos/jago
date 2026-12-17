@@ -28,6 +28,8 @@ type Manifest struct {
 	// Jar is the built application: its classes, dependency jars and
 	// packaged resources.
 	Jar string `yaml:"jar"`
+	// JPAWitness selects the closed, witnessed repository read lane.
+	JPAWitness string `yaml:"jpa_witness"`
 	// SourceRoots and ClasspathFile give the source front end what it
 	// needs. Without them nothing can take the faithful source lane.
 	SourceRoots   []string `yaml:"source_roots"`
@@ -108,6 +110,7 @@ func LoadManifest(path string) (*Manifest, error) {
 			return val
 		})
 	}
+	m.JPAWitness = expand(m.JPAWitness)
 	m.Jar, m.ClasspathFile, m.Decisions, m.Output, m.Facts = expand(m.Jar), expand(m.ClasspathFile), expand(m.Decisions), expand(m.Output), expand(m.Facts)
 	for i := range m.SourceRoots {
 		m.SourceRoots[i] = expand(m.SourceRoots[i])

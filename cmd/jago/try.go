@@ -21,6 +21,7 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/jparead"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/sweep"
 	"github.com/marcelocantos/jago/packs"
@@ -41,11 +42,12 @@ func init() {
 
 func runTry(args []string) error {
 	fs := flag.NewFlagSet("try", flag.ContinueOnError)
+	facts := fs.String("jpa-witness", "", "read existing Spring/Hibernate metadata for this executable jar")
 	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
 	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
 	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [-jpa-witness FILE] [--build] <app.jar | project directory>")
 		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
 		fs.PrintDefaults()
 	}
@@ -59,7 +61,7 @@ func runTry(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
-	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build})
+	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build, JPAWitness: *facts})
 	if rep == nil {
 		return err
 	}
@@ -82,8 +84,9 @@ func runTry(args []string) error {
 }
 
 type tryOptions struct {
-	Path  string
-	Build bool
+	JPAWitness string
+	Path       string
+	Build      bool
 }
 
 // tryReport is version 1 of the assessment.
@@ -217,6 +220,9 @@ func assess(opt tryOptions) (*tryReport, error) {
 		return rep, err
 	}
 	if kind != kindExecutable {
+		if opt.JPAWitness != "" {
+			return nil, fmt.Errorf("try: -jpa-witness requires the executable jar")
+		}
 		if opt.Build && (kind == kindSource || kind == kindDirectory) {
 			return assessBuild(opt.Path)
 		}
@@ -232,15 +238,15 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		err := fillReport(rep, opt.Path)
+		err := fillReport(rep, opt.Path, opt.JPAWitness)
 		return rep, err
 	}
 	rep := newReport(opt.Path, kindExecutable)
-	err = fillReport(rep, opt.Path)
+	err = fillReport(rep, opt.Path, opt.JPAWitness)
 	return rep, err
 }
 
-func fillReport(rep *tryReport, jar string) error {
+func fillReport(rep *tryReport, jar, facts string) error {
 	app, err := appjar.Load(jar, nil)
 	if err != nil {
 		rep.Analyses = []string{}
@@ -262,6 +268,14 @@ func fillReport(rep *tryReport, jar string) error {
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
 	gaps = append(gaps, sweepGaps(sw)...)
 	an := closure.New(app, cat, model)
+	if facts != "" {
+		an.JPA, err = jparead.Load(app, jar, facts)
+		if err != nil {
+			rep.Analyses = []string{"sweep"}
+			return finishReport(rep, append(gaps, Gap{Stage: stageClosure, Reason: err.Error()}))
+		}
+		rep.Analyses = append(rep.Analyses, "jpa-witness")
+	}
 	ix := an.Ix
 	pkgs, ownGaps := ownership(app, ix)
 	gaps = append(gaps, ownGaps...)
@@ -633,7 +647,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
-	err = fillReport(rep, rep.Build.Jar)
+	err = fillReport(rep, rep.Build.Jar, "")
 	return rep, err
 }
 

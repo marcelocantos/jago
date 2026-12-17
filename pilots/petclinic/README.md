@@ -122,3 +122,27 @@ JAGO_WITNESS_INIT SQL script for the disposable database. The loader
 runs it in one transaction. FACT's 61,131-line dump took over 84 seconds
 with per-statement commits. The whole witness with one transaction
 took 9.6 seconds including database and JVM startup.
+
+## Build the closed reads
+
+Use the same jar and mapping for `jago try -json -jpa-witness mapping.json app.jar`
+and `jago build -plan plan.json jago.yaml`. The try report keeps version 1
+and lists the witness under analyses. Without it no repository credit is given.
+
+```yaml
+name: read
+jar: app.jar
+external_code: [none]
+reference_configs: [{name: postgres}]
+jpa_witness: mapping.json
+output: candidate
+go_module: generated
+```
+
+The first build exits 3 if a decision is open. Supply a keep-on-java
+decision with the operation fingerprint in the plan for each unsupported
+handler. Run the resulting binary with HTTP_ADDR, JDBC_URL, DB_USER and
+DB_PASSWORD. Set JAGO_UPSTREAM_URL to the Java service for residual
+requests. The normal build embeds the plan identity, including the
+witness bytes. This lane currently accepts one profile without overrides
+and cannot mix translated source and witnessed reads in one binary.

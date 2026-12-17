@@ -15,7 +15,7 @@ import (
 // for the first. Also guard the implementation boundaries against fixture
 // names, physical schema literals and a surviving pilot template.
 func TestNoFixtureInGenerator(t *testing.T) {
-	for _, root := range []string{"../../cmd/jago/jpa.go", "../../internal/jparead", "../../rt/jpa", "."} {
+	for _, root := range []string{"../../cmd/jago/jpa.go", "../../internal/gen/jpa.go", "../../internal/build/jpa.go", "../../internal/jparead", "../../rt/jpa", "."} {
 		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err

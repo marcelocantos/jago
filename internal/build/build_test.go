@@ -708,7 +708,26 @@ func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
 	// An assertion that it changes nothing (provisional here): the bean
 	// the witness saw with no candidate joins the wiring as presence.
 	assert := fmt.Sprintf("  - id: participant:seed.config.StampRegistrar\n    kind: assertion\n    fingerprint: %s\n    answer: {holds: true}\n    by: build_test\n    reason: test\n", q.Fingerprint)
-	res, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	//
+	// Not on reasoning, though: without the measurement of the real JVM
+	// run with the participant left out, even a provisional build
+	// refuses it (🎯T29.1).
+	_, err = Build(mk(assert), &Options{Version: "test", WiringOnly: true, Provisional: true})
+	if !errors.As(err, &qe) {
+		t.Fatalf("an assertion about a participant with no measurement was honoured: %v", err)
+	}
+	if q := questionByID(qe.Questions, "participant:seed.config.StampRegistrar"); q == nil || !strings.Contains(q.Refused, "present-versus-absent measurement") {
+		t.Fatalf("the registrar's assertion was not refused for want of a measurement: %v", qe.Questions)
+	}
+	measurement := `{"measurement":{"participant":"participant:seed.config.StampRegistrar","omitted":["stampFilter"]},"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"greeting","operation":"GET /greeting","result":"pass"}]}`
+	sum := sha256.Sum256([]byte(measurement))
+	withMeasurement := strings.TrimSuffix(assert, "\n") + fmt.Sprintf("\n    measurement: {report: measurement.json, report_sha256: %x}\n", sum)
+	m, dir := manifest(t, registrarSeed.jar, decisionsFile(withMeasurement))
+	m.Facts = registrarSeed.facts
+	if err := os.WriteFile(filepath.Join(dir, "measurement.json"), []byte(measurement), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err = Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
 	if err != nil {
 		t.Fatal(err)
 	}

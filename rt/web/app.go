@@ -722,6 +722,13 @@ func requestHeadSize(r *http.Request) int {
 // configured; its value is the handler method.
 const NotConvertedHeader = "X-Jago-Not-Converted"
 
+// ServedByHeader is the response header a converted Go handler sets to
+// its method key before it runs. The oracle records it. A response
+// proxied from Java does not have it, so a recording shows which
+// requests the Go handler served. A suite that compares the
+// application's own contract names it in ignoreResponseHeaders.
+const ServedByHeader = "X-Jago-Handler"
+
 // tomcatErrorPage is the page Tomcat's error report valve writes, as
 // Boot configures it (no report, no server information).
 func tomcatErrorPage(status int) string {

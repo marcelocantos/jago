@@ -36,6 +36,7 @@ type HttpSecurity struct {
 	logout         *LogoutConfigurer
 	cors           *CorsConfigurer
 	basic          *HttpBasicConfigurer
+	oauth2         *OAuth2ResourceServerConfigurer
 	formLogin      *FormLoginConfigurer
 	authorize      *AuthorizeHttpRequestsConfigurer
 	legacy         *AuthorizeHttpRequestsConfigurer
@@ -142,7 +143,15 @@ func (h *HttpSecurity) newPatternMatchers(method any, patterns []string) []Reque
 	name := httpMethodName(method)
 	out := make([]RequestMatcher, len(patterns))
 	for i, p := range patterns {
-		m, err := NewPathPatternMatcher(name, p)
+		var m RequestMatcher
+		var err error
+		if h.config.antPath {
+			// spring.mvc.pathmatch.matching-strategy=ant_path_matcher:
+			// requestMatchers builds AntPathRequestMatcher.
+			m, err = NewAntPathRequestMatcher(name, p)
+		} else {
+			m, err = NewPathPatternMatcher(name, p)
+		}
 		if err != nil {
 			panic(illegalArgument(err.Error()))
 		}
@@ -317,6 +326,9 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 		switch {
 		case name == "httpBasic" && h.basic != nil:
 			entryPoints = append(entryPoints, matchedEntryPoint{matcher: basicPreferredMatcher(), entryPoint: h.basic.entryPoint()})
+		case name == "oauth2ResourceServer" && h.oauth2 != nil:
+			h.oauth2.prepare()
+			entryPoints = append(entryPoints, matchedEntryPoint{matcher: bearerPreferredMatcher(), entryPoint: NewBearerTokenAuthenticationEntryPoint()})
 		case name == "formLogin" && h.formLogin != nil:
 			h.formLogin.init()
 			entryPoints = append(entryPoints, matchedEntryPoint{matcher: formEntryPointMatcher(), entryPoint: h.formLogin.entryPoint()})
@@ -423,6 +435,20 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 					manager: manager, entryPoint: h.basic.entryPoint(), repository: &contextRepository{},
 				})
 			}
+		case "oauth2ResourceServer":
+			if h.oauth2 != nil && h.oauth2.jwt {
+				// The class is not under org.springframework.security.web.
+				// S32 compares this name with the witness's chain.
+				add(bearerFilterClass, &bearerAuthenticationFilter{
+					key: h.config.jwtKey, entryPoint: NewBearerTokenAuthenticationEntryPoint(),
+				})
+				// OAuth2ResourceServerConfigurer.configure adds
+				// AuthenticationFilter when dPoPAuthenticationAvailable
+				// is true, immediately after the bearer filter.
+				if dpopAuthenticationAvailable {
+					add(authenticationFilterClass, dpopAuthenticationFilter{})
+				}
+			}
 		case "authorizeHttpRequests":
 			if h.authorize != nil {
 				add(securityPackage+"access.intercept.AuthorizationFilter",
@@ -469,6 +495,30 @@ func (h *HttpSecurity) savedRequestMatcher() RequestMatcher {
 		matchers = append([]RequestMatcher{get}, matchers...)
 	}
 	return AndMatcher(matchers)
+}
+
+// bearerPreferredMatcher is the matcher OAuth2ResourceServerConfigurer
+// registers its entry point for: a request that carries a bearer
+// token, or the same media types HttpBasicConfigurer prefers. When
+// this is the chain's only authentication mechanism, Spring uses the
+// entry point for every authentication failure (one default mapping),
+// which is what FACT does: a missing token on an authenticated route
+// is 401 with "WWW-Authenticate: Bearer".
+func bearerPreferredMatcher() RequestMatcher {
+	bearer := RequestMatcherFunc(func(r HttpServletRequest) (ok bool) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				if java.Caught(rec) != nil {
+					ok = false
+					return
+				}
+				panic(rec)
+			}
+		}()
+		_, ok = resolveBearer(r)
+		return ok
+	})
+	return OrMatcher([]RequestMatcher{bearer, basicPreferredMatcher()})
 }
 
 // basicPreferredMatcher is the matcher HttpBasicConfigurer registers
@@ -792,6 +842,52 @@ func (c *AnonymousConfigurer) build() Filter {
 		panic(illegalArgument("authorities cannot be null or empty"))
 	}
 	return &anonymousAuthenticationFilter{key: key, principal: c.principal, authorities: AuthorityList(c.authorities)}
+}
+
+// OAuth2ResourceServerConfigurer is oauth2ResourceServer().
+// opaqueToken stays unmodelled: a chain that calls it does not convert.
+type OAuth2ResourceServerConfigurer struct {
+	http *HttpSecurity
+	jwt  bool
+}
+
+// JwtConfigurer is the jwt() configurer. jwkSetUri and a remote fetch
+// stay unmodelled; the decoder is the public-key one.
+type JwtConfigurer struct {
+	http *HttpSecurity
+}
+
+// OAuth2ResourceServer is oauth2ResourceServer(Customizer).
+func (h *HttpSecurity) OAuth2ResourceServer(customizer func(*OAuth2ResourceServerConfigurer)) *HttpSecurity {
+	h.mutable()
+	if h.oauth2 == nil {
+		h.oauth2 = &OAuth2ResourceServerConfigurer{http: h}
+		h.applied("oauth2ResourceServer")
+	}
+	if customizer != nil {
+		customizer(h.oauth2)
+	}
+	return h
+}
+
+// Jwt is oauth2ResourceServer.jwt(Customizer).
+func (c *OAuth2ResourceServerConfigurer) Jwt(customizer func(*JwtConfigurer)) *OAuth2ResourceServerConfigurer {
+	c.jwt = true
+	if customizer != nil {
+		customizer(&JwtConfigurer{http: c.http})
+	}
+	return c
+}
+
+// prepare is the configurer's validateConfiguration, run while the
+// chain is built.
+func (c *OAuth2ResourceServerConfigurer) prepare() {
+	if !c.jwt {
+		panic(illegalState("Jwt and Opaque Token are the only supported formats for bearer tokens in Spring Security and neither was found. Make sure to configure JWT via http.oauth2ResourceServer().jwt() or Opaque Tokens via http.oauth2ResourceServer().opaqueToken()."))
+	}
+	if c.http.config.jwtKey == nil {
+		panic(&NotImplementedError{Member: "oauth2ResourceServer().jwt() without spring.security.oauth2.resourceserver.jwt.public-key-location (a file: RSA key); a remote jwk-set-uri is not implemented"})
+	}
 }
 
 // HttpBasicConfigurer is the httpBasic() configurer.

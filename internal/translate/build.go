@@ -483,9 +483,11 @@ func (tr *translator) build() error {
 		if c == nil {
 			return fmt.Errorf("translate: class %s has no source tree in the model", name)
 		}
-		if c.isAnnotation {
-			continue
-		}
+		// Annotation types in the request set are emitted. An @Around
+		// advice takes the annotation as a parameter (Role.value), and
+		// skipping the type leaves the advice referring to a Go type
+		// that was never declared. Other unmodelled annotations are
+		// simply not in the request set.
 		tr.emit[name] = true
 	}
 	for _, name := range tr.order {

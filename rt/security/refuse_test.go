@@ -264,8 +264,7 @@ func TestEnvironment(t *testing.T) {
 		{"spring.security.oauth2.resourceserver.jwt.issuer-uri": "https://idp.example"},
 		{"spring.security.saml2.relyingparty.registration.x.entity-id": "y"},
 		{"spring.security.oauth2.client.registration.x.client-id": "y"},
-		{"spring.mvc.pathmatch.matching-strategy": "ant_path_matcher"},
-		{"spring.mvc.pathmatch.matching-strategy": "ANT-PATH-MATCHER"},
+		{"spring.mvc.pathmatch.matching-strategy": "regex"},
 		{"spring.mvc.servlet.path": "/api"},
 		{"server.servlet.session.tracking-modes": "cookie,url"},
 	}
@@ -310,6 +309,8 @@ func TestEnvironment(t *testing.T) {
 		{keysEnv{"spring.security.filter.dispatcher-types[0]": "REQUEST"}, "REQUEST"},
 		{keysEnv{"spring.security.user.name": "u", "spring.security.user.roles": "A", "spring.security.filter.order": "-100",
 			"spring.mvc.pathmatch.matching-strategy": "path_pattern_parser"}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
+		{keysEnv{"spring.mvc.pathmatch.matching-strategy": "ant_path_matcher"}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
+		{keysEnv{"spring.mvc.pathmatch.matching-strategy": "ANT-PATH-MATCHER"}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
 	}
 	for _, c := range accepted {
 		config, err := security.NewConfiguration(&security.ConfigurationArgs{Env: c.env, FilterRegistrationApplied: true})

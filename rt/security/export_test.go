@@ -5,6 +5,7 @@ package security
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/marcelocantos/jago/rt/java"
 )
@@ -72,4 +73,31 @@ func ContextLookupTypes() []string {
 		out = append(out, typ)
 	}
 	return out
+}
+
+// ConfigUsesAntPath reports whether matching-strategy ant_path_matcher
+// was honoured. ConfigHasJWTKey reports a loaded public-key-location.
+func ConfigUsesAntPath(c *Configuration) bool { return c.antPath }
+func ConfigHasJWTKey(c *Configuration) bool    { return c.jwtKey != nil }
+
+// BearerFilterClassName is the resource-server filter's class, not
+// prefixed with org.springframework.security.web.
+func BearerFilterClassName() string { return bearerFilterClass }
+
+// NewTestJwt builds a Jwt with the claims a test recorded. The claims
+// map stays unexported: a generated service fills it from a token.
+func NewTestJwt(claims map[string]any) *Jwt {
+	j := &Jwt{claims: claims}
+	j.SetSelf(j)
+	return j
+}
+
+// SetBearerClock pins the bearer filter's clock so expiry and nbf
+// tests do not depend on the wall clock.
+func SetBearerClock(chain *DefaultSecurityFilterChain, now time.Time) {
+	for _, f := range chain.GetFilters() {
+		if b, ok := f.(*bearerAuthenticationFilter); ok {
+			b.now = func() time.Time { return now }
+		}
+	}
 }

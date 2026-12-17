@@ -502,6 +502,8 @@ types:
       "cors()Lorg/springframework/security/config/annotation/web/configurers/CorsConfigurer;": {go: CorsChained}
       "httpBasic(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: HttpBasic}
       "httpBasic()Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;": {go: HttpBasicChained}
+      # oauth2Login, oauth2Client and opaqueToken stay unmodelled.
+      "oauth2ResourceServer(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: OAuth2ResourceServer}
       "sessionManagement(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SessionManagement}
       "sessionManagement()Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer;": {go: SessionManagementChained}
       "requestCache(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: RequestCache}
@@ -632,6 +634,23 @@ types:
       and: {go: And}
       realmName: {go: RealmName}
       authenticationEntryPoint: {go: AuthenticationEntryPoint}
+  # JWT resource server. opaqueToken, jwkSetUri and a remote fetch stay
+  # unmodelled: a closure that calls them is still blocked.
+  org/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer:
+    go: "*security.OAuth2ResourceServerConfigurer"
+    members:
+      "jwt(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer;": {go: Jwt}
+  # Nested type of jwt(Customizer). withDefaults() is spelled from this
+  # type argument; without it the call is func(any) and does not type-check.
+  org/springframework/security/config/annotation/web/configurers/oauth2/server/resource/OAuth2ResourceServerConfigurer$JwtConfigurer:
+    go: "*security.JwtConfigurer"
+  org/springframework/security/oauth2/jwt/Jwt:
+    go: "*security.Jwt"
+    members:
+      # ClaimAccessor default, invoked on Jwt. Absent claim is null;
+      # a collection becomes the non-null toStrings; anything else is
+      # a singleton of toString. Recorded from oauth2-core 6.5.11.
+      "getClaimAsStringList(Ljava/lang/String;)Ljava/util/List;": {go: GetClaimAsStringList}
   org/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer:
     go: "*security.SessionManagementConfigurer"
     members:

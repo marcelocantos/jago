@@ -460,11 +460,19 @@ types:
       CHINA: {go: "java.LocaleCHINA"}
       "of(Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf($0)"}
       "of(Ljava/lang/String;Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf2($0, $1)"}
+      # FACT writes `new Locale("en")`, not Locale.of.
+      "<init>(Ljava/lang/String;)V": {go: "java.NewLocale($0)"}
+      "getDefault()Ljava/util/Locale;": {go: "java.LocaleGetDefault()"}
+      "lookup(Ljava/util/List;Ljava/util/Collection;)Ljava/util/Locale;": {go: "java.LocaleLookup($0, $1)"}
       "toLanguageTag()Ljava/lang/String;": {go: ToLanguageTag}
       "getLanguage()Ljava/lang/String;": {go: GetLanguage}
       "getCountry()Ljava/lang/String;": {go: GetCountry}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
       "hashCode()I": {go: HashCode}
+
+  java/util/Locale$LanguageRange:
+    members:
+      "parse(Ljava/lang/String;)Ljava/util/List;": {go: "java.LocaleLanguageRangeParse($0)"}
 
   java/util/Base64:
     members:

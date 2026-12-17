@@ -457,7 +457,25 @@ func (tr *translator) wanted(m *methodInfo) bool {
 	if m.name == "<clinit>" {
 		return true
 	}
-	return tr.want[m.key()]
+	if tr.want[m.key()] {
+		return true
+	}
+	// javac's tree spells an enum constructor as the source writes it.
+	// The class file prepends the hidden String name and int ordinal,
+	// and the closure names that descriptor. It is the same constructor.
+	if m.isCtor && (m.class.isEnum || m.class.enumBody != nil) {
+		return tr.want[methodKey(m.class.name, "<init>", enumCtorBytecode(m.desc))]
+	}
+	return false
+}
+
+// enumCtorBytecode is the class-file descriptor of an enum constructor
+// whose source descriptor is sourceDesc.
+func enumCtorBytecode(sourceDesc string) string {
+	if !strings.HasPrefix(sourceDesc, "(") {
+		return sourceDesc
+	}
+	return "(Ljava/lang/String;I" + sourceDesc[1:]
 }
 
 func sortDiagnostics(diags []Diagnostic) {

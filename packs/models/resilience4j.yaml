@@ -1,0 +1,12 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# resilience4j's rate-limiter annotation. The library's runtime stays
+# unmodelled; rt/resilience applies the annotation when a handler is
+# registered. Other resilience4j types are refused by having no entry.
+pack: resilience4j
+imports:
+  resilience: rt/resilience
+types:
+  io/github/resilience4j/ratelimiter/annotation/RateLimiter:
+    all_members: true

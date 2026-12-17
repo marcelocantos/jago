@@ -109,7 +109,14 @@ var contextLookups = map[string]lookupKind{
 // recordings are of applications that have those, and the build asks
 // about the ones that are not modelled (the generator's participants).
 func springOwnBean(c *wiring.Candidate) bool {
-	return strings.HasPrefix(c.Source, "org/springframework/")
+	if strings.HasPrefix(c.Source, "org/springframework/") {
+		return true
+	}
+	// The witness records a bean Spring registered when the definition
+	// names no factory. Its source is then jago/witness, and its type
+	// is Spring's class. An application bean of a looked-up type has
+	// the application's class.
+	return c.Presence && strings.HasPrefix(c.Type, "org/springframework/")
 }
 
 // refuseUnmodelledLookups refuses a bean, declared outside Spring's

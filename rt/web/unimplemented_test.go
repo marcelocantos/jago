@@ -171,7 +171,9 @@ func TestUnimplementedFeaturesHaveARefuser(t *testing.T) {
 	}
 	all := text.String()
 	for feature, types := range map[string][]string{
-		"HandlerInterceptor":                          {"org/springframework/web/servlet/HandlerInterceptor", "org/springframework/web/servlet/AsyncHandlerInterceptor", "org/springframework/web/servlet/config/annotation/InterceptorRegistry", "org/springframework/web/servlet/config/annotation/WebMvcConfigurer"},
+		// WebMvcConfigurer itself is modelled for addFormatters and
+		// configurePathMatch. The interceptor callbacks stay blocked.
+		"HandlerInterceptor":                          {"org/springframework/web/servlet/HandlerInterceptor", "org/springframework/web/servlet/AsyncHandlerInterceptor", "org/springframework/web/servlet/config/annotation/InterceptorRegistry"},
 		"ResponseBodyAdvice / RequestBodyAdvice":      {"org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice", "org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdvice", "org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdviceAdapter"},
 		"custom HttpMessageConverter":                 {"org/springframework/http/converter/HttpMessageConverter", "org/springframework/http/converter/AbstractHttpMessageConverter", "org/springframework/boot/autoconfigure/http/HttpMessageConverters"},
 		"XML message converters":                      {"org/springframework/http/converter/xml/MappingJackson2XmlHttpMessageConverter", "org/springframework/http/converter/xml/Jaxb2RootElementHttpMessageConverter", "com/fasterxml/jackson/dataformat/xml/XmlMapper"},
@@ -181,13 +183,18 @@ func TestUnimplementedFeaturesHaveARefuser(t *testing.T) {
 		"static resources":                            {"org/springframework/web/servlet/resource/ResourceHttpRequestHandler", "org/springframework/web/servlet/config/annotation/ResourceHandlerRegistry"},
 		// Spring Security's own CORS filter is rt/security's and modelled there;
 		// MVC's global CORS mappings are not.
-		"global CORS configuration":                   {"org/springframework/web/servlet/config/annotation/CorsRegistry", "org/springframework/web/servlet/config/annotation/WebMvcConfigurer"},
-		"locale resolution":                           {"org/springframework/web/servlet/LocaleResolver", "org/springframework/web/servlet/i18n/LocaleChangeInterceptor", "org/springframework/web/servlet/i18n/AcceptHeaderLocaleResolver"},
+		"global CORS configuration":                   {"org/springframework/web/servlet/config/annotation/CorsRegistry"},
+		// LocaleResolver and AcceptHeaderLocaleResolver are modelled: an
+		// application override is translated. LocaleChangeInterceptor is
+		// still a blocker.
+		"locale resolution": {"org/springframework/web/servlet/i18n/LocaleChangeInterceptor"},
 		"views and view resolution":                   {"org/springframework/web/servlet/ModelAndView", "org/springframework/web/servlet/View", "org/springframework/web/servlet/ViewResolver", "org/springframework/ui/Model"},
 		"multipart":                                   {"org/springframework/web/multipart/MultipartFile", "org/springframework/web/multipart/MultipartResolver"},
 		"Spring MVC's own configuration class":        {"org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport", "org/springframework/web/servlet/config/annotation/EnableWebMvc"},
 		"content negotiation configuration":           {"org/springframework/web/servlet/config/annotation/ContentNegotiationConfigurer"},
-		"path matching configuration":                 {"org/springframework/web/servlet/config/annotation/PathMatchConfigurer"},
+		// PathMatchConfigurer.setUseTrailingSlashMatch is modelled. The
+		// rest of path configuration (a custom UrlPathHelper) is not.
+		"path matching configuration":                 {"org/springframework/web/util/UrlPathHelper"},
 		"exception resolver beans":                    {"org/springframework/web/servlet/HandlerExceptionResolver"},
 		"a servlet filter registered for MVC (beans)": {"org/springframework/web/filter/OncePerRequestFilter"},
 	} {

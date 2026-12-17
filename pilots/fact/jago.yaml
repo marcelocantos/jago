@@ -1,0 +1,31 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# HMCTS fact-api (03060d0a), the FACT pilot, through jago build.
+# The jar, sources and classpath stay in the pinned fact-api checkout.
+# Witness facts are pilots/fact/facts/reference.json, recorded with
+# jago witness bound to 127.0.0.1. The application yaml that recording
+# used is file:/tmp/fact-t29-5-app.yaml (public-key JWT, no idam).
+#
+# T29.6 plugs in on top of this manifest, not instead of it:
+# Feign clients and RestTemplate (MapItHealthService) are calls inside
+# operations this file still keeps on Java; the OWASP sanitizer is a
+# library type those operations reach; LaunchDarkly is the
+# feature-flags operation, which first blocks on Class.forName.
+name: fact
+jar: /Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/fact-api/build/libs/fact-api.jar
+source_roots:
+  - /Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/fact-api/src/main/java
+classpath_file: /Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/fact-api/build/jago/classpath.txt
+release: "21"
+external_code: [none]
+reference_configs:
+  - name: reference
+    args:
+      - --spring.config.location=file:/tmp/fact-t29-5-app.yaml
+      - --server.address=127.0.0.1
+      - --server.port=18083
+decisions: decisions.yaml
+output: /Volumes/Storage/worktrees/jago-t29-5-fact-out
+go_module: example.com/fact
+facts: facts

@@ -235,7 +235,7 @@ var propertyRules = []propRule{
 	{match: "spring.mvc.locale", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
 	{match: "spring.mvc.locale-resolver", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
 	{match: "spring.mvc.throw-exception-if-no-handler-found", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
-	{match: "spring.mvc.pathmatch.", class: classRefused, why: "only the path pattern parser is implemented"},
+	{match: "spring.mvc.pathmatch.", class: classRefused, why: "only path_pattern_parser and ant_path_matcher are implemented"},
 	{match: "spring.mvc.contentnegotiation.", class: classRefused, why: "content negotiation by parameter, default types and media type mappings are not implemented"},
 	{match: "spring.mvc.dispatch-options-request", class: classRefused, why: "OPTIONS is dispatched to the handlers, as Spring does by default"},
 	{match: "spring.mvc.dispatch-trace-request", class: classRefused, why: "TRACE is refused by the container, as by default"},
@@ -430,6 +430,9 @@ func checkProperties(line string, src *PropertySource) error {
 // default although the metadata records no default for it.
 func refusedAtValue(name, value string) bool {
 	switch name {
+	case "spring.mvc.pathmatch.matching-strategy":
+		norm := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(value), "-", "_"))
+		return norm == "path_pattern_parser" || norm == "ant_path_matcher"
 	case "server.servlet.path", "spring.mvc.servlet.path":
 		return value == "/"
 	case "spring.http.client.factory":

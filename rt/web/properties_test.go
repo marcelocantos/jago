@@ -125,6 +125,7 @@ func TestRefusedPropertyAtItsDefault(t *testing.T) {
 		{"3.5", "server.servlet.encoding.enabled", "true"},
 		{"3.5", "server.tomcat.max-http-form-post-size", "2MB"},
 		{"3.5", "spring.mvc.pathmatch.matching-strategy", "path_pattern_parser"},
+		{"3.5", "spring.mvc.pathmatch.matching-strategy", "ant_path_matcher"},
 		{"3.5", "spring.mvc.hiddenmethod.filter.enabled", "false"},
 		{"4.0", "server.error.include-stacktrace", "x"}, // Boot 4 does not bind it: ignored
 		{"3.5", "server.error.include-stacktrace", "never"},
@@ -152,7 +153,7 @@ func TestRefusedPropertyAtItsDefault(t *testing.T) {
 		{"3.5", "server.tomcat.max-swallow-size", "1MB"},
 		{"3.5", "spring.mvc.hiddenmethod.filter.enabled", "true"},
 		{"3.5", "spring.web.locale", "fr"},
-		{"3.5", "spring.mvc.pathmatch.matching-strategy", "ant_path_matcher"},
+		{"3.5", "spring.mvc.pathmatch.matching-strategy", "regex"},
 		{"3.5", "server.error.include-stacktrace", "always"},
 		{"4.0", "spring.web.error.include-stacktrace", "always"},
 		{"3.5", "server.servlet.context-parameters.a", "b"},

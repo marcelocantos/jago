@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -47,6 +49,20 @@ func TestSecurityProxyIsHeldToTheWitnessChains(t *testing.T) {
 	e.securityProxy(&b)
 	if b.Len() != 0 {
 		t.Errorf("emitted without Spring Security: %s", b.String())
+	}
+}
+
+func TestDPoPClassOnTheClasspathIsRecorded(t *testing.T) {
+	name := "org/springframework/security/oauth2/jwt/DPoPProofJwtDecoderFactory"
+	present := &EmitArgs{Ix: &spring.Index{App: &appjar.App{Classes: map[string]*appjar.Entry{
+		name: {},
+	}}}}
+	if !dpopAuthenticationAvailable(present) {
+		t.Fatal("the decoder factory is on the class path and was reported absent")
+	}
+	absent := &EmitArgs{Ix: &spring.Index{App: &appjar.App{Classes: map[string]*appjar.Entry{}}}}
+	if dpopAuthenticationAvailable(absent) || dpopAuthenticationAvailable(&EmitArgs{}) || dpopAuthenticationAvailable(nil) {
+		t.Fatal("an empty class path was reported to contain the decoder factory")
 	}
 }
 

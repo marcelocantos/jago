@@ -1,0 +1,26 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# JVM stand for the GET / recording. The listener is 127.0.0.1 only.
+# The config file is the one the witness booted: public-key JWT, no idam.
+
+name: hmcts-fact-jvm-loopback
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -jar
+  - ${env:FACT_JAR}
+  - --spring.config.location=file:/tmp/fact-t29-5-app.yaml
+  - --server.address=127.0.0.1
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --launchdarkly.offline-mode=true
+  - --launchdarkly.sdk-key=fixture
+  - --dbMigration.runOnStartup=false
+ready:
+  http: /health
+  timeout: 180s
+stop:
+  timeout: 30s

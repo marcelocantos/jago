@@ -1,0 +1,45 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Types the FACT request shell uses that no other pack had modelled.
+# Members not listed stay unmodelled and still block a closure.
+# addInterceptors, addCorsMappings and the other WebMvcConfigurer
+# callbacks are not here: an application that calls them stays blocked.
+pack: fact-shell
+types:
+  # An application resolver (FACT's LocaleResolver extends the header
+  # resolver) is web cross-cutting. The override is application code;
+  # the supertype has to be a type the closure can name. The constructor
+  # is a bare Init of the embed, which is what super() emits.
+  org/springframework/web/servlet/LocaleResolver:
+    go: web.LocaleResolver
+  org/springframework/web/servlet/i18n/AcceptHeaderLocaleResolver:
+    go: "*web.AcceptHeaderLocaleResolver"
+    embed: web.AcceptHeaderLocaleResolver
+    supers:
+      - org/springframework/web/servlet/LocaleResolver
+    members:
+      "<init>()V": {go: Init}
+      "resolveLocale(Ljakarta/servlet/http/HttpServletRequest;)Ljava/util/Locale;": {go: ResolveLocale}
+
+  # FACT's WebConfiguration implements these two callbacks only.
+  org/springframework/web/servlet/config/annotation/WebMvcConfigurer:
+    go: web.WebMvcConfigurer
+    members:
+      "addFormatters(Lorg/springframework/format/FormatterRegistry;)V": {go: AddFormatters}
+      "configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V": {go: ConfigurePathMatch}
+  org/springframework/format/FormatterRegistry:
+    go: web.FormatterRegistry
+    members:
+      "addConverter(Lorg/springframework/core/convert/converter/Converter;)V": {go: AddConverter}
+  org/springframework/core/convert/converter/Converter:
+    go: web.ObjectConverter
+    members:
+      # The erased form. An application Converter's bridge overrides it,
+      # so the generated type implements web.ObjectConverter. The Go
+      # name is not web.Converter: that is the request binder's struct.
+      "convert(Ljava/lang/Object;)Ljava/lang/Object;": {go: Convert}
+  org/springframework/web/servlet/config/annotation/PathMatchConfigurer:
+    go: "*web.PathMatchConfigurer"
+    members:
+      "setUseTrailingSlashMatch(Ljava/lang/Boolean;)Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;": {go: SetUseTrailingSlashMatch}

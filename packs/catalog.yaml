@@ -5,6 +5,10 @@
 # framework type needs a model entry (packs/models) or it is reported.
 frameworks:
   - {name: spring-boot, prefixes: [org/springframework/boot/]}
+  # Longer than spring-boot, so actuator and health types are their own
+  # family. That family is self-contained: its endpoints stay on the JVM.
+  - {name: actuator, prefixes: [org/springframework/boot/actuate/, org/springframework/boot/health/]}
+  - {name: resilience4j, prefixes: [io/github/resilience4j/]}
   - {name: spring-web, prefixes: [org/springframework/web/, org/springframework/http/, org/springframework/ui/]}
   - {name: spring-jdbc, prefixes: [org/springframework/jdbc/, org/springframework/dao/]}
   - {name: spring-tx, prefixes: [org/springframework/transaction/]}
@@ -58,6 +62,13 @@ frameworks:
 self_contained:
   - openapi
   - jmx
+  - actuator
+
+# Return types of @Bean methods the framework calls while starting, not
+# while serving a request. Leaving the method out of the request closure
+# does not hide a call from a handler: that call is still a use.
+startup_owned:
+  - org/springframework/boot/autoconfigure/flyway/FlywayMigrationStrategy
 
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not
@@ -284,6 +295,9 @@ ordinary_annotations:
   - org/mapstruct/
   - io/micrometer/common/lang/
   - org/aspectj/lang/annotation/
+  # A class-level limiter. The annotation is ordinary; the model and
+  # rt/resilience apply it. The library's other types stay unmodelled.
+  - io/github/resilience4j/ratelimiter/annotation/
 
 # Annotations that make the framework scan packages for components.
 scan_annotations:
@@ -364,6 +378,8 @@ extension_points:
     - org/springframework/web/method/support/HandlerMethodReturnValueHandler
     - org/springframework/web/servlet/HandlerExceptionResolver
     - org/springframework/web/servlet/config/annotation/WebMvcConfigurer
+    - org/springframework/web/servlet/LocaleResolver
+    - org/springframework/web/servlet/i18n/AcceptHeaderLocaleResolver
     - org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice
     - org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdvice
     - org/springframework/web/servlet/mvc/method/annotation/ResponseEntityExceptionHandler

@@ -1,0 +1,39 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Candidate stand for GET /. jago hybrid runs the generated binary in
+# front of the original jar, which keeps Flyway, actuator health and
+# startup. Both listeners are 127.0.0.1. The Spring arguments are the
+# ones the JVM recording of this suite used.
+
+name: hmcts-fact-go-loopback
+command:
+  - ${env:JAGO_BIN}
+  - hybrid
+  - -go
+  - ${env:FACT_GO}
+  - -jar
+  - ${env:FACT_JAR}
+  - -java
+  - ${env:JAVA_HOME}/bin/java
+  - -jvm-arg=-XX:TieredStopAtLevel=1
+  - -ready
+  - /health
+  - --
+  - --spring.config.location=file:/tmp/fact-t29-5-app.yaml
+  - --server.address=127.0.0.1
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --launchdarkly.offline-mode=true
+  - --launchdarkly.sdk-key=fixture
+  - --dbMigration.runOnStartup=false
+identity:
+  - ${env:FACT_GO}
+  - --jago.identity
+ready:
+  http: /health
+  timeout: 180s
+stop:
+  timeout: 30s

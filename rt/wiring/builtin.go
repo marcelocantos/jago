@@ -24,5 +24,9 @@ func Builtin() map[string]CustomCondition {
 			}
 			return true, nil
 		},
+		// Boot 3.5.16. The bytecode is in builtin_boot.go.
+		"org/springframework/boot/autoconfigure/condition/OnCloudPlatformCondition":                                                    onCloudPlatform,
+		"org/springframework/boot/autoconfigure/web/servlet/DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition":      onDefaultDispatcherServlet,
+		"org/springframework/boot/autoconfigure/web/servlet/DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition": onDispatcherServletRegistration,
 	}
 }

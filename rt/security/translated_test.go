@@ -179,7 +179,7 @@ func TestRefusedAtTranslation(t *testing.T) {
 		t.Skip("builds the recorder and runs javac")
 	}
 	refusedMethods := map[string]string{
-		"remember": "rememberMe", "oidc": "oauth2Login", "client": "oauth2Client", "bearer": "oauth2ResourceServer",
+		"remember": "rememberMe", "oidc": "oauth2Login", "client": "oauth2Client",
 		"saml": "saml2Login", "samlLogout": "saml2Logout", "certificate": "x509", "containerPrincipal": "jee",
 		"ldap": "ldapAuthentication", "concurrent": "maximumSessions",
 	}

@@ -1,0 +1,972 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# FACT (fact-api 03060d0a), target T29.5. GET / has no decision: its
+# closure closes and the build converts it. The other 97 operations are
+# keep-on-java from the blocker the plan recorded (JPA, Feign, or
+# Class.forName). IssuerUriCondition holds false and KeyValueCondition
+# holds true because that is what the reference witness recorded.
+# The 41 participant assertions are risky and are honoured only by
+# jago build -provisional until an oracle report of this build covers
+# GET / and a reviewer other than the author accepts them. Answering
+# any of them keep-on-java would send GET / back to Java.
+schema: 1
+decisions:
+- id: condition:org.springframework.boot.autoconfigure.security.oauth2.resource.IssuerUriCondition
+  kind: assertion
+  fingerprint: 502bef33c5e04aedd4545a8048f6ed057b026e2d2fb3c25dd0f3d156ab58f930
+  by: T29.5 worker (Grok)
+  reason: 'The reference witness says servlet jwtDecoderByIssuerUri did not match: OpenID Connect Issuer
+    URI Condition did not find issuer-uri property. The reference configuration sets public-key-location
+    and does not set issuer-uri.'
+  answer:
+    holds: false
+- id: condition:org.springframework.boot.autoconfigure.security.oauth2.resource.KeyValueCondition
+  kind: assertion
+  fingerprint: 9502b228c2af6a381252ab2d37fde2a8defb6ae92634a2e164f2806f76e6001f
+  by: T29.5 worker (Grok)
+  reason: 'The reference witness says servlet jwtDecoderByPublicKeyValue matched: Public Key Value Condition
+    found public key location property.'
+  answer:
+    holds: true
+- id: op:DELETE /admin/areasOfLaw/{areaOfLawId}
+  kind: keep-on-java
+  fingerprint: a1695e92ba20796b642218b21b30621e48d765a3d4ebd42143f425a90533247d
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/contactTypes/{contactTypeId}
+  kind: keep-on-java
+  fingerprint: 89e5abd92ecb1966d32f1d30088b9937d520bf900470ac9b2c5674a7b4250d48
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/courts/court-id/{courtId}/history
+  kind: keep-on-java
+  fingerprint: bfe6d42d62cf53076afb8125717574c744935ad488836402cdc6aaec19a63419
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/courts/id/{courtHistoryId}/history
+  kind: keep-on-java
+  fingerprint: 597fb43b15fb4be43ed9c3a40b186645bca70b6b039d0133008fcccfc8ecb769
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/courts/{slug}/lock/{userEmail}
+  kind: keep-on-java
+  fingerprint: b9f1125f20ed60d6bc81a02f1e4aa1e51327d9ec1b7baca94e4a7ddd5b28362b
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/courts/{slug}/postcodes
+  kind: keep-on-java
+  fingerprint: 3a80273ed3405e23de90685c6f583f71acc4d443fa639635150aaae1bafbedac
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/courts/{userEmail}/lock
+  kind: keep-on-java
+  fingerprint: ae1ffe2cc6fbbdcb3665b38e5ffdd064cbabae2a9f39b25b0115c74b18a4d3ac
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/facilities/{facilityTypeId}
+  kind: keep-on-java
+  fingerprint: 599a4c1b04acc6f773ac3b8bf755da9e89f406c4bdb77d2207c7fa413542c16f
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /admin/openingTypes/{openingTypeId}
+  kind: keep-on-java
+  fingerprint: 3d269fb9b98a3aa2efc6790f2974ddbbde5b9c5d65e59a862e8e50218aa44fb3
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:DELETE /courts/{slug}
+  kind: keep-on-java
+  fingerprint: af7cc883f8295ae4c45fc455731b20939c4a9442e2b0e68e263beed5ed88962e
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/addressTypes
+  kind: keep-on-java
+  fingerprint: d8248ef409aea18eb052f48689bd8f7c89a98d6adc76306d01fc9e5b07b3c144
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/areasOfLaw
+  kind: keep-on-java
+  fingerprint: 223e23949f7c85b7349d49cd3c89872f53d286212482e1857d93c0c951acd895
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/areasOfLaw/{id}
+  kind: keep-on-java
+  fingerprint: 2888850bdde7d4ba424aeab031a3e3f267a08c8dd736deb6e58f4a4f7fab8452
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/audit
+  kind: keep-on-java
+  fingerprint: a990a5175586dcc267ffb4508a1d0bfc9cecf73231ccf3a86dbb09362fdb9a12
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/contactTypes
+  kind: keep-on-java
+  fingerprint: af869edf648f6381620b05730b6125b855d02e4d3484a5938a0e228f9f70b190
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/contactTypes/{id}
+  kind: keep-on-java
+  fingerprint: 6c2099bc961077efae90de54af29c461a33eb66fdd6e6fab10a474c88b8f02e5
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/counties
+  kind: keep-on-java
+  fingerprint: a13a8849fde301d9123a7809d9b5ab6128cf256ab568e24fe03608ff37e1cb66
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/SpoeAreasOfLaw
+  kind: keep-on-java
+  fingerprint: a95afd8184cefeed83a2326b4b4c568c1c6a8565fa7b3a556856eae2a725244d
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/court-id/{courtId}/history
+  kind: keep-on-java
+  fingerprint: cce1672e09aaad63cc6ca180bebb9c3d187104152962a3b39d2eff6d4fa9dda1
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/courtTypes
+  kind: keep-on-java
+  fingerprint: 3f912a18291c4f099d6cffec5ea85162d2ea7ebeffd0f770e5f188fdc8ba4057
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/emailTypes
+  kind: keep-on-java
+  fingerprint: 455e0a67734533ad63e5de31cfe8114778555b7daaefe1fc885b854bfd295602
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/history
+  kind: keep-on-java
+  fingerprint: 5903543c0f60b04fd596451c8201aed51abe29cded027911388df3abcd24f289
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/id/{courtHistoryId}/history
+  kind: keep-on-java
+  fingerprint: 3aa26ea622fbf8678f50b776ab83b398090e6398fb2520f2309e03c371e9475b
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/name/{courtName}/history
+  kind: keep-on-java
+  fingerprint: 8dc5392e374b4610b09c5d34c61dd4c3f1edefda1f650bcd22d91f92bf5d55c6
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/SpoeAreasOfLaw
+  kind: keep-on-java
+  fingerprint: a5560f0c8be22390b79d918fb5f95f66954bdc5a1df645ecf0f70c4f5382a19c
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/additionalLinks
+  kind: keep-on-java
+  fingerprint: 0463ba0473bbdfe061eda0c7facc53f5a512bc4cd15bb7c79e535f983a6e465e
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/addresses
+  kind: keep-on-java
+  fingerprint: 32523e57916eaceb14325beafd46e17b24184fee63f60a6602214657518ce00f
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/application-progression
+  kind: keep-on-java
+  fingerprint: afcf57baa4ae7ec517f7f725acb04b82f5e73b344f75bacda8b5fd7f1d178e89
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/contacts
+  kind: keep-on-java
+  fingerprint: 5fd436fc21b06acf22665b9bc723164691ccb90ba330e2c08bcb1d12ca2ec8c4
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/courtAreasOfLaw
+  kind: keep-on-java
+  fingerprint: bf2e546dd5260a2d8ac433fa49c5abfa79cf4adc86d3d724e1a4c123d24041ba
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/courtTypesAndCodes
+  kind: keep-on-java
+  fingerprint: 17b12fd839b04eea27c6d186fa475d047ee9dd259fe43d28a8414830d61e6e02
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/emails
+  kind: keep-on-java
+  fingerprint: cf389b583fa4e8dd67a3d6b895ec17c1fa323140316fb708655a6bf1f71b2061
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/facilities
+  kind: keep-on-java
+  fingerprint: 77aca52e1b182b91728b9b9a25e203b355c17369ecfd1b0f735c712694435352
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/generalInfo
+  kind: keep-on-java
+  fingerprint: d8c5760837be86cb48e1ae18237096f3386ac6051f6c748b8d563745a9d159ef
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/history
+  kind: keep-on-java
+  fingerprint: 74e661e2ad730de2b31e5db3f829bb6d60a9ca498d3369321a4a95c9fbe0e3c9
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/lock
+  kind: keep-on-java
+  fingerprint: d0cae4716cb1afe5d45d5795390c843002bd9d4c86d5cd3df844a5d9120a1680
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/openingTimes
+  kind: keep-on-java
+  fingerprint: 6af5d236593a54f2934409244a1b1d879a42e5f0e1734f5d19c4acc8fca82310
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/postcodes
+  kind: keep-on-java
+  fingerprint: 5b624b93accbd56efe4e4d0b4f78ed78576fce22b2a98fba87d860f0562474a1
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/courts/{slug}/{areaOfLaw}/localAuthorities
+  kind: keep-on-java
+  fingerprint: 28eb8421529193c2453177799d26454a48e3c1ee119835a49eabc34f6d671641
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/facilities
+  kind: keep-on-java
+  fingerprint: 7a9778adbbb5c102da10a1398a3768d0c9ad88e68bf21b6a3cf297f29dcd4c45
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/facilities/{id}
+  kind: keep-on-java
+  fingerprint: a882c26b8f64d8b468878256f81c8e9ab6d2b75901472a391e8e0a0699cef0de
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/localauthorities/all
+  kind: keep-on-java
+  fingerprint: c1c7fd74b27a0ab4ca9362f11e45df4943700cb9e452b559b1cd927584d76897
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/openingTypes
+  kind: keep-on-java
+  fingerprint: 4c632d3bf6b09b44a53801525f2c460b863a63f25eff21fe3e563fb45c7eb385
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/openingTypes/{id}
+  kind: keep-on-java
+  fingerprint: 93498372413937d90999774b42d268144140029900b7e9d4ad6f466fb24871f3
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/regions
+  kind: keep-on-java
+  fingerprint: f5edfe6a5642fda2204a5774b4a1ca92c4e3c208d4d41d00370c517eb3161005
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /admin/serviceAreas
+  kind: keep-on-java
+  fingerprint: c7f9a608b272b88e0d69cdd0f5616e2b0dd9fa1f55a549e53c03e8393ecdea89
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /courts
+  kind: keep-on-java
+  fingerprint: 9aea2d33f5e3742f24dbdd026f9210f1919ae33a7125cabcead052e62f76bbc2
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/
+  kind: keep-on-java
+  fingerprint: 032dcb471b8ee73f97f8c60ad3319cf6553c923ef175f320ec5890b596acc641
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /courts/all
+  kind: keep-on-java
+  fingerprint: 032dcb471b8ee73f97f8c60ad3319cf6553c923ef175f320ec5890b596acc641
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /courts/court-history/search
+  kind: keep-on-java
+  fingerprint: cfeb7b0915150a67ecd92c76b65c35b95f27f46ba3302016e5e8f7a8fce97e30
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/court-types/{courtTypes}
+  kind: keep-on-java
+  fingerprint: 2d1fe4ccce7df09ac1d1526772076c72400cfe937db98e05936a2e3485ef55eb
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/search
+  kind: keep-on-java
+  fingerprint: 9ba82317465a629cf1afdbc655d1dc92d66fae016b52ce7ca95c8cfda7249ecc
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/{slug}
+  kind: keep-on-java
+  fingerprint: 68068455a8972dfdc8e83a28818e35509a1dca68028a2efd56924995c1df02f2
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/{slug}.json
+  kind: keep-on-java
+  fingerprint: e8f4662ebab64466c807f630ef86c7e8f312cff48246091e2d935f9576312422
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /courts/{slug}/courtPhoto
+  kind: keep-on-java
+  fingerprint: 78afcd9168e8837fffd0fc543deb78622847898c8e672c4268751ae00ea8faa1
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /courts/{slug}/general
+  kind: keep-on-java
+  fingerprint: 18f74aa35f9221fe7499278b9f5a8dcade6427be3d1158736a9b81ca1c7bd02f
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /feature-flags/{flag}
+  kind: keep-on-java
+  fingerprint: c5363ce9d6fe8a68c3255bf4ead2f942e7aaf928cc1ea7185306c41d255eda38
+  by: T29.5 worker (Grok)
+  reason: 'does not close: jvm-primitive java/lang/Class.forName'
+- id: op:GET /private-migration/export
+  kind: keep-on-java
+  fingerprint: 14777d6abaccf00001bedb8d8a59fe64bdbf8570a7e418712bf4e6abb3bdfdf6
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /search/results
+  kind: keep-on-java
+  fingerprint: 994269118e092fc5cfed290cabd65a27fa3b664eb0a87f2bccb0ef22c4a3f231
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /search/results.json
+  kind: keep-on-java
+  fingerprint: c4e3a2f6d74c627ec57ef17c442fa57f501e09bd56aaa90d9778c178b4f93f46
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /search/results/{postcode}
+  kind: keep-on-java
+  fingerprint: 501cab01c49d501e131e740daa4c1d798f1cf22b8701fccce0f8eecfb931cffa
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/cloud/openfeign/FeignClient'
+- id: op:GET /service-areas/{slug}
+  kind: keep-on-java
+  fingerprint: 46afa12d806eaa5a59caf88e40a07281f5ffcd257f83d66d87acb402b0eec05d
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /services
+  kind: keep-on-java
+  fingerprint: c23aa4568dd1913674b090da61a428a9051c05913fa3a6e5951c28832fd3565c
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /services/{serviceSlug}/service-areas
+  kind: keep-on-java
+  fingerprint: 5f80fffd8182e04822559f763cc338cfed4deebe1fb33be4bd9e830e3ad65ec2
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:GET /services/{slug}
+  kind: keep-on-java
+  fingerprint: 14c3c106d2afcf5ce22f6e204fdc741bd3ef7420e3f9078e6b845a5240c43aeb
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/areasOfLaw
+  kind: keep-on-java
+  fingerprint: f53744c3a45a22947270fd1939acb6f8983acc651f049ec22739bb7cfb38a1c0
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/contactTypes
+  kind: keep-on-java
+  fingerprint: 6a27699c123e01a5fabe80a413dd54765a825fefe227cd26f75313abd017df92
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/courts/history
+  kind: keep-on-java
+  fingerprint: b2783eeba1521aaaf852ec05a5a6262d03b46a2e96c2b67965f01ac33c194755
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/courts/{slug}/lock
+  kind: keep-on-java
+  fingerprint: da2f9ce28b09d05c1f6e5bfaefa21360c1a3bb252dede6c2a6414ad2cf959c54
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/courts/{slug}/postcodes
+  kind: keep-on-java
+  fingerprint: ae0b48f6f67f78f72c59ce530b1ab8377475613b4e57fe9ee2078c6c8eeccd5b
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/facilities
+  kind: keep-on-java
+  fingerprint: 9d2783e13a0c265dfacc9f3dca4414946650a98a14f0a7f46a560a1c17047fc9
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /admin/openingTypes
+  kind: keep-on-java
+  fingerprint: 5b705187eadd93520313fac96d0464278ae340129dac86bc9986d0e68953bf61
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:POST /courts
+  kind: keep-on-java
+  fingerprint: 7546da00ad94a91845e4d561ca7954cab520b60f12ad65143e719639e9e64f40
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/areasOfLaw
+  kind: keep-on-java
+  fingerprint: 956ccf930a167280a9ad0fde123b9e9f1309681f5465715c69dc3d561830d6ad
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/contactTypes
+  kind: keep-on-java
+  fingerprint: f2b31f2e01e577a86e50209389b4aee8e2de211d7e490f9fd949a28878b02428
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/history
+  kind: keep-on-java
+  fingerprint: 906258e2d240f1215ae317bac2a9d85cdbe92eea7c71dfc4bb6f783c47c3406f
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/SpoeAreasOfLaw
+  kind: keep-on-java
+  fingerprint: 0020aeed6124fffb8f15a5bcd1a60119c1bb41ad0e78183818df7e4cd1fd5212
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/additionalLinks
+  kind: keep-on-java
+  fingerprint: c127683ca1c4e2e91091d2b10a073696f8509f9d43d770e3cdfc8b0e5881df5c
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/addresses
+  kind: keep-on-java
+  fingerprint: 8792f53313d0e5c095a9d676bf5e500502e3dcd0b59928d093e18a9647977fec
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/application-progression
+  kind: keep-on-java
+  fingerprint: 6f46a15adb7ceb00200df3b96598595bc86e801d86ea9ab86a723a090f2f74c3
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/contacts
+  kind: keep-on-java
+  fingerprint: 56cfa6fbd59a9b331f1abe817f7b0728fb1bd4e7435ad70c67480ef35504a35e
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/courtAreasOfLaw
+  kind: keep-on-java
+  fingerprint: 9d47e902eca6ce60035406a68094b3e1048baf81d2287bcf576ce4d80b634122
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/courtTypesAndCodes
+  kind: keep-on-java
+  fingerprint: f8265c1bda4e235ebe1ade5f8cec46f6df0db659f0070b8dc3429a8386ad2c40
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/emails
+  kind: keep-on-java
+  fingerprint: 815f88b9f6263f7454283e964c1fcfeb6b38c66589e44c59a03e1ebcd323f758
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/facilities
+  kind: keep-on-java
+  fingerprint: dee52e9cf7fcb75aacc5fc67ea499a1b192fd94fb82fb030285f574ad4108c77
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/generalInfo
+  kind: keep-on-java
+  fingerprint: bf0817b9d8bb2d6c877514dd5285dd60c7ace944d93f0e7550eb89e519697731
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/history
+  kind: keep-on-java
+  fingerprint: 511ca5ed6d2e3515bfa19ba6bbf601c9210a066107a52480c453c347af51f286
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/openingTimes
+  kind: keep-on-java
+  fingerprint: 1a5bd8bf593580799020bb4aa9bfada5c4baac9d031c91c410643df435902ac2
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{slug}/{areaOfLaw}/localAuthorities
+  kind: keep-on-java
+  fingerprint: c5642c666755053028198263c1ecbaa61d3feb42ed60f2dad37421907896937e
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/courts/{sourceSlug}/{destinationSlug}/postcodes
+  kind: keep-on-java
+  fingerprint: a82a1161b0bde2b7a7ce116816a9dfd998553fae84f8592a8a369e9d0df804f9
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/facilities
+  kind: keep-on-java
+  fingerprint: 8dde1274fe4760b907c3c41a48c0478a0cc66f2608f0a9f5ea2eab52f730e71e
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/facilities/reorder
+  kind: keep-on-java
+  fingerprint: cd52fc1d3cee91b30f25677a5fa78a425b24ca138ed8203e7f5773169ff36ab4
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/localauthorities/{localAuthorityId}
+  kind: keep-on-java
+  fingerprint: d28bc9f21f0379f943e2194a063ba2bfb8737ca9620dbbffd33821ee6ba26685
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /admin/openingTypes
+  kind: keep-on-java
+  fingerprint: 9b913c3105129a7171d26a618d531b2c6f09ea1fa58c961b9886fe2aaaf3a85a
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /courts/info
+  kind: keep-on-java
+  fingerprint: e66004397b54a527ead5370c58d22447d9f172ea74570ef2613069569f3197c2
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /courts/{slug}/courtPhoto
+  kind: keep-on-java
+  fingerprint: 63b08178e36fe5a5651a76383d8fb7b50cbf8a870aa0bd4201a2d9c4c0865688
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: op:PUT /courts/{slug}/general
+  kind: keep-on-java
+  fingerprint: 9a95d57f2d669fa3aae0d83a54312537eec00f5e3a3cc78d63b01fd78c0ce094
+  by: T29.5 worker (Grok)
+  reason: 'does not close: framework-type org/springframework/data/jpa/repository/JpaRepository'
+- id: participant:factories:org.springframework.boot.BootstrapRegistryInitializer=org.springframework.cloud.bootstrap.RefreshBootstrapRegistryInitializer
+  kind: assertion
+  fingerprint: e32b107e1894016a5b374a5bb12706505a9b9b8b5845cabae64b46c16d0fba51
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.RefreshBootstrapRegistryInitializer
+    as org.springframework.boot.BootstrapRegistryInitializer The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.boot.BootstrapRegistryInitializer=org.springframework.cloud.bootstrap.TextEncryptorConfigBootstrapper
+  kind: assertion
+  fingerprint: e8bab7bba75389e2b4b378d04f45211bdad23c897ccbf4409c92d58063206ef9
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.TextEncryptorConfigBootstrapper
+    as org.springframework.boot.BootstrapRegistryInitializer The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.boot.env.EnvironmentPostProcessor=org.springframework.cloud.bootstrap.BootstrapConfigFileApplicationListener
+  kind: assertion
+  fingerprint: 397efbba88345785469b1b73f73b89f2bbe6b29a04532f0028a77d820ca154e3
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.BootstrapConfigFileApplicationListener
+    as org.springframework.boot.env.EnvironmentPostProcessor The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.boot.env.EnvironmentPostProcessor=org.springframework.cloud.bootstrap.encrypt.DecryptEnvironmentPostProcessor
+  kind: assertion
+  fingerprint: 31015b2b8122dd361e5acc81ce35847ff51f606a047ee87b90b19e026579e7b7
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.encrypt.DecryptEnvironmentPostProcessor
+    as org.springframework.boot.env.EnvironmentPostProcessor The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.boot.env.EnvironmentPostProcessor=org.springframework.cloud.client.HostInfoEnvironmentPostProcessor
+  kind: assertion
+  fingerprint: 6c29e250d95f8cf949ee201da005310518d2521d9c8e8e8c0ba810c023d17643
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-commons-4.3.3.jar registers org.springframework.cloud.client.HostInfoEnvironmentPostProcessor
+    as org.springframework.boot.env.EnvironmentPostProcessor The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.boot.env.EnvironmentPostProcessor=org.springframework.cloud.util.random.CachedRandomPropertySourceEnvironmentPostProcessor
+  kind: assertion
+  fingerprint: 70e8fd868895f5d77b4eaefc3409e912733bedfdf8aa1439efce3136fca0066b
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.util.random.CachedRandomPropertySourceEnvironmentPostProcessor
+    as org.springframework.boot.env.EnvironmentPostProcessor The question says it changes the environment
+    or the bean factory before or during the context''s refresh, where no bean candidate shows it. GET
+    / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.context.ApplicationListener=org.springframework.cloud.bootstrap.BootstrapApplicationListener
+  kind: assertion
+  fingerprint: 6d9d1a4916b948de5ed7291bbf1574b3e05e0e4e40f7426d5f1c97df147ad146
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.BootstrapApplicationListener
+    as org.springframework.context.ApplicationListener The question says it changes the environment or
+    the bean factory before or during the context''s refresh, where no bean candidate shows it. GET /
+    does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.context.ApplicationListener=org.springframework.cloud.bootstrap.LoggingSystemShutdownListener
+  kind: assertion
+  fingerprint: 6ca746f1382f5bda819d5319a1250211b7c0cc65ce7eb6482ed46d999998d4e5
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.bootstrap.LoggingSystemShutdownListener
+    as org.springframework.context.ApplicationListener The question says it changes the environment or
+    the bean factory before or during the context''s refresh, where no bean candidate shows it. GET /
+    does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:factories:org.springframework.context.ApplicationListener=org.springframework.cloud.context.restart.RestartListener
+  kind: assertion
+  fingerprint: b838d6d7662b4929934f750db0f0a863eee61201a9b236a00ed058848d71a89f
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): spring.factories in
+    spring-cloud-context-4.3.3.jar registers org.springframework.cloud.context.restart.RestartListener
+    as org.springframework.context.ApplicationListener The question says it changes the environment or
+    the bean factory before or during the context''s refresh, where no bean candidate shows it. GET /
+    does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.endpoint.web.ServletEndpointManagementContextConfiguration$WebMvcServletEndpointManagementContextConfiguration#servletEndpointRegistrar
+  kind: assertion
+  fingerprint: ce9a40580d99c19e6bd3f39b7dac6dd61d5aadbdc58af17c43f63e537f5bd0bb
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.health.HealthEndpointConfiguration#healthEndpointGroupMembershipValidator
+  kind: assertion
+  fingerprint: aeeaf9db27c91287742b5da8dc44623932357aa65ee8f0917ddaad50701a8929
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.health.HealthEndpointConfiguration#healthEndpointGroupsBeanPostProcessor
+  kind: assertion
+  fingerprint: a8cc948120b8917e6fd9c7fdd22d13bfc88a703683f4c9cf89d9b58ac10e330d
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.metrics.MetricsAutoConfiguration#meterRegistryPostProcessor
+  kind: assertion
+  fingerprint: e88dba8e2a39bc78366c7d1c973a0b878a669bb7f866d435b50ab32ca406ca9c
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.metrics.data.RepositoryMetricsAutoConfiguration#metricsRepositoryMethodInvocationListenerBeanPostProcessor
+  kind: assertion
+  fingerprint: 9732a8658a62462d638e7f6a3d7c18e03eb3f50bdb9c980eb545b477fe05da1e
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.observation.ObservationAutoConfiguration#observationRegistryPostProcessor
+  kind: assertion
+  fingerprint: 53201b07a638bd66fe1655654413658f38b318ca103ab8a93873f2c9f8ddfa8d
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.observation.web.servlet.WebMvcObservationAutoConfiguration#webMvcObservationFilter
+  kind: assertion
+  fingerprint: 0273f4fed3a06abde17c75d4e2a2e323796a726761d26132be3772b78f1a3093
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): It can act on a request
+    (post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet
+    context initialiser)). GET / is RootController.welcome, permitAll, body Welcome to fact-api. Nothing
+    in the witness says this filter changes that response; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration#org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration
+  kind: assertion
+  fingerprint: 9a0294c49767ac3ee96a88c6775cabe6768078cf4e81674fe907f5d5dac85df1
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.ImportAutoConfigurationImportSelector
+  kind: assertion
+  fingerprint: 4cd2aa3006b31eb75918e64c68355bec460ce3821f7306625cfa55661a4f0f7e
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it chooses configuration classes in code: any bean they declare may be registered.
+    GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.dao.PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor
+  kind: assertion
+  fingerprint: cd44d2671e062d51f24cbfa3b0d3fb44719ee0f638c77b362a68bb85371d1447
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector
+  kind: assertion
+  fingerprint: 7c8992042ccc8495c79ee23c4693a687c350e0130b8dbd9a78e02e9f86bcc509
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it chooses configuration classes in code: any bean they declare may be registered.
+    GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.jdbc.DataSourceConfiguration$Hikari#jdbcConnectionDetailsHikariBeanPostProcessor
+  kind: assertion
+  fingerprint: 6a8eccb65770fd9bf531b365a4e8014d403efca058dafe6a5def56dba917af1f
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration#entityManagerFactory
+  kind: assertion
+  fingerprint: 0a2fa8b654e41d654454284140e4321f83cdd33c8bc6f0fd3f85428c8fe20282
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration#securityFilterChainRegistration
+  kind: assertion
+  fingerprint: da9d4ba6fc4e48cb671ef3432436eb21482cf84f3189ff18eb4f642d03cdb59a
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): The Java registrar is
+    not what serves GET /. The converted binary builds the filter chain from the translated SecurityConfiguration,
+    which is permitAll for GET / and oauth2ResourceServer jwt. The replay of GET / is what can falsify
+    this.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.validation.PrimaryDefaultValidatorPostProcessor
+  kind: assertion
+  fingerprint: 92c39329c48b73aef589d7a2cef0211a1e1b22363e206b189b60af638495b581
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it registers bean definitions in code: any bean, a servlet filter included, under
+    any name. GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration#methodValidationPostProcessor
+  kind: assertion
+  fingerprint: f70dbdd666b07ea041decc8e345a1dcd9094a2cc6262803a93a9b6adc0c3622b
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration#dispatcherServletRegistration
+  kind: assertion
+  fingerprint: 5335d8e4b9243a559733e800a283cd6aeb6edea98d0488e589f8a8dc45a69469
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.HttpEncodingAutoConfiguration#characterEncodingFilter
+  kind: assertion
+  fingerprint: ea6fef2827c184dcbfeef37ca8529c0d897c9f645de5927d5c825f4a63ddffab
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): It can act on a request
+    (post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet
+    context initialiser)). GET / is RootController.welcome, permitAll, body Welcome to fact-api. Nothing
+    in the witness says this filter changes that response; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.ServletWebServerFactoryAutoConfiguration$BeanPostProcessorsRegistrar
+  kind: assertion
+  fingerprint: 663d5d075c852cc88c455fb1369f081afb829046281c7a02e0c0fb45a4a9c5b0
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it registers bean definitions in code: any bean, a servlet filter included, under
+    any name. GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration#formContentFilter
+  kind: assertion
+  fingerprint: 683b706f8b094139a3c023469ce78626683642d707b1a23838bee442fa0785a9
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): It can act on a request
+    (post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet
+    context initialiser)). GET / is RootController.welcome, permitAll, body Welcome to fact-api. Nothing
+    in the witness says this filter changes that response; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter#requestContextFilter
+  kind: assertion
+  fingerprint: 31b364f9a76c39f1e49c9baf6bddb669d309818f99c6ef843abd8c62dad3dd11
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): It can act on a request
+    (post-processes bean definitions or the bean factory, or acts on every request (a filter or servlet
+    context initialiser)). GET / is RootController.welcome, permitAll, body Welcome to fact-api. Nothing
+    in the witness says this filter changes that response; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration#preserveErrorControllerTargetClassPostProcessor
+  kind: assertion
+  fingerprint: 0f47127af3f54ae3a159e77936cec4e658ab028750ce367097abf8fb0df9ae92
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration#configurationPropertiesBeans
+  kind: assertion
+  fingerprint: d31055a9e709bb85bc59da5a2b7ae24f176a87919ada1e39f071b5204680d67a
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration#org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration
+  kind: assertion
+  fingerprint: 8362da4f52bcec9b30eb529674e1579ae108bcd0d90ece5ea424810af12d80b5
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.cloud.autoconfigure.RefreshAutoConfiguration#refreshScope
+  kind: assertion
+  fingerprint: 4d9498778fd3bb8d65755cac6c103ba5b1583689474e4411208de6afe4a8eb5b
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.cloud.autoconfigure.RefreshAutoConfiguration$RefreshScopeBeanDefinitionEnhancer#org.springframework.cloud.autoconfigure.RefreshAutoConfiguration$RefreshScopeBeanDefinitionEnhancer
+  kind: assertion
+  fingerprint: 7fc0b4cc5ad1766b7af3fadccc4cca540057d65fb62f9b67fbf2001f0d5703fb
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.cloud.openfeign.FeignClientsRegistrar
+  kind: assertion
+  fingerprint: d4998fee4fbd971d88236c63dd2099c070721f4db6428202fd6b5da29793451e
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it registers bean definitions in code: any bean, a servlet filter included, under
+    any name. GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.context.annotation.AspectJAutoProxyRegistrar#org.springframework.aop.config.internalAutoProxyCreator
+  kind: assertion
+  fingerprint: fa14e66f53c36c42291b90170ebd68d9b67cd2ae11f30b42dea6bbf2987d0fb0
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.data.web.config.ProjectingArgumentResolverRegistrar#projectingArgumentResolverBeanPostProcessor
+  kind: assertion
+  fingerprint: aad8f2863264b104effa6763e894e651e94b7871640a82e94b52a61fb79f7080
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration#springSecurityHandlerMappingIntrospectorBeanDefinitionRegistryPostProcessor
+  kind: assertion
+  fingerprint: 065e5e32b95e16eb8146653731b109fd40aa2da00222a15776cc9f136c5d22a0
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): not modelled in packs/participants.yaml
+    The question says it post-processes bean definitions or the bean factory, or acts on every request
+    (a filter or servlet context initialiser). GET / does not call it; the replay is what can falsify
+    the claim.'
+  answer:
+    holds: true
+- id: participant:property-source:cachedrandom
+  kind: assertion
+  fingerprint: 52bda2c4feead83f1571011e7b91d7c3618a9aa40219d69584e4d9946629c2ef
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): Spring''s environment
+    had property source "cachedrandom" under [reference], which the build''s environment does not hold
+    The question says it changes the environment or the bean factory before or during the context''s refresh,
+    where no bean candidate shows it. GET / does not call it; the replay is what can falsify the claim.'
+  answer:
+    holds: true
+- id: participant:property-source:springCloudClientHostInfo
+  kind: assertion
+  fingerprint: 5ef4fe565b265023aac5b61ec819d68fa5f73c894b4469c538d41c36537de754
+  by: T29.5 worker (Grok)
+  reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers GET / and
+    a reviewer other than the author accepts it. Claim (judgement, not recorded): Spring''s environment
+    had property source "springCloudClientHostInfo" under [reference], which the build''s environment
+    does not hold The question says it changes the environment or the bean factory before or during the
+    context''s refresh, where no bean candidate shows it. GET / does not call it; the replay is what can
+    falsify the claim.'
+  answer:
+    holds: true

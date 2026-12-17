@@ -1,0 +1,17 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The @Aspect / @Around shape the generator wires. Only
+# @annotation(paramName) is applied; any other pointcut is refused by
+# name when the handler is emitted. proceed(Object[]) is not listed:
+# FACT calls the no-arg form, and a use of the other form stays blocked.
+pack: aspectj
+types:
+  org/aspectj/lang/annotation/Aspect:
+    all_members: true
+  org/aspectj/lang/annotation/Around:
+    all_members: true
+  org/aspectj/lang/ProceedingJoinPoint:
+    go: "*web.ProceedingJoinPoint"
+    members:
+      "proceed()Ljava/lang/Object;": {go: Proceed}

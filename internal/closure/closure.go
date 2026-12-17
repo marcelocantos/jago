@@ -204,6 +204,17 @@ var directUse = map[string]bool{
 
 var webOnly = []string{"org/springframework/web/", "org/springframework/security/web/", "org/springframework/security/config/", "jakarta/servlet/", "javax/servlet/", "org/springframework/boot/web/", "org/springframework/boot/webmvc/"}
 
+// startupOwned reports whether a bean product is consumed only while
+// the framework is starting.
+func (a *Analysis) startupOwned(class string) bool {
+	for _, t := range a.Cat.StartupOwned {
+		if t == class {
+			return true
+		}
+	}
+	return false
+}
+
 // findCrossCutting collects the code that applies to operations
 // without being called by them: advice, aspects, framework extensions
 // registered as beans, and bean methods whose product only the
@@ -252,6 +263,13 @@ func (a *Analysis) findCrossCutting() {
 		for _, s := range a.Ix.Supers(n) {
 			kind, ok := extKind[s]
 			if !ok || directUse[s] || kind == "exception" || kind == "data-repository" {
+				continue
+			}
+			// An actuator health indicator (and anything else whose
+			// extension type belongs to a self-contained family) serves
+			// that family's own endpoints. A handler that calls the
+			// same class still reaches it through its own call.
+			if a.Cat.IsSelfContained(a.Cat.FrameworkOf(s)) {
 				continue
 			}
 			isWeb := false
@@ -303,6 +321,9 @@ func (a *Analysis) findCrossCutting() {
 			// OpenAPI description) serves that framework's own
 			// endpoints, not the application's operations.
 			if a.Cat.IsSelfContained(a.Cat.FrameworkOf(rt)) {
+				continue
+			}
+			if a.startupOwned(rt) {
 				continue
 			}
 			isWeb := false
@@ -544,6 +565,30 @@ func (a *Analysis) findMethod(class, name, desc string, instance bool) *found {
 // declaringSuper returns the first supertype outside kept code that
 // declares a method, when a kept type inherits it; "" when none on the
 // class path does.
+func (a *Analysis) annotationType(class string) bool {
+	e := a.App.Classes[class]
+	return e != nil && e.Class.Access&classfile.AccAnnotation != 0
+}
+
+// modelledOnSuper reports whether name is a modelled member of the
+// first supertype that is not itself kept application code.
+func (a *Analysis) modelledOnSuper(class, name, desc string) bool {
+	seen := map[string]bool{}
+	e := a.App.Classes[class]
+	for e != nil {
+		next := e.Class.Super
+		if next == "" || seen[next] {
+			return false
+		}
+		seen[next] = true
+		if !a.kept[next] {
+			return a.modelled(next, name, desc, map[string]bool{})
+		}
+		e = a.App.Classes[next]
+	}
+	return false
+}
+
 func (a *Analysis) declaringSuper(class, name, desc string) string {
 	for _, n := range a.Ix.Supers(class) {
 		if a.kept[n] {
@@ -886,6 +931,12 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		concrete := f != nil && f.method.Access&classfile.AccAbstract == 0
 		if f != nil {
 			w.enqueue(f.class, f.method)
+			// An annotation element is abstract in the class file. The
+			// value lives on the annotation instance, which the
+			// generator emits; there is no further declaration to find.
+			if !concrete && w.a.annotationType(owner) {
+				concrete = true
+			}
 		} else {
 			// The kept type inherits the method from a framework type
 			// (an application repository interface extending Spring
@@ -893,6 +944,13 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
 				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
 				concrete = true // the framework/JDK side decides this call
+			} else if w.a.modelledOnSuper(owner, ref.Name, ref.Descriptor) {
+				// Inherited from a JDK type that is not in the
+				// application class index (Throwable.getMessage on an
+				// application exception). The JDK model is the
+				// declaration. A name the model does not have stays
+				// unresolved.
+				concrete = true
 			}
 		}
 		if virtual {

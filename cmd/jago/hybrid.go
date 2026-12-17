@@ -29,6 +29,38 @@ func init() {
 // at the Java service. The Go binary starts only once the Java service
 // answers, so a readiness probe through it means both are up. Either
 // process exiting stops the other; SIGTERM and SIGINT reach both.
+// hybridJavaArgs is the Spring arguments of the internal JVM. The
+// public port is replaced by port. Any server.address the stand passed
+// is dropped and 127.0.0.1 is set once: a second copy is bound by Spring
+// as a comma-joined string, and InetAddress rejects that.
+func hybridJavaArgs(spring []string, port int) (out []string, contextPath string) {
+	for _, a := range spring {
+		if strings.HasPrefix(a, "--server.port=") || strings.HasPrefix(a, "--server.address=") {
+			continue
+		}
+		if v, ok := strings.CutPrefix(a, "--server.servlet.context-path="); ok {
+			contextPath = strings.TrimSuffix(v, "/")
+		}
+		out = append(out, a)
+	}
+	out = append(out, "--server.port="+strconv.Itoa(port), "--server.address=127.0.0.1")
+	return out, contextPath
+}
+
+// hybridGoArgs is the Spring arguments of the generated binary. It keeps
+// the public port and listens on 127.0.0.1, once.
+func hybridGoArgs(spring []string, upstream string) []string {
+	var out []string
+	for _, a := range spring {
+		if strings.HasPrefix(a, "--server.address=") {
+			continue
+		}
+		out = append(out, a)
+	}
+	out = append(out, "--server.address=127.0.0.1", "--jago.upstream.url="+upstream)
+	return out
+}
+
 func runHybrid(args []string) error {
 	fs := flag.NewFlagSet("hybrid", flag.ContinueOnError)
 	goBin := fs.String("go", "", "the generated binary (required)")
@@ -66,20 +98,9 @@ func runHybrid(args []string) error {
 	if err != nil {
 		return err
 	}
-	var javaArgs []string
-	javaArgs = append(javaArgs, jvmArgs...)
-	javaArgs = append(javaArgs, "-jar", *jar)
-	contextPath := ""
-	for _, a := range spring {
-		if strings.HasPrefix(a, "--server.port=") {
-			continue
-		}
-		if v, ok := strings.CutPrefix(a, "--server.servlet.context-path="); ok {
-			contextPath = strings.TrimSuffix(v, "/")
-		}
-		javaArgs = append(javaArgs, a)
-	}
-	javaArgs = append(javaArgs, "--server.port="+strconv.Itoa(port), "--server.address=127.0.0.1")
+	javaSpring, contextPath := hybridJavaArgs(spring, port)
+	javaArgs := append(append([]string{}, jvmArgs...), "-jar", *jar)
+	javaArgs = append(javaArgs, javaSpring...)
 	jproc := exec.Command(java, javaArgs...)
 	jproc.Stdout, jproc.Stderr = os.Stdout, os.Stderr
 	if err := jproc.Start(); err != nil {
@@ -123,7 +144,7 @@ func runHybrid(args []string) error {
 		case <-time.After(200 * time.Millisecond):
 		}
 	}
-	gproc := exec.Command(*goBin, append(append([]string{}, spring...), "--jago.upstream.url="+upstream)...)
+	gproc := exec.Command(*goBin, hybridGoArgs(spring, upstream)...)
 	gproc.Stdout, gproc.Stderr = os.Stdout, os.Stderr
 	if err := gproc.Start(); err != nil {
 		stop(jproc.Process)

@@ -78,8 +78,13 @@ type Catalog struct {
 	BenignMembers   []string         `yaml:"benign_members"`
 	// SelfContained lists framework families that serve only their own
 	// endpoints: a bean method whose product type belongs to one is not
-	// cross-cutting for the application's operations.
+	// cross-cutting for the application's operations. An application
+	// class whose only extension supertype belongs to one is not
+	// cross-cutting either.
 	SelfContained []string `yaml:"self_contained"`
+	// StartupOwned lists framework types a @Bean method may return when
+	// the framework consumes that product only at startup.
+	StartupOwned []string `yaml:"startup_owned"`
 }
 
 // IsSelfContained reports whether a framework family serves only its

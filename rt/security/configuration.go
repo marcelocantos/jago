@@ -4,6 +4,7 @@
 package security
 
 import (
+	"crypto/rsa"
 	"fmt"
 	"os"
 	"regexp"
@@ -250,8 +251,10 @@ func checkEnvironment(env Env) (*FilterRegistration, error) {
 	}
 	if v, ok := env.Get("spring.mvc.pathmatch.matching-strategy"); ok {
 		norm := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(v), "-", "_"))
-		if norm != "path_pattern_parser" {
-			return nil, refused("spring.mvc.pathmatch.matching-strategy="+v, "the rules are matched with PathPattern; AntPathMatcher matching of MVC request matchers is not implemented")
+		switch norm {
+		case "path_pattern_parser", "ant_path_matcher":
+		default:
+			return nil, refused("spring.mvc.pathmatch.matching-strategy="+v, "only path_pattern_parser and ant_path_matcher are implemented")
 		}
 	}
 	if v, ok := env.Get("spring.mvc.servlet.path"); ok && strings.TrimSpace(v) != "" && strings.TrimSpace(v) != "/" {
@@ -275,6 +278,19 @@ func checkEnvironment(env Env) (*FilterRegistration, error) {
 			strings.HasPrefix(key, "spring.security.user.roles["),
 			key == "spring.security.filter.order", key == "spring.security.filter.dispatcher-types",
 			strings.HasPrefix(key, "spring.security.filter.dispatcher-types["):
+		case key == "spring.security.oauth2.resourceserver.jwt.public-key-location":
+		case key == "spring.security.oauth2.resourceserver.jwt.jws-algorithms",
+			strings.HasPrefix(key, "spring.security.oauth2.resourceserver.jwt.jws-algorithms["):
+			if v, _ := env.Get(key); strings.TrimSpace(v) != "" && !rs256List(v) {
+				return nil, refused(key+"="+v, "only RS256 is implemented")
+			}
+		case key == "spring.security.oauth2.resourceserver.jwt.jwk-set-uri":
+			// A blank value is unset. Anything else would fetch a key
+			// set; that stays refused by name, including a loopback URI
+			// this pack does not decode.
+			if v, _ := env.Get(key); strings.TrimSpace(v) != "" {
+				return nil, refused(key, "a remote jwk-set-uri is not implemented; JWT verification uses a file: public-key-location")
+			}
 		default:
 			return nil, refused(key, "not implemented by rt/security")
 		}
@@ -295,6 +311,13 @@ type Configuration struct {
 	once         sync.Once
 	global       AuthenticationManager
 	anonymousKey string
+	// antPath is spring.mvc.pathmatch.matching-strategy=ant_path_matcher.
+	// Unset and path_pattern_parser keep PathPattern matchers.
+	antPath bool
+	// jwtKey is the RSA public key of public-key-location. Nil when the
+	// application does not set one; oauth2ResourceServer().jwt() then
+	// refuses by name at Build.
+	jwtKey *rsa.PublicKey
 	// builder is the global AuthenticationManagerBuilder, when the
 	// application configured it; built is set once the global manager
 	// has been built from it.
@@ -323,6 +346,9 @@ func NewConfiguration(args *ConfigurationArgs) (*Configuration, error) {
 	}
 	c := &Configuration{args: *args, anonymousKey: randomUUID(), registration: reg}
 	c.SetSelf(c)
+	if err := c.applyRecordedShell(args.Env); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 

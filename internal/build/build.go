@@ -202,6 +202,10 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			enableMethodSecurity = true
 		}
 	}
+	arounds, err := findArounds(ix)
+	if err != nil {
+		return nil, err
+	}
 	_, hasSecurity := st.App.Classes[gen.TypeSecurityFilterChain]
 	securityVersion := jarVersion(st.App.Jars, "spring-security-core-")
 	bootVersion := jarVersion(st.App.Jars, "spring-boot-")
@@ -224,7 +228,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		for _, c := range res.Classes {
 			classes[c] = true
 		}
-		w.advised = advisedIn(ix, res.Methods, enableMethodSecurity)
+		w.advised = advisedIn(ix, res.Methods, enableMethodSecurity, arounds)
 		var needTypes, needNames []string
 		for _, adv := range w.advised {
 			if adv.Tx != nil {

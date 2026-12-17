@@ -1,0 +1,22 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# ObjectMapper as application code constructs it (FACT's exception
+# handler does `new ObjectMapper().writeValueAsString(...)`). This is
+# not the MVC mapper the witness records. Jackson annotations stay in
+# jackson.yaml. registerModule and every other member stay unmodelled.
+pack: jackson-databind
+imports:
+  json: rt/json
+types:
+  com/fasterxml/jackson/databind/ObjectMapper:
+    go: "*json.ObjectMapper"
+    members:
+      "<init>()V": {go: "json.NewObjectMapper()"}
+      "writeValueAsString(Ljava/lang/Object;)Ljava/lang/String;": {go: WriteValueAsString}
+  com/fasterxml/jackson/core/JsonProcessingException:
+    go: "*json.JsonProcessingException"
+    embed: json.JsonProcessingException
+    members:
+      "<init>(Ljava/lang/String;)V": {go: Init}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitCause}

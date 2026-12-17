@@ -67,9 +67,11 @@ const (
 
 // advisedIn finds the methods of a closure that Spring proxies:
 // @Transactional (Spring's or JTA's, on the method or, for public
-// methods, the class) and, under @EnableMethodSecurity, the security
-// annotations merged with the class's.
-func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.AdvisedMethod {
+// methods, the class), under @EnableMethodSecurity the security
+// annotations merged with the class's, and an @Around advice whose
+// pointcut matches the method. A method with no matching annotation
+// is not advised: that is the skipped role check.
+func advisedIn(ix *spring.Index, methods []string, methodSecurity bool, arounds []gen.AroundAdvice) []gen.AdvisedMethod {
 	var out []gen.AdvisedMethod
 	for _, key := range methods {
 		class, nd, _ := strings.Cut(key, ".")
@@ -180,7 +182,23 @@ func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.Ad
 				adv.Security = r
 			}
 		}
-		if adv.Tx != nil || adv.Security != nil {
+		var matched []gen.AroundBinding
+		for _, advice := range arounds {
+			values, bound, refused := gen.BindAround(advice, anns)
+			if !bound {
+				continue
+			}
+			matched = append(matched, gen.AroundBinding{Advice: advice, Values: values, Refused: refused})
+		}
+		switch len(matched) {
+		case 0:
+		case 1:
+			b := matched[0]
+			adv.Around = &b
+		default:
+			adv.Around = &gen.AroundBinding{Refused: "two @Around advices match " + key}
+		}
+		if adv.Tx != nil || adv.Security != nil || adv.Around != nil {
 			out = append(out, adv)
 		}
 	}

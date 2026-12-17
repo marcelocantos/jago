@@ -398,13 +398,19 @@ Asking for any of these stops the build of the chain or of the rule:
   `@PreFilter` and `@PostFilter`.
 - Not modelled at all, so a configuration that uses them does not
   convert: `rememberMe` and `TokenBasedRememberMeServices`, `oauth2Login`,
-  `oauth2Client`, `oidcLogout`, `oauth2ResourceServer`, `saml2`,
+  `oauth2Client`, `oidcLogout`, `saml2`,
   `x509`, `jee`, `requiresChannel`, `portMapper`, `passwordManagement`,
   `oneTimeTokenLogin`, `webAuthn`, role hierarchies, subclasses of
   `UsernamePasswordAuthenticationFilter` or `BasicAuthenticationFilter`,
   `SecurityContextRepository` and `RequestCache` implementations.
 
-**JWT.** There is no `rt/jwt`. A service whose filter calls jjwt
+**JWT resource server.** `oauth2ResourceServer().jwt()` is modelled for an
+RS256 public key from `spring.security.oauth2.resourceserver.jwt.public-key-location`
+(`file:`). `issuer-uri`, a non-blank `jwk-set-uri`, `opaqueToken`,
+`oauth2Login` and `oauth2Client` stay refused by name. Clock-skew
+exhaustion of a rate limiter is a different layer.
+
+**JWT libraries.** There is no `rt/jwt`. A service whose filter calls jjwt
 (`io.jsonwebtoken`) or auth0 java-jwt has unmodelled references and
 stays on Java until that pack exists.
 

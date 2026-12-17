@@ -1,0 +1,27 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# GET / is the first FACT operation whose closure closes. The seed is
+# the one fact-record already produced; this suite does not fetch it again.
+
+name: hmcts-fact-root
+sqlMode: exact
+requestTimeout: 45s
+
+postgres:
+  image: postgres:16
+  database: fact
+  user: fact
+  password: fact
+  init:
+    - /Volumes/Storage/worktrees/jago-fact-record.dpzKTpv4/seed.sql
+
+cases:
+  - name: welcome
+    operation: GET /
+    steps:
+      - request:
+          name: response
+          method: GET
+          path: /
+          expect: {status: 200}

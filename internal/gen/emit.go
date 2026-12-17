@@ -1508,6 +1508,35 @@ var isolation = map[string]string{
 	"REPEATABLE_READ": "IsolationRepeatableRead", "SERIALIZABLE": "IsolationSerializable",
 }
 
+// TxLiteral is the Go literal of a method's transaction attributes: the
+// rt/tx.Attributes the generated proxy runs the method under.
+func TxLiteral(t *TxAttributes) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "&tx.Attributes{Method: %q", t.Method)
+	if t.Propagation != "" && t.Propagation != "REQUIRED" {
+		fmt.Fprintf(&b, ", Propagation: tx.%s", propagation[t.Propagation])
+	}
+	if t.Isolation != "" && t.Isolation != "DEFAULT" {
+		fmt.Fprintf(&b, ", Isolation: tx.%s", isolation[t.Isolation])
+	}
+	if t.Timeout > 0 {
+		fmt.Fprintf(&b, ", Timeout: %d", t.Timeout)
+	}
+	if t.ReadOnly {
+		b.WriteString(", ReadOnly: true")
+	}
+	for _, r := range []struct {
+		name string
+		v    []string
+	}{{"RollbackFor", t.RollbackFor}, {"RollbackForClassName", t.RollbackForClassName}, {"NoRollbackFor", t.NoRollbackFor}, {"NoRollbackForClassName", t.NoRollbackForClassName}} {
+		if len(r.v) > 0 {
+			fmt.Fprintf(&b, ", %s: %#v", r.name, r.v)
+		}
+	}
+	b.WriteString("}")
+	return b.String()
+}
+
 func (e *emitter) proxies() string {
 	a := e.a
 	e.imports = map[string]bool{}
@@ -1537,28 +1566,7 @@ func (e *emitter) proxies() string {
 			e.imports["tx"] = true
 			txManager = true
 			t := adv.Tx
-			fmt.Fprintf(&b, "var jagoTx%d = &tx.Attributes{Method: %q", i, t.Method)
-			if t.Propagation != "" && t.Propagation != "REQUIRED" {
-				fmt.Fprintf(&b, ", Propagation: tx.%s", propagation[t.Propagation])
-			}
-			if t.Isolation != "" && t.Isolation != "DEFAULT" {
-				fmt.Fprintf(&b, ", Isolation: tx.%s", isolation[t.Isolation])
-			}
-			if t.Timeout > 0 {
-				fmt.Fprintf(&b, ", Timeout: %d", t.Timeout)
-			}
-			if t.ReadOnly {
-				b.WriteString(", ReadOnly: true")
-			}
-			for _, r := range []struct {
-				name string
-				v    []string
-			}{{"RollbackFor", t.RollbackFor}, {"RollbackForClassName", t.RollbackForClassName}, {"NoRollbackFor", t.NoRollbackFor}, {"NoRollbackForClassName", t.NoRollbackForClassName}} {
-				if len(r.v) > 0 {
-					fmt.Fprintf(&b, ", %s: %#v", r.name, r.v)
-				}
-			}
-			b.WriteString("}\n\n")
+			fmt.Fprintf(&b, "var jagoTx%d = %s\n\n", i, TxLiteral(t))
 			if m.Result == "" {
 				body = fmt.Sprintf("tx.Run(th, jagoTxManager, jagoTx%d, func() any {\n\t\t%s\n\t\treturn nil\n\t})", i, inner)
 			} else {

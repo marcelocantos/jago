@@ -3,7 +3,11 @@
 
 package jdbc
 
-import "github.com/marcelocantos/jago/rt/java"
+import (
+	"strings"
+
+	"github.com/marcelocantos/jago/rt/java"
+)
 
 // Sort, Pageable, PageRequest and PageImpl are the Spring Data types
 // the JDBC repositories use while paging. The numbers are Spring Data
@@ -26,10 +30,19 @@ type Sort struct {
 }
 
 // SortBy is Sort.by(String...). Each property is ascending: that is
-// what Spring Data Commons 4.2.0 returned for Sort.by("id").
+// what Spring Data Commons 4.2.0 returned for Sort.by("id"). A null
+// array, and a null, empty or blank property, are the
+// IllegalArgumentExceptions it threw (recorded: "sortBy"). An empty
+// array is Sort.unsorted().
 func SortBy(props []string) *Sort {
+	if props == nil {
+		panic(java.NewIllegalArgumentException("Properties must not be null"))
+	}
 	s := &Sort{}
 	for _, p := range props {
+		if p == java.NullString || strings.TrimSpace(p) == "" {
+			panic(java.NewIllegalArgumentException("Property must not be null or empty"))
+		}
 		s.Orders = append(s.Orders, Order{Property: p, Direction: "ASC"})
 	}
 	return s
@@ -53,6 +66,9 @@ type PageRequest struct {
 // PageRequestOf is PageRequest.of(int, int, Sort). A negative page or
 // a size below one is the IllegalArgumentException Spring threw.
 func PageRequestOf(page, size int32, sort *Sort) *PageRequest {
+	if sort == nil {
+		panic(java.NewIllegalArgumentException("Sort must not be null"))
+	}
 	if page < 0 {
 		panic(java.NewIllegalArgumentException("Page index must not be less than zero"))
 	}
@@ -84,24 +100,25 @@ type PageImpl struct {
 	total   int64
 }
 
-// NewPage is the PageImpl(List, Pageable, long) constructor. When the
-// page's offset plus the content's size is greater than total, the
-// total becomes that sum: recorded for a page of content and a total
-// of zero, and for the pages where the passed total already covered
-// the content.
+// NewPage is the PageImpl(List, Pageable, long) constructor. Null
+// content or a null pageable is an IllegalArgumentException. The total
+// is the one passed, unless the content is not empty and the page's
+// offset plus its page size exceeds that total (the page is the last,
+// short one): then it is the offset plus the content's size. The
+// content is an unmodifiable copy. All of it is Spring Data Commons
+// 4.2.0 as recorded ("pages", "pageBuild", "pageContent").
 func NewPage(content java.List, pageable Pageable, total int64) *PageImpl {
-	n := int64(0)
-	if content != nil {
-		n = int64(content.Size())
+	if content == nil {
+		panic(java.NewIllegalArgumentException("Content must not be null"))
 	}
-	offset := int64(0)
-	if pageable != nil {
-		offset = pageable.GetOffset()
+	if pageable == nil {
+		panic(java.NewIllegalArgumentException("Pageable must not be null"))
 	}
-	if n > 0 && offset+n > total {
-		total = offset + n
+	n := int64(content.Size())
+	if n > 0 && pageable.GetOffset()+int64(pageable.GetPageSize()) > total {
+		total = pageable.GetOffset() + n
 	}
-	return &PageImpl{content: content, page: pageable, total: total}
+	return &PageImpl{content: java.CollectionsUnmodifiableList(java.NewArrayListOf(content)), page: pageable, total: total}
 }
 
 func (p *PageImpl) GetContent() java.List   { return p.content }

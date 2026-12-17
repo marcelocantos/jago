@@ -22,14 +22,22 @@ func (e *recordedFileNotFound) Class_() *java.Class {
 	return java.JDKClass("java.io.FileNotFoundException")
 }
 
+// TestJakartaTransactionalMatchesSpring runs the runtime's rollback
+// rule over what Spring's attribute source recorded for each method of
+// Placement.Rules (rt/jdbc/testdata/t29record): the attribute text
+// becomes tx.Attributes the way the generated literal states it, and
+// every exception recorded as rolling back or not must do the same.
+// The generator's side of the same recording is
+// internal/build TestTransactionPlacementFollowsSpring.
 func TestJakartaTransactionalMatchesSpring(t *testing.T) {
 	var rec struct {
-		JTA []struct {
+		Placement []struct {
+			Class       string          `json:"class"`
 			Method      string          `json:"method"`
+			Attribute   *string         `json:"attribute"`
 			Propagation int32           `json:"propagation"`
-			Text        string          `json:"text"`
 			Rollback    map[string]bool `json:"rollback"`
-		} `json:"jta"`
+		} `json:"placement"`
 	}
 	data, err := os.ReadFile("../jdbc/testdata/t29record/recorded.json")
 	if err != nil {
@@ -47,11 +55,18 @@ func TestJakartaTransactionalMatchesSpring(t *testing.T) {
 		"java.lang.Error":                 java.New1((*java.Error).InitM, "err"),
 		"java.lang.OutOfMemoryError":      java.NewOutOfMemoryError("oom"),
 	}
-	var plainRuntime bool
-	for _, row := range rec.JTA {
-		attrs := attributesFromRecording(row.Text)
+	rows := 0
+	for _, row := range rec.Placement {
+		if row.Class != "Rules" {
+			continue
+		}
+		rows++
+		if row.Attribute == nil {
+			t.Fatalf("%s has no recorded attribute", row.Method)
+		}
+		attrs := attributesFromRecording(*row.Attribute)
 		if attrs.Propagation != row.Propagation {
-			t.Errorf("%s: propagation %d, recording %d (%s)", row.Method, attrs.Propagation, row.Propagation, row.Text)
+			t.Errorf("%s: propagation %d, recording %d (%s)", row.Method, attrs.Propagation, row.Propagation, *row.Attribute)
 		}
 		for name, want := range row.Rollback {
 			ex := thrown[name]
@@ -59,21 +74,12 @@ func TestJakartaTransactionalMatchesSpring(t *testing.T) {
 				t.Fatalf("no throwable for %s", name)
 			}
 			if got := attrs.RollbackOn(ex); got != want {
-				t.Errorf("%s %s: rollback %v, Spring %v (%s)", row.Method, name, got, want, row.Text)
-			}
-			if row.Method == "plain" && name == "java.lang.RuntimeException" {
-				plainRuntime = want
+				t.Errorf("%s %s: rollback %v, Spring %v (%s)", row.Method, name, got, want, *row.Attribute)
 			}
 		}
 	}
-	// A transaction that commits where Spring rolls back: the default
-	// annotation rolls a RuntimeException back. Reporting a commit is
-	// the fault, and the comparison above is what catches it.
-	if !plainRuntime {
-		t.Fatal("the recording does not roll a runtime exception back")
-	}
-	if !rollbackFault(false, true) {
-		t.Fatal("a commit where Spring rolls back was not caught")
+	if rows < 10 {
+		t.Fatalf("only %d recorded Rules methods", rows)
 	}
 }
 
@@ -101,5 +107,3 @@ var propagationByName = map[string]int32{
 	"PROPAGATION_NEVER":         PropagationNever,
 	"PROPAGATION_NESTED":        PropagationNested,
 }
-
-func rollbackFault(got, springRollsBack bool) bool { return got != springRollsBack }

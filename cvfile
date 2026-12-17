@@ -78,6 +78,15 @@ jdbcBoot ?= 3.5.16
     go test -count=1 ./rt/jdbc/... ./rt/tx/...
     JAGO_JDBC_BOOT_LINE=4.2 go test -count=1 ./rt/jdbc/... ./rt/tx/...
 
+# The T29.2 facts (rt/jdbc/testdata/t29record/recorded.json): where Spring
+# finds jakarta.transaction.Transactional, Spring Data's Sort and PageImpl,
+# the application's Jackson mapper on its JAXB-annotated Vet, and Tomcat's
+# sendRedirect, recorded from the census's spring-petclinic-rest class path
+# (JAGO_INPUTS names the census). Loopback only. Re-record, then run
+# jdbc-test and gen-test: their tests compare against this file.
+!t29-record [pool: default]:
+    GOWORK=off go run ./rt/jdbc/testdata/t29record/driver
+
 # rt/security (owned by the security pack maker). security-record boots
 # real Spring once per configuration: about two minutes.
 !security-test:

@@ -66,9 +66,9 @@ const (
 )
 
 // advisedIn finds the methods of a closure that Spring proxies:
-// @Transactional (Spring's or JTA's, on the method or, for public
-// methods, the class) and, under @EnableMethodSecurity, the security
-// annotations merged with the class's.
+// @Transactional (Spring's or JTA's, as txAttributesOf places them) and,
+// under @EnableMethodSecurity, the public methods' security annotations
+// merged with the class's.
 func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.AdvisedMethod {
 	var out []gen.AdvisedMethod
 	for _, key := range methods {
@@ -85,58 +85,26 @@ func advisedIn(ix *spring.Index, methods []string, methodSecurity bool) []gen.Ad
 				m = cm
 			}
 		}
-		if m == nil || name == "<init>" || name == "<clinit>" || m.Access&classfile.AccStatic != 0 || m.Access&classfile.AccPublic == 0 || m.Access&(classfile.AccSynthetic|classfile.AccBridge) != 0 {
+		if m == nil || name == "<init>" || name == "<clinit>" || m.Access&classfile.AccStatic != 0 || m.Access&(classfile.AccSynthetic|classfile.AccBridge) != 0 {
 			continue
 		}
-		anns := ix.MethodAnnotations(class, m)
-		classAnns := ix.ClassAnnotations(class)
-		adv := gen.AdvisedMethod{Key: key}
-		tx := ix.Find(anns, annTransactional)
-		if tx == nil {
-			tx = ix.Find(classAnns, annTransactional)
-		}
-		jta := ix.Find(anns, annJtaTransactional)
-		if jta == nil {
-			jta = ix.Find(classAnns, annJtaTransactional)
-		}
 		method := strings.ReplaceAll(class, "/", ".") + "." + name
-		switch {
-		case tx != nil:
-			at := tx.Attrs
-			t := &gen.TxAttributes{Method: method, ReadOnly: at.Bool("readOnly")}
-			if e := at.Enums("propagation"); len(e) > 0 {
-				t.Propagation = e[0]
+		adv := gen.AdvisedMethod{Key: key}
+		// A CGLIB proxy intercepts every method it can override: public,
+		// protected and package-private, not private (recorded:
+		// rt/jdbc/testdata/t29record, "proxied"). Spring Boot builds the
+		// attribute source with publicMethodsOnly=false.
+		if m.Access&classfile.AccPrivate == 0 {
+			adv.Tx = txAttributesOf(ix, class, m, method)
+		}
+		classAnns := ix.ClassAnnotations(class)
+		anns := ix.MethodAnnotations(class, m)
+		if m.Access&classfile.AccPublic == 0 {
+			// Method security is modelled for public methods only.
+			if adv.Tx != nil {
+				out = append(out, adv)
 			}
-			if e := at.Enums("isolation"); len(e) > 0 {
-				t.Isolation = e[0]
-			}
-			if v, ok := at["timeout"].(int32); ok && v > 0 {
-				t.Timeout = int(v)
-			}
-			for _, c := range at.Classes("rollbackFor") {
-				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			for _, c := range at.Classes("noRollbackFor") {
-				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			t.RollbackForClassName = at.Strings("rollbackForClassName")
-			t.NoRollbackForClassName = at.Strings("noRollbackForClassName")
-			adv.Tx = t
-		case jta != nil:
-			// Spring's JtaTransactionAnnotationParser: the value is the
-			// propagation (TxType), rollbackOn and dontRollbackOn the
-			// rules.
-			t := &gen.TxAttributes{Method: method}
-			if e := jta.Attrs.Enums("value"); len(e) > 0 {
-				t.Propagation = e[0]
-			}
-			for _, c := range jta.Attrs.Classes("rollbackOn") {
-				t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			for _, c := range jta.Attrs.Classes("dontRollbackOn") {
-				t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
-			}
-			adv.Tx = t
+			continue
 		}
 		if methodSecurity {
 			r := &gen.SecurityRule{Method: method, BeanClasses: map[string]string{}}
@@ -908,4 +876,99 @@ func validatedClasses(vd *web.ValidationDump, roots []string) map[string]bool {
 		}
 	}
 	return reach
+}
+
+// txAttributesOf is Spring's AnnotationTransactionAttributeSource for a
+// method of class, nil when none applies. Spring tries the method, then
+// the class; at each, its own @Transactional is read before
+// jakarta.transaction.Transactional, so a JTA annotation on the method
+// beats Spring's on the class, and Spring's beats JTA's on the same
+// element (recorded: rt/jdbc/testdata/t29record, "placement").
+//
+// Spring's parser finds its annotation on the method, a method it
+// overrides in a superclass or an interface, and on the class, its
+// interfaces and superclasses. The JTA parser reads only what the
+// method itself declares, and on the class the class and its
+// superclasses (the annotation is @Inherited), not interfaces.
+func txAttributesOf(ix *spring.Index, class string, m *classfile.Member, method string) *gen.TxAttributes {
+	if a := ix.Find(ix.MethodAnnotations(class, m), annTransactional); a != nil {
+		return springTxAttributes(method, a)
+	}
+	if a := ix.Find(m.Annotations, annJtaTransactional); a != nil {
+		return jtaTxAttributes(method, a)
+	}
+	if a := ix.Find(springClassAnnotations(ix, class), annTransactional); a != nil {
+		return springTxAttributes(method, a)
+	}
+	if a := ix.Find(ix.ClassAnnotations(class), annJtaTransactional); a != nil {
+		return jtaTxAttributes(method, a)
+	}
+	return nil
+}
+
+// springClassAnnotations are the annotations Spring's find semantics
+// see on a class: its own, then its interfaces' (and theirs), then its
+// superclass's.
+func springClassAnnotations(ix *spring.Index, class string) []*classfile.Annotation {
+	var out []*classfile.Annotation
+	seen := map[string]bool{}
+	var walk func(name string)
+	walk = func(name string) {
+		e, ok := ix.App.Classes[name]
+		if !ok || seen[name] {
+			return
+		}
+		seen[name] = true
+		out = append(out, e.Class.Annotations...)
+		for _, i := range e.Class.Interfaces {
+			walk(i)
+		}
+		if e.Class.Super != "" {
+			walk(e.Class.Super)
+		}
+	}
+	walk(class)
+	return out
+}
+
+// springTxAttributes are Spring's @Transactional attributes.
+func springTxAttributes(method string, tx *spring.Merged) *gen.TxAttributes {
+	at := tx.Attrs
+	t := &gen.TxAttributes{Method: method, ReadOnly: at.Bool("readOnly")}
+	if e := at.Enums("propagation"); len(e) > 0 {
+		t.Propagation = e[0]
+	}
+	if e := at.Enums("isolation"); len(e) > 0 {
+		t.Isolation = e[0]
+	}
+	if v, ok := at["timeout"].(int32); ok && v > 0 {
+		t.Timeout = int(v)
+	}
+	for _, c := range at.Classes("rollbackFor") {
+		t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	for _, c := range at.Classes("noRollbackFor") {
+		t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	t.RollbackForClassName = at.Strings("rollbackForClassName")
+	t.NoRollbackForClassName = at.Strings("noRollbackForClassName")
+	return t
+}
+
+// jtaTxAttributes are Spring's reading of jakarta.transaction.Transactional
+// (JtaTransactionAnnotationParser): value is the propagation (a TxType,
+// which has no NESTED), rollbackOn the rollback rules and dontRollbackOn
+// the exceptions that do not roll back.
+func jtaTxAttributes(method string, jta *spring.Merged) *gen.TxAttributes {
+	t := &gen.TxAttributes{Method: method}
+	if e := jta.Attrs.Enums("value"); len(e) > 0 {
+		t.Propagation = e[0]
+	}
+	for _, c := range jta.Attrs.Classes("rollbackOn") {
+		t.RollbackFor = append(t.RollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	for _, c := range jta.Attrs.Classes("dontRollbackOn") {
+		t.NoRollbackFor = append(t.NoRollbackFor, strings.ReplaceAll(c, "/", "."))
+	}
+	return t
 }

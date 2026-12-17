@@ -51,11 +51,14 @@ Fixes are in progress for the next release.
 
 ## A copied binary
 
-Check the checksum before the copy is executed. A failed checksum
-must not run it:
+Copy `jago`, `jago.sha256`, `jago.rev`, and the reference reports
+`docs/try/petclinic.txt` and `docs/try/fact.txt` into the same folder.
+Check the checksum before the copy is executed, then check that
+`--version` prints the revision in `jago.rev`. A failed checksum does
+not run the binary:
 
 ```sh
-shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version
+shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version | grep -F "$(cat jago.rev)"
 ```
 
 ## Check it against the reference reports

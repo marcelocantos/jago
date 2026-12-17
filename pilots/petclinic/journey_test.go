@@ -176,13 +176,13 @@ func TestStandaloneJPA(t *testing.T) {
 					{"wide", "ps.SetLong(1, value)", "ps.SetLong(1, int64(int32(value)))", "wide", "sql"},
 					{"bool", "ps.SetBoolean(1, value)", "ps.SetBoolean(1, !value)", "status", "sql"},
 					{"path", "arg = web.PathVariable(c, &param, conv)", "arg = web.PathVariable(c, &param, conv); if p.Type==\"java.lang.Integer\" { *arg.(*int32)++ }", "lookup", "sql"},
-					{"optional", "respond(w, http.StatusNotFound, nil)", "respond(w, 200, nil)", "lookup", "http"},
+					{"optional", "respond(w, http.StatusNotFound, nil, nil)", "respond(w, 200, nil, nil)", "lookup", "http"},
 					{"typed", "scalar = rs.GetLong(index)", "scalar = int32(rs.GetLong(index))", "wide", "http"},
 					{"identity", "if s.roots[id] == nil {", "if true {", "identity", "sql"},
 					{"lazy", "s.load([]int32{id})", "if false { s.load([]int32{id}) }", "identity", "sql"},
 					{"argument", "ids[i] = args[index].(int32)", "ids[i] = args[len(args)-1-index].(int32)", "identity", "sql"},
 					{"rollback", "r.tm.Rollback(th, status)", "r.tm.Commit(th, status)", "identity", "tx"},
-					{"missingrow", "respond(w, r.Service.MissingStatus, nil)", "respond(w, 500, nil)", "identity", "http"},
+					{"missingrow", "respond(w, r.Service.MissingStatus, nil, nil)", "respond(w, 500, nil, nil)", "identity", "http"},
 					{"outer", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "identity", "tx"},
 				}
 			} else {

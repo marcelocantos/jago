@@ -35,7 +35,11 @@ observes the cache through the second request.
   wildcards, quality values, suffixes and two different 406 responses.
   GET /, GET /owners/find, GET /owners/new and GET /oups exercise the
   shared Thymeleaf layout, form initialization and error handling.
-  These five handlers need no upstream. The other twelve stay on Java.
+  GET /owners/{ownerId}/edit loads the owner graph (owner, pets and
+  their types, then visits in batches) and fills the form; its cases
+  cover markup, astral and null values, an owner without pets, 21 pets
+  across two visit batches and hex, negative and overflowing ids.
+  These six handlers need no upstream. The other eleven stay on Java.
 * [The roster](catalog/Roster.java) exercises the supported cached
   findAll, eager set, sorted getter and count on the same real schema
   and data. Its XML-annotated wrapper is served only as application/json.
@@ -71,16 +75,21 @@ the error status or transaction mode, misbind a path or Boolean, narrow
 a long bind or result and turn Optional absence into a successful response.
 The original 25 overlays are counted by fixture with the legacy jar set.
 The orders app also loses vendor JSON negotiation in a separate replay.
-Ten clinic overlays target JAXB markup, writer selection, cache reuse,
-batching, links, translations, a field, a form action and error dispatch.
+Seventeen clinic overlays target JAXB markup, writer selection, cache
+reuse, batching, links, translations, a field, a form action, error
+dispatch, and for the owner graph the visit bind order, batch size,
+read-only transaction, missing owner, error view, value escaping and
+null values. A separate check seeds a trailing newline in JSON bodies,
+which only Content-Length can show, and every declared overlay must be
+shown to have replayed.
 Each must produce a difference on the intended channel. Exit 2 never
 counts. No overlay changes a generated file.
 
 ## Trying the read lane separately
 
 Regenerate any unversioned witness with the current compiler. The
-loader requires schema 1 because the old facts predate callback and
-configuration checks. The witness starts application code. Use only a trusted local jar whose
+loader requires schema 2 because older facts predate callback,
+configuration, escape and graph facts. The witness starts application code. Use only a trusted local jar whose
 startup dependencies are isolated. The script assigns a loopback port,
 a private database and the profile selected by the caller. The current witness supports
 Spring Data JPA 4.2.0, Hibernate 7.4.15.Final, Spring JDBC 7.1.0 and

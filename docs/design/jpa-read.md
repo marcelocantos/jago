@@ -248,8 +248,8 @@ page request and sort. A mix-in or unsupported serializer is a blocker.
 
 ### Spring MVC discovery and the original clinic
 
-The current compiler closes five of the original 17 operations with a
-fresh schema 1 PostgreSQL witness. The previous unversioned format
+The current compiler closes six of the original 17 operations with a
+fresh schema 2 PostgreSQL witness. The previous unversioned format
 cannot establish the MVC discovery rules. Regenerate it for the same jar
 and configuration. A matching jar digest alone cannot recover missing facts.
 
@@ -280,10 +280,73 @@ and configuration. A matching jar digest alone cannot recover missing facts.
   to the application error page when only HTML is acceptable. Invalid
   page ranges and unhandled read failures use Boot error dispatch.
 
-The remaining seven GETs require a populated model or a paged list.
+GET /owners/{ownerId}/edit now converts too (see below). The remaining
+six GETs require loops over a populated model, a paged list or select
+options.
 An ID lookup can select a parent and its ordered children in one join
 and still issue a separate ordered read for each child's collection.
 A plan that drops those reads because the form only displays scalar
 fields would give the wrong SQL. The five POSTs also require binding,
-validation, mutation, flush and redirect or flash semantics. All twelve
+validation, mutation, flush and redirect or flash semantics. All eleven
 remain blocked. The pilot checks the count through both try and build.
+
+### Entity graphs, measured escapes and configuration (🎯T29.3)
+
+Schema 2 of the witness adds what the owner edit form and the first
+review of this lane needed. An older witness is refused with a request
+to regenerate it.
+
+* **Graph routes.** A view whose only model attribute comes from a
+  `@ModelAttribute` factory of the form
+  `repo.findById(id).orElseThrow(() -> new IllegalArgumentException(...))`
+  is admitted when the path variable, the lambda's bytecode, the
+  repository (Spring Data's own `findById`, read-only transaction, no
+  cache) and the entity graph are recognised. GraphRead walks
+  Hibernate's built metamodel under an annotation allowlist: an eager
+  `List` bag of children ordered by one column, each child's optional
+  eager many-to-one, and one eager ordered `Set` below the children.
+  Aliases come from the attribute mappings' own SQL alias stems. The Go
+  side derives the root join, the single-key and `= any (?)` batch
+  statements from those facts alone, never from a recording; batch keys
+  follow the existing last-loaded-first rule. A missing row is Boot's 500
+  error page; an unconvertible id is its 400 page, both compiled from the
+  application's error view. Closure walks the factory, the repository
+  call and every graph entity.
+* **Form value slots.** Spring's `th:field` escapes with
+  `HtmlUtils.htmlEscape` (named HTML 4 entities) where `th:text` uses
+  Thymeleaf's own table, so no table is assumed: the witness renders every
+  BMP character and one astral sample through the real template and keeps
+  the table per slot, then verifies it with nulls and a mixed sample.
+* **JSON bytes.** The witness records the written form of every character
+  through the app's own mapper and the UTF-8 generator HTTP uses. Go
+  writes compact JSON from that table with no trailing newline. Jackson 3
+  writes U+2028, U+2029 and astral characters raw; Jackson 2.21 writes
+  astral characters as upper-case surrogate escapes. The oracle compares
+  JSON as values, so the clinic journey compares Content-Length on both
+  stands for an escape-heavy case and seeds a trailing newline to show it
+  is caught. Key order is still not byte-checked: Go writes sorted keys,
+  which Jackson 3's default alphabetical order matches.
+* **Configuration is default-deny.** Any key that Boot's own
+  `spring-configuration-metadata.json` on the app's class path binds,
+  from any property source including relaxed environment variables, must
+  be one the read lane honours or has shown cannot change a converted
+  answer, at the value it needs. Hibernate's merged settings
+  (`ConfigurationService`, which includes a classpath
+  `hibernate.properties` and system properties) are judged the same way.
+  Each allowed entry carries its reason in `ReadContract`.
+* **Locale.** `?lang=` values go through a port of Spring 7.1's
+  `StringUtils.parseLocale`, the `Locale` constructor and
+  `toLanguageTag`, pinned to 64 answers recorded from the JVM. A value
+  the JVM keeps as a BCP 47 extension, private use or legacy tag is
+  answered with a 500 and a log line; that is a known divergence. A locale
+  without its own bundle reads a measured fallback bundle, because
+  `ResourceBundle` falls back to the JVM's default locale before the base
+  bundle.
+* **JVM defaults.** The witness records the default locale, zone and
+  charset it ran under; the oracle's reference JVM runs on the same host.
+  The generated binary logs them at startup as what its evidence covers.
+  A deployment JVM with other defaults is outside that evidence.
+* **Flash attributes.** Views that read `${message}` or `${error}` from a
+  redirect's flash map render them absent on a GET. A flash set by a POST
+  that stays on Java does not cross to a GET served by Go; mixed-lane
+  deployments must keep such pairs together.

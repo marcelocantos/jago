@@ -5,7 +5,7 @@ brew install marcelocantos/tap/jago
 jago --version
 ```
 
-`--version` prints `jago 0.4.0` and the git revision.
+`--version` prints the installed Jago version and its Git revision.
 
 ## First command for a work jar
 

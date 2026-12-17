@@ -139,6 +139,7 @@ type operationView struct {
 	ConfigurationDependent     bool          `json:"configuration_dependent,omitempty"`
 	Verdict                    string        `json:"verdict,omitempty"`
 	First                      *blockerView  `json:"first_blocker,omitempty"`
+	ScopeNotes                 []string      `json:"scope_notes,omitempty"`
 	ControllerCallbackBlockers []blockerView `json:"controller_callback_blockers,omitempty"`
 	Blockers                   []blockerView `json:"blockers"`
 }
@@ -292,7 +293,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		view := operationView{
 			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
 			Line: methodLine(app, op.Class, op.Method), Claim: "static",
-			Blockers: []blockerView{},
+			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes,
 		}
 		for _, problem := range res.Unreadable() {
 			gaps = append(gaps, Gap{Stage: stageClosure, Subject: op.Name, Reason: problem})
@@ -497,10 +498,14 @@ func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string
 	if why := annotWhy(ix, ix.ClassAnnotations(op.Class)); why != "" {
 		parts = append(parts, "class "+why)
 	}
-	if m := methodMember(app, op.Class, op.Method); m != nil {
-		if why := annotWhy(ix, ix.MethodAnnotations(op.Class, m)); why != "" {
-			parts = append(parts, "method "+why)
+	anns := op.HandlerAnnotations()
+	if op.Kind != "http" {
+		if m := methodMember(app, op.Class, op.Method); m != nil {
+			anns = ix.MethodAnnotations(op.Class, m)
 		}
+	}
+	if why := annotWhy(ix, anns); why != "" {
+		parts = append(parts, "method "+why)
 	}
 	return strings.Join(parts, "; ")
 }
@@ -876,6 +881,9 @@ func renderTry(rep *tryReport) string {
 	fmt.Fprintf(&b, "Closure claims are static: they come from the class files in the jar, not from a boot.\n")
 	if rep.Totals.Unconfirmed > 0 {
 		fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
+		for _, reason := range rep.ExternalConfiguration {
+			fmt.Fprintf(&b, "  External configuration: %s\n", reason)
+		}
 	}
 	if len(rep.Operations) == 0 {
 		fmt.Fprintf(&b, "0 operations. The analysis completed; this service declares none that jago recognises.\n")
@@ -896,6 +904,9 @@ func renderTry(rep *tryReport) string {
 		b.WriteByte('\n')
 		if op.ConfigurationDependent {
 			b.WriteString("  configuration-dependent: see unknowns\n")
+		}
+		for _, note := range op.ScopeNotes {
+			fmt.Fprintf(&b, "  scope: %s\n", note)
 		}
 		if op.First != nil {
 			fmt.Fprintf(&b, "  first: %s\n", op.First.Plain)

@@ -51,8 +51,12 @@ type Operation struct {
 	Headers    []string `json:"headers,omitempty"`
 	// Body reports whether the handler's return value is the response
 	// body (@ResponseBody or @RestController) and not a view name.
-	Body bool `json:"response_body,omitempty"`
+	Body               bool `json:"response_body,omitempty"`
+	handlerAnnotations []*classfile.Annotation
 }
+
+// HandlerAnnotations includes the declarations Spring merges for an HTTP handler.
+func (op Operation) HandlerAnnotations() []*classfile.Annotation { return op.handlerAnnotations }
 
 // Operations lists every entry point declared by the application's
 // own classes, sorted by name.
@@ -102,14 +106,24 @@ func (ix *Index) Operations() []Operation {
 			}
 		}
 
-		for _, m := range ix.declaredAndInherited(name) {
+		methods := ix.declaredAndInherited(name)
+		var mappings httpHandlers
+		if isController {
+			mappings = ix.httpHandlerMethods(name, methods)
+		}
+		for _, m := range methods {
 			anns := ix.MethodAnnotations(name, m)
 			handler := m.Name + m.Descriptor
 			if isController {
 				// A method that carries two mapping annotations gets one
 				// mapping: Spring takes the first and logs the other.
-				if all := ix.FindAll(anns, AnnRequestMapping); len(all) > 0 {
-					out = append(out, ix.httpOperations(name, handler, classMapping, all[0], classBody || ix.Has(anns, AnnResponseBody))...)
+				mapped := mappings.annotations[m]
+				if mapping := ix.Find(mapped, AnnRequestMapping); mapping != nil {
+					routes := ix.httpOperations(name, handler, classMapping, mapping, classBody || ix.Has(mapped, AnnResponseBody))
+					for i := range routes {
+						routes[i].handlerAnnotations = mapped
+					}
+					out = append(out, routes...)
 				}
 			}
 			for handlerAnn, listener := range classListener {

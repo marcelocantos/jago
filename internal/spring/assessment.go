@@ -79,10 +79,8 @@ func (a ScanAttestation) attestHTTP(ix *Index, op Operation) RegistrationAttesta
 			return RegistrationAttestation{}
 		}
 	}
-	for _, m := range ix.declaredAndInherited(op.Class) {
-		if m.Name+m.Descriptor == op.Method && ix.Has(ix.MethodAnnotations(op.Class, m), annConditional) {
-			return RegistrationAttestation{}
-		}
+	if ix.Has(op.HandlerAnnotations(), annConditional) {
+		return RegistrationAttestation{}
 	}
 	for _, ann := range c.Annotations {
 		if ann.Visible && ix.Has([]*classfile.Annotation{ann}, AnnComponent) {
@@ -271,7 +269,9 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 		}
 		visit(name, "application discovery", false)
 		if ix.Has(ix.controllerTypeAnnotations(name), AnnController) {
-			for _, method := range ix.declaredAndInherited(name) {
+			methods := ix.declaredAndInherited(name)
+			problems = append(problems, ix.httpHandlerMethods(name, methods).unresolved...)
+			for _, method := range methods {
 				for _, ref := range classfile.DescriptorClasses(method.Descriptor) {
 					if absent[ref] || ix.App.Classes[ref] == nil && !classfile.IsPlatformType(ref) {
 						problems = append(problems, ref+" needed by controller method "+name+"."+method.Name+" is missing")

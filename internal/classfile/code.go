@@ -29,6 +29,9 @@ type Code struct {
 	// without treating an instruction-reference list as the body.
 	opcodes [6]byte
 	opcount uint8
+	// forward tracks straight-line parameter loads, casts, one call and
+	// a return, the body shape used by compiler-generated bridges.
+	forward bool
 
 	// typeAnnotations holds the body's type annotations until the
 	// member takes them over.
@@ -40,6 +43,9 @@ func (c *Code) MatchesOpcodes(ops ...byte) bool {
 	return c.Err == nil && int(c.opcount) == len(ops) &&
 		len(ops) < len(c.opcodes) && slices.Equal(c.opcodes[:len(ops)], ops)
 }
+
+// IsForwardingBody identifies the bytecode shape of a simple bridge.
+func (c *Code) IsForwardingBody() bool { return c.Err == nil && c.forward }
 
 // Ref is one referring instruction.
 type Ref struct {
@@ -62,6 +68,9 @@ type Ref struct {
 	Recv any
 	Args []any
 }
+
+// NewObject identifies the allocation type of an observed new value.
+type NewObject struct{ Class string }
 
 // Null is the known value of aconst_null.
 type Null struct{}
@@ -170,8 +179,20 @@ func (c *Class) code(r *reader) *Code {
 		return lines[i-1].line
 	}
 
-	// Pass 1: branch targets.
+	// Pass 1: branch targets and the small compiler-bridge instruction set.
+	out.forward = len(out.Handlers) == 0
+	calls, returns := 0, 0
 	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		switch {
+		case op >= 0x15 && op <= 0x2d, op == OpCheckcast:
+		case op == OpInvokevirtual || op == OpInvokespecial || op == OpInvokeinterface:
+			calls++
+		case op >= 0xac && op <= 0xb1:
+			returns++
+			out.forward = out.forward && pc == len(bc)-1
+		default:
+			out.forward = false
+		}
 		if int(out.opcount) < len(out.opcodes) {
 			out.opcodes[out.opcount] = op
 			out.opcount++
@@ -202,6 +223,8 @@ func (c *Class) code(r *reader) *Code {
 		out.Err = err
 		return out
 	}
+
+	out.forward = out.forward && calls == 1 && returns == 1
 
 	// Pass 2: symbolic stack, references, digest.
 	st := &symStack{}
@@ -413,7 +436,7 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xbb:
 			ref.Class = c.className(u2(operand))
 			emit = true
-			st.push(sval{})
+			st.push(sval{c: NewObject{Class: ref.Class}})
 		case op == 0xbc:
 			st.pop()
 			st.push(sval{})

@@ -21,6 +21,7 @@ const (
 	springImports      = "META-INF/spring/"
 	springApplication  = "org/springframework/boot/SpringApplication"
 	classLoaderFactory = "java/lang/ClassLoader"
+	webMVCConfigurer   = "org/springframework/web/servlet/config/annotation/WebMvcConfigurer"
 )
 
 // ControllerCallback names hooks invoked by MVC outside the handler's
@@ -368,6 +369,9 @@ func (c *registrationChannels) beanRegistrations() []string {
 			continue
 		}
 		cl := ix.App.Classes[name].Class
+		for _, method := range ix.unsupportedMVCCallbacks(name) {
+			add(name, name+"."+method, "WebMvcConfigurer override can change route registration")
+		}
 		anns := ix.ClassAnnotations(name)
 		if cl.Access&classfile.AccEnum != 0 && ix.Has(anns, AnnController) {
 			gaps = append(gaps, name+": enum controller registration is unsupported")
@@ -389,6 +393,28 @@ func (c *registrationChannels) beanRegistrations() []string {
 				for _, product := range classfile.DescriptorClasses(desc) {
 					if kind := c.handlerType(product); kind != "" {
 						add(name, member, "@Bean returns "+product+" ("+kind+")")
+					}
+					if ix.IsA(product, webMVCConfigurer) {
+						if product == webMVCConfigurer {
+							known := false
+							if m.Code != nil {
+								for _, r := range m.Code.Refs {
+									if r.Op == classfile.OpNew && ix.IsA(r.Class, webMVCConfigurer) {
+										known = true
+										for _, callback := range ix.unsupportedMVCCallbacks(r.Class) {
+											add(name, member, "@Bean installs a WebMvcConfigurer with "+callback)
+										}
+									}
+								}
+							}
+							if !known {
+								add(name, member, "@Bean WebMvcConfigurer implementation is unresolved")
+							}
+						} else {
+							for _, callback := range ix.unsupportedMVCCallbacks(product) {
+								add(name, member, "@Bean installs a WebMvcConfigurer with "+callback)
+							}
+						}
 					}
 					for _, hook := range registrationHooks {
 						if ix.IsA(product, hook) {
@@ -412,10 +438,6 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if m.Code == nil {
 				continue
 			}
-			if (m.Name == "addViewControllers" || m.Name == "configurePathMatch" && !onlyTrailingSlashMatch(m)) &&
-				ix.IsA(name, "org/springframework/web/servlet/config/annotation/WebMvcConfigurer") {
-				add(name, member, "configures route registration in code")
-			}
 			for _, ref := range m.Code.Refs {
 				switch owner := ref.Member.Owner; {
 				case owner == "org/springframework/web/servlet/function/RouterFunctions" ||
@@ -438,6 +460,54 @@ func (c *registrationChannels) beanRegistrations() []string {
 		}
 	}
 	return gaps
+}
+
+// Only these extension methods have assessment rules that preserve the
+// named route inventory. Every other override requires JVM registration
+// evidence, including methods introduced by a newer Spring interface.
+func (ix *Index) unsupportedMVCCallbacks(class string) []string {
+	if !ix.IsA(class, webMVCConfigurer) || class == webMVCConfigurer {
+		return nil
+	}
+	iface := ix.App.Classes[webMVCConfigurer]
+	if iface == nil {
+		return nil // discovery reports the missing interface
+	}
+	declared := map[string]*classfile.Member{}
+	for _, method := range iface.Class.Methods {
+		declared[method.Name+method.Descriptor] = method
+	}
+	var unsupported []string
+	seen := map[string]bool{}
+	for _, name := range append([]string{class}, ix.Supers(class)...) {
+		entry := ix.App.Classes[name]
+		if entry == nil || name == webMVCConfigurer {
+			continue
+		}
+		// An erased bridge can be the actual override of an interface
+		// slot even when the user-declared return type is more specific.
+		for _, method := range entry.Class.Methods {
+			signature := method.Name + method.Descriptor
+			if declared[signature] == nil || seen[signature] ||
+				method.Access&(classfile.AccAbstract|classfile.AccStatic|classfile.AccPrivate) != 0 {
+				continue
+			}
+			seen[signature] = true
+			switch signature {
+			case "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+				"addFormatters(Lorg/springframework/format/FormatterRegistry;)V",
+				"addArgumentResolvers(Ljava/util/List;)V",
+				"addReturnValueHandlers(Ljava/util/List;)V":
+				continue
+			case "configurePathMatch(Lorg/springframework/web/servlet/config/annotation/PathMatchConfigurer;)V":
+				if method.Code != nil && onlyTrailingSlashMatch(method) {
+					continue
+				}
+			}
+			unsupported = append(unsupported, method.Name)
+		}
+	}
+	return unsupported
 }
 
 // Matching the trailing-slash spelling does not change the declared

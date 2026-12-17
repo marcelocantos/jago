@@ -5,9 +5,12 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -85,24 +88,26 @@ type tryOptions struct {
 
 // tryReport is version 1 of the assessment.
 type tryReport struct {
-	Version         int             `json:"version"`
-	Tool            string          `json:"tool"`
-	Revision        string          `json:"revision"`
-	Input           string          `json:"input"`
-	Kind            string          `json:"kind"`
-	Status          string          `json:"status"` // complete or incomplete
-	Static          bool            `json:"static"`
-	Network         bool            `json:"network"`
-	Diagnostic      string          `json:"diagnostic,omitempty"`
-	Build           buildInfo       `json:"build"`
-	Preflight       preflightInfo   `json:"preflight"`
-	Operations      []operationView `json:"operations"`
-	Shared          []sharedView    `json:"shared_blockers"`
-	Unknowns        []unknownView   `json:"unknowns"`
-	UnknownsChecked unknownsChecked `json:"unknowns_checked"`
-	Sweep           *sweepNote      `json:"sweep,omitempty"`
-	Totals          tryTotals       `json:"totals"`
-	Analyses        []string        `json:"analyses"`
+	Version          int             `json:"version"`
+	Tool             string          `json:"tool"`
+	Revision         string          `json:"revision"`
+	Input            string          `json:"input"`
+	Kind             string          `json:"kind"`
+	Status           string          `json:"status"` // complete or incomplete
+	Static           bool            `json:"static"`
+	Network          bool            `json:"network"`
+	NetworkPermitted bool            `json:"network_permitted,omitempty"`
+	Diagnostic       string          `json:"diagnostic,omitempty"`
+	Gaps             []Gap           `json:"gaps,omitempty"`
+	Build            buildInfo       `json:"build"`
+	Preflight        preflightInfo   `json:"preflight"`
+	Operations       []operationView `json:"operations"`
+	Shared           []sharedView    `json:"shared_blockers"`
+	Unknowns         []unknownView   `json:"unknowns"`
+	UnknownsChecked  unknownsChecked `json:"unknowns_checked"`
+	Sweep            *sweepNote      `json:"sweep,omitempty"`
+	Totals           tryTotals       `json:"totals"`
+	Analyses         []string        `json:"analyses"`
 }
 
 type buildInfo struct {
@@ -131,6 +136,7 @@ type operationView struct {
 	WouldConvert           bool          `json:"would_convert"`
 	Claim                  string        `json:"claim"`
 	ConfigurationDependent bool          `json:"configuration_dependent,omitempty"`
+	Verdict                string        `json:"verdict,omitempty"`
 	First                  *blockerView  `json:"first_blocker,omitempty"`
 	Blockers               []blockerView `json:"blockers"`
 }
@@ -226,40 +232,46 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		if err := fillReport(rep, opt.Path); err != nil {
-			rep.Status = "incomplete"
-			rep.Diagnostic = err.Error()
-			return rep, err
-		}
-		return rep, nil
-	}
-	rep := newReport(opt.Path, kindExecutable)
-	if err := fillReport(rep, opt.Path); err != nil {
-		rep.Status = "incomplete"
-		rep.Diagnostic = err.Error()
+		err := fillReport(rep, opt.Path)
 		return rep, err
 	}
-	return rep, nil
+	rep := newReport(opt.Path, kindExecutable)
+	err = fillReport(rep, opt.Path)
+	return rep, err
 }
 
 func fillReport(rep *tryReport, jar string) error {
 	app, err := appjar.Load(jar, nil)
 	if err != nil {
-		return err
+		rep.Analyses = []string{}
+		return finishReport(rep, loadGaps(err))
 	}
+	var gaps []Gap
+	gaps = append(gaps, applicationGaps(app)...)
 	cat, err := packs.LoadCatalog()
 	if err != nil {
-		return err
+		rep.Analyses = []string{}
+		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
 	model, err := packs.LoadModel()
 	if err != nil {
-		return err
+		rep.Analyses = []string{}
+		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
 	sw := sweep.Run(app, cat, model)
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
+	gaps = append(gaps, sweepGaps(sw)...)
 	an := closure.New(app, cat, model)
 	ix := an.Ix
-	ops := ix.Operations()
+	pkgs, ownGaps := ownership(app, ix)
+	gaps = append(gaps, ownGaps...)
+	var ops []spring.Operation
+	for _, op := range ix.Operations() {
+		if len(pkgs) > 0 && !ownedOperation(op.Class, pkgs) {
+			continue
+		}
+		ops = append(ops, op)
+	}
 	shared := map[string]*sharedView{}
 	var order []string
 	for _, op := range ops {
@@ -278,13 +290,13 @@ func fillReport(rep *tryReport, jar string) error {
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
+		if u, ok := placeholderUnknown(op); ok {
+			view.ConfigurationDependent = true
+			view.WouldConvert = false
+			rep.Unknowns = append(rep.Unknowns, u)
+			rep.UnknownsChecked.ConfigurationDependent++
+		}
 		switch op.Kind {
-		case "scheduled":
-			rep.Unknowns = append(rep.Unknowns, unknownView{
-				Kind: "scheduled", Name: op.Name, Class: op.Class,
-				Detail: "Found from @Scheduled. Whether it is registered depends on scheduling configuration. No boot was run.",
-			})
-			rep.UnknownsChecked.Scheduled++
 		case "listener":
 			rep.Unknowns = append(rep.Unknowns, unknownView{
 				Kind: "dynamic", Name: op.Name, Class: op.Class,
@@ -316,7 +328,15 @@ func fillReport(rep *tryReport, jar string) error {
 		}
 		rep.Operations = append(rep.Operations, view)
 	}
+	for _, u := range scheduleUnknowns(app, sw.ScheduledMethods) {
+		rep.Unknowns = append(rep.Unknowns, u)
+		rep.UnknownsChecked.Scheduled++
+	}
 	for _, u := range dynamicUnknowns(app, ix) {
+		rep.Unknowns = append(rep.Unknowns, u)
+		rep.UnknownsChecked.Dynamic++
+	}
+	for _, u := range dynamicRefUnknowns(app) {
 		rep.Unknowns = append(rep.Unknowns, u)
 		rep.UnknownsChecked.Dynamic++
 	}
@@ -342,8 +362,12 @@ func fillReport(rep *tryReport, jar string) error {
 	rep.Totals.Operations = len(rep.Operations)
 	rep.Totals.SharedBlockers = len(rep.Shared)
 	rep.Totals.Unknowns = len(rep.Unknowns)
-	rep.Status = "complete"
-	return nil
+	for i := range rep.Operations {
+		if rep.Operations[i].ConfigurationDependent {
+			rep.Operations[i].WouldConvert = false
+		}
+	}
+	return finishReport(rep, gaps)
 }
 
 func viewBlocker(b closure.Blocker) blockerView {
@@ -542,6 +566,13 @@ func dynamicReturn(ret string) bool {
 const minBuildFree = 2 << 30
 
 func assessBuild(dir string) (*tryReport, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		rep := newReport(dir, kindSource)
+		rep.Analyses = []string{}
+		return rep, finishReport(rep, []Gap{{Stage: stageBuild, Reason: err.Error()}})
+	}
+	dir = abs
 	rep := newReport(dir, kindSource)
 	rep.Preflight.Required = true
 	problems, tool, jdk, free := preflightBuild(dir)
@@ -556,45 +587,54 @@ func assessBuild(dir string) (*tryReport, error) {
 		rep.Analyses = []string{}
 		return rep, fmt.Errorf("preflight failed")
 	}
+	before := jarHashes(dir)
 	cmd := execCommand(tool.argv[0], tool.argv[1:]...)
 	cmd.Dir = dir
 	var buf bytes.Buffer
 	cmd.Stdout = &buf
 	cmd.Stderr = &buf
 	runErr := cmd.Run()
-	rep.Build.Ran = true
 	rep.Build.Command = strings.Join(tool.argv, " ")
-	rep.Network = true
-	rep.Build.Note = "Ran because --build was set. This executed the project's build and may have used the network. The default does not."
+	var started *exec.ExitError
+	if runErr != nil && !errors.As(runErr, &started) {
+		rep.Build.Ran = false
+		rep.Network = false
+		rep.NetworkPermitted = false
+		rep.Status = "incomplete"
+		rep.Diagnostic = fmt.Sprintf("Build did not start (%s).\n%s", tool.argv[0], runErr)
+		rep.Analyses = []string{}
+		return rep, fmt.Errorf("build did not start")
+	}
+	rep.Build.Ran = true
+	rep.NetworkPermitted = true
+	rep.Network = false
+	rep.Build.Note = "Ran because --build was set. jago did not observe a network call. The build was permitted to use the network; the default path is not."
 	if runErr != nil {
 		rep.Status = "incomplete"
 		rep.Diagnostic = fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40))
 		rep.Analyses = []string{}
 		return rep, fmt.Errorf("build failed")
 	}
-	jars, err := findBootJars(dir)
-	if err != nil || len(jars) == 0 {
+	produced := producedJars(before, jarHashes(dir))
+	switch len(produced) {
+	case 0:
 		rep.Status = "incomplete"
-		msg := "the build finished and produced no Spring Boot executable jar (an archive containing BOOT-INF/)"
-		if err != nil {
-			msg = err.Error()
-		}
-		rep.Diagnostic = msg
+		rep.Diagnostic = "the build finished and no executable jar was new or changed. jago did not pick a pre-existing jar."
 		rep.Analyses = []string{}
-		return rep, fmt.Errorf("%s", msg)
-	}
-	rep.Build.Jar = jars[0]
-	if len(jars) > 1 {
-		rep.Build.Also = jars[1:]
-	}
-	rep.Input = jars[0]
-	rep.Kind = kindExecutable
-	if err := fillReport(rep, jars[0]); err != nil {
+		return rep, fmt.Errorf("no jar produced")
+	case 1:
+		rep.Build.Jar = produced[0]
+	default:
 		rep.Status = "incomplete"
-		rep.Diagnostic = err.Error()
-		return rep, err
+		rep.Diagnostic = "the build changed more than one executable jar; which application to assess is ambiguous:\n" + strings.Join(produced, "\n")
+		rep.Analyses = []string{}
+		rep.Build.Also = produced
+		return rep, fmt.Errorf("ambiguous build output")
 	}
-	return rep, nil
+	rep.Input = rep.Build.Jar
+	rep.Kind = kindExecutable
+	err = fillReport(rep, rep.Build.Jar)
+	return rep, err
 }
 
 type buildTool struct {
@@ -701,7 +741,7 @@ func findBootJars(dir string) ([]string, error) {
 		if !strings.HasSuffix(p, ".jar") || strings.HasSuffix(p, "-sources.jar") || strings.HasSuffix(p, "-javadoc.jar") || strings.Contains(p, "-plain.jar") {
 			return nil
 		}
-		slash := filepath.ToSlash(p)
+		slash := "/" + filepath.ToSlash(p)
 		if !strings.Contains(slash, "/target/") && !strings.Contains(slash, "/build/libs/") {
 			return nil
 		}
@@ -725,6 +765,37 @@ func findBootJars(dir string) ([]string, error) {
 		out[i] = h.path
 	}
 	return out, nil
+}
+
+func jarHashes(dir string) map[string]string {
+	jars, _ := findBootJars(dir)
+	out := map[string]string{}
+	for _, jar := range jars {
+		out[jar] = fileSHA(jar)
+	}
+	return out
+}
+
+func fileSHA(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	io.Copy(h, f)
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+func producedJars(before, after map[string]string) []string {
+	var out []string
+	for path, sum := range after {
+		if before[path] != sum {
+			out = append(out, path)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 func freeBytes(path string) (uint64, error) {

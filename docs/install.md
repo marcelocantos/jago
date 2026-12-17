@@ -9,18 +9,18 @@ this tree, so a clone builds an old revision.
 On a machine that has this checkout, from a clean revision:
 
 ```sh
-git rev-parse HEAD
-mkdir -p bin
-GOWORK=off go build -trimpath -o bin/jago ./cmd/jago
-( cd bin && shasum -a 256 jago | tee jago.sha256 && ./jago --version )
+git rev-parse HEAD | tee bin/jago.rev && mkdir -p bin && GOWORK=off go build -trimpath -o bin/jago ./cmd/jago && ( cd bin && shasum -a 256 jago | tee jago.sha256 && ./jago --version | grep -F "$(cat jago.rev)" )
 ```
 
-`--version` prints `jago 0.1.0-dev` and the git revision. If it also
-says `dirty`, the tree had uncommitted changes. Build again from a
-clean revision. Copy `bin/jago` and `bin/jago.sha256` to the same
-folder on the other Mac (AirDrop, a USB disk, or `scp` on a network
-you trust). The checksum names the file `jago`, so the two files
-must sit side by side. Do not commit the binary.
+`--version` prints `jago 0.1.0-dev` and the git revision. The last
+command fails if that revision is not the one in `jago.rev`. If it
+also says `dirty`, the tree had uncommitted changes. Build again from
+a clean revision. Copy `bin/jago`, `bin/jago.sha256`, `bin/jago.rev`,
+and the reference reports `docs/try/petclinic.txt` and
+`docs/try/fact.txt` to the same folder on the other Mac (AirDrop, a
+USB disk, or `scp` on a network you trust). The checksum names the
+file `jago`, so these files must sit side by side. Do not commit the
+binary.
 
 ## 2. On the other Mac
 
@@ -28,13 +28,13 @@ No JDK, no Go, and no developer tools. Networking can stay off.
 Check the copy:
 
 ```sh
-shasum -a 256 -c jago.sha256
-chmod +x jago
-./jago --version
+shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version | grep -F "$(cat jago.rev)"
 ```
 
-`shasum` is in `/usr/bin`. Run this in the folder that contains both
-`jago` and `jago.sha256`.
+`shasum` is in `/usr/bin`. Run this in the folder that contains
+`jago`, `jago.sha256` and `jago.rev`. The `&&` stops the line when the
+checksum fails, so a bad copy is not executed. The last step fails
+unless `--version` prints the revision in `jago.rev`.
 
 Reports stay on this Mac, in a directory that is not synced. Do not
 use Desktop, Documents, Dropbox, or an iCloud folder.
@@ -80,11 +80,10 @@ built. The operation lines, the blocker lines, and the totals match
 the reference:
 
 ```sh
-./jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
-diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' docs/try/petclinic.txt) \
-        <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
+./jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt && diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' petclinic.txt) <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
 ```
 
-`grep` and `diff` are on macOS without developer tools. Repeat with
-`docs/try/fact.txt` and the FACT jar. PetClinic lists 17 routes and
-FACT lists 98 operations. None of them would convert.
+`petclinic.txt` is the reference copied beside the binary, not a path
+inside a git checkout. `grep` and `diff` are on macOS without developer
+tools. Repeat with `fact.txt` and the FACT jar. PetClinic lists 17
+routes and FACT lists 98 operations. None of them would convert.

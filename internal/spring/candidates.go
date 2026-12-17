@@ -95,6 +95,11 @@ func (ix *Index) Candidates() *Universe {
 		b.u.Notes = append(b.u.Notes, "no start class found: not a Spring Boot executable jar and no @SpringBootApplication class")
 		return b.u
 	}
+	mainEntry := ix.App.Classes[main]
+	if mainEntry == nil || mainEntry.Class == nil {
+		b.u.Notes = append(b.u.Notes, "start class "+main+" could not be read")
+		return b.u
+	}
 	autos := ix.autoConfigurations(main, b.u)
 	for _, a := range autos {
 		b.autoSet[a] = true
@@ -131,7 +136,12 @@ func (ix *Index) Candidates() *Universe {
 		b.u.Notes = append(b.u.Notes, "start class has no @ComponentScan: nothing scanned")
 	}
 	for _, name := range scanned {
-		c := ix.App.Classes[name].Class
+		entry := ix.App.Classes[name]
+		if entry == nil || entry.Class == nil {
+			b.u.Notes = append(b.u.Notes, "scanned class "+name+" could not be read")
+			continue
+		}
+		c := entry.Class
 		b.add(&wiring.Candidate{
 			Name: ix.componentName(name), Type: name, Source: name,
 			Primary: ix.Has(c.Annotations, annPrimary), Fallback: ix.Has(c.Annotations, annFallback),
@@ -764,7 +774,11 @@ func pkgOf(internal string) string {
 // autoConfigurations lists the auto-configuration classes in Boot's
 // order: by name, then @AutoConfigureOrder, then before/after.
 func (ix *Index) autoConfigurations(main string, u *Universe) []string {
-	mainAnns := ix.App.Classes[main].Class.Annotations
+	entry := ix.App.Classes[main]
+	if entry == nil || entry.Class == nil {
+		return nil
+	}
+	mainAnns := entry.Class.Annotations
 	enable := ix.Find(mainAnns, annEnableAutoConfig)
 	if enable == nil {
 		return nil

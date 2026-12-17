@@ -337,21 +337,6 @@ func TestReachableCommitSeedMissedExitsNonZero(t *testing.T) {
 	}
 }
 
-// saveUser's fault is reached and not seen: the seed stays a failure, and
-// says why.
-func TestGapSeedStaysMissedWithItsReason(t *testing.T) {
-	f := newFixture(t)
-	base := f.reportFile(t, "base.json", "pass")
-	got := f.exec(t, f.reportFile(t, "pass.json", "pass"), "0", "-mode", "seeds", "-baseline", base, "-only", "commit-on-failure-saveUser")
-	if got == 0 {
-		t.Fatal("a missed seed with a declared gap exited 0")
-	}
-	rs := f.results(t)
-	if len(rs) != 1 || rs[0].Verdict != "missed" || !strings.Contains(rs[0].Detail, "before-commit trigger") {
-		t.Fatalf("results %+v, want missed with the gap's reason", rs)
-	}
-}
-
 func TestUsageErrorsExitNonZero(t *testing.T) {
 	if got := run([]string{"-mode", "seeds"}, io.Discard, io.Discard); got == 0 {
 		t.Fatal("missing flags exited 0")

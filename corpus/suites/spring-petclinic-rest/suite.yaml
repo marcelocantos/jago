@@ -1247,7 +1247,20 @@ cases:
     note: A pet that does not exist (rolled back), validation failures, no credentials, the wrong role. A peer counts visits.
     setup: *roleusers
     steps:
-      - request: {name: missing-pet, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", description: orphan visit, petId: 999999}, expect: {status: 404}}
+      # The foreign key fails inside the transaction; the service rolls back,
+      # so before-commit does not fire (see user-add-duplicate).
+      - request:
+          name: missing-pet
+          method: POST
+          path: /petclinic/api/visits
+          json: {date: "2014-02-03", description: orphan visit, petId: 999999}
+          expect: {status: 404}
+          during:
+            - name: before-commit
+              at: before-commit
+              expectAbsent: true
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits WHERE pet_id = 999999"
       - request: {name: missing-date, method: POST, path: /petclinic/api/visits, json: {description: undated visit, petId: 3}, expect: {status: 400}}
       - request: {name: missing-description, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", petId: 3}, expect: {status: 400}}
       - request: {name: missing-pet-id, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", description: petless visit}, expect: {status: 400}}
@@ -2030,7 +2043,23 @@ cases:
     steps:
       - request: {name: first, method: POST, path: /petclinic/api/users, json: &twice {username: twiceuser, password: secret8, enabled: true, roles: [{name: ROLE_ADMIN}]}, expect: {status: 201}}
       - request: {name: second, method: POST, path: /petclinic/api/users, json: *twice, expect: {status: 201}}
-      - request: {name: long-role, method: POST, path: /petclinic/api/users, json: {username: longrole, password: secret9, enabled: true, roles: [{name: ROLE_ADMINADMINADMINADMINADMINADMIN}]}, expect: {status: 404}}
+      # before-commit fires only if the client sends COMMIT: the service rolls
+      # back, so it does not fire. A database error inside the transaction makes
+      # PostgreSQL answer a COMMIT with ROLLBACK, so without this trigger a
+      # service that commits on failure cannot be told from one that rolls back
+      # (the oracle records the server's answer, not the client's verb).
+      - request:
+          name: long-role
+          method: POST
+          path: /petclinic/api/users
+          json: {username: longrole, password: secret9, enabled: true, roles: [{name: ROLE_ADMINADMINADMINADMINADMINADMIN}]}
+          expect: {status: 404}
+          during:
+            - name: before-commit
+              at: before-commit
+              expectAbsent: true
+              table: users
+              sql: "SELECT count(*) AS n FROM users WHERE username = 'longrole'"
       - peer:
           name: one-row
           sql: "SELECT u.username, count(r.role) AS roles FROM users u LEFT JOIN roles r ON r.username = u.username WHERE u.username IN ('twiceuser', 'longrole') GROUP BY u.username ORDER BY u.username"

@@ -92,11 +92,7 @@ type seed struct {
 	// fault: a seed that is missed then is "not applicable", with this as
 	// the reason. A seed that is caught is caught, whatever is declared.
 	unreachable string
-	// gap, when set, is a fault the suite does reach and the oracle does
-	// not see: the seed stays "missed" (a failure of the evidence), with
-	// this as the reason, until a case or the oracle closes it.
-	gap  string
-	edit func(t *tree) error
+	edit        func(t *tree) error
 }
 
 type config struct {
@@ -550,11 +546,8 @@ const verdictElsewhere = "caught on another channel"
 func settle(res *seedResult, s seed) {
 	switch res.Verdict {
 	case "missed":
-		switch {
-		case s.unreachable != "":
+		if s.unreachable != "" {
 			res.Verdict, res.Detail = "not applicable", s.unreachable
-		case s.gap != "":
-			res.Detail = s.gap
 		}
 	case "caught":
 		for _, ch := range res.Channels {
@@ -893,26 +886,25 @@ func repositorySeeds() []seed {
 	// So the tx channel sees the fault only when the failure is no
 	// statement error (savePet), and the client's verb shows only through
 	// a before-commit trigger, which fires when the client sends COMMIT and
-	// not when it sends ROLLBACK (visit-rollback has one, so saveVisit is
-	// caught, on the peer channel).
+	// not when it sends ROLLBACK (visit-rollback and the failing requests of
+	// visit-post-fail and user-add-duplicate have one, so saveVisit and
+	// saveUser are caught, on the peer channel).
 	const noFailureInside = "no request of the suite fails inside this transaction (validation answers 400 first), so a commit on failure cannot fire under this recording"
-	const noTrigger = "a request fails inside this transaction and the candidate sends COMMIT where Spring sends ROLLBACK (the recording shows it in the SQL), but PostgreSQL answers a COMMIT on an aborted transaction with ROLLBACK, the tx channel records the server's answer, and the SQL channel drops COMMIT and ROLLBACK: only a before-commit trigger on the failing request would see the verb, and this case has none"
 	for _, tx := range []struct {
 		method, service string
 		ops             []string
 		want            string
 		unreachable     string
-		gap             string
 	}{
-		{"saveVisit", "ClinicServiceImpl", []string{"POST /api/visits", "POST /api/owners/{ownerId}/pets/{petId}/visits"}, "peer", "", ""},
-		{"savePet", "ClinicServiceImpl", []string{"POST /api/owners/{ownerId}/pets", "PUT /api/pets/{petId}"}, "tx", "", ""},
-		{"saveOwner", "ClinicServiceImpl", []string{"POST /api/owners", "PUT /api/owners/{ownerId}"}, "tx", noFailureInside, ""},
-		{"savePetType", "ClinicServiceImpl", []string{"POST /api/pettypes", "PUT /api/pettypes/{petTypeId}"}, "tx", noFailureInside, ""},
-		{"saveSpecialty", "ClinicServiceImpl", []string{"POST /api/specialties", "PUT /api/specialties/{specialtyId}"}, "tx", noFailureInside, ""},
-		{"saveUser", "UserServiceImpl", []string{"POST /api/users"}, "peer", "", noTrigger},
+		{"saveVisit", "ClinicServiceImpl", []string{"POST /api/visits", "POST /api/owners/{ownerId}/pets/{petId}/visits"}, "peer", ""},
+		{"savePet", "ClinicServiceImpl", []string{"POST /api/owners/{ownerId}/pets", "PUT /api/pets/{petId}"}, "tx", ""},
+		{"saveOwner", "ClinicServiceImpl", []string{"POST /api/owners", "PUT /api/owners/{ownerId}"}, "tx", noFailureInside},
+		{"savePetType", "ClinicServiceImpl", []string{"POST /api/pettypes", "PUT /api/pettypes/{petTypeId}"}, "tx", noFailureInside},
+		{"saveSpecialty", "ClinicServiceImpl", []string{"POST /api/specialties", "PUT /api/specialties/{specialtyId}"}, "tx", noFailureInside},
+		{"saveUser", "UserServiceImpl", []string{"POST /api/users"}, "peer", ""},
 	} {
 		tx := tx
-		out = append(out, seed{name: "commit-on-failure-" + tx.method, kind: "commits on a failing request", ops: tx.ops, want: tx.want, unreachable: tx.unreachable, gap: tx.gap, edit: func(t *tree) error {
+		out = append(out, seed{name: "commit-on-failure-" + tx.method, kind: "commits on a failing request", ops: tx.ops, want: tx.want, unreachable: tx.unreachable, edit: func(t *tree) error {
 			return t.editFile(proxies, func(src string) (string, error) {
 				old := `Method: "org.springframework.samples.petclinic.service.` + tx.service + `.` + tx.method + `"`
 				if strings.Count(src, old) != 1 {

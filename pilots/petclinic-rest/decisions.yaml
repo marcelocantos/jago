@@ -2,13 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The decisions file of spring-petclinic-rest (a corpus service, J20),
-# set to convert the 25 operations that close: the three first studied
-# (GET /api/owners, POST /api/owners and
-# POST /api/owners/{ownerId}/pets/{petId}/visits) and the 22 that were
-# kept on Java until 🎯T29.1 selected them (17 December 2026). They carry
-# no decision. The 12 operations that do not close (jakarta
-# Transactional, JAXB annotations, Spring Data Sort, the servlet redirect:
-# 🎯T29.2) stay kept on Java (risk-free).
+# set to convert all 37 operations: the 25 of 🎯T29.1 and the 12 that
+# 🎯T29.2 closes (jakarta Transactional, JAXB annotations, Spring Data
+# Sort, the servlet redirect). None carries a decision.
 # Proposed by the generator maker (Claude Opus 5.5); not accepted by it.
 # The two participant assertions are RISKY: jago build honours them only
 # with -provisional (and says so in the plan, REGION.md and the binary's
@@ -47,66 +43,6 @@ decisions:
             - "true"
       by: generator maker (Claude Opus 5.5)
       reason: The reference configuration enables security. Unset or any value but true and false registers no SecurityFilterChain, which would make the DefaultServletWebSecurityCondition assertion false and the binary serve without its filter chain; false registers DisableSecurityConfig, whose code is not converted. Enforced at startup.
-    - id: op:* /
-      kind: keep-on-java
-      fingerprint: 16ec6399249bfcceb7f2f7b61fc8d757c99a6d5d0b3f52f29a996c5035f5ae6e
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/servlet/http/HttpServletResponse'
-    - id: op:DELETE /api/owners/{ownerId}
-      kind: keep-on-java
-      fingerprint: 0e26e490dc57dbfbee80cb5d6e93922e6a9a2b874be8015efa90a6af9b0ae969
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:DELETE /api/pettypes/{petTypeId}
-      kind: keep-on-java
-      fingerprint: a4b778f7fb6efd70c7e1f501578fc7268acab02ebe0bb8ffd544f744697a6ea2
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:DELETE /api/specialties/{specialtyId}
-      kind: keep-on-java
-      fingerprint: e4ed7a55830c8c3210670a28b197eb5a76e26b2ed1367972093da23f5373d3db
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:DELETE /api/vets/{vetId}
-      kind: keep-on-java
-      fingerprint: c90d71313b55b27dceef4dd768629276f5346bb37cdd56ef5fc7e234d50656dd
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:DELETE /api/visits/{visitId}
-      kind: keep-on-java
-      fingerprint: 3f3f0ffe8f945ea01824b52efeb9a39687536ccd94409544c0fbaf2a50f5bc14
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:GET /api/v2/owners
-      kind: keep-on-java
-      fingerprint: 9506749d4cbd17f368c4b4559352024d8eddd5b08ed8e8f283d6cbef9b596a2a
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type org/springframework/data/domain/Sort'
-    - id: op:GET /api/v2/pets
-      kind: keep-on-java
-      fingerprint: ae0573708465085302d1eb5b6d219abacc561c98699f0b1f63d07f93df369e8e
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type org/springframework/data/domain/Sort'
-    - id: op:GET /api/vets
-      kind: keep-on-java
-      fingerprint: 823368817f13ae135c2233803534ecf4f20cd0bba45aecb84a68f1a935d41c98
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
-    - id: op:GET /api/vets/{vetId}
-      kind: keep-on-java
-      fingerprint: 9b495f08c993479f6065f62a9eab696e0c572d3c3bf62c4137d26843d2249c3e
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
-    - id: op:POST /api/vets
-      kind: keep-on-java
-      fingerprint: 678f4d526cc42f541c0c5a302c280eccccde40d4caccd1edf82de2cbd904a2fa
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
-    - id: op:PUT /api/vets/{vetId}
-      kind: keep-on-java
-      fingerprint: d308fd9e0531c3392547e39367e5548e7fed8821910ca1bb01c7008eb8825eda
-      by: generator maker (Claude Opus 5.5)
-      reason: 'does not close: framework-type jakarta/xml/bind/annotation/XmlElement'
     - id: participant:org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration#springDocApiVersionCustomizer
       kind: assertion
       fingerprint: b95f88380cc59a79b088524bf029c95aa50304e1b4c9f5e58d92909ced7a6ddb

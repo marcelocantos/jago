@@ -15,6 +15,7 @@ import (
 // View contains a static fragment graph with deferred message and URL slots.
 // Message values are already escaped for the witnessed HTML text context.
 type View struct {
+	Status   int
 	Parts    []struct{ Kind, Value string }
 	Messages map[string]map[string]string
 }
@@ -22,6 +23,15 @@ type View struct {
 const localeKey = "org.springframework.web.servlet.i18n.SessionLocaleResolver"
 
 func (v *View) render(w http.ResponseWriter, c *web.Ctx) {
+	body, tag := v.content(c)
+	w.Header().Set("Content-Type", "text/html;charset=UTF-8")
+	w.Header().Set("Content-Language", tag)
+	if _, err := io.WriteString(w, body); err != nil {
+		log.Print(err)
+	}
+}
+
+func (v *View) content(c *web.Ctx) (string, string) {
 	request, _ := c.Servlet()
 	tag, suffix := "en", ""
 	if session := request.GetSession(false); session != nil {
@@ -42,8 +52,6 @@ func (v *View) render(w http.ResponseWriter, c *web.Ctx) {
 	if bundle == nil {
 		bundle = v.Messages[""]
 	}
-	w.Header().Set("Content-Type", "text/html;charset=UTF-8")
-	w.Header().Set("Content-Language", tag)
 	var b strings.Builder
 	for _, part := range v.Parts {
 		switch part.Kind {
@@ -57,7 +65,5 @@ func (v *View) render(w http.ResponseWriter, c *web.Ctx) {
 			panic("unresolved template expression")
 		}
 	}
-	if _, err := io.WriteString(w, b.String()); err != nil {
-		log.Print(err)
-	}
+	return b.String(), tag
 }

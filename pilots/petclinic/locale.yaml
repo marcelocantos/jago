@@ -32,3 +32,9 @@ cases:
       - request: {name: retained, method: GET, path: /, headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: reset, method: GET, path: '/?lang=', headers: {Cookie: '${session}'}, expect: {status: 200}}
       - request: {name: independent, method: GET, path: /, expect: {status: 200}}
+
+  - name: error-json
+    operation: GET /oups
+    steps:
+      - request: {name: default, method: GET, path: /oups, expect: {status: 500}}
+      - request: {name: json, method: GET, path: /oups, headers: {Accept: application/json}, expect: {status: 500}}

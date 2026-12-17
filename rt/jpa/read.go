@@ -368,6 +368,18 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		return
 	}
 	if r.View != nil {
+		if r.View.Status != 0 {
+			c.ErrorHTML = func(status int) (string, string, bool) {
+				if status != r.View.Status {
+					return "", "", false
+				}
+				body, language := r.View.content(c)
+				return body, language, true
+			}
+			_, response := c.Servlet()
+			response.SendError(int32(r.View.Status), "")
+			return
+		}
 		r.View.render(w, c)
 		return
 	}

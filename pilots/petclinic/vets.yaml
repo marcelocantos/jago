@@ -67,3 +67,15 @@ cases:
       - UPDATE owners SET last_name='Renamed' WHERE id=1
     steps:
       - request: {name: empty, method: GET, path: /owners/new, headers: {Accept: text/html}, expect: {status: 200}}
+
+  - name: fault
+    operation: GET /oups
+    steps:
+      - request: {name: html, method: GET, path: /oups, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: unsupported, method: GET, path: /oups, headers: {Accept: image/png}, expect: {status: 500}}
+  - name: fault-changed
+    operation: GET /oups
+    setup:
+      - DELETE FROM vet_specialties
+    steps:
+      - request: {name: html, method: GET, path: /oups, headers: {Accept: 'text/html,application/json;q=0.5'}, expect: {status: 500}}

@@ -363,8 +363,8 @@ public class ReadWitness {
     }
 
     record ViewPart(String kind,String value) {}
-    record View(List<ViewPart> parts, Map<String,Map<String,String>> messages) {}
-    interface ViewMapper { View compile(ReadExtensions extensions,Class<?> controller,String name) throws Exception; }
+    record View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages) {}
+    interface ViewMapper { View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception; }
     record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view) {}
 
     Object resolve(String path, Method method, boolean jsonOnly) throws Exception {
@@ -373,8 +373,10 @@ public class ReadWitness {
         if (!AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) &&
             !AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class)) {
             var body=new Body(method);
+            boolean throwsError=body.is(NEW,DUP,LDC,INVOKESPECIAL,ATHROW) && body.types.equals(List.of("java/lang/RuntimeException"))
+                && body.calls.equals(List.of(new Call("java/lang/RuntimeException","<init>","(Ljava/lang/String;)V")));
             require(!jsonOnly && method.getParameterCount()==0 && method.getReturnType()==String.class &&
-                body.is(LDC,ARETURN) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
+                (body.is(LDC,ARETURN) || throwsError) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
                 && c.getInterfaces().length==0 && !path.contains("{"),"view, not a response body: need a constant view name and empty model");
             require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
             var extensions=new ReadExtensions(ctx);
@@ -383,7 +385,13 @@ public class ReadWitness {
             ViewMapper compiler;
             try { compiler=(ViewMapper)Class.forName("ViewCompiler").getDeclaredConstructor().newInstance(); }
             catch (ClassNotFoundException e) { throw new UnsupportedOperationException("unmeasured view engine"); }
-            return new ViewRoute(path,owner(c),key(method),"view",effects,compiler.compile(extensions,c,(String)body.constants.getFirst()));
+            if (throwsError) {
+                require(c.getDeclaredMethods().length==1,"additional exception handling");
+                responseWriter(LinkedHashMap.class,false,List.of());
+                json.errorBody();
+            }
+            var view=compiler.compile(extensions,c,throwsError ? "error" : (String)body.constants.getFirst(),throwsError ? 500 : 0);
+            return new ViewRoute(path,owner(c),key(method),"view",effects,view);
         }
         Method endpoint=method;
         var receiver=ReadContract.receiver(ctx,c,endpoint,false);

@@ -26,6 +26,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     SpringResourceTemplateResolver resolver;
     ResourceUrlProvider resources;
     EmptyForm form;
+    int status;
 
     public String getName() { return "symbolic"; }
     public Integer getOrder() { return 1; }
@@ -74,6 +75,9 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                 String k=a.getKey(), v=a.getValue();
                 ReadWitness.require(!k.toLowerCase(Locale.ROOT).startsWith("data-th-"),"alternate Thymeleaf syntax");
                 if (!k.toLowerCase(Locale.ROOT).startsWith("th:")) continue;
+                if (status>0 && ((k.equals("th:switch") && v.equals("$"+"{status}")) ||
+                    (k.equals("th:case") && v.matches("[0-9]{3}|\\*")) ||
+                    (k.equals("th:text") && v.equals("$"+"{message}")))) continue;
                 if (form!=null && formAttribute(k,v,scope)) continue;
                 boolean ok=switch(k) {
                     case "th:fragment" -> true;
@@ -118,7 +122,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             var w=new java.io.StringWriter();
             in.transferTo(w);
             String src=w.toString();
-            ReadWitness.require(!src.contains("[[") && !src.contains("[(") && !src.contains("<!--"),"inline template expression or comment");
+            ReadWitness.require(!src.contains("[[") && !src.contains("[(") && !src.replaceAll("<!-- [ ()a-zA-Z:-]+ -->","").contains("<!--"),"inline template expression or comment");
             validate(new DOMMarkupParser(ParseConfiguration.htmlConfiguration()).parse(src),Set.of());
         } catch (java.io.IOException | org.attoparser.ParseException ex) {
             throw new UnsupportedOperationException("cannot read template "+name,ex);
@@ -126,9 +130,32 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         return resolved;
     }
 
-    public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name) throws Exception {
+    static void errorDefaults(ApplicationContext ctx,int code) throws Exception {
+        String pkg="org.springframework.boot.webmvc.autoconfigure.error.";
+        var basic=ctx.getBean("basicErrorController");
+        ReadWitness.require(basic.getClass().getName().equals(pkg+"BasicErrorController") &&
+            ctx.getBean("errorAttributes").getClass().getName().equals("org.springframework.boot.webmvc.error.DefaultErrorAttributes")
+            && ctx.getBeansWithAnnotation(org.springframework.web.bind.annotation.ControllerAdvice.class).isEmpty(),
+            "custom error handler");
+        var props=ReadExtensions.field(basic,"errorProperties");
+        var defaults=props.getClass().getDeclaredConstructor().newInstance();
+        for (String key:List.of("getPath","getIncludeStacktrace","getIncludeMessage","getIncludeBindingErrors","getIncludePath","isIncludeException")) {
+            var getter=props.getClass().getMethod(key);
+            ReadWitness.require(Objects.equals(getter.invoke(props),getter.invoke(defaults)),"custom error property "+key);
+        }
+        for (var resolver:ctx.getBeansOfType(Class.forName(pkg+"ErrorViewResolver")).values())
+            ReadWitness.require(resolver.getClass().getName().equals(pkg+"DefaultErrorViewResolver"),"custom error view resolver");
+        for (String prefix:List.of("templates/","static/","public/","resources/","META-INF/resources/")) {
+            for (String suffix:List.of(Integer.toString(code),code/100+"xx"))
+                ReadWitness.require(!ctx.getResource("classpath:/"+prefix+"error/"+suffix+".html").exists(),"status-specific error page");
+        }
+    }
+
+    public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception {
+        this.status=status;
         var ctx=extensions.ctx;
         form=EmptyForm.resolve(controller,extensions);
+        if (status!=0) errorDefaults(ctx,status);
         var actual=ctx.getBean(SpringTemplateEngine.class);
         var view=ctx.getBean(ThymeleafViewResolver.class);
         ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
@@ -145,7 +172,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         engine.setLinkBuilder(this);
         engine.setMessageResolver(this);
         String layout;
-        try { layout=engine.process(name,new Context(Locale.ROOT,form==null ? Map.of() : form.model(ctx))); }
+        try { layout=engine.process(name,new Context(Locale.ROOT,status!=0 ? Map.of("status",status) : form==null ? Map.of() : form.model(ctx))); }
         catch (RuntimeException ex) {
             for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
             throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);
@@ -179,6 +206,6 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                 ctx.getMessage(key,null,Locale.forLanguageTag(language))));
             bundles.put(language,bundle);
         }
-        return new ReadWitness.View(parts,bundles);
+        return new ReadWitness.View(status,parts,bundles);
     }
 }

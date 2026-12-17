@@ -441,8 +441,11 @@ func (a *App) describe(v any) (class, message string, cause any, ok bool) {
 
 // Ctx is one request being handled.
 type Ctx struct {
-	app     *App
-	Request *http.Request
+	// ErrorHTML resolves a witnessed error view on the error dispatch.
+	// Boot still negotiates the response and generates the JSON branch.
+	ErrorHTML func(status int) (body, language string, handled bool)
+	app       *App
+	Request   *http.Request
 	// Thread is the request's logical thread.
 	Thread any
 

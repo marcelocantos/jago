@@ -631,6 +631,15 @@ func (a *App) renderError(c *Ctx) {
 			}
 		}
 	}
+	if wantHTML && c.ErrorHTML != nil {
+		if body, language, ok := c.ErrorHTML(bodyStatus); ok {
+			optionsAllow()
+			c.setContentType("text/html;charset=UTF-8")
+			c.res.header.Set("Content-Language", language)
+			c.res.body = []byte(body)
+			return
+		}
+	}
 	if wantHTML && e.Whitelabel {
 		optionsAllow()
 		var b strings.Builder

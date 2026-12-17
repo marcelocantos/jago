@@ -55,10 +55,9 @@ class JsonProperties {
         return properties;
     }
 
-    Map<String,Method> getters(Class<?> type) throws Exception {
+    void defaults() throws Exception {
         var cfg=mapper.serializationConfig();
         var provider=mapper._serializationContext();
-        bean(type);
         for (var container:List.of(ArrayList.class,HashMap.class)) checkHierarchy(container);
         ReadWitness.require(cfg.getPropertyNamingStrategy()==null
             && cfg.getAnnotationIntrospector().getClass().getName().equals("tools.jackson.databind.introspect.JacksonAnnotationIntrospector")
@@ -90,6 +89,21 @@ class JsonProperties {
             ReadWitness.require(actual.equals("tools.jackson.databind.ser."+expected),
                 "unsupported Jackson serializer "+actual);
         }
+    }
+
+    void errorBody() throws Exception {
+        defaults();
+        for (var type:List.of(LinkedHashMap.class,Date.class)) checkHierarchy(type);
+        var value=new LinkedHashMap<String,Object>();
+        value.put("timestamp",new Date(123));
+        value.put("status",500);
+        ReadWitness.require(mapper.writeValueAsString(value).equals("{\"timestamp\":\"1970-01-01T00:00:00.123Z\",\"status\":500}"),
+            "unsupported error timestamp serialization");
+    }
+
+    Map<String,Method> getters(Class<?> type) throws Exception {
+        bean(type);
+        defaults();
         var result = new TreeMap<String,Method>();
         for (var p : properties(type)) {
             if (!p.couldSerialize()) continue;

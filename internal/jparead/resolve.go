@@ -176,7 +176,7 @@ func fields(e jpa.Entity) ([]string, error) {
 func resolve(r jpa.Route) (jpa.Read, error) {
 	var empty jpa.Read
 	if r.View != nil {
-		if r.Kind != "view" || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" || len(r.View.Parts) == 0 || r.View.Messages["en"] == nil {
+		if r.Kind != "view" || (r.View.Status != 0 && r.View.Status != 500) || (r.Path != "/" && !routePath(r)) || len(r.Params) > 0 || r.Call != "" || r.Repository != "" || r.Service != nil || r.Cache != "" || r.XML != nil || r.Effects.Locale == "" || len(r.View.Parts) == 0 || r.View.Messages["en"] == nil {
 			return empty, fmt.Errorf("invalid static view plan")
 		}
 		for _, part := range r.View.Parts {

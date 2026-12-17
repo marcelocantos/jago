@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -132,10 +133,11 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/owners/find,/owners/new,/vets,/"
+				paths = "/oups,/owners/find,/owners/new,/vets,/"
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
+					{"errorstatus","response.SendError(int32(r.View.Status),","response.SendError(400,", "fault","http"},
 					{"field", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " value=\"\"", " value=\"wrong\""))`, "new", "http"},
 					{"action", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " action=", " wrong="))`, "find", "http"},
 					{"messages", "bundle[part.Value]", "bundle[part.Value]+\"!\"", "home", "http"},
@@ -625,6 +627,26 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 	record := func(name, stand, key, app string) journey {
 		dir := filepath.Join(work, name)
 		run(t, "", []string{key + "=" + app}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
+		// Boot's JSON error time is generated during the request. Verify
+		// its precise representation and request window on both stands.
+		data,err:=os.ReadFile(filepath.Join(dir,"cases","error-json.json"))
+		var failure struct{ HTTP []struct {
+			Status int
+			Headers map[string]string
+			Sent,Received time.Time
+			Body struct{ Value map[string]any }
+		} }
+		if err!=nil || json.Unmarshal(data,&failure)!=nil || len(failure.HTTP)!=2 {t.Fatal("invalid error recording")}
+		for _,r:=range failure.HTTP {
+			v:=r.Body.Value
+			stamp,_:=v["timestamp"].(string)
+			when,err:=time.Parse("2006-01-02T15:04:05.000Z",stamp)
+			if err!=nil || when.Before(r.Sent.Truncate(time.Millisecond)) || when.After(r.Received) ||
+				r.Status!=500 || r.Headers["Content-Type"]!="application/json" || len(v)!=4 ||
+				v["status"]!=float64(500) || v["error"]!="Internal Server Error" || v["path"]!="/oups" {
+				t.Fatalf("%s: unexpected error JSON %v",name,r)
+			}
+		}
 		result := journey{}
 		for _, scenario := range []string{"locale", "translated"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))

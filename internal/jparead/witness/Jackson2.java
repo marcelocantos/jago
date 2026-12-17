@@ -33,6 +33,8 @@ class JsonProperties {
             "unsupported Jackson serializer "+actual+" on "+type.getName());
     }
 
+    void errorBody() { throw new UnsupportedOperationException("unmeasured Boot 3 error representation"); }
+
     void directPages() throws Exception {
         for (var type:List.of(org.springframework.data.domain.PageImpl.class,
                 org.springframework.data.domain.PageRequest.class,org.springframework.data.domain.Sort.class)) {

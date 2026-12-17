@@ -543,6 +543,27 @@ func TestRefuseUnsupported(t *testing.T) {
 			t.Fatal(why)
 		}
 	})
+	// Configuration is default-deny: any key Boot binds and the read lane
+	// has not classified, from arguments, the environment or Hibernate's
+	// own classpath hibernate.properties, blocks every route by name.
+	t.Run("Configuration", func(t *testing.T) {
+		t.Parallel()
+		work := filepath.Join(dir, "configuration")
+		if err := os.Mkdir(work, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(work, "hibernate.properties"), []byte("hibernate.order_by.default_null_ordering=first\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		run(t, "", []string{"SPRING_DATA_WEB_PAGEABLE_DEFAULTPAGESIZE=5"}, 0, "../../internal/jparead/witness/run.sh", work, jar,
+			"--spring.profiles.active=postgres", "--spring.web.locale=fr", "--spring.web.locale-resolver=fixed")
+		why := run(t, "", nil, 1, cli, "jpa-read", "-witness", filepath.Join(work, "mapping.json"), "-paths", "/vets", "-out", filepath.Join(work, "out"), jar)
+		for _, key := range []string{"hibernate.order_by.default_null_ordering", "spring.web.locale,", "spring.web.localeresolver", "spring.data.web.pageable.defaultpagesize"} {
+			if !strings.Contains(why, key) {
+				t.Errorf("%s not refused: %s", key, why)
+			}
+		}
+	})
 	fixtures := []string{"Unsupported", "Inherited", "Mixins", "Discovered"}
 	if os.Getenv("JAGO_LEGACY_JAR") != "" {
 		fixtures = append(fixtures, "MixinsLegacy")

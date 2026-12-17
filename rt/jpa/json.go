@@ -16,7 +16,7 @@ import (
 // escape table: Jackson writes them all raw or all as surrogate escapes.
 const astralSample = "\U0001F600"
 
-const astralEscape = `😀`
+const astralEscape = `\uD83D\uDE00`
 
 // jsonStrings writes values as the app's Jackson mapper does: compact,
 // with no trailing newline, object keys in sorted order, and strings

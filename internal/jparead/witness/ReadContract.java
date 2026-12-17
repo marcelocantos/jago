@@ -84,37 +84,132 @@ final class ReadContract {
         check(ctx.getBeansWithAnnotation(ControllerAdvice.class).isEmpty(),"unmodelled @ControllerAdvice");
     }
 
-    // Look at effective, enumerable property names, including relaxed
-    // environment variables. Diagnostics contain names only, never values.
-    static String configuration(ApplicationContext ctx) {
+    // Configuration is default-deny, as in the web pack's property table.
+    // A key that Boot's own configuration metadata binds (exactly, or as an
+    // entry of a map-valued property) must be one the read lane honours or
+    // has shown cannot change a converted answer, at the value it needs. A
+    // key no metadata binds is not read by Boot. Hibernate's merged settings
+    // (classpath hibernate.properties, system properties and
+    // spring.jpa.properties) are checked the same way. Diagnostics name
+    // keys, never values.
+    static String configuration(ApplicationContext ctx, SessionFactoryImplementor factory) throws Exception {
         var env=(org.springframework.core.env.ConfigurableEnvironment)ctx.getEnvironment();
+        var exact=new HashSet<String>();
+        var maps=new HashSet<String>();
+        var resources=ctx.getClassLoader().getResources("META-INF/spring-configuration-metadata.json");
+        while (resources.hasMoreElements()) {
+            try (var in=resources.nextElement().openStream()) {
+                for (var p:JsonProperties.metadata(in)) {
+                    String name=uniform(String.valueOf(p.get("name")));
+                    exact.add(name);
+                    if (String.valueOf(p.get("type")).startsWith("java.util.Map<")) maps.add(name);
+                }
+            }
+        }
+        check(exact.contains("spring.datasource.url") && exact.contains("server.port"),"no Boot configuration metadata");
         var unsupported=new TreeSet<String>();
         for (var source:env.getPropertySources()) {
-            if (!(source instanceof org.springframework.core.env.EnumerablePropertySource<?> enumerable)) continue;
-            for (var key:enumerable.getPropertyNames()) {
-                String name=key.toLowerCase(Locale.ROOT);
-                if (source instanceof org.springframework.core.env.SystemEnvironmentPropertySource) name=name.replace('_','.');
-                if (!(name.startsWith("server.") || name.startsWith("spring.datasource.") ||
-                    name.startsWith("spring.jpa.") || name.startsWith("spring.mvc."))) continue;
-                boolean known=switch(name) {
-                    case "spring.datasource.url","spring.datasource.username","spring.datasource.password",
-                         "spring.jpa.properties.hibernate.default_batch_fetch_size" -> true;
-                    case "server.port" -> "0".equals(env.getProperty(key));
-                    case "server.address" -> "127.0.0.1".equals(env.getProperty(key));
-                    case "server.servlet.context-path" -> "".equals(env.getProperty(key));
-                    case "spring.mvc.servlet.path" -> "/".equals(env.getProperty(key));
-                    case "spring.jpa.open-in-view" -> "false".equals(env.getProperty(key));
-                    case "spring.jpa.hibernate.ddl-auto" -> "none".equals(env.getProperty(key));
-                    case "spring.jpa.hibernate.naming.physical-strategy" ->
-                        "org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl".equals(env.getProperty(key));
-                    default -> false;
-                };
-                if (!known) unsupported.add(name);
+            String kind=source.getClass().getName();
+            if (source instanceof org.springframework.core.env.PropertySource.StubPropertySource
+                || source instanceof org.springframework.boot.env.RandomValuePropertySource
+                || kind.equals("org.springframework.boot.context.properties.source.ConfigurationPropertySourcesPropertySource")) continue;
+            if (!(source instanceof org.springframework.core.env.EnumerablePropertySource<?> enumerable)) {
+                unsupported.add("property source "+source.getName());
+                continue;
             }
+            for (var key:enumerable.getPropertyNames()) {
+                String name=uniform(source instanceof org.springframework.core.env.SystemEnvironmentPropertySource?key.replace('_','.'):key);
+                String bound=null;
+                if (exact.contains(name)) bound=name;
+                for (String map:maps) if (name.startsWith(map+".")) bound=map;
+                if (bound==null) continue;
+                var rule=PROPERTIES.get(bound);
+                if (rule==null || !rule.test(env.getProperty(key))) unsupported.add(bound.equals(name)?name:bound+".*");
+            }
+        }
+        var settings=factory.getServiceRegistry().requireService(org.hibernate.engine.config.spi.ConfigurationService.class).getSettings();
+        for (var entry:settings.entrySet()) {
+            String name=String.valueOf(entry.getKey());
+            if (!(name.startsWith("hibernate.") || name.startsWith("jakarta.persistence.") || name.startsWith("javax.persistence."))) continue;
+            var rule=HIBERNATE.get(name);
+            if (rule==null || !rule.test(entry.getValue())) unsupported.add(name);
         }
         return unsupported.isEmpty()?"":"unsupported configuration: "+String.join(", ",unsupported);
     }
 
+    // The binder's comparison form: lower case, without dashes or indices.
+    static String uniform(String key) {
+        return key.toLowerCase(Locale.ROOT).replace("-","").replaceAll("\\[[^]]*]","");
+    }
+
+    static java.util.function.Predicate<String> is(String value) { return value::equals; }
+    static final java.util.function.Predicate<String> ANY=v->true;
+
+    // Each entry is honoured by the generated code or shown not to change a
+    // converted answer, for the reason given.
+    static final Map<String,java.util.function.Predicate<String>> PROPERTIES=Map.ofEntries(
+        // The generated binary connects with its own environment's settings.
+        Map.entry("spring.datasource.url",ANY),Map.entry("spring.datasource.username",ANY),Map.entry("spring.datasource.password",ANY),
+        // Entries reach Hibernate and are checked among its merged settings.
+        Map.entry("spring.jpa.properties",ANY),
+        Map.entry("spring.jpa.openinview",is("false")),
+        Map.entry("spring.jpa.hibernate.ddlauto",is("none")),
+        Map.entry("spring.jpa.hibernate.naming.physicalstrategy",is("org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl")),
+        Map.entry("server.port",is("0")),Map.entry("server.address",is("127.0.0.1")),
+        Map.entry("server.servlet.contextpath",is("")),Map.entry("spring.mvc.servlet.path",is("/")),
+        // The profile is recorded and matched against the generated binary's.
+        Map.entry("spring.profiles.active",ANY),
+        // Start-up work outside any request: off, so nothing it would do differs.
+        Map.entry("spring.sql.init.mode",is("never")),Map.entry("spring.sql.init.schemalocations",ANY),Map.entry("spring.sql.init.datalocations",ANY),
+        Map.entry("spring.docker.compose.enabled",is("false")),
+        // Views and messages are measured by rendering through the app's own
+        // engine and MessageSource, so their sources are in the recording.
+        Map.entry("spring.thymeleaf.mode",is("HTML")),Map.entry("spring.messages.basename",ANY),
+        // The witness reads each cache's built Caffeine policy and refuses
+        // options it does not model, so the cache type and spec are measured.
+        Map.entry("spring.cache.caffeine.spec",ANY),Map.entry("spring.cache.type",ANY),
+        // Logs only.
+        Map.entry("logging.level",ANY),
+        // Actuator endpoints answer under the default /actuator base path and
+        // static resources from the lowest-precedence mapping; neither is a
+        // converted route, and neither changes one's answer.
+        Map.entry("management.endpoints.web.exposure.include",ANY),
+        Map.entry("spring.web.resources.cache.cachecontrol.maxage",ANY));
+
+    static final java.util.function.Predicate<Object> SET=v->true;
+
+    // Hibernate settings Spring's JPA bootstrap supplies. Anything else, from
+    // spring.jpa.properties, system properties or a classpath
+    // hibernate.properties, is refused until modelled.
+    static final Map<String,java.util.function.Predicate<Object>> HIBERNATE=Map.ofEntries(
+        // Batch sizes, table and column names are read from the built
+        // metamodel, so these are measured rather than assumed.
+        Map.entry("hibernate.default_batch_fetch_size",SET),
+        Map.entry("hibernate.implicit_naming_strategy",SET),Map.entry("hibernate.physical_naming_strategy",SET),
+        // Which classes are entities is read from the metamodel too.
+        Map.entry("hibernate.archive.scanner",SET),Map.entry("hibernate.persistenceUnitName",SET),
+        // Bootstrap handles: a cfg.xml's settings are merged into these.
+        Map.entry("hibernate.boot.CfgXmlAccessService.key",SET),
+        // Bean containers serve listeners and converters, which are refused by name.
+        Map.entry("hibernate.resource.beans.container",SET),Map.entry("hibernate.cdi.extensions",SET),
+        // The connection source; the generated binary has its own.
+        Map.entry("hibernate.connection.datasource",SET),
+        Map.entry("jakarta.persistence.nonJtaDataSource",SET),Map.entry("javax.persistence.nonJtaDataSource",SET),
+        // Connection and transaction handling are held at Spring's values, which
+        // the recorded transaction boundaries reflect.
+        Map.entry("hibernate.connection.handling_mode",v->String.valueOf(v).equals("DELAYED_ACQUISITION_AND_HOLD")),
+        Map.entry("hibernate.transaction.coordinator_class",v->String.valueOf(v).equals("jdbc")
+            || v==org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorBuilderImpl.class),
+        // Boot's choice when there is no JTA transaction manager: resource-local
+        // transactions only.
+        Map.entry("hibernate.transaction.jta.platform",v->"org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform"
+            .equals(v instanceof String name?name:v.getClass().getName())),
+        // No region factory setting is admitted, so there is no second-level
+        // cache for the mode to select.
+        Map.entry("jakarta.persistence.sharedCache.mode",SET),
+        // Bean Validation runs on persist, update and remove, never on a read.
+        // Writes (T29.4) must model it before they convert.
+        Map.entry("jakarta.persistence.validation.mode",SET));
     // Both Jackson generations expose size and membership on the
     // merged class annotations. Jackson 2's compact representations
     // cannot enumerate them. Require every entry to be accounted for.

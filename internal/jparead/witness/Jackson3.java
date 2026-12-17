@@ -11,6 +11,14 @@ class JsonProperties {
     JsonProperties(ApplicationContext ctx) { mapper = ctx.getBean(ObjectMapper.class); }
     static String encode(Object data) throws Exception { return new ObjectMapper().writeValueAsString(data); }
 
+    // Boot's configuration metadata, as Boot's jars on the class path ship it.
+    @SuppressWarnings("unchecked")
+    static List<Map<String,Object>> metadata(java.io.InputStream in) throws Exception {
+        var root=(Map<String,Object>)new ObjectMapper().readValue(in,Map.class);
+        var properties=(List<Map<String,Object>>)root.get("properties");
+        return properties==null?List.of():properties;
+    }
+
     // What the app's own mapper writes for each character, through the
     // UTF-8 generator HTTP bodies use: every BMP character but the
     // surrogates, then one astral sample. Only written forms that differ

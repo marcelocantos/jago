@@ -34,7 +34,9 @@ func TestJSONWireText(t *testing.T) {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 	table := jackson3()
-	table[astralSample] = astralEscape
+	// Jackson 2.21 as measured on the FACT app: astral characters as
+	// upper-case surrogate escapes. Spelled out, not taken from the code.
+	table["\U0001F600"] = `\uD83D\uDE00`
 	js, err = newJSONStrings(table)
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +52,7 @@ func TestJSONEscapeRefusals(t *testing.T) {
 		"two runes":  func(m map[string]string) { m["ab"] = `a` },
 		"wrong code": func(m map[string]string) { m["a"] = `b` },
 		"not escape": func(m map[string]string) { m["a"] = "&a;" },
-		"astral":     func(m map[string]string) { m["\U00010000"] = `𐀀` },
+		"astral":     func(m map[string]string) { m["\U00010000"] = `\uD800\uDC00` },
 	} {
 		table := jackson3()
 		edit(table)

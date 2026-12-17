@@ -693,7 +693,7 @@ public class ReadWitness {
         try (var ctx=SpringApplication.run(Class.forName(main),args)) {
             var witness=new ReadWitness(ctx);
             var mvc=ctx.getBean("requestMappingHandlerMapping",RequestMappingHandlerMapping.class);
-            var configuration=ReadContract.configuration(ctx);
+            var configuration=ReadContract.configuration(ctx,witness.factory);
             var routes=new TreeMap<String,Object>();
             var denied=new TreeMap<String,String>();
             for (var entry:mvc.getHandlerMethods().entrySet()) {

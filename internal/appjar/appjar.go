@@ -8,6 +8,8 @@ package appjar
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"io/fs"
@@ -47,9 +49,11 @@ type Entry struct {
 // of the same name in the same jar, and the copy in any other jar.
 // Which body a JVM loads depends on the runtime's version, on the
 // loader and on the order it gives the class path; four rounds of
-// review each found a case where choosing one was wrong, so nothing
-// is chosen: App.Classes holds the first body met and Variants every
-// other.
+// review each found a case where choosing one was wrong, so a caller
+// that must not miss code reads App.Classes (the first body met) and
+// Variants (every other). Only ClassIssue says when the first body is
+// proven to be the one that loads: an ordinary class-path copy in
+// another jar is shadowed by it, as the JVM resolves it.
 type Variant struct {
 	Class *classfile.Class
 	// Origin is set for an ordinary class-path entry in a dependency jar.
@@ -66,6 +70,12 @@ type App struct {
 	Classes map[string]*Entry
 	// Jars are the dependency jar file names in class-path order.
 	Jars []string
+	// classPathIndex is the position of each jar named by the archive's
+	// BOOT-INF/classpath.idx, by file name. Only a jar in the index has an
+	// order the Boot launcher states; nil when the archive has no index.
+	classPathIndex map[string]int
+	// nested are the jars loaded from inside a Boot archive, by file name.
+	nested map[string]bool
 	// Resources are the application's own non-class files by path.
 	Resources map[string][]byte
 	// DuplicateConfiguration lists packaged configuration resource paths
@@ -280,10 +290,12 @@ func (app *App) loadJar(data []byte, origin string) error {
 	}
 	if idx, ok := app.Resources["BOOT-INF/classpath.idx"]; ok && origin == OriginApp {
 		order := map[string]int{}
+		app.classPathIndex = map[string]int{}
 		for i, line := range strings.Split(string(idx), "\n") {
 			line = strings.Trim(strings.TrimPrefix(strings.TrimSpace(line), "- "), `"`)
 			if line != "" {
 				order[line] = i
+				app.classPathIndex[path.Base(line)] = i
 			}
 		}
 		sort.SliceStable(nested, func(i, j int) bool {
@@ -302,6 +314,10 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 		name := filepath.Base(f.Name)
 		app.Jars = append(app.Jars, name)
+		if app.nested == nil {
+			app.nested = map[string]bool{}
+		}
+		app.nested[name] = true
 		if err := app.loadJar(b, name); err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
@@ -446,19 +462,169 @@ func (app *App) add(name string, data []byte, origin string) {
 	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: resource}
 }
 
-// UniqueOrdinaryClass accepts ordinary byte-identical copies. A variant
-// loaded from a special resource or runtime version still needs evidence.
-func (app *App) UniqueOrdinaryClass(name string) bool {
+// ClassIssue says why the class has no single ordinary class-path
+// definition, or "" when it has one. A class has one when its first body
+// in class-path order is an ordinary class file of a dependency jar or the
+// application, and every other body is an ordinary class-path copy in
+// another jar: a byte-identical copy is the same definition, and a
+// differing copy is shadowed by the first, which is the one the JVM
+// loads (see ClassConflict). A body that is not a class-path entry of
+// another jar (a class file under another name, a META-INF/versions
+// copy, a second entry of one archive that differs) is chosen by the
+// runtime or the loader, so it is not proven and stays refused. The
+// text names every body with its jar and short digest.
+func (app *App) ClassIssue(name string) string {
 	entry := app.Classes[name]
-	if entry == nil || entry.Resource != "" || entry.VersionDir != "" {
-		return false
+	if entry == nil {
+		return "no definition on the class path"
 	}
-	for _, variant := range app.Variants[name] {
-		if variant.Origin == "" || !bytes.Equal(variant.Raw, entry.Raw) {
-			return false
+	reason := ""
+	switch {
+	case entry.Resource != "":
+		reason = "its first body is the class file " + entry.Resource + ", not a class-path entry"
+	case entry.VersionDir != "":
+		reason = "its first body is a copy under " + versionsPrefix + entry.VersionDir
+	}
+	for _, v := range app.Variants[name] {
+		if reason != "" {
+			break
+		}
+		switch {
+		case v.Origin == "":
+			reason = "another body is not a class-path entry of a jar: " + v.Label
+		case v.Origin == entry.Origin && !bytes.Equal(v.Raw, entry.Raw):
+			reason = "one archive holds differing entries of the name: " + v.Label
+		case !bytes.Equal(v.Raw, entry.Raw) && !app.loadsBefore(entry, v.Origin):
+			reason = "the class-path order of " + app.loadingJar(name) + " and " + v.Origin + " is not stated by BOOT-INF/classpath.idx"
 		}
 	}
-	return true
+	if reason == "" {
+		return ""
+	}
+	return reason + "; bodies: " + strings.Join(app.bodyList(name), "; ")
+}
+
+// loadsBefore reports whether the launcher's class path puts the jar of the
+// entry's body before another jar. It is proven only for the
+// application's own classes against a nested jar (BOOT-INF/classes come
+// first) and for two jars that BOOT-INF/classpath.idx lists. Without an
+// index the order of the libraries is the archive's, and a JVM started
+// another way (a different launcher, an IDE, a hand-written class path)
+// may differ.
+func (app *App) loadsBefore(entry *Entry, other string) bool {
+	jar := entry.Origin
+	if entry.Module != "" {
+		jar = entry.Module
+	}
+	if jar == OriginApp {
+		return app.nested[other] // the launcher puts BOOT-INF/classes first
+	}
+	at, ok := app.classPathIndex[jar]
+	otherAt, otherOK := app.classPathIndex[other]
+	return ok && otherOK && at < otherAt
+}
+
+// OrdinaryClass reports whether ClassIssue finds the class acceptable:
+// the body the class path loads first is the definition, wherever it has
+// byte-identical or shadowed ordinary copies.
+func (app *App) OrdinaryClass(name string) bool { return app.ClassIssue(name) == "" }
+
+// ClassConflict names the differing definitions of an ordinary class, or
+// returns "" when the copies are byte-identical or the class is not
+// ordinary (ClassIssue then says why). The jar first in class-path order
+// is the one Boot's loader and the JVM use; the others are shadowed.
+func (app *App) ClassConflict(name string) string {
+	entry := app.Classes[name]
+	if entry == nil || app.ClassIssue(name) != "" {
+		return ""
+	}
+	differ := false
+	for _, v := range app.Variants[name] {
+		differ = differ || !bytes.Equal(v.Raw, entry.Raw)
+	}
+	if !differ {
+		return ""
+	}
+	return name + ": differing definitions on the class path; the first in class-path order loads and shadows the rest; bodies: " + strings.Join(app.bodyList(name), "; ")
+}
+
+// ClassConflicts groups the conflicts of the named classes by the jars
+// involved, one line for each set of jars, so an operation that reaches a
+// whole library copied twice (every class of org.objectweb.asm) reads as
+// one fact, not one line per class. Each line says which jar loads first
+// and shadows which, and gives every class with the short digest of the
+// body that loads and of the shadowed one. Classes without a conflict, or
+// not ordinary (ClassIssue), are left out.
+func (app *App) ClassConflicts(names []string) []string {
+	byJars := map[string][]string{}
+	for _, name := range names {
+		if app.ClassConflict(name) == "" {
+			continue
+		}
+		entry := app.Classes[name]
+		var shadowed, digests []string
+		seen := map[string]bool{}
+		for _, v := range app.Variants[name] {
+			jar := v.Origin
+			if bytes.Equal(v.Raw, entry.Raw) || seen[jar] {
+				continue
+			}
+			seen[jar] = true
+			shadowed = append(shadowed, jar)
+			digests = append(digests, "sha256:"+ShortDigest(v.Raw))
+		}
+		key := app.loadingJar(name) + " loads first and shadows " + strings.Join(shadowed, ", ") + " for classes with differing definitions: "
+		byJars[key] = append(byJars[key], name+" sha256:"+ShortDigest(entry.Raw)+" vs "+strings.Join(digests, ", "))
+	}
+	var out []string
+	for key, classes := range byJars {
+		sort.Strings(classes)
+		out = append(out, fmt.Sprintf("%s%d: %s", key, len(classes), strings.Join(classes, "; ")))
+	}
+	sort.Strings(out)
+	return out
+}
+
+// loadingJar names where the first body of a class is: its jar, or the
+// application's own classes.
+func (app *App) loadingJar(name string) string {
+	entry := app.Classes[name]
+	where := entry.Origin
+	if entry.Module != "" {
+		where = entry.Module // adopted: the jar it came from, not "app"
+	}
+	if where == OriginApp {
+		where = "the application's own classes"
+	}
+	return where
+}
+
+// bodyList describes every body of a class, the first in class-path
+// order first, each with its jar and a short SHA-256.
+func (app *App) bodyList(name string) []string {
+	entry := app.Classes[name]
+	if entry == nil {
+		return nil
+	}
+	where := app.loadingJar(name)
+	switch {
+	case entry.Resource != "":
+		where = "the class file " + entry.Resource + " in " + where
+	case entry.VersionDir != "":
+		where = versionsPrefix + entry.VersionDir + " in " + where
+	}
+	out := []string{"loads first: " + where + " sha256:" + ShortDigest(entry.Raw)}
+	for _, v := range app.Variants[name] {
+		out = append(out, v.Label+" sha256:"+ShortDigest(v.Raw))
+	}
+	return out
+}
+
+// ShortDigest is the first eight hex digits of the SHA-256 of a class
+// file, enough to tell the bodies of a class apart in a message.
+func ShortDigest(raw []byte) string {
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:4])
 }
 
 // AdoptModules makes the classes of some dependency jars the

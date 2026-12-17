@@ -5,6 +5,7 @@ package spring
 
 import (
 	"path"
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
@@ -53,8 +54,8 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 		for _, name := range names {
 			if underPackage(name, pkg) && ix.classpathScanCanSee(name, pkg) {
 				a.classes[name] = true
-				if !ix.App.UniqueOrdinaryClass(name) {
-					problems = append(problems, name+": registration scope can see alternate class definitions")
+				if issue := ix.scanDefinitionIssue(name, pkg); issue != "" {
+					problems = append(problems, name+": registration scope can see alternate class definitions: "+issue)
 					continue
 				}
 				c := ix.App.Classes[name].Class
@@ -79,7 +80,7 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	// scan on the same class. Process it before adding the default package.
 	if !hasDirectAnnotation(ix.App.Classes[start].Class, annScan) {
 		var scans []*classfile.Annotation
-		if boot := ix.App.Classes[annBoot]; boot != nil && ix.App.UniqueOrdinaryClass(annBoot) {
+		if boot := ix.App.Classes[annBoot]; boot != nil && ix.App.OrdinaryClass(annBoot) {
 			for _, ann := range boot.Class.Annotations {
 				if ann.Visible && ann.TypeName() == annScan {
 					scans = append(scans, ann)
@@ -103,8 +104,8 @@ func (ix *Index) assessScanGraph(start, base string) (ScanAttestation, []string)
 	for len(todo) != 0 {
 		name := todo[0]
 		todo = todo[1:]
-		if !ix.App.UniqueOrdinaryClass(name) {
-			problems = append(problems, name+": registration scope can see alternate class definitions")
+		if issue := ix.App.ClassIssue(name); issue != "" {
+			problems = append(problems, name+": registration scope can see alternate class definitions: "+issue)
 			continue
 		}
 		for _, owner := range append([]string{name}, ix.Supers(name)...) {
@@ -257,6 +258,57 @@ func (ix *Index) scanBeanName(name string) (string, bool) {
 	return chosen, true
 }
 
+// scanDefinitionIssue says why the class-path scan of pkg cannot take the
+// class as one definition, or "" when it can. Spring's scan reads every
+// copy of a class it can see, so a shadowed copy that the scan sees is
+// read as well as the one the class path loads: they are one definition
+// only when they are byte-identical or when the scan reads the same
+// thing from both (see scanView). Otherwise the scan registers a bean
+// from a body that does not load, and the copies stay refused, named.
+func (ix *Index) scanDefinitionIssue(name, pkg string) string {
+	if issue := ix.App.ClassIssue(name); issue != "" {
+		return issue
+	}
+	conflict := ix.App.ClassConflict(name)
+	if conflict == "" {
+		return ""
+	}
+	loaded := readScanView(ix.App.Classes[name].Class)
+	for _, alternate := range ix.App.Variants[name] {
+		visible := alternate.Origin == appjar.OriginApp || ix.App.LibDirectories[alternate.Origin][pkg]
+		if visible && !reflect.DeepEqual(loaded, readScanView(alternate.Class)) {
+			return "the scan of " + pkg + " reads the copies differently: " + conflict
+		}
+	}
+	return ""
+}
+
+// scanView is what component scanning and its conditions read from a class
+// file without loading it: its kind, supertypes, nesting, and the
+// annotations of the class and its methods (@Lookup, @Bean).
+type scanView struct {
+	Access      uint16
+	Super       string
+	Interfaces  []string
+	Inner       []classfile.InnerClass
+	Annotations []*classfile.Annotation
+	Methods     []methodView
+}
+
+type methodView struct {
+	Name, Descriptor string
+	Access           uint16
+	Annotations      []*classfile.Annotation
+}
+
+func readScanView(c *classfile.Class) scanView {
+	v := scanView{Access: c.Access, Super: c.Super, Interfaces: c.Interfaces, Inner: c.InnerClasses, Annotations: c.Annotations}
+	for _, m := range c.Methods {
+		v.Methods = append(v.Methods, methodView{m.Name, m.Descriptor, m.Access, m.Annotations})
+	}
+	return v
+}
+
 func (ix *Index) classpathScanCanSee(name, pkg string) bool {
 	e := ix.App.Classes[name]
 	if e.Origin == appjar.OriginApp || ix.App.LibDirectories[e.Origin][pkg] {
@@ -286,7 +338,7 @@ func independentClass(c *classfile.Class) bool {
 }
 
 func (ix *Index) literalImport(name string) bool {
-	if !ix.App.UniqueOrdinaryClass(name) {
+	if !ix.App.OrdinaryClass(name) {
 		return false
 	}
 	c := ix.App.Classes[name].Class
@@ -338,7 +390,7 @@ func (ix *Index) literalScanPackages(owner string, ann *classfile.Annotation) ([
 	}
 	for _, name := range classes {
 		i := strings.LastIndexByte(name, '/')
-		if i < 1 || !ix.App.UniqueOrdinaryClass(name) {
+		if i < 1 || !ix.App.OrdinaryClass(name) {
 			return nil, false
 		}
 		packages = append(packages, name[:i])

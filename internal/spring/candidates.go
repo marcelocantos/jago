@@ -377,7 +377,7 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 	}
 	for _, class := range sortedMapKeys(p.Origins) {
 		entry := b.ix.App.Classes[class]
-		if entry == nil || entry.Origin != p.Origins[class] || len(b.ix.App.Variants[class]) > 0 {
+		if entry == nil || entry.Origin != p.Origins[class] || !b.ix.App.OrdinaryClass(class) {
 			d.Why = fmt.Sprintf("model requires a single definition of %s from %s", class, p.Origins[class])
 			b.u.Dynamic = append(b.u.Dynamic, d)
 			return

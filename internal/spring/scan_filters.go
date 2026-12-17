@@ -59,7 +59,7 @@ func (ix *Index) scanIncludes(c *classfile.Class, f scanFilters) bool {
 // from the archive. An unfamiliar filter invalidates the whole scan.
 func (ix *Index) readScanFilters(scan *classfile.Annotation, defaults func() ([]scanAnnotation, error)) (scanFilters, error) {
 	var out scanFilters
-	if !ix.App.UniqueOrdinaryClass(annScan) || !ix.App.UniqueOrdinaryClass(annScan+"$Filter") {
+	if !ix.App.OrdinaryClass(annScan) || !ix.App.OrdinaryClass(annScan+"$Filter") {
 		return out, fmt.Errorf("@ComponentScan filter definitions are missing or ambiguous")
 	}
 	m := directAttrs(scan)
@@ -152,7 +152,7 @@ func (ix *Index) readScanFilters(scan *classfile.Annotation, defaults func() ([]
 
 func (ix *Index) standardBootFilter(name string) bool {
 	e := ix.App.Classes[name]
-	if e == nil || e.Origin == appjar.OriginApp || !ix.App.UniqueOrdinaryClass(name) || e.Class.Super != "java/lang/Object" {
+	if e == nil || e.Origin == appjar.OriginApp || !ix.App.OrdinaryClass(name) || e.Class.Super != "java/lang/Object" {
 		return false
 	}
 	// The custom filters have executable implementations. Bind the model
@@ -207,7 +207,7 @@ func (ix *Index) scanAutoConfigurations() map[string]bool {
 
 func (ix *Index) checkScanAnnotation(name string) error {
 	e := ix.App.Classes[name]
-	if e == nil || !ix.App.UniqueOrdinaryClass(name) || e.Class.Access&classfile.AccAnnotation == 0 {
+	if e == nil || !ix.App.OrdinaryClass(name) || e.Class.Access&classfile.AccAnnotation == 0 {
 		return fmt.Errorf("unknown component scan annotation %s", name)
 	}
 	if hasDirectAnnotation(e.Class, "java/lang/annotation/Inherited") {
@@ -222,7 +222,7 @@ func (ix *Index) checkScanAnnotation(name string) error {
 // come from the method operands, never from a version-to-stereotype table.
 func (ix *Index) defaultScanFilters() ([]scanAnnotation, error) {
 	owner := ix.App.Classes[scanProvider]
-	if owner == nil || owner.Origin == appjar.OriginApp || !ix.App.UniqueOrdinaryClass(scanProvider) {
+	if owner == nil || owner.Origin == appjar.OriginApp || !ix.App.OrdinaryClass(scanProvider) {
 		return nil, fmt.Errorf("%s.registerDefaultFilters is missing or ambiguous", scanProvider)
 	}
 	body, handlers, err := classfile.InspectMethod(owner.Raw, "registerDefaultFilters", "()V")

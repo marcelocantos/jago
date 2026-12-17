@@ -554,20 +554,25 @@ targets:
     discovered: 2026-12-10
   T30:
     name: Identical ordinary class bytes are one definition, and differing ordinary bytes are a named classpath-order conflict
-    status: identified
+    status: achieved
     value: 0.0
     cost: 0.0
+    attestation: 'Identical copies stay one definition; differing ordinary copies use classpath.idx order (JVM-checked both orders on exception_copies and two published ASM jars 9.7/9.4), name jars and short digests, resource/versioned/unordered copies stay refused. Tests: internal/appjar/duplicates_test.go, cmd/jago/try_duplicate_classes_test.go, TestTryModuleScanAgainstJVM/exception_copies.'
     acceptance:
     - Byte-identical copies of one class in two jars stay one definition, as the rival=false arm of the exception_copies test in cmd/jago/try_module_scan_test.go already requires.
     - Two different ordinary bodies name both jars and both digests. Closure and registration use the body Boot's classpath.idx order loads, which is the first jar in that test, and the JVM result stays RESULT=200 first. The other body remains a visible conflict.
     - A class whose extra body is a non-class resource path or a multi-release version directory is still refused. UniqueOrdinaryClass already rejects those, and this target does not weaken that.
     - 'Both current messages are covered by that one rule: "no unique ordinary class definition for closure" and "registration scope can see alternate class definitions". A public Boot jar that nests two published org.objectweb.asm copies with different bytes is the library witness. No work-service sources.'
-    context: 'Owner gaps 4 and 7 from a work-laptop try: org.objectweb.asm duplicate class definitions block closure, and a duplicate class definition is reported in the registration scope. Work code stays on that laptop. UniqueOrdinaryClass (internal/appjar/appjar.go) already treats byte-identical ordinary copies as one definition and rejects an empty origin, a version directory, or unequal bytes. The messages do not name the jars. Closure (internal/closure/closure.go, the unreadable line in Analysis) and the scan (internal/spring/scan.go assessScanGraph) both refuse instead of using the body Boot loads first. loadJar keeps the first classpath.idx entry and stores later jars as variants. The exception_copies test shows the JVM serves the first body while jago leaves the operation unconfirmed.'
+    context: |-
+      Owner gaps 4 and 7 from a work-laptop try: org.objectweb.asm duplicate class definitions block closure, and a duplicate class definition is reported in the registration scope. Work code stays on that laptop. UniqueOrdinaryClass (internal/appjar/appjar.go) already treats byte-identical ordinary copies as one definition and rejects an empty origin, a version directory, or unequal bytes. The messages do not name the jars. Closure (internal/closure/closure.go, the unreadable line in Analysis) and the scan (internal/spring/scan.go assessScanGraph) both refuse instead of using the body Boot loads first. loadJar keeps the first classpath.idx entry and stores later jars as variants. The exception_copies test shows the JVM serves the first body while jago leaves the operation unconfirmed.
+
+      Achieved 2026-12-18: Identical copies stay one definition; differing ordinary copies use classpath.idx order (JVM-checked both orders on exception_copies and two published ASM jars 9.7/9.4), name jars and short digests, resource/versioned/unordered copies stay refused. Tests: internal/appjar/duplicates_test.go, cmd/jago/try_duplicate_classes_test.go, TestTryModuleScanAgainstJVM/exception_copies.
     tags:
     - try
     - classpath
     origin: owner try gaps 2026-12-18
     discovered: 2026-12-18
+    achieved: 2026-12-18
   T31:
     name: Every OpenTelemetry Spring Boot starter 2.33 auto-configuration provider is admitted as non-routing or named for the route it changes
     status: achieved

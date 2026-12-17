@@ -173,18 +173,35 @@ import org.springframework.web.bind.annotation.*;
 		checkModuleFixture(t, fixture, jar, nil, "/error", "RESULT=200 custom error", "")
 	})
 	t.Run("exception_copies", func(t *testing.T) {
-		for _, rival := range []bool{false, true} {
-			t.Run(fmt.Sprint(rival), func(t *testing.T) {
+		// A rival copy is a class of the same name with a different body.
+		// Boot loads the first jar of classpath.idx, so the answer follows
+		// the order of the index, and jago has to name both copies.
+		for _, tc := range []struct {
+			name        string
+			rival, flip bool
+			want        string
+		}{
+			{name: "same", want: "first"},
+			{name: "rival", rival: true, want: "first"},
+			{name: "rival_reversed", rival: true, flip: true, want: "second"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
 				t.Parallel()
 				const problem = `package example;
 public class Problem extends RuntimeException { public Problem() { super("%s"); } }`
 				first := fixtureModule(t, fixture, "first.jar", map[string]string{"example/Problem.java": fmt.Sprintf(problem, "first")}, nil)
 				second := first
-				if rival {
+				if tc.rival {
 					second = fixtureModule(t, fixture, "second.jar", map[string]string{"example/Problem.java": fmt.Sprintf(problem, "second")}, nil)
 				}
+				index := "- \"BOOT-INF/lib/first.jar\"\n- \"BOOT-INF/lib/second.jar\"\n"
+				path := []string{first, second}
+				if tc.flip {
+					index = "- \"BOOT-INF/lib/second.jar\"\n- \"BOOT-INF/lib/first.jar\"\n"
+					path = []string{second, first}
+				}
 				appFixture := fixture
-				appFixture.cp = first + string(os.PathListSeparator) + fixture.cp
+				appFixture.cp = path[0] + string(os.PathListSeparator) + fixture.cp
 				jar := appFixture.jar(t, "example.App", map[string]string{
 					"example/App.java": moduleWitness("/throws", ""),
 					"example/Api.java": `package example;
@@ -193,18 +210,17 @@ import org.springframework.web.bind.annotation.*;
   @GetMapping("/throws") public String get() { throw new Problem(); }
   @ExceptionHandler(Problem.class) public String handle(Problem err) { return ((Throwable) err).getMessage(); }
 }`,
-				}, map[string][]byte{"BOOT-INF/classpath.idx": []byte("- \"BOOT-INF/lib/first.jar\"\n- \"BOOT-INF/lib/second.jar\"\n")},
+				}, map[string][]byte{"BOOT-INF/classpath.idx": []byte(index)},
 					map[string]string{"BOOT-INF/lib/first.jar": first, "BOOT-INF/lib/second.jar": second})
-				if !rival {
-					checkModuleFixture(t, fixture, jar, []string{first, second}, "/throws", "RESULT=200 first", "")
+				rep := checkModuleFixture(t, fixture, jar, path, "/throws", "RESULT=200 "+tc.want, "")
+				text := renderTry(rep)
+				if !tc.rival {
+					if strings.Contains(text, "differing definitions") {
+						t.Fatalf("byte-identical copies reported as a conflict:\n%s", text)
+					}
 					return
 				}
-				jvm, bootErr := fixture.boot(t, jar, "example.App", []string{first, second})
-				if bootErr != nil || !strings.Contains(jvm, "RESULT=200 first") {
-					t.Fatalf("JVM did not choose the first classpath definition: %v\n%s", bootErr, jvm)
-				}
-				rep, err := assess(tryOptions{Path: jar})
-				checkUnconfirmed(t, rep, err, "example/Problem")
+				checkConflictNamed(t, text, "example/Problem", path[0], path[1], jarClassDigest(t, path[0], "example/Problem.class"), jarClassDigest(t, path[1], "example/Problem.class"))
 			})
 		}
 	})

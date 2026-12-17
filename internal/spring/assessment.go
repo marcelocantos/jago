@@ -216,8 +216,8 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 			problems = append(problems, name+" used as an annotation but has no annotation definition")
 			return
 		}
-		if !ix.App.UniqueOrdinaryClass(name) {
-			problems = append(problems, name+" has no unique ordinary class definition")
+		if issue := ix.App.ClassIssue(name); issue != "" {
+			problems = append(problems, name+" has no ordinary class definition: "+issue)
 		}
 		visit(c.Super, name, false)
 		for _, it := range c.Interfaces {

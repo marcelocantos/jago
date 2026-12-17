@@ -492,11 +492,18 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	res.unreadable = w.unreadable
+	var shadowing []string
 	for class := range w.seenC {
-		if !a.App.UniqueOrdinaryClass(class) {
-			res.unreadable = append(res.unreadable, class+": no unique ordinary class definition for closure")
+		if issue := a.App.ClassIssue(class); issue != "" {
+			res.unreadable = append(res.unreadable, class+": no ordinary class definition for closure: "+issue)
+		} else {
+			shadowing = append(shadowing, class)
 		}
 	}
+	// The body the class path loads first is the one walked; the shadowed
+	// copies stay visible.
+	res.ScopeNotes = append(res.ScopeNotes, a.App.ClassConflicts(shadowing)...)
+	sort.Strings(res.ScopeNotes)
 	sort.Strings(res.unreadable)
 	// The sweep can reach optional library paths on platforms other
 	// than this application's. An established blocker decides the

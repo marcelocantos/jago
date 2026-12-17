@@ -5,7 +5,7 @@ brew install marcelocantos/tap/jago
 jago --version
 ```
 
-`--version` prints `jago 0.3.0` and the git revision.
+`--version` prints `jago 0.4.0` and the git revision.
 
 ## First command for a work jar
 
@@ -40,9 +40,12 @@ are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
 An incomplete report identifies missing evidence. An unconfirmed
-operation has no conversion verdict. Component ownership is attested
-only for the default Spring Boot component scan. Other scans report
-unconfirmed. JPA read support is not in this release.
+operation has no conversion verdict. The assessment assumes Spring
+Boot's standard launcher and the framework providers it models.
+Anything registered or configured beyond that (a custom launcher,
+unmodelled auto-configuration, runtime configuration) comes out
+unconfirmed rather than converting. JPA read support is not in this
+release.
 
 ## Build a private copy
 

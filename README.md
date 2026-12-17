@@ -9,9 +9,10 @@ brew install marcelocantos/tap/jago
 `jago try` assesses a built Spring Boot jar offline. It needs no JDK
 and makes no network calls. See [docs/install.md](docs/install.md).
 
-Component ownership is attested only for the default Spring Boot
-component scan. Other scans report unconfirmed. JPA read support is
-not in this release.
+The assessment assumes Spring Boot's standard launcher and the
+framework providers it models. Anything registered or configured
+beyond that comes out unconfirmed rather than converting. JPA read
+support is not in this release.
 
 ## The idea
 

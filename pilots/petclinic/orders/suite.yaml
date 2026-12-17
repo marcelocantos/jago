@@ -14,6 +14,14 @@ cases:
     steps: &projects
       - request: {name: match, method: GET, path: '/projects?q=R%26D', expect: {status: 200}}
       - request: {name: absent, method: GET, path: '/projects?q=missing', expect: {status: 200}}
+      - request: {name: padded, method: GET, path: '/projects?q=%20R%26D%20', expect: {status: 200}}
+      - request: {name: empty, method: GET, path: '/projects?q=', expect: {status: 200}}
+      - request: {name: media0, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'application/vnd.foo+json'}, expect: {status: 200}}
+      - request: {name: media1, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'application/problem+json'}, expect: {status: 200}}
+      - request: {name: media2, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'application/json;charset=UTF-8'}, expect: {status: 200}}
+      - request: {name: media4, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'application/xml'}, expect: {status: 406}}
+      - request: {name: media5, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'text/plain'}, expect: {status: 406}}
+      - request: {name: media6, method: GET, path: '/projects?q=R%26D', headers: {Accept: 'foo'}, expect: {status: 406}}
   - name: service-changed
     operation: GET /projects
     setup: &changed
@@ -38,6 +46,8 @@ cases:
     steps: &lookup
       - request: {name: present, method: GET, path: '/tickets/501', expect: {status: 200}}
       - request: {name: missing, method: GET, path: '/tickets/1111', expect: {status: 404}}
+      - request: {name: vendor, method: GET, path: '/tickets/501', headers: {Accept: 'application/vnd.foo+json'}, expect: {status: 200}}
+      - request: {name: refused, method: GET, path: '/tickets/501', headers: {Accept: text/plain}, expect: {status: 406}}
   - name: lookup-changed
     operation: GET /tickets/{number}
     setup: *changed

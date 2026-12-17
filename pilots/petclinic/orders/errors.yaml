@@ -1,0 +1,14 @@
+name: orders
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: orders
+  user: orders
+  password: orders
+  init: [schema.sql]
+cases:
+  - name: html
+    operation: GET /projects
+    steps:
+      - request: {name: unsupported, method: GET, path: '/projects?q=R%26D', headers: {Accept: text/html}, expect: {status: 406}}
+      - request: {name: missing, method: GET, path: '/projects', headers: {Accept: text/html}, expect: {status: 400}}

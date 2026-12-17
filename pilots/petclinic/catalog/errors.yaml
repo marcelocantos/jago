@@ -1,0 +1,21 @@
+name: catalog
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: catalog
+  user: catalog
+  password: catalog
+  init: [schema.sql]
+defaults:
+  headers: {Accept: application/json}
+cases:
+  - name: invalid-page
+    operation: GET /page
+    steps:
+      - request: {name: negative, method: GET, path: '/page?p=-1&s=2', expect: {status: 500}}
+      - request: {name: zero, method: GET, path: '/page?p=0&s=0', expect: {status: 500}}
+      - request: {name: overflow, method: GET, path: '/page?p=2147483647&s=2', expect: {status: 500}}
+  - name: missing-row
+    operation: GET /credits
+    steps:
+      - request: {name: absent, method: GET, path: '/credits?n=999', expect: {status: 500}}

@@ -137,7 +137,7 @@ func TestStandaloneJPA(t *testing.T) {
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
-					{"errorstatus","response.SendError(int32(r.View.Status),","response.SendError(400,", "fault","http"},
+					{"errorstatus", "response.SendError(int32(r.View.Status),", "response.SendError(400,", "fault", "http"},
 					{"field", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " value=\"\"", " value=\"wrong\""))`, "new", "http"},
 					{"action", "b.WriteString(part.Value)", `b.WriteString(strings.ReplaceAll(part.Value, " action=", " wrong="))`, "find", "http"},
 					{"messages", "bundle[part.Value]", "bundle[part.Value]+\"!\"", "home", "http"},
@@ -160,6 +160,7 @@ func TestStandaloneJPA(t *testing.T) {
 				paths = "/projects,/counts,/tickets/{number},/effort/{hours},/status"
 				why = "unsupported controller body"
 				faults = []fault{
+					{"vendor", "c.SelectResponseMedia(r.media)", "web.MediaJSON", "service", "http"},
 					{"wide", "ps.SetLong(1, value)", "ps.SetLong(1, int64(int32(value)))", "wide", "sql"},
 					{"bool", "ps.SetBoolean(1, value)", "ps.SetBoolean(1, !value)", "status", "sql"},
 					{"path", "arg = web.PathVariable(c, &param, conv)", "arg = web.PathVariable(c, &param, conv); if p.Type==\"java.lang.Integer\" { *arg.(*int32)++ }", "lookup", "sql"},
@@ -253,8 +254,17 @@ func TestStandaloneJPA(t *testing.T) {
 			} else {
 				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
+			// Keep all 25 original controls (6+11+7+1), plus the Orders
+			// negotiation fault and nine clinic replays. Locale is checked live.
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 9}
+			if len(faults) != expected[name] {
+				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
+			}
 			bins := map[string]string{}
 			for _, f := range faults {
+				if bins[f.name] != "" {
+					t.Fatalf("duplicate control %s", f.name)
+				}
 				bins[f.name] = variant(t, out, work, f)
 			}
 			suite := filepath.Join(work, "suite.yaml")
@@ -277,6 +287,12 @@ func TestStandaloneJPA(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
+			}
+			if name == "catalog" || name == "orders" {
+				t.Run("failures", func(t *testing.T) {
+					t.Parallel()
+					errorJourney(t, work, jar, good, oracle, name)
+				})
 			}
 			if name == "clinic" {
 				t.Run("locale", func(t *testing.T) {
@@ -497,7 +513,7 @@ func TestRefuseUnsupported(t *testing.T) {
 			t.Fatal(why)
 		}
 	})
-	fixtures := []string{"Unsupported", "Inherited", "Mixins"}
+	fixtures := []string{"Unsupported", "Inherited", "Mixins", "Discovered"}
 	if os.Getenv("JAGO_LEGACY_JAR") != "" {
 		fixtures = append(fixtures, "MixinsLegacy")
 	}
@@ -537,6 +553,38 @@ func TestRefuseUnsupported(t *testing.T) {
 			b, err := os.ReadFile(witness)
 			if err != nil || json.Unmarshal(b, &w) != nil {
 				t.Fatal(err)
+			}
+			if file == "Discovered" {
+				for path, why := range map[string]string{"/trim": "InitBinder", "/parent": "ModelAttribute", "/interface": "ExceptionHandler", "/hidden": "JsonIgnoreProperties", "/sparse": "JsonInclude", "/ordered": "JsonPropertyOrder", "/overridden": "ConfigOverride"} {
+					if w.Routes[path] != nil || !strings.Contains(w.Denied[path], why) {
+						t.Errorf("%s: expected %s, got %q", path, why, w.Denied[path])
+					}
+				}
+				if w.Routes["/albums"] == nil {
+					t.Error(w.Denied)
+				}
+				variant := filepath.Join(work, "config")
+				if err := os.Mkdir(variant, 0700); err != nil {
+					t.Fatal(err)
+				}
+				bad := []string{"spring.jpa.properties.hibernate.order_by.default_null_ordering=last", "spring.jpa.properties.hibernate.use_sql_comments=true", "spring.datasource.hikari.transaction-isolation=TRANSACTION_SERIALIZABLE", "spring.datasource.hikari.connection-init-sql=SELECT 1", "spring.datasource.hikari.auto-commit=false", "spring.mvc.problemdetails.enabled=true", "server.compression.enabled=true"}
+				args := []string{variant, app}
+				for _, prop := range bad {
+					args = append(args, "--"+prop)
+				}
+				run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", args...)
+				data, err := os.ReadFile(filepath.Join(variant, "mapping.json"))
+				var flagged struct{ Denied map[string]string }
+				if err != nil || json.Unmarshal(data, &flagged) != nil {
+					t.Fatal(err)
+				}
+				for _, prop := range bad {
+					key, _, _ := strings.Cut(prop, "=")
+					if !strings.Contains(flagged.Denied["/albums"], key) {
+						t.Errorf("missing %s: %s", key, flagged.Denied["/albums"])
+					}
+				}
+				return
 			}
 			if strings.HasPrefix(file, "Mixins") {
 				writer := "json.write"
@@ -629,22 +677,26 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		run(t, "", []string{key + "=" + app}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
 		// Boot's JSON error time is generated during the request. Verify
 		// its precise representation and request window on both stands.
-		data,err:=os.ReadFile(filepath.Join(dir,"cases","error-json.json"))
-		var failure struct{ HTTP []struct {
-			Status int
-			Headers map[string]string
-			Sent,Received time.Time
-			Body struct{ Value map[string]any }
-		} }
-		if err!=nil || json.Unmarshal(data,&failure)!=nil || len(failure.HTTP)!=2 {t.Fatal("invalid error recording")}
-		for _,r:=range failure.HTTP {
-			v:=r.Body.Value
-			stamp,_:=v["timestamp"].(string)
-			when,err:=time.Parse("2006-01-02T15:04:05.000Z",stamp)
-			if err!=nil || when.Before(r.Sent.Truncate(time.Millisecond)) || when.After(r.Received) ||
-				r.Status!=500 || r.Headers["Content-Type"]!="application/json" || len(v)!=4 ||
-				v["status"]!=float64(500) || v["error"]!="Internal Server Error" || v["path"]!="/oups" {
-				t.Fatalf("%s: unexpected error JSON %v",name,r)
+		data, err := os.ReadFile(filepath.Join(dir, "cases", "error-json.json"))
+		var failure struct {
+			HTTP []struct {
+				Status         int
+				Headers        map[string]string
+				Sent, Received time.Time
+				Body           struct{ Value map[string]any }
+			}
+		}
+		if err != nil || json.Unmarshal(data, &failure) != nil || len(failure.HTTP) != 2 {
+			t.Fatal("invalid error recording")
+		}
+		for _, r := range failure.HTTP {
+			v := r.Body.Value
+			stamp, _ := v["timestamp"].(string)
+			when, err := time.Parse("2006-01-02T15:04:05.000Z", stamp)
+			if err != nil || when.Before(r.Sent.Truncate(time.Millisecond)) || when.After(r.Received) ||
+				r.Status != 500 || r.Headers["Content-Type"] != "application/json" || len(v) != 4 ||
+				v["status"] != float64(500) || v["error"] != "Internal Server Error" || v["path"] != "/oups" {
+				t.Fatalf("%s: unexpected error JSON %v", name, r)
 			}
 		}
 		result := journey{}
@@ -701,4 +753,62 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		t.Fatal("lost locale escaped comparison")
 	}
 	t.Log("locale fault caught on returning client")
+}
+
+func errorJourney(t *testing.T, work, jar, good, oracle, name string) {
+	suite := filepath.Join(work, "errors.yaml")
+	copyInput(t, name+"/errors.yaml", suite)
+	for _, stand := range []string{"jvm", "go"} {
+		dir := filepath.Join(work, "errors-"+stand)
+		run(t, "", []string{"APP_JAR=" + jar, "APP_GO=" + good}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
+		if name == "orders" {
+			data, err := os.ReadFile(filepath.Join(dir, "cases", "html.json"))
+			var rec struct {
+				HTTP []struct {
+					Status         int
+					Headers        map[string]string
+					Sent, Received time.Time
+					Body           struct{ Value string }
+				}
+			}
+			if err != nil || json.Unmarshal(data, &rec) != nil || len(rec.HTTP) != 2 {
+				t.Fatalf("%s invalid HTML error recording", stand)
+			}
+			for i, r := range rec.HTTP {
+				before, rest, found := strings.Cut(r.Body.Value, "<div id='created'>")
+				stamp, after, _ := strings.Cut(rest, "</div>")
+				when, err := time.ParseInLocation("Mon Jan 02 15:04:05 MST 2006", stamp, time.Local)
+				want := []string{"Not Acceptable, status=406", "Bad Request, status=400"}[i]
+				if !found || err != nil || when.Location() != time.Local || when.Before(r.Sent.Truncate(time.Second)) || when.After(r.Received) ||
+					r.Headers["Content-Type"] != "text/html;charset=UTF-8" ||
+					before != "<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>" ||
+					after != "<div>There was an unexpected error (type="+want+").</div></body></html>" {
+					t.Errorf("%s: unexpected error time or page %v", stand, r)
+				}
+			}
+			continue
+		}
+		for scenario, path := range map[string]string{"invalid-page": "/page", "missing-row": "/credits"} {
+			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
+			var rec struct {
+				HTTP []struct {
+					Status         int
+					Sent, Received time.Time
+					Headers        map[string]string
+					Body           struct{ Value map[string]any }
+				}
+			}
+			if err != nil || json.Unmarshal(data, &rec) != nil || len(rec.HTTP) == 0 {
+				t.Fatalf("%s %s invalid recording: %v", stand, scenario, err)
+			}
+			for _, r := range rec.HTTP {
+				v := r.Body.Value
+				stamp, _ := v["timestamp"].(string)
+				when, err := time.Parse("2006-01-02T15:04:05.000Z", stamp)
+				if err != nil || when.Before(r.Sent.Truncate(time.Millisecond)) || when.After(r.Received) || r.Status != 500 || r.Headers["Content-Type"] != "application/json" || len(v) != 4 || v["status"] != float64(500) || v["error"] != "Internal Server Error" || v["path"] != path {
+					t.Errorf("%s %s: unexpected error body %v", stand, scenario, r)
+				}
+			}
+		}
+	}
 }

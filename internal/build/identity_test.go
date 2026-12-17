@@ -48,3 +48,74 @@ func TestIdentityCoversEveryOutputInput(t *testing.T) {
 		t.Error("another version of a class-path jar left the identity unchanged")
 	}
 }
+
+// TestChangedDependencyChangesIdentity: two jars with the same file
+// name and different bytes are different builds. The same bytes at
+// another path are not. The converter digest is part of the identity
+// and changes when converter source changes.
+func TestChangedDependencyChangesIdentity(t *testing.T) {
+	dir := t.TempDir()
+	cp := filepath.Join(dir, "classpath.txt")
+	lib := filepath.Join(dir, "lib")
+	other := filepath.Join(dir, "elsewhere")
+	if err := os.MkdirAll(lib, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(other, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	jar := filepath.Join(lib, "spring-web-7.0.3.jar")
+	if err := os.WriteFile(jar, []byte("bytes-a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(cp, []byte(jar+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := &Manifest{Name: "seed", GoModule: "example.com/seed", ClasspathFile: cp, Release: "17", dir: dir}
+	dec := &decisions.File{}
+	id := Identity(m, "test", dec)
+	if ConverterDigest() == "" || len(ConverterDigest()) != 64 {
+		t.Fatalf("converter digest %q", ConverterDigest())
+	}
+
+	moved := filepath.Join(other, "spring-web-7.0.3.jar")
+	if err := os.WriteFile(moved, []byte("bytes-a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(cp, []byte(moved+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if Identity(m, "test", dec) != id {
+		t.Error("the same jar bytes at another path changed the identity")
+	}
+
+	if err := os.WriteFile(jar, []byte("bytes-b"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(cp, []byte(jar+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if Identity(m, "test", dec) == id {
+		t.Error("a dependency with the same name and different bytes left the identity unchanged")
+	}
+
+	a := t.TempDir()
+	b := t.TempDir()
+	writeTree := func(root, body string) {
+		p := filepath.Join(root, "internal", "gen")
+		if err := os.MkdirAll(p, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(p, "emit.go"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeTree(a, "package gen\nconst X = 1\n")
+	writeTree(b, "package gen\nconst X = 2\n")
+	if converterDigestAt(a) == converterDigestAt(b) {
+		t.Error("a changed converter source left the converter digest unchanged")
+	}
+	if converterDigestAt("") == "" {
+		t.Error("a binary without converter sources has no revision stand-in")
+	}
+}

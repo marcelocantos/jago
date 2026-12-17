@@ -1665,7 +1665,7 @@ func (e *emitter) routes() string {
 			// Spring calls the handler through its proxy.
 			m.GoName, m.Thread = name+"__proxy", true
 		}
-		fmt.Fprintf(&b, "\t{\n\t\tctrl := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, a []any) any {\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key)
+		fmt.Fprintf(&b, "\t{\n\t\tctrl := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, a []any) any {\n\t\t\tc.Header().Set(web.ServedByHeader, %q)\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key, key)
 		if m.Result == "" {
 			fmt.Fprintf(&b, "\t\t\t%s\n\t\t\treturn nil\n", call("ctrl", m, "th", args))
 		} else {
@@ -1706,7 +1706,7 @@ func (e *emitter) routes() string {
 			}
 		}
 		e.useQualifiers(m.Result)
-		fmt.Fprintf(&b, "\t{\n\t\tbean := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, ex any) any {\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key)
+		fmt.Fprintf(&b, "\t{\n\t\tbean := jagoBean[%s](k, %q)\n\t\tm[%q] = func(c *web.Ctx, ex any) any {\n\t\t\tc.Header().Set(web.ServedByHeader, %q)\n\t\t\tth := c.Thread.(*java.Thread)\n\t\t\t_ = th\n", cs.GoType, owner, key, key)
 		if m.Result == "" {
 			fmt.Fprintf(&b, "\t\t\t%s\n\t\t\treturn nil\n", call("bean", m, "th", args))
 		} else {

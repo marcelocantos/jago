@@ -82,7 +82,7 @@ func (d *RegionDoc) Markdown() string {
 			b.WriteString("\n")
 		}
 	}
-	fmt.Fprintf(&b, "Build identity: `%s` (the binary answers `--jago.identity` with it). It is the SHA-256 of the transpiler version and embedded packs (`%s`), the jar, the binary's name and module path, the compile class path's jar names, the project's modules, the source roots, the javac release and options, the reference configurations, the witness facts and the decisions file with its evidence entries removed. An oracle report about a risky decision must record that it judged a build with this identity.\n\n", d.Identity, d.Transpiler)
+	fmt.Fprintf(&b, "Build identity: `%s` (the binary answers `--jago.identity` with it). It is the SHA-256 of the transpiler version, the converter's source digest, the embedded packs (`%s`), the jar, the binary's name and module path, each compile class-path jar's file name and content hash, the project's modules, the source roots, the javac release and options, the reference configurations, the witness facts and the decisions file with its evidence entries removed. An oracle report about a risky decision must record that it judged a build with this identity.\n\n", d.Identity, d.Transpiler)
 	b.WriteString("## Inputs\n\n| Input | Path | SHA-256 |\n|---|---|---|\n")
 	for _, in := range d.Inputs {
 		fmt.Fprintf(&b, "| %s | `%s` | `%s` |\n", in.Name, in.Path, in.SHA256)

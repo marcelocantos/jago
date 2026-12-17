@@ -115,11 +115,17 @@ neither 🎯T8 nor 🎯T9 could be marked achieved. These rulings answer
 its findings; they bind the maker as the section above does.
 
 - **Build identity.** A build has an identity: the SHA-256 of the
-  transpiler version, the jar's hash, the source roots' content, the
-  reference configurations, the facts files and the decisions file
-  with every `evidence` entry removed. `jago build` prints it,
-  `REGION.md` carries it, and the binary answers `--jago.identity`
-  with it. Adding evidence does not change it; any other change does.
+  transpiler version, the converter's source digest (the Go sources of
+  `internal/gen`, `internal/translate` and `internal/build`, tests and
+  testdata excluded; the binary's VCS revision when those sources are
+  not beside it), the embedded packs and runtime sources, the jar's
+  hash, the source roots' content, each compile class-path jar's file
+  name and content hash (not its path), the reference configurations,
+  the facts files and the decisions file with every `evidence` entry
+  removed. `jago build` prints it, `REGION.md` carries it, and the
+  binary answers `--jago.identity` with it. Adding evidence does not
+  change it; any other change does, including a dependency whose bytes
+  changed and whose file name did not.
 - **Evidence covers the decision and the build.** An `assertion` or
   `replacement` is honoured only when its evidence names a report
   that (a) hashes to the recorded value, (b) passed with no failure

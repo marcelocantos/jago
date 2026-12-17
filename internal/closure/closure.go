@@ -67,7 +67,8 @@ type Result struct {
 	Fingerprint string `json:"fingerprint"`
 	// Writes reports whether the closure calls a framework member that
 	// writes to a database or sends a message, as far as names tell.
-	Transactional bool `json:"transactional"`
+	Transactional bool     `json:"transactional"`
+	ScopeNotes    []string `json:"scope_notes,omitempty"`
 	evidence      Attestation
 	unreadable    []string
 }
@@ -96,13 +97,14 @@ type Analysis struct {
 	Cat   *packs.Catalog
 	Model *packs.Model
 
-	kept       map[string]bool
-	sweep      *sweep.Report
-	primitives map[string][]sweep.Primitive // by class + "\x00" + member
-	subclasses map[string][]string          // direct and indirect, app classes only
-	crossHTTP  []root
-	crossAll   []root
-	injectedFw map[string]bool
+	kept         map[string]bool
+	sweep        *sweep.Report
+	primitives   map[string][]sweep.Primitive // by class + "\x00" + member
+	subclasses   map[string][]string          // direct and indirect, app classes only
+	crossHTTP    []root
+	crossAll     []root
+	interceptors []root
+	injectedFw   map[string]bool
 	// beanClass holds the classes Spring could register as beans
 	// (scanned components, configuration classes), and beanMethod the
 	// bean methods, as class#method.
@@ -120,13 +122,14 @@ type Analysis struct {
 // registers and recomputes the cross-cutting code.
 func (a *Analysis) SetInactive(inactive map[string]bool) {
 	a.Inactive = inactive
-	a.crossHTTP, a.crossAll = nil, nil
+	a.crossHTTP, a.crossAll, a.interceptors = nil, nil, nil
 	a.findCrossCutting()
 }
 
 type root struct {
 	class  string
 	method *classfile.Member // nil: the class declaration only
+	advice *spring.Merged
 }
 
 // New prepares the analysis of an application.
@@ -175,7 +178,16 @@ func (a *Analysis) Sweep() *sweep.Report { return a.sweep }
 
 // directUse lists the extension types whose implementations are used
 // only where code refers to them, so they are not cross-cutting.
+const (
+	handlerInterceptor      = "org/springframework/web/servlet/HandlerInterceptor"
+	interceptorRegistry     = "org/springframework/web/servlet/config/annotation/InterceptorRegistry"
+	mappedInterceptor       = "org/springframework/web/servlet/handler/MappedInterceptor"
+	interceptorRegistration = "org/springframework/web/servlet/config/annotation/InterceptorRegistration"
+)
+
 var directUse = map[string]bool{
+	handlerInterceptor: true,
+	"org/springframework/web/servlet/AsyncHandlerInterceptor":      true,
 	"org/springframework/jdbc/core/RowMapper":                      true,
 	"org/springframework/jdbc/core/ResultSetExtractor":             true,
 	"org/springframework/jdbc/core/RowCallbackHandler":             true,
@@ -227,12 +239,15 @@ func (a *Analysis) findCrossCutting() {
 			continue
 		}
 		anns := a.Ix.ClassAnnotations(n)
-		web, all := false, false
-		if a.Ix.Has(anns, spring.AnnControllerAdv) {
-			web = true
-		}
-		if a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect") {
-			all = true
+		advice := a.Ix.Find(anns, spring.AnnControllerAdv)
+		web, all := false, a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect")
+		registered := a.beanClass[n] && !a.Inactive[n]
+		if registered && a.Ix.IsA(n, handlerInterceptor) {
+			for _, m := range c.Methods {
+				if m.Access&classfile.AccSynthetic == 0 {
+					a.interceptors = append(a.interceptors, root{class: n, method: m})
+				}
+			}
 		}
 		for _, s := range a.Ix.Supers(n) {
 			kind, ok := extKind[s]
@@ -255,15 +270,15 @@ func (a *Analysis) findCrossCutting() {
 		// registers the class as a bean. One that is merely on the
 		// class path (an aspect nobody declares) does nothing; one
 		// built inside a bean method is reached through that method.
-		if (web || all) && (!a.beanClass[n] || a.Inactive[n]) {
-			web, all = false, false
-		}
-		if web || all {
+		if registered && (web || all || advice != nil) {
 			for _, m := range c.Methods {
 				if m.Access&classfile.AccSynthetic != 0 {
 					continue
 				}
-				r := root{n, m}
+				r := root{class: n, method: m}
+				if !web && !all {
+					r.advice = advice
+				}
 				if all {
 					a.crossAll = append(a.crossAll, r)
 				} else {
@@ -297,26 +312,28 @@ func (a *Analysis) findCrossCutting() {
 				}
 			}
 			if isWeb {
-				a.crossHTTP = append(a.crossHTTP, root{n, m})
+				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
 			} else {
-				a.crossAll = append(a.crossAll, root{n, m})
+				a.crossAll = append(a.crossAll, root{class: n, method: m})
 			}
 		}
 	}
 }
 
 type walker struct {
-	a          *Analysis
-	seenM      map[string]bool
-	seenC      map[string]bool
-	seenB      map[string]bool
-	queue      []root
-	blockers   []Blocker
-	cross      bool
-	digest     []string
-	tx         bool
-	unreadable []string
-	unresolved []string
+	a                      *Analysis
+	seenM                  map[string]bool
+	seenC                  map[string]bool
+	seenB                  map[string]bool
+	queue                  []root
+	blockers               []Blocker
+	cross                  bool
+	digest                 []string
+	tx                     bool
+	unreadable             []string
+	unresolved             []string
+	scopeNotes             map[string]bool
+	unresolvedInterceptors bool
 }
 
 // Analyze computes the closure of one operation.
@@ -337,6 +354,17 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w.cross = true
 	if op.Kind == "http" {
 		for _, r := range a.crossHTTP {
+			if r.advice != nil {
+				applies, uncertain := a.Ix.AdviceMatches(r.advice, op.Class)
+				if !applies {
+					continue
+				}
+				if uncertain {
+					note := r.class + ": advice scope could not be resolved"
+					w.noteScope(note)
+					w.unresolved = append(w.unresolved, note)
+				}
+			}
 			w.enqueue(r.class, r.method)
 		}
 	}
@@ -345,6 +373,16 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	w.drain()
 
+	if op.Kind == "http" && w.unresolvedInterceptors {
+		if len(a.interceptors) > 0 {
+			w.noteScope("Interceptor registration target is unresolved. Closure includes the application interceptor beans.")
+		}
+		for _, r := range a.interceptors {
+			w.enqueue(r.class, r.method)
+		}
+		w.drain()
+		w.unresolved = append(w.unresolved, "Interceptor registration target is unresolved")
+	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {
 		for _, n := range append([]string{op.Class}, a.Ix.Supers(op.Class)...) {
@@ -371,6 +409,10 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	if len(w.blockers) > 0 {
 		res.First = &w.blockers[0]
 	}
+	for note := range w.scopeNotes {
+		res.ScopeNotes = append(res.ScopeNotes, note)
+	}
+	sort.Strings(res.ScopeNotes)
 	res.ControllerCallbackBlockers = w.blockers[baseBlockers:]
 	if res.Blockers == nil {
 		res.Blockers = []Blocker{}
@@ -541,7 +583,7 @@ func (w *walker) enqueue(class string, m *classfile.Member) {
 	if m != nil {
 		w.seenM[k] = true
 	}
-	w.queue = append(w.queue, root{class, m})
+	w.queue = append(w.queue, root{class: class, method: m})
 }
 
 func (w *walker) drain() {
@@ -763,6 +805,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 	}
 	for i := range m.Code.Refs {
 		r := &m.Code.Refs[i]
+		if w.cross {
+			w.interceptorCall(r)
+		}
 		rat := sweep.Where{Class: class, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
 		switch {
 		case r.Class != "":
@@ -782,6 +827,47 @@ func (w *walker) method(class string, m *classfile.Member) {
 		case r.Member.Owner != "":
 			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
 		}
+	}
+}
+
+func (w *walker) noteScope(note string) {
+	if w.scopeNotes == nil {
+		w.scopeNotes = map[string]bool{}
+	}
+	w.scopeNotes[note] = true
+}
+
+// Direct allocations already enter the closure through the caller.
+// An opaque registry argument keeps all possible interceptor beans.
+func (w *walker) interceptorCall(ref *classfile.Ref) {
+	if ref.Member.Owner == interceptorRegistration &&
+		(ref.Member.Name == "addPathPatterns" || ref.Member.Name == "excludePathPatterns" || ref.Member.Name == "pathMatcher") {
+		w.noteScope("Interceptor path selectors are assessed conservatively")
+	}
+	mapped := ref.Member.Owner == mappedInterceptor && ref.Member.Name == "<init>"
+	add := ref.Member.Owner == interceptorRegistry && ref.Member.Name == "addInterceptor"
+	if !mapped && !add {
+		return
+	}
+	params, _ := classfile.SplitDescriptor(ref.Member.Descriptor)
+	for i, param := range params {
+		if param != "L"+handlerInterceptor+";" {
+			continue
+		}
+		if i >= len(ref.Args) {
+			w.unresolvedInterceptors = true
+			return
+		}
+		object, known := ref.Args[i].(classfile.NewObject)
+		if !known {
+			w.unresolvedInterceptors = true
+		} else if mapped && w.a.kept[object.Class] {
+			w.noteScope(object.Class + ": MappedInterceptor path selectors are assessed conservatively")
+		}
+		return
+	}
+	if mapped {
+		w.unresolvedInterceptors = true
 	}
 }
 

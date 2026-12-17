@@ -40,6 +40,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 		sources                                           map[string]string
 		resources                                         map[string][]byte
 		request, jvm, absent, route, method, blocker, gap string
+		analyzes, ignores                                 string
 	}{
 		{name: "generic interface", sources: map[string]string{
 			"example/Gen.java": `package example;
@@ -69,6 +70,23 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.*;
 @RestController public class Api { @GetMapping("/ok") public static String get() {return "ok";} }`,
 		}, request: "/ok", jvm: "RESULT=200 ok", gap: "concrete handler"},
+		{name: "alternate mapping annotation", sources: map[string]string{
+			"example/Api.java": `package example;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.service.annotation.GetExchange;
+@RestController public class Api { @GetExchange("/ok") public String get() { return "ok"; } }`,
+		}, request: "/ok", jvm: "RESULT=200 ok", gap: "HttpExchange"},
+		{name: "unknown MVC override", sources: map[string]string{
+			"example/Web.java": `package example;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.*;
+@Component public class Web implements WebMvcConfigurer {
+ @Override public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
+  System.out.println("INVOKED=default-servlet");
+ }
+}`,
+		}, request: "/ok", jvm: "INVOKED=default-servlet", gap: "configureDefaultServletHandling"},
+
 		{name: "resource handler", sources: map[string]string{
 			"example/Web.java": `package example;
 import org.springframework.stereotype.Component;
@@ -85,6 +103,9 @@ import org.springframework.web.servlet.config.annotation.*;
 			request: "/ok", jvm: "INVOKED=advice", route: "GET /ok", blocker: "example/Advice"},
 		{name: "advice assignable miss", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `assignableTypes = Runnable.class`, blocker)},
 			request: "/ok", jvm: "RESULT=200 ok", absent: "INVOKED=advice", route: "GET /ok"},
+		{name: "advice base package class", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `basePackageClasses = Api.class`, blocker)},
+			request: "/ok", jvm: "INVOKED=advice", route: "GET /ok", blocker: "example/Advice"},
+
 		{name: "advice annotation selector OR", sources: map[string]string{"example/Advice.java": fmt.Sprintf(advice, `basePackages = "outside", assignableTypes = Runnable.class, annotations = RestController.class`, blocker)},
 			request: "/ok", jvm: "INVOKED=advice", route: "GET /ok", blocker: "example/Advice"},
 		{name: "bare interceptor", sources: map[string]string{"example/Gate.java": fmt.Sprintf(interceptor, blocker)},
@@ -98,6 +119,24 @@ import org.springframework.web.servlet.config.annotation.*;
   public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(new Gate()); }
 }`,
 		}, request: "/ok", jvm: "INVOKED=interceptor", route: "GET /ok", blocker: "example/Gate"},
+		{name: "uninstalled peer", sources: map[string]string{
+			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
+			"example/Web.java": `package example;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.*;
+import org.springframework.web.servlet.HandlerInterceptor;
+import jakarta.servlet.http.*;
+@Component public class Web implements WebMvcConfigurer {
+  public void addInterceptors(InterceptorRegistry registry) { registry.addInterceptor(new Only()); }
+}
+class Only implements HandlerInterceptor {
+  @Override public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+    System.out.println("INVOKED=only");
+    return true;
+  }
+}`,
+		}, request: "/ok", jvm: "INVOKED=only", absent: "INVOKED=interceptor", route: "GET /ok", analyzes: "example/Only", ignores: "example/Gate"},
+
 		{name: "mapped interceptor bean", sources: map[string]string{
 			"example/Gate.java": fmt.Sprintf(interceptor, blocker),
 			"example/Web.java": `package example;
@@ -140,7 +179,18 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 			if op.Name != tc.route || tc.method != "" && op.Method != tc.method {
 				t.Fatalf("unexpected handler: %+v", op)
 			}
-			if tc.blocker != "" {
+			if tc.analyzes != "" {
+				seen := false
+				for _, b := range op.Blockers {
+					if b.Class == tc.ignores {
+						t.Fatalf("uninstalled interceptor entered the closure: %+v", b)
+					}
+					seen = seen || b.Class == tc.analyzes
+				}
+				if !seen {
+					t.Fatalf("installed interceptor was not inspected: %+v", op)
+				}
+			} else if tc.blocker != "" {
 				if op.Verdict != verdictBlocked || !hasBlockerAt(op, tc.blocker) {
 					t.Fatalf("expected hook code from %s: %+v", tc.blocker, op)
 				}

@@ -110,6 +110,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 	if err != nil || len(rep.ExternalConfiguration) != 1 || len(rep.Operations) != 1 || rep.Operations[0].Verdict != verdictUnconfirmed {
 		t.Fatalf("expected unconfirmed external configuration: %v\n%s", err, renderTry(rep))
 	}
+	if !strings.Contains(renderTry(rep), "application.properties: spring.config.import") {
+		t.Fatalf("the text verdict omitted the external-configuration reason:\n%s", renderTry(rep))
+	}
+
 }
 
 func TestTryReadsStaticallyLoadedClass(t *testing.T) {

@@ -3572,3 +3572,10 @@ still provisional (16 participant assertions) and converts three
 operations; a PASS here is evidence for 🎯T29.1, not its acceptance.
 Noise and references recorded before D52 and D54 must be recorded
 again.
+
+**Every seeded fault still caught** (oracle/DECISIONS.md, "Measured for
+D50 to D54"): on 0ed617a7 the fixture's selftest, selfcheck (562 checks,
+0 missed), its hybrid controls, every T2 review stand and all 36 T6
+variants ended as expected (cv 5060, 5203). The review harness had been
+replaying the T2 list's comment lines as stands since 7f628300 and
+counting them as unexpected; fixed in 682b4c89.

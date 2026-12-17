@@ -1540,3 +1540,19 @@ on HTTP; the same bytes with other generated values pass; an old
 reference is an error. With the layout switched off (go test -overlay)
 all four seeded faults pass, the fault as reported. `TestJSONLayout` for
 the layout itself.
+
+**Measured for D50 to D54, 17 December 2026** (commit 0ed617a7, the
+oracle as committed, clean checkout; the review harness's comment-line
+fix 682b4c89 changes only `rerun-reviews.sh`). cv 5060: `make
+oracle-test` every package ok; `oracle-selftest` PASS (the stock JVM 26
+of 26 with its identity, the negative control caught); the review rerun's
+reference with selfcheck 562 checks, 0 missed, and every fixture control
+as expected (`hybrid-catalog` passes 26 of 26, `hybrid-read` fails on
+SQL); the PetClinic REST hybrid replay PASS 17 of 17 with candidate
+identity `697ffc96…`. cv 5203, on the same reference: the T2 stands all
+as expected; the 36 T6 variants all as expected, 35 detected and
+`unmodified-copy` 26 of 26. `err-leak-exception-field` is now named
+first on its body's layout (an extra key), its value difference behind
+it. Wall time under a load average of 25 to 80: about 500 s per 26-case
+variant replay (D40 measured 3.5 to 4 s a case unloaded), and the 36
+variant jars built one after another in about 15 minutes.

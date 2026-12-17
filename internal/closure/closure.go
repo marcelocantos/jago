@@ -323,11 +323,11 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
 	name, desc := splitMember(op.Method)
 	entry := a.findMethod(op.Class, name, desc)
-	if entry != nil {
+	if entry != nil && entry.method.Access&classfile.AccAbstract == 0 {
 		w.enqueue(entry.class, entry.method)
 	} else {
 		w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
-		w.unreadable = append(w.unreadable, op.Class+"."+op.Method+": entry method not found")
+		w.unreadable = append(w.unreadable, op.Class+"."+op.Method+": concrete entry method not resolved")
 	}
 	w.drain()
 	w.cross = true
@@ -399,20 +399,69 @@ type found struct {
 	method *classfile.Member
 }
 
-// findMethod resolves a method by name and descriptor in a kept class
-// or its kept supertypes.
+// findMethod follows class precedence and then the most specific
+// interface declarations. Walking all supertypes in class-file order
+// can stop at an abstract ancestor of the actual default method.
 func (a *Analysis) findMethod(class, name, desc string) *found {
-	for _, n := range append([]string{class}, a.Ix.Supers(class)...) {
+	declared := func(n string) *classfile.Member {
 		if !a.kept[n] {
-			continue
+			return nil
 		}
 		for _, m := range a.App.Classes[n].Class.Methods {
 			if m.Name == name && m.Descriptor == desc {
-				return &found{n, m}
+				return m
 			}
 		}
+		return nil
 	}
-	return nil
+	seen := map[string]bool{}
+	for n := class; !seen[n]; {
+		seen[n] = true
+		e := a.App.Classes[n]
+		if e == nil {
+			break
+		}
+		if m := declared(n); m != nil {
+			return &found{n, m}
+		}
+		n = e.Class.Super
+	}
+	var interfaces []found
+	for _, n := range a.Ix.Supers(class) {
+		e := a.App.Classes[n]
+		if e == nil || e.Class.Access&classfile.AccInterface == 0 {
+			continue
+		}
+		if m := declared(n); m != nil && m.Access&(classfile.AccPrivate|classfile.AccStatic) == 0 {
+			interfaces = append(interfaces, found{n, m})
+		}
+	}
+	var concrete, abstract *found
+	for i := range interfaces {
+		candidate := &interfaces[i]
+		shadowed := false
+		for _, other := range interfaces {
+			if other.class != candidate.class && a.Ix.IsA(other.class, candidate.class) {
+				shadowed = true
+				break
+			}
+		}
+		if shadowed {
+			continue
+		}
+		if candidate.method.Access&classfile.AccAbstract != 0 {
+			abstract = candidate
+			continue
+		}
+		if concrete != nil {
+			return nil // no unique most-specific default
+		}
+		concrete = candidate
+	}
+	if concrete != nil {
+		return concrete
+	}
+	return abstract
 }
 
 // declaringSuper returns the first supertype outside kept code that

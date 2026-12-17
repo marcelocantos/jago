@@ -128,6 +128,33 @@ class Helper { static String value() { return "ok"; } }
 	checkUnconfirmed(t, rep, err, "no concrete declaration")
 }
 
+func TestTryChecksTheMostSpecificDefaultHandler(t *testing.T) {
+	jar := springJar(t, map[string]string{
+		"example/App.java": `package example;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+@SpringBootApplication public class App {}
+interface Base { @GetMapping("/default") String get(); }
+interface Actual extends Base {
+    default String get() {
+        System.loadLibrary("unavailable");
+        return "ok";
+    }
+}
+@RestController class Api implements Base, Actual {}
+`,
+	}, "example.App")
+	rep, err := assess(tryOptions{Path: jar})
+	if err != nil || len(rep.Operations) != 1 {
+		t.Fatalf("err=%v report=%+v", err, rep)
+	}
+	op := rep.Operations[0]
+	if op.Verdict != verdictBlocked || op.First == nil || op.First.Class != "example/Actual" ||
+		!strings.Contains(op.First.Name, "loadLibrary") {
+		t.Fatalf("default handler was not inspected: %+v", op)
+	}
+}
+
 func TestTryRequiresUnambiguousExecutableStart(t *testing.T) {
 	for _, tc := range []struct{ name, manifest string }{
 		{"missing", "Manifest-Version: 1.0\n"},

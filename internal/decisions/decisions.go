@@ -62,6 +62,27 @@ type Decision struct {
 	// Evidence is required before a replacement or an assertion is
 	// honoured. It is not part of the build identity (Identity).
 	Evidence *Evidence `yaml:"evidence,omitempty" json:"evidence,omitempty"`
+	// Measurement is required of an assertion that a participant
+	// changes nothing the converted operations do. Like Evidence it is
+	// not part of the build identity.
+	Measurement *Measurement `yaml:"measurement,omitempty" json:"measurement,omitempty"`
+}
+
+// Measurement ties an assertion about a participant to the real JVM
+// run without it: the report of `jago-oracle replay` of the suite
+// against the original application with the participant's beans
+// removed, as pilots/petclinic-rest/measure writes it (the report with
+// a "measurement" member naming the participant and the beans left
+// out, and each difference tied to the request it was found at). An assertion is a claim; this is the observation that a claim
+// about "does not affect" has to rest on (🎯T29.1: three of sixteen
+// assertions written from reasoning were refuted when the participant
+// was left out of a real boot).
+type Measurement struct {
+	// Report is the path of the measurement, relative to the decisions
+	// file.
+	Report string `yaml:"report"`
+	// ReportSHA256 pins it.
+	ReportSHA256 string `yaml:"report_sha256"`
 }
 
 // Evidence ties a risky decision to an oracle run of this build and to
@@ -176,6 +197,7 @@ func (f *File) Identity() []byte {
 	copy(ds, f.Decisions)
 	for i := range ds {
 		ds[i].Evidence = nil
+		ds[i].Measurement = nil
 	}
 	sort.Slice(ds, func(i, j int) bool { return ds[i].ID < ds[j].ID })
 	data, err := yaml.Marshal(&File{Schema: f.Schema, Decisions: ds})
@@ -288,6 +310,55 @@ func (r *Resolver) Refuse(q Question, why string) {
 			return
 		}
 	}
+}
+
+// MeasurementProblem says why an assertion about a participant is not
+// backed by a measurement of the real JVM without it, or returns "". It
+// applies in every build, -provisional included: reasoning about a
+// participant is the thing that was wrong. The report must be pinned,
+// name this participant and the beans it left out, record every case as
+// passed (so the original application answered the suite the same
+// without the participant) and have a passed case for every converted
+// operation the decision can affect. A JVM that does not start without
+// the participant has no passed case, so it fails here too.
+func (r *Resolver) MeasurementProblem(d *Decision, affects []string) string {
+	m := d.Measurement
+	if m == nil || m.Report == "" {
+		return "no present-versus-absent measurement: an assertion that " + d.ID + " changes nothing is accepted only with the oracle's replay of the suite against the real JVM with it left out (pilots/petclinic-rest/measure)"
+	}
+	path := m.Report
+	if r.Dir != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(r.Dir, path)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "measurement not readable: " + err.Error()
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != strings.ToLower(m.ReportSHA256) {
+		return "measurement " + m.Report + " does not match the recorded sha256"
+	}
+	rep, err := ReadReport(data)
+	if err != nil {
+		return "measurement " + m.Report + ": " + err.Error()
+	}
+	switch {
+	case rep.Measurement == nil:
+		return "measurement " + m.Report + " records no omission: it is not a replay with the participant left out"
+	case rep.Measurement.Participant != d.ID:
+		return fmt.Sprintf("measurement %s measures %s, not %s", m.Report, rep.Measurement.Participant, d.ID)
+	case len(rep.Measurement.Omitted) == 0:
+		return "measurement " + m.Report + " omitted no bean: it measures nothing"
+	}
+	if problem := rep.measurementProblem(affects, r.ContextPaths); problem != "" {
+		return "measurement " + m.Report + " " + problem + ": the JVM answered differently, or did not start, without " + d.ID
+	}
+	for _, op := range affects {
+		if !rep.Covers(op, r.ContextPaths) {
+			return fmt.Sprintf("measurement %s has no passed case for %s, which this decision can affect", m.Report, op)
+		}
+	}
+	return ""
 }
 
 // evidenceProblem says why a replacement or assertion is not honoured,

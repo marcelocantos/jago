@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"os"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
@@ -14,7 +15,7 @@ import (
 )
 
 func init() {
-	commands["closure"] = command{"report, per operation, whether it closes and what blocks it", runClosure}
+	commands["closure"] = command{"inspect raw closure analysis (unchecked; use try for assessment)", runClosure}
 }
 
 func runClosure(args []string) error {
@@ -27,7 +28,7 @@ func runClosure(args []string) error {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return fmt.Errorf("usage: jago closure [-brief] <app.jar>")
+		return fmt.Errorf("usage: jago closure [-brief] <app.jar> (unchecked; use jago try for assessment)")
 	}
 	if err := requireExecutable(fs.Arg(0)); err != nil {
 		return err
@@ -35,6 +36,9 @@ func runClosure(args []string) error {
 	app, err := appjar.Load(fs.Arg(0), nil)
 	if err != nil {
 		return err
+	}
+	if len(app.Skipped) > 0 {
+		return fmt.Errorf("could not read %s; use jago try for an assessment with diagnostics", app.Skipped[0])
 	}
 	cat, err := packs.LoadCatalog()
 	if err != nil {
@@ -52,6 +56,7 @@ func runClosure(args []string) error {
 	if results == nil {
 		results = []*closure.Result{}
 	}
+	fmt.Fprintln(os.Stderr, "jago closure: unchecked static closure; use jago try for the assessment.")
 	if *brief {
 		if len(results) == 0 {
 			fmt.Println("0 operations")

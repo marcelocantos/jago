@@ -7,6 +7,7 @@ import (
 	"archive/zip"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -115,9 +116,16 @@ func executableJar(path string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	r, err := zip.NewReader(f, info.Size())
-	if err != nil {
+	return inspectExecutableJar(f, info.Size())
+}
+
+func inspectExecutableJar(f io.ReaderAt, size int64) (bool, error) {
+	r, err := zip.NewReader(f, size)
+	if errors.Is(err, zip.ErrFormat) {
 		return false, errNotZip
+	}
+	if err != nil {
+		return false, err
 	}
 	for _, zf := range r.File {
 		if strings.HasPrefix(zf.Name, "BOOT-INF/") || strings.HasPrefix(zf.Name, "WEB-INF/classes/") {

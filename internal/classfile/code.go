@@ -140,6 +140,10 @@ func (c *Class) code(r *reader) *Code {
 		out.Err = r.err
 		return out
 	}
+	if len(bc) == 0 || len(bc) > 65535 {
+		out.Err = fmt.Errorf("invalid bytecode length %d", len(bc))
+		return out
+	}
 	for _, l := range lines {
 		if out.FirstLine == 0 || l.line < out.FirstLine {
 			out.FirstLine = l.line

@@ -93,6 +93,21 @@ type MethodHandle struct {
 	Ref  MemberRef
 }
 
+// BodyError reports when a method that needs bytecode cannot be read.
+// Abstract and native methods have no Code attribute by definition.
+func (m *Member) BodyError() error {
+	if m.Code == nil {
+		if m.Access&(AccAbstract|AccNative) == 0 {
+			return fmt.Errorf("missing Code attribute")
+		}
+		return nil
+	}
+	if m.Access&(AccAbstract|AccNative) != 0 {
+		return fmt.Errorf("unexpected Code attribute for an abstract or native method")
+	}
+	return m.Code.Err
+}
+
 // MemberRef names a field or method of another class.
 type MemberRef struct {
 	Owner, Name, Descriptor string

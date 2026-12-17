@@ -67,6 +67,25 @@ type Result struct {
 	// Writes reports whether the closure calls a framework member that
 	// writes to a database or sends a message, as far as names tell.
 	Transactional bool `json:"transactional"`
+	evidence      Attestation
+	unreadable    []string
+}
+
+// Attestation records that Analyze found the entry method and inspected
+// every concrete method reached by its closure walk.
+type Attestation struct {
+	app    *appjar.App
+	op     spring.Operation
+	closes bool
+}
+
+func (r *Result) Attestation() Attestation { return r.evidence }
+
+func (r *Result) Unreadable() []string { return r.unreadable }
+
+func (a Attestation) Covers(app *appjar.App, op spring.Operation) (closes, covered bool) {
+	return a.closes, app != nil && a.app == app && a.op.Name == op.Name &&
+		a.op.Kind == op.Kind && a.op.Class == op.Class && a.op.Method == op.Method
 }
 
 // Analysis holds what every operation's closure shares.
@@ -77,6 +96,7 @@ type Analysis struct {
 	Model *packs.Model
 
 	kept       map[string]bool
+	sweep      *sweep.Report
 	primitives map[string][]sweep.Primitive // by class + "\x00" + member
 	subclasses map[string][]string          // direct and indirect, app classes only
 	crossHTTP  []root
@@ -113,6 +133,7 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 	a := &Analysis{App: app, Ix: &spring.Index{App: app}, Cat: cat, Model: model,
 		kept: map[string]bool{}, primitives: map[string][]sweep.Primitive{}, subclasses: map[string][]string{}, injectedFw: map[string]bool{}}
 	rep := sweep.Run(app, cat, model)
+	a.sweep = rep
 	for _, n := range app.AppClasses() {
 		a.kept[n] = true
 	}
@@ -147,6 +168,9 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 	a.findCrossCutting()
 	return a
 }
+
+// Sweep returns the sweep that supplies this analysis's reachability data.
+func (a *Analysis) Sweep() *sweep.Report { return a.sweep }
 
 // directUse lists the extension types whose implementations are used
 // only where code refers to them, so they are not cross-cutting.
@@ -281,27 +305,29 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
-	a        *Analysis
-	seenM    map[string]bool
-	seenC    map[string]bool
-	seenB    map[string]bool
-	queue    []root
-	blockers []Blocker
-	cross    bool
-	digest   []string
-	tx       bool
+	a          *Analysis
+	seenM      map[string]bool
+	seenC      map[string]bool
+	seenB      map[string]bool
+	queue      []root
+	blockers   []Blocker
+	cross      bool
+	digest     []string
+	tx         bool
+	unreadable []string
+	unresolved []string
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
-	if e, ok := a.App.Classes[op.Class]; ok {
-		name, desc := splitMember(op.Method)
-		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
-			w.enqueue(m.class, m.method)
-		} else {
-			w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
-		}
+	name, desc := splitMember(op.Method)
+	entry := a.findMethod(op.Class, name, desc)
+	if entry != nil {
+		w.enqueue(entry.class, entry.method)
+	} else {
+		w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
+		w.unreadable = append(w.unreadable, op.Class+"."+op.Method+": entry method not found")
 	}
 	w.drain()
 	w.cross = true
@@ -337,6 +363,16 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		h.Write([]byte{'\n'})
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
+	res.unreadable = w.unreadable
+	// The sweep can reach optional library paths on platforms other
+	// than this application's. An established blocker decides the
+	// negative verdict, but unresolved dispatch cannot prove closure.
+	if res.Closes {
+		res.unreadable = append(res.unreadable, w.unresolved...)
+	}
+	if entry != nil && len(res.unreadable) == 0 {
+		res.evidence = Attestation{app: a.App, op: op, closes: res.Closes}
+	}
 	return res
 }
 
@@ -542,7 +578,7 @@ func (w *walker) class(name string) {
 		// Constructors and the static initialiser run whenever the
 		// class is used. Accessors of a data class are called by the
 		// framework (binding, serialisation), so they come too.
-		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || (callback && m.Access&classfile.AccSynthetic == 0 && m.Code != nil) {
+		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) || (callback && m.Access&(classfile.AccSynthetic|classfile.AccAbstract) == 0) {
 			w.enqueue(name, m)
 		}
 	}
@@ -620,6 +656,12 @@ func (w *walker) method(class string, m *classfile.Member) {
 	for _, p := range w.a.primitives[class+"\x00"+m.Name+m.Descriptor] {
 		w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
 	}
+	if err := m.BodyError(); err != nil {
+		name := class + "." + m.Name + m.Descriptor
+		w.unreadable = append(w.unreadable, name+": "+err.Error())
+		w.block(Blocker{Kind: BlockMissing, Name: name, Where: at})
+		return
+	}
 	if m.Code == nil {
 		return
 	}
@@ -663,15 +705,16 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			return // a field
 		}
 		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
+		concrete := f != nil && f.method.Access&classfile.AccAbstract == 0
 		if f != nil {
 			w.enqueue(f.class, f.method)
-		}
-		if f == nil {
+		} else {
 			// The kept type inherits the method from a framework type
 			// (an application repository interface extending Spring
 			// Data's): the use is of that framework member.
 			if real := w.a.declaringSuper(owner, ref.Name, ref.Descriptor); real != "" {
 				w.member(classfile.MemberRef{Owner: real, Name: ref.Name, Descriptor: ref.Descriptor}, false, at)
+				concrete = true // the framework/JDK side decides this call
 			}
 		}
 		if virtual {
@@ -682,13 +725,20 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 					continue
 				}
 				for _, sm := range w.a.App.Classes[sub].Class.Methods {
-					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Code != nil {
+					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Access&classfile.AccAbstract == 0 {
 						w.enqueue(sub, sm)
+						concrete = true
 					}
 				}
 			}
 		}
+		if !concrete && !objectMethod(ref) {
+			w.unresolved = append(w.unresolved, ref.String()+": no concrete declaration was resolved")
+		}
 		return
+	}
+	if w.a.App.Classes[owner] == nil && !isJDKName(owner) && !strings.HasPrefix(ref.Owner, "[") {
+		w.unresolved = append(w.unresolved, ref.String()+": reference owner is missing")
 	}
 	fw := w.a.Cat.FrameworkOf(owner)
 	if fw == "" {
@@ -718,6 +768,18 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		w.useType(t, at)
 	}
 	w.block(Blocker{Kind: BlockSeamMember, Name: ref.String(), Framework: fw, Where: at})
+}
+
+// These inherited JVM declarations may be referenced using the
+// application's subclass as the symbolic owner.
+func objectMethod(ref classfile.MemberRef) bool {
+	switch ref.Name + ref.Descriptor {
+	case "equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;",
+		"getClass()Ljava/lang/Class;", "clone()Ljava/lang/Object;", "finalize()V",
+		"notify()V", "notifyAll()V", "wait()V", "wait(J)V", "wait(JI)V":
+		return true
+	}
+	return false
 }
 
 // modelled reports whether a framework member is modelled on its type

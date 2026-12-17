@@ -38,27 +38,41 @@ operations jago will not claim: they depend on configuration, they
 are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
-## Known issues
+An incomplete report identifies missing evidence. An unconfirmed
+operation has no conversion verdict. The assessment supports the
+default Spring Boot component scan. Custom scanning and imports may
+require evidence from a Spring boot.
 
-Fixes are in progress for the next release.
+## Build a private copy
 
-- A handler whose class file has no Code attribute can still be reported "would convert".
-- Component scanning set by a composed annotation, `@EnableAutoConfiguration` without a scan, scan exclusions or imported configuration can report the wrong application's routes.
-- Missing framework classes can give a complete report with zero operations.
-- With `--build`, an unreadable file in the build output can defeat the choice of the newly built jar.
-- In incomplete reports the JSON field `closes` can still be true; read `verdict`.
-- `jago ops` and `jago closure` still accept malformed classes. Use `jago try`.
+Run this from a clean checkout with Go installed. Copy **jago**,
+**jago.sha256** and **jago.rev** together from the bin directory.
+Bring the reference reports as well if you want to compare them on
+the receiving Mac.
+
+```sh
+mkdir -p bin &&
+git rev-parse HEAD > bin/jago.rev &&
+GOWORK=off go build -trimpath -o bin/jago ./cmd/jago &&
+(cd bin && shasum -a 256 jago > jago.sha256)
+```
 
 ## A copied binary
 
-Copy `jago`, `jago.sha256`, `jago.rev`, and the reference reports
-`docs/try/petclinic.txt` and `docs/try/fact.txt` into the same folder.
-Check the checksum before the copy is executed, then check that
-`--version` prints the revision in `jago.rev`. A failed checksum does
-not run the binary:
+Run this beside the three copied files. The command checks the revision
+file and checksum before executing Jago, then matches the full revision
+printed by the binary.
 
 ```sh
-shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version | grep -F "$(cat jago.rev)"
+expected=$(cat jago.rev) &&
+printf '%s\n' "$expected" | grep -Ex '[0-9a-f]{40}|[0-9a-f]{64}' >/dev/null &&
+shasum -a 256 -c jago.sha256 &&
+chmod +x jago &&
+actual=$(./jago --version) &&
+case "$actual" in
+  "jago "*" $expected") printf '%s\n' "$actual" ;;
+  *) printf 'Unexpected version: %s\n' "$actual" >&2; exit 1 ;;
+esac
 ```
 
 ## Check it against the reference reports
@@ -71,9 +85,10 @@ totals match the reference:
 
 ```sh
 jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
-diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' docs/try/petclinic.txt) \
+diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' petclinic.txt) \
         <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
 ```
 
-Repeat with `docs/try/fact.txt` and the FACT jar. PetClinic lists 17
+The comparison uses the copied PetClinic report beside the binary.
+Repeat with the copied FACT report and the FACT jar. PetClinic lists 17
 routes and FACT lists 98 operations. None of them would convert.

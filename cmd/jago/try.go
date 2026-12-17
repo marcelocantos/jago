@@ -182,6 +182,7 @@ type tryTotals struct {
 	Operations      int `json:"operations"`
 	WouldConvert    int `json:"would_convert"`
 	WouldNotConvert int `json:"would_not_convert"`
+	Unconfirmed     int `json:"unconfirmed"`
 	SharedBlockers  int `json:"shared_blockers"`
 	Unknowns        int `json:"unknowns"`
 }
@@ -232,67 +233,78 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		err := fillReport(rep, opt.Path)
+		err := fillReport(rep, jarSource{direct: opt.Path})
 		return rep, err
 	}
 	rep := newReport(opt.Path, kindExecutable)
-	err = fillReport(rep, opt.Path)
+	err = fillReport(rep, jarSource{direct: opt.Path})
 	return rep, err
 }
 
-func fillReport(rep *tryReport, jar string) error {
-	app, err := appjar.Load(jar, nil)
+func fillReport(rep *tryReport, source jarSource) error {
+	evidence := assessmentEvidence{source: source}
+	app, err := source.load()
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, loadGaps(err))
+		return finishReport(rep, evidence, nil, []Gap{{Stage: stageLoad, Reason: err.Error()}})
 	}
-	var gaps []Gap
-	gaps = append(gaps, applicationGaps(app)...)
+	application, gaps := identifyApplication(app)
+	evidence.application = application
 	cat, err := packs.LoadCatalog()
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
+		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
 	model, err := packs.LoadModel()
 	if err != nil {
 		rep.Analyses = []string{}
-		return finishReport(rep, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
+		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
-	sw := sweep.Run(app, cat, model)
-	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
-	gaps = append(gaps, sweepGaps(sw)...)
 	an := closure.New(app, cat, model)
-	ix := an.Ix
-	pkgs, ownGaps := ownership(app, ix)
-	gaps = append(gaps, ownGaps...)
+	sw, ix := an.Sweep(), an.Ix
+	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
+	evidence.sweep = sw.BodyAttestation()
+	gaps = append(gaps, readGaps(sw.Skipped)...)
+	scan, scanProblems := ix.AssessScan(application.start)
+	evidence.scan = scan
+	for _, problem := range scanProblems {
+		gaps = append(gaps, Gap{Stage: stageOwnership, Reason: problem})
+	}
+	discovery, discoveryProblems := ix.AssessDiscovery(scan, sw.Missing)
+	evidence.discovery = discovery
+	for _, problem := range discoveryProblems {
+		gaps = append(gaps, Gap{Stage: stageRead, Reason: problem})
+	}
 	var ops []spring.Operation
 	for _, op := range ix.Operations() {
-		if len(pkgs) > 0 && !ownedOperation(op.Class, pkgs) {
+		if scan.Covers(app, "") && !scan.Covers(app, op.Class) {
 			continue
 		}
 		ops = append(ops, op)
 	}
+	var attestations []operationEvidence
 	shared := map[string]*sharedView{}
 	var order []string
 	for _, op := range ops {
 		res := an.Analyze(op)
 		view := operationView{
 			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
-			Line:   methodLine(app, op.Class, op.Method),
-			Closes: res.Closes, WouldConvert: res.Closes, Claim: "static",
+			Line: methodLine(app, op.Class, op.Method), Claim: "static",
 			Blockers: []blockerView{},
+		}
+		for _, problem := range res.Unreadable() {
+			gaps = append(gaps, Gap{Stage: stageClosure, Subject: op.Name, Reason: problem})
 		}
 		if why := conditionWhy(ix, app, op); why != "" {
 			view.ConfigurationDependent = true
 			rep.Unknowns = append(rep.Unknowns, unknownView{
 				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
-				Detail: why + ". The closure claim above is static; whether this operation is active depends on configuration jago did not boot.",
+				Detail: why + ". Whether this operation is active depends on configuration jago did not boot.",
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
 		if u, ok := placeholderUnknown(op); ok {
 			view.ConfigurationDependent = true
-			view.WouldConvert = false
 			rep.Unknowns = append(rep.Unknowns, u)
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
@@ -321,11 +333,10 @@ func fillReport(rep *tryReport, jar string) error {
 			sh.Operations++
 			sh.Names = append(sh.Names, op.Name)
 		}
-		if view.WouldConvert {
-			rep.Totals.WouldConvert++
-		} else {
-			rep.Totals.WouldNotConvert++
-		}
+		attestations = append(attestations, operationEvidence{
+			op: op, closure: res.Attestation(),
+			registration: scan.RegistersHTTP(ix, op) && !view.ConfigurationDependent,
+		})
 		rep.Operations = append(rep.Operations, view)
 	}
 	for _, u := range scheduleUnknowns(app, sw.ScheduledMethods) {
@@ -362,12 +373,7 @@ func fillReport(rep *tryReport, jar string) error {
 	rep.Totals.Operations = len(rep.Operations)
 	rep.Totals.SharedBlockers = len(rep.Shared)
 	rep.Totals.Unknowns = len(rep.Unknowns)
-	for i := range rep.Operations {
-		if rep.Operations[i].ConfigurationDependent {
-			rep.Operations[i].WouldConvert = false
-		}
-	}
-	return finishReport(rep, gaps)
+	return finishReport(rep, evidence, attestations, gaps)
 }
 
 func viewBlocker(b closure.Blocker) blockerView {
@@ -570,7 +576,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	if err != nil {
 		rep := newReport(dir, kindSource)
 		rep.Analyses = []string{}
-		return rep, finishReport(rep, []Gap{{Stage: stageBuild, Reason: err.Error()}})
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: err.Error()}})
 	}
 	dir = abs
 	rep := newReport(dir, kindSource)
@@ -587,7 +593,11 @@ func assessBuild(dir string) (*tryReport, error) {
 		rep.Analyses = []string{}
 		return rep, fmt.Errorf("preflight failed")
 	}
-	before := jarHashes(dir)
+	before, err := inventoryJars(dir)
+	if err != nil {
+		rep.Analyses = []string{}
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: "before-build inventory: " + err.Error()}})
+	}
 	cmd := execCommand(tool.argv[0], tool.argv[1:]...)
 	cmd.Dir = dir
 	var buf bytes.Buffer
@@ -615,7 +625,12 @@ func assessBuild(dir string) (*tryReport, error) {
 		rep.Analyses = []string{}
 		return rep, fmt.Errorf("build failed")
 	}
-	produced := producedJars(before, jarHashes(dir))
+	after, err := inventoryJars(dir)
+	if err != nil {
+		rep.Analyses = []string{}
+		return rep, finishReport(rep, assessmentEvidence{}, nil, []Gap{{Stage: stageBuild, Reason: "after-build inventory: " + err.Error()}})
+	}
+	built, produced := after.changedJar(before)
 	switch len(produced) {
 	case 0:
 		rep.Status = "incomplete"
@@ -633,7 +648,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
-	err = fillReport(rep, rep.Build.Jar)
+	err = fillReport(rep, jarSource{built: built})
 	return rep, err
 }
 
@@ -721,81 +736,150 @@ func chooseBuild(dir string) (buildTool, error) {
 	}
 }
 
-func findBootJars(dir string) ([]string, error) {
-	type hit struct {
-		path string
-		size int64
+// jarSource is either the executable the caller named or one selected
+// by comparing two successful inventories of a build checkout.
+type jarSource struct {
+	direct string
+	built  builtJar
+}
+
+func (s jarSource) checked() bool {
+	return s.direct != "" || s.built.path != ""
+}
+
+func (s jarSource) load() (*appjar.App, error) {
+	if s.direct != "" {
+		return appjar.Load(s.direct, nil)
 	}
-	var hits []hit
-	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+	if s.built.path == "" {
+		return nil, fmt.Errorf("no executable jar was selected")
+	}
+	data, err := os.ReadFile(s.built.path)
+	if err != nil {
+		return nil, err
+	}
+	if sha256.Sum256(data) != s.built.digest {
+		return nil, fmt.Errorf("%s changed after the build inventory", s.built.path)
+	}
+	return appjar.LoadArchive(data)
+}
+
+type builtJar struct {
+	path   string
+	digest [sha256.Size]byte
+}
+
+type jarInventory struct {
+	hashes map[string][sha256.Size]byte
+}
+
+func inventoryJars(dir string) (jarInventory, error) {
+	hashes := map[string][sha256.Size]byte{}
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return err
 		}
-		if d.IsDir() {
-			base := d.Name()
-			if base == ".git" || base == ".gradle" || base == "node_modules" {
+		name := entry.Name()
+		if entry.IsDir() {
+			switch name {
+			case ".git", ".gradle", "node_modules":
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !strings.HasSuffix(p, ".jar") || strings.HasSuffix(p, "-sources.jar") || strings.HasSuffix(p, "-javadoc.jar") || strings.Contains(p, "-plain.jar") {
-			return nil
-		}
-		slash := "/" + filepath.ToSlash(p)
-		if !strings.Contains(slash, "/target/") && !strings.Contains(slash, "/build/libs/") {
-			return nil
-		}
-		ok, err := executableJar(p)
-		if err != nil || !ok {
-			return nil
-		}
-		info, err := d.Info()
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
+			return err
+		}
+		slash := "/" + filepath.ToSlash(rel)
+		output := strings.Contains(slash, "/target/") || strings.Contains(slash, "/build/libs/")
+		candidate := output && strings.HasSuffix(name, ".jar") &&
+			!strings.HasSuffix(name, "-sources.jar") && !strings.HasSuffix(name, "-javadoc.jar") &&
+			!strings.HasSuffix(name, "-plain.jar")
+		if entry.Type()&os.ModeSymlink != 0 {
+			// Archive paths and output directories must belong to this
+			// inventory. WalkDir does not visit symlinked directories.
+			if output || name == "target" || strings.HasSuffix(slash, "/build") || strings.HasSuffix(slash, "/build/libs") {
+				return fmt.Errorf("%s: cannot inventory a symlink in a build output", path)
+			}
+		}
+		if !candidate {
 			return nil
 		}
-		hits = append(hits, hit{p, info.Size()})
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("%s: expected a regular jar file", path)
+		}
+		ok, sum, err := hashExecutableJar(path)
+		if err != nil {
+			return err
+		}
+		if ok {
+			hashes[path] = sum
+		}
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return jarInventory{}, err
 	}
-	sort.Slice(hits, func(i, j int) bool { return hits[i].size > hits[j].size })
-	out := make([]string, len(hits))
-	for i, h := range hits {
-		out[i] = h.path
-	}
-	return out, nil
+	return jarInventory{hashes: hashes}, nil
 }
 
-func jarHashes(dir string) map[string]string {
-	jars, _ := findBootJars(dir)
-	out := map[string]string{}
-	for _, jar := range jars {
-		out[jar] = fileSHA(jar)
-	}
-	return out
-}
-
-func fileSHA(path string) string {
+func hashExecutableJar(path string) (bool, [sha256.Size]byte, error) {
+	var sum [sha256.Size]byte
 	f, err := os.Open(path)
 	if err != nil {
-		return ""
+		return false, sum, err
 	}
 	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return false, sum, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, sum, fmt.Errorf("%s: expected a regular jar file", path)
+	}
+	ok, err := inspectExecutableJar(f, info.Size())
+	if err != nil {
+		return false, sum, fmt.Errorf("%s: %w", path, err)
+	}
+	if !ok {
+		return false, sum, nil
+	}
 	h := sha256.New()
-	io.Copy(h, f)
-	return fmt.Sprintf("%x", h.Sum(nil))
+	n, err := io.Copy(h, f)
+	if err != nil {
+		return false, sum, err
+	}
+	after, err := f.Stat()
+	if err != nil {
+		return false, sum, err
+	}
+	if info.Size() != n || after.Size() != n || info.ModTime() != after.ModTime() {
+		return false, sum, fmt.Errorf("%s changed while being inventoried", path)
+	}
+	copy(sum[:], h.Sum(nil))
+	return true, sum, nil
 }
 
-func producedJars(before, after map[string]string) []string {
-	var out []string
-	for path, sum := range after {
-		if before[path] != sum {
-			out = append(out, path)
+func (after jarInventory) changedJar(before jarInventory) (builtJar, []string) {
+	if before.hashes == nil || after.hashes == nil {
+		return builtJar{}, nil
+	}
+	var paths []string
+	for path, sum := range after.hashes {
+		if old, ok := before.hashes[path]; !ok || old != sum {
+			paths = append(paths, path)
 		}
 	}
-	sort.Strings(out)
-	return out
+	sort.Strings(paths)
+	if len(paths) != 1 {
+		return builtJar{}, paths
+	}
+	return builtJar{path: paths[0], digest: after.hashes[paths[0]]}, paths
 }
 
 func freeBytes(path string) (uint64, error) {
@@ -836,17 +920,29 @@ func renderTry(rep *tryReport) string {
 	}
 	if rep.Status != "complete" {
 		fmt.Fprintf(&b, "\nIncomplete analysis: this is not a service with zero operations.\n%s\n", rep.Diagnostic)
+		if rep.Totals.Unconfirmed > 0 {
+			fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
+			for _, op := range rep.Operations {
+				fmt.Fprintf(&b, "  %s — unconfirmed\n", op.Name)
+			}
+		}
 		return b.String()
 	}
 	fmt.Fprintf(&b, "\nOperations: %d (would convert %d, would not %d)\n", rep.Totals.Operations, rep.Totals.WouldConvert, rep.Totals.WouldNotConvert)
 	fmt.Fprintf(&b, "Closure claims are static: they come from the class files in the jar, not from a boot.\n")
+	if rep.Totals.Unconfirmed > 0 {
+		fmt.Fprintf(&b, "Unconfirmed operations: %d\n", rep.Totals.Unconfirmed)
+	}
 	if len(rep.Operations) == 0 {
 		fmt.Fprintf(&b, "0 operations. The analysis completed; this service declares none that jago recognises.\n")
 	}
 	for _, op := range rep.Operations {
 		verdict := "would not convert"
-		if op.WouldConvert {
+		switch op.Verdict {
+		case verdictConvertible:
 			verdict = "would convert"
+		case verdictUnconfirmed:
+			verdict = "unconfirmed"
 		}
 		fmt.Fprintf(&b, "\n%s — %s (static)\n", op.Name, verdict)
 		fmt.Fprintf(&b, "  %s %s", op.Kind, strings.ReplaceAll(op.Class, "/", "."))

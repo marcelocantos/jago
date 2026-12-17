@@ -191,6 +191,7 @@ public class App {
   @Bean CommandLineRunner dump(ApplicationContext ctx) {
     return args -> {
       RequestMappingHandlerMapping mappings = ctx.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
+      ctx.getBean(Jobs.class).add(mappings);
       mappings.getHandlerMethods().keySet().forEach(k -> System.out.println("MAP " + k));
       int tasks = 0;
       for (ScheduledTaskHolder holder : ctx.getBeansOfType(ScheduledTaskHolder.class).values()) {
@@ -206,9 +207,10 @@ class Jobs {
   @Scheduled(fixedRate = 1000)
   @Scheduled(cron = "0 * * * * *")
   public void tick() {}
+  public String runtime() { return "runtime"; }
   public void add(AbstractHandlerMethodMapping<RequestMappingInfo> mappings) throws Exception {
-    Method m = getClass().getMethod("tick");
-    mappings.registerMapping(RequestMappingInfo.paths("/runtime").build(), this, m);
+    Method m = getClass().getMethod("runtime");
+    mappings.registerMapping(RequestMappingInfo.paths("/runtime").methods(org.springframework.web.bind.annotation.RequestMethod.GET).build(), this, m);
   }
 }
 @RestController
@@ -219,7 +221,7 @@ class Api {
 `,
 	}, "example.App")
 	jvm := bootSpring(t, jar)
-	if !strings.Contains(jvm, "MAP") || !strings.Contains(jvm, "/orders") {
+	if !strings.Contains(jvm, "GET [/orders]") || !strings.Contains(jvm, "GET [/runtime]") {
 		t.Fatalf("JVM mappings:\n%s", jvm)
 	}
 	if !strings.Contains(jvm, "TASKS 2") {
@@ -236,7 +238,7 @@ class Api {
 		t.Fatalf("dynamic unknowns %d; bytecode calls registerMapping\n%s", rep.UnknownsChecked.Dynamic, renderTry(rep))
 	}
 	if rep.UnknownsChecked.ConfigurationDependent < 1 {
-		t.Fatalf("configuration-dependent unknowns %d; JVM served /orders from a placeholder\n%s", rep.UnknownsChecked.ConfigurationDependent, renderTry(rep))
+		t.Fatalf("configuration-dependent unknowns %d; JVM registered /orders from a placeholder\n%s", rep.UnknownsChecked.ConfigurationDependent, renderTry(rep))
 	}
 	for _, op := range rep.Operations {
 		if strings.Contains(op.Name, "${") && op.WouldConvert {
@@ -593,7 +595,7 @@ func annotationLibs(t *testing.T) map[string]string {
 	out := map[string]string{}
 	for _, path := range strings.Split(springClasspath(t), string(os.PathListSeparator)) {
 		base := filepath.Base(path)
-		if strings.HasPrefix(base, "spring-web-") || strings.HasPrefix(base, "spring-context-") || strings.HasPrefix(base, "spring-core-") || strings.HasPrefix(base, "spring-beans-") || strings.HasPrefix(base, "spring-aop-") || strings.HasPrefix(base, "spring-boot-autoconfigure-") {
+		if (strings.HasPrefix(base, "spring-boot-") && base[len("spring-boot-")] >= '0' && base[len("spring-boot-")] <= '9') || strings.HasPrefix(base, "spring-web-") || strings.HasPrefix(base, "spring-context-") || strings.HasPrefix(base, "spring-core-") || strings.HasPrefix(base, "spring-beans-") || strings.HasPrefix(base, "spring-aop-") || strings.HasPrefix(base, "spring-boot-autoconfigure-") {
 			out["BOOT-INF/lib/"+base] = path
 		}
 	}

@@ -76,7 +76,18 @@ type Report struct {
 	UnreferencedLibraries []UnreferencedLibrary `json:"unreferenced_libraries"`
 	Missing               []string              `json:"missing_classes"`
 	Skipped               []string              `json:"unparsed_class_files"`
+	bodies                BodyAttestation
 }
+
+// BodyAttestation is issued when the sweep reads every class and method
+// body in its inventory. In particular a zero-value report cannot issue it.
+type BodyAttestation struct {
+	app *appjar.App
+}
+
+func (r *Report) BodyAttestation() BodyAttestation { return r.bodies }
+
+func (a BodyAttestation) Covers(app *appjar.App) bool { return app != nil && a.app == app }
 
 // WitnessedClass is one class kept only because Spring registered it.
 type WitnessedClass struct {
@@ -264,7 +275,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 	s.closeKept()
 	s.findLifecycle()
 
-	rep := &Report{Skipped: app.Skipped}
+	rep := &Report{Skipped: append([]string(nil), app.Skipped...)}
 	prims := map[string]*packs.Primitive{}
 	for i := range cat.Primitives {
 		p := &cat.Primitives[i]
@@ -339,6 +350,9 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 		// A native method's body is machine code bound by name outside
 		// the class files.
 		for _, m := range c.Methods {
+			if err := m.BodyError(); err != nil {
+				rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", origin, name, m.Name, m.Descriptor, err))
+			}
 			if m.Access&classfile.AccNative != 0 {
 				rep.Primitives = append(rep.Primitives, Primitive{Where: Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, Primitive: "native method", Category: "native", Status: StatusOpen})
 			}
@@ -363,11 +377,7 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 					s.noteElement(name, *m.AnnotationDefault, noteType)
 					s.elementMembers(*m.AnnotationDefault, Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, members, func(t, use string) { noteType(name, t, use) })
 				}
-				if m.Code == nil {
-					continue
-				}
-				if m.Code.Err != nil {
-					rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", origin, name, m.Name, m.Descriptor, m.Code.Err))
+				if m.Code == nil || m.BodyError() != nil {
 					continue
 				}
 				for _, h := range m.Code.Handlers {
@@ -502,6 +512,9 @@ func RunWithFacts(app *appjar.App, cat *packs.Catalog, model *packs.Model, facts
 	sort.SliceStable(rep.Scheduled, func(i, j int) bool { return rep.Scheduled[i].Config < rep.Scheduled[j].Config })
 	sort.SliceStable(rep.Lifecycle, func(i, j int) bool { return rep.Lifecycle[i].Config < rep.Lifecycle[j].Config })
 	s.summarise(rep)
+	if len(rep.Skipped) == 0 {
+		rep.bodies = BodyAttestation{app: app}
+	}
 	return rep
 }
 

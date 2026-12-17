@@ -82,6 +82,13 @@ func TestMalformedClassIsIncomplete(t *testing.T) {
 	if !strings.Contains(rep.Diagnostic, "A.class") && !strings.Contains(rep.Diagnostic, "not a Spring") {
 		t.Fatal(rep.Diagnostic)
 	}
+	for _, run := range []func([]string) error{runOps, runClosure} {
+		out, err := captureStdout(t, func() error { return run([]string{jar}) })
+		if err == nil || out != "" || !strings.Contains(err.Error(), "jago try") {
+			t.Errorf("malformed class in diagnostic command: err=%v stdout=%q", err, out)
+		}
+	}
+
 }
 
 func TestTrySourceDoesNotExecute(t *testing.T) {

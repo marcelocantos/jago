@@ -100,11 +100,25 @@ type LibFile struct {
 	Data []byte
 }
 
+// LoadArchive loads an archive from the bytes already read by the caller.
+func LoadArchive(data []byte) (*App, error) {
+	app := newApp()
+	if err := app.loadJar(data, OriginApp); err != nil {
+		return nil, err
+	}
+	sort.Strings(app.Skipped)
+	return app, nil
+}
+
+func newApp() *App {
+	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, Variants: map[string][]*Variant{}}
+}
+
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
 // jar, or a directory of classes. extraJars are added to the class path
 // after the application's own entries, in the order given.
 func Load(path string, extraJars []string) (*App, error) {
-	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, Variants: map[string][]*Variant{}}
+	app := newApp()
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err

@@ -18,8 +18,11 @@ every discovered operation, whether its static closure would convert,
 the first blocker and the rest with class and line, blockers shared
 by more than one operation, and unknowns (configuration-dependent,
 scheduled, and routes registered in code). Closure claims are labelled
-static. The default does not run the project and does not use the
-network. A source checkout or a thin jar is an incomplete analysis,
+static. Unconfirmed operations have neither a positive closure claim
+nor a negative conversion verdict. Only the default Spring Boot
+component scan is attested. `jago ops` and `jago closure` expose
+unchecked diagnostics. The default assessment does not run the
+project and does not use the network. A source checkout or a thin jar is an incomplete analysis,
 with the Maven and Gradle commands that produce the executable jar,
 and is not reported as zero operations. `--build` opts in to running
 that build. The report's `version` is 1; add fields, do not rename them.

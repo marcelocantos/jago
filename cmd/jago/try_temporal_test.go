@@ -79,8 +79,14 @@ import io.temporal.spring.boot.ActivityImpl;
 	}
 	for _, op := range rep.Operations {
 		if kind := want[op.Name]; kind != "" {
-			if op.Kind != kind || op.Verdict != verdictUnconfirmed {
-				t.Errorf("want an unconfirmed %s candidate, got %+v", kind, op)
+			// With the starter's providers admitted, GET /start is decided
+			// by what its code uses: WorkflowClient has no model.
+			verdict := verdictUnconfirmed
+			if kind == "http" {
+				verdict = verdictBlocked
+			}
+			if op.Kind != kind || op.Verdict != verdict {
+				t.Errorf("want a %s %s candidate, got %+v", verdict, kind, op)
 			}
 			if kind == "http" && (op.First == nil || op.First.Name != "io/temporal/client/WorkflowClient") {
 				t.Errorf("want WorkflowClient as the first blocker, got %+v", op.First)

@@ -15,6 +15,7 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/packs"
+	"github.com/marcelocantos/jago/rt/config"
 )
 
 // Index gives annotation lookups over a loaded application.
@@ -24,6 +25,15 @@ type Index struct {
 	// (packs/participants.yaml); nil reads none of them: every import
 	// selector and registrar is then recorded as unfollowed.
 	Participants *packs.Participants
+	// Reference is the configuration Spring properties are decided
+	// against; nil means none was given, so none is decided (reference.go).
+	Reference *ReferenceConfig
+
+	referenceLoaded bool
+	reference       *config.Environment
+	referenceWhy    string
+	packaged        *config.Environment // packaged configuration alone, for quoting
+	packagedLoaded  bool
 }
 
 // Imports collects every class an @Import on the declared annotations

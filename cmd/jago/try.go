@@ -44,8 +44,13 @@ func runTry(args []string) error {
 	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
 	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
 	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
+	var refArgs, refEnv listFlag
+	refDir := fs.String("config-dir", "", "reference configuration: the working directory the application starts in (./application.*, ./config/). Use an empty directory for \"none\"")
+	fs.Var(&refArgs, "config-arg", "reference configuration: a command-line argument the application starts with, such as --spring.profiles.active=prod (repeatable)")
+	fs.Var(&refEnv, "config-env", "reference configuration: an environment variable the application starts with, KEY=VALUE (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] [--config-dir DIR] [--config-arg ARG]... [--config-env K=V]... <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "A Spring property (such as a Temporal namespace) is decided only against the reference configuration; without one it is named, not decided.")
 		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
 		fs.PrintDefaults()
 	}
@@ -59,7 +64,11 @@ func runTry(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
-	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build})
+	opt := tryOptions{Path: fs.Arg(0), Build: *build}
+	if *refDir != "" || len(refArgs) != 0 || len(refEnv) != 0 {
+		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, Dir: *refDir}
+	}
+	rep, err := assess(opt)
 	if rep == nil {
 		return err
 	}
@@ -84,6 +93,9 @@ func runTry(args []string) error {
 type tryOptions struct {
 	Path  string
 	Build bool
+	// Reference is the configuration a Spring property is decided
+	// against. Nil means none was given and no property is decided.
+	Reference *spring.ReferenceConfig
 }
 
 // tryReport is version 1 of the assessment.
@@ -110,6 +122,15 @@ type tryReport struct {
 	ExternalConfiguration   []string        `json:"external_configuration,omitempty"`
 	PackagedPropertySources []string        `json:"packaged_property_sources,omitempty"`
 	Analyses                []string        `json:"analyses"`
+	// ReferenceConfiguration says a reference configuration was given.
+	// It counts the arguments and variables and never echoes them.
+	ReferenceConfiguration *referenceView `json:"reference_configuration,omitempty"`
+}
+
+type referenceView struct {
+	Args        int    `json:"args"`
+	Environment int    `json:"environment"`
+	Directory   string `json:"directory,omitempty"`
 }
 
 type buildInfo struct {
@@ -143,6 +164,9 @@ type operationView struct {
 	ScopeNotes                 []string      `json:"scope_notes,omitempty"`
 	ControllerCallbackBlockers []blockerView `json:"controller_callback_blockers,omitempty"`
 	Blockers                   []blockerView `json:"blockers"`
+	// Temporal is the namespace, task queue and worker registration
+	// decided for a workflow or activity declaration.
+	Temporal *spring.TemporalFacts `json:"temporal,omitempty"`
 }
 
 type blockerView struct {
@@ -212,6 +236,12 @@ func newReport(path, kind string) *tryReport {
 // assess reads one executable jar, or, with Build, builds a checkout
 // first. The default path does not start a process and does not use
 // the network.
+// listFlag collects a repeated string flag.
+type listFlag []string
+
+func (l *listFlag) String() string     { return strings.Join(*l, " ") }
+func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
+
 func assess(opt tryOptions) (*tryReport, error) {
 	kind, err := classify(opt.Path)
 	if err != nil {
@@ -223,7 +253,7 @@ func assess(opt tryOptions) (*tryReport, error) {
 	}
 	if kind != kindExecutable {
 		if opt.Build && (kind == kindSource || kind == kindDirectory) {
-			return assessBuild(opt.Path)
+			return assessBuild(opt.Path, opt.Reference)
 		}
 		rep := newReport(opt.Path, kind)
 		rep.Status = "incomplete"
@@ -237,15 +267,15 @@ func assess(opt tryOptions) (*tryReport, error) {
 	if opt.Build {
 		rep := newReport(opt.Path, kind)
 		rep.Build.Note = "Input is already an executable jar. --build was not run."
-		err := fillReport(rep, jarSource{direct: opt.Path})
+		err := fillReport(rep, jarSource{direct: opt.Path}, opt.Reference)
 		return rep, err
 	}
 	rep := newReport(opt.Path, kindExecutable)
-	err = fillReport(rep, jarSource{direct: opt.Path})
+	err = fillReport(rep, jarSource{direct: opt.Path}, opt.Reference)
 	return rep, err
 }
 
-func fillReport(rep *tryReport, source jarSource) error {
+func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) error {
 	app, origin, err := source.load()
 	evidence := assessmentEvidence{source: origin}
 	if err != nil {
@@ -264,7 +294,10 @@ func fillReport(rep *tryReport, source jarSource) error {
 		rep.Analyses = []string{}
 		return finishReport(rep, evidence, nil, append(gaps, Gap{Stage: stageLoad, Reason: err.Error()}))
 	}
-	ix := &spring.Index{App: app}
+	ix := &spring.Index{App: app, Reference: ref}
+	if ref != nil {
+		rep.ReferenceConfiguration = &referenceView{Args: len(ref.Args), Environment: len(ref.Environ), Directory: ref.Dir}
+	}
 	scan, scanProblems := ix.AssessScan(application.start)
 	evidence.scan = scan
 	rep.PackagedPropertySources = scan.PropertySources()
@@ -301,7 +334,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		view := operationView{
 			Name: channels.OperationName(op), Kind: op.Kind, Class: op.Class, Method: op.Method,
 			Line: methodLine(app, op.Class, op.Method), Claim: "static",
-			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes,
+			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes, Temporal: op.Temporal,
 		}
 		for _, problem := range res.Unreadable() {
 			gaps = append(gaps, Gap{Stage: stageClosure, Subject: view.Name, Reason: problem})
@@ -537,7 +570,7 @@ func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
 
 const minBuildFree = 2 << 30
 
-func assessBuild(dir string) (*tryReport, error) {
+func assessBuild(dir string, ref *spring.ReferenceConfig) (*tryReport, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		rep := newReport(dir, kindSource)
@@ -598,7 +631,7 @@ func assessBuild(dir string) (*tryReport, error) {
 	}
 	rep.Input = rep.Build.Jar
 	rep.Kind = kindExecutable
-	err = fillReport(rep, jarSource{built: built})
+	err = fillReport(rep, jarSource{built: built}, ref)
 	return rep, err
 }
 

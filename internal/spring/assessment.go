@@ -74,7 +74,7 @@ func (ix *Index) AssessmentOperations(scan ScanAttestation) []AssessedOperation 
 		}
 		operations = append(operations, AssessedOperation{op, scan.attestHTTP(ix, op)})
 	}
-	return append(operations, ix.temporalCandidates()...)
+	return append(operations, ix.temporalCandidates(scan)...)
 }
 
 // attestHTTP attests an unconditional annotation-mapped handler on

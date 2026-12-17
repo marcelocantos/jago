@@ -164,6 +164,29 @@ D47 and D48 in [DECISIONS.md](DECISIONS.md):
   no reason. The run log lists what it saw. Missing one is an error on
   the reference (D48).
 
+## Changed for the hybrid stands (17 December 2026)
+
+D50 to D53 in [DECISIONS.md](DECISIONS.md), from the first PetClinic
+REST replay after the catalog ruling (docs/judgement-calls.md J72):
+
+- **Driver housekeeping is set aside wherever it is sent and by
+  whichever process.** A hybrid stand has two processes with a driver
+  each, so the JVM and the generated binary each ask pgjdbc's start-up
+  questions (`select current_catalog`, the keyword query). The rule is
+  what the statement can reach, never its step or its sender: a
+  statement that can reach application data is compared at startup and
+  in every step (D50).
+- **pgjdbc's keyword query is housekeeping whatever its list holds.**
+  The SQL:2003 list includes `end-exec`; only the quoted literal varies
+  (D51).
+- **A random id is one token.** A run of letters and digits with a
+  letter in it is one word, so a session id's shape does not depend on
+  whether it happens to start with a digit (D52). Derive noise again.
+- **Every stand listens on loopback.** Each stand command gets
+  `SERVER_ADDRESS=127.0.0.1` (Spring Boot's and jago's `server.address`)
+  unless the stand sets it, and a listener of the service's process
+  group on any other address makes the case an error (D53).
+
 ## Running
 
 Requirements: Go 1.27, Docker, and for the fixture Java 21 and Gradle 9.
@@ -624,6 +647,18 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   protocol mode, or string-built SQL) do not normalise against the same
   statement with bind parameters. A Go candidate must use parameters, as
   pgx does by default, for the SQL channel to compare.
+- **Session set-up in any number.** Driver housekeeping (D50) is
+  set aside in any count, at startup or in a step: a candidate that asks
+  its driver's start-up questions more or fewer times passes. What such
+  a statement could carry is only the count, which no client or table
+  sees.
+- **A short all-digit random id.** A random hex id that is all digits
+  in a run is a number token in that run (D52); for a 32-digit id that is
+  about one run in three million, for an 8-digit id one in forty.
+- **Loopback is checked once a case's service is ready** (D53): a
+  listener opened later in the case, or by a process outside the
+  service's process group, is not seen. Without `lsof` nothing is
+  checked.
 - **Driver settings** sent at connection start (`TimeZone`, `DateStyle`)
   are shown in `info`, not compared; driver housekeeping `SET`s are not
   compared.

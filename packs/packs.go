@@ -112,6 +112,11 @@ type ModelType struct {
 	// not Go (a concrete class whose static Go type is an interface),
 	// or "fn:pkg.Func" for a predicate func(any) bool.
 	Is string `yaml:"is"`
+	// Widen converts a value of this type, where Java widens it to a
+	// supertype whose Go type differs (a java.sql.Date as a
+	// java.util.Date), by supertype internal name. The template's $x is
+	// the value; it must pass nil through.
+	Widen map[string]string `yaml:"widen"`
 	// Supers are the modelled supertypes of the type, by internal
 	// name. A member that is not listed on a type is looked up on its
 	// supers; for types in dependency jars the class files' own

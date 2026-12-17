@@ -1,0 +1,823 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"syscall"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/spring"
+	"github.com/marcelocantos/jago/internal/sweep"
+	"github.com/marcelocantos/jago/packs"
+)
+
+// tryReportVersion is the stable contract of `jago try`. Adding a field
+// is compatible. Renaming or removing one is a new version. 🎯T26 may
+// add JPA detail beside these fields; it should not replace them.
+const tryReportVersion = 1
+
+// execCommand is the process starter. The default path does not call
+// it. Tests replace it to prove that.
+var execCommand = exec.Command
+
+func init() {
+	commands["try"] = command{"assess a built Spring Boot jar offline (one report per project)", runTry}
+}
+
+func runTry(args []string) error {
+	fs := flag.NewFlagSet("try", flag.ContinueOnError)
+	out := fs.String("o", "", "write the JSON report to this file (text still goes to standard output unless -json)")
+	asJSON := fs.Bool("json", false, "print the JSON report on standard output instead of the text")
+	build := fs.Bool("build", false, "opt in to building a source checkout with Maven or Gradle; this runs the project's build and may use the network. The default does neither")
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "Usage: jago try [-o FILE] [-json] [--build] <app.jar | project directory>")
+		fmt.Fprintln(fs.Output(), "The default reads one Spring Boot executable jar. It does not run the project and does not use the network.")
+		fs.PrintDefaults()
+	}
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return nil
+		}
+		return err
+	}
+	if fs.NArg() != 1 {
+		fs.Usage()
+		return fmt.Errorf("try: one jar or project directory is required")
+	}
+	rep, err := assess(tryOptions{Path: fs.Arg(0), Build: *build})
+	if rep == nil {
+		return err
+	}
+	data, merr := json.MarshalIndent(rep, "", "  ")
+	if merr != nil {
+		return merr
+	}
+	data = append(data, '\n')
+	if *out != "" {
+		if werr := os.WriteFile(*out, data, 0o644); werr != nil {
+			return werr
+		}
+	}
+	if *asJSON {
+		os.Stdout.Write(data)
+	} else {
+		fmt.Print(renderTry(rep))
+	}
+	return err
+}
+
+type tryOptions struct {
+	Path  string
+	Build bool
+}
+
+// tryReport is version 1 of the assessment.
+type tryReport struct {
+	Version         int             `json:"version"`
+	Tool            string          `json:"tool"`
+	Revision        string          `json:"revision"`
+	Input           string          `json:"input"`
+	Kind            string          `json:"kind"`
+	Status          string          `json:"status"` // complete or incomplete
+	Static          bool            `json:"static"`
+	Network         bool            `json:"network"`
+	Diagnostic      string          `json:"diagnostic,omitempty"`
+	Build           buildInfo       `json:"build"`
+	Preflight       preflightInfo   `json:"preflight"`
+	Operations      []operationView `json:"operations"`
+	Shared          []sharedView    `json:"shared_blockers"`
+	Unknowns        []unknownView   `json:"unknowns"`
+	UnknownsChecked unknownsChecked `json:"unknowns_checked"`
+	Sweep           *sweepNote      `json:"sweep,omitempty"`
+	Totals          tryTotals       `json:"totals"`
+	Analyses        []string        `json:"analyses"`
+}
+
+type buildInfo struct {
+	Ran     bool     `json:"ran"`
+	Command string   `json:"command,omitempty"`
+	Jar     string   `json:"jar,omitempty"`
+	Also    []string `json:"also_jars,omitempty"`
+	Note    string   `json:"note"`
+}
+
+type preflightInfo struct {
+	Required  bool     `json:"required"`
+	JDK       string   `json:"jdk,omitempty"`
+	BuildTool string   `json:"build_tool,omitempty"`
+	FreeBytes uint64   `json:"free_bytes,omitempty"`
+	Problems  []string `json:"problems,omitempty"`
+}
+
+type operationView struct {
+	Name                   string        `json:"name"`
+	Kind                   string        `json:"kind"`
+	Class                  string        `json:"class"`
+	Method                 string        `json:"method"`
+	Line                   int           `json:"line,omitempty"`
+	Closes                 bool          `json:"closes"`
+	WouldConvert           bool          `json:"would_convert"`
+	Claim                  string        `json:"claim"`
+	ConfigurationDependent bool          `json:"configuration_dependent,omitempty"`
+	First                  *blockerView  `json:"first_blocker,omitempty"`
+	Blockers               []blockerView `json:"blockers"`
+}
+
+type blockerView struct {
+	Kind      string `json:"kind"`
+	Name      string `json:"name"`
+	Framework string `json:"framework,omitempty"`
+	Class     string `json:"class"`
+	Member    string `json:"member,omitempty"`
+	Line      int    `json:"line,omitempty"`
+	Plain     string `json:"plain"`
+}
+
+type sharedView struct {
+	Kind       string   `json:"kind"`
+	Name       string   `json:"name"`
+	Plain      string   `json:"plain"`
+	Operations int      `json:"operations"`
+	Names      []string `json:"operation_names"`
+}
+
+type unknownView struct {
+	Kind   string `json:"kind"`
+	Name   string `json:"name,omitempty"`
+	Class  string `json:"class,omitempty"`
+	Detail string `json:"detail"`
+}
+
+type unknownsChecked struct {
+	ConfigurationDependent int `json:"configuration_dependent"`
+	Scheduled              int `json:"scheduled"`
+	Dynamic                int `json:"dynamic"`
+}
+
+type sweepNote struct {
+	AppClasses int    `json:"app_classes"`
+	OpenSites  int    `json:"open_sites"`
+	Claim      string `json:"claim"`
+}
+
+type tryTotals struct {
+	Operations      int `json:"operations"`
+	WouldConvert    int `json:"would_convert"`
+	WouldNotConvert int `json:"would_not_convert"`
+	SharedBlockers  int `json:"shared_blockers"`
+	Unknowns        int `json:"unknowns"`
+}
+
+func newReport(path, kind string) *tryReport {
+	return &tryReport{
+		Version:    tryReportVersion,
+		Tool:       "jago " + toolVersion(),
+		Revision:   revision,
+		Input:      path,
+		Kind:       kind,
+		Static:     true,
+		Network:    false,
+		Operations: []operationView{},
+		Shared:     []sharedView{},
+		Unknowns:   []unknownView{},
+		Analyses:   []string{"ops", "closure", "sweep"},
+		Build:      buildInfo{Note: "Not run. The default executes nothing from the project and makes no network calls. --build is opt-in: it runs Maven or Gradle and may download dependencies."},
+		Preflight:  preflightInfo{Required: false},
+	}
+}
+
+// assess reads one executable jar, or, with Build, builds a checkout
+// first. The default path does not start a process and does not use
+// the network.
+func assess(opt tryOptions) (*tryReport, error) {
+	kind, err := classify(opt.Path)
+	if err != nil {
+		rep := newReport(opt.Path, "")
+		rep.Status = "incomplete"
+		rep.Diagnostic = err.Error()
+		rep.Analyses = []string{}
+		return rep, err
+	}
+	if kind != kindExecutable {
+		if opt.Build && (kind == kindSource || kind == kindDirectory) {
+			return assessBuild(opt.Path)
+		}
+		rep := newReport(opt.Path, kind)
+		rep.Status = "incomplete"
+		rep.Diagnostic = incompleteText(opt.Path, kind)
+		rep.Analyses = []string{}
+		if opt.Build {
+			rep.Diagnostic += "\n--build applies to a project directory that contains pom.xml or a Gradle build file, not to this path."
+		}
+		return rep, incompleteInput{Path: opt.Path, Kind: kind}
+	}
+	if opt.Build {
+		rep := newReport(opt.Path, kind)
+		rep.Build.Note = "Input is already an executable jar. --build was not run."
+		if err := fillReport(rep, opt.Path); err != nil {
+			rep.Status = "incomplete"
+			rep.Diagnostic = err.Error()
+			return rep, err
+		}
+		return rep, nil
+	}
+	rep := newReport(opt.Path, kindExecutable)
+	if err := fillReport(rep, opt.Path); err != nil {
+		rep.Status = "incomplete"
+		rep.Diagnostic = err.Error()
+		return rep, err
+	}
+	return rep, nil
+}
+
+func fillReport(rep *tryReport, jar string) error {
+	app, err := appjar.Load(jar, nil)
+	if err != nil {
+		return err
+	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		return err
+	}
+	model, err := packs.LoadModel()
+	if err != nil {
+		return err
+	}
+	sw := sweep.Run(app, cat, model)
+	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
+	an := closure.New(app, cat, model)
+	ix := an.Ix
+	ops := ix.Operations()
+	shared := map[string]*sharedView{}
+	var order []string
+	for _, op := range ops {
+		res := an.Analyze(op)
+		view := operationView{
+			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
+			Line:   methodLine(app, op.Class, op.Method),
+			Closes: res.Closes, WouldConvert: res.Closes, Claim: "static",
+			Blockers: []blockerView{},
+		}
+		if why := conditionWhy(ix, app, op); why != "" {
+			view.ConfigurationDependent = true
+			rep.Unknowns = append(rep.Unknowns, unknownView{
+				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
+				Detail: why + ". The closure claim above is static; whether this operation is active depends on configuration jago did not boot.",
+			})
+			rep.UnknownsChecked.ConfigurationDependent++
+		}
+		switch op.Kind {
+		case "scheduled":
+			rep.Unknowns = append(rep.Unknowns, unknownView{
+				Kind: "scheduled", Name: op.Name, Class: op.Class,
+				Detail: "Found from @Scheduled. Whether it is registered depends on scheduling configuration. No boot was run.",
+			})
+			rep.UnknownsChecked.Scheduled++
+		case "listener":
+			rep.Unknowns = append(rep.Unknowns, unknownView{
+				Kind: "dynamic", Name: op.Name, Class: op.Class,
+				Detail: "A message or endpoint listener found from annotations. Whether it is registered depends on configuration. No boot was run.",
+			})
+			rep.UnknownsChecked.Dynamic++
+		}
+		for i, b := range res.Blockers {
+			bv := viewBlocker(b)
+			view.Blockers = append(view.Blockers, bv)
+			if i == 0 {
+				copy := bv
+				view.First = &copy
+			}
+			key := b.Kind + "\x00" + b.Name
+			sh := shared[key]
+			if sh == nil {
+				sh = &sharedView{Kind: b.Kind, Name: b.Name, Plain: plainShared(b), Names: []string{}}
+				shared[key] = sh
+				order = append(order, key)
+			}
+			sh.Operations++
+			sh.Names = append(sh.Names, op.Name)
+		}
+		if view.WouldConvert {
+			rep.Totals.WouldConvert++
+		} else {
+			rep.Totals.WouldNotConvert++
+		}
+		rep.Operations = append(rep.Operations, view)
+	}
+	for _, u := range dynamicUnknowns(app, ix) {
+		rep.Unknowns = append(rep.Unknowns, u)
+		rep.UnknownsChecked.Dynamic++
+	}
+	for _, key := range order {
+		sh := shared[key]
+		if sh.Operations < 2 {
+			continue
+		}
+		rep.Shared = append(rep.Shared, *sh)
+	}
+	sort.Slice(rep.Shared, func(i, j int) bool {
+		if rep.Shared[i].Operations != rep.Shared[j].Operations {
+			return rep.Shared[i].Operations > rep.Shared[j].Operations
+		}
+		return rep.Shared[i].Name < rep.Shared[j].Name
+	})
+	sort.Slice(rep.Unknowns, func(i, j int) bool {
+		if rep.Unknowns[i].Kind != rep.Unknowns[j].Kind {
+			return rep.Unknowns[i].Kind < rep.Unknowns[j].Kind
+		}
+		return rep.Unknowns[i].Name < rep.Unknowns[j].Name
+	})
+	rep.Totals.Operations = len(rep.Operations)
+	rep.Totals.SharedBlockers = len(rep.Shared)
+	rep.Totals.Unknowns = len(rep.Unknowns)
+	rep.Status = "complete"
+	return nil
+}
+
+func viewBlocker(b closure.Blocker) blockerView {
+	return blockerView{
+		Kind: b.Kind, Name: b.Name, Framework: b.Framework,
+		Class: b.Where.Class, Member: b.Where.Member, Line: b.Where.Line,
+		Plain: plainBlocker(b),
+	}
+}
+
+func plainBlocker(b closure.Blocker) string {
+	if repo, ok := springDataRepository(b); ok {
+		return repo + ": not yet supported"
+	}
+	return fmt.Sprintf("%s %s at %s: not yet supported", b.Kind, strings.ReplaceAll(b.Name, "/", "."), location(b.Where))
+}
+
+func plainShared(b closure.Blocker) string {
+	name := strings.ReplaceAll(b.Name, "/", ".")
+	if strings.Contains(b.Name, "springframework/data/jpa/") {
+		return "Spring Data JPA (" + name + "): not yet supported"
+	}
+	if strings.Contains(b.Name, "springframework/data/") {
+		return "Spring Data (" + name + "): not yet supported"
+	}
+	return b.Kind + " " + name + ": not yet supported"
+}
+
+// springDataRepository names the application's repository when the
+// blocker is a Spring Data repository type recorded on that type.
+// PetClinic's own classes live under org.springframework.samples, so
+// the package prefix is not what distinguishes them.
+func springDataRepository(b closure.Blocker) (string, bool) {
+	if !strings.Contains(b.Name, "springframework/data/") {
+		return "", false
+	}
+	if !strings.Contains(strings.ToLower(b.Name), "repository") {
+		return "", false
+	}
+	where := b.Where.Class
+	if !strings.HasSuffix(where, "Repository") || where == b.Name || strings.Contains(where, "springframework/data/") {
+		return "", false
+	}
+	label := "Spring Data repository "
+	if strings.Contains(b.Name, "/data/jpa/") || strings.Contains(b.Name, "JpaRepository") {
+		label = "Spring Data JPA repository "
+	}
+	return label + simpleName(where), true
+}
+
+func simpleName(internal string) string {
+	if i := strings.LastIndex(internal, "/"); i >= 0 {
+		internal = internal[i+1:]
+	}
+	if i := strings.LastIndex(internal, "$"); i >= 0 {
+		internal = internal[i+1:]
+	}
+	return internal
+}
+
+func location(w sweep.Where) string {
+	s := strings.ReplaceAll(w.Class, "/", ".")
+	if w.Member != "" {
+		member := w.Member
+		if i := strings.IndexByte(member, '('); i >= 0 {
+			member = member[:i]
+		}
+		s += "." + member
+	}
+	if w.Line > 0 {
+		s += fmt.Sprintf(":%d", w.Line)
+	}
+	if s == "" {
+		return "unknown location"
+	}
+	return s
+}
+
+func methodLine(app *appjar.App, class, method string) int {
+	m := methodMember(app, class, method)
+	if m == nil || m.Code == nil {
+		return 0
+	}
+	return m.Code.FirstLine
+}
+
+func splitMethod(method string) (name, desc string) {
+	i := strings.IndexByte(method, '(')
+	if i < 0 {
+		return method, ""
+	}
+	return method[:i], method[i:]
+}
+
+func methodMember(app *appjar.App, class, method string) *classfile.Member {
+	e := app.Classes[class]
+	if e == nil {
+		return nil
+	}
+	name, desc := splitMethod(method)
+	for _, m := range e.Class.Methods {
+		if m.Name == name && (desc == "" || m.Descriptor == desc) {
+			return m
+		}
+	}
+	return nil
+}
+
+const (
+	annConditional = "org/springframework/context/annotation/Conditional"
+	annProfile     = "org/springframework/context/annotation/Profile"
+)
+
+func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string {
+	var parts []string
+	if why := annotWhy(ix, ix.ClassAnnotations(op.Class)); why != "" {
+		parts = append(parts, "class "+why)
+	}
+	if m := methodMember(app, op.Class, op.Method); m != nil {
+		if why := annotWhy(ix, ix.MethodAnnotations(op.Class, m)); why != "" {
+			parts = append(parts, "method "+why)
+		}
+	}
+	return strings.Join(parts, "; ")
+}
+
+func annotWhy(ix *spring.Index, anns []*classfile.Annotation) string {
+	if m := ix.Find(anns, annProfile); m != nil {
+		return "@Profile " + strings.Join(m.Attrs.Strings("value"), ",")
+	}
+	if ix.Has(anns, annConditional) {
+		return "@Conditional"
+	}
+	return ""
+}
+
+func dynamicUnknowns(app *appjar.App, ix *spring.Index) []unknownView {
+	var out []unknownView
+	seen := map[string]bool{}
+	add := func(u unknownView) {
+		k := u.Kind + "\x00" + u.Class + "\x00" + u.Detail
+		if seen[k] {
+			return
+		}
+		seen[k] = true
+		out = append(out, u)
+	}
+	for _, name := range app.AppClasses() {
+		e := app.Classes[name]
+		if e == nil {
+			continue
+		}
+		c := e.Class
+		for _, m := range c.Methods {
+			if m.Name == "addViewControllers" {
+				add(unknownView{Kind: "dynamic", Class: name, Name: name + ".addViewControllers", Detail: "Registers view-controller routes in code. They are not in the static operation list. No boot was run."})
+			}
+			ret := returnClass(m.Descriptor)
+			if ix.Has(m.Annotations, spring.AnnBean) && dynamicReturn(ret) {
+				add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Bean method returns " + strings.ReplaceAll(ret, "/", ".") + ", which can register an entry point at startup. No boot was run."})
+			}
+			if m.Code == nil {
+				continue
+			}
+			for _, r := range m.Code.Refs {
+				switch {
+				case r.Member.Owner == "org/springframework/web/servlet/function/RouterFunctions" || r.Member.Owner == "org/springframework/web/reactive/function/server/RouterFunctions":
+					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls " + strings.ReplaceAll(r.Member.Owner, "/", ".") + ". Routes built that way are not in the static operation list."})
+				case r.Member.Name == "registerMapping" && strings.Contains(r.Member.Owner, "RequestMappingHandlerMapping"):
+					add(unknownView{Kind: "dynamic", Class: name, Name: name + "." + m.Name, Detail: "Calls RequestMappingHandlerMapping.registerMapping. Those routes are not in the static operation list."})
+				}
+			}
+		}
+	}
+	return out
+}
+
+func returnClass(desc string) string {
+	_, ret := classfile.SplitDescriptor(desc)
+	ret = strings.TrimLeft(ret, "[")
+	ret = strings.TrimSuffix(strings.TrimPrefix(ret, "L"), ";")
+	return ret
+}
+
+func dynamicReturn(ret string) bool {
+	switch ret {
+	case "org/springframework/web/servlet/function/RouterFunction",
+		"org/springframework/web/reactive/function/server/RouterFunction",
+		"org/springframework/boot/web/servlet/ServletRegistrationBean":
+		return true
+	default:
+		return strings.HasPrefix(ret, "org/springframework/web/servlet/function/RouterFunction")
+	}
+}
+
+const minBuildFree = 2 << 30
+
+func assessBuild(dir string) (*tryReport, error) {
+	rep := newReport(dir, kindSource)
+	rep.Preflight.Required = true
+	problems, tool, jdk, free := preflightBuild(dir)
+	rep.Preflight.JDK = jdk
+	rep.Preflight.BuildTool = tool.name
+	rep.Preflight.FreeBytes = free
+	rep.Preflight.Problems = problems
+	if len(problems) > 0 {
+		rep.Status = "incomplete"
+		rep.Kind = kindSource
+		rep.Diagnostic = "Preflight failed. Nothing from the project was run.\n" + strings.Join(problems, "\n")
+		rep.Analyses = []string{}
+		return rep, fmt.Errorf("preflight failed")
+	}
+	cmd := execCommand(tool.argv[0], tool.argv[1:]...)
+	cmd.Dir = dir
+	var buf bytes.Buffer
+	cmd.Stdout = &buf
+	cmd.Stderr = &buf
+	runErr := cmd.Run()
+	rep.Build.Ran = true
+	rep.Build.Command = strings.Join(tool.argv, " ")
+	rep.Network = true
+	rep.Build.Note = "Ran because --build was set. This executed the project's build and may have used the network. The default does not."
+	if runErr != nil {
+		rep.Status = "incomplete"
+		rep.Diagnostic = fmt.Sprintf("Build failed (%s).\n%s\n%s", tool.argv[0], runErr, tail(buf.String(), 40))
+		rep.Analyses = []string{}
+		return rep, fmt.Errorf("build failed")
+	}
+	jars, err := findBootJars(dir)
+	if err != nil || len(jars) == 0 {
+		rep.Status = "incomplete"
+		msg := "the build finished and produced no Spring Boot executable jar (an archive containing BOOT-INF/)"
+		if err != nil {
+			msg = err.Error()
+		}
+		rep.Diagnostic = msg
+		rep.Analyses = []string{}
+		return rep, fmt.Errorf("%s", msg)
+	}
+	rep.Build.Jar = jars[0]
+	if len(jars) > 1 {
+		rep.Build.Also = jars[1:]
+	}
+	rep.Input = jars[0]
+	rep.Kind = kindExecutable
+	if err := fillReport(rep, jars[0]); err != nil {
+		rep.Status = "incomplete"
+		rep.Diagnostic = err.Error()
+		return rep, err
+	}
+	return rep, nil
+}
+
+type buildTool struct {
+	name string
+	argv []string
+}
+
+func preflightBuild(dir string) (problems []string, tool buildTool, jdk string, free uint64) {
+	free, ferr := freeBytes(dir)
+	if ferr != nil {
+		problems = append(problems, fmt.Sprintf("Could not read free space on %s: %v. Free at least 2 GB, or build the jar yourself and pass it without --build.", dir, ferr))
+	} else if free < minBuildFree {
+		problems = append(problems, fmt.Sprintf("Free space is %s; building needs at least 2 GB. Free space on this disk, or build the jar yourself and pass the jar without --build.", formatBytes(free)))
+	}
+	major, detail, jerr := javaMajor()
+	if jerr != nil {
+		problems = append(problems, "No working java on PATH. Install a JDK 17 or newer and set JAVA_HOME. To assess a jar you already built, pass the jar and omit --build; that needs no JDK. ("+jerr.Error()+")")
+	} else {
+		jdk = detail
+		if major < 17 {
+			problems = append(problems, fmt.Sprintf("java is %s (major %d). Spring Boot 3 and newer need JDK 17 or newer. Install one, point JAVA_HOME at it, and retry --build.", detail, major))
+		}
+	}
+	var terr error
+	tool, terr = chooseBuild(dir)
+	if terr != nil {
+		problems = append(problems, terr.Error())
+	}
+	return problems, tool, jdk, free
+}
+
+func javaMajor() (int, string, error) {
+	cmd := execCommand("java", "-version")
+	var buf bytes.Buffer
+	cmd.Stdout = &buf
+	cmd.Stderr = &buf
+	if err := cmd.Run(); err != nil {
+		return 0, "", err
+	}
+	text := buf.String()
+	const marker = `version "`
+	i := strings.Index(text, marker)
+	if i < 0 {
+		return 0, strings.TrimSpace(text), fmt.Errorf("could not parse java -version")
+	}
+	rest := text[i+len(marker):]
+	v, _, _ := strings.Cut(rest, `"`)
+	major := 0
+	if strings.HasPrefix(v, "1.") {
+		fmt.Sscanf(v, "1.%d", &major)
+	} else {
+		fmt.Sscanf(v, "%d", &major)
+	}
+	line := strings.TrimSpace(strings.Split(text, "\n")[0])
+	return major, line, nil
+}
+
+func chooseBuild(dir string) (buildTool, error) {
+	gradlew := filepath.Join(dir, "gradlew")
+	mvnw := filepath.Join(dir, "mvnw")
+	hasGradle := fileExists(filepath.Join(dir, "build.gradle")) || fileExists(filepath.Join(dir, "build.gradle.kts"))
+	hasMaven := fileExists(filepath.Join(dir, "pom.xml"))
+	switch {
+	case fileExists(gradlew):
+		return buildTool{"gradlew", []string{gradlew, "--no-daemon", "bootJar"}}, nil
+	case fileExists(mvnw):
+		return buildTool{"mvnw", []string{mvnw, "-DskipTests", "package"}}, nil
+	case hasGradle && hasMaven:
+		return buildTool{}, fmt.Errorf("both pom.xml and a Gradle build file are in %s. jago did not choose. Build the executable jar yourself and pass it, or remove one build file", dir)
+	case hasGradle:
+		g, err := exec.LookPath("gradle")
+		if err != nil {
+			return buildTool{}, fmt.Errorf("build.gradle is in %s and gradle is not on PATH. Install Gradle, add a gradlew wrapper, or build the jar yourself and pass it", dir)
+		}
+		return buildTool{"gradle", []string{g, "--no-daemon", "bootJar"}}, nil
+	case hasMaven:
+		m, err := exec.LookPath("mvn")
+		if err != nil {
+			return buildTool{}, fmt.Errorf("pom.xml is in %s and mvn is not on PATH. Install Maven, add an mvnw wrapper, or build the jar yourself and pass it. On a Mac with Homebrew: brew install maven", dir)
+		}
+		return buildTool{"mvn", []string{m, "-DskipTests", "package"}}, nil
+	default:
+		return buildTool{}, fmt.Errorf("no pom.xml or Gradle build file in %s. Pass the executable jar instead", dir)
+	}
+}
+
+func findBootJars(dir string) ([]string, error) {
+	type hit struct {
+		path string
+		size int64
+	}
+	var hits []hit
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			base := d.Name()
+			if base == ".git" || base == ".gradle" || base == "node_modules" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(p, ".jar") || strings.HasSuffix(p, "-sources.jar") || strings.HasSuffix(p, "-javadoc.jar") || strings.Contains(p, "-plain.jar") {
+			return nil
+		}
+		slash := filepath.ToSlash(p)
+		if !strings.Contains(slash, "/target/") && !strings.Contains(slash, "/build/libs/") {
+			return nil
+		}
+		ok, err := executableJar(p)
+		if err != nil || !ok {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		hits = append(hits, hit{p, info.Size()})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(hits, func(i, j int) bool { return hits[i].size > hits[j].size })
+	out := make([]string, len(hits))
+	for i, h := range hits {
+		out[i] = h.path
+	}
+	return out, nil
+}
+
+func freeBytes(path string) (uint64, error) {
+	var st syscall.Statfs_t
+	if err := syscall.Statfs(path, &st); err != nil {
+		return 0, err
+	}
+	return uint64(st.Bavail) * uint64(st.Bsize), nil
+}
+
+func formatBytes(n uint64) string {
+	const gb = 1 << 30
+	return fmt.Sprintf("%.1f GB", float64(n)/float64(gb))
+}
+
+func tail(s string, n int) string {
+	lines := strings.Split(s, "\n")
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return strings.TrimSpace(strings.Join(lines, "\n"))
+}
+
+func renderTry(rep *tryReport) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "jago try version %d\n", rep.Version)
+	fmt.Fprintf(&b, "tool: %s\n", rep.Tool)
+	fmt.Fprintf(&b, "revision: %s\n", rep.Revision)
+	fmt.Fprintf(&b, "input: %s\n", rep.Input)
+	fmt.Fprintf(&b, "kind: %s\n", rep.Kind)
+	fmt.Fprintf(&b, "status: %s\n", rep.Status)
+	fmt.Fprintf(&b, "static: %t\n", rep.Static)
+	fmt.Fprintf(&b, "network: %t\n", rep.Network)
+	fmt.Fprintf(&b, "build: %s\n", rep.Build.Note)
+	if rep.Build.Ran {
+		fmt.Fprintf(&b, "build command: %s\n", rep.Build.Command)
+		fmt.Fprintf(&b, "built jar: %s\n", rep.Build.Jar)
+	}
+	if rep.Status != "complete" {
+		fmt.Fprintf(&b, "\nIncomplete analysis: this is not a service with zero operations.\n%s\n", rep.Diagnostic)
+		return b.String()
+	}
+	fmt.Fprintf(&b, "\nOperations: %d (would convert %d, would not %d)\n", rep.Totals.Operations, rep.Totals.WouldConvert, rep.Totals.WouldNotConvert)
+	fmt.Fprintf(&b, "Closure claims are static: they come from the class files in the jar, not from a boot.\n")
+	if len(rep.Operations) == 0 {
+		fmt.Fprintf(&b, "0 operations. The analysis completed; this service declares none that jago recognises.\n")
+	}
+	for _, op := range rep.Operations {
+		verdict := "would not convert"
+		if op.WouldConvert {
+			verdict = "would convert"
+		}
+		fmt.Fprintf(&b, "\n%s — %s (static)\n", op.Name, verdict)
+		fmt.Fprintf(&b, "  %s %s", op.Kind, strings.ReplaceAll(op.Class, "/", "."))
+		if op.Line > 0 {
+			fmt.Fprintf(&b, ":%d", op.Line)
+		}
+		b.WriteByte('\n')
+		if op.ConfigurationDependent {
+			b.WriteString("  configuration-dependent: see unknowns\n")
+		}
+		if op.First != nil {
+			fmt.Fprintf(&b, "  first: %s\n", op.First.Plain)
+			fmt.Fprintf(&b, "    at %s\n", location(sweep.Where{Class: op.First.Class, Member: op.First.Member, Line: op.First.Line}))
+		}
+		if n := len(op.Blockers); n > 1 {
+			fmt.Fprintf(&b, "  remaining (%d):\n", n-1)
+			for _, bl := range op.Blockers[1:] {
+				fmt.Fprintf(&b, "    %s\n      at %s\n", bl.Plain, location(sweep.Where{Class: bl.Class, Member: bl.Member, Line: bl.Line}))
+			}
+		}
+	}
+	fmt.Fprintf(&b, "\nShared blockers: %d\n", len(rep.Shared))
+	for _, sh := range rep.Shared {
+		fmt.Fprintf(&b, "  %d operations: %s\n", sh.Operations, sh.Plain)
+	}
+	fmt.Fprintf(&b, "\nUnknowns (not closure claims; jago did not boot the application):\n")
+	fmt.Fprintf(&b, "  configuration-dependent: %d\n  scheduled: %d\n  dynamic: %d\n",
+		rep.UnknownsChecked.ConfigurationDependent, rep.UnknownsChecked.Scheduled, rep.UnknownsChecked.Dynamic)
+	if len(rep.Unknowns) == 0 {
+		b.WriteString("  none found\n")
+	}
+	for _, u := range rep.Unknowns {
+		fmt.Fprintf(&b, "  %s", u.Kind)
+		if u.Name != "" {
+			fmt.Fprintf(&b, " %s", u.Name)
+		}
+		fmt.Fprintf(&b, ": %s\n", u.Detail)
+	}
+	if rep.Sweep != nil {
+		fmt.Fprintf(&b, "\nSweep (static): app classes %d, open sites %d\n", rep.Sweep.AppClasses, rep.Sweep.OpenSites)
+	}
+	fmt.Fprintf(&b, "\nTotals: operations %d, would convert %d, would not %d, shared blockers %d, unknowns %d\n",
+		rep.Totals.Operations, rep.Totals.WouldConvert, rep.Totals.WouldNotConvert, rep.Totals.SharedBlockers, rep.Totals.Unknowns)
+	return b.String()
+}

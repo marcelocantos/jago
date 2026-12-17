@@ -29,6 +29,9 @@ func runClosure(args []string) error {
 	if fs.NArg() != 1 {
 		return fmt.Errorf("usage: jago closure [-brief] <app.jar>")
 	}
+	if err := requireExecutable(fs.Arg(0)); err != nil {
+		return err
+	}
 	app, err := appjar.Load(fs.Arg(0), nil)
 	if err != nil {
 		return err
@@ -46,7 +49,14 @@ func runClosure(args []string) error {
 	for _, op := range an.Ix.Operations() {
 		results = append(results, an.Analyze(op))
 	}
+	if results == nil {
+		results = []*closure.Result{}
+	}
 	if *brief {
+		if len(results) == 0 {
+			fmt.Println("0 operations")
+			return nil
+		}
 		for _, r := range results {
 			first := "closes"
 			if r.First != nil {

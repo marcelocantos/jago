@@ -1,0 +1,673 @@
+jago try version 1
+tool: jago 0.1.0-dev d4b00b1dfbfc43913943bce21dd0739c1e5e6920 dirty
+revision: d4b00b1dfbfc43913943bce21dd0739c1e5e6920
+input: /Volumes/Storage/worktrees/jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar
+kind: executable-jar
+status: complete
+static: true
+network: false
+build: Not run. The default executes nothing from the project and makes no network calls. --build is opt-in: it runs Maven or Gradle and may download dependencies.
+
+Operations: 17 (would convert 0, would not 17)
+Closure claims are static: they come from the class files in the jar, not from a boot.
+
+GET / — would not convert (static)
+  http org.springframework.samples.petclinic.system.WelcomeController:27
+  first: framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+    at org.springframework.samples.petclinic.system.WebConfiguration
+  remaining (12):
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /oups — would not convert (static)
+  http org.springframework.samples.petclinic.system.CrashController:33
+  first: framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+    at org.springframework.samples.petclinic.system.WebConfiguration
+  remaining (12):
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:98
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (20):
+    framework-type org.springframework.ui.Model at org.springframework.samples.petclinic.owner.OwnerController.processFindForm: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processFindForm
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processFindForm: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processFindForm
+    framework-type org.springframework.data.domain.Page at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:108: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:108
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:118: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:118
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.data.domain.PageRequest at org.springframework.samples.petclinic.owner.OwnerController.findPaginatedForOwnersLastName:144: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.findPaginatedForOwnersLastName:144
+    framework-type org.springframework.data.domain.Pageable at org.springframework.samples.petclinic.owner.OwnerRepository.findByLastNameStartingWith: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerRepository.findByLastNameStartingWith
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/find — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:91
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (14):
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:74
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (14):
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/{ownerId} — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:180
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (15):
+    framework-type org.springframework.web.servlet.ModelAndView at org.springframework.samples.petclinic.owner.OwnerController.showOwner: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.showOwner
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/{ownerId}/edit — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:150
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (14):
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/{ownerId}/pets/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.PetController:102
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (13):
+    framework-type org.springframework.ui.ModelMap at org.springframework.samples.petclinic.owner.PetController.initCreationForm: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.initCreationForm
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/{ownerId}/pets/{petId}/edit — would not convert (static)
+  http org.springframework.samples.petclinic.owner.PetController:141
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (12):
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /owners/{ownerId}/pets/{petId}/visits/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.VisitController:92
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (14):
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /vets — would not convert (static)
+  http org.springframework.samples.petclinic.vet.VetController:76
+  first: Spring Data repository VetRepository: not yet supported
+    at org.springframework.samples.petclinic.vet.VetRepository
+  remaining (16):
+    framework-type jakarta.xml.bind.annotation.XmlRootElement at org.springframework.samples.petclinic.vet.Vets: not yet supported
+      at org.springframework.samples.petclinic.vet.Vets
+    framework-type jakarta.xml.bind.annotation.XmlElement at org.springframework.samples.petclinic.vet.Vets.getVetList: not yet supported
+      at org.springframework.samples.petclinic.vet.Vets.getVetList
+    framework-type org.springframework.cache.annotation.Cacheable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported
+      at org.springframework.samples.petclinic.vet.VetRepository.findAll
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+GET /vets.html — would not convert (static)
+  http org.springframework.samples.petclinic.vet.VetController:48
+  first: Spring Data repository VetRepository: not yet supported
+    at org.springframework.samples.petclinic.vet.VetRepository
+  remaining (19):
+    framework-type org.springframework.ui.Model at org.springframework.samples.petclinic.vet.VetController.showVetList: not yet supported
+      at org.springframework.samples.petclinic.vet.VetController.showVetList
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.vet.VetController.showVetList: not yet supported
+      at org.springframework.samples.petclinic.vet.VetController.showVetList
+    framework-type org.springframework.data.domain.Page at org.springframework.samples.petclinic.vet.VetController.showVetList:49: not yet supported
+      at org.springframework.samples.petclinic.vet.VetController.showVetList:49
+    framework-type org.springframework.data.domain.PageRequest at org.springframework.samples.petclinic.vet.VetController.findPaginated:68: not yet supported
+      at org.springframework.samples.petclinic.vet.VetController.findPaginated:68
+    framework-type org.springframework.data.domain.Pageable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported
+      at org.springframework.samples.petclinic.vet.VetRepository.findAll
+    framework-type org.springframework.cache.annotation.Cacheable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported
+      at org.springframework.samples.petclinic.vet.VetRepository.findAll
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+POST /owners/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:79
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (16):
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm
+    framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm:84: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm:84
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+POST /owners/{ownerId}/edit — would not convert (static)
+  http org.springframework.samples.petclinic.owner.OwnerController:156
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (17):
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:162: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:162
+    framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:168: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:168
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+POST /owners/{ownerId}/pets/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.PetController:111
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (16):
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.PetController.processCreationForm: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processCreationForm
+    framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetController.processCreationForm:111: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processCreationForm:111
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processCreationForm:112: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processCreationForm:112
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processCreationForm:117: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processCreationForm:117
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+POST /owners/{ownerId}/pets/{petId}/edit — would not convert (static)
+  http org.springframework.samples.petclinic.owner.PetController:148
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (17):
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.PetController.processUpdateForm: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processUpdateForm
+    framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:151: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:151
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:154: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:154
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:160: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:160
+    framework-type org.springframework.util.Assert at org.springframework.samples.petclinic.owner.PetController.updatePetDetails:188: not yet supported
+      at org.springframework.samples.petclinic.owner.PetController.updatePetDetails:188
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+POST /owners/{ownerId}/pets/{petId}/visits/new — would not convert (static)
+  http org.springframework.samples.petclinic.owner.VisitController:100
+  first: Spring Data JPA repository OwnerRepository: not yet supported
+    at org.springframework.samples.petclinic.owner.OwnerRepository
+  remaining (19):
+    framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm
+    framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm
+    framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:101: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:101
+    framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:109: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:109
+    framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields
+    framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported
+      at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields
+    framework-type org.springframework.util.Assert at org.springframework.samples.petclinic.owner.Owner.addVisit:178: not yet supported
+      at org.springframework.samples.petclinic.owner.Owner.addVisit:178
+    framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration
+    framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver
+    framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49
+    framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors
+    framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported
+      at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60
+    framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeFormatter
+    framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration
+    framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer
+    Spring Data JPA repository PetTypeRepository: not yet supported
+      at org.springframework.samples.petclinic.owner.PetTypeRepository.findPetTypes
+    framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0
+    framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration
+    framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported
+      at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50
+
+Shared blockers: 27
+  17 operations: framework-type javax.cache.CacheManager: not yet supported
+  17 operations: framework-type javax.cache.configuration.Configuration: not yet supported
+  17 operations: framework-type javax.cache.configuration.MutableConfiguration: not yet supported
+  17 operations: framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer: not yet supported
+  17 operations: framework-type org.springframework.cache.annotation.EnableCaching: not yet supported
+  17 operations: Spring Data JPA (org.springframework.data.jpa.repository.JpaRepository): not yet supported
+  17 operations: Spring Data JPA (org.springframework.data.jpa.repository.Query): not yet supported
+  17 operations: framework-type org.springframework.format.Formatter: not yet supported
+  17 operations: framework-type org.springframework.web.servlet.LocaleResolver: not yet supported
+  17 operations: framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry: not yet supported
+  17 operations: framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer: not yet supported
+  17 operations: framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor: not yet supported
+  17 operations: framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver: not yet supported
+  9 operations: framework-type org.springframework.web.bind.WebDataBinder: not yet supported
+  9 operations: framework-type org.springframework.web.bind.annotation.InitBinder: not yet supported
+  7 operations: framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes: not yet supported
+  4 operations: framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V: not yet supported
+  3 operations: Spring Data (org.springframework.data.repository.CrudRepository): not yet supported
+  3 operations: framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V: not yet supported
+  2 operations: framework-type org.springframework.cache.annotation.Cacheable: not yet supported
+  2 operations: Spring Data (org.springframework.data.domain.Page): not yet supported
+  2 operations: Spring Data (org.springframework.data.domain.PageRequest): not yet supported
+  2 operations: Spring Data (org.springframework.data.domain.Pageable): not yet supported
+  2 operations: Spring Data (org.springframework.data.repository.Repository): not yet supported
+  2 operations: framework-type org.springframework.ui.Model: not yet supported
+  2 operations: framework-type org.springframework.util.Assert: not yet supported
+  2 operations: framework-type org.springframework.util.StringUtils: not yet supported
+
+Unknowns (not closure claims; jago did not boot the application):
+  configuration-dependent: 0
+  scheduled: 0
+  dynamic: 0
+  none found
+
+Sweep (static): app classes 30, open sites 133
+
+Totals: operations 17, would convert 0, would not 17, shared blockers 27, unknowns 0

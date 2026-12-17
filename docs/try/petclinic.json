@@ -1,0 +1,3069 @@
+{
+  "version": 1,
+  "tool": "jago 0.1.0-dev d4b00b1dfbfc43913943bce21dd0739c1e5e6920 dirty",
+  "revision": "d4b00b1dfbfc43913943bce21dd0739c1e5e6920",
+  "input": "/Volumes/Storage/worktrees/jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar",
+  "kind": "executable-jar",
+  "status": "complete",
+  "static": true,
+  "network": false,
+  "build": {
+    "ran": false,
+    "note": "Not run. The default executes nothing from the project and makes no network calls. --build is opt-in: it runs Maven or Gradle and may download dependencies."
+  },
+  "preflight": {
+    "required": false
+  },
+  "operations": [
+    {
+      "name": "GET /",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/system/WelcomeController",
+      "method": "welcome()Ljava/lang/String;",
+      "line": 27,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+        "framework": "spring-web",
+        "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+        "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /oups",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/system/CrashController",
+      "method": "triggerException()Ljava/lang/String;",
+      "line": 33,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+        "framework": "spring-web",
+        "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+        "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "processFindForm(ILorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 98,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/ui/Model",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processFindForm(ILorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.ui.Model at org.springframework.samples.petclinic.owner.OwnerController.processFindForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processFindForm(ILorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processFindForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/Page",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processFindForm(ILorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 108,
+          "plain": "framework-type org.springframework.data.domain.Page at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:108: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processFindForm(ILorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 118,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.OwnerController.processFindForm:118: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/PageRequest",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "findPaginatedForOwnersLastName(ILjava/lang/String;)Lorg/springframework/data/domain/Page;",
+          "line": 144,
+          "plain": "framework-type org.springframework.data.domain.PageRequest at org.springframework.samples.petclinic.owner.OwnerController.findPaginatedForOwnersLastName:144: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/Pageable",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "member": "findByLastNameStartingWith(Ljava/lang/String;Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;",
+          "plain": "framework-type org.springframework.data.domain.Pageable at org.springframework.samples.petclinic.owner.OwnerRepository.findByLastNameStartingWith: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/find",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "initFindForm()Ljava/lang/String;",
+      "line": 91,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "initCreationForm()Ljava/lang/String;",
+      "line": 74,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/{ownerId}",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "showOwner(I)Lorg/springframework/web/servlet/ModelAndView;",
+      "line": 180,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/ModelAndView",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "showOwner(I)Lorg/springframework/web/servlet/ModelAndView;",
+          "plain": "framework-type org.springframework.web.servlet.ModelAndView at org.springframework.samples.petclinic.owner.OwnerController.showOwner: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/{ownerId}/edit",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "initUpdateOwnerForm()Ljava/lang/String;",
+      "line": 150,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/{ownerId}/pets/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/PetController",
+      "method": "initCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/ui/ModelMap;)Ljava/lang/String;",
+      "line": 102,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/ui/ModelMap",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "initCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/ui/ModelMap;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.ui.ModelMap at org.springframework.samples.petclinic.owner.PetController.initCreationForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/{ownerId}/pets/{petId}/edit",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/PetController",
+      "method": "initUpdateForm()Ljava/lang/String;",
+      "line": 141,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/VisitController",
+      "method": "initNewVisitForm()Ljava/lang/String;",
+      "line": 92,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /vets",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/vet/VetController",
+      "method": "showResourcesVetList()Lorg/springframework/samples/petclinic/vet/Vets;",
+      "line": 76,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/repository/Repository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/vet/VetRepository",
+        "plain": "Spring Data repository VetRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/repository/Repository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/vet/VetRepository",
+          "plain": "Spring Data repository VetRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "jakarta/xml/bind/annotation/XmlRootElement",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/vet/Vets",
+          "plain": "framework-type jakarta.xml.bind.annotation.XmlRootElement at org.springframework.samples.petclinic.vet.Vets: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "jakarta/xml/bind/annotation/XmlElement",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/vet/Vets",
+          "member": "getVetList()Ljava/util/List;",
+          "plain": "framework-type jakarta.xml.bind.annotation.XmlElement at org.springframework.samples.petclinic.vet.Vets.getVetList: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/Cacheable",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/vet/VetRepository",
+          "member": "findAll()Ljava/util/Collection;",
+          "plain": "framework-type org.springframework.cache.annotation.Cacheable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "GET /vets.html",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/vet/VetController",
+      "method": "showVetList(ILorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 48,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/repository/Repository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/vet/VetRepository",
+        "plain": "Spring Data repository VetRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/repository/Repository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/vet/VetRepository",
+          "plain": "Spring Data repository VetRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/ui/Model",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/vet/VetController",
+          "member": "showVetList(ILorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.ui.Model at org.springframework.samples.petclinic.vet.VetController.showVetList: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/vet/VetController",
+          "member": "showVetList(ILorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.vet.VetController.showVetList: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/Page",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/vet/VetController",
+          "member": "showVetList(ILorg/springframework/ui/Model;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 49,
+          "plain": "framework-type org.springframework.data.domain.Page at org.springframework.samples.petclinic.vet.VetController.showVetList:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/PageRequest",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/vet/VetController",
+          "member": "findPaginated(I)Lorg/springframework/data/domain/Page;",
+          "line": 68,
+          "plain": "framework-type org.springframework.data.domain.PageRequest at org.springframework.samples.petclinic.vet.VetController.findPaginated:68: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/domain/Pageable",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/vet/VetRepository",
+          "member": "findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;",
+          "plain": "framework-type org.springframework.data.domain.Pageable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/Cacheable",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/vet/VetRepository",
+          "member": "findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;",
+          "plain": "framework-type org.springframework.cache.annotation.Cacheable at org.springframework.samples.petclinic.vet.VetRepository.findAll: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "POST /owners/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 79,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/repository/CrudRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 84,
+          "plain": "framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.OwnerController.processCreationForm:84: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "POST /owners/{ownerId}/edit",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/OwnerController",
+      "method": "processUpdateOwnerForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;ILorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 156,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processUpdateOwnerForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;ILorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processUpdateOwnerForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;ILorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 162,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:162: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/repository/CrudRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "processUpdateOwnerForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/validation/BindingResult;ILorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 168,
+          "plain": "framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.OwnerController.processUpdateOwnerForm:168: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/OwnerController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.OwnerController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "POST /owners/{ownerId}/pets/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/PetController",
+      "method": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 111,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.PetController.processCreationForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/StringUtils",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 111,
+          "plain": "framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetController.processCreationForm:111: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 112,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processCreationForm:112: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processCreationForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 117,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processCreationForm:117: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "POST /owners/{ownerId}/pets/{petId}/edit",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/PetController",
+      "method": "processUpdateForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 148,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processUpdateForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.PetController.processUpdateForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/StringUtils",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processUpdateForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 151,
+          "plain": "framework-type org.springframework.util.StringUtils at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:151: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processUpdateForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 154,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:154: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "processUpdateForm(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 160,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.PetController.processUpdateForm:160: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/Assert",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetController",
+          "member": "updatePetDetails(Lorg/springframework/samples/petclinic/owner/Owner;Lorg/springframework/samples/petclinic/owner/Pet;)V",
+          "line": 188,
+          "plain": "framework-type org.springframework.util.Assert at org.springframework.samples.petclinic.owner.PetController.updatePetDetails:188: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    },
+    {
+      "name": "POST /owners/{ownerId}/pets/{petId}/visits/new",
+      "kind": "http",
+      "class": "org/springframework/samples/petclinic/owner/VisitController",
+      "method": "processNewVisitForm(Lorg/springframework/samples/petclinic/owner/Owner;ILorg/springframework/samples/petclinic/owner/Visit;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+      "line": 100,
+      "closes": false,
+      "would_convert": false,
+      "claim": "static",
+      "first_blocker": {
+        "kind": "framework-type",
+        "name": "org/springframework/data/jpa/repository/JpaRepository",
+        "framework": "spring-data",
+        "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+        "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+      },
+      "blockers": [
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/JpaRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/OwnerRepository",
+          "plain": "Spring Data JPA repository OwnerRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "processNewVisitForm(Lorg/springframework/samples/petclinic/owner/Owner;ILorg/springframework/samples/petclinic/owner/Visit;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/ModelAttribute",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "processNewVisitForm(Lorg/springframework/samples/petclinic/owner/Owner;ILorg/springframework/samples/petclinic/owner/Visit;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "plain": "framework-type org.springframework.web.bind.annotation.ModelAttribute at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm: not yet supported"
+        },
+        {
+          "kind": "framework-member",
+          "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;)V",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "processNewVisitForm(Lorg/springframework/samples/petclinic/owner/Owner;ILorg/springframework/samples/petclinic/owner/Visit;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 101,
+          "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:101: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/repository/CrudRepository",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "processNewVisitForm(Lorg/springframework/samples/petclinic/owner/Owner;ILorg/springframework/samples/petclinic/owner/Visit;Lorg/springframework/validation/BindingResult;Lorg/springframework/web/servlet/mvc/support/RedirectAttributes;)Ljava/lang/String;",
+          "line": 109,
+          "plain": "framework-type org.springframework.data.repository.CrudRepository at org.springframework.samples.petclinic.owner.VisitController.processNewVisitForm:109: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/WebDataBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.WebDataBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/bind/annotation/InitBinder",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/owner/VisitController",
+          "member": "setAllowedFields(Lorg/springframework/web/bind/WebDataBinder;)V",
+          "plain": "framework-type org.springframework.web.bind.annotation.InitBinder at org.springframework.samples.petclinic.owner.VisitController.setAllowedFields: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/util/Assert",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/Owner",
+          "member": "addVisit(Ljava/lang/Integer;Lorg/springframework/samples/petclinic/owner/Visit;)V",
+          "line": 178,
+          "plain": "framework-type org.springframework.util.Assert at org.springframework.samples.petclinic.owner.Owner.addVisit:178: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer at org.springframework.samples.petclinic.system.WebConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/LocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "plain": "framework-type org.springframework.web.servlet.LocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "localeResolver()Lorg/springframework/web/servlet/LocaleResolver;",
+          "line": 49,
+          "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver at org.springframework.samples.petclinic.system.WebConfiguration.localeResolver:49: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+          "framework": "spring-web",
+          "class": "org/springframework/samples/petclinic/system/WebConfiguration",
+          "member": "addInterceptors(Lorg/springframework/web/servlet/config/annotation/InterceptorRegistry;)V",
+          "line": 60,
+          "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor at org.springframework.samples.petclinic.system.WebConfiguration.addInterceptors:60: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/format/Formatter",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeFormatter",
+          "plain": "framework-type org.springframework.format.Formatter at org.springframework.samples.petclinic.owner.PetTypeFormatter: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/cache/annotation/EnableCaching",
+          "framework": "spring-framework",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "plain": "framework-type org.springframework.cache.annotation.EnableCaching at org.springframework.samples.petclinic.system.CacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+          "framework": "spring-boot",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "petclinicCacheConfigurationCustomizer()Lorg/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer;",
+          "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer at org.springframework.samples.petclinic.system.CacheConfiguration.petclinicCacheConfigurationCustomizer: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "org/springframework/data/jpa/repository/Query",
+          "framework": "spring-data",
+          "class": "org/springframework/samples/petclinic/owner/PetTypeRepository",
+          "member": "findPetTypes()Ljava/util/List;",
+          "plain": "Spring Data JPA repository PetTypeRepository: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/CacheManager",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "lambda$petclinicCacheConfigurationCustomizer$0(Ljavax/cache/CacheManager;)V",
+          "plain": "framework-type javax.cache.CacheManager at org.springframework.samples.petclinic.system.CacheConfiguration.lambda$petclinicCacheConfigurationCustomizer$0: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/Configuration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "plain": "framework-type javax.cache.configuration.Configuration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration: not yet supported"
+        },
+        {
+          "kind": "framework-type",
+          "name": "javax/cache/configuration/MutableConfiguration",
+          "framework": "jakarta-ee",
+          "class": "org/springframework/samples/petclinic/system/CacheConfiguration",
+          "member": "cacheConfiguration()Ljavax/cache/configuration/Configuration;",
+          "line": 50,
+          "plain": "framework-type javax.cache.configuration.MutableConfiguration at org.springframework.samples.petclinic.system.CacheConfiguration.cacheConfiguration:50: not yet supported"
+        }
+      ]
+    }
+  ],
+  "shared_blockers": [
+    {
+      "kind": "framework-type",
+      "name": "javax/cache/CacheManager",
+      "plain": "framework-type javax.cache.CacheManager: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "javax/cache/configuration/Configuration",
+      "plain": "framework-type javax.cache.configuration.Configuration: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "javax/cache/configuration/MutableConfiguration",
+      "plain": "framework-type javax.cache.configuration.MutableConfiguration: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/boot/cache/autoconfigure/JCacheManagerCustomizer",
+      "plain": "framework-type org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/cache/annotation/EnableCaching",
+      "plain": "framework-type org.springframework.cache.annotation.EnableCaching: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/jpa/repository/JpaRepository",
+      "plain": "Spring Data JPA (org.springframework.data.jpa.repository.JpaRepository): not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/jpa/repository/Query",
+      "plain": "Spring Data JPA (org.springframework.data.jpa.repository.Query): not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/format/Formatter",
+      "plain": "framework-type org.springframework.format.Formatter: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/LocaleResolver",
+      "plain": "framework-type org.springframework.web.servlet.LocaleResolver: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/config/annotation/InterceptorRegistry",
+      "plain": "framework-type org.springframework.web.servlet.config.annotation.InterceptorRegistry: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/config/annotation/WebMvcConfigurer",
+      "plain": "framework-type org.springframework.web.servlet.config.annotation.WebMvcConfigurer: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/i18n/LocaleChangeInterceptor",
+      "plain": "framework-type org.springframework.web.servlet.i18n.LocaleChangeInterceptor: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/i18n/SessionLocaleResolver",
+      "plain": "framework-type org.springframework.web.servlet.i18n.SessionLocaleResolver: not yet supported",
+      "operations": 17,
+      "operation_names": [
+        "GET /",
+        "GET /oups",
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/bind/WebDataBinder",
+      "plain": "framework-type org.springframework.web.bind.WebDataBinder: not yet supported",
+      "operations": 9,
+      "operation_names": [
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/bind/annotation/InitBinder",
+      "plain": "framework-type org.springframework.web.bind.annotation.InitBinder: not yet supported",
+      "operations": 9,
+      "operation_names": [
+        "GET /owners",
+        "GET /owners/find",
+        "GET /owners/new",
+        "GET /owners/{ownerId}",
+        "GET /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/web/servlet/mvc/support/RedirectAttributes",
+      "plain": "framework-type org.springframework.web.servlet.mvc.support.RedirectAttributes: not yet supported",
+      "operations": 7,
+      "operation_names": [
+        "GET /owners",
+        "GET /vets.html",
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-member",
+      "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+      "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;Ljava.lang.String;)V: not yet supported",
+      "operations": 4,
+      "operation_names": [
+        "GET /owners",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/repository/CrudRepository",
+      "plain": "Spring Data (org.springframework.data.repository.CrudRepository): not yet supported",
+      "operations": 3,
+      "operation_names": [
+        "POST /owners/new",
+        "POST /owners/{ownerId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-member",
+      "name": "org/springframework/validation/BindingResult.rejectValue(Ljava/lang/String;Ljava/lang/String;)V",
+      "plain": "framework-member org.springframework.validation.BindingResult.rejectValue(Ljava.lang.String;Ljava.lang.String;)V: not yet supported",
+      "operations": 3,
+      "operation_names": [
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/cache/annotation/Cacheable",
+      "plain": "framework-type org.springframework.cache.annotation.Cacheable: not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /vets",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/domain/Page",
+      "plain": "Spring Data (org.springframework.data.domain.Page): not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /owners",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/domain/PageRequest",
+      "plain": "Spring Data (org.springframework.data.domain.PageRequest): not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /owners",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/domain/Pageable",
+      "plain": "Spring Data (org.springframework.data.domain.Pageable): not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /owners",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/data/repository/Repository",
+      "plain": "Spring Data (org.springframework.data.repository.Repository): not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /vets",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/ui/Model",
+      "plain": "framework-type org.springframework.ui.Model: not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "GET /owners",
+        "GET /vets.html"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/util/Assert",
+      "plain": "framework-type org.springframework.util.Assert: not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "POST /owners/{ownerId}/pets/{petId}/edit",
+        "POST /owners/{ownerId}/pets/{petId}/visits/new"
+      ]
+    },
+    {
+      "kind": "framework-type",
+      "name": "org/springframework/util/StringUtils",
+      "plain": "framework-type org.springframework.util.StringUtils: not yet supported",
+      "operations": 2,
+      "operation_names": [
+        "POST /owners/{ownerId}/pets/new",
+        "POST /owners/{ownerId}/pets/{petId}/edit"
+      ]
+    }
+  ],
+  "unknowns": [],
+  "unknowns_checked": {
+    "configuration_dependent": 0,
+    "scheduled": 0,
+    "dynamic": 0
+  },
+  "sweep": {
+    "app_classes": 30,
+    "open_sites": 133,
+    "claim": "static"
+  },
+  "totals": {
+    "operations": 17,
+    "would_convert": 0,
+    "would_not_convert": 17,
+    "shared_blockers": 27,
+    "unknowns": 0
+  },
+  "analyses": [
+    "ops",
+    "closure",
+    "sweep"
+  ]
+}

@@ -12,6 +12,18 @@ docs/design/principles.md in the repository before changing it.
 
 ## Commands
 
+`jago try <app.jar>` assesses one Spring Boot executable jar offline.
+It writes a versioned report (JSON with `-json` or `-o`, text otherwise):
+every discovered operation, whether its static closure would convert,
+the first blocker and the rest with class and line, blockers shared
+by more than one operation, and unknowns (configuration-dependent,
+scheduled, and routes registered in code). Closure claims are labelled
+static. The default does not run the project and does not use the
+network. A source checkout or a thin jar is an incomplete analysis,
+with the Maven and Gradle commands that produce the executable jar,
+and is not reported as zero operations. `--build` opts in to running
+that build. The report's `version` is 1; add fields, do not rename them.
+
 `jago sweep <app.jar>` lists every point where code can enter or be
 chosen by name: JVM dynamic primitives in kept code, references from
 kept code into replaced frameworks (each resolved by a pack or open),

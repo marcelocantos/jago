@@ -8,12 +8,48 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"runtime/debug"
 	"sort"
 )
 
 // version is the transpiler version. Generated output is a function of
 // it, so it changes whenever what the pipeline emits can change.
 const version = "0.1.0-dev"
+
+// revision is the git commit the binary was built from. go build
+// records it (vcs.revision). -X main.revision overrides that.
+var revision = "unknown"
+
+// revisionModified is set when the build tree was dirty.
+var revisionModified bool
+
+func init() {
+	if revision != "unknown" && revision != "" {
+		return
+	}
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return
+	}
+	for _, s := range info.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			if s.Value != "" {
+				revision = s.Value
+			}
+		case "vcs.modified":
+			revisionModified = s.Value == "true"
+		}
+	}
+}
+
+func toolVersion() string {
+	s := version + " " + revision
+	if revisionModified {
+		s += " dirty"
+	}
+	return s
+}
 
 //go:embed help-agent.md
 var agentGuide string
@@ -46,7 +82,7 @@ func main() {
 	}
 	switch os.Args[1] {
 	case "--version", "-version":
-		fmt.Println("jago " + version)
+		fmt.Println("jago " + toolVersion())
 		return
 	case "--help", "-help", "-h", "help":
 		fmt.Print(usage())

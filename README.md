@@ -2,7 +2,8 @@
 
 A transpiler from Spring Boot applications to Go. Working name.
 
-Status: research and plan only. No code yet.
+To assess a built jar on another Mac, see [docs/install.md](docs/install.md).
+That path needs no JDK and makes no network calls.
 
 ## The idea
 

@@ -19,12 +19,19 @@ func runOps(args []string) error {
 	if len(args) != 1 {
 		return fmt.Errorf("usage: jago ops <app.jar>")
 	}
+	if err := requireExecutable(args[0]); err != nil {
+		return err
+	}
 	app, err := appjar.Load(args[0], nil)
 	if err != nil {
 		return err
 	}
 	ix := &spring.Index{App: app}
-	data, _ := json.MarshalIndent(ix.Operations(), "", "  ")
+	ops := ix.Operations()
+	if ops == nil {
+		ops = []spring.Operation{}
+	}
+	data, _ := json.MarshalIndent(ops, "", "  ")
 	fmt.Println(string(data))
 	return nil
 }

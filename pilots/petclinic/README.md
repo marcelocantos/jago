@@ -109,3 +109,16 @@ PetClinic checks took 151 and 196 seconds. The PetClinic reference
 cases took 6.2–7.1 seconds apiece, up from 3.5–3.8 in the earlier
 single-application run. This includes JVM startup, Docker and the
 oracle's quiet period. No comparison was disabled for speed.
+
+Set JAGO_LEGACY_JAR to a local Boot 3.5.16 application jar with
+Spring Data JPA 3.5.13, Hibernate 6.6.53.Final, Spring JDBC 6.2.19
+and pgjdbc 42.7.15 to exercise the same library against both lines.
+The legacy run checks the different provider startup and detached
+exception message. Its negative control substitutes the newer message.
+The fixture build uses only the launcher and dependencies.
+
+An application that checks its migration history can supply an absolute
+JAGO_WITNESS_INIT SQL script for the disposable database. The loader
+runs it in one transaction. FACT's 61,131-line dump took over 84 seconds
+with per-statement commits. The whole witness with one transaction
+took 9.6 seconds including database and JVM startup.

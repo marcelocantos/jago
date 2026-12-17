@@ -21,6 +21,7 @@ import (
 )
 
 type Witness struct {
+	Tables map[string]string
 	SHA256 string
 	Routes map[string]jpa.Route
 	Denied map[string]string
@@ -60,6 +61,16 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	if fmt.Sprintf("%x", h.Sum(nil)) != w.SHA256 {
 		return nil, fmt.Errorf("JPA witness belongs to a different jar")
 	}
+	legacy := slices.Contains(app.Jars, "spring-data-jpa-3.5.13.jar")
+	libs := []string{"spring-data-jpa-4.2.0.jar", "spring-data-commons-4.2.0.jar", "spring-jdbc-7.1.0.jar", "hibernate-core-7.4.15.Final.jar", "postgresql-42.7.14.jar"}
+	if legacy {
+		libs = []string{"spring-data-jpa-3.5.13.jar", "spring-data-commons-3.5.13.jar", "spring-jdbc-6.2.19.jar", "hibernate-core-6.6.53.Final.jar", "postgresql-42.7.15.jar"}
+	}
+	for _, lib := range libs {
+		if !slices.Contains(app.Jars, lib) {
+			return nil, fmt.Errorf("unmeasured JPA provider combination, missing %s", lib)
+		}
+	}
 	model := &Model{map[string]jpa.Read{}, w.Denied, fmt.Sprintf("%x", sha256.Sum256(data))}
 	caches := map[string]string{}
 	ops := (&spring.Index{App: app}).Operations()
@@ -82,6 +93,7 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 			model.Denied[path] = err.Error()
 			continue
 		}
+		read.Hibernate6 = legacy
 		model.Reads[path] = read
 	}
 	return model, nil

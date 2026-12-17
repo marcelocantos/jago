@@ -24,11 +24,10 @@ import org.springframework.data.repository.support.Repositories;
 import org.springframework.transaction.interceptor.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-import tools.jackson.databind.ObjectMapper;
 
 import static org.springframework.asm.Opcodes.*;
 
-// Hibernate 7.4 / Spring Data JPA 4.2. Never invoke a repository or handler.
+// Hibernate 6.6 and 7.4 / Spring Data JPA 3.5 and 4.2. Never invoke a repository or handler.
 // Only complete bytecode shapes are admitted. Unknown instructions are fatal
 // to that route, including branches around otherwise familiar calls.
 public class ReadWitness {
@@ -113,34 +112,23 @@ public class ReadWitness {
 
     final ApplicationContext ctx;
     final Repositories repositories;
-    final ObjectMapper mapper;
+    final JsonProperties json;
+    final boolean supportedSession;
     final SessionFactoryImplementor factory;
 
     ReadWitness(ApplicationContext ctx) {
         this.ctx = ctx;
         repositories = new Repositories(ctx);
-        mapper = ctx.getBean(ObjectMapper.class);
+        json = new JsonProperties(ctx);
         factory = ctx.getBean(EntityManagerFactory.class).unwrap(SessionFactoryImplementor.class);
         require(factory.getJdbcServices().getDialect().getClass().getName().equals("org.hibernate.dialect.PostgreSQLDialect")
             && factory.getJdbcServices().getDialect().getVersion().getMajor() == 16, "need PostgreSQL 16");
-        require("false".equals(ctx.getEnvironment().getProperty("spring.jpa.open-in-view"))
+        supportedSession = "false".equals(ctx.getEnvironment().getProperty("spring.jpa.open-in-view"))
              && !factory.getSessionFactoryOptions().isInitializeLazyStateOutsideTransactionsEnabled()
-             && !factory.getSessionFactoryOptions().isSecondLevelCacheEnabled(), "unsupported session configuration");
+             && !factory.getSessionFactoryOptions().isSecondLevelCacheEnabled();
     }
 
-    Map<String,Method> getters(Class<?> type) {
-        var config = mapper.serializationConfig();
-        var introspector = config.classIntrospectorInstance().forOperation(config);
-        var t = mapper.constructType(type);
-        var desc = introspector.introspectForSerialization(t, introspector.introspectClassAnnotations(t));
-        var result = new TreeMap<String,Method>();
-        for (var p : desc.findProperties()) {
-            if (!p.couldSerialize()) continue;
-            require(p.getGetter()!=null, "field-only JSON property " + p.getName());
-            result.put(p.getName(), p.getGetter().getAnnotated());
-        }
-        return result;
-    }
+    Map<String,Method> getters(Class<?> type) { return json.getters(type); }
 
     // Column and JSON property names are deliberately separate. The id is
     // decoded first even when a different property sorts before it.
@@ -269,6 +257,7 @@ public class ReadWitness {
     }
 
     Route resolve(String path, Method method) throws Exception {
+        require(supportedSession, "need open-in-view off, no lazy loads outside transactions or second-level cache");
         Class<?> c = method.getDeclaringClass();
         require(AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) ||
             AnnotatedElementUtils.hasAnnotation(method,ResponseBody.class), "view, not a response body");
@@ -409,7 +398,10 @@ public class ReadWitness {
         var archive=Path.of(System.getProperty("app.jar"));
         String main;
         try (var jar = new JarFile(archive.toFile())) {
-            for (String lib : List.of("spring-data-jpa-4.2.0","spring-jdbc-7.1.0","hibernate-core-7.4.15.Final","postgresql-42.7.14")) {
+            var libs = jar.getEntry("BOOT-INF/lib/spring-data-jpa-3.5.13.jar") != null
+                ? List.of("spring-data-jpa-3.5.13","spring-data-commons-3.5.13","spring-jdbc-6.2.19","hibernate-core-6.6.53.Final","postgresql-42.7.15")
+                : List.of("spring-data-jpa-4.2.0","spring-data-commons-4.2.0","spring-jdbc-7.1.0","hibernate-core-7.4.15.Final","postgresql-42.7.14");
+            for (String lib : libs) {
                 require(jar.getEntry("BOOT-INF/lib/"+lib+".jar")!=null,"unmeasured provider, require "+lib);
             }
             main=jar.getManifest().getMainAttributes().getValue("Start-Class");
@@ -442,8 +434,14 @@ public class ReadWitness {
                     }
                 }
             }
-            var facts=Map.of("sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
-            Files.writeString(Path.of("mapping.json"),new ObjectMapper().writeValueAsString(facts));
+            var tables = new TreeMap<String,String>();
+            for (Class<?> domain : witness.repositories) {
+                var descriptor = witness.factory.getMappingMetamodel().findEntityDescriptor(domain);
+                if (descriptor instanceof AbstractEntityPersister entity)
+                    tables.put(domain.getName(), entity.getTableName());
+            }
+            var facts=Map.of("tables",tables,"sha256",HexFormat.of().formatHex(digest.digest()),"routes",routes,"denied",denied);
+            Files.writeString(Path.of("mapping.json"),JsonProperties.encode(facts));
         }
     }
 }

@@ -29,7 +29,15 @@ func Serve(reads []Read) error {
 		fmt.Printf("%x\n", sha256.Sum256(b))
 		return nil
 	}
-	if err := jdbc.UseLibraryVersions(&jdbc.LibraryVersions{SpringFramework: "7.1.0", PgJDBC: "42.7.14"}); err != nil {
+	if len(reads) == 0 {
+		return fmt.Errorf("no JPA reads")
+	}
+	// The 42.7.15 read path matches 42.7.14. No batch writes are admitted.
+	versions := jdbc.LibraryVersions{SpringFramework: "7.1.0", PgJDBC: "42.7.14"}
+	if reads[0].Hibernate6 {
+		versions.SpringFramework = "6.2.19"
+	}
+	if err := jdbc.UseLibraryVersions(&versions); err != nil {
 		return err
 	}
 	for _, key := range []string{"HTTP_ADDR", "JDBC_URL", "DB_USER", "DB_PASSWORD"} {

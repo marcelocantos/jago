@@ -90,7 +90,12 @@ func TestStandaloneJPA(t *testing.T) {
 	cli, oracle := filepath.Join(dir, "jago"), filepath.Join(dir, "oracle")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
-	for _, name := range []string{"petclinic", "catalog"} {
+	apps := []string{"petclinic", "catalog"}
+	legacy := os.Getenv("JAGO_LEGACY_JAR")
+	if legacy != "" {
+		apps = append(apps, "legacy")
+	}
+	for _, name := range apps {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			work := filepath.Join(dir, name)
@@ -104,12 +109,16 @@ func TestStandaloneJPA(t *testing.T) {
 				{"missing", "EagerBatches(keys,", "EagerBatches(keys[:0],", "singleton", "sql"},
 				{"uncached", "r.cached.Store(&values)", "r.cached.Store(nil)", "sample", "sql"},
 			}
-			if name == "catalog" {
+			if name != "petclinic" {
 				build := filepath.Join(work, "fixture")
 				if err := os.Mkdir(build, 0700); err != nil {
 					t.Fatal(err)
 				}
-				run(t, "", nil, 0, "catalog/build.sh", build, original)
+				libs := original
+				if name == "legacy" {
+					libs = legacy
+				}
+				run(t, "", nil, 0, "catalog/build.sh", build, libs)
 				jar = filepath.Join(build, "app.jar")
 				paths = "/albums,/album,/filter,/credits,/detached"
 				blocked, why = "/unsupported", "unsupported selected query SimpleJpaQuery"
@@ -117,6 +126,9 @@ func TestStandaloneJPA(t *testing.T) {
 					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "library", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "library", "http"},
 					{"transaction", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "library", "tx"},
+				}
+				if name == "legacy" {
+					faults = []fault{{"generation", "if r.Hibernate6 {", "if !r.Hibernate6 {", "library", "http"}}
 				}
 			}
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar)
@@ -127,7 +139,7 @@ func TestStandaloneJPA(t *testing.T) {
 			if !strings.Contains(refusal, why) {
 				t.Fatal(refusal)
 			}
-			if name == "catalog" {
+			if name != "petclinic" {
 				mismatch := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, original)
 				if !strings.Contains(mismatch, "different jar") {
 					t.Fatal(mismatch)
@@ -147,7 +159,7 @@ func TestStandaloneJPA(t *testing.T) {
 						if !strings.Contains(line, why) {
 							t.Fatal(line)
 						}
-					} else if name == "catalog" {
+					} else if name != "petclinic" {
 						if !strings.HasSuffix(strings.TrimSpace(line), " closes") {
 							t.Fatal(line)
 						}
@@ -166,7 +178,7 @@ func TestStandaloneJPA(t *testing.T) {
 				bins[f.name] = variant(t, out, work, f)
 			}
 			suite := filepath.Join(work, "suite.yaml")
-			if name == "catalog" {
+			if name != "petclinic" {
 				copyInput(t, "catalog/schema.sql", filepath.Join(work, "schema.sql"))
 				copyInput(t, "catalog/suite.yaml", suite)
 			} else {

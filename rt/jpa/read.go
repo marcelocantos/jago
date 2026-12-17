@@ -53,6 +53,7 @@ type Route struct {
 // Read is one fully selected repository method and its handler projection.
 // SQL is supplied by the generator. Only values enter from the request.
 type Read struct {
+	Hibernate6 bool
 	Route
 	Query, NullQuery, One, Many string
 }
@@ -242,7 +243,11 @@ func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
 		if problem := recover(); problem != nil {
 			if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
 				f := r.Failure
-				respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: ex.Error()})
+				message := ex.Error()
+				if r.Hibernate6 {
+					message = "failed to lazily initialize a collection of role: " + ex.role + ": could not initialize proxy - no Session"
+				}
+				respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message})
 				return
 			}
 			log.Printf("%s.%s: %T", r.Repository, r.Call, problem)

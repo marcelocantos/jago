@@ -75,7 +75,7 @@ func injectionOf(ix *spring.Index, where, name, desc, sig string, anns []*classf
 		in.Kind = InjectValue
 		in.Placeholder = v.Attrs.String("value")
 		in.Type = desc
-		if strings.Contains(in.Placeholder, "#{") {
+		if strings.Contains(in.Placeholder, "#{") && in.Placeholder != "#{servletContext.contextPath}" {
 			return in, Unsupported{where, "@Value with a SpEL expression: " + in.Placeholder}
 		}
 		return in, nil

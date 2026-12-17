@@ -1077,7 +1077,10 @@ startup. `webjava.Hook` adapts filters written against
 rt/security's servlet interfaces.
 
 `*web.ServletRequest`, `*web.ServletResponse` and `*web.Session` carry
-the servlet API's method names. They satisfy rt/security's
+the servlet API's method names. Of `HttpServletResponse`, only
+`sendRedirect` is modelled; a call to any other method stays on Java.
+`ServletContextPath` is the context path Tomcat stores, which is what
+`#{servletContext.contextPath}` injects. Those three satisfy rt/security's
 `HttpServletRequest`, `HttpServletResponse` and `HttpSession` except
 for two methods whose results are interfaces of that package
 (`GetSession`, `GetWriter`), which Go does not convert by itself;

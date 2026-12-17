@@ -1,9 +1,19 @@
 # jago
 
-A transpiler from Spring Boot applications to Go. Working name.
+A transpiler from Spring Boot applications to Go.
 
-To assess a built jar on another Mac, see [docs/install.md](docs/install.md).
-That path needs no JDK and makes no network calls.
+```sh
+brew install marcelocantos/tap/jago
+```
+
+`jago try` assesses a built Spring Boot jar offline. It needs no JDK
+and makes no network calls. See [docs/install.md](docs/install.md).
+
+This release can report that a route would convert when part of the
+jar could not be read. Missing or unreadable classes can drop
+operations. Some `@Scheduled` methods, runtime-registered routes, and
+placeholder mappings are not flagged as unknown. `--build` can pick a
+stale jar. Fixes are in progress for the next release.
 
 ## The idea
 

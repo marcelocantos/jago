@@ -1,0 +1,68 @@
+# Builds the release binaries and uploads them to the existing release.
+# The tag and the GitHub release are created locally. This workflow
+# never creates either. The formula is published afterwards by tapper
+# on the dev Mac (tapper.yaml), not by a job in this file.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.goos }}-${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            goos: darwin
+            goarch: arm64
+            smoke: true
+          - runner: macos-15
+            goos: darwin
+            goarch: amd64
+            smoke: false
+          - runner: ubuntu-latest
+            goos: linux
+            goarch: amd64
+            smoke: true
+          - runner: ubuntu-24.04-arm
+            goos: linux
+            goarch: arm64
+            smoke: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          go build -trimpath -o dist/jago ./cmd/jago
+          if [ "${{ matrix.smoke }}" = "true" ]; then
+            ./dist/jago --version
+          fi
+          tar -C dist -czf "jago-${version}-${GOOS}-${GOARCH}.tar.gz" jago
+
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          gh release upload "$GITHUB_REF_NAME" \
+            "jago-${version}-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" \
+            --clobber

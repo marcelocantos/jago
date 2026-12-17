@@ -1,0 +1,20 @@
+# Homebrew tap publication for jago. `tapper push` runs from the dev
+# Mac after the GitHub release exists; the token lives in the macOS
+# keychain, so there is no Actions secret and no CI step.
+repo: marcelocantos/jago
+tap:
+  owner: marcelocantos
+  name: homebrew-tap
+push:
+  darwin_amd64: true
+  darwin_arm64: true
+  linux_amd64: true
+  linux_arm64: true
+  skip_checksum: true
+  update_readme_table: true
+install: |
+  bin.install "jago" => "jago"
+test: 'system bin/"jago", "--version"'
+token:
+  env: HOMEBREW_TAP_TOKEN
+  op: op://Personal/GitHub Homebrew Tap PAT/token

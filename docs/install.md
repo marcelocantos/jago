@@ -1,49 +1,13 @@
-# Install Jago on another Mac
-
-Private install of one binary. Nothing here is published, and a clone
-of the GitHub repository is not the install: that remote is behind
-this tree, so a clone builds an old revision.
-
-## 1. Build the binary
-
-On a machine that has this checkout, from a clean revision:
+# Install Jago
 
 ```sh
-git rev-parse HEAD
-mkdir -p bin
-GOWORK=off go build -trimpath -o bin/jago ./cmd/jago
-( cd bin && shasum -a 256 jago | tee jago.sha256 && ./jago --version )
+brew install marcelocantos/tap/jago
+jago --version
 ```
 
-`--version` prints `jago 0.1.0-dev` and the git revision. If it also
-says `dirty`, the tree had uncommitted changes. Build again from a
-clean revision. Copy `bin/jago` and `bin/jago.sha256` to the same
-folder on the other Mac (AirDrop, a USB disk, or `scp` on a network
-you trust). The checksum names the file `jago`, so the two files
-must sit side by side. Do not commit the binary.
+`--version` prints `jago 0.1.0` and the git revision.
 
-## 2. On the other Mac
-
-No JDK, no Go, and no developer tools. Networking can stay off.
-Check the copy:
-
-```sh
-shasum -a 256 -c jago.sha256
-chmod +x jago
-./jago --version
-```
-
-`shasum` is in `/usr/bin`. Run this in the folder that contains both
-`jago` and `jago.sha256`.
-
-Reports stay on this Mac, in a directory that is not synced. Do not
-use Desktop, Documents, Dropbox, or an iCloud folder.
-
-```sh
-mkdir -p "$HOME/Library/Application Support/jago/reports"
-```
-
-## 3. First command for a work jar
+## First command for a work jar
 
 The input is a Spring Boot executable jar: the archive that contains
 `BOOT-INF/`. A source checkout or a thin jar is refused, with the
@@ -52,8 +16,12 @@ run that build unless you pass `--build`. Leave `--build` off. It
 executes the project's build and may use the network. The default
 does neither.
 
+Reports stay on this Mac, in a directory that is not synced. Do not
+use Desktop, Documents, Dropbox, or an iCloud folder.
+
 ```sh
-./jago try \
+mkdir -p "$HOME/Library/Application Support/jago/reports"
+jago try \
   -o "$HOME/Library/Application Support/jago/reports/work.json" \
   /path/to/the-app.jar \
   > "$HOME/Library/Application Support/jago/reports/work.txt"
@@ -70,21 +38,27 @@ operations jago will not claim: they depend on configuration, they
 are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
-## 4. Check it against the reference reports
+## Known issues
+
+A route can be reported "would convert" when part of the jar could
+not be read. Missing or unreadable classes can drop operations. Some
+`@Scheduled` methods, runtime-registered routes, and placeholder
+mappings are not flagged as unknown. `--build` can pick a stale jar.
+Fixes are in progress for the next release.
+
+## Check it against the reference reports
 
 `docs/try/petclinic.txt` and `docs/try/fact.txt` (and the JSON beside
 them) are the reports for the Spring PetClinic jar and the HMCTS FACT
-jar. Copy those jars to the Mac as well if you want the check. The
-`input` line is the path you passed, and `revision` is the commit you
-built. The operation lines, the blocker lines, and the totals match
-the reference:
+jar. The `input` line is the path you passed, and `revision` is the
+commit you built. The operation lines, the blocker lines, and the
+totals match the reference:
 
 ```sh
-./jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
+jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
 diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' docs/try/petclinic.txt) \
         <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
 ```
 
-`grep` and `diff` are on macOS without developer tools. Repeat with
-`docs/try/fact.txt` and the FACT jar. PetClinic lists 17 routes and
-FACT lists 98 operations. None of them would convert.
+Repeat with `docs/try/fact.txt` and the FACT jar. PetClinic lists 17
+routes and FACT lists 98 operations. None of them would convert.

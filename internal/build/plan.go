@@ -88,6 +88,9 @@ type State struct {
 	identity     string
 	provisional  bool
 	contextPaths []string
+	// replay is the replay a measurement must be: this build's suite
+	// against this build's jar. Nil when the manifest names no suite.
+	replay *decisions.Replay
 	// witnessGuards are the guards stage 2 answered from the witness.
 	witnessGuards map[string]string
 	// jpaProvider names the JPA provider bean a reference configuration
@@ -166,6 +169,7 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	m := st.Manifest
 	st.Resolver = decisions.NewResolver(st.decisionsFile, st.decisionsDir)
 	st.Resolver.Identity, st.Resolver.ContextPaths, st.Resolver.Provisional = st.identity, st.contextPaths, st.provisional
+	st.Resolver.Replay = st.replay
 	plan := &Plan{Application: m.Name, Transpiler: version, Identity: st.identity}
 	asked := map[string]bool{}
 	for _, op := range st.Analysis.Ix.Operations() {

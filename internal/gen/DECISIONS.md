@@ -599,6 +599,17 @@ the suite against the original application with the participant's beans
 removed (`pilots/petclinic-rest/measure`), naming the participant and
 what was removed, every case passed, a passed case for each converted
 operation the decision can affect (`decisions.Resolver.MeasurementProblem`).
+The report is not trusted for what it is: it must be the whole replay of
+the manifest's `suite` (exactly that suite's cases, once each, with totals
+and verdict that agree with them) against this build's jar (the witness's
+`jar_sha256`), with every bean the build says the participant contributes
+removed (the bean a processor is registered as; for a selector or
+registrar, the beans the witness saw with no static candidate). A report
+with another suite or jar, a missing, extra or repeated case, totals that
+do not add up, or a decoy bean list is refused, though the sha256 pins. A
+participant measured by downgrading its bean to a plainer type
+(`bean -> type`) counts as removed; that substitution is the measurement's
+own claim and is named in the measure tool's README.
 A participant whose absence changes an answer or stops the application
 has no passing report, so nothing can assert it away; the three are
 modelled instead, in `packs/participants.yaml`, with the pack that

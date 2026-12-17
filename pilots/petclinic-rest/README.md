@@ -112,11 +112,15 @@ its handler has: it has no status literal, missing-id branch,
 constrained parameter or method proxy to seed). Missed: commit on a
 failing request for the owner, pet-type and specialty saves (no request
 fails inside their transaction: validation answers 400 first) and for
-the user save. For the user save a request does fail in the transaction,
-but PostgreSQL answers COMMIT on an aborted transaction with ROLLBACK,
-so the wire shows the same outcome; that is a residue of the oracle, not
-a fault in the Go. Not applicable: seeds whose edit has nothing to act on
-(a POST has no missing-id branch, an operation without a path variable
+the user save. The user save is a gap in what is checked, not a case of
+no fault: when a request fails inside its transaction, Go sends COMMIT
+where Spring sends ROLLBACK. PostgreSQL answers a COMMIT on an aborted
+transaction as ROLLBACK, so the database effect matches, but the client
+verb differs, and the oracle's SQL channel drops COMMIT and ROLLBACK, so
+it cannot see the difference. The oracle does not record it yet (a
+change for the 🎯T17 oracle maker; nothing under `oracle/` is edited
+here). The other three misses are unreachable on this suite.
+Not applicable: seeds whose edit has nothing to act on (a POST has no missing-id branch, an operation without a path variable
 has no `@Min` to drop, only the root redirects).
 
 **Participant assertions are measured, not reasoned (steer from the
@@ -136,7 +140,11 @@ The class fix: `internal/decisions` refuses a participant assertion
 unless it carries a `measurement:` (report path and sha256) whose
 report omitted exactly that participant from the real JVM, replayed the
 whole suite, covers every converted operation and shows no difference at
-a request a converted operation serves. It applies under `-provisional`
+a request a converted operation serves. The report is checked for being
+that replay, not taken at its word: the manifest's `suite`, this build's
+jar, exactly the suite's cases once each, totals and verdict that agree
+with them, and every bean the build says the participant contributes
+(`decisions.Resolver.MeasurementProblem`). It applies under `-provisional`
 too. [measure/](measure) builds the report; the three refuted
 assertions are kept as controls and the tool fails if one passes. All
 13 remaining assertions pass 114 of 114 cases except

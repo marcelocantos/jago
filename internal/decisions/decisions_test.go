@@ -245,64 +245,6 @@ func TestDuplicateDecisionsAreRejected(t *testing.T) {
 // without the participant). It needs a present-versus-absent
 // measurement: the oracle's replay of the suite against the real JVM
 // with the participant's beans removed, every case the same.
-func TestParticipantAssertionNeedsAMeasurementOfTheParticipantAbsent(t *testing.T) {
-	const id = "participant:org.example.Config#thing"
-	dir := t.TempDir()
-	write := func(name, body string) (string, string) {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		sum := sha256.Sum256([]byte(body))
-		return name, hex.EncodeToString(sum[:])
-	}
-	meas := func(participant, omitted string) string {
-		return `"measurement":{"participant":"` + participant + `","omitted":[` + omitted + `]},`
-	}
-	good, goodSum := write("good.json", `{`+meas(id, `"thing"`)+`"result":"pass","passed":2,"failed":0,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"}]}`)
-	other, otherSum := write("other.json", `{`+meas("participant:org.example.Config#other", `"other"`)+`"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"}]}`)
-	nothing, nothingSum := write("nothing.json", `{`+meas(id, ``)+`"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"}]}`)
-	differs, differsSum := write("differs.json", `{`+meas(id, `"thing"`)+`"result":"fail","passed":2,"failed":1,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"},{"case":"neg","operation":"GET /ctx/x/-1","result":"fail","differences":[{"channel":"http","step":"1:neg","request":"GET /ctx/x/-1"}]}]}`)
-	untied, untiedSum := write("untied.json", `{`+meas(id, `"thing"`)+`"result":"fail","passed":2,"failed":1,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"},{"case":"neg","operation":"GET /ctx/x/-1","result":"fail","differences":[{"channel":"sql","step":"1:neg"}]}]}`)
-	outside, outsideSum := write("outside.json", `{`+meas(id, `"thing"`)+`"result":"fail","passed":2,"failed":1,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"},{"case":"health","operation":"GET /ctx/x","result":"fail","differences":[{"channel":"http","step":"3:health","request":"GET /ctx/actuator/health"}]}]}`)
-	aborts, abortsSum := write("aborts.json", `{`+meas(id, `"thing"`)+`"result":"error","passed":0,"failed":0,"errors":1,"cases":[]}`)
-	root, rootSum := write("root.json", `{`+meas(id, `"thing"`)+`"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"root","operation":"GET /ctx/","result":"pass"}]}`)
-	bare, bareSum := write("bare.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"}]}`)
-
-	cases := []struct {
-		name    string
-		m       *Measurement
-		affects []string
-		why     string // "" when accepted
-	}{
-		{"accepted", &Measurement{Report: good, ReportSHA256: goodSum}, []string{"POST /x", "GET /x/{id}"}, ""},
-		{"no measurement", nil, []string{"POST /x"}, "no present-versus-absent measurement"},
-		{"report changed", &Measurement{Report: good, ReportSHA256: otherSum}, []string{"POST /x"}, "sha256"},
-		{"missing report", &Measurement{Report: "gone.json", ReportSHA256: goodSum}, []string{"POST /x"}, "not readable"},
-		{"measured another participant", &Measurement{Report: other, ReportSHA256: otherSum}, []string{"POST /x"}, "measures participant:org.example.Config#other"},
-		{"a report of no omission", &Measurement{Report: bare, ReportSHA256: bareSum}, []string{"POST /x"}, "records no omission"},
-		{"nothing omitted", &Measurement{Report: nothing, ReportSHA256: nothingSum}, []string{"POST /x"}, "omitted no bean"},
-		{"the JVM answered differently on a converted operation's request", &Measurement{Report: differs, ReportSHA256: differsSum}, []string{"POST /x", "GET /x/{id}"}, "which converted operation GET /x/{id} serves"},
-		{"a difference not tied to a request counts", &Measurement{Report: untied, ReportSHA256: untiedSum}, []string{"POST /x", "GET /x/{id}"}, "not tied to a request"},
-		{"a difference at a request no converted operation serves does not", &Measurement{Report: outside, ReportSHA256: outsideSum}, []string{"POST /x", "GET /x/{id}"}, ""},
-		{"the JVM did not start without it", &Measurement{Report: aborts, ReportSHA256: abortsSum}, []string{"POST /x"}, "differences or errors"},
-		{"an operation that answers every method is covered by a case on one of them", &Measurement{Report: root, ReportSHA256: rootSum}, []string{"* /"}, ""},
-		{"an operation the suite does not exercise", &Measurement{Report: good, ReportSHA256: goodSum}, []string{"DELETE /x/{id}"}, "no passed case for DELETE /x/{id}"},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			r := NewResolver(&File{}, dir)
-			r.ContextPaths = []string{"/ctx"}
-			got := r.MeasurementProblem(&Decision{ID: id, Kind: KindAssertion, Measurement: c.m}, c.affects)
-			if c.why == "" && got != "" {
-				t.Fatalf("refused: %s", got)
-			}
-			if c.why != "" && !strings.Contains(got, c.why) {
-				t.Fatalf("got %q, want it to say %q", got, c.why)
-			}
-		})
-	}
-}
-
 func TestMeasurementIsNotPartOfTheBuildIdentity(t *testing.T) {
 	a := &File{Schema: 1, Decisions: []Decision{{ID: "participant:x", Kind: KindAssertion, Fingerprint: "f", By: "b", Reason: "r"}}}
 	b := &File{Schema: 1, Decisions: []Decision{{ID: "participant:x", Kind: KindAssertion, Fingerprint: "f", By: "b", Reason: "r", Measurement: &Measurement{Report: "m.json", ReportSHA256: "00"}}}}

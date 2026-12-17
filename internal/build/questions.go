@@ -527,7 +527,15 @@ func (st *State) participantQuestions(a *convertArgs, ops map[string]*opWork, op
 			// Never on reasoning alone, -provisional or not: the
 			// real JVM, run without the participant, has to answer
 			// the suite the same (🎯T29.1).
-			if why := st.Resolver.MeasurementProblem(d, q.Affects); why != "" {
+			// The beans the participant contributes, from the build: the
+			// bean a processor is registered as; for a selector or
+			// registrar, which names none of its own, every bean the
+			// witness saw that no static candidate accounts for.
+			beans := witnessOnly(a)
+			if ap.Kind == "processor" {
+				beans = []string{ap.Bean}
+			}
+			if why := st.Resolver.MeasurementProblem(d, q.Affects, beans); why != "" {
 				st.Resolver.Refuse(q, why)
 				continue
 			}

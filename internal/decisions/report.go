@@ -16,6 +16,8 @@ import (
 // and whether it passed are read, and anything missing, unreadable or
 // unexpected counts against the report.
 type Report struct {
+	// Suite names the suite the replay ran.
+	Suite       string `json:"suite"`
 	Result      string `json:"result"`
 	PassedCount int    `json:"passed"`
 	Failed      int    `json:"failed"`
@@ -35,6 +37,8 @@ type Report struct {
 type ReportMeasurement struct {
 	Participant string   `json:"participant"`
 	Omitted     []string `json:"omitted"`
+	// JarSHA256 is the application jar the replay ran.
+	JarSHA256 string `json:"jar_sha256"`
 }
 
 // ReportCase is one case of a report.

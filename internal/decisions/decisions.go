@@ -85,6 +85,18 @@ type Measurement struct {
 	ReportSHA256 string `yaml:"report_sha256"`
 }
 
+// Replay is the replay a measurement must be, as the build knows it
+// (not as the measurement reports it): this build's suite, run against
+// this build's jar.
+type Replay struct {
+	// JarSHA256 is the application's jar, as the witness recorded it.
+	JarSHA256 string
+	// Suite is the oracle suite's name, and Cases the names of every
+	// case of its reference recording.
+	Suite string
+	Cases []string
+}
+
 // Evidence ties a risky decision to an oracle run of this build and to
 // a reviewer other than the decision's author
 // (docs/design/generator.md, "Evidence covers the decision and the
@@ -220,6 +232,9 @@ type Resolver struct {
 	// configurations serve under: an oracle case names the request it
 	// made ("POST /petclinic/api/owners"), an operation does not.
 	ContextPaths []string
+	// Replay is what this build says a measurement must be a replay
+	// of; with none, no measurement is accepted.
+	Replay *Replay
 	// Provisional honours a replacement or assertion whose evidence
 	// does not pass the checks (jago build -provisional); each such
 	// decision is listed in ProvisionalHonoured.
@@ -315,13 +330,17 @@ func (r *Resolver) Refuse(q Question, why string) {
 // MeasurementProblem says why an assertion about a participant is not
 // backed by a measurement of the real JVM without it, or returns "". It
 // applies in every build, -provisional included: reasoning about a
-// participant is the thing that was wrong. The report must be pinned,
-// name this participant and the beans it left out, record every case as
-// passed (so the original application answered the suite the same
-// without the participant) and have a passed case for every converted
-// operation the decision can affect. A JVM that does not start without
-// the participant has no passed case, so it fails here too.
-func (r *Resolver) MeasurementProblem(d *Decision, affects []string) string {
+// participant is the thing that was wrong. A measurement is accepted
+// only if it is the whole replay of this build's suite against this
+// build's jar (r.Replay) with every bean the participant contributes
+// (beans, computed by the build) removed, whatever the report says about
+// itself: the same suite and jar, exactly the suite's cases, totals
+// that agree with the cases, and every bean omitted. Every case passed,
+// except that a difference may lie in a request no converted operation
+// serves, and there is a passed case for every converted operation the
+// decision can affect. A JVM that does not start without the
+// participant has no passed case, so it fails here too.
+func (r *Resolver) MeasurementProblem(d *Decision, affects, beans []string) string {
 	m := d.Measurement
 	if m == nil || m.Report == "" {
 		return "no present-versus-absent measurement: an assertion that " + d.ID + " changes nothing is accepted only with the oracle's replay of the suite against the real JVM with it left out (pilots/petclinic-rest/measure)"
@@ -350,12 +369,98 @@ func (r *Resolver) MeasurementProblem(d *Decision, affects []string) string {
 	case len(rep.Measurement.Omitted) == 0:
 		return "measurement " + m.Report + " omitted no bean: it measures nothing"
 	}
+	if problem := r.replayProblem(rep, beans); problem != "" {
+		return "measurement " + m.Report + " " + problem
+	}
 	if problem := rep.measurementProblem(affects, r.ContextPaths); problem != "" {
 		return "measurement " + m.Report + " " + problem + ": the JVM answered differently, or did not start, without " + d.ID
 	}
 	for _, op := range affects {
 		if !rep.Covers(op, r.ContextPaths) {
 			return fmt.Sprintf("measurement %s has no passed case for %s, which this decision can affect", m.Report, op)
+		}
+	}
+	return ""
+}
+
+// replayProblem says why a measurement is not the whole replay of this
+// build's suite against this build's jar with the participant's beans
+// removed, or returns "".
+func (r *Resolver) replayProblem(rep *Report, beans []string) string {
+	want := r.Replay
+	if want == nil || want.Suite == "" || want.JarSHA256 == "" || len(want.Cases) == 0 {
+		return "cannot be checked: this build does not know which suite and jar a measurement must replay"
+	}
+	if rep.Suite != want.Suite {
+		return fmt.Sprintf("replays suite %q, not this build's %q", rep.Suite, want.Suite)
+	}
+	if !strings.EqualFold(rep.Measurement.JarSHA256, want.JarSHA256) {
+		return fmt.Sprintf("replays jar %q, not this build's %q", rep.Measurement.JarSHA256, want.JarSHA256)
+	}
+	if rep.Errors != 0 || rep.Result == "error" {
+		return fmt.Sprintf("records %d errors: the application did not run the suite without the participant", rep.Errors)
+	}
+	// What ran, case by case: the suite's own case set, each once.
+	inSuite := map[string]bool{}
+	for _, c := range want.Cases {
+		inSuite[c] = true
+	}
+	seen := map[string]bool{}
+	var passed, failed, errored int
+	for _, c := range rep.Cases {
+		switch {
+		case !inSuite[c.Case]:
+			return fmt.Sprintf("has case %q, which the suite does not", c.Case)
+		case seen[c.Case]:
+			return fmt.Sprintf("has case %q twice", c.Case)
+		}
+		seen[c.Case] = true
+		switch {
+		case c.Error != "":
+			errored++
+		case c.Result == "pass":
+			passed++
+		default:
+			failed++
+		}
+	}
+	for _, c := range want.Cases {
+		if !seen[c] {
+			return fmt.Sprintf("has no case %q: the suite has %d cases and the replay %d", c, len(want.Cases), len(rep.Cases))
+		}
+	}
+	// The totals and the verdict agree with the cases.
+	switch {
+	case rep.PassedCount != passed:
+		return fmt.Sprintf("says %d cases passed but %d did", rep.PassedCount, passed)
+	case rep.Failed != failed:
+		return fmt.Sprintf("says %d cases failed but %d did", rep.Failed, failed)
+	case rep.Errors != errored:
+		return fmt.Sprintf("says %d cases are errors but %d are", rep.Errors, errored)
+	}
+	verdict := "pass"
+	if failed+errored > 0 {
+		verdict = "fail"
+	}
+	if errored > 0 {
+		verdict = "error"
+	}
+	if rep.Result != verdict {
+		return fmt.Sprintf("says result %q but its cases make it %q", rep.Result, verdict)
+	}
+	// Every bean the participant contributes is out.
+	if len(beans) == 0 {
+		return "cannot be checked: the build names no bean for this participant"
+	}
+	omitted := map[string]bool{}
+	for _, o := range rep.Measurement.Omitted {
+		// "bean -> replacement" is a bean put back as a plainer type.
+		name, _, _ := strings.Cut(o, " -> ")
+		omitted[strings.TrimSpace(name)] = true
+	}
+	for _, b := range beans {
+		if !omitted[b] {
+			return fmt.Sprintf("does not omit %q, a bean this participant contributes", b)
 		}
 	}
 	return ""

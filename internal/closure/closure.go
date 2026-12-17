@@ -250,6 +250,9 @@ func (a *Analysis) findCrossCutting() {
 			}
 		}
 		for _, s := range a.Ix.Supers(n) {
+			if advice != nil && spring.ScopedMVCAdviceType(s) {
+				continue
+			}
 			kind, ok := extKind[s]
 			if !ok || directUse[s] || kind == "exception" || kind == "data-repository" {
 				continue
@@ -296,6 +299,12 @@ func (a *Analysis) findCrossCutting() {
 			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
 			rt := strings.TrimSuffix(strings.TrimPrefix(strings.TrimLeft(ret, "["), "L"), ";")
+			if a.Ix.IsA(rt, handlerInterceptor) {
+				// A bare interceptor bean is not a handler-chain member.
+				// Keep its factory as a candidate for opaque installation.
+				a.interceptors = append(a.interceptors, root{class: n, method: m})
+				continue
+			}
 			if a.kept[rt] || a.Cat.FrameworkOf(rt) == "" || a.injectedFw[rt] {
 				continue
 			}

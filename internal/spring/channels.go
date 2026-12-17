@@ -68,6 +68,7 @@ type registrationChannels struct {
 	cat         *packs.Catalog
 	start       string
 	scan        ScanAttestation
+	launcher    string
 	dynamic     []DynamicRegistration
 	external    []string
 	contextPath string
@@ -78,7 +79,11 @@ type registrationChannels struct {
 // The registration inventory is explicit. An unsupported channel is a
 // failed check and cannot issue coverage for the archive.
 func (ix *Index) AssessChannels(start string, scan ScanAttestation, cat *packs.Catalog) (ChannelAttestation, []string, []DynamicRegistration) {
-	check := registrationChannels{ix: ix, cat: cat, start: start, scan: scan}
+	manifest := appjar.MainAttributes(ix.App.Resources["META-INF/MANIFEST.MF"])
+	check := registrationChannels{
+		ix: ix, cat: cat, start: start, scan: scan,
+		launcher: appjar.ManifestAttribute(manifest, "Main-Class"),
+	}
 	channels := []func() []string{
 		check.launchSource,      // Main-Class is checked when selecting Start-Class.
 		check.classpathMetadata, // Import candidates, factories, indexes, service providers.
@@ -154,8 +159,7 @@ func (c *registrationChannels) classpathMetadata() []string {
 		}
 		gaps = append(gaps, name+": application registration metadata needs Spring evidence")
 	}
-	manifest := appjar.MainAttributes(c.ix.App.Resources["META-INF/MANIFEST.MF"])
-	war := strings.HasSuffix(appjar.ManifestAttribute(manifest, "Main-Class"), ".WarLauncher")
+	war := strings.HasSuffix(c.launcher, ".WarLauncher")
 	for name, files := range c.ix.App.LibMeta {
 		if !registrationResource(name) || strings.HasSuffix(name, ".xml") && !war {
 			continue
@@ -451,9 +455,99 @@ var registrationHooks = []string{
 	"jakarta/servlet/ServletContainerInitializer", "javax/servlet/ServletContainerInitializer",
 }
 
+var webRegistrationPackages = []string{
+	"org/springframework/web/",
+	"org/springframework/boot/web/",
+	"org/springframework/boot/webmvc/",
+	"org/springframework/boot/webflux/",
+}
+
+// ScopedMVCAdviceType is a contract that uses the advice bean's own
+// selectors when Spring invokes it through MVC's controller advice.
+func ScopedMVCAdviceType(name string) bool {
+	switch name {
+	case "org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdvice",
+		"org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdviceAdapter",
+		"org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice",
+		"org/springframework/web/servlet/mvc/method/annotation/ResponseEntityExceptionHandler":
+		return true
+	}
+	return false
+}
+
+// MVC and Boot web bean contracts are registration channels. Admit only
+// the roles the route assessment and closure understand, including the
+// inherited contracts on a concrete bean or factory product.
+func (c *registrationChannels) unsupportedWebBeanType(name string) string {
+	for _, typ := range append([]string{name}, c.ix.Supers(name)...) {
+		switch typ {
+		case "org/springframework/web/WebApplicationInitializer",
+			"org/springframework/boot/web/servlet/support/SpringBootServletInitializer":
+			// The JarLauncher invokes the checked main. An external
+			// servlet container can instead invoke these initializers.
+			if c.launcher != "org.springframework.boot.loader.JarLauncher" &&
+				c.launcher != "org.springframework.boot.loader.launch.JarLauncher" {
+				return typ
+			}
+			continue
+		}
+		// These contracts govern outbound clients and have no MVC
+		// registration role.
+		if strings.HasPrefix(typ, "org/springframework/web/client/") ||
+			strings.HasPrefix(typ, "org/springframework/web/reactive/function/client/") ||
+			strings.HasPrefix(typ, "org/springframework/boot/web/client/") {
+			continue
+		}
+		if !slices.ContainsFunc(webRegistrationPackages, func(p string) bool { return strings.HasPrefix(typ, p) }) {
+			continue
+		}
+		if ScopedMVCAdviceType(typ) {
+			continue
+		}
+		switch typ {
+		// The configurer's overridden callbacks are checked separately.
+		case webMVCConfigurer:
+		// Closure reaches installed interceptors through their registry or mapped bean.
+		case "org/springframework/web/servlet/HandlerInterceptor",
+			"org/springframework/web/servlet/AsyncHandlerInterceptor",
+			"org/springframework/web/servlet/handler/MappedInterceptor":
+		// Locale resolution does not contribute mappings or dispatch adapters.
+		case "org/springframework/web/servlet/LocaleResolver",
+			"org/springframework/web/servlet/LocaleContextResolver",
+			"org/springframework/web/servlet/i18n/AbstractLocaleResolver",
+			"org/springframework/web/servlet/i18n/AbstractLocaleContextResolver",
+			"org/springframework/web/servlet/i18n/AcceptHeaderLocaleResolver",
+			"org/springframework/web/servlet/i18n/SessionLocaleResolver":
+		default:
+			return typ
+		}
+	}
+	return ""
+}
+
 func (c *registrationChannels) beanRegistrations() []string {
 	var gaps []string
 	ix := c.ix
+	classes := ix.App.AppClasses()
+	webContracts, possibleProducts := map[string]string{}, map[string]string{}
+	for _, name := range classes {
+		typ := c.unsupportedWebBeanType(name)
+		if typ == "" {
+			continue
+		}
+		webContracts[name] = typ
+		if ix.App.Classes[name].Class.Access&(classfile.AccInterface|classfile.AccAbstract) != 0 {
+			continue
+		}
+		// Spring can find the runtime type of an instantiated factory
+		// bean even when its declared return type is an unrelated
+		// interface. Refuse a compatible unmodeled application type.
+		for _, product := range append([]string{name}, ix.Supers(name)...) {
+			if product != "java/lang/Object" && possibleProducts[product] == "" {
+				possibleProducts[product] = typ
+			}
+		}
+	}
 	seen := map[[2]string]bool{}
 	add := func(class, name, reason string) {
 		id := [2]string{class, name}
@@ -464,7 +558,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		c.dynamic = append(c.dynamic, DynamicRegistration{Class: class, Name: name, Reason: reason})
 		gaps = append(gaps, name+": "+reason)
 	}
-	for _, name := range ix.App.AppClasses() {
+	for _, name := range classes {
 		if c.scan.Covers(ix.App, "") && !c.scan.Covers(ix.App, name) {
 			continue
 		}
@@ -480,6 +574,9 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if kind := c.handlerType(name); kind != "" && kind != AnnController && kind != AnnControllerAdv {
 				add(name, name, "component implements "+kind)
 			}
+			if typ := webContracts[name]; typ != "" {
+				add(name, name, "component uses unmodeled Spring web contract "+typ)
+			}
 			for _, hook := range registrationHooks {
 				if ix.IsA(name, hook) {
 					add(name, name, "component implements "+hook)
@@ -490,9 +587,16 @@ func (c *registrationChannels) beanRegistrations() []string {
 			member := name + "." + m.Name
 			if ix.Has(m.Annotations, AnnBean) {
 				_, desc := classfile.SplitDescriptor(m.Descriptor)
-				for _, product := range classfile.DescriptorClasses(desc) {
+				products := classfile.DescriptorClasses(desc)
+				for _, product := range products {
 					if kind := c.handlerType(product); kind != "" {
 						add(name, member, "@Bean returns "+product+" ("+kind+")")
+					}
+					if typ := c.unsupportedWebBeanType(product); typ != "" {
+						add(name, member, "@Bean returns unmodeled Spring web contract "+typ)
+					}
+					if typ := possibleProducts[product]; typ != "" {
+						add(name, member, "@Bean can provide an application implementation of unmodeled Spring web contract "+typ)
 					}
 					if ix.IsA(product, webMVCConfigurer) {
 						if product == webMVCConfigurer {
@@ -530,6 +634,10 @@ func (c *registrationChannels) beanRegistrations() []string {
 						if ref.Op == classfile.OpNew {
 							if kind := c.handlerType(ref.Class); kind == AnnController || kind == AnnControllerAdv {
 								add(name, member, "@Bean constructs "+ref.Class+" ("+kind+")")
+							}
+							if typ := c.unsupportedWebBeanType(ref.Class); typ != "" &&
+								slices.ContainsFunc(products, func(p string) bool { return ix.IsA(ref.Class, p) }) {
+								add(name, member, "@Bean constructs product with unmodeled Spring web contract "+typ)
 							}
 						}
 					}

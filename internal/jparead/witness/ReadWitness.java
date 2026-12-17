@@ -167,6 +167,7 @@ public class ReadWitness {
             }
             var cols = new ArrayList<Column>();
             String id = entity.getIdentifierPropertyName();
+            ReadContract.scalar(entity.getIdentifierMapping(),id,Integer.class);
             cols.add(new Column(id,single(entity.getIdentifierColumnNames()),names.remove(id),Integer.class.getName()));
             for (String name : entity.getPropertyNames()) {
                 var t = entity.getPropertyType(name);
@@ -176,7 +177,7 @@ public class ReadWitness {
                     continue;
                 }
                 require(Set.of(String.class,Integer.class,Long.class,Boolean.class).contains(t.getReturnedClass()) && !t.isAssociationType(), "unsupported scalar "+name);
-                ReadContract.scalar(entity,name,t.getReturnedClass());
+                ReadContract.scalar(entity.findAttributeMapping(name),name,t.getReturnedClass());
                 cols.add(new Column(name,single(entity.getPropertyColumnNames(name)),names.remove(name),t.getReturnedClass().getName()));
             }
             require(names.isEmpty() && cols.stream().allMatch(c -> c.json!=null), "unmapped or hidden scalar");

@@ -9,7 +9,6 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.event.spi.EventType;
 import org.hibernate.jpa.event.spi.CallbackType;
 import org.hibernate.metamodel.mapping.BasicValuedModelPart;
-import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.springframework.aop.framework.Advised;
 import org.springframework.asm.*;
 import org.springframework.cache.interceptor.CacheInterceptor;
@@ -121,14 +120,15 @@ final class ReadContract {
             check(!callbacks.hasRegisteredCallbacks(type,kind),"unsupported callback "+kind+" on "+type.getName());
     }
 
-    static void scalar(AbstractEntityPersister entity,String name,Class<?> type) {
-        var attr=entity.findAttributeMapping(name);
+    static void scalar(org.hibernate.metamodel.mapping.ModelPart attr,String name,Class<?> type) {
         check(attr instanceof BasicValuedModelPart,"unsupported attribute "+name);
         var scalar=(BasicValuedModelPart)attr;
         var jdbc=scalar.getJdbcMapping();
         check(jdbc.getValueConverter()==null,"unsupported converter on "+name);
-        String column=org.hibernate.sql.Template.TEMPLATE+"."+scalar.getSelectionExpression();
-        check(jdbc.getJavaTypeDescriptor().getJavaTypeClass()==type && column.equals(scalar.getCustomReadExpression())
+        // Both provider lines report no custom expression for simple ids.
+        String column=attr instanceof org.hibernate.metamodel.mapping.BasicEntityIdentifierMapping?null:
+            org.hibernate.sql.Template.TEMPLATE+"."+scalar.getSelectionExpression();
+        check(jdbc.getJavaTypeDescriptor().getJavaTypeClass()==type && Objects.equals(column,scalar.getCustomReadExpression())
             && !scalar.isFormula(),"unsupported read expression or type on "+name);
     }
 

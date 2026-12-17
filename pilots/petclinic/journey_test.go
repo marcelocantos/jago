@@ -487,6 +487,25 @@ func TestRefuseUnsupported(t *testing.T) {
 				t.Fatal(err)
 			}
 			if strings.HasPrefix(file, "Mixins") {
+				writer := "json.write"
+				if file == "MixinsLegacy" {
+					writer = "generator"
+				}
+				for option, reason := range map[string]string{"mapper.use-static-typing": "USE_STATIC_TYPING", writer + ".write-numbers-as-strings": "WRITE_NUMBERS_AS_STRINGS"} {
+					t.Run(option, func(t *testing.T) {
+						t.Parallel()
+						variant := filepath.Join(work, option)
+						if err := os.Mkdir(variant, 0700); err != nil {
+							t.Fatal(err)
+						}
+						run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", variant, app, "--spring.jackson."+option+"=true")
+						data, err := os.ReadFile(filepath.Join(variant, "mapping.json"))
+						var rejected struct{ Denied map[string]string }
+						if err != nil || json.Unmarshal(data, &rejected) != nil || !strings.Contains(rejected.Denied["/albums"], reason) {
+							t.Errorf("expected %s, got %s", reason, rejected.Denied["/albums"])
+						}
+					})
+				}
 				brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", witness, app)
 				if w.Routes["/albums"] == nil {
 					t.Errorf("unaffected route blocked: %s", brief)

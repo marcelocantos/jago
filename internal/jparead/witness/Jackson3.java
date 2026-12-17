@@ -58,6 +58,11 @@ class JsonProperties {
             && cfg.getAnnotationIntrospector().getClass().getName().equals("tools.jackson.databind.introspect.JacksonAnnotationIntrospector")
             && mapper.getClass().getName().equals("tools.jackson.databind.json.JsonMapper"),
             "unsupported Jackson inclusion, naming, mixin or introspection");
+        for (var feature:tools.jackson.databind.MapperFeature.values())
+            ReadWitness.require(cfg.isEnabled(feature)==feature.enabledByDefault(),"unsupported Jackson mapper feature "+feature);
+        for (var feature:tools.jackson.core.json.JsonWriteFeature.values())
+            ReadWitness.require(cfg.hasFormatFeature(feature)==feature.enabledByDefault(),
+                "unsupported Jackson writer feature "+feature);
         for (var feature:tools.jackson.databind.SerializationFeature.values()) {
             boolean enabled=feature.enabledByDefault();
             ReadWitness.require(cfg.isEnabled(feature)==enabled,"unsupported Jackson feature "+feature);

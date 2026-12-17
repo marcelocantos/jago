@@ -54,6 +54,14 @@ class JsonProperties {
             && cfg.getAnnotationIntrospector().getClass().getName().equals("com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair")
             && mapper.getClass().getName().equals("com.fasterxml.jackson.databind.ObjectMapper"),
             "unsupported Jackson inclusion, naming, mixin or introspection");
+        for (var feature:com.fasterxml.jackson.databind.MapperFeature.values()) {
+            // Spring's Jackson2ObjectMapperBuilder disables default view inclusion.
+            boolean enabled=feature!=com.fasterxml.jackson.databind.MapperFeature.DEFAULT_VIEW_INCLUSION && feature.enabledByDefault();
+            ReadWitness.require(cfg.isEnabled(feature)==enabled,"unsupported Jackson mapper feature "+feature);
+        }
+        for (var feature:com.fasterxml.jackson.core.json.JsonWriteFeature.values())
+            ReadWitness.require(cfg.isEnabled(feature.mappedFeature(),mapper.getFactory())==feature.enabledByDefault(),
+                "unsupported Jackson writer feature "+feature);
         for (var feature:com.fasterxml.jackson.databind.SerializationFeature.values()) {
             boolean enabled=feature.enabledByDefault();
             if (feature.name().equals("WRITE_DATES_AS_TIMESTAMPS") || feature.name().equals("WRITE_DURATIONS_AS_TIMESTAMPS"))

@@ -71,7 +71,10 @@ func runHybrid(args []string) error {
 	javaArgs = append(javaArgs, "-jar", *jar)
 	contextPath := ""
 	for _, a := range spring {
-		if strings.HasPrefix(a, "--server.port=") {
+		// The Java service is bound to loopback below; the Go binary keeps
+		// the stand's own --server.address. Two values would be one
+		// comma-separated address that Spring cannot parse.
+		if strings.HasPrefix(a, "--server.port=") || strings.HasPrefix(a, "--server.address=") {
 			continue
 		}
 		if v, ok := strings.CutPrefix(a, "--server.servlet.context-path="); ok {

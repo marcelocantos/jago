@@ -2,7 +2,7 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet gate closure-check
+.PHONY: all build test vet gate closure-check release-cross-build
 
 all: build
 
@@ -26,10 +26,29 @@ test: apt-libs
 closure-check:
 	go test ./internal/closure ./internal/classfile
 
+# Binaries this release ships. darwin/amd64 is the Intel half of the
+# work-laptop universal binary; the other three are the release
+# platforms. blake2b's amd64 file imports golang.org/x/sys/cpu, which
+# an arm64 tidy never records, so go.sum can miss it until one of
+# these builds. -mod=readonly fails instead of filling the sum in.
+# Keep this list in step with .github/workflows/release.yml.
+RELEASE_PLATFORMS := darwin/amd64 darwin/arm64 linux/amd64 linux/arm64
+
+release-cross-build:
+	@set -e; \
+	for pair in $(RELEASE_PLATFORMS); do \
+		os=$${pair%/*}; arch=$${pair#*/}; \
+		echo "release-cross-build $$os/$$arch"; \
+		GOWORK=off CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch \
+			go build -mod=readonly -o /dev/null ./cmd/jago; \
+	done
+
 # The standing gate: everything that can be checked without the
 # corpus. Long; run it detached (cv -d -pool default -label gate gate).
-# baseline-check refuses a floor, a typical time or a volume counter
-# that was loosened without a logged reason (cvfile.baseline.json).
+# The cross-build is first: a missing sum fails in seconds, before
+# the suite. baseline-check refuses a floor, a typical time or a
+# volume counter that was loosened without a logged reason
+# (cvfile.baseline.json).
 gate:
 	@set -e; \
 		head=$$(git rev-parse HEAD); tree=$$(git rev-parse "$$head^{tree}"); \
@@ -37,7 +56,7 @@ gate:
 		test -z "$$(git status --porcelain)" || { echo "gate needs a clean checkout" >&2; exit 1; }; \
 		test -z "$$JAGO_SECURITY_CONFIG$$JAGO_SECURITY_BOOT$$JAGO_SECURITY_DIFF_BOOT$$JAGO_SECURITY_DIFF_PAIRS$$JAGO_SECURITY_PROBE_BOOTS$$JAGO_SECURITY_TRACK_ONLY$$JAGO_SECURITY_WRITE_REFUSALS" || \
 			{ echo "remove security test selectors before gating" >&2; exit 1; }; \
-		$(MAKE) closure-check vet oracle-fixture test; \
+		$(MAKE) release-cross-build closure-check vet oracle-fixture test; \
 		cv -baseline-check; \
 		test "$$(git rev-parse HEAD)" = "$$head" && test -z "$$(git status --porcelain)" || \
 			{ echo "gate checkout changed" >&2; exit 1; }; \

@@ -142,7 +142,7 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 		a.kept[n] = true
 	}
 	for _, p := range rep.Primitives {
-		if p.Status == sweep.StatusOpen {
+		if p.Status == sweep.StatusOpen || p.Category == "class-load" && p.Status == sweep.StatusStatic {
 			k := p.Class + "\x00" + p.Member
 			a.primitives[k] = append(a.primitives[k], p)
 		}
@@ -734,7 +734,19 @@ func (w *walker) method(class string, m *classfile.Member) {
 		w.annotations(pa, at)
 	}
 	for _, p := range w.a.primitives[class+"\x00"+m.Name+m.Descriptor] {
-		w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
+		if p.Status == sweep.StatusOpen {
+			w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
+			continue
+		}
+		// The sweep established the name, not the effect of loading it.
+		// Class.forName in particular can execute <clinit> before it
+		// returns. The closure must inspect that class like a direct use.
+		target := strings.ReplaceAll(p.Value, ".", "/")
+		if w.a.kept[target] {
+			w.class(target)
+		} else {
+			w.unresolved = append(w.unresolved, p.Primitive+" loads "+p.Value+" without an analyzed class definition")
+		}
 	}
 	if err := m.BodyError(); err != nil {
 		name := class + "." + m.Name + m.Descriptor

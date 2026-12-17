@@ -598,21 +598,26 @@ targets:
     achieved: 2026-12-18
   T32:
     name: A Temporal workflow or activity with a literal namespace, task queue, and worker package is not a runtime-evidence unknown
-    status: identified
+    status: achieved
     value: 0.0
     cost: 0.0
+    attestation: 'Made by Claude Sonnet 5.5 (worker). Gate: TestTryTemporalInventoryAgainstJVM now boots the public Temporal 1.38.0 starter with namespace and worker package in packaged application.properties and reports 0 runtime-evidence unknowns (2 before); TestTryTemporalUnresolvedFactsAreNamed covers 13 variants (placeholder, default or missing queue, namespace and package, package mismatch, profile override, config import, yaml, indexed list). go test ./cmd/... ./internal/spring/... passes. Independent review on a different provider is still owed before merge.'
     acceptance:
     - TestTryTemporalInventoryAgainstJVM still reports the candidates GET /start, temporal workflow PublicFlow, and temporal activity PublicGreeting.
     - PublicFlow and PublicGreeting do not receive the runtime-evidence unknown. Their task queue is the literal "fixture" on @WorkflowImpl and @ActivityImpl, and the worker package is the literal spring.temporal.workers-auto-discovery.packages value used by that test.
     - A missing or placeholder namespace, task queue, or worker package is still that unknown, and the text names which of the three is unresolved.
     - GET /start may remain blocked on io.temporal.client.WorkflowClient. This target does not require a Go client.
     - The public fixture is that test, fed by the Temporal Spring Boot starter 1.38 and the SDK's in-process test service (cmd/jago/testdata/try-starters/README.md). No work-service sources.
-    context: 'Owner gap 2 counted 40 unknowns whose text is the runtime-evidence line, separate from 18 class-level @Conditional unknowns. fillReport (cmd/jago/try.go) appends "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence." for every operation of kind workflow or activity, with no look at the annotations. temporalCandidates (internal/spring/temporal.go) reads @WorkflowImpl, @ActivityImpl, @WorkflowMethod, and @ActivityMethod names, and does not read taskQueues, namespace, or the worker package. This target clears those 40 report lines when the three facts are literal. It does not make GET /start convertible: WorkflowClient stays a closure blocker until the model target. The 12 Temporal auto-configuration providers are that model target, not this one.'
+    context: |-
+      Owner gap 2 counted 40 unknowns whose text is the runtime-evidence line, separate from 18 class-level @Conditional unknowns. fillReport (cmd/jago/try.go) appends "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence." for every operation of kind workflow or activity, with no look at the annotations. temporalCandidates (internal/spring/temporal.go) reads @WorkflowImpl, @ActivityImpl, @WorkflowMethod, and @ActivityMethod names, and does not read taskQueues, namespace, or the worker package. This target clears those 40 report lines when the three facts are literal. It does not make GET /start convertible: WorkflowClient stays a closure blocker until the model target. The 12 Temporal auto-configuration providers are that model target, not this one.
+
+      Achieved 2026-12-18: Made by Claude Sonnet 5.5 (worker). Gate: TestTryTemporalInventoryAgainstJVM now boots the public Temporal 1.38.0 starter with namespace and worker package in packaged application.properties and reports 0 runtime-evidence unknowns (2 before); TestTryTemporalUnresolvedFactsAreNamed covers 13 variants (placeholder, default or missing queue, namespace and package, package mismatch, profile override, config import, yaml, indexed list). go test ./cmd/... ./internal/spring/... passes. Independent review on a different provider is still owed before merge.
     tags:
     - try
     - temporal
     origin: owner try gaps 2026-12-18
     discovered: 2026-12-18
+    achieved: 2026-12-18
   T33:
     name: A FilterRegistrationBean with order, patterns, or dispatcher types, and an ErrorController error dispatch, are modeled or named
     status: identified

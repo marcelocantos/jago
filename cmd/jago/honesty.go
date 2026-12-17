@@ -205,6 +205,25 @@ func placeholderUnknown(op spring.Operation) (unknownView, bool) {
 	}, true
 }
 
+// temporalUnknown is the runtime-evidence unknown for a Temporal
+// declaration. It is absent when the namespace, task queue and worker
+// package are all literal, and otherwise names each one that is not.
+func temporalUnknown(op spring.Operation) (unknownView, bool) {
+	detail := "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence."
+	if f := op.Temporal; f != nil {
+		if len(f.Unresolved) == 0 {
+			return unknownView{}, false
+		}
+		var parts []string
+		for _, gap := range f.Unresolved {
+			parts = append(parts, gap.Fact+" ("+gap.Reason+")")
+		}
+		detail = "Temporal starter declaration. Unresolved: " + strings.Join(parts, "; ") +
+			". Where this declaration is registered needs runtime evidence."
+	}
+	return unknownView{Kind: "configuration-dependent", Name: op.Name, Class: op.Class, Detail: detail}, true
+}
+
 const (
 	verdictConvertible = "would_convert"
 	verdictBlocked     = "would_not_convert"

@@ -328,12 +328,11 @@ func fillReport(rep *tryReport, source jarSource) error {
 			})
 			rep.UnknownsChecked.Dynamic++
 		case "workflow", "activity":
-			view.ConfigurationDependent = true
-			rep.Unknowns = append(rep.Unknowns, unknownView{
-				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
-				Detail: "Temporal starter declaration. Active namespace, task queue and worker registration need runtime evidence.",
-			})
-			rep.UnknownsChecked.ConfigurationDependent++
+			if u, ok := temporalUnknown(op); ok {
+				view.ConfigurationDependent = true
+				rep.Unknowns = append(rep.Unknowns, u)
+				rep.UnknownsChecked.ConfigurationDependent++
+			}
 		}
 		blockers := res.Blockers
 		// Keep the known primary blockers in their existing order. A

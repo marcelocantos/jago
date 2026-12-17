@@ -51,7 +51,10 @@ type Operation struct {
 	Headers    []string `json:"headers,omitempty"`
 	// Body reports whether the handler's return value is the response
 	// body (@ResponseBody or @RestController) and not a view name.
-	Body               bool `json:"response_body,omitempty"`
+	Body bool `json:"response_body,omitempty"`
+	// Temporal workflow and activity candidates only: the namespace,
+	// task queue and worker package the packaged inputs decide.
+	Temporal           *TemporalFacts `json:"temporal,omitempty"`
 	handlerAnnotations []*classfile.Annotation
 }
 

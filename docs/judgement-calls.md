@@ -3437,3 +3437,98 @@ constructor and closed with fingerprint ef7504cf8a967051. On 1a0ae40a
 the test passed in 0.976 s. The fast check runs javac and the real
 closure analysis. It does not repeat JSON binding, boot an HTTP service
 or establish FACT route ownership. The rejected pruning stays off master.
+
+## J72. Driver housekeeping from the hybrid's second process is set aside wherever it is sent (🎯T17)
+
+Made by the oracle maker (a Claude Opus 5.5 delegate, under J53 the only
+role that changes `oracle/`), on the Overseer's brief of 17 December
+2026, branch `jago/t17-oracle`. The architect who first proposed the
+ruling (J46) has an interest in it; so does every PetClinic REST worker
+(🎯T29.1, 🎯T29.2), whose replays it unblocks. The reviewer is told so.
+
+**Question.** In the hybrid stand the JVM's JPA provider asks pgjdbc
+`select current_catalog` at startup, and the generated Go pool asks it
+again at its own start. Replays J46 and J47 differed from the JVM by
+that statement alone. Does housekeeping a candidate's driver issues on
+its own connection belong with what the oracle already sets aside?
+
+**Ruling: yes, and the line is what a statement can reach, not where or
+by whom it is sent.** The ruling itself is already on master as D30 and
+D35, made on 15 December by the previous oracle maker and narrowed to
+complete statement shapes by D42; no replay had been run since it
+landed. I confirm it and make one deliberate departure from the brief's
+wording. The brief asked that "any statement inside a request step must
+still count". For statements that can reach application data that holds
+everywhere: at startup and in every step, from any process. For
+statements that cannot (the driver's own start-up questions), I do not
+compare them inside steps either, for three reasons. The oracle sees
+connections, not processes, so the sender is not observable. A pool
+opens its first connection wherever the first query lands: before rt/jdbc
+35110f6e the Go pool asked the catalog inside a request, and on this
+replay it sent pgjdbc's keyword query inside `owner-create`'s first step
+in two of 17 cases. And `select current_schema()`, `select version()`
+and their kin have always been set aside in every step; a position rule
+for one of them would be the text-resemblance kind of rule D35 removed.
+A wrong port can hide only the number of such statements, which no
+client and no table can see (README, "Session set-up in any number").
+
+**Narrowness, tested.** `TestHousekeepingStaysNarrowAtStartup`
+(oracle/internal/compare): a second catalog question at startup or in a
+request's autocommit transaction passes; dropping the real startup read,
+asking the catalog in its place, adding a real read or a write at
+startup, reading an application table beside the catalog, or adding a
+real read in a request each fail on SQL. Against five seeded oracle
+faults (pre-D30, any mention of `current_catalog`, prefix match,
+everything at startup set aside, startup not compared) the test fails
+all five; it is the only test that catches "everything at startup set
+aside". The fixture's end-to-end pair stays: `stand-hybrid-catalog.yaml`
+must pass and `stand-negative-hybrid-read.yaml` must fail on SQL.
+
+**What the first replay after the ruling showed** (cv 4909, commit
+d5c56d6e, clean checkout, build identity `697ffc96…` recorded in every
+case): FAIL, 0 of 17. The catalog statement no longer appeared. Two
+oracle faults did, both mine to fix and both fixed with a failing test
+first:
+
+- pgjdbc's keyword query (`getSQLKeywords()`) was compared as a read.
+  The hybrid sends it twice, once per process. Its pattern allowed only
+  keyword characters inside the literal, and pgjdbc's SQL:2003 list
+  holds `end-exec` (D51). Same class as the catalog: a driver start-up
+  question that reads only the catalogue.
+- `owner-create-auth` failed on a `JSESSIONID` that differed only in
+  whether a random hex id began with a digit (D52). A false alarm the
+  candidate would have hit about three times in eight.
+
+**The identity.** Already recorded by the oracle (D29, D41) and refused
+by the evidence gate when absent (`internal/decisions`, "no identity
+anywhere"). What was missing was the PetClinic REST stand declaring its
+identity command; `pilots/petclinic-rest/stand-go.yaml` now names the
+generated binary's `--jago.identity`. The identity covers the binary and
+the jar the hybrid runs beside it (internal/gen/regiondoc.go, "Inputs");
+it does not cover `bin/jago hybrid` itself, the launcher.
+
+**Loopback** (the Overseer's steer of 17 December, D53): every stand now
+listens on 127.0.0.1 by default and a wider listener is an error.
+
+**Bodies byte for byte** (a reviewer's finding relayed the same day,
+D54): a generated JSON body ending in a newline the JVM does not send
+had passed, because bodies were compared only as parsed values. Every
+JSON body now keeps its bytes and is compared by its values and its
+layout. References recorded before D54 must be recorded again; the
+oracle refuses to judge across the change rather than judge on less.
+
+**The replay, from a clean checkout.** cv 5060 (workflow `replay`),
+commit 0ed617a7, `jago build -provisional` of
+`pilots/petclinic-rest/jago.yaml`, reference recorded afresh from the
+clerk's suite with two noise controls, then the hybrid stand: **PASS, 17
+passed, 0 failed, 0 errors**, candidate identity `697ffc96…` recorded in
+every case and at the report's top. All 60 JSON bodies kept their bytes;
+none of the layouts varied between reference runs, so each was compared
+exactly; no candidate body ends in a newline
+(`pilots/petclinic-rest/reports/replay-2026-12-17c.json`). The same build passed at
+9057ba0a before D54 (cv 4936,
+`pilots/petclinic-rest/reports/replay-2026-12-17b.json`). The build is
+still provisional (16 participant assertions) and converts three
+operations; a PASS here is evidence for 🎯T29.1, not its acceptance.
+Noise and references recorded before D52 and D54 must be recorded
+again.

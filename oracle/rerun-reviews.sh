@@ -12,6 +12,8 @@
 #   rerun-reviews.sh t6-jars DIR    build the T6 variants' jars only
 #   rerun-reviews.sh t6 DIR [P]     docs/reviews/T6 variants, P replays at a time
 #
+# REVIEW_BUILD_PAR (default 8) is how many T6 jars build at once.
+#
 # Every replay's exit status goes into DIR/<step>/results.tsv with what was
 # expected; the step fails when any differs. Reports stay in DIR.
 set -euo pipefail
@@ -19,6 +21,7 @@ set -euo pipefail
 step=${1:?usage: rerun-reviews.sh ref|controls|t2|t6 DIR [P]}
 dir=${2:?usage: rerun-reviews.sh ref|controls|t2|t6 DIR [P]}
 par=${3:-3}
+build_par=${REVIEW_BUILD_PAR:-8} # T6 jar builds at a time
 bin=$(pwd)/${ORACLE_BIN:-bin/jago-oracle}
 fx=$(pwd)/oracle/fixture/ledger
 suite=$fx/suite.yaml
@@ -162,9 +165,12 @@ t6 | t6-jars)
 	out=$dir/t6
 	mkdir -p "$out/jars" "$out/src"
 	names=$(cd "$reviews/T6/stands" && ls *.yaml | sed 's/\.yaml$//')
-	for name in $names; do
-		[[ -f $out/jars/$name.jar ]] && continue
-		src=$out/src/$name
+	# Each variant is its own copy of the fixture, so the builds share
+	# nothing but Gradle's caches, which Gradle locks: run them at once.
+	# One at a time they took about 15 minutes, each a cold Gradle JVM.
+	build_jar() {
+		local name=$1 src=$out/src/$1 p
+		[[ -f $out/jars/$name.jar ]] && return 0
 		rm -rf "$src"
 		mkdir -p "$src"
 		cp -R "$fx/src" "$fx/build.gradle" "$fx/settings.gradle" "$src/"
@@ -174,9 +180,13 @@ t6 | t6-jars)
 			patch -s -p1 -d "$src" < "$p"
 		fi
 		JAVA_HOME=${JAVA_HOME:?} gradle -q -p "$src" bootJar
-		cp "$src/build/libs/ledger.jar" "$out/jars/$name.jar"
+		cp "$src/build/libs/ledger.jar" "$out/jars/$name.jar.part"
+		mv "$out/jars/$name.jar.part" "$out/jars/$name.jar"
 		echo "rerun-reviews: built $name"
-	done
+	}
+	export -f build_jar
+	export out fx reviews
+	echo "$names" | tr ' ' '\n' | xargs -P "$build_par" -I{} bash -c 'build_jar "$0"' {}
 	[[ $step == t6-jars ]] && exit 0
 	: > "$out/results.tsv"
 	export JAGO_SEED_JARS=$out/jars

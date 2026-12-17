@@ -62,10 +62,15 @@ func (l *loader) load(r *cdResource) ([]*source, error) {
 	return out, nil
 }
 
-// PackagedPropertyKeys reads all documents without resolving profiles,
-// placeholders, imports or the environment. Assessment uses the keys
-// from every profile to recognize settings that can change its scope.
-func PackagedPropertyKeys(data []byte, yaml bool) ([]string, error) {
+// PackagedProperty is a raw property in a packaged configuration document.
+type PackagedProperty struct {
+	Key, Value string
+	IsString   bool
+}
+
+// PackagedPropertyDocuments keeps document boundaries and literal values.
+// It does not resolve activation, placeholders, imports or the environment.
+func PackagedPropertyDocuments(data []byte, yaml bool) ([][]PackagedProperty, error) {
 	var docs []*document
 	var err error
 	if yaml {
@@ -76,9 +81,14 @@ func PackagedPropertyKeys(data []byte, yaml bool) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var keys []string
+	properties := make([][]PackagedProperty, 0, len(docs))
 	for _, doc := range docs {
-		keys = append(keys, doc.keys...)
+		var entries []PackagedProperty
+		for _, key := range doc.keys {
+			value := doc.vals[key]
+			entries = append(entries, PackagedProperty{Key: key, Value: value.s, IsString: value.typ == 0})
+		}
+		properties = append(properties, entries)
 	}
-	return keys, nil
+	return properties, nil
 }

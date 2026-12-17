@@ -112,7 +112,7 @@ func seedApp(t *testing.T) {
 			seed.changedJar = filepath.Join(dir, "build-changed", "libs", "seedapp-1.0.jar")
 			seed.cp = filepath.Join(dir, "build", "classpath.txt")
 			os.Setenv("JAGO_JAVA_HOME", home)
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: seed.jar, WorkDir: filepath.Join(dir, "witness"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: seed.jar, WorkDir: filepath.Join(dir, "witness"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -143,7 +143,7 @@ release: "17"
 external_code: [none]
 reference_configs:
   - name: default
-    args: [--server.port=0]
+    args: [--server.address=127.0.0.1, --server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/seed
@@ -654,7 +654,7 @@ func registrarApp(t *testing.T) {
 				return fmt.Errorf("gradle registrar: %v\n%s", err, data)
 			}
 			registrarSeed.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: registrarSeed.jar, WorkDir: filepath.Join(seed.dir, "witness-registrar"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -859,7 +859,7 @@ func (v *seedVariant) build(t *testing.T, variant string) {
 				return fmt.Errorf("gradle %s: %v\n%s", variant, err, data)
 			}
 			v.jar = filepath.Join(out, "libs", "seedapp-1.0.jar")
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: v.jar, WorkDir: filepath.Join(seed.dir, "witness-"+variant), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -927,7 +927,7 @@ func TestT8WiringCheckStartsTheBinaryAsTheWitness(t *testing.T) {
 	data, _ := os.ReadFile(ref)
 	f := &witness.Facts{}
 	json.Unmarshal(data, f)
-	f.Config, f.Args = "quiet", []string{"--seed.quiet=true", "--server.port=0"}
+	f.Config, f.Args = "quiet", []string{"--seed.quiet=true", testServerAddress, "--server.port=0"}
 	quiet, _ := json.Marshal(f)
 	quietPath := filepath.Join(dir, "quiet.json")
 	os.WriteFile(quietPath, quiet, 0o644)

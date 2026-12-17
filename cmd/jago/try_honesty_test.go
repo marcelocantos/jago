@@ -711,7 +711,7 @@ func bootSpring(t *testing.T, jar string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("java", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
+	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", classes+string(os.PathListSeparator)+springClasspath(t), "example.App")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil && !strings.Contains(string(out), "MAP ") {

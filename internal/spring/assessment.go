@@ -232,8 +232,11 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 		if name == "" || classfile.IsPlatformType(name) || seen[name] {
 			return
 		}
-		seen[name] = true
 		e := ix.App.Classes[name]
+		if annotation && e == nil && optionalTransactionalCDIMetadata(name, from) {
+			return
+		}
+		seen[name] = true
 		if absent[name] || e == nil {
 			problems = append(problems, fmt.Sprintf("%s needed by %s is missing", name, from))
 			return
@@ -285,4 +288,19 @@ func (ix *Index) AssessDiscovery(scan ScanAttestation, missing []string) (Discov
 		return DiscoveryAttestation{}, slices.Compact(problems)
 	}
 	return DiscoveryAttestation{app: ix.App}, nil
+}
+
+// Spring MVC sees the same handlers with or without these CDI markers on
+// Jakarta Transactions' annotation declaration. Only those three edges
+// are optional, and a present marker still goes through discovery.
+func optionalTransactionalCDIMetadata(name, from string) bool {
+	const transactional = "jakarta/transaction/Transactional"
+	switch name {
+	case "jakarta/interceptor/InterceptorBinding":
+		return from == transactional
+	case "jakarta/enterprise/util/Nonbinding":
+		return from == transactional+".rollbackOn" || from == transactional+".dontRollbackOn"
+	default:
+		return false
+	}
 }

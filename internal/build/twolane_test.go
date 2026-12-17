@@ -18,6 +18,8 @@ import (
 	"time"
 )
 
+const testServerAddress = "--server.address=127.0.0.1"
+
 func freePort(t *testing.T) int {
 	t.Helper()
 	l, err := net.Listen("tcp", "127.0.0.1:0")
@@ -70,18 +72,22 @@ func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
 		t.Fatal(err)
 	}
 	javaPort, goPort := freePort(t), freePort(t)
-	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", seed.jar, fmt.Sprintf("--server.port=%d", javaPort))
+	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", seed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
 	java.Dir = t.TempDir()
 	if err := java.Start(); err != nil {
 		t.Fatal(err)
 	}
 	defer java.Process.Kill()
 	waitPort(t, javaPort, 3*time.Minute)
-	bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", goPort), fmt.Sprintf("--jago.upstream.url=http://127.0.0.1:%d", javaPort))
+	bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort), fmt.Sprintf("--jago.upstream.url=http://127.0.0.1:%d", javaPort))
 	bin.Dir = t.TempDir()
 	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
-	var stderr strings.Builder
-	bin.Stderr = &stderr
+	stderr, err := os.Create(filepath.Join(bin.Dir, "server.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stderr.Close()
+	bin.Stderr = stderr
 	if err := bin.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -91,8 +97,15 @@ func TestTwoLaneBinaryProxiesTheJavaLane(t *testing.T) {
 		js, jb := get(t, javaPort, path)
 		gs, gb := get(t, goPort, path)
 		if js != gs || jb != gb {
-			t.Errorf("%s: JVM %d %q, Go %d %q\n%s", path, js, jb, gs, gb, stderr.String())
+			t.Errorf("%s: JVM %d %q, Go %d %q", path, js, jb, gs, gb)
 		}
+	}
+	log, err := os.ReadFile(stderr.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(log), fmt.Sprintf("listening on 127.0.0.1:%d", goPort)) {
+		t.Fatalf("generated server did not bind to IPv4 loopback:\n%s", log)
 	}
 }
 
@@ -108,7 +121,7 @@ func TestEmittedStartupSeesMapShapedKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(res.Binary, "--server.port=0", "--spring.jackson.json.write.escape-non-ascii=true")
+	cmd := exec.Command(res.Binary, testServerAddress, "--server.port=0", "--spring.jackson.json.write.escape-non-ascii=true")
 	cmd.Dir = t.TempDir()
 	done := make(chan struct{})
 	go func() {
@@ -193,7 +206,7 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 			t.Fatalf("an unmodelled converter stopped the build: %v", err)
 		}
 		port := freePort(t)
-		bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", port))
+		bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
 		bin.Dir = t.TempDir()
 		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		if err := bin.Start(); err != nil {
@@ -267,14 +280,14 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 		t.Fatalf("GET /fail did not convert: %+v", res.State.Plan.Operations)
 	}
 	javaPort, goPort := freePort(t), freePort(t)
-	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", adviceSeed.jar, fmt.Sprintf("--server.port=%d", javaPort))
+	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", adviceSeed.jar, testServerAddress, fmt.Sprintf("--server.port=%d", javaPort))
 	java.Dir = t.TempDir()
 	if err := java.Start(); err != nil {
 		t.Fatal(err)
 	}
 	defer java.Process.Kill()
 	waitPort(t, javaPort, 3*time.Minute)
-	bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", goPort))
+	bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", goPort))
 	bin.Dir = t.TempDir()
 	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 	var stderr strings.Builder
@@ -288,7 +301,7 @@ func TestProblemDetailEntityFromAdvice(t *testing.T) {
 		js, jb := get(t, javaPort, path)
 		gs, gb := get(t, goPort, path)
 		if js != gs || jb != gb {
-			t.Errorf("%s: JVM %d %q, Go %d %q\n%s", path, js, jb, gs, gb, stderr.String())
+			t.Errorf("%s: JVM %d %q, Go %d %q", path, js, jb, gs, gb)
 		}
 	}
 }
@@ -360,7 +373,7 @@ func TestConverterFactKeysAreWhatTheWebPackReads(t *testing.T) {
 			}
 		}
 		port := freePort(t)
-		bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", port))
+		bin := exec.Command(res.Binary, testServerAddress, fmt.Sprintf("--server.port=%d", port))
 		bin.Dir = t.TempDir()
 		bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		if err := bin.Start(); err != nil {
@@ -405,7 +418,7 @@ func TestListenAddressRefusesABadPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, port := range []string{"http", "70000"} {
-		cmd := exec.Command(res.Binary, "--server.port="+port)
+		cmd := exec.Command(res.Binary, testServerAddress, "--server.port="+port)
 		cmd.Dir = t.TempDir()
 		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
 		out, err := cmd.CombinedOutput()

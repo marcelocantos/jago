@@ -66,6 +66,9 @@ type App struct {
 	Jars []string
 	// Resources are the application's own non-class files by path.
 	Resources map[string][]byte
+	// DuplicateConfiguration lists packaged configuration resource paths
+	// with multiple application entries.
+	DuplicateConfiguration []string
 	// LibMeta holds the files under META-INF/ of each dependency jar
 	// that Spring reads at the definition phase (spring.factories,
 	// META-INF/spring/*, configuration metadata), by path, in
@@ -378,6 +381,9 @@ func (app *App) add(name string, data []byte, origin string) {
 			}
 		}
 		if origin == OriginApp {
+			if _, duplicate := app.Resources[name]; duplicate && IsBootConfiguration(name) {
+				app.DuplicateConfiguration = append(app.DuplicateConfiguration, name)
+			}
 			app.Resources[name] = data
 			return
 		}

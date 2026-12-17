@@ -294,7 +294,7 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 		}
 		view := rep.Operations[i]
 		_, checked := op.closure.Covers(e.application.app, op.op)
-		if !checked || view.Name != op.op.Name || view.Kind != op.op.Kind ||
+		if !checked || view.Name != e.channels.OperationName(op.op) || view.Kind != op.op.Kind ||
 			view.Class != op.op.Class || view.Method != op.op.Method {
 			gaps = addMissingEvidence(gaps, stageClosure)
 		}

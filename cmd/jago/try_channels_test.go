@@ -185,7 +185,7 @@ func (fixture springFixture) boot(t *testing.T, jar string, mainClass string, ex
 	libCP = append(libCP, extraCP...)
 	libCP = append(libCP, cp)
 	libCP = append(libCP, fixture.witness)
-	cmd := exec.Command("java", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
+	cmd := exec.Command("java", "-Dserver.address=127.0.0.1", "-cp", strings.Join(libCP, string(os.PathListSeparator)), "AssessmentWitness", mainClass)
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return string(out), err
@@ -571,46 +571,6 @@ public class RealMain { public static void main(String[] args) { System.out.prin
 		}
 		rep, err := assess(tryOptions{Path: jar})
 		checkUnconfirmed(t, rep, err, "Main-Class")
-	})
-	t.Run("ContextPathProperty", func(t *testing.T) {
-		t.Parallel()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App {` + bootDumpMain + `}`,
-			"example/Api.java": `package example;
-import org.springframework.web.bind.annotation.*;
-@RestController public class Api { @GetMapping("/local") public String get() { return "l"; } }`,
-		}, map[string][]byte{
-			"BOOT-INF/classes/application.properties": []byte("server.servlet.context-path=/v2\n"),
-		}, nil)
-		jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-		if jerr != nil || !strings.Contains(jvm, "CONTEXT=/v2") {
-			t.Fatalf("JVM: %v\n%s", jerr, jvm)
-		}
-		rep, err := assess(tryOptions{Path: jar})
-		checkUnconfirmed(t, rep, err, "context-path")
-	})
-	t.Run("ContextPathYAML", func(t *testing.T) {
-		t.Parallel()
-		jar := fixture.jar(t, "example.App", map[string]string{
-			"example/App.java": `package example;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class App {` + bootDumpMain + `}`,
-			"example/Api.java": `package example;
-import org.springframework.web.bind.annotation.*;
-@RestController public class Api { @GetMapping("/local") public String get() { return "l"; } }`,
-		}, map[string][]byte{
-			"BOOT-INF/classes/application.yaml": []byte("server:\n  servlet:\n    context-path: /v2\n"),
-		}, nil)
-		jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-		if jerr != nil || !strings.Contains(jvm, "CONTEXT=/v2") {
-			t.Fatalf("JVM: %v\n%s", jerr, jvm)
-		}
-		rep, err := assess(tryOptions{Path: jar})
-		checkUnconfirmed(t, rep, err, "context-path")
 	})
 	t.Run("MultiReleaseLibHelperBlocker", func(t *testing.T) {
 		t.Parallel()

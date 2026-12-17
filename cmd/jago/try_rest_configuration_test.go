@@ -10,8 +10,24 @@ import (
 	"testing"
 )
 
-func TestTryPackagedContextPathAgainstJVM(t *testing.T) {
+func TestTryRESTConfigurationAgainstJVM(t *testing.T) {
 	fixture := newSpringFixture(t)
+	t.Run("ContextPath", func(t *testing.T) {
+		t.Parallel()
+		checkPackagedContextPath(t, fixture)
+	})
+	t.Run("NestedProvider", func(t *testing.T) {
+		t.Parallel()
+		checkNestedProviders(t, fixture)
+	})
+	t.Run("TransactionalCDI", func(t *testing.T) {
+		t.Parallel()
+		checkTransactionalCDIMetadata(t, fixture)
+	})
+}
+
+func checkPackagedContextPath(t *testing.T, fixture springFixture) {
+	t.Helper()
 	for _, tc := range []struct {
 		name, context, profile string
 		resources              map[string][]byte
@@ -52,6 +68,9 @@ func TestTryPackagedContextPathAgainstJVM(t *testing.T) {
 			t.Parallel()
 			main := strings.Replace(bootDumpMain, "System.out.println(\"MAP done\");", `
       var server = ((org.springframework.boot.web.server.context.WebServerApplicationContext) ctx).getWebServer();
+      var connector = ((org.springframework.boot.tomcat.TomcatWebServer) server).getTomcat().getConnector();
+      var protocol = (org.apache.coyote.AbstractProtocol<?>) connector.getProtocolHandler();
+      System.out.println("BOUND=" + protocol.getAddress().getHostAddress());
       var http = java.net.http.HttpClient.newHttpClient();
       for (String path : new String[]{"/local", "`+tc.context+`/local", "`+tc.context+`/"}) {
         var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + server.getPort() + path)).GET().build();
@@ -72,7 +91,7 @@ import org.springframework.web.bind.annotation.*;
 }`,
 			}, tc.resources, nil)
 			jvm, jerr := fixture.boot(t, jar, "example.App", nil)
-			if jerr != nil || !strings.Contains(jvm, "CONTEXT="+tc.context+"\n") ||
+			if jerr != nil || !strings.Contains(jvm, "BOUND=127.0.0.1\n") || !strings.Contains(jvm, "CONTEXT="+tc.context+"\n") ||
 				!strings.Contains(jvm, "HTTP /local 404\n") ||
 				!strings.Contains(jvm, "HTTP "+tc.context+"/local 200 local\n") ||
 				!strings.Contains(jvm, "HTTP "+tc.context+"/ 200 root\n") {
@@ -91,8 +110,8 @@ import org.springframework.web.bind.annotation.*;
 	}
 }
 
-func TestTryNestedAutoConfigurationAgainstJVM(t *testing.T) {
-	fixture := newSpringFixture(t)
+func checkNestedProviders(t *testing.T, fixture springFixture) {
+	t.Helper()
 	for _, tc := range []struct {
 		name, provider string
 		refusal        bool
@@ -159,8 +178,8 @@ import org.springframework.web.bind.annotation.*;
 	}
 }
 
-func TestTryTransactionalCDIMetadataAgainstJVM(t *testing.T) {
-	fixture := newSpringFixture(t)
+func checkTransactionalCDIMetadata(t *testing.T, fixture springFixture) {
+	t.Helper()
 	// Use the same Jakarta Transactions artifact on both the witness
 	// classpath and the assessment classpath.
 	var libs map[string]string

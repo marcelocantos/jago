@@ -22,6 +22,7 @@ const (
 	springApplication  = "org/springframework/boot/SpringApplication"
 	classLoaderFactory = "java/lang/ClassLoader"
 	webMVCConfigurer   = "org/springframework/web/servlet/config/annotation/WebMvcConfigurer"
+	servletContextPath = "server.servlet.context-path"
 )
 
 // ControllerCallback names hooks invoked by MVC outside the handler's
@@ -42,25 +43,34 @@ var controllerCallbacks = []string{
 }
 
 type ChannelAttestation struct {
-	app      *appjar.App
-	external []string
+	app         *appjar.App
+	external    []string
+	contextPath string
 }
 
 func (a ChannelAttestation) ExternalConfiguration() []string { return a.external }
 
 func (a ChannelAttestation) Covers(app *appjar.App) bool { return app != nil && a.app == app }
 
+func (a ChannelAttestation) OperationName(op Operation) string {
+	if a.contextPath != "" && op.Kind == "http" {
+		return op.HTTPMethod + " " + a.contextPath + op.Path
+	}
+	return op.Name
+}
+
 type DynamicRegistration struct {
 	Class, Name, Reason string
 }
 
 type registrationChannels struct {
-	ix       *Index
-	cat      *packs.Catalog
-	start    string
-	scan     ScanAttestation
-	dynamic  []DynamicRegistration
-	external []string
+	ix          *Index
+	cat         *packs.Catalog
+	start       string
+	scan        ScanAttestation
+	dynamic     []DynamicRegistration
+	external    []string
+	contextPath string
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -94,7 +104,7 @@ func (ix *Index) AssessChannels(start string, scan ScanAttestation, cat *packs.C
 		return ChannelAttestation{}, nil, check.dynamic
 	}
 	sort.Strings(check.external)
-	return ChannelAttestation{app: ix.App, external: slices.Compact(check.external)}, nil, check.dynamic
+	return ChannelAttestation{app: ix.App, external: slices.Compact(check.external), contextPath: check.contextPath}, nil, check.dynamic
 }
 
 func (c *registrationChannels) launchSource() []string {
@@ -163,6 +173,9 @@ func (c *registrationChannels) classpathMetadata() []string {
 					continue
 				}
 				class := strings.ReplaceAll(registration.provider, ".", "/")
+				if name == springFactories || strings.HasSuffix(name, ".imports") {
+					class = c.springProviderClass(class)
+				}
 				if !c.modeledProvider(class, file.Jar) {
 					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider)
 				}
@@ -170,6 +183,28 @@ func (c *registrationChannels) classpathMetadata() []string {
 		}
 	}
 	return gaps
+}
+
+// Spring reads the exact class resource first, then tries a dollar sign
+// at the final dot. A second dotted boundary does not resolve on the JVM.
+func (c *registrationChannels) springProviderClass(class string) string {
+	if c.ix.App.Classes[class] != nil {
+		return class
+	}
+	i := strings.LastIndexByte(class, '/')
+	if i < 0 {
+		return class
+	}
+	outer := class[:i]
+	inner := outer + "$" + class[i+1:]
+	if e := c.ix.App.Classes[inner]; e != nil && e.Resource == "" && e.VersionDir == "" && len(c.ix.App.Variants[inner]) == 0 {
+		for _, member := range e.Class.InnerClasses {
+			if member.Inner == inner && member.Outer == outer {
+				return inner
+			}
+		}
+	}
+	return class
 }
 
 func registrationResource(name string) bool {
@@ -290,39 +325,101 @@ var resilienceProviders = []string{
 
 func (c *registrationChannels) routingProperties() []string {
 	var gaps []string
+	for _, name := range c.ix.App.DuplicateConfiguration {
+		gaps = append(gaps, name+": duplicate packaged configuration resource")
+	}
+	var mounts []contextMount
 	for name, data := range c.ix.App.Resources {
-		gaps = append(gaps, c.checkRoutingProperties(name, name, data)...)
+		gaps = append(gaps, c.checkRoutingProperties(name, name, data, &mounts)...)
 	}
 	for name, files := range c.ix.App.LibMeta {
 		for _, f := range files {
-			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data)...)
+			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data, &mounts)...)
+		}
+	}
+	if len(mounts) != 0 {
+		switch {
+		case len(mounts) > 1:
+			gaps = append(gaps, servletContextPath+": multiple packaged configuration documents set the context path")
+		case len(c.external) != 0:
+			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" may be overridden by a configuration import")
+		case c.ix.App.Classes["org/springframework/web/servlet/DispatcherServlet"] == nil:
+			gaps = append(gaps, mounts[0].source+": "+servletContextPath+" requires a Spring MVC servlet application")
+		default:
+			c.contextPath = mounts[0].prefix
 		}
 	}
 	return gaps
 }
 
-func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte) []string {
+type contextMount struct{ source, prefix string }
+
+func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte, mounts *[]contextMount) []string {
 	if !appjar.IsBootConfiguration(name) {
 		return nil
 	}
-	keys, err := config.PackagedPropertyKeys(data, path.Ext(name) != ".properties")
+	docs, err := config.PackagedPropertyDocuments(data, path.Ext(name) != ".properties")
 	if err != nil {
 		return []string{label + ": " + err.Error()}
 	}
 	var gaps []string
-	normalize := strings.NewReplacer("_", "", "-", "", ".", "")
-	for _, key := range keys {
-		switch normalize.Replace(strings.ToLower(key)) {
-		case "springconfigimport":
-			c.external = append(c.external, label+": "+key+" can supply additional configuration outside this assessment")
-		case "serverservletcontextpath", "springmvcservletpath", "springwebfluxbasepath",
-			"servercontextpath", "springdatarestbasepath", "springjerseyapplicationpath",
-			"springconfigname", "springconfiglocation", "springconfigadditionallocation",
-			"springmainsources", "springmainwebapplicationtype":
-			gaps = append(gaps, label+": "+key+" changes route registration or its configuration")
+	base := "application" + path.Ext(name)
+	primary := label == name && (name == base || name == "config/"+base)
+	for _, doc := range docs {
+		conditional := slices.ContainsFunc(doc, func(p config.PackagedProperty) bool {
+			key := routingPropertyKey(p.Key)
+			return strings.HasPrefix(key, "springconfigactivate") || key == "springprofiles"
+		})
+		for _, p := range doc {
+			switch routingPropertyKey(p.Key) {
+			case "springconfigimport":
+				c.external = append(c.external, label+": "+p.Key+" can supply additional configuration outside this assessment")
+			case "serverservletcontextpath":
+				prefix, literal := literalContextPath(p.Value)
+				if primary && !conditional && p.Key == servletContextPath && literal && p.IsString {
+					*mounts = append(*mounts, contextMount{label, prefix})
+				} else {
+					gaps = append(gaps, label+": "+p.Key+" is not an unconditional literal in the application's base configuration")
+				}
+			case "springmvcservletpath", "springwebfluxbasepath",
+				"servercontextpath", "springdatarestbasepath", "springjerseyapplicationpath",
+				"springconfigname", "springconfiglocation", "springconfigadditionallocation",
+				"springmainsources", "springmainwebapplicationtype":
+				gaps = append(gaps, label+": "+p.Key+" changes route registration or its configuration")
+			}
 		}
 	}
 	return gaps
+}
+
+var relaxedRoutingProperty = strings.NewReplacer("_", "", "-", "", ".", "")
+
+func routingPropertyKey(key string) string {
+	return relaxedRoutingProperty.Replace(strings.ToLower(key))
+}
+
+// Model ordinary URI path segments. The servlet container removes a
+// single trailing slash, including "/" for the root context.
+func literalContextPath(value string) (string, bool) {
+	rest, ok := strings.CutPrefix(value, "/")
+	if !ok {
+		return "", false
+	}
+	if rest == "" {
+		return "", true
+	}
+	for part := range strings.SplitSeq(strings.TrimSuffix(rest, "/"), "/") {
+		if part == "" || part == "." || part == ".." {
+			return "", false
+		}
+		for _, ch := range part {
+			if !(ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch >= '0' && ch <= '9' ||
+				ch == '-' || ch == '.' || ch == '_' || ch == '~') {
+				return "", false
+			}
+		}
+	}
+	return strings.TrimSuffix(value, "/"), true
 }
 
 var unmodeledHandlerTypes = []string{
@@ -341,7 +438,10 @@ var registrationHooks = []string{
 	"org/springframework/context/ApplicationContextInitializer",
 	"org/springframework/boot/web/servlet/ServletContextInitializer",
 	"org/springframework/boot/web/server/servlet/ServletContextInitializer",
+	"org/springframework/boot/web/server/WebServerFactory",
 	"org/springframework/boot/web/server/WebServerFactoryCustomizer",
+	"org/springframework/boot/web/servlet/server/ServletWebServerFactory",
+	"org/springframework/boot/web/server/servlet/ServletWebServerFactory",
 	"org/springframework/beans/factory/support/BeanDefinitionRegistryPostProcessor",
 	"org/springframework/beans/factory/config/BeanFactoryPostProcessor",
 	"org/springframework/context/annotation/ImportBeanDefinitionRegistrar",

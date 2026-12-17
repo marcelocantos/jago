@@ -48,7 +48,7 @@ func multiModule(t *testing.T) {
 			mm.jar = filepath.Join(out, "app", "libs", "app-1.0.jar")
 			mm.cp = filepath.Join(out, "app", "classpath.txt")
 			mm.src = []string{filepath.Join(src, "app", "src", "main", "java"), filepath.Join(src, "lib", "src", "main", "java")}
-			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: mm.jar, WorkDir: filepath.Join(seed.dir, "witness-mm"), AppArgs: []string{"--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
+			facts, err := witness.Boot(context.Background(), &witness.Args{Jar: mm.jar, WorkDir: filepath.Join(seed.dir, "witness-mm"), AppArgs: []string{testServerAddress, "--server.port=0"}, Config: "default", Timeout: 3 * time.Minute})
 			if err != nil {
 				return err
 			}
@@ -74,7 +74,7 @@ release: "17"
 external_code: [none]
 %sreference_configs:
   - name: default
-    args: [--server.port=0]
+    args: [--server.address=127.0.0.1, --server.port=0]
 decisions: decisions.yaml
 output: out
 go_module: example.com/mm

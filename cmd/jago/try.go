@@ -291,23 +291,24 @@ func fillReport(rep *tryReport, source jarSource) error {
 		op := checked.Operation
 		res := an.Analyze(op)
 		view := operationView{
-			Name: op.Name, Kind: op.Kind, Class: op.Class, Method: op.Method,
+			Name: channels.OperationName(op), Kind: op.Kind, Class: op.Class, Method: op.Method,
 			Line: methodLine(app, op.Class, op.Method), Claim: "static",
 			Blockers: []blockerView{}, ScopeNotes: res.ScopeNotes,
 		}
 		for _, problem := range res.Unreadable() {
-			gaps = append(gaps, Gap{Stage: stageClosure, Subject: op.Name, Reason: problem})
+			gaps = append(gaps, Gap{Stage: stageClosure, Subject: view.Name, Reason: problem})
 		}
 		if why := conditionWhy(ix, app, op); why != "" {
 			view.ConfigurationDependent = true
 			rep.Unknowns = append(rep.Unknowns, unknownView{
-				Kind: "configuration-dependent", Name: op.Name, Class: op.Class,
+				Kind: "configuration-dependent", Name: view.Name, Class: op.Class,
 				Detail: why + ". Whether this operation is active depends on configuration jago did not boot.",
 			})
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
 		if u, ok := placeholderUnknown(op); ok {
 			view.ConfigurationDependent = true
+			u.Name = view.Name
 			rep.Unknowns = append(rep.Unknowns, u)
 			rep.UnknownsChecked.ConfigurationDependent++
 		}
@@ -344,7 +345,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 				order = append(order, key)
 			}
 			sh.Operations++
-			sh.Names = append(sh.Names, op.Name)
+			sh.Names = append(sh.Names, view.Name)
 		}
 		attestations = append(attestations, operationEvidence{
 			op: op, closure: res.Attestation(),

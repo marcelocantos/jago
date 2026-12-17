@@ -100,6 +100,71 @@ const (
 // IsInvoke reports whether the reference is a method call.
 func (r *Ref) IsInvoke() bool { return r.Op >= OpInvokevirtual && r.Op <= OpInvokedynamic }
 
+// Instruction adds the instruction stream to the resolved references, for
+// callers that must check control flow as well as the referenced symbols.
+type Instruction struct {
+	Ref
+	Target int // absolute target of goto, or -1
+}
+
+type ExceptionHandler struct {
+	Start, End, Target int
+	Type               string
+}
+
+// InspectMethod decodes a single method for a structural check. The ordinary
+// class-file inventory retains only references to keep its memory bounded.
+func InspectMethod(data []byte, name, descriptor string) ([]Instruction, []ExceptionHandler, error) {
+	var instructions []Instruction
+	var handlers []ExceptionHandler
+	var found bool
+	var decodeErr error
+	_, err := parse(data, func(m *Member, body []byte) {
+		if m.Name != name || m.Descriptor != descriptor {
+			return
+		}
+		if found {
+			decodeErr = fmt.Errorf("duplicate Code for %s%s", name, descriptor)
+			return
+		}
+		found = true
+		if decodeErr = m.Code.Err; decodeErr != nil {
+			return
+		}
+		r := &reader{b: body}
+		r.u2() // max_stack
+		r.u2() // max_locals
+		code := r.bytes(int(r.u4()))
+		refs := m.Code.Refs
+		decodeErr = walk(code, func(pc int, op uint8, operand []byte, wide bool) {
+			i := Instruction{Ref: Ref{PC: pc, Op: op}, Target: -1}
+			if len(refs) != 0 && refs[0].PC == pc {
+				i.Ref = refs[0]
+				refs = refs[1:]
+			}
+			if op == 0xa7 {
+				i.Target = pc + int(int16(binary.BigEndian.Uint16(operand)))
+			}
+			instructions = append(instructions, i)
+		})
+		r.u2() // exception_table_length
+		for _, typ := range m.Code.Handlers {
+			handlers = append(handlers, ExceptionHandler{int(r.u2()), int(r.u2()), int(r.u2()), typ})
+			r.u2() // catch_type
+		}
+		if r.err != nil {
+			decodeErr = r.err
+		}
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if !found {
+		return nil, nil, fmt.Errorf("missing Code for %s%s", name, descriptor)
+	}
+	return instructions, handlers, decodeErr
+}
+
 type sval struct {
 	c    any
 	wide bool

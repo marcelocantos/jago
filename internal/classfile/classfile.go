@@ -276,6 +276,10 @@ func (r *reader) bytes(n int) []byte {
 
 // Parse reads one class file.
 func Parse(data []byte) (*Class, error) {
+	return parse(data, nil)
+}
+
+func parse(data []byte, visitCode func(*Member, []byte)) (*Class, error) {
 	r := &reader{b: data}
 	if r.u4() != 0xCAFEBABE {
 		return nil, fmt.Errorf("classfile: bad magic")
@@ -329,10 +333,10 @@ func Parse(data []byte) (*Class, error) {
 		c.Interfaces = append(c.Interfaces, c.className(r.u2()))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
-		c.Fields = append(c.Fields, c.member(r, false))
+		c.Fields = append(c.Fields, c.member(r, false, nil))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
-		c.Methods = append(c.Methods, c.member(r, true))
+		c.Methods = append(c.Methods, c.member(r, true, visitCode))
 	}
 	for i, n := 0, int(r.u2()); i < n; i++ {
 		name := c.utf8(r.u2())
@@ -405,7 +409,7 @@ func Parse(data []byte) (*Class, error) {
 	return c, nil
 }
 
-func (c *Class) member(r *reader, method bool) *Member {
+func (c *Class) member(r *reader, method bool, visitCode func(*Member, []byte)) *Member {
 	m := &Member{Access: r.u2(), Name: c.utf8(r.u2()), Descriptor: c.utf8(r.u2())}
 	for i, n := 0, int(r.u2()); i < n; i++ {
 		name := c.utf8(r.u2())
@@ -444,6 +448,9 @@ func (c *Class) member(r *reader, method bool) *Member {
 		case "Code":
 			if method {
 				m.Code = c.code(body)
+				if visitCode != nil {
+					visitCode(m, body.b)
+				}
 				m.TypeAnnotations = append(m.TypeAnnotations, m.Code.typeAnnotations...)
 				m.Code.typeAnnotations = nil
 			}

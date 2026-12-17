@@ -136,6 +136,12 @@ type root struct {
 
 // New prepares the analysis of an application.
 func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
+	return NewWithScan(app, cat, model, spring.ScanAttestation{})
+}
+
+// NewWithScan uses the verified application registrations for closure roots.
+// An unavailable scan leaves the candidate-based analysis available for diagnostics.
+func NewWithScan(app *appjar.App, cat *packs.Catalog, model *packs.Model, scan spring.ScanAttestation) *Analysis {
 	a := &Analysis{App: app, Ix: &spring.Index{App: app}, Cat: cat, Model: model,
 		kept: map[string]bool{}, primitives: map[string][]sweep.Primitive{}, subclasses: map[string][]string{}, injectedFw: map[string]bool{}}
 	rep := sweep.Run(app, cat, model)
@@ -169,6 +175,13 @@ func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
 			a.beanMethod[c.Source] = true
 		} else if c.Type == class {
 			a.beanClass[class] = true
+		}
+	}
+	if scan.Covers(app, "") {
+		for _, name := range app.AppClasses() {
+			if scan.Covers(app, name) {
+				a.beanClass[name] = scan.Registers(app, name)
+			}
 		}
 	}
 	a.findCrossCutting()
@@ -244,6 +257,19 @@ func (a *Analysis) findCrossCutting() {
 		advice := a.Ix.Find(anns, spring.AnnControllerAdv)
 		web, all := false, a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect")
 		registered := a.beanClass[n] && !a.Inactive[n]
+		// Boot installs Filter beans. Resolve inherited callbacks as well as
+		// methods declared on the installed filter class.
+		if registered {
+			for _, filter := range []string{"jakarta/servlet/Filter", "javax/servlet/Filter"} {
+				if e := a.App.Classes[filter]; e != nil && a.Ix.IsA(n, filter) {
+					for _, callback := range e.Class.Methods {
+						if impl := a.findMethod(n, callback.Name, callback.Descriptor, true); impl != nil && impl.class != n {
+							a.crossHTTP = append(a.crossHTTP, root{class: impl.class, method: impl.method})
+						}
+					}
+				}
+			}
+		}
 		if registered && a.Ix.IsA(n, handlerInterceptor) {
 			for _, m := range c.Methods {
 				if m.Access&classfile.AccSynthetic == 0 {

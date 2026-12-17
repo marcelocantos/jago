@@ -273,7 +273,7 @@ func fillReport(rep *tryReport, source jarSource) error {
 		// including those supplied by a nested archive.
 		app.AdoptClasses(func(name string) bool { return scan.Covers(app, name) })
 	}
-	an := closure.New(app, cat, model)
+	an := closure.NewWithScan(app, cat, model, scan)
 	sw := an.Sweep()
 	rep.Sweep = &sweepNote{AppClasses: sw.Summary.AppClasses, OpenSites: sw.Summary.OpenSites, Claim: "static"}
 	evidence.sweep = sw.BodyAttestation()

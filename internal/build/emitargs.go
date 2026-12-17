@@ -320,9 +320,15 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 						}
 					}
 					bodyTypes = append(bodyTypes, jsonNorm(unwrap(r.Returns, "org.springframework.http.ResponseEntity")))
+					if b := unmodelledJSONShape(bodyTypes[len(bodyTypes)-1]); b != nil {
+						return nil, &opReplan{op: opName, blocker: b}
+					}
 					for _, p := range r.Parameters {
 						if p.Annotation("org.springframework.web.bind.annotation.RequestBody") != nil {
 							bodyTypes = append(bodyTypes, jsonNorm(unwrap(p.Type, "java.util.Optional")))
+							if b := unmodelledJSONShape(bodyTypes[len(bodyTypes)-1]); b != nil {
+								return nil, &opReplan{op: opName, blocker: b}
+							}
 						}
 					}
 					controllers = append(controllers, r.Controller)
@@ -625,6 +631,39 @@ func dedupeStrings(in []string) []string {
 }
 
 func jsonNorm(s string) string { return strings.ReplaceAll(s, " ", "") }
+
+// unmodelledJSONShapes are the Spring Data types whose Java getters
+// rt/jdbc models (page.go) but whose JSON document it does not: a
+// PageImpl is written with its pageable, sort, totals and flags.
+var unmodelledJSONShapes = []string{
+	"org.springframework.data.domain.Page",
+	"org.springframework.data.domain.PageImpl",
+	"org.springframework.data.domain.Slice",
+	"org.springframework.data.domain.SliceImpl",
+	"org.springframework.data.domain.Pageable",
+	"org.springframework.data.domain.Sort",
+}
+
+// unmodelledJSONShape is the later-stage blocker for a handler body
+// type that names one of unmodelledJSONShapes, anywhere in its generic
+// arguments, and nil for any other type.
+func unmodelledJSONShape(typ string) *LaterBlocker {
+	t := jsonNorm(typ)
+	for _, name := range unmodelledJSONShapes {
+		for from := 0; ; {
+			i := strings.Index(t[from:], name)
+			if i < 0 {
+				break
+			}
+			end := from + i + len(name)
+			if end == len(t) || t[end] == '<' || t[end] == ',' || t[end] == '>' {
+				return &LaterBlocker{Stage: "generate", What: "the JSON document of " + name + " is not modelled: " + typ, Count: 1}
+			}
+			from = end
+		}
+	}
+	return nil
+}
 
 func unwrap(generic, raw string) string {
 	t := strings.ReplaceAll(generic, " ", "")

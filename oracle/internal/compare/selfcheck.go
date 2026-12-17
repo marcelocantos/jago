@@ -459,7 +459,7 @@ func applyLeaf(c *model.Case, ch string, path []string, items []any) (string, bo
 		p, _ := strconv.Atoi(path[2])
 		for k := range c.SQL {
 			st := &c.SQL[k]
-			if st.SQL == item["sql"] && c.StepName(st.Step) == item["step"] && p < len(st.Params) && fmt.Sprint(st.Params) == fmt.Sprint(item["params"]) {
+			if st.SQL == item["sql"] && project.StepLabel(c, st.Step) == item["step"] && p < len(st.Params) && fmt.Sprint(st.Params) == fmt.Sprint(item["params"]) {
 				st.Params[p] += "~mutated"
 				return fmt.Sprintf("sql item %d param %d", i, p), true
 			}
@@ -467,7 +467,7 @@ func applyLeaf(c *model.Case, ch string, path []string, items []any) (string, bo
 	case model.ChanTx:
 		for k := range c.Tx {
 			tx := &c.Tx[k]
-			if c.StepName(tx.Step) == item["step"] && tx.Outcome == item["outcome"] && tx.Implicit == item["implicit"] {
+			if project.StepLabel(c, tx.Step) == item["step"] && tx.Outcome == item["outcome"] && tx.Implicit == item["implicit"] {
 				if tx.Outcome == "commit" {
 					tx.Outcome = "rollback"
 				} else {

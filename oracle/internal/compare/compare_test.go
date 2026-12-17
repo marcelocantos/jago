@@ -747,3 +747,17 @@ func TestRecordTimestampProducedBeforeItsSighting(t *testing.T) {
 		t.Fatalf("a record produced earlier in step 0 and seen in step 1 must pass: %+v", rep.Differences)
 	}
 }
+
+func TestSelfCheckStartup(t *testing.T) {
+	c := fixture("7", "2026-12-17T00:00:00Z")
+	c.SQLMode = suite.SQLExact
+	c.SQL = []model.Statement{{Seq: 1, Step: -1, Conn: 1, Tx: 1, Kind: "read", SQL: "select $1", Params: []string{"int:1"}}}
+	c.Tx = []model.Tx{{ID: 1, Step: -1, Conn: 1, Implicit: true, Outcome: "commit", Statements: []int{1}}}
+	for _, ch := range []string{model.ChanSQL, model.ChanTx} {
+		items := project.Project(c, opts)[ch]
+		altered, what, ok := mutate(c, ch, "leaf", items, indexNoise(&model.CaseNoise{}))
+		if !ok || CompareCase(c, altered, &model.CaseNoise{}, opts).Result != model.ResultFail {
+			t.Errorf("missed startup %s: %s", ch, what)
+		}
+	}
+}

@@ -99,7 +99,8 @@ func first(s []string) string {
 // StartupStep labels SQL run before the first step.
 const StartupStep = "startup"
 
-func stepLabel(c *model.Case, i int) string {
+// StepLabel names the startup pseudo-step and each request in SQL and transaction views.
+func StepLabel(c *model.Case, i int) string {
 	if i < 0 {
 		return StartupStep
 	}
@@ -209,7 +210,7 @@ func stmtItem(c *model.Case, st model.Statement, tx string) map[string]any {
 		params[i] = p
 	}
 	m := map[string]any{
-		"step":       stepLabel(c, st.Step),
+		"step":       StepLabel(c, st.Step),
 		StatementSeq: st.Seq,
 		"tx":         tx,
 		"kind":       st.Kind,
@@ -294,7 +295,7 @@ func sqlView(c *model.Case, o Options) []any {
 				}
 			}
 			if i >= 0 || reads > 0 { // start-up reads appear only when there are some
-				items = append(items, map[string]any{"step": stepLabel(c, i), "reads": json.Number(fmt.Sprint(reads))})
+				items = append(items, map[string]any{"step": StepLabel(c, i), "reads": json.Number(fmt.Sprint(reads))})
 			}
 		}
 	}
@@ -381,7 +382,7 @@ func txView(c *model.Case, o Options) []any {
 				effects = append(effects, e)
 			}
 			items = append(items, map[string]any{
-				"step":      stepLabel(c, i),
+				"step":      StepLabel(c, i),
 				"implicit":  g.tx.Implicit,
 				"isolation": g.tx.Isolation,
 				"readOnly":  g.tx.ReadOnly,

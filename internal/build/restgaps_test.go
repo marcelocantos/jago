@@ -4,13 +4,9 @@
 package build
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
-
-	"gopkg.in/yaml.v3"
 )
 
 // TestPetclinicRestGapsClose is the closure of the twelve PetClinic
@@ -117,68 +113,14 @@ func TestPetclinicRestGapsGenerate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(m.Path(m.Decisions))
+	// The pilot's decisions no longer keep any of the twelve on Java
+	// (🎯T29.1 took the keep-on-java decisions out once this target
+	// landed), so its own decisions file, measurements and all, is the
+	// one built.
+	m.Output = filepath.Join(t.TempDir(), "out")
+	res, err := Build(m, &Options{Version: "0.1.0-dev", Provisional: true, Work: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
-	}
-	var doc struct {
-		Schema    int              `yaml:"schema"`
-		Decisions []map[string]any `yaml:"decisions"`
-	}
-	if err := yaml.Unmarshal(raw, &doc); err != nil {
-		t.Fatal(err)
-	}
-	// The pilot's decisions keep every other operation on Java; here
-	// the twelve are left to convert.
-	want := map[string]bool{}
-	for _, name := range restGapOperations {
-		want["op:"+name] = true
-	}
-	var kept []map[string]any
-	for _, d := range doc.Decisions {
-		if !want[d["id"].(string)] {
-			kept = append(kept, d)
-		}
-	}
-	doc.Decisions = kept
-	decisionsPath := filepath.Join(t.TempDir(), "decisions.yaml")
-	m.Decisions = decisionsPath
-	m.Output = filepath.Join(t.TempDir(), "out")
-	var res *Result
-	for round := 0; ; round++ {
-		out, err := yaml.Marshal(doc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(decisionsPath, out, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		res, err = Build(m, &Options{Version: "0.1.0-dev", Provisional: true, Work: t.TempDir()})
-		var qe *QuestionsError
-		if err == nil {
-			break
-		}
-		if !errors.As(err, &qe) || round > 2 {
-			t.Fatal(err)
-		}
-		// Converting more operations changes the operations a
-		// constraint on a configuration key covers, and so its
-		// fingerprint. Restamp those; any other question is a failure.
-		changed := false
-		for _, q := range qe.Questions {
-			if q.Voided == nil || !strings.HasPrefix(q.ID, "key:") {
-				t.Fatalf("open decision point %s: %+v", q.ID, q)
-			}
-			for _, d := range doc.Decisions {
-				if d["id"] == q.ID {
-					d["fingerprint"] = q.Fingerprint
-					changed = true
-				}
-			}
-		}
-		if !changed {
-			t.Fatal(err)
-		}
 	}
 	lanes := map[string]string{}
 	why := map[string]string{}

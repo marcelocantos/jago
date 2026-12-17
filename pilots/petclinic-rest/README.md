@@ -12,7 +12,7 @@ clerk's suite and reference are in
 | File | What |
 |---|---|
 | [jago.yaml](jago.yaml) | the manifest: the census checkout and jar (read only), the clerk's reference configuration |
-| [decisions.yaml](decisions.yaml) | 25 operations selected for conversion (T29.1), 12 left on the JVM until T29.2 lands, 13 provisional participant assertions (each with a measurement) and 3 condition assertions, the region constraint `petclinic.security.enable=true` and three stale condition assertions |
+| [decisions.yaml](decisions.yaml) | all 37 operations selected for conversion (T29.1 and T29.2), 13 provisional participant assertions (each with a measurement), the region constraint `petclinic.security.enable=true` and three stale condition assertions |
 | [facts/reference.json](facts/reference.json) | the witness boot of the reference configuration (PostgreSQL 18.3 in a `jago-gen` container) |
 | [stand-go.yaml](stand-go.yaml) | the candidate stand: `jago hybrid` with the generated binary in front of the jar |
 | [reports/reference-proxy-only.json](reports/reference-proxy-only.json) | the clerk's suite against that stand, nothing converted |
@@ -20,9 +20,9 @@ clerk's suite and reference are in
 | [seeds/](seeds) | the seeded-fault driver (T29.1) |
 | [measure/](measure) | the present-versus-absent measurement tool: replays the whole suite against the real JVM with one participant's beans removed |
 | [measurements/](measurements) | one report per asserted participant (13) and per refuted control (3), pinned by sha256 in decisions.yaml |
-| [reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json](reports/t29-1-replay-25ops-t17-oracle-2026-12-17.json) | the 25 converted operations against the JVM, 82 of 82 cases pass (rebuilt with the measured participants) |
-| [reports/t29-1-replay-25ops-master-oracle-2026-12-17.json](reports/t29-1-replay-25ops-master-oracle-2026-12-17.json) | the same stand under master's oracle, as measured before the negative-id cases: 65 of 65 cases fail, all on the startup driver queries |
-| [reports/t29-1-seeds-2026-12-17.json](reports/t29-1-seeds-2026-12-17.json) | 118 seeded faults: 98 caught, 4 missed, 16 not applicable, 0 errors (includes 25 `validation-*` seeds, 15 applicable and all caught) |
+| [reports/t29-37ops-replay-t17-oracle-2026-12-17.json](reports/t29-37ops-replay-t17-oracle-2026-12-17.json) | all 37 operations through the hybrid stand against the JVM, 114 of 114 cases pass (T17 oracle) |
+| [reports/t29-37ops-replay-master-oracle-2026-12-17.json](reports/t29-37ops-replay-master-oracle-2026-12-17.json) | the same stand under master's oracle: 0 of 114 pass, every difference is startup housekeeping (200 `pg_get_keywords()` queries, 14 startup read counts) |
+| [reports/t29-37ops-seeds-2026-12-17.json](reports/t29-37ops-seeds-2026-12-17.json) | 240 seeded faults over 37 operations: 139 caught, 4 missed, 97 not applicable, 0 errors |
 
 ## Result
 
@@ -74,20 +74,24 @@ oracle's maker and reviewer (target T17), not decided here
 property); [witness-variants.sh](witness-variants.sh) passes the list
 to `jago witness -describe`.
 
-## The 25 closing operations (T29.1)
+## The 37 operations (T29.1 and T29.2)
 
-Measured on 17 December 2026 on branch `jago/t29-1-rest`. 25
-operations are in the go lane, 12 stay on the JVM (the ones T29.2
-closes). Build identity `354f120a…`, still provisional because of the
-13 participant assertions.
+Measured on 17 December 2026 on branch `jago/t29-1-rest`, rebased on
+`jago/t29-2-rest-gaps` (44cbf371). All 37 operations are in the go lane
+and no decision keeps any on the JVM. Build identity `ef7a957c…`, still
+provisional because of the 13 participant assertions.
 
 **Replay.** The stand is `jago hybrid` with both servers bound to
-127.0.0.1. The cases of the 25 operations (82 of the suite's 114) pass
-against the JVM reference under the T17 oracle (commit `682b4c89`,
-cv job 5299, reference recorded with it under scratch because T17
-refuses a reference recorded before its D54). Under master's oracle
-every case fails, on the startup `select current_catalog` and pgjdbc's
-`pg_get_keywords()` query and nothing else (T17 sets both aside).
+127.0.0.1. All 114 cases pass against the JVM reference under the T17
+oracle (commit `682b4c89`, cv job 5521; the reference was recorded with
+it under scratch, cv job 5491, because T17 refuses a reference recorded
+before its D54). The twelve operations of T29.2 pass with: DELETE owner
+4 cases, pet 4, pet type 3, specialty 3, vet 3, visit 3; GET vets 2, GET
+vet 3; POST vets 2; PUT vet 3; GET v2 owners 2, v2 pets 2; every method
+on `/` 2. Under master's oracle every case fails (cv job 5551): 200
+differences are the `pg_get_keywords()` query pgjdbc sends at start-up
+and 14 are the start-up read count (the `select current_catalog`
+probe), and there is no other kind of difference. T17 sets both aside.
 
 **Faults the replay found, each fixed in the pack that owns it with a
 failing test first:** the translator missed member-class constructors
@@ -99,15 +103,21 @@ hybrid passed `--server.address` to the JVM twice; `java.sql.Date`
 read from JDBC was cast to `java.util.Date` and threw (a model-level
 `widen` plus `rt/jdbc` conversions, `sql_date_widening_test.go`).
 
-**Seeded faults** (`seeds/`, cv job 5412): 118 per-operation faults, 98
-caught, 4 missed, 16 not applicable. Missed: commit on a failing request
-for the owner, pet-type and specialty saves (no request fails inside
-their transaction: validation answers 400 first) and for the user save.
-For the user save a request does fail in the transaction, but
-PostgreSQL answers COMMIT on an aborted transaction with ROLLBACK, so
-the wire shows the same outcome; that is a residue of the oracle, not a
-fault in the Go. Not applicable: six POST operations have no
-missing-id branch, and ten operations have no path variable to validate.
+**Seeded faults** (`seeds/`, cv job 5567): 240 per-operation faults over
+the 37 operations, 139 caught, 4 missed, 97 not applicable, 0 errors.
+Every operation of T29.2 has at least two caught: each DELETE four or
+five, the vets operations two to four, the v2 pages three, and the root
+two (the redirect target and the redirect's context path, the two seeds
+its handler has: it has no status literal, missing-id branch,
+constrained parameter or method proxy to seed). Missed: commit on a
+failing request for the owner, pet-type and specialty saves (no request
+fails inside their transaction: validation answers 400 first) and for
+the user save. For the user save a request does fail in the transaction,
+but PostgreSQL answers COMMIT on an aborted transaction with ROLLBACK,
+so the wire shows the same outcome; that is a residue of the oracle, not
+a fault in the Go. Not applicable: seeds whose edit has nothing to act on
+(a POST has no missing-id branch, an operation without a path variable
+has no `@Min` to drop, only the root redirects).
 
 **Participant assertions are measured, not reasoned (steer from the
 review of the first 16).** Cursor Grok (cv 5161) refuted three

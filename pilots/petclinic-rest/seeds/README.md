@@ -13,7 +13,7 @@ bin/seeds -mode seeds ...same flags... -baseline baseline.json -j 3 -out seeds.j
 ```
 
 Seeds per operation: wrong success status, wrong status on a missing id
-(404 to 400), dropped role check, dropped method validation (the `@Min` path variable guard; not applicable without a path variable). Repository seeds: UPDATE loses a column
+(404 to 400), dropped role check, dropped method validation (the `@Min` path variable guard; not applicable without a path variable), and for a handler that redirects, the target changed and the context path dropped. Repository seeds: UPDATE loses a column
 or stores lower(name), a bind replaced, statements reordered, commit on a
 failing request (`NoRollbackFor` Throwable). `-only` limits the
 operations, `-cases` keeps the recordings. Use a reference recorded by

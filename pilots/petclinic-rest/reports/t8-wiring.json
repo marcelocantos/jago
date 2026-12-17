@@ -18,8 +18,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 38,
-    "equal": 37,
+    "go_registered": 43,
+    "equal": 42,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -58,34 +58,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "ownerRestControllerV2",
-        "spring": {
-          "name": "ownerRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petClinicApplication",
         "spring": {
           "name": "petClinicApplication",
           "type": "org.springframework.samples.petclinic.PetClinicApplication"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petRestControllerV2",
-        "spring": {
-          "name": "petRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "rootRestControllerV1",
-        "spring": {
-          "name": "rootRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -116,22 +92,6 @@
           "name": "transactionTemplate",
           "type": "org.springframework.transaction.support.TransactionTemplate",
           "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetMapperImpl",
-        "spring": {
-          "name": "vetMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetRestControllerV1",
-        "spring": {
-          "name": "vetRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }
@@ -176,8 +136,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 38,
-    "equal": 37,
+    "go_registered": 43,
+    "equal": 42,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -216,34 +176,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "ownerRestControllerV2",
-        "spring": {
-          "name": "ownerRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petClinicApplication",
         "spring": {
           "name": "petClinicApplication",
           "type": "org.springframework.samples.petclinic.PetClinicApplication"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petRestControllerV2",
-        "spring": {
-          "name": "petRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "rootRestControllerV1",
-        "spring": {
-          "name": "rootRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -274,22 +210,6 @@
           "name": "transactionTemplate",
           "type": "org.springframework.transaction.support.TransactionTemplate",
           "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetMapperImpl",
-        "spring": {
-          "name": "vetMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetRestControllerV1",
-        "spring": {
-          "name": "vetRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }
@@ -316,8 +236,8 @@
       "springSecurityFilterChain",
       "transactionManager"
     ],
-    "go_registered": 38,
-    "equal": 37,
+    "go_registered": 43,
+    "equal": 42,
     "differences": [
       {
         "name": "customOpenAPI",
@@ -356,34 +276,10 @@
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
       {
-        "name": "ownerRestControllerV2",
-        "spring": {
-          "name": "ownerRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
         "name": "petClinicApplication",
         "spring": {
           "name": "petClinicApplication",
           "type": "org.springframework.samples.petclinic.PetClinicApplication"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "petRestControllerV2",
-        "spring": {
-          "name": "petRestControllerV2",
-          "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "rootRestControllerV1",
-        "spring": {
-          "name": "rootRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       },
@@ -414,22 +310,6 @@
           "name": "transactionTemplate",
           "type": "org.springframework.transaction.support.TransactionTemplate",
           "factory": "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetMapperImpl",
-        "spring": {
-          "name": "vetMapperImpl",
-          "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl"
-        },
-        "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
-      },
-      {
-        "name": "vetRestControllerV1",
-        "spring": {
-          "name": "vetRestControllerV1",
-          "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1"
         },
         "why": "registered by Spring, not by Go: not in the Go wiring (no converted operation needs it)"
       }

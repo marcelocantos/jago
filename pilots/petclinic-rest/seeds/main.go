@@ -610,6 +610,9 @@ func allSeeds(p *plan) []seed {
 			}},
 			seed{name: "role-" + slug, kind: "dropped role check", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {
 				return t.editFile(proxies, func(src string) (string, error) {
+					if !strings.Contains(src, "func (this *"+className(o.Class)+") ") {
+						return "", fmt.Errorf("%w: %s has no method proxy, its access is decided by the filter chain", errNotApplicable, className(o.Class))
+					}
 					return inRegion(src, "func (this *"+className(o.Class)+") "+method+"__proxy(", func(r string) (string, error) {
 						a := strings.Index(r, "\tjagoRule")
 						b := strings.Index(r, "\n\t})\n")
@@ -617,6 +620,28 @@ func allSeeds(p *plan) []seed {
 							return "", fmt.Errorf("%w: %s has no role check", errNotApplicable, method)
 						}
 						return r[:a] + r[b+len("\n\t})\n"):], nil
+					})
+				})
+			}},
+			// A handler that redirects (the root): the target and the
+			// context path in front of it are its whole behaviour.
+			seed{name: "redirect-target-" + slug, kind: "redirect to another page", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {
+				return t.editFile(ctrl, func(src string) (string, error) {
+					return inRegion(src, head, func(r string) (string, error) {
+						if !strings.Contains(r, ".SendRedirect(") || strings.Count(r, "/swagger-ui/index.html") != 1 {
+							return "", fmt.Errorf("%w: %s does not redirect to the swagger page", errNotApplicable, method)
+						}
+						return strings.Replace(r, "/swagger-ui/index.html", "/swagger-ui/index.htm", 1), nil
+					})
+				})
+			}},
+			seed{name: "redirect-context-" + slug, kind: "redirect loses the context path", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {
+				return t.editFile(ctrl, func(src string) (string, error) {
+					return inRegion(src, head, func(r string) (string, error) {
+						if !strings.Contains(r, ".SendRedirect(") || strings.Count(r, "this.servletContextPath, ") != 1 {
+							return "", fmt.Errorf("%w: %s does not redirect under the context path", errNotApplicable, method)
+						}
+						return strings.Replace(r, "this.servletContextPath, ", `"", `, 1), nil
 					})
 				})
 			}},

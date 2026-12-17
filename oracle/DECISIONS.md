@@ -1629,3 +1629,22 @@ references, `150px`, `4000px` and `1px` pass; `100em`, `100PX`,
 change. `TestRandomIdShapeIsNotLearnt` still passes unchanged.
 `TestFixedPartsAreNamedInTheReport`. Noise derived before this change
 lacks `fixed` and judges such words as before: derive it again.
+
+**Measured for D55 and D56, 17 December 2026** (commit 9ca07112, clean
+checkout). cv 5374: `make oracle-test` every package ok;
+`oracle-selftest` PASS (the stock JVM 26 of 26 with its identity, the
+negative control caught); the review rerun's reference with selfcheck
+562 checks, 0 missed; every fixture control and every T2 stand as
+expected; 35 of the 36 T6 variants as expected, including
+`unmodified-copy` 26 of 26. The 36th, `rollback-no-transactional`,
+ended in error (13 passed, 12 failed, 1 error) where cv 5203 had it
+fail (13/13/0): its `concurrent-held` case lost the state read's
+connection ("state: conn closed") after about 125 s. The same variant,
+same reference and same jars replayed by an oracle built from a6e70adb's
+sources (before D55 and D56, cv 5583) ends identically, as does a second
+run on 9ca07112 (cv 5581), so the change is not the cause; the load
+average was 50 to 94. The variant is still detected, by its 12 failing
+cases, and the error is reported, not hidden. The PetClinic REST replay
+was not rerun: the ten statement forms it set aside are all still
+housekeeping, and its only varying words are random session ids, which
+D56 leaves as they were.

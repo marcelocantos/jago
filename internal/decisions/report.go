@@ -105,7 +105,8 @@ func requestServedBy(request, op string, contextPaths []string) bool {
 	}
 	ctxs := append([]string{""}, contextPaths...)
 	cm, cp, ok := strings.Cut(strings.TrimSpace(request), " ")
-	if !ok || !strings.EqualFold(cm, method) {
+	// The method "*" is a handler that answers every method.
+	if !ok || (method != "*" && !strings.EqualFold(cm, method)) {
 		return false
 	}
 	cp, _, _ = strings.Cut(cp, "?")

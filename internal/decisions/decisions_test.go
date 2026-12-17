@@ -265,6 +265,7 @@ func TestParticipantAssertionNeedsAMeasurementOfTheParticipantAbsent(t *testing.
 	untied, untiedSum := write("untied.json", `{`+meas(id, `"thing"`)+`"result":"fail","passed":2,"failed":1,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"},{"case":"neg","operation":"GET /ctx/x/-1","result":"fail","differences":[{"channel":"sql","step":"1:neg"}]}]}`)
 	outside, outsideSum := write("outside.json", `{`+meas(id, `"thing"`)+`"result":"fail","passed":2,"failed":1,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"},{"case":"b","operation":"GET /ctx/x/7","result":"pass"},{"case":"health","operation":"GET /ctx/x","result":"fail","differences":[{"channel":"http","step":"3:health","request":"GET /ctx/actuator/health"}]}]}`)
 	aborts, abortsSum := write("aborts.json", `{`+meas(id, `"thing"`)+`"result":"error","passed":0,"failed":0,"errors":1,"cases":[]}`)
+	root, rootSum := write("root.json", `{`+meas(id, `"thing"`)+`"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"root","operation":"GET /ctx/","result":"pass"}]}`)
 	bare, bareSum := write("bare.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"a","operation":"POST /ctx/x","result":"pass"}]}`)
 
 	cases := []struct {
@@ -284,6 +285,7 @@ func TestParticipantAssertionNeedsAMeasurementOfTheParticipantAbsent(t *testing.
 		{"a difference not tied to a request counts", &Measurement{Report: untied, ReportSHA256: untiedSum}, []string{"POST /x", "GET /x/{id}"}, "not tied to a request"},
 		{"a difference at a request no converted operation serves does not", &Measurement{Report: outside, ReportSHA256: outsideSum}, []string{"POST /x", "GET /x/{id}"}, ""},
 		{"the JVM did not start without it", &Measurement{Report: aborts, ReportSHA256: abortsSum}, []string{"POST /x"}, "differences or errors"},
+		{"an operation that answers every method is covered by a case on one of them", &Measurement{Report: root, ReportSHA256: rootSum}, []string{"* /"}, ""},
 		{"an operation the suite does not exercise", &Measurement{Report: good, ReportSHA256: goodSum}, []string{"DELETE /x/{id}"}, "no passed case for DELETE /x/{id}"},
 	}
 	for _, c := range cases {

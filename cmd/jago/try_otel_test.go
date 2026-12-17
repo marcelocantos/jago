@@ -4,6 +4,7 @@
 package main
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -46,6 +47,32 @@ import org.springframework.context.annotation.Bean;
 	rep, err := assess(tryOptions{Path: jar})
 	t.Log("\n" + renderTry(rep))
 	checkUnconfirmed(t, rep, err, "unsupported provider logging.PublicLogging")
+	// The starter's providers that only decorate clients, data sources,
+	// aspects, meters and the SDK do not touch the application's routes.
+	// The providers that register a servlet or reactive web filter do,
+	// so they stay refused by name until that effect is modeled.
+	const pkg = "io.opentelemetry.instrumentation.spring.autoconfigure.internal.instrumentation."
+	routing := map[string]bool{
+		pkg + "webmvc.SpringWebMvc5InstrumentationAutoConfiguration":  true,
+		pkg + "webmvc.SpringWebMvc6InstrumentationAutoConfiguration":  true,
+		pkg + "webflux.SpringWebfluxInstrumentationAutoConfiguration": true,
+	}
+	named := map[string]bool{}
+	for _, m := range regexp.MustCompile(`unsupported provider (\S+)`).FindAllStringSubmatch(rep.Diagnostic, -1) {
+		provider := strings.TrimRight(m[1], ";,.)")
+		named[provider] = true
+		if strings.HasPrefix(provider, "io.opentelemetry.") && !routing[provider] {
+			t.Errorf("non-routing starter provider still refused: %s", provider)
+		}
+	}
+	for provider := range routing {
+		if !named[provider] {
+			t.Errorf("provider that registers a web filter was admitted: %s", provider)
+		}
+	}
+	if !named["logging.PublicLogging"] {
+		t.Error("the planted unknown provider was admitted")
+	}
 	if !strings.Contains(rep.Diagnostic, "opentelemetry-spring-boot-autoconfigure-2.33.0.jar!") ||
 		len(rep.Operations) != 1 || rep.Operations[0].Name != "GET /telemetry" {
 		t.Fatal("the report did not retain the OpenTelemetry ownership evidence")

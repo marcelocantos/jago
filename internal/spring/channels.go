@@ -181,7 +181,7 @@ func (c *registrationChannels) classpathMetadata() []string {
 					class = c.springProviderClass(class)
 				}
 				if !c.modeledProvider(class, file.Jar) {
-					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider)
+					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider+c.providerRefusal(class, file.Jar))
 				}
 			}
 		}
@@ -303,7 +303,25 @@ func (c *registrationChannels) modeledProvider(class, jar string) bool {
 	}
 	// These library providers register their own metrics, annotations
 	// and actuator facilities. They do not scan application controllers.
-	return entry.Origin == jar && slices.Contains(resilienceProviders, class)
+	if entry.Origin == jar && slices.Contains(resilienceProviders, class) {
+		return true
+	}
+	// A telemetry or similar library that decorates clients, data
+	// sources and meters is admitted per provider, when its code is
+	// proven to leave the application's routes alone.
+	return entry.Origin == jar && c.cat.IsRouteChecked(family) && c.routeEffect(class, jar) == ""
+}
+
+// providerRefusal says why a route-checked provider was refused.
+func (c *registrationChannels) providerRefusal(class, jar string) string {
+	entry := c.ix.App.Classes[class]
+	if entry == nil || entry.Origin != jar || !c.cat.IsRouteChecked(c.cat.FrameworkOf(class)) {
+		return ""
+	}
+	if effect := c.routeEffect(class, jar); effect != "" {
+		return " (reaches " + strings.ReplaceAll(effect, "/", ".") + ", which can change the application's routes)"
+	}
+	return ""
 }
 
 var resilienceProviders = []string{

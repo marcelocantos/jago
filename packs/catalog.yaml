@@ -59,6 +59,16 @@ self_contained:
   - openapi
   - jmx
 
+# Families whose Spring auto-configuration providers jago try admits
+# one at a time. A provider is admitted only when its own class, the
+# classes of its jar it reaches and their supertypes name no servlet
+# filter, mapping, handler, interceptor or error-dispatch type
+# (internal/spring/provider_routes.go). One that does stays refused by
+# name. This is not self_contained: the family's behaviour stays in
+# every operation's closure.
+route_checked:
+  - opentelemetry
+
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not
 # listed here is still reported, as "unclassified".

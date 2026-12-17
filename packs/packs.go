@@ -80,6 +80,24 @@ type Catalog struct {
 	// endpoints: a bean method whose product type belongs to one is not
 	// cross-cutting for the application's operations.
 	SelfContained []string `yaml:"self_contained"`
+	// RouteChecked lists framework families whose auto-configuration
+	// providers are admitted one by one, each only when its own code is
+	// proven not to add a filter, mapping, handler or error dispatch to
+	// the application's routes. Unlike SelfContained it does not change
+	// any operation's closure; it only decides which metadata
+	// registrations the try report refuses by name.
+	RouteChecked []string `yaml:"route_checked"`
+}
+
+// IsRouteChecked reports whether a family's providers are admitted
+// when their code is proven not to touch routes.
+func (c *Catalog) IsRouteChecked(family string) bool {
+	for _, f := range c.RouteChecked {
+		if f == family {
+			return true
+		}
+	}
+	return false
 }
 
 // IsSelfContained reports whether a framework family serves only its

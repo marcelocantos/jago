@@ -8,28 +8,28 @@
       "index": 0,
       "kind": "request",
       "name": "vet-1",
-      "seqStart": 19,
-      "seqEnd": 27,
-      "start": "2026-12-17T06:36:57.093872Z",
-      "end": "2026-12-17T06:36:57.32254Z"
+      "seqStart": 20,
+      "seqEnd": 28,
+      "start": "2026-12-17T07:55:50.067955Z",
+      "end": "2026-12-17T07:55:50.505376Z"
     },
     {
       "index": 1,
       "kind": "request",
       "name": "vet-2",
-      "seqStart": 27,
-      "seqEnd": 34,
-      "start": "2026-12-17T06:36:57.32254Z",
-      "end": "2026-12-17T06:36:57.399955Z"
+      "seqStart": 28,
+      "seqEnd": 35,
+      "start": "2026-12-17T07:55:50.505376Z",
+      "end": "2026-12-17T07:55:50.647037Z"
     },
     {
       "index": 2,
       "kind": "request",
       "name": "vet-3",
-      "seqStart": 34,
-      "seqEnd": 41,
-      "start": "2026-12-17T06:36:57.399955Z",
-      "end": "2026-12-17T06:36:57.984054Z"
+      "seqStart": 35,
+      "seqEnd": 42,
+      "start": "2026-12-17T07:55:50.647037Z",
+      "end": "2026-12-17T07:55:51.311953Z"
     }
   ],
   "http": [
@@ -48,7 +48,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/json",
-        "Date": "Thu, 17 Dec 2026 06:36:57 GMT",
+        "Date": "Thu, 17 Dec 2026 07:55:50 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -65,8 +65,8 @@
           "specialties": []
         }
       },
-      "sent": "2026-12-17T06:36:57.093898Z",
-      "received": "2026-12-17T06:36:57.322494Z"
+      "sent": "2026-12-17T07:55:50.06801Z",
+      "received": "2026-12-17T07:55:50.505332Z"
     },
     {
       "step": 1,
@@ -83,7 +83,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/json",
-        "Date": "Thu, 17 Dec 2026 06:36:57 GMT",
+        "Date": "Thu, 17 Dec 2026 07:55:50 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -105,8 +105,8 @@
           ]
         }
       },
-      "sent": "2026-12-17T06:36:57.322555Z",
-      "received": "2026-12-17T06:36:57.399922Z"
+      "sent": "2026-12-17T07:55:50.505384Z",
+      "received": "2026-12-17T07:55:50.646994Z"
     },
     {
       "step": 2,
@@ -123,7 +123,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/json",
-        "Date": "Thu, 17 Dec 2026 06:36:57 GMT",
+        "Date": "Thu, 17 Dec 2026 07:55:50 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -149,13 +149,13 @@
           ]
         }
       },
-      "sent": "2026-12-17T06:36:57.399961Z",
-      "received": "2026-12-17T06:36:57.475276Z"
+      "sent": "2026-12-17T07:55:50.647047Z",
+      "received": "2026-12-17T07:55:50.782823Z"
     }
   ],
   "sql": [
     {
-      "seq": 6,
+      "seq": 13,
       "step": -1,
       "conn": 1,
       "tx": 1,
@@ -165,10 +165,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:55.615099Z"
+      "at": "2026-12-17T07:55:46.033095Z"
     },
     {
-      "seq": 20,
+      "seq": 21,
       "step": 0,
       "conn": 1,
       "tx": 2,
@@ -181,10 +181,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.171476Z"
+      "at": "2026-12-17T07:55:50.187773Z"
     },
     {
-      "seq": 21,
+      "seq": 22,
       "step": 0,
       "conn": 1,
       "tx": 3,
@@ -197,10 +197,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.174165Z"
+      "at": "2026-12-17T07:55:50.195245Z"
     },
     {
-      "seq": 22,
+      "seq": 23,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -210,10 +210,10 @@
         "BEGIN"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:57.290424Z"
+      "at": "2026-12-17T07:55:50.381703Z"
     },
     {
-      "seq": 23,
+      "seq": 24,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -226,10 +226,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.290437Z"
+      "at": "2026-12-17T07:55:50.381714Z"
     },
     {
-      "seq": 24,
+      "seq": 25,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -239,10 +239,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.292431Z"
+      "at": "2026-12-17T07:55:50.385686Z"
     },
     {
-      "seq": 25,
+      "seq": 26,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -254,10 +254,10 @@
       "tags": [
         "SELECT 0"
       ],
-      "at": "2026-12-17T06:36:57.29366Z"
+      "at": "2026-12-17T07:55:50.388494Z"
     },
     {
-      "seq": 26,
+      "seq": 27,
       "step": 0,
       "conn": 1,
       "tx": 4,
@@ -267,10 +267,10 @@
         "COMMIT"
       ],
       "name": "S_1",
-      "at": "2026-12-17T06:36:57.295158Z"
+      "at": "2026-12-17T07:55:50.39165Z"
     },
     {
-      "seq": 27,
+      "seq": 28,
       "step": 1,
       "conn": 1,
       "tx": 5,
@@ -283,10 +283,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.323429Z"
+      "at": "2026-12-17T07:55:50.506569Z"
     },
     {
-      "seq": 28,
+      "seq": 29,
       "step": 1,
       "conn": 1,
       "tx": 6,
@@ -299,10 +299,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.324532Z"
+      "at": "2026-12-17T07:55:50.507993Z"
     },
     {
-      "seq": 29,
+      "seq": 30,
       "step": 1,
       "conn": 1,
       "tx": 7,
@@ -312,10 +312,10 @@
         "BEGIN"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:57.39575Z"
+      "at": "2026-12-17T07:55:50.639674Z"
     },
     {
-      "seq": 30,
+      "seq": 31,
       "step": 1,
       "conn": 1,
       "tx": 7,
@@ -328,10 +328,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.395757Z"
+      "at": "2026-12-17T07:55:50.639698Z"
     },
     {
-      "seq": 31,
+      "seq": 32,
       "step": 1,
       "conn": 1,
       "tx": 7,
@@ -341,10 +341,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.396607Z"
+      "at": "2026-12-17T07:55:50.641165Z"
     },
     {
-      "seq": 32,
+      "seq": 33,
       "step": 1,
       "conn": 1,
       "tx": 7,
@@ -357,10 +357,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.397188Z"
+      "at": "2026-12-17T07:55:50.642059Z"
     },
     {
-      "seq": 33,
+      "seq": 34,
       "step": 1,
       "conn": 1,
       "tx": 7,
@@ -370,10 +370,10 @@
         "COMMIT"
       ],
       "name": "S_1",
-      "at": "2026-12-17T06:36:57.397912Z"
+      "at": "2026-12-17T07:55:50.643643Z"
     },
     {
-      "seq": 34,
+      "seq": 35,
       "step": 2,
       "conn": 1,
       "tx": 8,
@@ -386,10 +386,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.400666Z"
+      "at": "2026-12-17T07:55:50.648827Z"
     },
     {
-      "seq": 35,
+      "seq": 36,
       "step": 2,
       "conn": 1,
       "tx": 9,
@@ -402,10 +402,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.401665Z"
+      "at": "2026-12-17T07:55:50.66073Z"
     },
     {
-      "seq": 36,
+      "seq": 37,
       "step": 2,
       "conn": 1,
       "tx": 10,
@@ -415,10 +415,10 @@
         "BEGIN"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:57.472197Z"
+      "at": "2026-12-17T07:55:50.776167Z"
     },
     {
-      "seq": 37,
+      "seq": 38,
       "step": 2,
       "conn": 1,
       "tx": 10,
@@ -431,10 +431,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:57.472203Z"
+      "at": "2026-12-17T07:55:50.776186Z"
     },
     {
-      "seq": 38,
+      "seq": 39,
       "step": 2,
       "conn": 1,
       "tx": 10,
@@ -444,10 +444,10 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:36:57.472993Z"
+      "at": "2026-12-17T07:55:50.777596Z"
     },
     {
-      "seq": 39,
+      "seq": 40,
       "step": 2,
       "conn": 1,
       "tx": 10,
@@ -460,10 +460,10 @@
         "SELECT 2"
       ],
       "rows": 2,
-      "at": "2026-12-17T06:36:57.473592Z"
+      "at": "2026-12-17T07:55:50.779067Z"
     },
     {
-      "seq": 40,
+      "seq": 41,
       "step": 2,
       "conn": 1,
       "tx": 10,
@@ -473,7 +473,7 @@
         "COMMIT"
       ],
       "name": "S_1",
-      "at": "2026-12-17T06:36:57.474118Z"
+      "at": "2026-12-17T07:55:50.780323Z"
     }
   ],
   "tx": [
@@ -485,7 +485,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        6
+        13
       ]
     },
     {
@@ -496,7 +496,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        20
+        21
       ]
     },
     {
@@ -507,7 +507,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        21
+        22
       ]
     },
     {
@@ -518,11 +518,11 @@
       "readOnly": true,
       "outcome": "commit",
       "statements": [
-        22,
         23,
         24,
         25,
-        26
+        26,
+        27
       ]
     },
     {
@@ -533,7 +533,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        27
+        28
       ]
     },
     {
@@ -544,7 +544,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        28
+        29
       ]
     },
     {
@@ -555,11 +555,11 @@
       "readOnly": true,
       "outcome": "commit",
       "statements": [
-        29,
         30,
         31,
         32,
-        33
+        33,
+        34
       ]
     },
     {
@@ -570,7 +570,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        34
+        35
       ]
     },
     {
@@ -581,7 +581,7 @@
       "isolation": "read committed",
       "outcome": "commit",
       "statements": [
-        35
+        36
       ]
     },
     {
@@ -592,11 +592,11 @@
       "readOnly": true,
       "outcome": "commit",
       "statements": [
-        36,
         37,
         38,
         39,
-        40
+        40,
+        41
       ]
     }
   ],
@@ -1026,7 +1026,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.445454Z"
+      "at": "2026-12-17T07:55:45.379455Z"
     },
     {
       "seq": 2,
@@ -1039,7 +1039,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.449858Z"
+      "at": "2026-12-17T07:55:45.388837Z"
     },
     {
       "seq": 3,
@@ -1052,7 +1052,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:36:55.450368Z"
+      "at": "2026-12-17T07:55:45.390066Z"
     },
     {
       "seq": 4,
@@ -1065,7 +1065,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.567061Z"
+      "at": "2026-12-17T07:55:45.535617Z"
     },
     {
       "seq": 5,
@@ -1078,75 +1078,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.609591Z"
+      "at": "2026-12-17T07:55:45.588479Z"
     },
     {
-      "seq": 7,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "select version()",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:36:55.623642Z"
-    },
-    {
-      "seq": 8,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "select current_schema()",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:36:55.630956Z"
-    },
-    {
-      "seq": 9,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "select current_catalog",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:36:55.632797Z"
-    },
-    {
-      "seq": 10,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:36:55.633738Z"
-    },
-    {
-      "seq": 11,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
-      "tags": [
-        "SHOW"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:36:55.636277Z"
-    },
-    {
-      "seq": 12,
+      "seq": 6,
       "step": -1,
       "conn": 4,
       "tx": 0,
@@ -1156,10 +1091,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.653377Z"
+      "at": "2026-12-17T07:55:45.647541Z"
     },
     {
-      "seq": 13,
+      "seq": 7,
       "step": -1,
       "conn": 5,
       "tx": 0,
@@ -1169,10 +1104,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.700958Z"
+      "at": "2026-12-17T07:55:45.704232Z"
     },
     {
-      "seq": 14,
+      "seq": 8,
       "step": -1,
       "conn": 6,
       "tx": 0,
@@ -1182,10 +1117,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.746299Z"
+      "at": "2026-12-17T07:55:45.768986Z"
     },
     {
-      "seq": 15,
+      "seq": 9,
       "step": -1,
       "conn": 7,
       "tx": 0,
@@ -1195,10 +1130,10 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.793537Z"
+      "at": "2026-12-17T07:55:45.836127Z"
     },
     {
-      "seq": 16,
+      "seq": 10,
       "step": -1,
       "conn": 8,
       "tx": 0,
@@ -1208,10 +1143,23 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.838436Z"
+      "at": "2026-12-17T07:55:45.892522Z"
     },
     {
-      "seq": 17,
+      "seq": 11,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "",
+      "tags": [
+        ""
+      ],
+      "simple": true,
+      "at": "2026-12-17T07:55:46.014861Z"
+    },
+    {
+      "seq": 12,
       "step": -1,
       "conn": 9,
       "tx": 0,
@@ -1221,10 +1169,23 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.887247Z"
+      "at": "2026-12-17T07:55:46.024393Z"
     },
     {
-      "seq": 18,
+      "seq": 14,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select version()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:55:46.101615Z"
+    },
+    {
+      "seq": 15,
       "step": -1,
       "conn": 10,
       "tx": 0,
@@ -1234,10 +1195,62 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:55.929895Z"
+      "at": "2026-12-17T07:55:46.106531Z"
+    },
+    {
+      "seq": 16,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_schema()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:55:46.252304Z"
+    },
+    {
+      "seq": 17,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_catalog",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:55:46.253291Z"
+    },
+    {
+      "seq": 18,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:55:46.255494Z"
     },
     {
       "seq": 19,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:55:46.257351Z"
+    },
+    {
+      "seq": 20,
       "step": 0,
       "conn": 1,
       "tx": 0,
@@ -1247,7 +1260,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:36:57.168532Z"
+      "at": "2026-12-17T07:55:50.145263Z"
     }
   ],
   "sessions": [
@@ -1333,12 +1346,12 @@
     }
   ],
   "log": "logs/vet-get-ok.log",
-  "started": "2026-12-17T06:36:54.320429Z",
-  "dumped": "2026-12-17T06:36:58.010979Z",
+  "started": "2026-12-17T07:55:41.496849Z",
+  "dumped": "2026-12-17T07:55:51.405409Z",
   "clock": {
-    "service": "host: listener pid [56685] is in the implementation's process group",
-    "dbOffsetNs": 14833,
-    "dbUncertaintyNs": 150166,
+    "service": "host: listener pid [60396] is in the implementation's process group",
+    "dbOffsetNs": -5677,
+    "dbUncertaintyNs": 225677,
     "dbSamples": 10
   }
 }

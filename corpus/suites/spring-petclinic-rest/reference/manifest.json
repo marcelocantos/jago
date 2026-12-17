@@ -2,7 +2,7 @@
   "tool": "jago-oracle 0.1.0",
   "suite": "petclinic",
   "stand": "petclinic-jvm",
-  "created": "2026-12-17T06:31:42Z",
+  "created": "2026-12-17T07:49:22Z",
   "cases": [
     "owner-create",
     "owner-create-readback",
@@ -96,6 +96,27 @@
     "root-redirect-fail",
     "owners-list-ok",
     "owner-visit-roles",
-    "user-add-duplicate"
+    "user-add-duplicate",
+    "negative-id-owner-update",
+    "negative-id-owner-delete",
+    "negative-id-owner-pet-add",
+    "negative-id-owner-pet-get",
+    "negative-id-owner-pet-update",
+    "negative-id-owner-visit-add",
+    "negative-id-pet-get",
+    "negative-id-pet-update",
+    "negative-id-pet-delete",
+    "negative-id-pettype-get",
+    "negative-id-pettype-update",
+    "negative-id-pettype-delete",
+    "negative-id-specialty-get",
+    "negative-id-specialty-update",
+    "negative-id-specialty-delete",
+    "negative-id-vet-get",
+    "negative-id-vet-update",
+    "negative-id-vet-delete",
+    "negative-id-visit-get",
+    "negative-id-visit-update",
+    "negative-id-visit-delete"
   ]
 }

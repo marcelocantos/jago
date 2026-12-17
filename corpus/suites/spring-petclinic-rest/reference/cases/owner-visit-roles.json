@@ -10,8 +10,8 @@
       "name": "vet-role",
       "seqStart": 19,
       "seqEnd": 22,
-      "start": "2026-12-17T06:37:48.804436Z",
-      "end": "2026-12-17T06:37:49.038407Z"
+      "start": "2026-12-17T07:57:16.878264Z",
+      "end": "2026-12-17T07:57:17.12236Z"
     },
     {
       "index": 1,
@@ -19,8 +19,8 @@
       "name": "no-roles",
       "seqStart": 22,
       "seqEnd": 24,
-      "start": "2026-12-17T06:37:49.038407Z",
-      "end": "2026-12-17T06:37:49.112448Z"
+      "start": "2026-12-17T07:57:17.12236Z",
+      "end": "2026-12-17T07:57:17.19815Z"
     },
     {
       "index": 2,
@@ -28,8 +28,8 @@
       "name": "no-auth",
       "seqStart": 24,
       "seqEnd": 24,
-      "start": "2026-12-17T06:37:49.112448Z",
-      "end": "2026-12-17T06:37:49.114699Z"
+      "start": "2026-12-17T07:57:17.19815Z",
+      "end": "2026-12-17T07:57:17.200524Z"
     },
     {
       "index": 3,
@@ -37,8 +37,8 @@
       "name": "owner-role",
       "seqStart": 24,
       "seqEnd": 31,
-      "start": "2026-12-17T06:37:49.114699Z",
-      "end": "2026-12-17T06:37:49.232027Z"
+      "start": "2026-12-17T07:57:17.200524Z",
+      "end": "2026-12-17T07:57:17.32306Z"
     },
     {
       "index": 4,
@@ -46,8 +46,8 @@
       "name": "stored",
       "seqStart": 31,
       "seqEnd": 31,
-      "start": "2026-12-17T06:37:49.232027Z",
-      "end": "2026-12-17T06:37:49.74144Z"
+      "start": "2026-12-17T07:57:17.32306Z",
+      "end": "2026-12-17T07:57:17.834808Z"
     }
   ],
   "http": [
@@ -71,7 +71,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/problem+json",
-        "Date": "Thu, 17 Dec 2026 06:37:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:17 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
         "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
@@ -85,13 +85,13 @@
           "detail": "An unexpected error occurred while processing your request",
           "schemaValidationErrors": [],
           "status": 500,
-          "timestamp": "2026-12-17T06:37:49.022622Z",
+          "timestamp": "2026-12-17T07:57:17.103522Z",
           "title": "AuthorizationDeniedException",
-          "type": "http://127.0.0.1:53221/petclinic/api/owners/1/pets/1/visits"
+          "type": "http://127.0.0.1:63487/petclinic/api/owners/1/pets/1/visits"
         }
       },
-      "sent": "2026-12-17T06:37:48.804528Z",
-      "received": "2026-12-17T06:37:49.038373Z"
+      "sent": "2026-12-17T07:57:16.878333Z",
+      "received": "2026-12-17T07:57:17.122291Z"
     },
     {
       "step": 1,
@@ -113,10 +113,10 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:17 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
-        "Set-Cookie": "JSESSIONID=5EEC971B3DFDF2AB31BDF27E90F3AD93; Path=/petclinic; HttpOnly",
+        "Set-Cookie": "JSESSIONID=2075D5E67052D819703E711FF6255CF1; Path=/petclinic; HttpOnly",
         "Www-Authenticate": "Basic realm=\"Realm\", charset=\"UTF-8\"",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -125,8 +125,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:49.038421Z",
-      "received": "2026-12-17T06:37:49.112436Z"
+      "sent": "2026-12-17T07:57:17.122401Z",
+      "received": "2026-12-17T07:57:17.19813Z"
     },
     {
       "step": 2,
@@ -147,10 +147,10 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:17 GMT",
         "Expires": "0",
         "Pragma": "no-cache",
-        "Set-Cookie": "JSESSIONID=E7A8454F86D9610CEF30E825CF45FAB0; Path=/petclinic; HttpOnly",
+        "Set-Cookie": "JSESSIONID=BE88FF0EBF4412E0F4037202CF407E6F; Path=/petclinic; HttpOnly",
         "Www-Authenticate": "Basic realm=\"Realm\", charset=\"UTF-8\"",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
@@ -159,8 +159,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:49.112492Z",
-      "received": "2026-12-17T06:37:49.114688Z"
+      "sent": "2026-12-17T07:57:17.198178Z",
+      "received": "2026-12-17T07:57:17.200509Z"
     },
     {
       "step": 3,
@@ -182,7 +182,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Type": "application/json",
-        "Date": "Thu, 17 Dec 2026 06:37:49 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:17 GMT",
         "Expires": "0",
         "Location": "/petclinic/api/visits/5",
         "Pragma": "no-cache",
@@ -200,8 +200,8 @@
           "petId": 1
         }
       },
-      "sent": "2026-12-17T06:37:49.11472Z",
-      "received": "2026-12-17T06:37:49.232Z"
+      "sent": "2026-12-17T07:57:17.200554Z",
+      "received": "2026-12-17T07:57:17.323037Z"
     }
   ],
   "sql": [
@@ -216,7 +216,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.232961Z"
+      "at": "2026-12-17T07:57:15.187Z"
     },
     {
       "seq": 20,
@@ -232,7 +232,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:48.882492Z"
+      "at": "2026-12-17T07:57:16.957674Z"
     },
     {
       "seq": 21,
@@ -248,7 +248,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:48.886158Z"
+      "at": "2026-12-17T07:57:16.961408Z"
     },
     {
       "seq": 22,
@@ -264,7 +264,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:49.039663Z"
+      "at": "2026-12-17T07:57:17.123805Z"
     },
     {
       "seq": 23,
@@ -279,7 +279,7 @@
       "tags": [
         "SELECT 0"
       ],
-      "at": "2026-12-17T06:37:49.040657Z"
+      "at": "2026-12-17T07:57:17.124824Z"
     },
     {
       "seq": 24,
@@ -295,7 +295,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:49.115513Z"
+      "at": "2026-12-17T07:57:17.201557Z"
     },
     {
       "seq": 25,
@@ -311,7 +311,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:49.116255Z"
+      "at": "2026-12-17T07:57:17.202537Z"
     },
     {
       "seq": 26,
@@ -324,7 +324,7 @@
         "BEGIN"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:49.212744Z"
+      "at": "2026-12-17T07:57:17.301546Z"
     },
     {
       "seq": 29,
@@ -342,7 +342,7 @@
         "INSERT 0 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:49.221837Z"
+      "at": "2026-12-17T07:57:17.311224Z"
     },
     {
       "seq": 30,
@@ -355,7 +355,7 @@
         "COMMIT"
       ],
       "name": "S_1",
-      "at": "2026-12-17T06:37:49.224409Z"
+      "at": "2026-12-17T07:57:17.314082Z"
     }
   ],
   "tx": [
@@ -924,7 +924,7 @@
           "text:owner role visit"
         ]
       ],
-      "time": "2026-12-17T06:37:49.233956Z"
+      "time": "2026-12-17T07:57:17.324625Z"
     }
   ],
   "housekeeping": [
@@ -939,7 +939,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.056197Z"
+      "at": "2026-12-17T07:57:15.000158Z"
     },
     {
       "seq": 2,
@@ -952,7 +952,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.060702Z"
+      "at": "2026-12-17T07:57:15.00595Z"
     },
     {
       "seq": 3,
@@ -965,7 +965,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.060968Z"
+      "at": "2026-12-17T07:57:15.006835Z"
     },
     {
       "seq": 4,
@@ -978,7 +978,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.173067Z"
+      "at": "2026-12-17T07:57:15.126521Z"
     },
     {
       "seq": 5,
@@ -991,7 +991,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.21649Z"
+      "at": "2026-12-17T07:57:15.174415Z"
     },
     {
       "seq": 7,
@@ -1004,7 +1004,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.24102Z"
+      "at": "2026-12-17T07:57:15.197312Z"
     },
     {
       "seq": 8,
@@ -1017,7 +1017,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.248237Z"
+      "at": "2026-12-17T07:57:15.205805Z"
     },
     {
       "seq": 9,
@@ -1030,7 +1030,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.248555Z"
+      "at": "2026-12-17T07:57:15.20679Z"
     },
     {
       "seq": 10,
@@ -1043,7 +1043,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.248993Z"
+      "at": "2026-12-17T07:57:15.207665Z"
     },
     {
       "seq": 11,
@@ -1056,7 +1056,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:47.249739Z"
+      "at": "2026-12-17T07:57:15.209677Z"
     },
     {
       "seq": 12,
@@ -1069,7 +1069,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.255429Z"
+      "at": "2026-12-17T07:57:15.21745Z"
     },
     {
       "seq": 13,
@@ -1082,7 +1082,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.295814Z"
+      "at": "2026-12-17T07:57:15.266487Z"
     },
     {
       "seq": 14,
@@ -1095,7 +1095,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.334624Z"
+      "at": "2026-12-17T07:57:15.315779Z"
     },
     {
       "seq": 15,
@@ -1108,7 +1108,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.379519Z"
+      "at": "2026-12-17T07:57:15.361922Z"
     },
     {
       "seq": 16,
@@ -1121,7 +1121,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.418787Z"
+      "at": "2026-12-17T07:57:15.410658Z"
     },
     {
       "seq": 17,
@@ -1134,7 +1134,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.461099Z"
+      "at": "2026-12-17T07:57:15.459103Z"
     },
     {
       "seq": 18,
@@ -1147,7 +1147,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:47.503051Z"
+      "at": "2026-12-17T07:57:15.503963Z"
     },
     {
       "seq": 19,
@@ -1160,7 +1160,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:48.879437Z"
+      "at": "2026-12-17T07:57:16.954141Z"
     },
     {
       "seq": 27,
@@ -1176,7 +1176,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:49.212759Z"
+      "at": "2026-12-17T07:57:17.301562Z"
     },
     {
       "seq": 28,
@@ -1193,7 +1193,7 @@
         "SELECT 4"
       ],
       "rows": 4,
-      "at": "2026-12-17T06:37:49.217131Z"
+      "at": "2026-12-17T07:57:17.30503Z"
     }
   ],
   "sessions": [
@@ -1279,12 +1279,12 @@
     }
   ],
   "log": "logs/owner-visit-roles.log",
-  "started": "2026-12-17T06:37:45.804997Z",
-  "dumped": "2026-12-17T06:37:49.786231Z",
+  "started": "2026-12-17T07:57:13.705806Z",
+  "dumped": "2026-12-17T07:57:17.867574Z",
   "clock": {
-    "service": "host: listener pid [65094] is in the implementation's process group",
-    "dbOffsetNs": 9865,
-    "dbUncertaintyNs": 117135,
+    "service": "host: listener pid [79078] is in the implementation's process group",
+    "dbOffsetNs": -9468,
+    "dbUncertaintyNs": 99447,
     "dbSamples": 10
   }
 }

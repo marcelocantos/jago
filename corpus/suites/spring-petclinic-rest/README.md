@@ -150,14 +150,14 @@ pilot-jar` does the clone, the checkout, and that build.
 
 Noise from 3 runs, 0 unstable subtrees
 ([reference/noise.json](reference/noise.json)). `jago-oracle
-selfcheck` on that noise: 2025 checks, 79 missed, every one `tx leaf: no position outside the noise` (the 93-case recording of 17 December 2026; the 251-check figure belonged to the 17-case reference and is not comparable). Three fresh JVMs
+selfcheck` on that noise: 2508 checks, 100 missed, every one `tx leaf: no position outside the noise` (the 114-case recording of 17 December 2026; the 251-check figure belonged to the 17-case reference and is not comparable). Three fresh JVMs
 replayed against the reference:
 
 | Report | Result |
 |---|---|
-| [reports/replay-1.json](reports/replay-1.json) | PASS, 93 passed, 0 failed, 0 errors |
-| [reports/replay-2.json](reports/replay-2.json) | PASS, 93 passed, 0 failed, 0 errors |
-| [reports/replay-3.json](reports/replay-3.json) | PASS, 93 passed, 0 failed, 0 errors |
+| [reports/replay-1.json](reports/replay-1.json) | PASS, 114 passed, 0 failed, 0 errors |
+| [reports/replay-2.json](reports/replay-2.json) | PASS, 114 passed, 0 failed, 0 errors |
+| [reports/replay-3.json](reports/replay-3.json) | PASS, 114 passed, 0 failed, 0 errors |
 
 `sqlMode: exact` is set on the three recorded operations only. Every other case
 uses the suite default, `writes`.

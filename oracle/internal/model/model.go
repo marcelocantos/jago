@@ -72,6 +72,10 @@ type Exchange struct {
 	Status         int               `json:"status"`
 	Headers        map[string]string `json:"headers,omitempty"`
 	Body           Body              `json:"body"`
+	// BodySHA256 is the SHA-256 of the body's bytes as they came off the
+	// wire. Not compared: Body is, by value. It lets a check see bytes the
+	// value comparison cannot (whitespace, escapes, a trailing newline).
+	BodySHA256 string `json:"bodySHA256,omitempty"`
 	// TransportError is set when no HTTP answer came back, or the
 	// request was not sent because a value it needed was never captured.
 	TransportError string `json:"transportError,omitempty"`

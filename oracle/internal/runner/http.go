@@ -6,6 +6,7 @@ package runner
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -255,6 +256,9 @@ func (d *driver) do(ctx context.Context, r *suite.Request, step int, group strin
 	ex.Status = resp.StatusCode
 	ex.Headers = flatHeaders(resp.Header)
 	ex.Body = bodyOf(rb, resp.Header.Get("Content-Type"))
+	if len(rb) > 0 {
+		ex.BodySHA256 = fmt.Sprintf("%x", sha256.Sum256(rb))
+	}
 	for name, src := range r.Capture {
 		v, err := capture(ex, src)
 		if err != nil {

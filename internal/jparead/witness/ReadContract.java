@@ -12,6 +12,7 @@ import org.hibernate.jpa.event.spi.CallbackType;
 import org.hibernate.metamodel.mapping.BasicValuedModelPart;
 import org.springframework.aop.framework.Advised;
 import org.springframework.asm.*;
+import org.springframework.boot.context.properties.source.*;
 import org.springframework.cache.interceptor.CacheInterceptor;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -84,29 +85,43 @@ final class ReadContract {
         check(ctx.getBeansWithAnnotation(ControllerAdvice.class).isEmpty(),"unmodelled @ControllerAdvice");
     }
 
-    // Configuration is default-deny, as in the web pack's property table.
-    // A key that Boot's own configuration metadata binds (exactly, or as an
-    // entry of a map-valued property) must be one the read lane honours or
-    // has shown cannot change a converted answer, at the value it needs. A
-    // key no metadata binds is not read by Boot. Hibernate's merged settings
+    // Configuration is default-deny, as in the web pack's property table,
+    // and names are Boot's own: ConfigurationPropertySource.from is the view
+    // the binder reads, so an environment variable is matched to a property
+    // the way the binder matches it (SPRING_WEB_LOCALE_RESOLVER binds
+    // spring.web.locale-resolver), not by a spelling rule of ours. Every
+    // key the application supplies (files, profile files, the command line,
+    // SPRING_APPLICATION_JSON, any other enumerable source) must be one the
+    // read lane honours or has shown cannot change a converted answer, at
+    // the value it needs. A key outside every namespace Boot's metadata
+    // declares is accepted only when no application class can read
+    // properties itself (@Value, Environment, Binder, ...). In the process
+    // environment and system properties, which also carry unrelated
+    // variables, every key in a Boot namespace must bind an allowed
+    // property; the rest are not read. Hibernate's merged settings
     // (classpath hibernate.properties, system properties and
     // spring.jpa.properties) are checked the same way. Diagnostics name
-    // keys, never values.
+    // keys as written, never values.
     static String configuration(ApplicationContext ctx, SessionFactoryImplementor factory) throws Exception {
         var env=(org.springframework.core.env.ConfigurableEnvironment)ctx.getEnvironment();
-        var exact=new HashSet<String>();
-        var maps=new HashSet<String>();
+        var exact=new LinkedHashSet<ConfigurationPropertyName>();
+        var maps=new LinkedHashSet<ConfigurationPropertyName>();
+        var namespaces=new HashSet<String>();
         var resources=ctx.getClassLoader().getResources("META-INF/spring-configuration-metadata.json");
         while (resources.hasMoreElements()) {
             try (var in=resources.nextElement().openStream()) {
                 for (var p:JsonProperties.metadata(in)) {
-                    String name=uniform(String.valueOf(p.get("name")));
+                    var name=ConfigurationPropertyName.ofIfValid(String.valueOf(p.get("name")));
+                    if (name==null || name.getNumberOfElements()==0) continue;
                     exact.add(name);
+                    namespaces.add(name.getElement(0,ConfigurationPropertyName.Form.UNIFORM));
                     if (String.valueOf(p.get("type")).startsWith("java.util.Map<")) maps.add(name);
                 }
             }
         }
-        check(exact.contains("spring.datasource.url") && exact.contains("server.port"),"no Boot configuration metadata");
+        check(exact.contains(ConfigurationPropertyName.of("spring.datasource.url")) && exact.contains(ConfigurationPropertyName.of("server.port")),
+            "no Boot configuration metadata");
+        boolean reads=readsProperties();
         var unsupported=new TreeSet<String>();
         for (var source:env.getPropertySources()) {
             String kind=source.getClass().getName();
@@ -117,28 +132,53 @@ final class ReadContract {
                 unsupported.add("property source "+source.getName());
                 continue;
             }
-            boolean relaxed=source instanceof org.springframework.core.env.SystemEnvironmentPropertySource;
+            boolean system=source instanceof org.springframework.core.env.SystemEnvironmentPropertySource;
+            boolean jvm=source.getName().equals(org.springframework.core.env.StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+            if (system) {
+                // The binder's own view of the environment: for each name it
+                // could ask for, which variable answers. A variable in a Boot
+                // namespace that answers no allowed name is refused.
+                var view=(IterableConfigurationPropertySource)ConfigurationPropertySource.from(source);
+                var claims=new HashMap<String,List<ConfigurationPropertyName>>();
+                var asked=new LinkedHashSet<>(exact);
+                view.stream().forEach(asked::add);
+                for (var name:asked) {
+                    var property=view.getConfigurationProperty(name);
+                    if (property==null) continue;
+                    String key=originKey(property);
+                    if (key!=null) claims.computeIfAbsent(key,k->new ArrayList<>()).add(name);
+                }
+                for (var key:enumerable.getPropertyNames()) {
+                    String first=key.contains("_")?key.substring(0,key.indexOf('_')):key;
+                    if (!namespaces.contains(first.toLowerCase(Locale.ROOT).replace("-",""))) continue;
+                    var names=claims.getOrDefault(key,List.of());
+                    boolean ok=!names.isEmpty();
+                    for (var name:names) {
+                        var rule=rule(name,maps);
+                        if (rule==null || name.toString().startsWith("spring.jpa.properties.") || !rule.test(String.valueOf(enumerable.getProperty(key)))) ok=false;
+                    }
+                    if (!ok) unsupported.add(key);
+                }
+                continue;
+            }
             for (var key:enumerable.getPropertyNames()) {
-                // Name the key as it was written, so the owner can find it.
-                String written=(relaxed?key.replace('_','.'):key).toLowerCase(Locale.ROOT);
-                String name=uniform(written);
-                String bound=null;
-                if (exact.contains(name)) bound=name;
-                for (String map:maps) if (name.startsWith(map+".")) bound=map;
-                if (bound==null) continue;
-                String value=env.getProperty(key);
+                var name=ConfigurationPropertyName.adapt(key,'.');
+                String first=name.getNumberOfElements()==0?"":name.getElement(0,ConfigurationPropertyName.Form.UNIFORM);
                 boolean ok;
-                if (bound.equals("spring.jpa.properties") && !relaxed) {
+                if (!jvm && name.toString().startsWith("spring.jpa.properties.")) {
                     // An entry is a Hibernate setting under its own name.
                     var rule=HIBERNATE.get(key.substring(key.indexOf('.',key.indexOf("properties"))+1));
-                    ok=rule!=null && rule.test(value);
+                    ok=rule!=null && rule.test(env.getProperty(key));
+                } else if (!namespaces.contains(first)) {
+                    // Outside Boot: read only through placeholders in other
+                    // keys (judged by their resolved values), unless the
+                    // application reads properties itself.
+                    ok=jvm || !reads;
                 } else {
-                    var rule=PROPERTIES.get(bound);
-                    for (var entry:PROPERTIES.entrySet())
-                        if (rule==null && entry.getKey().endsWith(".") && name.startsWith(entry.getKey())) rule=entry.getValue();
-                    ok=rule!=null && rule.test(value);
+                    var rule=rule(name,maps);
+                    ok=rule!=null && rule.test(env.getProperty(key));
                 }
-                if (!ok) unsupported.add(written);
+                if (!ok) unsupported.add(key);
             }
         }
         var settings=factory.getServiceRegistry().requireService(org.hibernate.engine.config.spi.ConfigurationService.class).getSettings();
@@ -151,9 +191,46 @@ final class ReadContract {
         return unsupported.isEmpty()?"":"unsupported configuration: "+String.join(", ",unsupported);
     }
 
-    // The binder's comparison form: lower case, without dashes or indices.
-    static String uniform(String key) {
-        return key.toLowerCase(Locale.ROOT).replace("-","").replaceAll("\\[[^]]*]","");
+    // The allowed rule for a bound name: exact, an entry of a map-valued
+    // property, or under an allowed prefix ("spring.jackson.").
+    static java.util.function.Predicate<String> rule(ConfigurationPropertyName name,Set<ConfigurationPropertyName> maps) {
+        for (var entry:PROPERTIES.entrySet()) {
+            String key=entry.getKey();
+            if (key.endsWith(".")) {
+                if (ConfigurationPropertyName.of(key.substring(0,key.length()-1)).isAncestorOf(name)) return entry.getValue();
+            } else {
+                var allowed=ConfigurationPropertyName.of(key);
+                if (allowed.equals(name) || (maps.contains(allowed) && allowed.isAncestorOf(name))) return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    // The environment variable a bound property came from.
+    static String originKey(ConfigurationProperty property) throws Exception {
+        var origin=property.getOrigin();
+        if (origin instanceof org.springframework.boot.origin.PropertySourceOrigin p) return p.getPropertyName();
+        if (origin!=null) for (String getter:List.of("getProperty","getPropertyName")) {
+            try { return String.valueOf(origin.getClass().getMethod(getter).invoke(origin)); }
+            catch (NoSuchMethodException e) { /* next */ }
+        }
+        throw new UnsupportedOperationException("unknown property origin "+(origin==null?"null":origin.getClass().getName()));
+    }
+
+    // Whether any application class can read configuration itself.
+    static boolean readsProperties() throws Exception {
+        var markers=List.of("org/springframework/beans/factory/annotation/Value","org/springframework/core/env/Environment",
+            "org/springframework/core/env/PropertyResolver","org/springframework/boot/context/properties/ConfigurationProperties",
+            "org/springframework/boot/context/properties/bind/Binder","org/springframework/context/EnvironmentAware",
+            "org/springframework/core/env/PropertySource");
+        try (var jar=new java.util.jar.JarFile(System.getProperty("app.jar"))) {
+            for (var e:Collections.list(jar.entries())) {
+                if (!e.getName().startsWith("BOOT-INF/classes/") || !e.getName().endsWith(".class")) continue;
+                String text=new String(jar.getInputStream(e).readAllBytes(),java.nio.charset.StandardCharsets.ISO_8859_1);
+                for (String m:markers) if (text.contains(m)) return true;
+            }
+        }
+        return false;
     }
 
     static java.util.function.Predicate<String> is(String value) { return value::equals; }
@@ -171,6 +248,9 @@ final class ReadContract {
         Map.entry("server.servlet.contextpath",is("")),Map.entry("spring.mvc.servlet.path",is("/")),
         // The profile is recorded and matched against the generated binary's.
         Map.entry("spring.profiles.active",ANY),
+        // Boot's own applicationInfo source: the process id and the jar's
+        // version, which Boot writes only into log lines.
+        Map.entry("spring.application.pid",ANY),Map.entry("spring.application.version",ANY),
         // Start-up work outside any request: off, so nothing it would do differs.
         Map.entry("spring.sql.init.mode",is("never")),Map.entry("spring.sql.init.schemalocations",ANY),Map.entry("spring.sql.init.datalocations",ANY),
         Map.entry("spring.docker.compose.enabled",is("false")),

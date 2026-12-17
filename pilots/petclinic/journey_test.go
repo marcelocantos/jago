@@ -63,6 +63,9 @@ func variant(t *testing.T, out, dir string, f fault) string {
 	if strings.HasPrefix(f.name, "graph") {
 		file = "rt/jpa/graph.go"
 	}
+	if f.name == "hexcase" {
+		file = "rt/jpa/json.go"
+	}
 	data, err := os.ReadFile("../../" + file)
 	if err != nil {
 		t.Fatal(err)
@@ -560,10 +563,23 @@ func TestRefuseUnsupported(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(work, "hibernate.properties"), []byte("hibernate.order_by.default_null_ordering=first\n"), 0600); err != nil {
 			t.Fatal(err)
 		}
-		run(t, "", []string{"SPRING_DATA_WEB_PAGEABLE_DEFAULTPAGESIZE=5"}, 0, "../../internal/jparead/witness/run.sh", work, jar,
-			"--spring.profiles.active=postgres", "--spring.web.locale=fr", "--spring.web.locale-resolver=fixed")
+		// Boot's documented spellings: environment variables with an
+		// underscore for every dot and dash, SPRING_APPLICATION_JSON, a
+		// profile file in the working directory, and a key under a Boot
+		// namespace that no metadata declares.
+		profile := "spring.web.locale=fr\nspring.jago.undeclared=1\n"
+		if err := os.WriteFile(filepath.Join(work, "application-jagotest.properties"), []byte(profile), 0600); err != nil {
+			t.Fatal(err)
+		}
+		env := []string{"SPRING_DATA_WEB_PAGEABLE_DEFAULT_PAGE_SIZE=5", "SPRING_WEB_LOCALE_RESOLVER=fixed", "SPRING_JPA_HIBERNATE_DDL_AUTO=create",
+			`SPRING_APPLICATION_JSON={"spring":{"mvc":{"log-request-details":true}}}`}
+		run(t, "", env, 0, "../../internal/jparead/witness/run.sh", work, jar,
+			"--spring.profiles.active=postgres,jagotest", "--spring.web.locale-resolver=fixed")
 		why := run(t, "", nil, 1, cli, "jpa-read", "-witness", filepath.Join(work, "mapping.json"), "-paths", "/vets", "-out", filepath.Join(work, "out"), jar)
-		for _, key := range []string{"hibernate.order_by.default_null_ordering", "spring.web.locale,", "spring.web.locale-resolver", "spring.data.web.pageable.defaultpagesize"} {
+		t.Log(why)
+		for _, key := range []string{"hibernate.order_by.default_null_ordering", "spring.web.locale,", "spring.web.locale-resolver",
+			"SPRING_DATA_WEB_PAGEABLE_DEFAULT_PAGE_SIZE", "SPRING_WEB_LOCALE_RESOLVER", "SPRING_JPA_HIBERNATE_DDL_AUTO", "SPRING_APPLICATION_JSON",
+			"spring.mvc.log-request-details", "spring.jago.undeclared"} {
 			if !strings.Contains(why, key) {
 				t.Errorf("%s not refused: %s", key, why)
 			}
@@ -929,9 +945,9 @@ func errorJourney(t *testing.T, work, jar, good, oracle, name string) {
 
 // The oracle compares JSON bodies as values, so it cannot see the bytes
 // Jackson chose: whitespace, a trailing newline, or which characters it
-// escaped. Content-Length can. Record the escape-heavy case on both stands
-// and require the same length for every JSON answer, then show a body one
-// byte longer is caught.
+// escaped. The recording keeps a SHA-256 of each body's bytes. Record the
+// escape-heavy case on both stands and require the same bytes for every
+// JSON answer, then show a body one byte longer is caught.
 func bytesJourney(t *testing.T, work, jar, out, good, oracle string) {
 	raw, err := os.ReadFile(filepath.Join(work, "suite.yaml"))
 	var fixture struct {
@@ -947,14 +963,15 @@ func bytesJourney(t *testing.T, work, jar, out, good, oracle string) {
 	if err != nil || len(fixture.Cases) != 1 || os.WriteFile(suite, data, 0600) != nil {
 		t.Fatal("no json-bytes case")
 	}
-	lengths := func(name, stand, key, app string) []string {
+	digests := func(name, stand, key, app string) []string {
 		dir := filepath.Join(work, name)
 		run(t, "", []string{key + "=" + app}, 0, oracle, "record", "--suite", suite, "--stand", "stand-"+stand+".yaml", "--out", dir)
 		data, err := os.ReadFile(filepath.Join(dir, "cases", "json-bytes.json"))
 		var rec struct {
 			HTTP []struct {
-				Status  int
-				Headers map[string]string
+				Status     int
+				Headers    map[string]string
+				BodySHA256 string
 			}
 		}
 		if err != nil || json.Unmarshal(data, &rec) != nil || len(rec.HTTP) == 0 {
@@ -962,20 +979,25 @@ func bytesJourney(t *testing.T, work, jar, out, good, oracle string) {
 		}
 		var result []string
 		for _, r := range rec.HTTP {
-			if r.Status != 200 || !strings.Contains(r.Headers["Content-Type"], "json") || r.Headers["Content-Length"] == "" {
-				t.Fatalf("%s: not a sized JSON answer %v", name, r)
+			if r.Status != 200 || !strings.Contains(r.Headers["Content-Type"], "json") || r.BodySHA256 == "" {
+				t.Fatalf("%s: not a JSON answer with a body %v", name, r)
 			}
-			result = append(result, r.Headers["Content-Length"])
+			result = append(result, r.Headers["Content-Length"]+" "+r.BodySHA256)
 		}
 		return result
 	}
-	want := lengths("bytes-jvm", "jvm", "APP_JAR", jar)
-	if got := lengths("bytes-go", "go", "APP_GO", good); !slices.Equal(got, want) {
-		t.Fatalf("JSON body lengths differ: JVM %v, Go %v", want, got)
+	want := digests("bytes-jvm", "jvm", "APP_JAR", jar)
+	if got := digests("bytes-go", "go", "APP_GO", good); !slices.Equal(got, want) {
+		t.Fatalf("JSON body bytes differ: JVM %v, Go %v", want, got)
 	}
 	f := fault{name: "newline", from: "body := js.appendValue(nil, result)", to: "body := append(js.appendValue(nil, result), '\\n')"}
-	if got := lengths("bytes-newline", "go", "APP_GO", variant(t, out, work, f)); slices.Equal(got, want) {
-		t.Fatal("a trailing newline escaped the length check")
+	if got := digests("bytes-newline", "go", "APP_GO", variant(t, out, work, f)); slices.Equal(got, want) {
+		t.Fatal("a trailing newline escaped the bytes check")
 	}
-	t.Logf("JSON lengths %v match; newline fault caught", want)
+	// Same length and the same JSON value: only the bytes differ.
+	f = fault{name: "hexcase", from: "b = append(b, to...)", to: "for _, c := range []byte(to) {\n\t\t\t\t\tif c >= 'A' && c <= 'F' {\n\t\t\t\t\t\tc += 'a' - 'A'\n\t\t\t\t\t}\n\t\t\t\t\tb = append(b, c)\n\t\t\t\t}"}
+	if got := digests("bytes-hexcase", "go", "APP_GO", variant(t, out, work, f)); slices.Equal(got, want) {
+		t.Fatal("lower-case escape digits escaped the bytes check")
+	}
+	t.Logf("JSON bodies %v match byte for byte; newline and hexcase faults caught", want)
 }

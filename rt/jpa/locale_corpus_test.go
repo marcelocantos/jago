@@ -9,14 +9,22 @@ import (
 	"testing"
 )
 
-// TestLocaleCorpus checks every ?lang= value in testdata/locale/corpus.tsv
-// against what Spring's parseLocale and the JDK's Locale answered for it
+// TestLocaleCorpus checks every ?lang= value in the corpora against what
+// Spring's parseLocale and the JDK's Locale answered for it
 // (testdata/locale/record.sh): the Content-Language tag, the language
 // that selects the message bundle, and the values the JVM refuses. The
 // corpus is a fixed list plus a seeded random walk over the BCP 47 and
 // constructor grammars, extensions, private use and legacy tags included.
+// corpus.tsv is Spring 7.1 (Boot 4) and corpus-spring6.tsv Spring 6.2
+// (Boot 3), both on JDK 21.
 func TestLocaleCorpus(t *testing.T) {
-	data, err := os.ReadFile("testdata/locale/corpus.tsv")
+	for _, file := range []string{"corpus.tsv", "corpus-spring6.tsv"} {
+		t.Run(file, func(t *testing.T) { checkLocaleCorpus(t, "testdata/locale/"+file) })
+	}
+}
+
+func checkLocaleCorpus(t *testing.T, file string) {
+	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}

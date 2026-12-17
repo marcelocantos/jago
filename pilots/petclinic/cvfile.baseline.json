@@ -2,7 +2,7 @@
   "rules": {
     "vets": {
       "floor": "2m30s",
-      "reason": "Critical path of one application, not the sum: build jago and the oracle (cached, seconds), one witness JVM against its own PostgreSQL (about 25s), the generated module and fault overlays (about 30s), then one recording group: a JVM record plus two noise runs (about 45s, cv 5030) and the Go replays, which run beside each other with their own databases (about 20s, cv 5032). The groups and applications are independent. The work is about 1,300 CPU-seconds on the host whatever the parallelism (cv 5149: user+sys 1,301s at -parallel 4, 1,278s at 8, 1,392s at 16), so 16 cores could finish it near the floor; the gate runs at -parallel 8 (334s measured) because it shares the machine with other gates, and 16 saved only 50s more (284s)."
+      "reason": "Critical path of one application, not the sum: build jago and the oracle (cached, seconds), one witness JVM against its own PostgreSQL (about 25s), the generated module and fault overlays (about 30s), then one recording group: a JVM record plus two noise runs (about 45s, cv 5030) and the Go replays, which run beside each other with their own databases (about 20s, cv 5032). The groups and applications are independent. The work is about 1,300 CPU-seconds on the host whatever the parallelism (cv 5149: user+sys 1,301s at -parallel 4, 1,278s at 8, 1,392s at 16), so 16 cores could finish it near the floor; the gate runs at -parallel 8 (334s measured) because it shares the machine with other gates, and 16 saved only 50s more (284s). Job 4824 (1m38s) ran commit d4b00b1d, a far smaller suite (80 CPU-seconds, before the locale, error, bytes and refusal journeys), so it does not measure this work."
     }
   }
 }

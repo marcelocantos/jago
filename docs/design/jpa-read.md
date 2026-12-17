@@ -322,15 +322,28 @@ to regenerate it.
   writes compact JSON from that table with no trailing newline. Jackson 3
   writes U+2028, U+2029 and astral characters raw; Jackson 2.21 writes
   astral characters as upper-case surrogate escapes. The oracle compares
-  JSON as values, so the clinic journey compares Content-Length on both
-  stands for an escape-heavy case and seeds a trailing newline to show it
-  is caught. Key order is still not byte-checked: Go writes sorted keys,
-  which Jackson 3's default alphabetical order matches.
-* **Configuration is default-deny.** Any key that Boot's own
-  `spring-configuration-metadata.json` on the app's class path binds,
-  from any property source including relaxed environment variables, must
-  be one the read lane honours or has shown cannot change a converted
-  answer, at the value it needs. Hibernate's merged settings
+  JSON as values, so each recording also keeps a SHA-256 of every body's
+  bytes (`bodySHA256`, not compared by replay). The clinic journey
+  requires the same bytes on both stands for an escape-heavy case and
+  seeds two faults it must catch: a trailing newline, and lower-case
+  escape digits, which keep the length and the JSON value.
+* **Configuration is default-deny.** Names are read through Boot's own
+  `ConfigurationPropertySource` view of each property source, so an
+  environment variable is judged under the names Boot's binder maps it
+  to (`SPRING_WEB_LOCALE_RESOLVER` is `spring.web.locale-resolver`), and
+  `SPRING_APPLICATION_JSON`, profile files, command-line arguments and
+  custom enumerable sources are judged key by key. A key under any
+  namespace that Boot's `spring-configuration-metadata.json` declares
+  must be one the read lane honours or has shown cannot change a
+  converted answer, at the value it needs; a key in such a namespace that
+  no metadata names is refused as unknown. An environment variable whose
+  first word is such a namespace and that maps to nothing is refused as
+  written; other environment variables and system properties are not
+  read. Keys outside those namespaces from the app's own sources (files,
+  arguments, JSON) are allowed only when the app's classes read no
+  configuration themselves (`@Value`, `Environment`, binders), so they
+  can reach an answer only through placeholders in judged keys.
+  A non-enumerable source is refused. Hibernate's merged settings
   (`ConfigurationService`, which includes a classpath
   `hibernate.properties` and system properties) are judged the same way.
   Each allowed entry carries its reason in `ReadContract`.
@@ -340,7 +353,8 @@ to regenerate it.
   `lvariant` sequence), the constructor with its compatibility variants,
   and `toLanguageTag`. `rt/jpa/testdata/locale/corpus.tsv` pins it to
   3,305 answers recorded from the JVM (`record.sh`): a fixed list and a
-  seeded walk over both grammars. Every value the JVM accepts is modelled,
+  seeded walk over both grammars. `corpus-spring6.tsv` is the same inputs
+  through Spring 6.2.19 (Boot 3), which answers every row identically. Every value the JVM accepts is modelled,
   so no value falls back to an unexplained failure; the values it refuses
   (`validateLocalePart`) are a 500 on both. Routing an odd value to the
   Java service instead was rejected: the locale lives in the session, and

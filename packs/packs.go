@@ -98,6 +98,15 @@ type ModelType struct {
 	// AllMembers models every member of the type (annotations, plain
 	// value types). Otherwise only the members listed are modelled.
 	AllMembers bool `yaml:"all_members"`
+	// BareAnnotation models an annotation only when it carries no
+	// explicit element: a use that sets one (as written in the class
+	// file) is a blocker naming the element.
+	BareAnnotation bool `yaml:"bare_annotation"`
+	// RefusedWith lists classes that, present on the application's class
+	// path, change what the type does and which the model does not
+	// cover: every use of the type is then a blocker naming the class
+	// (a Jackson module that reads the annotation).
+	RefusedWith []string `yaml:"refused_with"`
 	// Go is the Go type that stands for this type in translated code
 	// (docs/design/encoding.md), empty when the type never appears as
 	// a value (an annotation).

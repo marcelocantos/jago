@@ -1,11 +1,21 @@
-# JAXB annotations Jackson may see on a type that is written as JSON.
-# rt/json does not interpret them. The witness records whether a JAXB
-# annotation module is registered and the property names the mapper
-# built (rt/json/jaxb.go). Listing the annotation lets a class that
-# carries it convert; an annotation that is not listed stays a blocker.
+# The JAXB annotation Jackson may see on a type that is written as JSON.
 #
-# @XmlElementWrapper, @XmlAttribute, @XmlRootElement and the other JAXB
-# annotations are not modelled.
+# Only a bare @XmlElement is modelled, and only without a Jackson JAXB
+# module on the class path. Recorded from spring-petclinic-rest's own
+# mapper (rt/jdbc/testdata/t29record/recorded.json, section "jackson"):
+# it registers no JAXB module, and a bare @XmlElement on a getter
+# changes nothing in the JSON, so the translated code writes the
+# JavaBean names with no JAXB step at all.
+#
+# Everything else stays on Java, by name:
+#   - an explicit element (@XmlElement(name = ...), required, ...) is a
+#     blocker naming the element (bare_annotation);
+#   - a Jackson JAXB module class on the class path is a blocker naming
+#     the class (refused_with), whatever the annotation says, because
+#     the module is what reads it;
+#   - @XmlElementWrapper, @XmlAttribute, @XmlRootElement and the other
+#     JAXB annotations are not listed, so they are framework-type
+#     blockers.
 pack: jaxb-json
 imports:
   json: rt/json
@@ -13,3 +23,9 @@ imports:
 types:
   jakarta/xml/bind/annotation/XmlElement:
     all_members: true
+    bare_annotation: true
+    refused_with:
+      - tools/jackson/module/jakarta/xmlbind/JakartaXmlBindAnnotationModule
+      - tools/jackson/module/jaxb/JaxbAnnotationModule
+      - com/fasterxml/jackson/module/jakarta/xmlbind/JakartaXmlBindAnnotationModule
+      - com/fasterxml/jackson/module/jaxb/JaxbAnnotationModule

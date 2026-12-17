@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/packs"
 	rtjava "github.com/marcelocantos/jago/rt/java"
@@ -70,6 +71,16 @@ func (tr *translator) samOf(name string) *samInfo {
 				}
 			}
 		}
+		// A type of a dependency jar that is a class, or an interface
+		// that declares abstract methods of its own, is not functional
+		// whatever its supertypes are: Spring Data's Sort and Slice
+		// reach Supplier.get through Streamable, and have a use as a
+		// lambda target in no program.
+		if tr.m != nil && tr.m.App != nil && tr.classes[n] == nil {
+			if e := tr.m.App.Classes[n]; e != nil && !interfaceMayBeFunctional(e.Class) {
+				return
+			}
+		}
 		for _, s := range tr.supersOf(n) {
 			walk(s)
 		}
@@ -77,6 +88,27 @@ func (tr *translator) samOf(name string) *samInfo {
 	walk(name)
 	tr.samCache[name] = found
 	return found
+}
+
+// interfaceMayBeFunctional reports whether a class file could be a
+// functional interface that takes its one method from a supertype: an
+// interface that declares no abstract method (static and default
+// methods, and the public methods of Object, do not count).
+func interfaceMayBeFunctional(c *classfile.Class) bool {
+	if c.Access&classfile.AccInterface == 0 {
+		return false
+	}
+	for _, m := range c.Methods {
+		if m.Access&classfile.AccAbstract == 0 || m.Access&classfile.AccStatic != 0 {
+			continue
+		}
+		switch m.Name + m.Descriptor {
+		case "equals(Ljava/lang/Object;)Z", "hashCode()I", "toString()Ljava/lang/String;":
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 // isBareGoName reports whether a model member's Go text is only a method

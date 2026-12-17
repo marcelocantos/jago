@@ -29,6 +29,13 @@ type pageRecording struct {
 		TotalElements int64  `json:"totalElements"`
 		TotalPages    int32  `json:"totalPages"`
 	} `json:"pages"`
+	SizeZero []struct {
+		Content       int   `json:"content"`
+		Total         int64 `json:"total"`
+		Size          int32 `json:"size"`
+		TotalElements int64 `json:"totalElements"`
+		TotalPages    int32 `json:"totalPages"`
+	} `json:"pageSizeZero"`
 	Rejected []struct {
 		Page      int32  `json:"page"`
 		Size      int32  `json:"size"`
@@ -210,4 +217,33 @@ func TestPageBuildMatchesSpringData(t *testing.T) {
 		}()
 		add()
 	}()
+}
+
+// zeroSizePageable is a Pageable whose page size is zero, as the
+// recording's anonymous one is.
+type zeroSizePageable struct{}
+
+func (zeroSizePageable) GetPageNumber() int32 { return 0 }
+func (zeroSizePageable) GetPageSize() int32   { return 0 }
+func (zeroSizePageable) GetOffset() int64     { return 0 }
+
+// TestPageOfSizeZeroMatchesSpringData: Spring Data's getTotalPages is 1
+// for a page size of zero, whatever the total, and the ceiling of total
+// over size otherwise.
+func TestPageOfSizeZeroMatchesSpringData(t *testing.T) {
+	rec := loadPageRecording(t)
+	if len(rec.SizeZero) != 4 {
+		t.Fatalf("%d recorded size-zero pages, want 4", len(rec.SizeZero))
+	}
+	for _, row := range rec.SizeZero {
+		list := java.NewArrayList()
+		for i := 0; i < row.Content; i++ {
+			list.Add("x")
+		}
+		page := NewPage(list, zeroSizePageable{}, row.Total)
+		if page.GetSize() != row.Size || page.GetTotalElements() != row.TotalElements || page.GetTotalPages() != row.TotalPages {
+			t.Errorf("content %d total %d: size %d elements %d pages %d; Spring %+v",
+				row.Content, row.Total, page.GetSize(), page.GetTotalElements(), page.GetTotalPages(), row)
+		}
+	}
 }

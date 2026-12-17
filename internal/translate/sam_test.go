@@ -6,6 +6,9 @@ package translate
 import (
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -75,5 +78,52 @@ func TestInnerClassConstructorIsWantedByItsClassFileKey(t *testing.T) {
 	static := &classInfo{name: "a/Outer$Nested", outer: outer}
 	if tr.wanted(&methodInfo{class: static, name: "<init>", desc: "()V", isCtor: true}) {
 		t.Fatal("a static nested class's constructor was matched by the inner-class key")
+	}
+}
+
+// TestStreamableDescendantsAreNotFunctional: Spring Data's Streamable
+// extends Supplier, and Sort (a class), Slice and Page (interfaces with
+// abstract methods of their own) extend it, so the Supplier's get() must
+// not make any of them a functional interface. Streamable itself, which
+// declares nothing abstract, stays one, as in Java. The class files are
+// what decide this, so the test gives them.
+func TestStreamableDescendantsAreNotFunctional(t *testing.T) {
+	pm, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		sort      = "org/springframework/data/domain/Sort"
+		slice     = "org/springframework/data/domain/Slice"
+		page      = "org/springframework/data/domain/Page"
+		streamabl = "org/springframework/data/util/Streamable"
+	)
+	iface := uint16(classfile.AccInterface | classfile.AccAbstract | 0x0001)
+	abstract := func(name, desc string) *classfile.Member {
+		return &classfile.Member{Access: 0x0001 | classfile.AccAbstract, Name: name, Descriptor: desc}
+	}
+	def := func(name, desc string) *classfile.Member {
+		return &classfile.Member{Access: 0x0001, Name: name, Descriptor: desc}
+	}
+	static := func(name, desc string) *classfile.Member {
+		return &classfile.Member{Access: 0x0001 | classfile.AccStatic, Name: name, Descriptor: desc}
+	}
+	app := &appjar.App{Classes: map[string]*appjar.Entry{
+		sort: {Class: &classfile.Class{Name: sort, Access: 0x0001, Super: "java/lang/Object", Interfaces: []string{streamabl}}},
+		slice: {Class: &classfile.Class{Name: slice, Access: iface, Super: "java/lang/Object", Interfaces: []string{streamabl},
+			Methods: []*classfile.Member{abstract("getNumber", "()I"), abstract("hasNext", "()Z"), static("x", "()V")}}},
+		page: {Class: &classfile.Class{Name: page, Access: iface, Super: "java/lang/Object", Interfaces: []string{slice},
+			Methods: []*classfile.Member{abstract("getTotalPages", "()I"), def("map", "()V")}}},
+		streamabl: {Class: &classfile.Class{Name: streamabl, Access: iface, Super: "java/lang/Object", Interfaces: []string{"java/lang/Iterable", "java/util/function/Supplier"},
+			Methods: []*classfile.Member{def("stream", "()Ljava/util/stream/Stream;"), static("of", "()V")}}},
+	}}
+	tr := &translator{packs: pm, m: &model.Model{App: app}, samCache: map[string]*samInfo{}, supCache: map[string][]string{}}
+	for _, n := range []string{sort, slice, page} {
+		if s := tr.samOf(n); s != nil {
+			t.Errorf("%s is treated as functional through %s", n, s.owner)
+		}
+	}
+	if tr.samOf(streamabl) == nil {
+		t.Error("Streamable, which adds nothing abstract to Supplier, is no longer functional")
 	}
 }

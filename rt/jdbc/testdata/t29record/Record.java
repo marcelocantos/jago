@@ -29,6 +29,7 @@ import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.annotation.JtaTransactionAnnotationParser;
@@ -206,6 +207,39 @@ public class Record {
             }
         }
         recordPage(o, 2, 5, Sort.by(Sort.Direction.DESC, "name"), List.of(), 0, false);
+        o.append("\n  ]");
+        // A Pageable whose page size is zero: getTotalPages is 1, not the
+        // ceiling of total over size.
+        o.append(",\n  \"pageSizeZero\": [\n");
+        Pageable zero = new Pageable() {
+            public int getPageNumber() { return 0; }
+            public int getPageSize() { return 0; }
+            public long getOffset() { return 0; }
+            public Sort getSort() { return Sort.unsorted(); }
+            public Pageable next() { return this; }
+            public Pageable previousOrFirst() { return this; }
+            public Pageable first() { return this; }
+            public Pageable withPage(int pageNumber) { return this; }
+            public boolean hasPrevious() { return false; }
+        };
+        boolean firstZero = true;
+        for (int length : new int[] {0, 2}) {
+            for (long total : new long[] {0, 5}) {
+                List<String> content = new ArrayList<>();
+                for (int i = 0; i < length; i++) {
+                    content.add("x" + i);
+                }
+                PageImpl<String> page = new PageImpl<>(content, zero, total);
+                if (!firstZero) {
+                    o.append(",\n");
+                }
+                firstZero = false;
+                o.append("    {\"content\": ").append(length).append(", \"total\": ").append(total);
+                o.append(", \"size\": ").append(page.getSize());
+                o.append(", \"totalElements\": ").append(page.getTotalElements());
+                o.append(", \"totalPages\": ").append(page.getTotalPages()).append("}");
+            }
+        }
         o.append("\n  ]");
         o.append(",\n  \"pageRejected\": [\n");
         reject(o, -1, 20, true);

@@ -549,6 +549,12 @@
     {"page": 3, "size": 20, "property": "id", "direction": "ASC", "offset": 60, "total": 100, "content": 5, "number": 3, "gotSize": 20, "totalElements": 100, "totalPages": 5},
     {"page": 2, "size": 5, "property": "name", "direction": "DESC", "offset": 10, "total": 0, "content": 0, "number": 2, "gotSize": 5, "totalElements": 0, "totalPages": 0}
   ],
+  "pageSizeZero": [
+    {"content": 0, "total": 0, "size": 0, "totalElements": 0, "totalPages": 1},
+    {"content": 0, "total": 5, "size": 0, "totalElements": 5, "totalPages": 1},
+    {"content": 2, "total": 0, "size": 0, "totalElements": 0, "totalPages": 1},
+    {"content": 2, "total": 5, "size": 0, "totalElements": 5, "totalPages": 1}
+  ],
   "pageRejected": [
     {"page": -1, "size": 20, "exception": "java.lang.IllegalArgumentException", "message": "Page index must not be less than zero"},
     {"page": 0, "size": 0, "exception": "java.lang.IllegalArgumentException", "message": "Page size must not be less than one"},

@@ -125,10 +125,14 @@ func (p *PageImpl) GetContent() java.List   { return p.content }
 func (p *PageImpl) GetNumber() int32        { return p.page.GetPageNumber() }
 func (p *PageImpl) GetSize() int32          { return p.page.GetPageSize() }
 func (p *PageImpl) GetTotalElements() int64 { return p.total }
+
+// GetTotalPages is 1 for a page size of zero and otherwise the ceiling
+// of the total over the size (0 for a total of 0): recorded
+// ("pages", "pageSizeZero").
 func (p *PageImpl) GetTotalPages() int32 {
 	size := int64(p.GetSize())
-	if p.total == 0 || size == 0 {
-		return 0
+	if size == 0 {
+		return 1
 	}
 	return int32((p.total + size - 1) / size)
 }

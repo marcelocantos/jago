@@ -67,40 +67,20 @@ func TestClosureSourceAndThinJarAreIncomplete(t *testing.T) {
 	}
 }
 
-func TestExecutableJarWithNoOperationsIsComplete(t *testing.T) {
+func TestMalformedClassIsIncomplete(t *testing.T) {
 	jar := filepath.Join(t.TempDir(), "app.jar")
 	if err := writeZip(jar, map[string]string{"BOOT-INF/classes/com/example/A.class": "not-a-class"}); err != nil {
 		t.Fatal(err)
 	}
-	out, err := captureStdout(t, func() error { return runClosure([]string{jar}) })
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.TrimSpace(out) != "[]" {
-		t.Fatalf("zero operations should be an empty array, got %s", out)
-	}
-	out, err = captureStdout(t, func() error { return runClosure([]string{"-brief", jar}) })
-	if err != nil || strings.TrimSpace(out) != "0 operations" {
-		t.Fatalf("brief: err=%v stdout=%q", err, out)
-	}
-
 	rep, err := assess(tryOptions{Path: jar})
-	if err != nil {
-		t.Fatal(err)
+	if err == nil || rep.Status != "incomplete" {
+		t.Fatalf("malformed class: err=%v status=%s", err, rep.Status)
 	}
-	if rep.Status != "complete" || rep.Totals.Operations != 0 || rep.Diagnostic != "" {
-		t.Fatalf("complete empty analysis: %+v", rep)
+	if rep.Totals.WouldConvert != 0 || strings.Contains(renderTry(rep), "would convert") {
+		t.Fatalf("malformed class produced a conversion claim:\n%s", renderTry(rep))
 	}
-	if !rep.Static || rep.Network || rep.Build.Ran || rep.Version != tryReportVersion {
-		t.Fatalf("flags: %+v", rep)
-	}
-	text := renderTry(rep)
-	if !strings.Contains(text, "0 operations") || strings.Contains(text, "Incomplete analysis") {
-		t.Fatal(text)
-	}
-	raw, _ := json.Marshal(rep)
-	if bytes.Contains(raw, []byte(":null")) || bytes.Contains(raw, []byte(": null")) {
-		t.Fatalf("null field in a complete report: %s", raw)
+	if !strings.Contains(rep.Diagnostic, "A.class") && !strings.Contains(rep.Diagnostic, "not a Spring") {
+		t.Fatal(rep.Diagnostic)
 	}
 }
 

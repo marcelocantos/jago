@@ -9,11 +9,8 @@ brew install marcelocantos/tap/jago
 `jago try` assesses a built Spring Boot jar offline. It needs no JDK
 and makes no network calls. See [docs/install.md](docs/install.md).
 
-This release can report that a route would convert when part of the
-jar could not be read. Missing or unreadable classes can drop
-operations. Some `@Scheduled` methods, runtime-registered routes, and
-placeholder mappings are not flagged as unknown. `--build` can pick a
-stale jar. Fixes are in progress for the next release.
+A component-scan base outside the start class's annotation falls back
+to the start class's package. A confirming review is in progress.
 
 ## The idea
 

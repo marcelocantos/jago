@@ -5,7 +5,7 @@ brew install marcelocantos/tap/jago
 jago --version
 ```
 
-`--version` prints `jago 0.1.0` and the git revision.
+`--version` prints `jago 0.2.0` and the git revision.
 
 ## First command for a work jar
 
@@ -38,13 +38,19 @@ operations jago will not claim: they depend on configuration, they
 are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
-## Known issues
+## Known issue
 
-A route can be reported "would convert" when part of the jar could
-not be read. Missing or unreadable classes can drop operations. Some
-`@Scheduled` methods, runtime-registered routes, and placeholder
-mappings are not flagged as unknown. `--build` can pick a stale jar.
-Fixes are in progress for the next release.
+A component-scan base outside the start class's annotation falls back
+to the start class's package. A confirming review is in progress.
+
+## A copied binary
+
+Check the checksum before the copy is executed. A failed checksum
+must not run it:
+
+```sh
+shasum -a 256 -c jago.sha256 && chmod +x jago && ./jago --version
+```
 
 ## Check it against the reference reports
 

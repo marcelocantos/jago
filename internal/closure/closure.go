@@ -299,6 +299,10 @@ func (a *Analysis) findCrossCutting() {
 			if !a.Ix.Has(m.Annotations, spring.AnnBean) || a.Inactive[n] || a.Inactive[n+"#"+m.Name] {
 				continue
 			}
+			if spring.DirectFilterRegistration(m) {
+				a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
+				continue
+			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
 			rt := strings.TrimSuffix(strings.TrimPrefix(strings.TrimLeft(ret, "["), "L"), ";")
 			if strings.HasPrefix(ret, "L") {
@@ -463,8 +467,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	res.unreadable = w.unreadable
 	for class := range w.seenC {
-		e := a.App.Classes[class]
-		if e.Resource != "" || e.VersionDir != "" || len(a.App.Variants[class]) != 0 {
+		if !a.App.UniqueOrdinaryClass(class) {
 			res.unreadable = append(res.unreadable, class+": no unique ordinary class definition for closure")
 		}
 	}

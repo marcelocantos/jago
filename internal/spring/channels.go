@@ -330,7 +330,9 @@ var resilienceProviders = []string{
 func (c *registrationChannels) routingProperties() []string {
 	var gaps []string
 	for _, name := range c.ix.App.DuplicateConfiguration {
-		gaps = append(gaps, name+": duplicate packaged configuration resource")
+		if appjar.IsBootConfiguration(name) {
+			gaps = append(gaps, name+": duplicate packaged configuration resource")
+		}
 	}
 	var mounts []contextMount
 	for name, data := range c.ix.App.Resources {
@@ -511,6 +513,9 @@ func (c *registrationChannels) unsupportedWebBeanType(name string) string {
 		case "org/springframework/web/servlet/HandlerInterceptor",
 			"org/springframework/web/servlet/AsyncHandlerInterceptor",
 			"org/springframework/web/servlet/handler/MappedInterceptor":
+		// These Boot markers delegate to ordinary mapped controller methods.
+		case "org/springframework/boot/web/servlet/error/ErrorController",
+			"org/springframework/boot/webmvc/error/ErrorController":
 		// Locale resolution does not contribute mappings or dispatch adapters.
 		case "org/springframework/web/servlet/LocaleResolver",
 			"org/springframework/web/servlet/LocaleContextResolver",
@@ -570,7 +575,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 		if cl.Access&classfile.AccEnum != 0 && ix.Has(anns, AnnController) {
 			gaps = append(gaps, name+": enum controller registration is unsupported")
 		}
-		if ix.Has(anns, AnnComponent) {
+		if ix.Has(anns, AnnComponent) || c.scan.explicit[name] {
 			if kind := c.handlerType(name); kind != "" && kind != AnnController && kind != AnnControllerAdv {
 				add(name, name, "component implements "+kind)
 			}
@@ -588,7 +593,11 @@ func (c *registrationChannels) beanRegistrations() []string {
 			if ix.Has(m.Annotations, AnnBean) {
 				_, desc := classfile.SplitDescriptor(m.Descriptor)
 				products := classfile.DescriptorClasses(desc)
+				filter := DirectFilterRegistration(m)
 				for _, product := range products {
+					if filter && filterRegistrationType(product) {
+						continue
+					}
 					if kind := c.handlerType(product); kind != "" {
 						add(name, member, "@Bean returns "+product+" ("+kind+")")
 					}
@@ -636,6 +645,7 @@ func (c *registrationChannels) beanRegistrations() []string {
 								add(name, member, "@Bean constructs "+ref.Class+" ("+kind+")")
 							}
 							if typ := c.unsupportedWebBeanType(ref.Class); typ != "" &&
+								!(filter && filterRegistrationType(ref.Class)) &&
 								slices.ContainsFunc(products, func(p string) bool { return ix.IsA(ref.Class, p) }) {
 								add(name, member, "@Bean constructs product with unmodeled Spring web contract "+typ)
 							}
@@ -668,6 +678,54 @@ func (c *registrationChannels) beanRegistrations() []string {
 		}
 	}
 	return gaps
+}
+
+func filterRegistrationType(name string) bool {
+	return name == "org/springframework/boot/web/servlet/FilterRegistrationBean" ||
+		name == "org/springframework/boot/web/server/servlet/FilterRegistrationBean"
+}
+
+// DirectFilterRegistration recognises the Boot wrapper with a directly
+// allocated filter and no wrapper mutators. Its filter belongs to the
+// request closure independently of injection at application call sites.
+func DirectFilterRegistration(m *classfile.Member) bool {
+	if m.Code == nil || m.Code.Err != nil || !filterRegistrationType(m.Code.ReturnAllocation) {
+		return false
+	}
+	_, ret := classfile.SplitDescriptor(m.Descriptor)
+	if ret != "L"+m.Code.ReturnAllocation+";" {
+		return false
+	}
+	constructors := 0
+	var filterClass string
+	for _, ref := range m.Code.Refs {
+		if ref.Member.Owner != m.Code.ReturnAllocation {
+			continue
+		}
+		if ref.Member.Name != "<init>" || !strings.HasPrefix(ref.Member.Descriptor, "(Ljakarta/servlet/Filter;") ||
+			len(ref.Args) == 0 {
+			return false
+		}
+		filter, ok := ref.Args[0].(classfile.NewObject)
+		if !ok {
+			return false
+		}
+		filterClass = filter.Class
+		constructors++
+	}
+	if constructors != 1 {
+		return false
+	}
+	for _, ref := range m.Code.Refs {
+		if ref.Op == classfile.OpPutstatic || ref.Op == classfile.OpPutfield {
+			return false
+		}
+		if ref.IsInvoke() && (ref.Member.Name != "<init>" ||
+			(ref.Member.Owner != m.Code.ReturnAllocation && ref.Member.Owner != filterClass)) {
+			return false
+		}
+	}
+	return true
 }
 
 // Only these extension methods have assessment rules that preserve the

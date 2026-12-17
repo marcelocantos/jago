@@ -261,6 +261,8 @@ func operationVerdict(e assessmentEvidence, op operationEvidence) string {
 		return verdictUnconfirmed
 	case closes && e.channels.ExternalConfiguration() != nil:
 		return verdictUnconfirmed
+	case closes && len(e.scan.PropertySources()) != 0:
+		return verdictUnconfirmed
 	case closes:
 		return verdictConvertible
 	default:

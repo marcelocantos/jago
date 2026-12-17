@@ -1,0 +1,53 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+// Use the actual starter, with all exporters off. The library-shaped
+// logging configuration stands in for a supplier the archive cannot
+// positively account for.
+func TestTryTelemetryProvidersAgainstJVM(t *testing.T) {
+	fixture, libs := publicStarterFixture(t, "JAGO_OTEL_FIXTURE_CLASSPATH", "opentelemetry-")
+	logging := fixtureModule(t, fixture, "public-logging.jar", map[string]string{
+		"logging/PublicLogging.java": `package logging;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.Bean;
+@AutoConfiguration public class PublicLogging {
+  @Bean String publicLoggingConfiguration() { System.out.println("PUBLIC_LOGGING"); return "local logging"; }
+}`,
+	}, map[string]string{
+		"META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports": "logging.PublicLogging\n",
+	})
+	libs["BOOT-INF/lib/public-logging.jar"] = logging
+	main := strings.Replace(bootDumpMain, `"--server.port=0",`, `
+        "--server.port=0", "--otel.traces.exporter=none",
+        "--otel.metrics.exporter=none", "--otel.logs.exporter=none",`, 1)
+	main = strings.Replace(main, `System.out.println("MAP done");`, `
+      var telemetry = ctx.getBean(io.opentelemetry.api.OpenTelemetry.class);
+      var span = telemetry.getTracer("public-fixture").spanBuilder("startup").startSpan();
+      try { System.out.println("OTEL_BEAN=" + telemetry.getClass().getName()); } finally { span.end(); }
+`, 1)
+	jar := fixture.jar(t, "example.App", map[string]string{
+		"example/App.java": "package example;\n@org.springframework.boot.autoconfigure.SpringBootApplication public class App {" + main + "}",
+		"example/Api.java": "package example; import org.springframework.web.bind.annotation.*; " +
+			`@RestController public class Api { @GetMapping("/telemetry") public String get() { return "ok"; } }`,
+	}, nil, libs)
+	jvm, err := fixture.boot(t, jar, "example.App", []string{logging})
+	if err != nil || !strings.Contains(jvm, "PUBLIC_LOGGING") || !strings.Contains(jvm, "OTEL_BEAN=") ||
+		!strings.Contains(jvm, "OpenTelemetry Spring Boot starter (2.33.0) has been started") ||
+		!strings.Contains(jvm, "GET [/telemetry]") {
+		t.Fatalf("starter or logging provider was not exercised: %v\n%s", err, jvm)
+	}
+	rep, err := assess(tryOptions{Path: jar})
+	t.Log("\n" + renderTry(rep))
+	checkUnconfirmed(t, rep, err, "unsupported provider logging.PublicLogging")
+	if !strings.Contains(rep.Diagnostic, "opentelemetry-spring-boot-autoconfigure-2.33.0.jar!") ||
+		len(rep.Operations) != 1 || rep.Operations[0].Name != "GET /telemetry" {
+		t.Fatal("the report did not retain the OpenTelemetry ownership evidence")
+	}
+}

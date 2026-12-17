@@ -13,41 +13,32 @@ import (
 // The public Temporal 1.38.0 starter and temporal-testing artifact run
 // a real workflow and activity over the SDK's in-process test service.
 func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
-	classpathFile := os.Getenv("JAGO_TEMPORAL_FIXTURE_CLASSPATH")
-	if classpathFile == "" {
-		t.Skip("set JAGO_TEMPORAL_FIXTURE_CLASSPATH to the Temporal 1.38.0 starter and testing classpath file")
-	}
-	data, err := os.ReadFile(classpathFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	fixture := newSpringFixture(t)
-	libs := map[string]string{}
-	for _, jar := range filepath.SplitList(strings.TrimSpace(string(data))) {
-		if strings.Contains(filepath.ToSlash(jar), "/org/springframework/") {
-			continue // use the fixture's Boot 4 and Framework runtime
-		}
-		fixture.cp += string(os.PathListSeparator) + jar
-		name := filepath.Base(jar)
-		if strings.HasPrefix(name, "temporal-") {
-			libs["BOOT-INF/lib/"+name] = jar
-		}
-	}
-	if len(libs) == 0 {
-		t.Fatal("fixture classpath has no Temporal artifacts")
-	}
+	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
 	main := strings.Replace(bootDumpMain, `"--server.port=0",`, `
         "--server.port=0", "--spring.temporal.test-server.enabled=true",
         "--spring.temporal.workers-auto-discovery.packages=example.work",
         "--spring.temporal.connection.target=local",`, 1)
 	main = strings.Replace(main, `System.out.println("MAP done");`, `
-      var client = ctx.getBean(io.temporal.client.WorkflowClient.class);
-      var flow = client.newWorkflowStub(example.work.Flow.class, io.temporal.client.WorkflowOptions.newBuilder()
-          .setTaskQueue("fixture").setWorkflowId("fixture-flow").build());
-      System.out.println("TEMPORAL=" + flow.run("sample"));
+      String port = ctx.getEnvironment().getProperty("local.server.port");
+      var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/start")).build();
+      var response = java.net.http.HttpClient.newHttpClient().send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+      System.out.println("TEMPORAL=" + response.statusCode() + " " + response.body());
 `, 1)
 	jar := fixture.jar(t, "example.App", map[string]string{
 		"example/App.java": "package example;\n@org.springframework.boot.autoconfigure.SpringBootApplication public class App {" + main + "}",
+		"example/Api.java": `package example;
+import example.work.Flow;
+import io.temporal.client.*;
+import org.springframework.web.bind.annotation.*;
+@RestController public class Api {
+  private final WorkflowClient client;
+  public Api(WorkflowClient client) { this.client = client; }
+  @GetMapping("/start") public String start() {
+    var flow = client.newWorkflowStub(Flow.class, WorkflowOptions.newBuilder()
+        .setTaskQueue("fixture").setWorkflowId("fixture-flow").build());
+    return flow.run("sample");
+  }
+}`,
 		"example/work/Flow.java": `package example.work;
 import io.temporal.workflow.*;
 @WorkflowInterface public interface Flow {
@@ -77,16 +68,22 @@ import io.temporal.spring.boot.ActivityImpl;
 }`,
 	}, nil, libs)
 	jvm, err := fixture.boot(t, jar, "example.App", nil)
-	if err != nil || !strings.Contains(jvm, "TEMPORAL=hello sample") {
+	if err != nil || !strings.Contains(jvm, "TEMPORAL=200 hello sample") {
 		t.Fatalf("Temporal starter did not run the workflow and activity on its in-process service: %v\n%s", err, jvm)
 	}
 	rep, _ := assess(tryOptions{Path: jar})
 	t.Log("\n" + renderTry(rep))
-	want := map[string]string{"temporal workflow PublicFlow": "workflow", "temporal activity PublicGreeting": "activity"}
+	want := map[string]string{
+		"GET /start": "http", "temporal workflow PublicFlow": "workflow",
+		"temporal activity PublicGreeting": "activity",
+	}
 	for _, op := range rep.Operations {
 		if kind := want[op.Name]; kind != "" {
 			if op.Kind != kind || op.Verdict != verdictUnconfirmed {
 				t.Errorf("want an unconfirmed %s candidate, got %+v", kind, op)
+			}
+			if kind == "http" && (op.First == nil || op.First.Name != "io/temporal/client/WorkflowClient") {
+				t.Errorf("want WorkflowClient as the first blocker, got %+v", op.First)
 			}
 			delete(want, op.Name)
 		}
@@ -94,4 +91,32 @@ import io.temporal.spring.boot.ActivityImpl;
 	if len(want) != 0 {
 		t.Fatalf("missing Temporal candidates: %v", want)
 	}
+}
+
+func publicStarterFixture(t *testing.T, variable, prefix string) (springFixture, map[string]string) {
+	t.Helper()
+	classpathFile := os.Getenv(variable)
+	if classpathFile == "" {
+		t.Skipf("set %s to the public starter classpath file", variable)
+	}
+	data, err := os.ReadFile(classpathFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := newSpringFixture(t)
+	libs := map[string]string{}
+	for _, jar := range filepath.SplitList(strings.TrimSpace(string(data))) {
+		if strings.Contains(filepath.ToSlash(jar), "/org/springframework/") {
+			continue // use the fixture's Boot 4 and Framework runtime
+		}
+		fixture.cp += string(os.PathListSeparator) + jar
+		name := filepath.Base(jar)
+		if strings.HasPrefix(name, prefix) {
+			libs["BOOT-INF/lib/"+name] = jar
+		}
+	}
+	if len(libs) == 0 {
+		t.Fatalf("fixture classpath has no %s artifacts", prefix)
+	}
+	return fixture, libs
 }

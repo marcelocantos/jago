@@ -111,7 +111,10 @@ import org.springframework.web.bind.annotation.*;
   @GetMapping("/property") public String get() { return message; }
 }`,
 		}, nil, map[string]string{"BOOT-INF/lib/settings.jar": lib})
-		checkModuleFixture(t, fixture, jar, []string{lib}, "/property", "RESULT=200 from the nested jar", "")
+		rep := checkModuleFixture(t, fixture, jar, []string{lib}, "/property", "RESULT=200 from the nested jar", verdictUnconfirmed)
+		if !strings.Contains(renderTry(rep), "Packaged @PropertySource: classpath:feature.properties needs Go configuration binding") {
+			t.Fatal("the report did not explain why property binding needs evidence")
+		}
 	})
 	t.Run("filter_registration", func(t *testing.T) {
 		t.Parallel()
@@ -119,7 +122,8 @@ import org.springframework.web.bind.annotation.*;
 		extra := make(map[string]string)
 		for _, file := range filepath.SplitList(fixture.cp) {
 			name := filepath.Base(file)
-			if strings.HasPrefix(name, "spring-boot-web-server-") || strings.HasPrefix(name, "spring-boot-servlet-") {
+			if strings.HasPrefix(name, "spring-boot-web-server-") || strings.HasPrefix(name, "spring-boot-servlet-") ||
+				strings.HasPrefix(name, "tomcat-embed-core-") {
 				if libs["BOOT-INF/lib/"+name] == "" {
 					extra["BOOT-INF/lib/"+name] = file
 				}
@@ -187,7 +191,7 @@ public class Problem extends RuntimeException { public Problem() { super("%s"); 
 import org.springframework.web.bind.annotation.*;
 @RestController public class Api {
   @GetMapping("/throws") public String get() { throw new Problem(); }
-  @ExceptionHandler(Problem.class) public String handle(Problem err) { return err.getMessage(); }
+  @ExceptionHandler(Problem.class) public String handle(Problem err) { return ((Throwable) err).getMessage(); }
 }`,
 				}, map[string][]byte{"BOOT-INF/classpath.idx": []byte("- \"BOOT-INF/lib/first.jar\"\n- \"BOOT-INF/lib/second.jar\"\n")},
 					map[string]string{"BOOT-INF/lib/first.jar": first, "BOOT-INF/lib/second.jar": second})
@@ -215,7 +219,7 @@ func checkModuleFixture(t *testing.T, fixture springFixture, jar string, libs []
 	rep, err := assess(tryOptions{Path: jar})
 	t.Log("\n" + renderTry(rep))
 	if err != nil || rep.Status != "complete" || len(rep.Operations) != 1 || rep.Operations[0].Name != "GET "+route ||
-		rep.Operations[0].Verdict == verdictUnconfirmed || verdict != "" && rep.Operations[0].Verdict != verdict {
+		verdict == "" && rep.Operations[0].Verdict == verdictUnconfirmed || verdict != "" && rep.Operations[0].Verdict != verdict {
 		t.Fatalf("want a decided GET %s, got %v", route, err)
 	}
 	return rep

@@ -263,7 +263,11 @@ public class App {
 				}
 			}
 			rep, err := assess(tryOptions{Path: jar})
-			checkUnconfirmed(t, rep, err, "ownership")
+			if tc.name == "import" {
+				checkUnconfirmed(t, rep, err, "main must launch only Start-Class")
+			} else {
+				checkUnconfirmed(t, rep, err, "ownership")
+			}
 		})
 	}
 }

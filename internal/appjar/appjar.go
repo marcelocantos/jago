@@ -52,6 +52,8 @@ type Entry struct {
 // other.
 type Variant struct {
 	Class *classfile.Class
+	// Origin is set for an ordinary class-path entry in a dependency jar.
+	Origin string
 	// Label says what the variant is, for a report.
 	Label string
 	Raw   []byte
@@ -77,6 +79,8 @@ type App struct {
 	// LibResources records which non-class paths exist in dependency
 	// jars (for resource conditions), without their content.
 	LibResources map[string]bool
+	// LibDirectories are explicit archive entries visible to class-path scanners.
+	LibDirectories map[string]map[string]bool
 	// Skipped lists class files that could not be parsed, with the error.
 	Skipped []string
 	// Duplicates lists application class files that name a class
@@ -115,7 +119,7 @@ func LoadArchive(data []byte) (*App, error) {
 }
 
 func newApp() *App {
-	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, Variants: map[string][]*Variant{}}
+	return &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, LibDirectories: map[string]map[string]bool{}, Variants: map[string][]*Variant{}}
 }
 
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
@@ -206,6 +210,12 @@ func (app *App) loadJar(data []byte, origin string) error {
 	var versions []versioned
 	for _, f := range zr.File {
 		if f.FileInfo().IsDir() {
+			if origin != OriginApp {
+				if app.LibDirectories[origin] == nil {
+					app.LibDirectories[origin] = map[string]bool{}
+				}
+				app.LibDirectories[origin][strings.TrimSuffix(f.Name, "/")] = true
+			}
 			continue
 		}
 		name := f.Name
@@ -381,14 +391,14 @@ func (app *App) add(name string, data []byte, origin string) {
 			}
 		}
 		if origin == OriginApp {
-			if _, duplicate := app.Resources[name]; duplicate && IsBootConfiguration(name) {
+			if _, duplicate := app.Resources[name]; duplicate && (IsBootConfiguration(name) || strings.HasSuffix(name, ".properties")) {
 				app.DuplicateConfiguration = append(app.DuplicateConfiguration, name)
 			}
 			app.Resources[name] = data
 			return
 		}
 		app.LibResources[name] = true
-		if IsBootConfiguration(name) || name == "META-INF/web-fragment.xml" ||
+		if IsBootConfiguration(name) || strings.HasSuffix(name, ".properties") || name == "META-INF/web-fragment.xml" ||
 			name == "META-INF/context.xml" || name == "META-INF/spring.factories" || name == "META-INF/spring.components" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
 			app.LibMeta[name] = append(app.LibMeta[name], LibFile{Jar: origin, Data: data})
 		}
@@ -410,6 +420,10 @@ func (app *App) add(name string, data []byte, origin string) {
 		app.Skipped = append(app.Skipped, origin+": "+name+": "+err.Error())
 		return
 	}
+	entryOrigin, resource := origin, ""
+	if name != c.Name+".class" {
+		entryOrigin, resource = "", name
+	}
 	if prev, dup := app.Classes[c.Name]; dup {
 		if prev.Origin == origin && prev.VersionDir == "" {
 			// Two entries of one name in one archive. The JDK's zip
@@ -418,14 +432,33 @@ func (app *App) add(name string, data []byte, origin string) {
 			if origin == OriginApp {
 				app.Duplicates = append(app.Duplicates, name)
 			}
-			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
-			prev.Class, prev.Raw = c, data
+			priorOrigin := origin
+			if prev.Resource != "" {
+				priorOrigin = ""
+			}
+			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Origin: priorOrigin, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
+			prev.Class, prev.Raw, prev.Resource = c, data, resource
 			return
 		}
-		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: "the copy in " + origin, Raw: data})
+		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Origin: entryOrigin, Label: "the copy in " + origin, Raw: data})
 		return
 	}
-	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data}
+	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data, Resource: resource}
+}
+
+// UniqueOrdinaryClass accepts ordinary byte-identical copies. A variant
+// loaded from a special resource or runtime version still needs evidence.
+func (app *App) UniqueOrdinaryClass(name string) bool {
+	entry := app.Classes[name]
+	if entry == nil || entry.Resource != "" || entry.VersionDir != "" {
+		return false
+	}
+	for _, variant := range app.Variants[name] {
+		if variant.Origin == "" || !bytes.Equal(variant.Raw, entry.Raw) {
+			return false
+		}
+	}
+	return true
 }
 
 // AdoptModules makes the classes of some dependency jars the

@@ -97,7 +97,7 @@ func Serve(reads []Read, identity string) error {
 	if err != nil {
 		return err
 	}
-	app, err := web.New(&web.Config{Boot: boot, JSON: mapper, Upstream: os.Getenv("JAGO_UPSTREAM_URL")})
+	app, err := web.New(&web.Config{Boot: boot, ErrorLocation: time.Local, JSON: mapper, Upstream: os.Getenv("JAGO_UPSTREAM_URL")})
 	if err != nil {
 		return err
 	}

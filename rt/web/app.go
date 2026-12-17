@@ -106,6 +106,8 @@ type Config struct {
 	Locale string
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
+	// ErrorLocation is the JVM default zone used by Date.toString in the HTML error view.
+	ErrorLocation *time.Location
 	// Converters is the application's ordered list of HttpMessageConverters
 	// (MVCDump.ConverterPlan). A converter this pack does not model may be
 	// selected by Spring to read a body or to write a result; a request to
@@ -338,6 +340,9 @@ func New(cfg *Config) (*App, error) {
 	}
 	if a.cfg.Now == nil {
 		a.cfg.Now = time.Now
+	}
+	if a.cfg.ErrorLocation == nil {
+		a.cfg.ErrorLocation = time.UTC
 	}
 	if a.cfg.Java == nil {
 		a.cfg.Java = &Java{}

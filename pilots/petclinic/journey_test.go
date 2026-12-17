@@ -185,7 +185,7 @@ func TestStandaloneJPA(t *testing.T) {
 				faults = []fault{
 					{"predicate", `case "derived":`, `case "derived": if args[0]!=nil{args[0]=args[0].(string)+"!"}`, "filter", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "detached", "http"},
-					{"charset", `Set("Content-Type", "application/json")`, `Set("Content-Type", "application/json;charset=ISO-8859-1")`, "detached", "http"},
+					{"charset", `respond(w, f.Status, object{`, `w.Header().Set("Content-Type", "application/json;charset=ISO-8859-1");respond(w, f.Status, object{`, "detached", "http"},
 					{"declared", `case "jpql":`, `case "jpql": sql += " desc";`, "declared", "sql"},
 					{"count", "if page.needsCount(len(values)) {", "if true {", "page", "sql"},
 					{"total", `"totalElements": total`, `"totalElements": total+1`, "page", "http"},
@@ -779,7 +779,7 @@ func errorJourney(t *testing.T, work, jar, good, oracle, name string) {
 				stamp, after, _ := strings.Cut(rest, "</div>")
 				when, err := time.ParseInLocation("Mon Jan 02 15:04:05 MST 2006", stamp, time.Local)
 				want := []string{"Not Acceptable, status=406", "Bad Request, status=400"}[i]
-				if !found || err != nil || when.Location() != time.Local || when.Before(r.Sent.Truncate(time.Second)) || when.After(r.Received) ||
+				if !found || err != nil || stamp != when.In(time.Local).Format("Mon Jan 02 15:04:05 MST 2006") || when.Before(r.Sent.Truncate(time.Second)) || when.After(r.Received) ||
 					r.Headers["Content-Type"] != "text/html;charset=UTF-8" ||
 					before != "<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>" ||
 					after != "<div>There was an unexpected error (type="+want+").</div></body></html>" {

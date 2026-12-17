@@ -420,18 +420,22 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 					if r.Hibernate6 {
 						message = "failed to lazily initialize a collection of role: " + ex.role + ": could not initialize proxy - no Session"
 					}
+					media := c.SelectResponseMedia([]web.MediaType{web.MediaJSON, web.MediaJSONPlus})
+					w.Header().Set("Content-Type", media.String())
 					respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message})
 					return
 				}
 				log.Printf("%s.%s: %T", r.Repository, r.Call, problem)
-				http.Error(w, "read failed", http.StatusInternalServerError)
+				_, response := c.Servlet()
+				response.SendError(http.StatusInternalServerError, "")
 			}
 		}()
 		var page pageRequest
 		if r.Kind == "page" {
 			page = pageRequest{args[0].(int32), args[1].(int32)}
 			if !page.valid() {
-				http.Error(w, "invalid page request", 400)
+				_, response := c.Servlet()
+				response.SendError(http.StatusInternalServerError, "")
 				return
 			}
 		}

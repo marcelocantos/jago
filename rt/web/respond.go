@@ -644,7 +644,7 @@ func (a *App) renderError(c *Ctx) {
 		optionsAllow()
 		var b strings.Builder
 		b.WriteString("<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>")
-		b.WriteString("<div id='created'>" + now.UTC().Format("Mon Jan 02 15:04:05 MST 2006") + "</div>")
+		b.WriteString("<div id='created'>" + now.In(a.cfg.ErrorLocation).Format("Mon Jan 02 15:04:05 MST 2006") + "</div>")
 		fmt.Fprintf(&b, "<div>There was an unexpected error (type=%s, status=%d).</div>", html.EscapeString(errorText), bodyStatus)
 		if showMessage {
 			b.WriteString("<div>" + html.EscapeString(message) + "</div>")

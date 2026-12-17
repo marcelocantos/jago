@@ -39,6 +39,7 @@ flag and variable:
 | JVM flags | `-XX:TieredStopAtLevel=1`, `-Xshare:auto` |
 | Jar | `${PILOT_JAR}` |
 | `--server.port` | the oracle's `${HTTP_PORT}` |
+| `--server.address` | `127.0.0.1` (added 17 December 2026: without it the JVM listens on every interface and macOS asks the owner to allow incoming connections; it changes where the server listens, nothing a request or a response shows) |
 | `--spring.profiles.active` | `postgres,jdbc` |
 | `--petclinic.security.enable` | `true` |
 | `--spring.docker.compose.enabled` | `false` |

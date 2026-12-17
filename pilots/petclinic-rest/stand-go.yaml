@@ -23,6 +23,7 @@ command:
   - /petclinic/actuator/health
   - --
   - --server.port=${HTTP_PORT}
+  - --server.address=127.0.0.1
   - --spring.profiles.active=postgres,jdbc
   - --petclinic.security.enable=true
   - --spring.docker.compose.enabled=false

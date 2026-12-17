@@ -10,8 +10,8 @@
       "name": "get",
       "seqStart": 19,
       "seqEnd": 22,
-      "start": "2026-12-17T06:37:36.205455Z",
-      "end": "2026-12-17T06:37:36.365935Z"
+      "start": "2026-12-17T07:57:04.543973Z",
+      "end": "2026-12-17T07:57:04.706613Z"
     },
     {
       "index": 1,
@@ -19,8 +19,8 @@
       "name": "post",
       "seqStart": 22,
       "seqEnd": 24,
-      "start": "2026-12-17T06:37:36.365935Z",
-      "end": "2026-12-17T06:37:36.450759Z"
+      "start": "2026-12-17T07:57:04.706613Z",
+      "end": "2026-12-17T07:57:04.779706Z"
     },
     {
       "index": 2,
@@ -28,8 +28,8 @@
       "name": "put",
       "seqStart": 24,
       "seqEnd": 26,
-      "start": "2026-12-17T06:37:36.450759Z",
-      "end": "2026-12-17T06:37:36.528573Z"
+      "start": "2026-12-17T07:57:04.779706Z",
+      "end": "2026-12-17T07:57:04.858906Z"
     },
     {
       "index": 3,
@@ -37,8 +37,8 @@
       "name": "delete",
       "seqStart": 26,
       "seqEnd": 28,
-      "start": "2026-12-17T06:37:36.528573Z",
-      "end": "2026-12-17T06:37:37.10908Z"
+      "start": "2026-12-17T07:57:04.858906Z",
+      "end": "2026-12-17T07:57:05.439286Z"
     }
   ],
   "http": [
@@ -57,7 +57,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:36 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:04 GMT",
         "Expires": "0",
         "Location": "/petclinic/swagger-ui/index.html",
         "Pragma": "no-cache",
@@ -69,8 +69,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:36.205479Z",
-      "received": "2026-12-17T06:37:36.365918Z"
+      "sent": "2026-12-17T07:57:04.544014Z",
+      "received": "2026-12-17T07:57:04.706603Z"
     },
     {
       "step": 1,
@@ -89,7 +89,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:36 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:04 GMT",
         "Expires": "0",
         "Location": "/petclinic/swagger-ui/index.html",
         "Pragma": "no-cache",
@@ -101,8 +101,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:36.365956Z",
-      "received": "2026-12-17T06:37:36.450752Z"
+      "sent": "2026-12-17T07:57:04.706639Z",
+      "received": "2026-12-17T07:57:04.779694Z"
     },
     {
       "step": 2,
@@ -121,7 +121,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:36 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:04 GMT",
         "Expires": "0",
         "Location": "/petclinic/swagger-ui/index.html",
         "Pragma": "no-cache",
@@ -133,8 +133,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:36.45078Z",
-      "received": "2026-12-17T06:37:36.528559Z"
+      "sent": "2026-12-17T07:57:04.779725Z",
+      "received": "2026-12-17T07:57:04.858895Z"
     },
     {
       "step": 3,
@@ -151,7 +151,7 @@
       "headers": {
         "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
         "Content-Length": "0",
-        "Date": "Thu, 17 Dec 2026 06:37:36 GMT",
+        "Date": "Thu, 17 Dec 2026 07:57:04 GMT",
         "Expires": "0",
         "Location": "/petclinic/swagger-ui/index.html",
         "Pragma": "no-cache",
@@ -163,8 +163,8 @@
       "body": {
         "kind": "empty"
       },
-      "sent": "2026-12-17T06:37:36.528579Z",
-      "received": "2026-12-17T06:37:36.601649Z"
+      "sent": "2026-12-17T07:57:04.858912Z",
+      "received": "2026-12-17T07:57:04.932649Z"
     }
   ],
   "sql": [
@@ -179,7 +179,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:34.722286Z"
+      "at": "2026-12-17T07:57:02.922022Z"
     },
     {
       "seq": 20,
@@ -195,7 +195,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:36.283496Z"
+      "at": "2026-12-17T07:57:04.623502Z"
     },
     {
       "seq": 21,
@@ -211,7 +211,7 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:37:36.286984Z"
+      "at": "2026-12-17T07:57:04.626808Z"
     },
     {
       "seq": 22,
@@ -227,7 +227,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:36.366857Z"
+      "at": "2026-12-17T07:57:04.707528Z"
     },
     {
       "seq": 23,
@@ -243,7 +243,7 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:37:36.379204Z"
+      "at": "2026-12-17T07:57:04.708462Z"
     },
     {
       "seq": 24,
@@ -259,7 +259,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:36.451609Z"
+      "at": "2026-12-17T07:57:04.780621Z"
     },
     {
       "seq": 25,
@@ -275,7 +275,7 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:37:36.452492Z"
+      "at": "2026-12-17T07:57:04.781706Z"
     },
     {
       "seq": 26,
@@ -291,7 +291,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:36.529527Z"
+      "at": "2026-12-17T07:57:04.859891Z"
     },
     {
       "seq": 27,
@@ -307,7 +307,7 @@
         "SELECT 3"
       ],
       "rows": 3,
-      "at": "2026-12-17T06:37:36.530562Z"
+      "at": "2026-12-17T07:57:04.860923Z"
     }
   ],
   "tx": [
@@ -837,7 +837,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.52884Z"
+      "at": "2026-12-17T07:57:02.726224Z"
     },
     {
       "seq": 2,
@@ -850,7 +850,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.53376Z"
+      "at": "2026-12-17T07:57:02.731774Z"
     },
     {
       "seq": 3,
@@ -863,7 +863,7 @@
         "SHOW"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:34.53745Z"
+      "at": "2026-12-17T07:57:02.732693Z"
     },
     {
       "seq": 4,
@@ -876,7 +876,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.660626Z"
+      "at": "2026-12-17T07:57:02.850541Z"
     },
     {
       "seq": 5,
@@ -889,7 +889,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.707572Z"
+      "at": "2026-12-17T07:57:02.898271Z"
     },
     {
       "seq": 7,
@@ -902,7 +902,7 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:34.731903Z"
+      "at": "2026-12-17T07:57:02.933289Z"
     },
     {
       "seq": 8,
@@ -915,49 +915,10 @@
         "SELECT 1"
       ],
       "rows": 1,
-      "at": "2026-12-17T06:37:34.740661Z"
+      "at": "2026-12-17T07:57:02.941895Z"
     },
     {
       "seq": 9,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "select current_catalog",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:37:34.741571Z"
-    },
-    {
-      "seq": 10,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
-      "tags": [
-        "SELECT 1"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:37:34.742406Z"
-    },
-    {
-      "seq": 11,
-      "step": -1,
-      "conn": 1,
-      "tx": 0,
-      "kind": "housekeeping",
-      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
-      "tags": [
-        "SHOW"
-      ],
-      "rows": 1,
-      "at": "2026-12-17T06:37:34.744494Z"
-    },
-    {
-      "seq": 12,
       "step": -1,
       "conn": 4,
       "tx": 0,
@@ -967,7 +928,46 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.752189Z"
+      "at": "2026-12-17T07:57:02.943833Z"
+    },
+    {
+      "seq": 10,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_catalog",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:57:02.943893Z"
+    },
+    {
+      "seq": 11,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:57:02.944944Z"
+    },
+    {
+      "seq": 12,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1,
+      "at": "2026-12-17T07:57:02.947356Z"
     },
     {
       "seq": 13,
@@ -980,7 +980,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.794513Z"
+      "at": "2026-12-17T07:57:02.986953Z"
     },
     {
       "seq": 14,
@@ -993,7 +993,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.84039Z"
+      "at": "2026-12-17T07:57:03.036062Z"
     },
     {
       "seq": 15,
@@ -1006,7 +1006,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.889645Z"
+      "at": "2026-12-17T07:57:03.086086Z"
     },
     {
       "seq": 16,
@@ -1019,7 +1019,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.936421Z"
+      "at": "2026-12-17T07:57:03.128518Z"
     },
     {
       "seq": 17,
@@ -1032,7 +1032,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:34.982056Z"
+      "at": "2026-12-17T07:57:03.181623Z"
     },
     {
       "seq": 18,
@@ -1045,7 +1045,7 @@
         "SET"
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:35.027913Z"
+      "at": "2026-12-17T07:57:03.236067Z"
     },
     {
       "seq": 19,
@@ -1058,7 +1058,7 @@
         ""
       ],
       "simple": true,
-      "at": "2026-12-17T06:37:36.279817Z"
+      "at": "2026-12-17T07:57:04.619698Z"
     }
   ],
   "sessions": [
@@ -1144,12 +1144,12 @@
     }
   ],
   "log": "logs/root-redirect-ok.log",
-  "started": "2026-12-17T06:37:33.222088Z",
-  "dumped": "2026-12-17T06:37:37.145221Z",
+  "started": "2026-12-17T07:57:01.424161Z",
+  "dumped": "2026-12-17T07:57:05.475557Z",
   "clock": {
-    "service": "host: listener pid [62902] is in the implementation's process group",
-    "dbOffsetNs": 3135,
-    "dbUncertaintyNs": 76864,
+    "service": "host: listener pid [76969] is in the implementation's process group",
+    "dbOffsetNs": -2052,
+    "dbUncertaintyNs": 87740,
     "dbSamples": 10
   }
 }

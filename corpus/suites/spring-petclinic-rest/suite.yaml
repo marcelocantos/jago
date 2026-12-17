@@ -2034,3 +2034,224 @@ cases:
       - peer:
           name: one-row
           sql: "SELECT u.username, count(r.role) AS roles FROM users u LEFT JOIN roles r ON r.username = u.username WHERE u.username IN ('twiceuser', 'longrole') GROUP BY u.username ORDER BY u.username"
+
+  # --- A negative id on every handler whose path variable carries @Min(0) (T29.1) ---
+  # The controllers' generated interfaces are @Validated, so Spring's
+  # MethodValidationPostProcessor rejects the call with a
+  # ConstraintViolationException (500) before the handler runs: nothing is read
+  # or written. A candidate that leaves this to the database answers 404 or,
+  # for a write, stores the row. The peer shows the table unchanged.
+  - name: negative-id-owner-update
+    operation: PUT /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: PUT, path: /petclinic/api/owners/-1, json: {firstName: Eduardo, lastName: Rewritten, address: "1 New Road", city: Verona, telephone: "6085550303"}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM owners ORDER BY id"
+
+  - name: negative-id-owner-delete
+    operation: DELETE /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: DELETE, path: /petclinic/api/owners/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM owners ORDER BY id"
+
+  - name: negative-id-owner-pet-add
+    operation: POST /petclinic/api/owners/{ownerId}/pets
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: POST, path: /petclinic/api/owners/-1/pets, json: {name: Quillon, birthDate: "2020-05-01", type: {id: 2, name: ignored}}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-owner-pet-get
+    operation: GET /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: GET, path: /petclinic/api/owners/-1/pets/1, expect: {status: 500}}
+      - request: {name: pet-negative, method: GET, path: /petclinic/api/owners/1/pets/-1, expect: {status: 500}}
+      - request: {name: both-negative, method: GET, path: /petclinic/api/owners/-1/pets/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-owner-pet-update
+    operation: PUT /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: PUT, path: /petclinic/api/owners/-1/pets/1, json: {name: Quillon, birthDate: "2020-05-01", type: {id: 2, name: ignored}}, expect: {status: 500}}
+      - request: {name: pet-negative, method: PUT, path: /petclinic/api/owners/1/pets/-1, json: {name: Quillon, birthDate: "2020-05-01", type: {id: 2, name: ignored}}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-owner-visit-add
+    operation: POST /petclinic/api/owners/{ownerId}/pets/{petId}/visits
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: owner-negative, method: POST, path: /petclinic/api/owners/-1/pets/1/visits, json: {date: "2012-12-12", description: negative id}, expect: {status: 500}}
+      - request: {name: pet-negative, method: POST, path: /petclinic/api/owners/1/pets/-1/visits, json: {date: "2012-12-12", description: negative id}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM visits ORDER BY id"
+
+  - name: negative-id-pet-get
+    operation: GET /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: pet-negative, method: GET, path: /petclinic/api/pets/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-pet-update
+    operation: PUT /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: pet-negative, method: PUT, path: /petclinic/api/pets/-1, json: {name: Iggurat, birthDate: "2016-07-08", type: {id: 6, name: hamster}}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-pet-delete
+    operation: DELETE /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: pet-negative, method: DELETE, path: /petclinic/api/pets/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM pets ORDER BY id"
+
+  - name: negative-id-pettype-get
+    operation: GET /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: type-negative, method: GET, path: /petclinic/api/pettypes/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM types ORDER BY id"
+
+  - name: negative-id-pettype-update
+    operation: PUT /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: type-negative, method: PUT, path: /petclinic/api/pettypes/-1, json: {id: 4, name: serpent}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM types ORDER BY id"
+
+  - name: negative-id-pettype-delete
+    operation: DELETE /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: type-negative, method: DELETE, path: /petclinic/api/pettypes/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM types ORDER BY id"
+
+  - name: negative-id-specialty-get
+    operation: GET /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: specialty-negative, method: GET, path: /petclinic/api/specialties/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM specialties ORDER BY id"
+
+  - name: negative-id-specialty-update
+    operation: PUT /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: specialty-negative, method: PUT, path: /petclinic/api/specialties/-1, json: {name: neurology}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM specialties ORDER BY id"
+
+  - name: negative-id-specialty-delete
+    operation: DELETE /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: specialty-negative, method: DELETE, path: /petclinic/api/specialties/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM specialties ORDER BY id"
+
+  - name: negative-id-vet-get
+    operation: GET /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: vet-negative, method: GET, path: /petclinic/api/vets/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM vets ORDER BY id"
+
+  - name: negative-id-vet-update
+    operation: PUT /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: vet-negative, method: PUT, path: /petclinic/api/vets/-1, json: {firstName: Helena, lastName: Rewritten, specialties: [{name: surgery}]}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM vets ORDER BY id"
+
+  - name: negative-id-vet-delete
+    operation: DELETE /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: vet-negative, method: DELETE, path: /petclinic/api/vets/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM vets ORDER BY id"
+
+  - name: negative-id-visit-get
+    operation: GET /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: visit-negative, method: GET, path: /petclinic/api/visits/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM visits ORDER BY id"
+
+  - name: negative-id-visit-update
+    operation: PUT /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: visit-negative, method: PUT, path: /petclinic/api/visits/-1, json: {date: "2012-12-12", description: rescheduled visit}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM visits ORDER BY id"
+
+  - name: negative-id-visit-delete
+    operation: DELETE /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A negative id is a ConstraintViolationException (500) before the handler; the table is unchanged.
+    steps:
+      - request: {name: visit-negative, method: DELETE, path: /petclinic/api/visits/-1, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT * FROM visits ORDER BY id"
+

@@ -90,9 +90,9 @@ type seed struct {
 }
 
 type config struct {
-	mode, tree, planFile, suite, ref, oracle, stand, work, out, baseline, only string
-	jobs                                                                       int
-	repeat                                                                     bool
+	mode, tree, planFile, suite, ref, oracle, stand, work, out, baseline, only, cases string
+	jobs                                                                              int
+	repeat                                                                            bool
 }
 
 func main() {
@@ -108,6 +108,7 @@ func main() {
 	flag.StringVar(&c.out, "out", "", "baseline: the replay report; seeds: the results JSON")
 	flag.StringVar(&c.baseline, "baseline", "", "seeds: the baseline report")
 	flag.StringVar(&c.only, "only", "", "seeds: run only seeds whose name contains this")
+	flag.StringVar(&c.cases, "cases", "", "baseline: replay only these cases (comma separated) and keep the recording")
 	flag.IntVar(&c.jobs, "j", 2, "seeds replayed at once")
 	flag.BoolVar(&c.repeat, "repeat", false, "baseline: keep the second candidate run (the committed report keeps it)")
 	flag.Parse()
@@ -305,7 +306,7 @@ func replay(c *config, bin, ref, noise, reportFile string, repeat bool) (*report
 	}
 	// The recordings hold the candidate's own logs, which say why a case
 	// errored; they stay then.
-	if r.Result != "error" {
+	if r.Result != "error" && c.cases == "" {
 		os.RemoveAll(reportFile + ".recording")
 		os.RemoveAll(reportFile + ".recording.repeat")
 	}
@@ -322,6 +323,9 @@ func baseline(c *config) error {
 		return err
 	}
 	names := casesOf(cases, goLabels(p))
+	if c.cases != "" {
+		names = strings.Split(c.cases, ",")
+	}
 	fmt.Printf("baseline: %d cases of the %d converted operations\n", len(names), len(goLabels(p)))
 	ref := filepath.Join(c.work, "baseline-ref")
 	noise, err := subsetRef(c.ref, ref, names)
@@ -613,8 +617,6 @@ func repositorySeeds() []seed {
 	// An UPDATE that leaves its last column out.
 	for _, u := range []struct{ repo, table, op string }{
 		{"JdbcOwnerRepositoryImpl", "owners", "PUT /api/owners/{ownerId}"},
-		{"JdbcPetTypeRepositoryImpl", "types", "PUT /api/pettypes/{petTypeId}"},
-		{"JdbcSpecialtyRepositoryImpl", "specialties", "PUT /api/specialties/{specialtyId}"},
 		{"JdbcPetRepositoryImpl", "pets", "PUT /api/pets/{petId}"},
 		{"JdbcPetRepositoryImpl", "pets", "PUT /api/owners/{ownerId}/pets/{petId}"},
 		{"JdbcVisitRepositoryImpl", "visits", "PUT /api/visits/{visitId}"},
@@ -627,6 +629,23 @@ func repositorySeeds() []seed {
 					return "", fmt.Errorf("%w: no UPDATE %s", errNotApplicable, u.table)
 				}
 				return pat.ReplaceAllString(src, "$1$3"), nil
+			})
+		}})
+	}
+	// The same for the two UPDATEs of a single column, which has no
+	// column to drop: the value goes through a function.
+	for _, u := range []struct{ repo, table, op string }{
+		{"JdbcPetTypeRepositoryImpl", "types", "PUT /api/pettypes/{petTypeId}"},
+		{"JdbcSpecialtyRepositoryImpl", "specialties", "PUT /api/specialties/{specialtyId}"},
+	} {
+		u := u
+		out = append(out, seed{name: "update-value-" + u.table + "-" + opSlug(u.op), kind: "statement changed (UPDATE stores lower(name))", ops: []string{u.op}, want: "sql", edit: func(t *tree) error {
+			return t.editFile(file(pkgRepo+u.repo), func(src string) (string, error) {
+				old := `"UPDATE ` + u.table + ` SET name=:name WHERE`
+				if strings.Count(src, old) != 1 {
+					return "", fmt.Errorf("%w: no single-column UPDATE %s", errNotApplicable, u.table)
+				}
+				return strings.Replace(src, old, `"UPDATE `+u.table+` SET name=lower(:name) WHERE`, 1), nil
 			})
 		}})
 	}

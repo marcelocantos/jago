@@ -9,6 +9,8 @@ import java.util.*;
 import org.hibernate.LazyInitializationException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
@@ -64,6 +66,11 @@ class Catalog {
 
     @GetMapping("/albums")
     public List<Album> all() { return albums.findAll(); }
+
+    @GetMapping("/page")
+    public Page<Album> page(@RequestParam("p") int page, @RequestParam("s") int size) {
+        return albums.findAll(PageRequest.of(page, size));
+    }
 
     @GetMapping("/album")
     public Album lookup(@RequestParam("n") Integer n) { return albums.findById(n).orElse(null); }

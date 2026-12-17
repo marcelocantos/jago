@@ -46,7 +46,11 @@ type fault struct{ name, from, to, scenario, channel string }
 // Compile a test-only runtime overlay. Neither the generator nor any
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
-	data, err := os.ReadFile("../../rt/jpa/read.go")
+	file := "rt/jpa/read.go"
+	if f.name == "total" {
+		file = "rt/jpa/page.go"
+	}
+	data, err := os.ReadFile("../../" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +63,7 @@ func variant(t *testing.T, out, dir string, f fault) string {
 		t.Fatal(err)
 	}
 	overlay := filepath.Join(dir, f.name+".json")
-	config, err := json.Marshal(map[string]any{"Replace": map[string]string{filepath.Join(out, "rt/jpa/read.go"): alt}})
+	config, err := json.Marshal(map[string]any{"Replace": map[string]string{filepath.Join(out, file): alt}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,12 +135,14 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 				run(t, "", nil, 0, "catalog/build.sh", build, libs)
 				jar = filepath.Join(build, "app.jar")
-				paths = "/albums,/album,/filter,/credits,/detached"
+				paths = "/albums,/album,/filter,/credits,/detached,/page"
 
 				faults = []fault{
 					{"predicate", "ps.SetString(1, *arg)", "ps.SetString(1, *arg+\"!\")", "filter", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "detached", "http"},
 					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "detached", "http"},
+					{"count", "if page.needsCount(len(values)) {", "if true {", "page", "sql"},
+					{"total", `"totalElements": total`, `"totalElements": total+1`, "page", "http"},
 					{"transaction", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "library", "tx"},
 				}
 				if name == "legacy" {

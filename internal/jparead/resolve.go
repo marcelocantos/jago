@@ -115,6 +115,8 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 	return model, nil
 }
 
+const pageCall = "findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;"
+
 var fixedPath = regexp.MustCompile("^/[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$")
 
 func fields(e jpa.Entity) ([]string, error) {
@@ -179,6 +181,12 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		if r.Argument != "" || (r.Call != "findAll()Ljava/util/List;" && r.Call != "findAll()Ljava/util/Collection;") {
 			return empty, fmt.Errorf("unsupported findAll overload")
 		}
+	case "page":
+		if !r.Required || r.PageSize == "" || r.Argument == r.PageSize || r.Call != pageCall || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
+			return empty, fmt.Errorf("unsupported paginated findAll")
+		}
+		out.Query += " offset ? rows fetch first ? rows only"
+		out.CountQuery = "select count(" + alias + m.RootID + ") from " + m.Root + " " + m.RootAlias + "1_0"
 	case "id":
 		if !r.Required || r.Call != "findById(Ljava/lang/Object;)Ljava/util/Optional;" || r.Wrapper != "" || r.Relation != nil && !r.Relation.Lazy {
 			return empty, fmt.Errorf("unsupported identifier loader")

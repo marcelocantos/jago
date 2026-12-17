@@ -249,7 +249,7 @@ public class ReadWitness {
     }
 
     record Route(String path, String controller, String handler, String repository, String call,
-        String kind, String argument, boolean required, String predicate, String order, boolean descending,
+        String kind, String argument, String pageSize, boolean required, String predicate, String order, boolean descending,
         String wrapper, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
@@ -271,7 +271,13 @@ public class ReadWitness {
         boolean size=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,INVOKEVIRTUAL,CHECKCAST,INVOKEVIRTUAL,INVOKEINTERFACE,IRETURN);
         boolean one=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ACONST_NULL,INVOKEVIRTUAL,CHECKCAST,ARETURN);
         boolean wrap=b.is(NEW,DUP,INVOKESPECIAL,ASTORE,ALOAD,INVOKEVIRTUAL,ALOAD,GETFIELD,INVOKEINTERFACE,INVOKEINTERFACE,POP,ALOAD,ARETURN);
-        if (wrap) {
+        boolean page=b.is(ALOAD,GETFIELD,ILOAD,ILOAD,INVOKESTATIC,INVOKEINTERFACE,ARETURN);
+        if (page) {
+            require(b.vars.equals(List.of(0,1,2)) && Arrays.equals(method.getParameterTypes(),new Class<?>[]{int.class,int.class})
+                && b.calls.get(0).equals(new Call("org/springframework/data/domain/PageRequest","of",
+                    "(II)Lorg/springframework/data/domain/PageRequest;"))
+                && method.getReturnType()==org.springframework.data.domain.Page.class,"unsupported PageRequest");
+        } else if (wrap) {
             var result=method.getReturnType();
             ReadContract.annotations(result);
             var prop=getters(result);
@@ -287,7 +293,7 @@ public class ReadWitness {
                 || b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ARETURN)) &&
                 b.vars.equals(method.getParameterCount()==0 ? List.of(0) : List.of(0,1)), "unsupported controller body");
         }
-        Call call=b.calls.get(wrap?2:0);
+        Call call=b.calls.get(wrap?2:page?1:0);
         Class<?> repo=c.getDeclaredField(b.fields.get(0).name).getType();
         require(call.owner.equals(owner(repo)) && repo.isInterface() && ctx.getBeanNamesForType(repo).length==1,
             "ambiguous repository receiver");
@@ -298,7 +304,7 @@ public class ReadWitness {
         require(!m.isDefault(), "default repository method");
         require(target==org.springframework.data.jpa.repository.support.SimpleJpaRepository.class
             && !info.isCustomMethod(m) && info.getIdType()==Integer.class
-            && method.getParameterCount()==m.getParameterCount(), "custom repository or unsupported signature");
+            && (page?m.getParameterCount()==1:method.getParameterCount()==m.getParameterCount()), "custom repository or unsupported signature");
         ReadContract.repository(repo,m);
         ReadContract.session(ctx,factory);
         var model=new Model(info.getDomainType());
@@ -357,7 +363,7 @@ public class ReadWitness {
         require(bean!=null && bean.getClass()==target,"unsupported repository target");
         require(transactional,"missing repository transaction");
         require(cache.isEmpty() || cacheAdvice, "inactive cache advice");
-        String kind, argument="", predicate="", order="";
+        String kind, argument="", pageSize="", predicate="", order="";
         boolean required=false,descending=false;
         if (m.getParameterCount()>0) {
             var arg=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[0],RequestParam.class);
@@ -365,7 +371,17 @@ public class ReadWitness {
             argument=arg.value();
             required=arg.required();
         }
-        if (one || size) {
+        if (page) {
+            var limit=AnnotatedElementUtils.findMergedAnnotation(method.getParameters()[1],RequestParam.class);
+            require(required && limit!=null && limit.required() && !limit.value().isEmpty() && !limit.value().equals(argument)
+                && limit.defaultValue().equals(ValueConstants.DEFAULT_NONE)
+                && info.isBaseClassMethod(m) && key(m).equals("findAll(Lorg/springframework/data/domain/Pageable;)Lorg/springframework/data/domain/Page;")
+                && (rel==null || rel.lazy) && !derived,"unsupported paginated findAll");
+            require(ctx.getEnvironment().getProperty("spring.data.web.pageable.serialization-mode","direct").equalsIgnoreCase("direct")
+                && json.directPages(),"unsupported page serialization");
+            pageSize=limit.value();
+            kind="page";
+        } else if (one || size) {
             require(info.isBaseClassMethod(m) && key(m).equals("findById(Ljava/lang/Object;)Ljava/util/Optional;")
                 && b.types.equals(List.of(owner(model.type))) && method.getParameterTypes()[0]==Integer.class && required
                 && (rel==null || rel.lazy), "unsupported identifier lookup or eager join");
@@ -397,7 +413,7 @@ public class ReadWitness {
                 }
             }
         }
-        return new Route(path,owner(c),key(method),owner(repo),call.name+call.descriptor,kind,argument,required,
+        return new Route(path,owner(c),key(method),owner(repo),call.name+call.descriptor,kind,argument,pageSize,required,
             predicate,order,descending,wrapper,size,outer!=null,size && outer==null?failure(c):null,cache,entity,rel);
     }
 

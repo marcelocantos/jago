@@ -56,3 +56,19 @@ cases:
     operation: GET /detached
     setup: *changed
     steps: *detached
+  - name: page
+    operation: GET /page
+    steps: &pages
+      - request: {name: full, method: GET, path: '/page?p=0&s=2', expect: {status: 200}}
+      - request: {name: next, method: GET, path: '/page?p=1&s=2', expect: {status: 200}}
+      - request: {name: short, method: GET, path: '/page?p=1&s=3', expect: {status: 200}}
+      - request: {name: first, method: GET, path: '/page?p=0&s=6', expect: {status: 200}}
+      - request: {name: beyond, method: GET, path: '/page?p=4&s=2', expect: {status: 200}}
+  - name: page-changed
+    operation: GET /page
+    setup: *changed
+    steps: *pages
+  - name: page-empty
+    operation: GET /page
+    setup: [DELETE FROM credits, DELETE FROM releases]
+    steps: *pages

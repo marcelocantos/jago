@@ -38,7 +38,7 @@ type Failure struct {
 }
 type Route struct {
 	Path, Controller, Handler, Repository, Call string
-	Kind, Argument                              string
+	Kind, Argument, PageSize                    string
 	Required                                    bool
 	Predicate, Order                            string
 	Descending                                  bool
@@ -56,7 +56,7 @@ type Read struct {
 	Profile    string
 	Hibernate6 bool
 	Route
-	Query, NullQuery, One, Many string
+	Query, NullQuery, One, Many, CountQuery string
 }
 
 type object map[string]any
@@ -144,7 +144,7 @@ func (s *session) load(ids []int32) {
 	})
 }
 
-func (r *repository) execute(th *java.Thread, arg *string, id int32) any {
+func (r *repository) execute(th *java.Thread, arg *string, id int32, page pageRequest) any {
 	if r.cached != nil {
 		if hit := r.cached.Load(); hit != nil {
 			return *hit
@@ -162,6 +162,11 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32) any {
 	sql := r.Query
 	var bind jdbc.PreparedStatementSetter
 	switch r.Kind {
+	case "page":
+		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) {
+			ps.SetInt(1, page.offset())
+			ps.SetInt(2, page.size)
+		}
 	case "id":
 		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }
 	case "derived":
@@ -183,6 +188,13 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32) any {
 	if link != nil && !link.Lazy {
 		for batch := range EagerBatches(keys, link.Batch) {
 			s.load(batch)
+		}
+	}
+	var total int64
+	if r.Kind == "page" {
+		total = int64(page.offset()) + int64(len(values))
+		if page.needsCount(len(values)) {
+			r.db.QueryHandleSetter(th, r.CountQuery, nil, func(_ *java.Thread, rs *jdbc.ResultSet) { total = rs.GetLong(1) })
 		}
 	}
 	// With a read-only controller the repository participates in its
@@ -214,6 +226,9 @@ func (r *repository) execute(th *java.Thread, arg *string, id int32) any {
 				record.value[link.JSON] = record.children
 			}
 		}
+	}
+	if r.Kind == "page" {
+		return page.response(values, total)
 	}
 	if r.Kind == "id" {
 		if len(values) == 0 {
@@ -277,7 +292,16 @@ func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
 			id = int32(n)
 		}
 	}
-	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), arg, id)
+	var page pageRequest
+	if r.Kind == "page" {
+		var ok bool
+		page, ok = parsePage(*arg, req.URL.Query()[r.PageSize])
+		if !ok {
+			http.Error(w, "invalid page request", 400)
+			return
+		}
+	}
+	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), arg, id, page)
 	if r.Wrapper != "" {
 		value = object{r.Wrapper: value}
 	}

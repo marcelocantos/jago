@@ -285,6 +285,7 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
+	page                                    bool
 	cached                                  bool
 	batchOwner, batchField                  string
 	repo, call, controller, handler, denied string
@@ -309,6 +310,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
 			// JVM descriptors erase generic element types. Keep both
 			// mapped classes even when the return type is only List.
+			w.page = r.Kind == "page"
 			w.cached = r.Cache != ""
 			w.enqueue(r.Root.ClassName, nil)
 			if r.Relation != nil {
@@ -467,6 +469,9 @@ func (w *walker) useType(name string, at sweep.Where) {
 	name = strings.TrimLeft(name, "[")
 	if strings.HasPrefix(name, "L") && strings.HasSuffix(name, ";") {
 		name = name[1 : len(name)-1]
+	}
+	if w.page && !w.cross && at.Class == w.controller && at.Member == w.handler && name == "org/springframework/data/domain/Page" {
+		return
 	}
 	if name == "" || len(name) == 1 {
 		return
@@ -709,6 +714,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 
 // member follows a field or method reference.
 func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
+	if w.page && !w.cross && at.Class == w.controller && at.Member == w.handler && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
+		return
+	}
 	owner := strings.TrimLeft(ref.Owner, "[")
 	if strings.HasPrefix(owner, "L") && strings.HasSuffix(owner, ";") {
 		owner = owner[1 : len(owner)-1]

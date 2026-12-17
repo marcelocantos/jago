@@ -11,6 +11,10 @@ class JsonProperties {
     JsonProperties(ApplicationContext ctx) { mapper = ctx.getBean(ObjectMapper.class); }
     static String encode(Object data) throws Exception { return new ObjectMapper().writeValueAsString(data); }
 
+    boolean directPages() {
+        return mapper.serializationConfig().findMixInClassFor(org.springframework.data.domain.PageImpl.class)==null;
+    }
+
     Map<String,Method> getters(Class<?> type) throws Exception {
         var cfg=mapper.serializationConfig();
         var provider=mapper._serializationContext();

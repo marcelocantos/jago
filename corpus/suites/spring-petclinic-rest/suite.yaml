@@ -15,6 +15,11 @@ name: petclinic
 sqlMode: writes
 # Spring Security's headers are part of what a second implementation must send.
 extraContractHeaders: [X-Content-Type-Options, X-Frame-Options, X-XSS-Protection]
+# The session cookie is a random 128-bit hex string. The noise model reads it
+# as alternating word and number runs, so how many runs it has differs between
+# two JVM runs, and 7 of 90 cases failed JVM against JVM on it (job 4958).
+# It was never a contract header (README: Set-Cookie and Date are not compared).
+ignoreResponseHeaders: [Set-Cookie]
 settle: 500ms
 requestTimeout: 45s
 
@@ -773,3 +778,1210 @@ cases:
       - peer:
           name: both
           sql: "SELECT first_name, last_name, telephone FROM owners WHERE telephone IN ('6085550101', '6085550102') ORDER BY id"
+
+  # ----------------------------------------------------------------
+  # 🎯T29.1: the 22 closing operations that were never selected. Each
+  # operation has an "ok" case (the path a client uses, with the read
+  # back or the peer that proves what was written) and a "fail" case
+  # (missing ids, validation, no credentials, the wrong role). Every
+  # case uses sqlMode exact, so statement order and binds are the
+  # contract. Each case has its own database, and its own data keys
+  # (names, ids captured at run time) so a result never depends on a
+  # neighbour. Four users are added by the setup of the cases that
+  # check roles: ownerrole (ROLE_OWNER_ADMIN), vetrole (ROLE_VET_ADMIN),
+  # adminrole (ROLE_ADMIN) and norole (no role rows), all with the
+  # password of admin.
+  # ----------------------------------------------------------------
+
+  # --- GET /api/owners/{ownerId} ---------------------------------
+  - name: owner-get-ok
+    operation: GET /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: Owners by id, with their pets and the pets' visits (owner 6 has two pets with visits).
+    steps:
+      - request: {name: owner-1, method: GET, path: /petclinic/api/owners/1, expect: {status: 200}}
+      - request: {name: owner-6, method: GET, path: /petclinic/api/owners/6, expect: {status: 200}}
+      - request: {name: owner-10, method: GET, path: /petclinic/api/owners/10, expect: {status: 200}}
+      - request: {name: owner-4, method: GET, path: /petclinic/api/owners/4, expect: {status: 200}}
+
+  - name: owner-get-fail
+    operation: GET /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: Missing owners, a non-numeric id, no credentials, a user without OWNER_ADMIN and a user without roles.
+    setup: &roleusers
+      - "INSERT INTO users (username, password, enabled) VALUES ('ownerrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE), ('vetrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE), ('adminrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE), ('norole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('ownerrole', 'ROLE_OWNER_ADMIN'), ('vetrole', 'ROLE_VET_ADMIN'), ('adminrole', 'ROLE_ADMIN')"
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/owners/999999, expect: {status: 404}}
+      - request: {name: negative, method: GET, path: /petclinic/api/owners/-1, expect: {status: 500}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/owners/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/owners/1, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/owners/1, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/owners/1, auth: {user: ownerrole, password: admin}, expect: {status: 200}}
+      - request: {name: no-role, method: GET, path: /petclinic/api/owners/1, auth: {user: norole, password: admin}, expect: {status: 401}}
+
+  # --- GET /api/owners/{ownerId}/pets/{petId} --------------------
+  - name: owner-pet-get-ok
+    operation: GET /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: A pet reached through its owner, with and without visits.
+    steps:
+      - request: {name: pet-7, method: GET, path: /petclinic/api/owners/6/pets/7, expect: {status: 200}}
+      - request: {name: pet-8, method: GET, path: /petclinic/api/owners/6/pets/8, expect: {status: 200}}
+      - request: {name: pet-12, method: GET, path: /petclinic/api/owners/10/pets/12, expect: {status: 200}}
+      - request: {name: pet-13, method: GET, path: /petclinic/api/owners/10/pets/13, expect: {status: 200}}
+
+  - name: owner-pet-get-fail
+    operation: GET /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: A pet that belongs to another owner, a missing owner, a missing pet, no credentials, the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: other-owners-pet, method: GET, path: /petclinic/api/owners/1/pets/7, expect: {status: 404}}
+      - request: {name: missing-owner, method: GET, path: /petclinic/api/owners/999999/pets/1, expect: {status: 404}}
+      - request: {name: missing-pet, method: GET, path: /petclinic/api/owners/1/pets/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/owners/1/pets/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/owners/6/pets/7, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/owners/6/pets/7, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/pets ----------------------------------------------
+  - name: pets-list-ok
+    operation: GET /petclinic/api/pets
+    sqlMode: exact
+    note: Every pet, with its type and owner id. The repository does not load visits for this list.
+    steps:
+      - request: {name: list, method: GET, path: /petclinic/api/pets, expect: {status: 200}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/pets, auth: {user: ownerrole, password: admin}, expect: {status: 200}}
+    setup: *roleusers
+
+  - name: pets-list-fail
+    operation: GET /petclinic/api/pets
+    sqlMode: exact
+    note: With no pets the list is 404 and empty. No credentials and the wrong role are refused.
+    setup:
+      - "DELETE FROM visits"
+      - "DELETE FROM pets"
+      - "INSERT INTO users (username, password, enabled) VALUES ('vetrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('vetrole', 'ROLE_VET_ADMIN')"
+    steps:
+      - request: {name: empty, method: GET, path: /petclinic/api/pets, expect: {status: 404}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/pets, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/pets, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/pets/{petId} --------------------------------------
+  - name: pet-get-ok
+    operation: GET /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: Pets by id, with and without visits.
+    steps:
+      - request: {name: pet-1, method: GET, path: /petclinic/api/pets/1, expect: {status: 200}}
+      - request: {name: pet-7, method: GET, path: /petclinic/api/pets/7, expect: {status: 200}}
+      - request: {name: pet-8, method: GET, path: /petclinic/api/pets/8, expect: {status: 200}}
+      - request: {name: pet-13, method: GET, path: /petclinic/api/pets/13, expect: {status: 200}}
+
+  - name: pet-get-fail
+    operation: GET /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A missing pet, a non-numeric id, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/pets/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/pets/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/pets/1, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/pets/1, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/pettypes ------------------------------------------
+  - name: pettype-list-ok
+    operation: GET /petclinic/api/pettypes
+    sqlMode: exact
+    note: The pet types, for OWNER_ADMIN, for VET_ADMIN and for both.
+    setup: *roleusers
+    steps:
+      - request: {name: admin, method: GET, path: /petclinic/api/pettypes, expect: {status: 200}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/pettypes, auth: {user: ownerrole, password: admin}, expect: {status: 200}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/pettypes, auth: {user: vetrole, password: admin}, expect: {status: 200}}
+
+  - name: pettype-list-fail
+    operation: GET /petclinic/api/pettypes
+    sqlMode: exact
+    note: ROLE_ADMIN alone is not enough. No credentials and a user without roles are 401.
+    setup: *roleusers
+    steps:
+      - request: {name: admin-role-only, method: GET, path: /petclinic/api/pettypes, auth: {user: adminrole, password: admin}, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/pettypes, auth: none, expect: {status: 401}}
+      - request: {name: no-role, method: GET, path: /petclinic/api/pettypes, auth: {user: norole, password: admin}, expect: {status: 401}}
+
+  - name: pettype-list-empty
+    operation: GET /petclinic/api/pettypes
+    sqlMode: exact
+    note: With no pet types the list is 404 and empty.
+    setup:
+      - "DELETE FROM visits"
+      - "DELETE FROM pets"
+      - "DELETE FROM types"
+    steps:
+      - request: {name: empty, method: GET, path: /petclinic/api/pettypes, expect: {status: 404}}
+
+  # --- GET /api/pettypes/{petTypeId} ------------------------------
+  - name: pettype-get-ok
+    operation: GET /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: Pet types by id, for OWNER_ADMIN, for VET_ADMIN and for both.
+    setup: *roleusers
+    steps:
+      - request: {name: cat, method: GET, path: /petclinic/api/pettypes/1, expect: {status: 200}}
+      - request: {name: hamster, method: GET, path: /petclinic/api/pettypes/6, auth: {user: ownerrole, password: admin}, expect: {status: 200}}
+      - request: {name: dog, method: GET, path: /petclinic/api/pettypes/2, auth: {user: vetrole, password: admin}, expect: {status: 200}}
+
+  - name: pettype-get-fail
+    operation: GET /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A missing id, a non-numeric id, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/pettypes/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/pettypes/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/pettypes/1, auth: none, expect: {status: 401}}
+      - request: {name: admin-role-only, method: GET, path: /petclinic/api/pettypes/1, auth: {user: adminrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/specialties ---------------------------------------
+  - name: specialty-list-ok
+    operation: GET /petclinic/api/specialties
+    sqlMode: exact
+    note: The specialties, for VET_ADMIN.
+    setup: *roleusers
+    steps:
+      - request: {name: admin, method: GET, path: /petclinic/api/specialties, expect: {status: 200}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/specialties, auth: {user: vetrole, password: admin}, expect: {status: 200}}
+
+  - name: specialty-list-fail
+    operation: GET /petclinic/api/specialties
+    sqlMode: exact
+    note: OWNER_ADMIN is not enough. No credentials is 401.
+    setup: *roleusers
+    steps:
+      - request: {name: owner-role, method: GET, path: /petclinic/api/specialties, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/specialties, auth: none, expect: {status: 401}}
+      - request: {name: no-role, method: GET, path: /petclinic/api/specialties, auth: {user: norole, password: admin}, expect: {status: 401}}
+
+  - name: specialty-list-empty
+    operation: GET /petclinic/api/specialties
+    sqlMode: exact
+    note: With no specialties the list is 404 and empty.
+    setup:
+      - "DELETE FROM vet_specialties"
+      - "DELETE FROM specialties"
+    steps:
+      - request: {name: empty, method: GET, path: /petclinic/api/specialties, expect: {status: 404}}
+
+  # --- GET /api/specialties/{specialtyId} -------------------------
+  - name: specialty-get-ok
+    operation: GET /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: Specialties by id.
+    setup: *roleusers
+    steps:
+      - request: {name: radiology, method: GET, path: /petclinic/api/specialties/1, expect: {status: 200}}
+      - request: {name: dentistry, method: GET, path: /petclinic/api/specialties/3, auth: {user: vetrole, password: admin}, expect: {status: 200}}
+
+  - name: specialty-get-fail
+    operation: GET /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A missing id, a non-numeric id, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/specialties/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/specialties/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/specialties/1, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/specialties/1, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/visits --------------------------------------------
+  - name: visit-list-ok
+    operation: GET /petclinic/api/visits
+    sqlMode: exact
+    note: Every visit.
+    steps:
+      - request: {name: list, method: GET, path: /petclinic/api/visits, expect: {status: 200}}
+
+  - name: visit-list-fail
+    operation: GET /petclinic/api/visits
+    sqlMode: exact
+    note: With no visits the list is 404 and empty. No credentials and the wrong role are refused.
+    setup:
+      - "DELETE FROM visits"
+      - "INSERT INTO users (username, password, enabled) VALUES ('vetrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('vetrole', 'ROLE_VET_ADMIN')"
+    steps:
+      - request: {name: empty, method: GET, path: /petclinic/api/visits, expect: {status: 404}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/visits, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/visits, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/visits/{visitId} ----------------------------------
+  - name: visit-get-ok
+    operation: GET /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: Visits by id.
+    steps:
+      - request: {name: visit-1, method: GET, path: /petclinic/api/visits/1, expect: {status: 200}}
+      - request: {name: visit-3, method: GET, path: /petclinic/api/visits/3, expect: {status: 200}}
+
+  - name: visit-get-fail
+    operation: GET /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A missing id, a non-numeric id, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/visits/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/visits/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/visits/1, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/visits/1, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- POST /api/owners/{ownerId}/pets ----------------------------
+  - name: pet-add-ok
+    operation: POST /petclinic/api/owners/{ownerId}/pets
+    sqlMode: exact
+    note: A pet added to owner 2. The type's name is ignored; the id decides.
+    steps:
+      - request:
+          name: add
+          method: POST
+          path: /petclinic/api/owners/2/pets
+          json: &quillon {name: Quillon, birthDate: "2020-05-01", type: {id: 2, name: ignored}}
+          capture: {petId: body.id}
+          expect: {status: 201}
+          during:
+            - name: before-commit
+              at: before-commit
+              table: pets
+              sql: "SELECT count(*) AS n FROM pets"
+            - name: after-end
+              at: after-end
+              table: pets
+              sql: "SELECT count(*) AS n FROM pets WHERE name = 'Quillon'"
+      - request: {name: read-pet, method: GET, path: "/petclinic/api/pets/${petId}", expect: {status: 200}}
+      - request: {name: read-owner, method: GET, path: /petclinic/api/owners/2, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT name, birth_date, type_id, owner_id FROM pets WHERE name = 'Quillon'"
+
+  - name: pet-add-fail
+    operation: POST /petclinic/api/owners/{ownerId}/pets
+    sqlMode: exact
+    note: A missing owner, a type that does not exist (rolled back), validation failures, no credentials, the wrong role. A peer counts pets.
+    setup: *roleusers
+    steps:
+      - request: {name: missing-owner, method: POST, path: /petclinic/api/owners/999999/pets, json: {name: Nopet, birthDate: "2020-05-01", type: {id: 2, name: dog}}, expect: {status: 404}}
+      - request: {name: unknown-type, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Notype, birthDate: "2020-05-01", type: {id: 999999, name: ghost}}, expect: {status: 500}}
+      - request: {name: digit-name, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Rex2, birthDate: "2020-05-01", type: {id: 2, name: dog}}, expect: {status: 400}}
+      - request: {name: missing-name, method: POST, path: /petclinic/api/owners/2/pets, json: {birthDate: "2020-05-01", type: {id: 2, name: dog}}, expect: {status: 400}}
+      - request: {name: missing-birth-date, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Nodate, type: {id: 2, name: dog}}, expect: {status: 400}}
+      - request: {name: future-birth-date, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Future, birthDate: "2999-01-01", type: {id: 2, name: dog}}, expect: {status: 400}}
+      - request: {name: ancient-birth-date, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Ancient, birthDate: "1900-01-01", type: {id: 2, name: dog}}, expect: {status: 400}}
+      - request: {name: missing-type, method: POST, path: /petclinic/api/owners/2/pets, json: {name: Notype, birthDate: "2020-05-01"}, expect: {status: 400}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/owners/2/pets, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/owners/2/pets, auth: none, json: *quillon, expect: {status: 401}}
+      - request: {name: vet-role, method: POST, path: /petclinic/api/owners/2/pets, auth: {user: vetrole, password: admin}, json: *quillon, expect: {status: 500}}
+      - peer:
+          name: none-written
+          sql: "SELECT count(*) AS n FROM pets"
+
+  # --- POST /api/pettypes -----------------------------------------
+  - name: pettype-add-ok
+    operation: POST /petclinic/api/pettypes
+    sqlMode: exact
+    note: A pet type added by VET_ADMIN, then read by id and in the list.
+    setup: *roleusers
+    steps:
+      - request:
+          name: add
+          method: POST
+          path: /petclinic/api/pettypes
+          auth: {user: vetrole, password: admin}
+          json: &ferret {name: ferret}
+          capture: {typeId: body.id}
+          expect: {status: 201}
+          during:
+            - name: after-end
+              at: after-end
+              table: types
+              sql: "SELECT count(*) AS n FROM types WHERE name = 'ferret'"
+      - request: {name: read, method: GET, path: "/petclinic/api/pettypes/${typeId}", expect: {status: 200}}
+      - request: {name: list, method: GET, path: /petclinic/api/pettypes, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT name FROM types WHERE name = 'ferret'"
+
+  - name: pettype-add-fail
+    operation: POST /petclinic/api/pettypes
+    sqlMode: exact
+    note: OWNER_ADMIN alone is refused. No credentials, a name with a digit, no name and malformed JSON are refused. A peer counts types.
+    setup: *roleusers
+    steps:
+      - request: {name: owner-role, method: POST, path: /petclinic/api/pettypes, auth: {user: ownerrole, password: admin}, json: *ferret, expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/pettypes, auth: none, json: *ferret, expect: {status: 401}}
+      - request: {name: digit-name, method: POST, path: /petclinic/api/pettypes, json: {name: ferret2}, expect: {status: 400}}
+      - request: {name: missing-name, method: POST, path: /petclinic/api/pettypes, json: {}, expect: {status: 400}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/pettypes, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - peer:
+          name: none-written
+          sql: "SELECT count(*) AS n FROM types"
+
+  # --- POST /api/specialties --------------------------------------
+  - name: specialty-add-ok
+    operation: POST /petclinic/api/specialties
+    sqlMode: exact
+    note: A specialty added by VET_ADMIN, then read by id and in the list.
+    steps:
+      - request:
+          name: add
+          method: POST
+          path: /petclinic/api/specialties
+          json: &oncology {name: oncology}
+          capture: {specialtyId: body.id}
+          expect: {status: 201}
+          during:
+            - name: after-end
+              at: after-end
+              table: specialties
+              sql: "SELECT count(*) AS n FROM specialties WHERE name = 'oncology'"
+      - request: {name: read, method: GET, path: "/petclinic/api/specialties/${specialtyId}", expect: {status: 200}}
+      - request: {name: list, method: GET, path: /petclinic/api/specialties, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT name FROM specialties WHERE name = 'oncology'"
+
+  - name: specialty-add-fail
+    operation: POST /petclinic/api/specialties
+    sqlMode: exact
+    note: OWNER_ADMIN alone is refused. No credentials, a name with a digit, no name and malformed JSON are refused. A peer counts specialties.
+    setup: *roleusers
+    steps:
+      - request: {name: owner-role, method: POST, path: /petclinic/api/specialties, auth: {user: ownerrole, password: admin}, json: *oncology, expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/specialties, auth: none, json: *oncology, expect: {status: 401}}
+      - request: {name: digit-name, method: POST, path: /petclinic/api/specialties, json: {name: oncology2}, expect: {status: 400}}
+      - request: {name: missing-name, method: POST, path: /petclinic/api/specialties, json: {}, expect: {status: 400}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/specialties, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - peer:
+          name: none-written
+          sql: "SELECT count(*) AS n FROM specialties"
+
+  # --- POST /api/users --------------------------------------------
+  # The service stores the password as given. The request schema requires
+  # the ROLE_ prefix. A user that exists is updated and its roles replaced.
+  - name: user-add-ok
+    operation: POST /petclinic/api/users
+    sqlMode: exact
+    note: A new user, then the same username again (an update that replaces its roles), by a user with only ROLE_ADMIN.
+    setup: *roleusers
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/users
+          auth: {user: adminrole, password: admin}
+          json: {username: newkeeper, password: secret1, enabled: true, roles: [{name: ROLE_OWNER_ADMIN}]}
+          expect: {status: 201}
+          during:
+            - name: after-end
+              at: after-end
+              table: users
+              sql: "SELECT count(*) AS n FROM users WHERE username = 'newkeeper'"
+      - peer:
+          name: created
+          sql: "SELECT u.username, u.password, u.enabled, r.role FROM users u JOIN roles r ON r.username = u.username WHERE u.username = 'newkeeper' ORDER BY r.role"
+      - request:
+          name: update
+          method: POST
+          path: /petclinic/api/users
+          json: {username: newkeeper, password: secret2, enabled: false, roles: [{name: ROLE_VET_ADMIN}, {name: ROLE_ADMIN}]}
+          expect: {status: 201}
+      - peer:
+          name: updated
+          sql: "SELECT u.username, u.password, u.enabled, r.role FROM users u JOIN roles r ON r.username = u.username WHERE u.username = 'newkeeper' ORDER BY r.role"
+
+  - name: user-add-fail
+    operation: POST /petclinic/api/users
+    sqlMode: exact
+    note: Every role but ROLE_ADMIN is refused. No credentials, no roles, a role without a name and malformed JSON are refused. A peer counts users.
+    setup: *roleusers
+    steps:
+      - request: {name: owner-role, method: POST, path: /petclinic/api/users, auth: {user: ownerrole, password: admin}, json: &lockeduser {username: lockedout, password: secret3, enabled: true, roles: [{name: ROLE_ADMIN}]}, expect: {status: 500}}
+      - request: {name: vet-role, method: POST, path: /petclinic/api/users, auth: {user: vetrole, password: admin}, json: *lockeduser, expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/users, auth: none, json: *lockeduser, expect: {status: 401}}
+      - request: {name: no-roles, method: POST, path: /petclinic/api/users, json: {username: norolesuser, password: secret4, enabled: true}, expect: {status: 500}}
+      - request: {name: empty-roles, method: POST, path: /petclinic/api/users, json: {username: emptyroles, password: secret5, enabled: true, roles: []}, expect: {status: 500}}
+      - request: {name: nameless-role, method: POST, path: /petclinic/api/users, json: {username: namelessrole, password: secret6, enabled: true, roles: [{}]}, expect: {status: 400}}
+      - request: {name: missing-username, method: POST, path: /petclinic/api/users, json: {password: secret7, enabled: true, roles: [{name: ROLE_ADMIN}]}, expect: {status: 400}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/users, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - peer:
+          name: none-written
+          sql: "SELECT count(*) AS n FROM users WHERE username IN ('lockedout', 'norolesuser', 'emptyroles', 'namelessrole')"
+
+  # --- POST /api/visits -------------------------------------------
+  - name: visit-post-ok
+    operation: POST /petclinic/api/visits
+    sqlMode: exact
+    note: A visit added through the visits collection, with its pet id in the body, then read back.
+    steps:
+      - request:
+          name: add
+          method: POST
+          path: /petclinic/api/visits
+          json: {date: "2014-02-03", description: collection visit, petId: 3}
+          capture: {visitId: body.id}
+          expect: {status: 201}
+          during:
+            - name: after-end
+              at: after-end
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits WHERE description = 'collection visit'"
+      - request: {name: read, method: GET, path: "/petclinic/api/visits/${visitId}", expect: {status: 200}}
+      - request: {name: read-pet, method: GET, path: /petclinic/api/pets/3, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT pet_id, visit_date, description FROM visits WHERE description = 'collection visit'"
+
+  - name: visit-post-fail
+    operation: POST /petclinic/api/visits
+    sqlMode: exact
+    note: A pet that does not exist (rolled back), validation failures, no credentials, the wrong role. A peer counts visits.
+    setup: *roleusers
+    steps:
+      - request: {name: missing-pet, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", description: orphan visit, petId: 999999}, expect: {status: 404}}
+      - request: {name: missing-date, method: POST, path: /petclinic/api/visits, json: {description: undated visit, petId: 3}, expect: {status: 400}}
+      - request: {name: missing-description, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", petId: 3}, expect: {status: 400}}
+      - request: {name: missing-pet-id, method: POST, path: /petclinic/api/visits, json: {date: "2014-02-03", description: petless visit}, expect: {status: 400}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/visits, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/visits, auth: none, json: {date: "2014-02-03", description: anonymous visit, petId: 3}, expect: {status: 401}}
+      - request: {name: vet-role, method: POST, path: /petclinic/api/visits, auth: {user: vetrole, password: admin}, json: {date: "2014-02-03", description: vet visit, petId: 3}, expect: {status: 500}}
+      - peer:
+          name: none-written
+          sql: "SELECT count(*) AS n FROM visits"
+
+  # --- PUT /api/owners/{ownerId} ----------------------------------
+  - name: owner-update-ok
+    operation: PUT /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: Owner 3 rewritten (204, no body), then read back by id and in the list.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/owners/3
+          json: &updated-owner {firstName: Eduardo, lastName: Rewritten, address: "1 New Road", city: Verona, telephone: "6085550303"}
+          expect: {status: 204}
+          during:
+            - name: before-commit
+              at: before-commit
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners WHERE last_name = 'Rewritten'"
+            - name: after-end
+              at: after-end
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners WHERE last_name = 'Rewritten'"
+      - request: {name: read, method: GET, path: /petclinic/api/owners/3, expect: {status: 200}}
+      - request: {name: list, method: GET, path: "/petclinic/api/owners?lastName=Rewritten", expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE id = 3"
+
+  - name: owner-update-fail
+    operation: PUT /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: A missing owner, validation failures, no credentials, the wrong role. A peer reads the owner.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/owners/999999, json: *updated-owner, expect: {status: 404}}
+      - request: {name: digit-first-name, method: PUT, path: /petclinic/api/owners/3, json: {firstName: Eduardo1, lastName: Rewritten, address: "1 New Road", city: Verona, telephone: "6085550303"}, expect: {status: 400}}
+      - request: {name: letter-telephone, method: PUT, path: /petclinic/api/owners/3, json: {firstName: Eduardo, lastName: Rewritten, address: "1 New Road", city: Verona, telephone: "abcdefghij"}, expect: {status: 400}}
+      - request: {name: missing-city, method: PUT, path: /petclinic/api/owners/3, json: {firstName: Eduardo, lastName: Rewritten, address: "1 New Road", telephone: "6085550303"}, expect: {status: 400}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/owners/3, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/owners/3, auth: none, json: *updated-owner, expect: {status: 401}}
+      - request: {name: vet-role, method: PUT, path: /petclinic/api/owners/3, auth: {user: vetrole, password: admin}, json: *updated-owner, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE id = 3"
+
+  - name: owner-update-commit-dropped
+    operation: PUT /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: The connection is dropped before COMMIT reaches the database. The client gets 500 and the row is unchanged.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/owners/4
+          json: {firstName: Harold, lastName: Commitlost, address: "2 Dropped Way", city: Windsor, telephone: "6085550404"}
+          fail: {commit: drop-before-commit, table: owners}
+          expect: {status: 500}
+      - request: {name: read, method: GET, path: /petclinic/api/owners/4, expect: {status: 200}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE id = 4"
+
+  # --- PUT /api/owners/{ownerId}/pets/{petId} ---------------------
+  - name: owner-pet-update-ok
+    operation: PUT /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: Pet 3 of owner 3 renamed, retyped and given a new birth date (204, no body), then read back.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/owners/3/pets/3
+          json: &renamed-pet {name: Rosalind, birthDate: "2015-06-07", type: {id: 4, name: ignored}}
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: pets
+              sql: "SELECT count(*) AS n FROM pets WHERE name = 'Rosalind'"
+      - request: {name: read-pet, method: GET, path: /petclinic/api/pets/3, expect: {status: 200}}
+      - request: {name: read-owner-pet, method: GET, path: /petclinic/api/owners/3/pets/3, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, name, birth_date, type_id, owner_id FROM pets WHERE id = 3"
+
+  - name: owner-pet-update-fail
+    operation: PUT /petclinic/api/owners/{ownerId}/pets/{petId}
+    sqlMode: exact
+    note: A missing owner, a missing pet, validation failures, no credentials, the wrong role. A peer reads the pet.
+    setup: *roleusers
+    steps:
+      - request: {name: missing-owner, method: PUT, path: /petclinic/api/owners/999999/pets/3, json: *renamed-pet, expect: {status: 404}}
+      - request: {name: missing-pet, method: PUT, path: /petclinic/api/owners/3/pets/999999, json: *renamed-pet, expect: {status: 404}}
+      - request: {name: digit-name, method: PUT, path: /petclinic/api/owners/3/pets/3, json: {name: Rosa1, birthDate: "2015-06-07", type: {id: 4, name: snake}}, expect: {status: 400}}
+      - request: {name: future-birth-date, method: PUT, path: /petclinic/api/owners/3/pets/3, json: {name: Rosalind, birthDate: "2999-01-01", type: {id: 4, name: snake}}, expect: {status: 400}}
+      - request: {name: unknown-type, method: PUT, path: /petclinic/api/owners/3/pets/3, json: {name: Rosalind, birthDate: "2015-06-07", type: {id: 999999, name: ghost}}, expect: {status: 500}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/owners/3/pets/3, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/owners/3/pets/3, auth: none, json: *renamed-pet, expect: {status: 401}}
+      - request: {name: vet-role, method: PUT, path: /petclinic/api/owners/3/pets/3, auth: {user: vetrole, password: admin}, json: *renamed-pet, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, name, birth_date, type_id, owner_id FROM pets WHERE id = 3"
+
+  # --- PUT /api/pets/{petId} --------------------------------------
+  - name: pet-update-ok
+    operation: PUT /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: Pet 5 renamed, retyped and given a new birth date (204, no body), then read back.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/pets/5
+          json: &renamed-pet-5 {name: Iggurat, birthDate: "2016-07-08", type: {id: 6, name: ignored}}
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: pets
+              sql: "SELECT count(*) AS n FROM pets WHERE name = 'Iggurat'"
+      - request: {name: read, method: GET, path: /petclinic/api/pets/5, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, name, birth_date, type_id, owner_id FROM pets WHERE id = 5"
+
+  - name: pet-update-fail
+    operation: PUT /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A missing pet, validation failures, no credentials, the wrong role. A peer reads the pet.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/pets/999999, json: *renamed-pet-5, expect: {status: 404}}
+      - request: {name: digit-name, method: PUT, path: /petclinic/api/pets/5, json: {name: Igg1, birthDate: "2016-07-08", type: {id: 6, name: hamster}}, expect: {status: 400}}
+      - request: {name: ancient-birth-date, method: PUT, path: /petclinic/api/pets/5, json: {name: Iggurat, birthDate: "1900-01-01", type: {id: 6, name: hamster}}, expect: {status: 400}}
+      - request: {name: unknown-type, method: PUT, path: /petclinic/api/pets/5, json: {name: Iggurat, birthDate: "2016-07-08", type: {id: 999999, name: ghost}}, expect: {status: 500}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/pets/5, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/pets/5, auth: none, json: *renamed-pet-5, expect: {status: 401}}
+      - request: {name: vet-role, method: PUT, path: /petclinic/api/pets/5, auth: {user: vetrole, password: admin}, json: *renamed-pet-5, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, name, birth_date, type_id, owner_id FROM pets WHERE id = 5"
+
+  # --- PUT /api/pettypes/{petTypeId} ------------------------------
+  - name: pettype-update-ok
+    operation: PUT /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: Pet type 4 renamed by VET_ADMIN (204, no body), then read back and listed.
+    setup: *roleusers
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/pettypes/4
+          auth: {user: vetrole, password: admin}
+          json: &serpent {id: 4, name: serpent}
+          expect: {status: 204}
+      - request: {name: read, method: GET, path: /petclinic/api/pettypes/4, expect: {status: 200}}
+      - request: {name: list, method: GET, path: /petclinic/api/pettypes, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, name FROM types WHERE id = 4"
+
+  - name: pettype-update-fail
+    operation: PUT /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A missing type, validation failures, no credentials, the wrong role. A peer reads the type.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/pettypes/999999, json: *serpent, expect: {status: 404}}
+      - request: {name: digit-name, method: PUT, path: /petclinic/api/pettypes/4, json: {id: 4, name: serpent2}, expect: {status: 400}}
+      - request: {name: missing-name, method: PUT, path: /petclinic/api/pettypes/4, json: {id: 4}, expect: {status: 400}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/pettypes/4, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/pettypes/4, auth: none, json: *serpent, expect: {status: 401}}
+      - request: {name: owner-role, method: PUT, path: /petclinic/api/pettypes/4, auth: {user: ownerrole, password: admin}, json: *serpent, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, name FROM types WHERE id = 4"
+
+  # --- PUT /api/specialties/{specialtyId} -------------------------
+  - name: specialty-update-ok
+    operation: PUT /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: Specialty 2 renamed (204, no body), then read back and listed.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/specialties/2
+          json: &neurology {name: neurology}
+          expect: {status: 204}
+      - request: {name: read, method: GET, path: /petclinic/api/specialties/2, expect: {status: 200}}
+      - request: {name: list, method: GET, path: /petclinic/api/specialties, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, name FROM specialties WHERE id = 2"
+
+  - name: specialty-update-fail
+    operation: PUT /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A missing specialty, validation failures, no credentials, the wrong role. A peer reads the specialty.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/specialties/999999, json: *neurology, expect: {status: 404}}
+      - request: {name: digit-name, method: PUT, path: /petclinic/api/specialties/2, json: {name: neurology2}, expect: {status: 400}}
+      - request: {name: missing-name, method: PUT, path: /petclinic/api/specialties/2, json: {}, expect: {status: 400}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/specialties/2, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/specialties/2, auth: none, json: *neurology, expect: {status: 401}}
+      - request: {name: owner-role, method: PUT, path: /petclinic/api/specialties/2, auth: {user: ownerrole, password: admin}, json: *neurology, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, name FROM specialties WHERE id = 2"
+
+  # --- PUT /api/visits/{visitId} ----------------------------------
+  - name: visit-update-ok
+    operation: PUT /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: Visit 2 rewritten (204, no body), then read back.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/visits/2
+          json: &moved-visit {date: "2012-12-12", description: rescheduled visit}
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits WHERE description = 'rescheduled visit'"
+      - request: {name: read, method: GET, path: /petclinic/api/visits/2, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT id, pet_id, visit_date, description FROM visits WHERE id = 2"
+
+  - name: visit-update-fail
+    operation: PUT /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A missing visit, validation failures, no credentials, the wrong role. A peer reads the visit.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/visits/999999, json: *moved-visit, expect: {status: 404}}
+      - request: {name: missing-date, method: PUT, path: /petclinic/api/visits/2, json: {description: undated visit}, expect: {status: 400}}
+      - request: {name: missing-description, method: PUT, path: /petclinic/api/visits/2, json: {date: "2012-12-12"}, expect: {status: 400}}
+      - request: {name: bad-date, method: PUT, path: /petclinic/api/visits/2, json: {date: "2012-13-12", description: bad date}, expect: {status: 500}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/visits/2, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/visits/2, auth: none, json: *moved-visit, expect: {status: 401}}
+      - request: {name: vet-role, method: PUT, path: /petclinic/api/visits/2, auth: {user: vetrole, password: admin}, json: *moved-visit, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT id, pet_id, visit_date, description FROM visits WHERE id = 2"
+
+  # --- DELETE /api/pets/{petId} -----------------------------------
+  # The repository deletes the pet's visits one by one, then the pet.
+  - name: pet-delete-ok
+    operation: DELETE /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: Pet 8 (two visits) and pet 1 (none) deleted (204, no body), then read and counted.
+    steps:
+      - request:
+          name: delete-with-visits
+          method: DELETE
+          path: /petclinic/api/pets/8
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: pets
+              sql: "SELECT count(*) AS n FROM pets WHERE id = 8"
+      - request: {name: read-gone, method: GET, path: /petclinic/api/pets/8, expect: {status: 404}}
+      - request: {name: delete-without-visits, method: DELETE, path: /petclinic/api/pets/1, expect: {status: 204}}
+      - request: {name: owner-after, method: GET, path: /petclinic/api/owners/6, expect: {status: 200}}
+      - request: {name: visits-after, method: GET, path: /petclinic/api/visits, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT (SELECT count(*) FROM pets) AS pets, (SELECT count(*) FROM visits) AS visits, (SELECT count(*) FROM pets WHERE id IN (1, 8)) AS gone"
+
+  - name: pet-delete-fail
+    operation: DELETE /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: A missing pet, a non-numeric id, no credentials, the wrong role. A peer counts pets and visits.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/pets/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/pets/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/pets/7, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: DELETE, path: /petclinic/api/pets/7, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM pets) AS pets, (SELECT count(*) FROM visits) AS visits"
+
+  - name: pet-delete-ack-lost
+    operation: DELETE /petclinic/api/pets/{petId}
+    sqlMode: exact
+    note: Commit applied, acknowledgement dropped. The client gets 500 and the pet and its visits are gone.
+    steps:
+      - request:
+          name: delete
+          method: DELETE
+          path: /petclinic/api/pets/7
+          fail: {commit: drop-commit-ack, table: pets}
+          expect: {status: 500}
+      - request: {name: read-gone, method: GET, path: /petclinic/api/pets/7, expect: {status: 404}}
+      - peer:
+          name: durable
+          sql: "SELECT (SELECT count(*) FROM pets WHERE id = 7) AS pet, (SELECT count(*) FROM visits WHERE pet_id = 7) AS visits"
+
+  # ----------------------------------------------------------------
+  # 🎯T29.2: the 12 operations that do not close yet (jakarta
+  # Transactional, JAXB annotations on Vet, Spring Data Sort, the servlet
+  # redirect). The same rule as above: an "ok" case and a "fail" case for
+  # each, sqlMode exact, their own data keys, recorded from the JVM bound
+  # to 127.0.0.1. Cases for operations still kept on Java replay through
+  # the Java lane until the Go side is selected.
+  # ----------------------------------------------------------------
+
+  # --- DELETE /api/owners/{ownerId} -------------------------------
+  # The service deletes each pet's visits, each pet, then the owner, in
+  # one transaction (the controller is @Transactional).
+  - name: owner-delete-ok
+    operation: DELETE /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: Owner 6 (two pets, three visits) and owner 1 (one pet) deleted (204, no body), then read and counted.
+    steps:
+      - request:
+          name: delete-with-visits
+          method: DELETE
+          path: /petclinic/api/owners/6
+          expect: {status: 204}
+          during:
+            - name: before-commit
+              at: before-commit
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners"
+            - name: after-end
+              at: after-end
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners WHERE id = 6"
+      - request: {name: read-gone, method: GET, path: /petclinic/api/owners/6, expect: {status: 404}}
+      - request: {name: delete-with-one-pet, method: DELETE, path: /petclinic/api/owners/1, expect: {status: 204}}
+      - request: {name: list-after, method: GET, path: /petclinic/api/owners, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT (SELECT count(*) FROM owners) AS owners, (SELECT count(*) FROM pets) AS pets, (SELECT count(*) FROM visits) AS visits"
+
+  - name: owner-delete-fail
+    operation: DELETE /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: A missing owner, a non-numeric id, no credentials, the wrong role. A peer counts owners, pets and visits.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/owners/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/owners/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/owners/6, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: DELETE, path: /petclinic/api/owners/6, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM owners) AS owners, (SELECT count(*) FROM pets) AS pets, (SELECT count(*) FROM visits) AS visits"
+
+  - name: owner-delete-commit-dropped
+    operation: DELETE /petclinic/api/owners/{ownerId}
+    sqlMode: exact
+    note: The connection is dropped before COMMIT reaches the database. The client gets 500 and nothing is deleted.
+    steps:
+      - request:
+          name: delete
+          method: DELETE
+          path: /petclinic/api/owners/8
+          fail: {commit: drop-before-commit, table: owners}
+          expect: {status: 500}
+      - request: {name: read-still-there, method: GET, path: /petclinic/api/owners/8, expect: {status: 200}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM owners WHERE id = 8) AS owner, (SELECT count(*) FROM pets WHERE owner_id = 8) AS pets"
+
+  # --- DELETE /api/pettypes/{petTypeId} ---------------------------
+  # The repository deletes the pets of the type (and their visits) first.
+  - name: pettype-delete-ok
+    operation: DELETE /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: An unused type added by the setup, then the type lizard (one pet), deleted by VET_ADMIN (204, no body).
+    setup:
+      - "INSERT INTO types (name) VALUES ('unusedkind')"
+      - "INSERT INTO users (username, password, enabled) VALUES ('vetrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('vetrole', 'ROLE_VET_ADMIN')"
+    steps:
+      - request:
+          name: delete-unused
+          method: DELETE
+          path: /petclinic/api/pettypes/7
+          auth: {user: vetrole, password: admin}
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: types
+              sql: "SELECT count(*) AS n FROM types WHERE name = 'unusedkind'"
+      - request: {name: delete-with-pet, method: DELETE, path: /petclinic/api/pettypes/3, expect: {status: 204}}
+      - request: {name: read-gone, method: GET, path: /petclinic/api/pettypes/3, expect: {status: 404}}
+      - request: {name: list-after, method: GET, path: /petclinic/api/pettypes, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT (SELECT count(*) FROM types) AS types, (SELECT count(*) FROM pets) AS pets, (SELECT count(*) FROM pets WHERE type_id = 3) AS lizards"
+
+  - name: pettype-delete-fail
+    operation: DELETE /petclinic/api/pettypes/{petTypeId}
+    sqlMode: exact
+    note: A missing type, a non-numeric id, no credentials, OWNER_ADMIN alone. A peer counts types and pets.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/pettypes/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/pettypes/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/pettypes/3, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: DELETE, path: /petclinic/api/pettypes/3, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM types) AS types, (SELECT count(*) FROM pets) AS pets"
+
+  # --- DELETE /api/specialties/{specialtyId} ----------------------
+  - name: specialty-delete-ok
+    operation: DELETE /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: Specialty 3 (dentistry, held by one vet) and then 1 (radiology, held by two vets) deleted (204, no body).
+    steps:
+      - request:
+          name: delete-held
+          method: DELETE
+          path: /petclinic/api/specialties/3
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: specialties
+              sql: "SELECT count(*) AS n FROM specialties WHERE id = 3"
+      - request: {name: read-gone, method: GET, path: /petclinic/api/specialties/3, expect: {status: 404}}
+      - request: {name: delete-held-twice, method: DELETE, path: /petclinic/api/specialties/1, expect: {status: 204}}
+      - request: {name: vets-after, method: GET, path: /petclinic/api/vets, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT (SELECT count(*) FROM specialties) AS specialties, (SELECT count(*) FROM vet_specialties) AS links"
+
+  - name: specialty-delete-fail
+    operation: DELETE /petclinic/api/specialties/{specialtyId}
+    sqlMode: exact
+    note: A missing specialty, a non-numeric id, no credentials, OWNER_ADMIN alone. A peer counts specialties.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/specialties/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/specialties/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/specialties/1, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: DELETE, path: /petclinic/api/specialties/1, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM specialties) AS specialties, (SELECT count(*) FROM vet_specialties) AS links"
+
+  # --- DELETE /api/vets/{vetId} -----------------------------------
+  - name: vet-delete-ok
+    operation: DELETE /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: Vet 3 (two specialties) and vet 1 (none) deleted (204, no body), then read and listed.
+    steps:
+      - request:
+          name: delete-with-specialties
+          method: DELETE
+          path: /petclinic/api/vets/3
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: vets
+              sql: "SELECT count(*) AS n FROM vets WHERE id = 3"
+      - request: {name: read-gone, method: GET, path: /petclinic/api/vets/3, expect: {status: 404}}
+      - request: {name: delete-without-specialties, method: DELETE, path: /petclinic/api/vets/1, expect: {status: 204}}
+      - request: {name: list-after, method: GET, path: /petclinic/api/vets, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT (SELECT count(*) FROM vets) AS vets, (SELECT count(*) FROM vet_specialties) AS links"
+
+  - name: vet-delete-fail
+    operation: DELETE /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A missing vet, a non-numeric id, no credentials, OWNER_ADMIN alone. A peer counts vets.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/vets/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/vets/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/vets/3, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: DELETE, path: /petclinic/api/vets/3, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT (SELECT count(*) FROM vets) AS vets, (SELECT count(*) FROM vet_specialties) AS links"
+
+  # --- DELETE /api/visits/{visitId} -------------------------------
+  - name: visit-delete-ok
+    operation: DELETE /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: Visits 2 and 3 deleted (204, no body), then read and listed.
+    steps:
+      - request:
+          name: delete
+          method: DELETE
+          path: /petclinic/api/visits/2
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits WHERE id = 2"
+      - request: {name: read-gone, method: GET, path: /petclinic/api/visits/2, expect: {status: 404}}
+      - request: {name: delete-second, method: DELETE, path: /petclinic/api/visits/3, expect: {status: 204}}
+      - request: {name: list-after, method: GET, path: /petclinic/api/visits, expect: {status: 200}}
+      - peer:
+          name: remaining
+          sql: "SELECT id, pet_id, description FROM visits ORDER BY id"
+
+  - name: visit-delete-fail
+    operation: DELETE /petclinic/api/visits/{visitId}
+    sqlMode: exact
+    note: A missing visit, a non-numeric id, no credentials, the wrong role. A peer counts visits.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: DELETE, path: /petclinic/api/visits/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: DELETE, path: /petclinic/api/visits/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: DELETE, path: /petclinic/api/visits/1, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: DELETE, path: /petclinic/api/visits/1, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT count(*) AS n FROM visits"
+
+  # --- GET /api/vets ----------------------------------------------
+  - name: vet-list-ok
+    operation: GET /petclinic/api/vets
+    sqlMode: exact
+    note: Every vet with its specialties, for VET_ADMIN.
+    setup: *roleusers
+    steps:
+      - request: {name: admin, method: GET, path: /petclinic/api/vets, expect: {status: 200}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/vets, auth: {user: vetrole, password: admin}, expect: {status: 200}}
+
+  - name: vet-list-fail
+    operation: GET /petclinic/api/vets
+    sqlMode: exact
+    note: With no vets the list is 404 and empty. No credentials and OWNER_ADMIN alone are refused.
+    setup:
+      - "DELETE FROM vet_specialties"
+      - "DELETE FROM vets"
+      - "INSERT INTO users (username, password, enabled) VALUES ('ownerrole', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('ownerrole', 'ROLE_OWNER_ADMIN')"
+    steps:
+      - request: {name: empty, method: GET, path: /petclinic/api/vets, expect: {status: 404}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/vets, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/vets, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/vets/{vetId} --------------------------------------
+  - name: vet-get-ok
+    operation: GET /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: Vets by id, with none, one and two specialties.
+    steps:
+      - request: {name: vet-1, method: GET, path: /petclinic/api/vets/1, expect: {status: 200}}
+      - request: {name: vet-2, method: GET, path: /petclinic/api/vets/2, expect: {status: 200}}
+      - request: {name: vet-3, method: GET, path: /petclinic/api/vets/3, expect: {status: 200}}
+
+  - name: vet-get-fail
+    operation: GET /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A missing vet, a non-numeric id, no credentials and OWNER_ADMIN alone.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: GET, path: /petclinic/api/vets/999999, expect: {status: 404}}
+      - request: {name: not-a-number, method: GET, path: /petclinic/api/vets/abc, expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/vets/1, auth: none, expect: {status: 401}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/vets/1, auth: {user: ownerrole, password: admin}, expect: {status: 500}}
+
+  # --- POST /api/vets ---------------------------------------------
+  - name: vet-add-ok
+    operation: POST /petclinic/api/vets
+    sqlMode: exact
+    note: A vet with two specialties and one without, then read back and listed.
+    steps:
+      - request:
+          name: add-with-specialties
+          method: POST
+          path: /petclinic/api/vets
+          json: {firstName: Wilhelmina, lastName: Vetterman, specialties: [{name: radiology}, {name: surgery}]}
+          capture: {vetId: body.id}
+          expect: {status: 201}
+          during:
+            - name: after-end
+              at: after-end
+              table: vets
+              sql: "SELECT count(*) AS n FROM vets WHERE last_name = 'Vetterman'"
+      - request: {name: read, method: GET, path: "/petclinic/api/vets/${vetId}", expect: {status: 200}}
+      - request: {name: add-without-specialties, method: POST, path: /petclinic/api/vets, json: {firstName: Barnaby, lastName: Soloist, specialties: []}, expect: {status: 201}}
+      - request: {name: list, method: GET, path: /petclinic/api/vets, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT v.last_name, s.name FROM vets v LEFT JOIN vet_specialties vs ON vs.vet_id = v.id LEFT JOIN specialties s ON s.id = vs.specialty_id WHERE v.last_name IN ('Vetterman', 'Soloist') ORDER BY v.last_name, s.name"
+
+  - name: vet-add-fail
+    operation: POST /petclinic/api/vets
+    sqlMode: exact
+    note: Validation failures, an unknown specialty name, no credentials, OWNER_ADMIN alone. A peer counts vets.
+    setup: *roleusers
+    steps:
+      - request: {name: digit-name, method: POST, path: /petclinic/api/vets, json: {firstName: Wil1, lastName: Digitvet, specialties: []}, expect: {status: 400}}
+      - request: {name: missing-last-name, method: POST, path: /petclinic/api/vets, json: {firstName: Nolast, specialties: []}, expect: {status: 400}}
+      - request: {name: missing-specialties, method: POST, path: /petclinic/api/vets, json: {firstName: Nospec, lastName: Nospec}, expect: {status: 400}}
+      - request: {name: unknown-specialty, method: POST, path: /petclinic/api/vets, json: {firstName: Ghost, lastName: Ghostvet, specialties: [{name: necromancy}]}, expect: {status: 201}}
+      - request: {name: malformed-json, method: POST, path: /petclinic/api/vets, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/vets, auth: none, json: {firstName: Anon, lastName: Anonvet, specialties: []}, expect: {status: 401}}
+      - request: {name: owner-role, method: POST, path: /petclinic/api/vets, auth: {user: ownerrole, password: admin}, json: {firstName: Owner, lastName: Ownervet, specialties: []}, expect: {status: 500}}
+      - peer:
+          name: stored
+          sql: "SELECT first_name, last_name FROM vets WHERE id > 6 ORDER BY id"
+
+  # --- PUT /api/vets/{vetId} --------------------------------------
+  - name: vet-update-ok
+    operation: PUT /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: Vet 2 renamed and given two other specialties (204, no body), then read back.
+    steps:
+      - request:
+          name: update
+          method: PUT
+          path: /petclinic/api/vets/2
+          json: &rewrittenvet {firstName: Helena, lastName: Rewritten, specialties: [{name: surgery}, {name: dentistry}]}
+          expect: {status: 204}
+          during:
+            - name: after-end
+              at: after-end
+              table: vets
+              sql: "SELECT count(*) AS n FROM vets WHERE last_name = 'Rewritten'"
+      - request: {name: read, method: GET, path: /petclinic/api/vets/2, expect: {status: 200}}
+      - request: {name: clear-specialties, method: PUT, path: /petclinic/api/vets/3, json: {firstName: Linda, lastName: Cleared, specialties: []}, expect: {status: 204}}
+      - request: {name: list, method: GET, path: /petclinic/api/vets, expect: {status: 200}}
+      - peer:
+          name: stored
+          sql: "SELECT v.id, v.first_name, v.last_name, s.name FROM vets v LEFT JOIN vet_specialties vs ON vs.vet_id = v.id LEFT JOIN specialties s ON s.id = vs.specialty_id WHERE v.id IN (2, 3) ORDER BY v.id, s.name"
+
+  - name: vet-update-fail
+    operation: PUT /petclinic/api/vets/{vetId}
+    sqlMode: exact
+    note: A missing vet, validation failures, no credentials, OWNER_ADMIN alone. A peer reads the vet.
+    setup: *roleusers
+    steps:
+      - request: {name: missing, method: PUT, path: /petclinic/api/vets/999999, json: *rewrittenvet, expect: {status: 404}}
+      - request: {name: digit-name, method: PUT, path: /petclinic/api/vets/2, json: {firstName: Hel1, lastName: Rewritten, specialties: []}, expect: {status: 400}}
+      - request: {name: missing-specialties, method: PUT, path: /petclinic/api/vets/2, json: {firstName: Helena, lastName: Rewritten}, expect: {status: 400}}
+      - request: {name: malformed-json, method: PUT, path: /petclinic/api/vets/2, headers: {Content-Type: application/json}, body: "{not json", expect: {status: 500}}
+      - request: {name: no-auth, method: PUT, path: /petclinic/api/vets/2, auth: none, json: *rewrittenvet, expect: {status: 401}}
+      - request: {name: owner-role, method: PUT, path: /petclinic/api/vets/2, auth: {user: ownerrole, password: admin}, json: *rewrittenvet, expect: {status: 500}}
+      - peer:
+          name: unchanged
+          sql: "SELECT v.id, v.first_name, v.last_name, s.name FROM vets v LEFT JOIN vet_specialties vs ON vs.vet_id = v.id LEFT JOIN specialties s ON s.id = vs.specialty_id WHERE v.id = 2 ORDER BY s.name"
+
+  # --- GET /api/v2/owners -----------------------------------------
+  # Spring Data Sort: the page is ordered by id.
+  - name: owners-page-ok
+    operation: GET /petclinic/api/v2/owners
+    sqlMode: exact
+    note: The owner page by default, by last name, in the middle, past the end and with a one-row page.
+    steps:
+      - request: {name: default, method: GET, path: /petclinic/api/v2/owners, expect: {status: 200}}
+      - request: {name: by-last-name, method: GET, path: "/petclinic/api/v2/owners?lastName=Davis", expect: {status: 200}}
+      - request: {name: middle, method: GET, path: "/petclinic/api/v2/owners?page=1&size=3", expect: {status: 200}}
+      - request: {name: past-the-end, method: GET, path: "/petclinic/api/v2/owners?page=9&size=5", expect: {status: 200}}
+      - request: {name: one-row, method: GET, path: "/petclinic/api/v2/owners?page=2&size=1", expect: {status: 200}}
+      - request: {name: unknown-last-name, method: GET, path: "/petclinic/api/v2/owners?lastName=Nobody", expect: {status: 200}}
+
+  - name: owners-page-fail
+    operation: GET /petclinic/api/v2/owners
+    sqlMode: exact
+    note: A negative page, a zero size, a non-numeric page, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: negative-page, method: GET, path: "/petclinic/api/v2/owners?page=-1", expect: {status: 500}}
+      - request: {name: zero-size, method: GET, path: "/petclinic/api/v2/owners?size=0", expect: {status: 500}}
+      - request: {name: not-a-number, method: GET, path: "/petclinic/api/v2/owners?page=abc", expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/v2/owners, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/v2/owners, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- GET /api/v2/pets -------------------------------------------
+  - name: pets-page-ok
+    operation: GET /petclinic/api/v2/pets
+    sqlMode: exact
+    note: The pet page by default, in the middle, past the end and with a one-row page.
+    steps:
+      - request: {name: default, method: GET, path: /petclinic/api/v2/pets, expect: {status: 200}}
+      - request: {name: middle, method: GET, path: "/petclinic/api/v2/pets?page=1&size=4", expect: {status: 200}}
+      - request: {name: past-the-end, method: GET, path: "/petclinic/api/v2/pets?page=9&size=5", expect: {status: 200}}
+      - request: {name: one-row, method: GET, path: "/petclinic/api/v2/pets?page=6&size=1", expect: {status: 200}}
+
+  - name: pets-page-fail
+    operation: GET /petclinic/api/v2/pets
+    sqlMode: exact
+    note: A negative page, a zero size, a non-numeric size, no credentials and the wrong role.
+    setup: *roleusers
+    steps:
+      - request: {name: negative-page, method: GET, path: "/petclinic/api/v2/pets?page=-1", expect: {status: 500}}
+      - request: {name: zero-size, method: GET, path: "/petclinic/api/v2/pets?size=0", expect: {status: 500}}
+      - request: {name: not-a-number, method: GET, path: "/petclinic/api/v2/pets?size=abc", expect: {status: 500}}
+      - request: {name: no-auth, method: GET, path: /petclinic/api/v2/pets, auth: none, expect: {status: 401}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/v2/pets, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+
+  # --- every method on / ---------------------------------------
+  # The root handler answers every method (the operation label can only name one) with a redirect to the
+  # Swagger page, under the context path.
+  - name: root-redirect-ok
+    operation: GET /petclinic/
+    sqlMode: exact
+    note: The root answers GET, POST, PUT and DELETE as admin with a redirect to the Swagger page.
+    steps:
+      - request: {name: get, method: GET, path: /petclinic/, expect: {status: 302}}
+      - request: {name: post, method: POST, path: /petclinic/, json: {}, expect: {status: 302}}
+      - request: {name: put, method: PUT, path: /petclinic/, json: {}, expect: {status: 302}}
+      - request: {name: delete, method: DELETE, path: /petclinic/, expect: {status: 302}}
+
+  - name: root-redirect-fail
+    operation: GET /petclinic/
+    sqlMode: exact
+    note: No credentials, wrong credentials and a user with no roles. The path without its trailing slash.
+    setup: *roleusers
+    steps:
+      - request: {name: no-auth, method: GET, path: /petclinic/, auth: none, expect: {status: 401}}
+      - request: {name: wrong-password, method: GET, path: /petclinic/, auth: {user: admin, password: wrong}, expect: {status: 401}}
+      - request: {name: no-role, method: GET, path: /petclinic/, auth: {user: norole, password: admin}, expect: {status: 401}}
+      - request: {name: owner-role, method: GET, path: /petclinic/, auth: {user: ownerrole, password: admin}, expect: {status: 302}}
+      - request: {name: no-trailing-slash, method: GET, path: /petclinic, expect: {status: 302}}

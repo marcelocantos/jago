@@ -22,6 +22,10 @@ import (
 )
 
 // proc is the implementation under test, started from its stand.
+// LoopbackEnv is the environment variable the oracle sets to 127.0.0.1
+// for every stand command (Spring Boot's relaxed name of server.address).
+const LoopbackEnv = "SERVER_ADDRESS"
+
 type proc struct {
 	cmd     *child.Cmd
 	done    chan struct{}
@@ -51,6 +55,13 @@ func standCommand(ctx context.Context, st *suite.Stand, args []string, vars map[
 		cmd.Dir = d
 	}
 	cmd.Env = os.Environ()
+	// Every listener a stand starts binds loopback unless the stand says
+	// otherwise: a service listening on every address makes macOS ask
+	// the owner whether to accept incoming connections, once per
+	// executable. Spring Boot and the binaries jago generates read
+	// server.address from SERVER_ADDRESS; checkLoopback refuses a
+	// listener elsewhere whatever the service reads.
+	cmd.Env = append(cmd.Env, LoopbackEnv+"=127.0.0.1")
 	for _, k := range sortedKeys(st.Env) {
 		v, err := suite.Expand(st.Env[k], vars)
 		if err != nil {

@@ -469,6 +469,9 @@ func (r *caseRun) run(ctx context.Context) (err error) {
 		// the oracle started: it reads the same kernel clock.
 		r.rec.Clock.Service = fmt.Sprintf("host: listener pid %v is in the implementation's process group", owners)
 	}
+	if err := checkLoopback(p.cmd.Process.Pid); err != nil {
+		return err
+	}
 	var watch *offsetWatch
 	if e.kafka != nil {
 		watch = startOffsetWatch(ctx, e.kafka)

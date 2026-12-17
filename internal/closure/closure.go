@@ -97,14 +97,15 @@ type Analysis struct {
 	Cat   *packs.Catalog
 	Model *packs.Model
 
-	kept         map[string]bool
-	sweep        *sweep.Report
-	primitives   map[string][]sweep.Primitive // by class + "\x00" + member
-	subclasses   map[string][]string          // direct and indirect, app classes only
-	crossHTTP    []root
-	crossAll     []root
-	interceptors []root
-	injectedFw   map[string]bool
+	kept                       map[string]bool
+	sweep                      *sweep.Report
+	primitives                 map[string][]sweep.Primitive // by class + "\x00" + member
+	subclasses                 map[string][]string          // direct and indirect, app classes only
+	crossHTTP                  []root
+	crossAll                   []root
+	interceptors               []root
+	injectedFw                 map[string]bool
+	opaqueInterceptorFactories []string
 	// beanClass holds the classes Spring could register as beans
 	// (scanned components, configuration classes), and beanMethod the
 	// bean methods, as class#method.
@@ -123,6 +124,7 @@ type Analysis struct {
 func (a *Analysis) SetInactive(inactive map[string]bool) {
 	a.Inactive = inactive
 	a.crossHTTP, a.crossAll, a.interceptors = nil, nil, nil
+	a.opaqueInterceptorFactories = nil
 	a.findCrossCutting()
 }
 
@@ -299,11 +301,25 @@ func (a *Analysis) findCrossCutting() {
 			}
 			_, ret := classfile.SplitDescriptor(m.Descriptor)
 			rt := strings.TrimSuffix(strings.TrimPrefix(strings.TrimLeft(ret, "["), "L"), ";")
-			if a.Ix.IsA(rt, handlerInterceptor) {
-				// A bare interceptor bean is not a handler-chain member.
-				// Keep its factory as a candidate for opaque installation.
-				a.interceptors = append(a.interceptors, root{class: n, method: m})
-				continue
+			if strings.HasPrefix(ret, "L") {
+				allocated := ""
+				if m.Code != nil && m.Code.Err == nil {
+					allocated = m.Code.ReturnAllocation
+				}
+				switch {
+				case rt == mappedInterceptor || allocated == mappedInterceptor:
+					// Handler mappings discover MappedInterceptor beans.
+					a.crossHTTP = append(a.crossHTTP, root{class: n, method: m})
+					continue
+				case a.Ix.IsA(rt, handlerInterceptor):
+					// Ordinary interceptor beans need a registration.
+					a.interceptors = append(a.interceptors, root{class: n, method: m})
+					if allocated == "" && a.Ix.IsA(mappedInterceptor, rt) {
+						a.opaqueInterceptorFactories = append(a.opaqueInterceptorFactories,
+							n+"."+m.Name+": factory could return a MappedInterceptor")
+					}
+					continue
+				}
 			}
 			if a.kept[rt] || a.Cat.FrameworkOf(rt) == "" || a.injectedFw[rt] {
 				continue
@@ -362,6 +378,10 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w.drain()
 	w.cross = true
 	if op.Kind == "http" {
+		for _, note := range a.opaqueInterceptorFactories {
+			w.noteScope(note)
+			w.unresolved = append(w.unresolved, note)
+		}
 		for _, r := range a.crossHTTP {
 			if r.advice != nil {
 				applies, uncertain := a.Ix.AdviceMatches(r.advice, op.Class)

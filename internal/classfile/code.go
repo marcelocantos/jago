@@ -17,6 +17,9 @@ type Code struct {
 	Refs     []Ref
 	Handlers []string // catch types, in table order; "" is catch-all
 	Err      error    // non-nil when the bytecode could not be decoded
+	// ReturnAllocation is the type of the new object returned at every
+	// reference return, or empty when a return value could not be resolved.
+	ReturnAllocation string
 	// FirstLine is the lowest source line the body maps to, 0 when the
 	// class was compiled without line numbers.
 	FirstLine int
@@ -228,6 +231,7 @@ func (c *Class) code(r *reader) *Code {
 
 	// Pass 2: symbolic stack, references, digest.
 	st := &symStack{}
+	seenReferenceReturn := false
 	u2 := func(b []byte) uint16 { return binary.BigEndian.Uint16(b) }
 	h := sha256.New()
 	for _, hc := range out.Handlers {
@@ -393,6 +397,15 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xa9:
 			st.clear()
 		case op == 0xaa, op == 0xab:
+			st.clear()
+		case op == 0xb0: // areturn
+			object, _ := st.pop().c.(NewObject)
+			if !seenReferenceReturn {
+				out.ReturnAllocation = object.Class
+			} else if out.ReturnAllocation != object.Class {
+				out.ReturnAllocation = ""
+			}
+			seenReferenceReturn = true
 			st.clear()
 		case op >= 0xac && op <= 0xb1, op == 0xbf:
 			st.clear()

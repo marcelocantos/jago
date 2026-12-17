@@ -158,6 +158,12 @@ func (c *Ctx) acceptable() []MediaType {
 	return c.q.accept
 }
 
+// SelectResponseMedia uses the ordinary MVC write path after a witnessed
+// handler has produced a value. A 406 here occurs after its transaction.
+func (c *Ctx) SelectResponseMedia(producible []MediaType) MediaType {
+	return c.selectMediaType(bodyType{}, producible, nil)
+}
+
 // selectMediaType chooses the media type for a body given what the
 // converters can produce for it.
 func (c *Ctx) selectMediaType(b bodyType, producible []MediaType, fallback []MediaType) MediaType {

@@ -47,6 +47,9 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
+	if f.name == "markup" {
+		file = "rt/jpa/mvc.go"
+	}
 	if f.name == "total" {
 		file = "rt/jpa/page.go"
 	}
@@ -97,7 +100,7 @@ func TestStandaloneJPA(t *testing.T) {
 	cli, oracle := filepath.Join(dir, "jago"), filepath.Join(dir, "oracle")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", oracle, "./oracle/cmd/jago-oracle")
-	apps := []string{"roster", "catalog", "orders"}
+	apps := []string{"roster", "catalog", "orders", "clinic"}
 	legacy := os.Getenv("JAGO_LEGACY_JAR")
 	if legacy != "" {
 		apps = append(apps, "legacy")
@@ -123,7 +126,17 @@ func TestStandaloneJPA(t *testing.T) {
 			if err := os.Mkdir(build, 0700); err != nil {
 				t.Fatal(err)
 			}
-			if name == "roster" {
+			if name == "clinic" {
+				paths = "/vets"
+				blocked = "/vets.html"
+				why = "view, not a response body"
+				faults = []fault{
+					{"format", "c.SelectResponseMedia(r.media)", "web.MediaJSON", "clinic", "http"},
+					{"markup", "xml.Root, rows", "xml.Root+\"wrong\", rows", "clinic", "http"},
+					{"coldcache", "r.cached.Store(&values)", "r.cached.Store(nil)", "clinic", "sql"},
+					{"batch", "EagerBatches(keys, link.Batch)", "EagerBatches(keys, 1)", "changed", "sql"},
+				}
+			} else if name == "roster" {
 				source, err := filepath.Abs("catalog/Roster.java")
 				if err != nil {
 					t.Fatal(err)
@@ -173,14 +186,14 @@ func TestStandaloneJPA(t *testing.T) {
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres")
 			facts := filepath.Join(work, "mapping.json")
 			out := filepath.Join(work, "candidate")
-			if name == "roster" {
+			if name == "roster" || name == "clinic" {
 				run(t, "", nil, 0, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, jar)
 			}
 			refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", blocked, "-out", out, jar)
 			if !strings.Contains(refusal, why) {
 				t.Fatal(refusal)
 			}
-			if name != "roster" {
+			if name != "roster" && name != "clinic" {
 				mismatch := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", paths, "-out", out, original)
 				if !strings.Contains(mismatch, "different jar") {
 					t.Fatal(mismatch)
@@ -188,7 +201,7 @@ func TestStandaloneJPA(t *testing.T) {
 			}
 			brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", facts, jar)
 			t.Log(brief)
-			if name != "roster" {
+			if name != "roster" && name != "clinic" {
 				raw := run(t, "", nil, 0, cli, "closure", "-jpa-witness", facts, jar)
 				var results []struct {
 					Operation        struct{ Path string }
@@ -224,7 +237,7 @@ func TestStandaloneJPA(t *testing.T) {
 				}
 			}
 			good := filepath.Join(work, "read.bin")
-			if name == "roster" {
+			if name == "roster" || name == "clinic" {
 				run(t, out, nil, 0, "go", "build", "-o", good, ".")
 			} else {
 				good = buildReads(t, work, cli, jar, facts, len(strings.Split(paths, ",")))
@@ -234,7 +247,7 @@ func TestStandaloneJPA(t *testing.T) {
 				bins[f.name] = variant(t, out, work, f)
 			}
 			suite := filepath.Join(work, "suite.yaml")
-			if name != "roster" {
+			if name != "roster" && name != "clinic" {
 				source := "catalog"
 				if name == "orders" {
 					source = name
@@ -242,7 +255,11 @@ func TestStandaloneJPA(t *testing.T) {
 				copyInput(t, source+"/schema.sql", filepath.Join(work, "schema.sql"))
 				copyInput(t, source+"/suite.yaml", suite)
 			} else {
-				copyInput(t, "suite.yaml", suite)
+				file := "suite.yaml"
+				if name == "clinic" {
+					file = "vets.yaml"
+				}
+				copyInput(t, file, suite)
 				for _, file := range []string{"schema.sql", "data.sql"} {
 					data := run(t, "", nil, 0, "unzip", "-p", original, "BOOT-INF/classes/db/postgres/"+file)
 					if err := os.WriteFile(filepath.Join(work, file), []byte(data), 0600); err != nil {
@@ -439,19 +456,16 @@ func TestRefuseUnsupported(t *testing.T) {
 	jar := filepath.Join(root, "jago-census/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar")
 	cli := filepath.Join(dir, "jago")
 	run(t, "../..", nil, 0, "go", "build", "-o", cli, "./cmd/jago")
-	t.Run("PetClinic", func(t *testing.T) {
+	t.Run("CaffeineExpiry", func(t *testing.T) {
 		t.Parallel()
-		work := filepath.Join(dir, "petclinic")
+		work := filepath.Join(dir, "expiration")
 		if err := os.Mkdir(work, 0700); err != nil {
 			t.Fatal(err)
 		}
-		run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres")
-		facts := filepath.Join(work, "mapping.json")
-		brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", facts, jar)
-		t.Log(brief)
-		refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", "/vets", "-out", filepath.Join(work, "candidate"), jar)
-		if !strings.Contains(refusal, "application/xml") || !strings.Contains(brief, "application/xml") {
-			t.Fatal(refusal)
+		run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, jar, "--spring.profiles.active=postgres", "--spring.cache.caffeine.spec=expireAfterWrite=60s")
+		why := run(t, "", nil, 1, cli, "jpa-read", "-witness", filepath.Join(work, "mapping.json"), "-paths", "/vets", "-out", filepath.Join(work, "out"), jar)
+		if !strings.Contains(why, "Caffeine option expireAfterWriteNanos") {
+			t.Fatal(why)
 		}
 	})
 	fixtures := []string{"Unsupported", "Inherited", "Mixins"}

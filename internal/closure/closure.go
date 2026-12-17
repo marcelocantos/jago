@@ -285,6 +285,8 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
+	xmlElements                                               map[string]bool
+	witnessed                                                 map[string]bool
 	wrapperType, wrapperGetter                                string
 	declared                                                  bool
 	page                                                      bool
@@ -317,6 +319,19 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
 			// JVM descriptors erase generic element types. Keep both
 			// mapped classes even when the return type is only List.
+			w.witnessed = make(map[string]bool, len(r.Effects.Roots))
+			for _, site := range r.Effects.Roots {
+				w.witnessed[site] = true
+			}
+			if r.XML != nil {
+				w.xmlElements = map[string]bool{}
+				for _, f := range r.XML.Items.Children {
+					w.xmlElements[f.Getter] = true
+					for _, child := range f.Children {
+						w.xmlElements[child.Getter] = true
+					}
+				}
+			}
 			w.page = r.Kind == "page"
 			w.optional = r.Response == "of"
 			w.wrapperType, w.wrapperGetter = r.WrapperType, r.WrapperGetter
@@ -346,11 +361,15 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w.cross = true
 	if op.Kind == "http" {
 		for _, r := range a.crossHTTP {
-			w.enqueue(r.class, r.method)
+			if !w.witnessed[r.class+"#"+r.method.Name+r.method.Descriptor] {
+				w.enqueue(r.class, r.method)
+			}
 		}
 	}
 	for _, r := range a.crossAll {
-		w.enqueue(r.class, r.method)
+		if !w.witnessed[r.class+"#"+r.method.Name+r.method.Descriptor] {
+			w.enqueue(r.class, r.method)
+		}
 	}
 	w.drain()
 
@@ -522,7 +541,8 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		// site. Other methods, attributes and cross-cutters still walk.
 		declared := w.declared && at.Class == w.repo && at.Member == w.call && (an.TypeName() == "org/springframework/data/jpa/repository/Query" || an.TypeName() == "org/springframework/data/repository/query/Param")
 		wrapper := w.wrapperType != "" && at.Class == w.wrapperType && ((at.Member == "" && an.TypeName() == "jakarta/xml/bind/annotation/XmlRootElement") || (at.Member == w.wrapperGetter && an.TypeName() == "jakarta/xml/bind/annotation/XmlElement"))
-		handled := !w.cross && (wrapper || declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
+		xml := an.TypeName() == "jakarta/xml/bind/annotation/XmlElement" && w.xmlElements[at.Class+"#"+at.Member]
+		handled := !w.cross && (xml || wrapper || declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
 		if !handled {
 			w.useType(an.TypeName(), at)

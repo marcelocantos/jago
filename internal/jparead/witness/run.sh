@@ -17,7 +17,11 @@ addr="$(docker port "$db" 5432/tcp)"
 cp="BOOT-INF/classes:BOOT-INF/lib/*"
 adapter=Jackson3
 if [[ -f BOOT-INF/lib/spring-data-jpa-3.5.13.jar ]]; then adapter=Jackson2; fi
-javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/ReadContract.java" "$src/DeclaredRead.java" "$src/$adapter.java"
+extra=()
+if [[ -f BOOT-INF/lib/jaxb-runtime-4.0.9.jar && -f BOOT-INF/lib/jaxb-core-4.0.9.jar ]]; then
+    extra+=("$src/XmlRead.java")
+fi
+javac -proc:none -cp "$cp" -d . "$src/ReadWitness.java" "$src/ReadContract.java" "$src/ReadExtensions.java" "$src/DeclaredRead.java" "$src/$adapter.java" ${extra[@]+"${extra[@]}"}
 # The bootstrap server accepts Unix sockets before the final TCP server starts.
 timeout 60 docker exec "$db" sh -c 'until pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.2; done'
 if [[ -n "${JAGO_WITNESS_INIT:-}" ]]; then

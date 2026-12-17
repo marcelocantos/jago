@@ -313,9 +313,15 @@ public class ReadWitness {
         throw new UnsupportedOperationException("unmodelled missing row handler");
     }
 
+    record XmlField(String name,String property,String getter,List<XmlField> children) {}
+    record Xml(String root,XmlField items,boolean first) {}
+    interface XmlMapper {
+        Xml describe(ReadWitness witness,List<Class<?>> types,boolean first) throws Exception;
+    }
+
     record Route(String path, String controller, String handler, String repository, String call,
         String kind, List<Param> params, Service service, String response, String predicate, String order, boolean descending,
-        String wrapper, String wrapperType, String wrapperGetter, boolean jsonOnly, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
+        String wrapper, String wrapperType, String wrapperGetter, boolean jsonOnly, Xml xml, boolean size, boolean inside, Failure failure, String cache, ReadExtensions.Effects effects, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
         require(tx!=null && (tx.getQualifier()==null || tx.getQualifier().isEmpty())
@@ -325,14 +331,22 @@ public class ReadWitness {
             "need read-only REQUIRED advice");
     }
 
-    void responseWriter(Class<?> type,boolean jsonOnly) {
+    Xml responseWriter(Class<?> type,boolean jsonOnly,List<Class<?>> types) throws Exception {
         var adapter=ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
         var jsonType=org.springframework.http.MediaType.APPLICATION_JSON;
         var media=List.of(jsonType,org.springframework.http.MediaType.valueOf("application/*+json"));
         Class<?> selected=null;
+        boolean xml=false,xmlFirst=false;
         for (var converter:adapter.getMessageConverters()) {
             if (!converter.canWrite(type,jsonOnly?jsonType:null)) continue;
             var supported=converter.getSupportedMediaTypes(type);
+            if (!jsonOnly && !types.isEmpty() && !xml && converter.getClass().getName().equals(
+                    "org.springframework.http.converter.xml.Jaxb2RootElementHttpMessageConverter") &&
+                    supported.stream().map(Object::toString).toList().equals(List.of("application/xml","text/xml","application/*+xml"))) {
+                xmlFirst=selected==null;
+                xml=true;
+                continue;
+            }
             // Boot 3 registers a second Jackson converter. MVC chooses
             // the first writer for each media type. A later converter
             // of the same class and media set cannot win this dispatch.
@@ -343,6 +357,9 @@ public class ReadWitness {
             if (jsonOnly) break;
         }
         require(selected!=null,"missing JSON response writer");
+        if (!xml) return null;
+        var mapper=(XmlMapper)Class.forName("XmlRead").getDeclaredConstructor().newInstance();
+        return mapper.describe(this,types,xmlFirst);
     }
 
     Route resolve(String path, Method method, boolean jsonOnly) throws Exception {
@@ -408,7 +425,6 @@ public class ReadWitness {
             var result=method.getReturnType();
             ReadContract.invisible(result);
             ReadContract.annotations(result,jakarta.xml.bind.annotation.XmlRootElement.class);
-            responseWriter(result,jsonOnly);
             var ctor=new Body(result,"<init>()V");
             require(result.getSuperclass()==Object.class && result.getInterfaces().length==0 &&
                 result.getDeclaredFields().length==1 && result.getDeclaredMethods().length==1 &&
@@ -456,6 +472,7 @@ public class ReadWitness {
         var rel=model.relation();
 
         if (multiple) service=sequence(c,method,b,model,rel);
+        var extensions=new ReadExtensions(ctx);
         String cache="";
         var source=ctx.getBeanProvider(CacheOperationSource.class).getIfAvailable();
         var caches=source==null?null:source.getCacheOperations(m,repo);
@@ -466,9 +483,8 @@ public class ReadWitness {
             require(op.getCacheNames().size()==1 && op.getKey().isEmpty() && op.getCondition().isEmpty()
                 && op.getUnless().isEmpty() && !op.isSync() && op.getKeyGenerator().isEmpty()
                 && op.getCacheManager().isEmpty() && op.getCacheResolver().isEmpty(),"nondefault cache key or provider");
-            require(ctx.getBean(org.springframework.cache.CacheManager.class).getClass()
-                ==org.springframework.cache.concurrent.ConcurrentMapCacheManager.class,"unsupported cache manager");
             cache=op.getCacheNames().iterator().next();
+            extensions.cache(cache);
         }
 
         // Verify what the proxy actually selected. A parsed method name alone
@@ -560,13 +576,20 @@ public class ReadWitness {
                 }
             }
         }
-        if (!wrap) {
+        Xml xml=null;
+        if (wrap) {
+            var types=new ArrayList<Class<?>>();
+            types.add(method.getReturnType());
+            types.add(model.type);
+            if (rel!=null) types.add(Class.forName(rel.child.className.replace('/','.')));
+            xml=responseWriter(method.getReturnType(),jsonOnly,types);
+        } else {
             Class<?> payload=page?org.springframework.data.domain.PageImpl.class:
                 size || multiple?Integer.class:kind.equals("id")?model.type:ArrayList.class;
-            responseWriter(payload,jsonOnly);
+            responseWriter(payload,jsonOnly,List.of());
         }
         return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
-            predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,size,inside,size && !inside?failure(c):null,cache,entity,rel);
+            predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,xml,size,inside,size && !inside?failure(c):null,cache,extensions.resolve(params.isEmpty()),entity,rel);
     }
 
     static String profile(ApplicationContext ctx) {

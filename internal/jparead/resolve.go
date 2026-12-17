@@ -96,6 +96,22 @@ func Load(app *appjar.App, jar, filename string) (*Model, error) {
 		if _, denied := w.Denied[path]; denied || path != r.Path {
 			return nil, fmt.Errorf("conflicting witness for %s", path)
 		}
+		for _, site := range r.Effects.Roots {
+			cls, member, ok := strings.Cut(site, "#")
+			if !ok || app.Classes[cls] == nil {
+				return nil, fmt.Errorf("invalid witnessed extension %q", site)
+			}
+			found := false
+			for _, method := range app.Classes[cls].Class.Methods {
+				if method.Name+method.Descriptor == member {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return nil, fmt.Errorf("missing witnessed extension %q", site)
+			}
+		}
 		if r.Cache != "" {
 			key := r.Repository + "." + r.Call
 			if prior, ok := caches[r.Cache]; ok && prior != key {
@@ -202,6 +218,12 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 			return empty, fmt.Errorf("missing or repeated binding %q", p.Name)
 		}
 		seen[p.Name] = true
+	}
+	if r.Effects.Caffeine && r.Cache == "" {
+		return empty, fmt.Errorf("unbound Caffeine manager")
+	}
+	if r.XML != nil && (r.Wrapper == "" || r.JSONOnly || r.XML.Items.Property != r.Wrapper || !variableName.MatchString(r.XML.Root)) {
+		return empty, fmt.Errorf("unsupported XML response")
 	}
 	if r.Wrapper != "" {
 		if r.Kind != "all" || r.WrapperType == "" || r.WrapperGetter == "" {

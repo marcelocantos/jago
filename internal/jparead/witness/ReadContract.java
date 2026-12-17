@@ -110,9 +110,11 @@ final class ReadContract {
             annotations(c,Entity.class,Table.class,MappedSuperclass.class);
             for (var f:c.getDeclaredFields()) {
                 annotations(f,Id.class,Column.class,ManyToMany.class,JoinTable.class,GeneratedValue.class,org.hibernate.annotations.BatchSize.class,
-                    com.fasterxml.jackson.annotation.JsonIgnore.class);
+                    com.fasterxml.jackson.annotation.JsonIgnore.class,jakarta.validation.constraints.NotBlank.class,
+                    jakarta.validation.constraints.Size.class);
             }
-            for (var m:c.getDeclaredMethods()) annotations(m,com.fasterxml.jackson.annotation.JsonIgnore.class);
+            for (var m:c.getDeclaredMethods()) annotations(m,com.fasterxml.jackson.annotation.JsonIgnore.class,
+                jakarta.xml.bind.annotation.XmlElement.class);
             for (var ctor:c.getDeclaredConstructors()) annotations(ctor);
         }
         var callbacks=factory.getEventEngine().getCallbackRegistry();

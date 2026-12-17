@@ -47,7 +47,26 @@ type Param struct {
 	Required, Path bool
 }
 
+type XMLField struct {
+	Name, Property, Getter string
+	Children               []XMLField
+}
+
+type XML struct {
+	Root  string
+	Items XMLField
+	First bool
+}
+
+type Effects struct {
+	Locale   string
+	Caffeine bool
+	Roots    []string
+}
+
 type Route struct {
+	XML                                         *XML
+	Effects                                     Effects
 	Path, Controller, Handler, Repository, Call string
 	Kind, Response                              string
 	Params                                      []Param
@@ -109,6 +128,7 @@ func decode(rs *jdbc.ResultSet, e Entity, offset int32) (int32, object) {
 }
 
 type repository struct {
+	media []web.MediaType
 	Read
 	db *jdbc.Template
 	tm *tx.Manager
@@ -324,7 +344,9 @@ func respond(w http.ResponseWriter, status int, result any) {
 		w.WriteHeader(status)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
+	if w.Header().Get("Content-Type") == "" {
+		w.Header().Set("Content-Type", "application/json")
+	}
 	w.WriteHeader(status)
 	encoder := json.NewEncoder(w)
 	encoder.SetEscapeHTML(false)
@@ -339,6 +361,11 @@ var converters = map[string]*web.Converter{
 }
 
 func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
+	if r.Effects.Locale != "" && !changeLocale(c, r.Effects.Locale) {
+		_, response := c.Servlet()
+		response.SendError(http.StatusInternalServerError, "")
+		return
+	}
 	// Let MVC handle binding exceptions before entering a transaction.
 	args := make([]any, len(r.Params))
 	for i, p := range r.Params {
@@ -361,37 +388,53 @@ func (r *repository) serve(w http.ResponseWriter, c *web.Ctx) {
 		args[i] = arg
 	}
 	req := c.Request
-	defer func() {
-		if problem := recover(); problem != nil {
-			if _, ok := problem.(noSuchElement); ok && r.Service != nil && r.Service.MissingStatus != 0 {
-				respond(w, r.Service.MissingStatus, nil)
-				return
-			}
-			if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
-				f := r.Failure
-				message := ex.Error()
-				if r.Hibernate6 {
-					message = "failed to lazily initialize a collection of role: " + ex.role + ": could not initialize proxy - no Session"
+	var value any
+	success := false
+	func() {
+		defer func() {
+			if problem := recover(); problem != nil {
+				if _, ok := problem.(noSuchElement); ok && r.Service != nil && r.Service.MissingStatus != 0 {
+					respond(w, r.Service.MissingStatus, nil)
+					return
 				}
-				respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message})
+				if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
+					f := r.Failure
+					message := ex.Error()
+					if r.Hibernate6 {
+						message = "failed to lazily initialize a collection of role: " + ex.role + ": could not initialize proxy - no Session"
+					}
+					respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: message})
+					return
+				}
+				log.Printf("%s.%s: %T", r.Repository, r.Call, problem)
+				http.Error(w, "read failed", http.StatusInternalServerError)
+			}
+		}()
+		var page pageRequest
+		if r.Kind == "page" {
+			page = pageRequest{args[0].(int32), args[1].(int32)}
+			if !page.valid() {
+				http.Error(w, "invalid page request", 400)
 				return
 			}
-			log.Printf("%s.%s: %T", r.Repository, r.Call, problem)
-			http.Error(w, "read failed", http.StatusInternalServerError)
 		}
+		value = r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), args, page)
+		success = true
 	}()
-	var page pageRequest
-	if r.Kind == "page" {
-		page = pageRequest{args[0].(int32), args[1].(int32)}
-		if !page.valid() {
-			http.Error(w, "invalid page request", 400)
-			return
-		}
+	if !success {
+		return
 	}
-	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), args, page)
 	if r.Response == "of" && value == nil {
 		respond(w, http.StatusNotFound, nil)
 		return
+	}
+	if value != nil {
+		media := c.SelectResponseMedia(r.media)
+		w.Header().Set("Content-Type", media.String())
+		if r.XML != nil && isXML(media) {
+			writeXML(w, r.XML, value.([]object))
+			return
+		}
 	}
 	if r.Wrapper != "" {
 		value = object{r.Wrapper: value}
@@ -406,7 +449,14 @@ type handler func(http.ResponseWriter, *web.Ctx)
 func registerReads(register func(string, string, []string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
 	for _, read := range reads {
-		repo := &repository{Read: read, db: db, tm: tm}
+		repo := &repository{Read: read, db: db, tm: tm, media: []web.MediaType{web.MediaJSON, web.MediaJSONPlus}}
+		if read.XML != nil {
+			if read.XML.First {
+				repo.media = slices.Concat(xmlMedia, repo.media)
+			} else {
+				repo.media = slices.Concat(repo.media, xmlMedia)
+			}
+		}
 		if read.Cache != "" {
 			if caches[read.Cache] == nil {
 				caches[read.Cache] = new(atomic.Pointer[[]object])

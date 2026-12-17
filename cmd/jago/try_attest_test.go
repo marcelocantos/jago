@@ -128,6 +128,23 @@ class Helper { static String value() { return "ok"; } }
 	checkUnconfirmed(t, rep, err, "no concrete declaration")
 }
 
+func TestTryRequiresUnambiguousExecutableStart(t *testing.T) {
+	for _, tc := range []struct{ name, manifest string }{
+		{"missing", "Manifest-Version: 1.0\n"},
+		{"duplicate", "Manifest-Version: 1.0\nStart-Class: example.App\nstart-class: other.App\n"},
+		{"named section", "Manifest-Version: 1.0\n\nName: extra\nStart-Class: example.App\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			jar := attestJar(t, "/local")
+			if err := replaceZipEntry(jar, "META-INF/MANIFEST.MF", []byte(tc.manifest)); err != nil {
+				t.Fatal(err)
+			}
+			rep, err := assess(tryOptions{Path: jar})
+			checkUnconfirmed(t, rep, err, "Start-Class")
+		})
+	}
+}
+
 func TestTryRequiresMethodBody(t *testing.T) {
 	jar := attestJar(t, "/local")
 	const entry = "BOOT-INF/classes/example/Api.class"

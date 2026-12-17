@@ -78,13 +78,9 @@ type applicationAttestation struct {
 }
 
 func identifyApplication(app *appjar.App) (applicationAttestation, []Gap) {
-	main, inManifest := manifestStart(app)
-	if !inManifest {
-		boots := bootClasses(app)
-		if len(boots) != 1 {
-			return applicationAttestation{}, []Gap{{Stage: stageApp, Reason: fmt.Sprintf("expected one @SpringBootApplication or a Start-Class, found %d Spring Boot application classes", len(boots))}}
-		}
-		main = boots[0]
+	main, err := manifestStart(app)
+	if err != nil {
+		return applicationAttestation{}, []Gap{{Stage: stageApp, Reason: err.Error()}}
 	}
 	entry := app.Classes[main]
 	if entry == nil || entry.Origin != appjar.OriginApp {
@@ -96,28 +92,24 @@ func identifyApplication(app *appjar.App) (applicationAttestation, []Gap) {
 	return applicationAttestation{app: app, start: main}, nil
 }
 
-func manifestStart(app *appjar.App) (string, bool) {
-	mf, ok := app.Resources["META-INF/MANIFEST.MF"]
-	if !ok {
-		return "", false
-	}
-	text := strings.ReplaceAll(strings.ReplaceAll(string(mf), "\r\n", "\n"), "\n ", "")
-	for _, line := range strings.Split(text, "\n") {
-		if v, ok := strings.CutPrefix(line, "Start-Class:"); ok {
-			return strings.ReplaceAll(strings.TrimSpace(v), ".", "/"), true
+func manifestStart(app *appjar.App) (string, error) {
+	// Only the manifest's main section selects the application.
+	// Start-Class is case-insensitive, including for duplicate checks.
+	text := strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(string(app.Resources["META-INF/MANIFEST.MF"]))
+	main, _, _ := strings.Cut(text, "\n\n")
+	main = strings.ReplaceAll(main, "\n ", "")
+	var start string
+	count := 0
+	for _, line := range strings.Split(main, "\n") {
+		if key, value, ok := strings.Cut(line, ":"); ok && strings.EqualFold(key, "Start-Class") {
+			start = strings.TrimSpace(value)
+			count++
 		}
 	}
-	return "", false
-}
-
-func bootClasses(app *appjar.App) []string {
-	var out []string
-	for _, n := range app.AppClasses() {
-		if isBootClass(app, n) {
-			out = append(out, n)
-		}
+	if count != 1 || start == "" {
+		return "", fmt.Errorf("the main manifest must name exactly one non-empty Start-Class")
 	}
-	return out
+	return strings.ReplaceAll(start, ".", "/"), nil
 }
 
 func isBootClass(app *appjar.App, name string) bool {

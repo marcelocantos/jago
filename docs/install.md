@@ -10,8 +10,9 @@ jago --version
 ## First command for a work jar
 
 The input is a Spring Boot executable jar: the archive that contains
-`BOOT-INF/`. A source checkout or a thin jar is refused, with the
-Maven or Gradle command that builds the executable jar. jago does not
+`BOOT-INF/`. The manifest names the application in its Start-Class entry.
+A source checkout or a thin jar is refused, with the Maven or Gradle
+command that builds the executable jar. jago does not
 run that build unless you pass `--build`. Leave `--build` off. It
 executes the project's build and may use the network. The default
 does neither.
@@ -84,11 +85,11 @@ commit you built. The operation lines, the blocker lines, and the
 totals match the reference:
 
 ```sh
-jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt
+./jago try /path/to/spring-petclinic.jar > /tmp/petclinic.txt &&
 diff -u <(grep -v -e '^input:' -e '^revision:' -e '^tool:' petclinic.txt) \
         <(grep -v -e '^input:' -e '^revision:' -e '^tool:' /tmp/petclinic.txt)
 ```
 
-The comparison uses the copied PetClinic report beside the binary.
+Run the comparison beside the copied binary and PetClinic report.
 Repeat with the copied FACT report and the FACT jar. PetClinic lists 17
 routes and FACT lists 98 operations. None of them would convert.

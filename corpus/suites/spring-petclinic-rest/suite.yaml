@@ -1985,3 +1985,52 @@ cases:
       - request: {name: no-role, method: GET, path: /petclinic/, auth: {user: norole, password: admin}, expect: {status: 401}}
       - request: {name: owner-role, method: GET, path: /petclinic/, auth: {user: ownerrole, password: admin}, expect: {status: 302}}
       - request: {name: no-trailing-slash, method: GET, path: /petclinic, expect: {status: 302}}
+
+  # ----------------------------------------------------------------
+  # Gaps the seeded faults showed (🎯T29.1). The three operations first
+  # studied had no list success, no wrong-role case for the owner's
+  # visit, and nothing that fails inside a transaction but the visit's
+  # foreign key.
+  - name: owners-list-ok
+    operation: GET /petclinic/api/owners
+    sqlMode: exact
+    note: The list, the lastName filter, no match (404), then the roles. OWNER_ADMIN reads it, VET_ADMIN is refused. A peer counts owners.
+    setup: *roleusers
+    steps:
+      - request: {name: all, method: GET, path: /petclinic/api/owners, expect: {status: 200}}
+      - request: {name: by-last-name, method: GET, path: "/petclinic/api/owners?lastName=Davis", expect: {status: 200}}
+      - request: {name: by-prefix, method: GET, path: "/petclinic/api/owners?lastName=Da", expect: {status: 200}}
+      - request: {name: no-match, method: GET, path: "/petclinic/api/owners?lastName=Nobodyhere", expect: {status: 404}}
+      - request: {name: owner-role, method: GET, path: /petclinic/api/owners, auth: {user: ownerrole, password: admin}, expect: {status: 200}}
+      - request: {name: vet-role, method: GET, path: /petclinic/api/owners, auth: {user: vetrole, password: admin}, expect: {status: 500}}
+      - request: {name: no-roles, method: GET, path: /petclinic/api/owners, auth: {user: norole, password: admin}, expect: {status: 401}}
+      - peer:
+          name: unchanged
+          sql: "SELECT count(*) AS n FROM owners"
+
+  - name: owner-visit-roles
+    operation: POST /petclinic/api/owners/{ownerId}/pets/{petId}/visits
+    sqlMode: exact
+    note: The owner's visit route is refused to VET_ADMIN and to a user with no role, and allowed to OWNER_ADMIN. Validation and an unknown pet. A peer reads the visits.
+    setup: *roleusers
+    steps:
+      - request: {name: vet-role, method: POST, path: /petclinic/api/owners/1/pets/1/visits, auth: {user: vetrole, password: admin}, json: {date: "2014-04-05", description: vet role visit}, expect: {status: 500}}
+      - request: {name: no-roles, method: POST, path: /petclinic/api/owners/1/pets/1/visits, auth: {user: norole, password: admin}, json: {date: "2014-04-05", description: no role visit}, expect: {status: 401}}
+      - request: {name: no-auth, method: POST, path: /petclinic/api/owners/1/pets/1/visits, auth: none, json: {date: "2014-04-05", description: anonymous visit}, expect: {status: 401}}
+      - request: {name: owner-role, method: POST, path: /petclinic/api/owners/1/pets/1/visits, auth: {user: ownerrole, password: admin}, json: {date: "2014-04-05", description: owner role visit}, expect: {status: 201}}
+      - peer:
+          name: stored
+          sql: "SELECT pet_id, visit_date, description FROM visits WHERE description LIKE '%role visit' OR description = 'anonymous visit' ORDER BY id"
+
+  - name: user-add-duplicate
+    operation: POST /petclinic/api/users
+    sqlMode: exact
+    note: The same user twice (the second is 201 too, as measured), then a role longer than its column, which fails inside the transaction after the user row. A peer counts the user and its roles.
+    setup: *roleusers
+    steps:
+      - request: {name: first, method: POST, path: /petclinic/api/users, json: &twice {username: twiceuser, password: secret8, enabled: true, roles: [{name: ROLE_ADMIN}]}, expect: {status: 201}}
+      - request: {name: second, method: POST, path: /petclinic/api/users, json: *twice, expect: {status: 201}}
+      - request: {name: long-role, method: POST, path: /petclinic/api/users, json: {username: longrole, password: secret9, enabled: true, roles: [{name: ROLE_ADMINADMINADMINADMINADMINADMIN}]}, expect: {status: 404}}
+      - peer:
+          name: one-row
+          sql: "SELECT u.username, count(r.role) AS roles FROM users u LEFT JOIN roles r ON r.username = u.username WHERE u.username IN ('twiceuser', 'longrole') GROUP BY u.username ORDER BY u.username"

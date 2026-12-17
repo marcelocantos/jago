@@ -2,7 +2,7 @@
   "tool": "jago-oracle 0.1.0",
   "suite": "petclinic",
   "stand": "petclinic-jvm",
-  "created": "2026-12-17T03:40:14Z",
+  "created": "2026-12-17T06:31:42Z",
   "cases": [
     "owner-create",
     "owner-create-readback",
@@ -93,6 +93,9 @@
     "pets-page-ok",
     "pets-page-fail",
     "root-redirect-ok",
-    "root-redirect-fail"
+    "root-redirect-fail",
+    "owners-list-ok",
+    "owner-visit-roles",
+    "user-add-duplicate"
   ]
 }

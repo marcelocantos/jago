@@ -1,41 +1,41 @@
-# /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java -XX:TieredStopAtLevel=1 -Xshare:auto -jar /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar --server.port=54472 --server.address=127.0.0.1 --spring.profiles.active=postgres,jdbc --petclinic.security.enable=true --spring.docker.compose.enabled=false --spring.sql.init.mode=never
-14:43:40,262 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.6.6
-14:43:40,263 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Here is a list of configurators discovered as a service, by rank: 
-14:43:40,263 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
-14:43:40,263 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
-14:43:40,263 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
-14:43:40,270 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
-14:43:40,270 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
-14:43:40,274 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
-14:43:40,275 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
-14:43:40,275 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml]
-14:43:40,395 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute set to true. Will scan for configuration file changes.
-14:43:40,396 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@1613674b - URL [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml] is not of type file
-14:43:40,396 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Adding LoggerContextListener of type [ch.qos.logback.classic.jul.LevelChangePropagator] to the object stack
-14:43:40,427 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating INFO level on Logger[ROOT] onto the JUL framework
-14:43:40,428 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Starting LoggerContextListener
-14:43:40,428 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
-14:43:40,428 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
-14:43:40,428 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Main configuration file URL: jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml
-14:43:40,429 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - FileWatchList= {}
-14:43:40,429 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - URLWatchList= {}
-14:43:40,434 |-INFO in ch.qos.logback.classic.model.processor.CallerInstructionLogic@4e096385 - No contradictions in caller extraction instruction were detected
-14:43:40,434 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
-14:43:40,434 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
-14:43:40,436 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
-14:43:40,501 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
-14:43:40,501 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
-14:43:40,501 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
-14:43:40,502 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.samples.petclinic] to DEBUG
-14:43:40,502 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating DEBUG level on Logger[org.springframework.samples.petclinic] onto the JUL framework
-14:43:40,502 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
-14:43:40,502 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
-14:43:40,502 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@649bec2e - End of configuration.
-14:43:40,502 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@693fe6c9 - Registering current configuration as safe fallback point
-14:43:40,502 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 228 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+# /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java -XX:TieredStopAtLevel=1 -Xshare:auto -jar /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar --server.port=55725 --server.address=127.0.0.1 --spring.profiles.active=postgres,jdbc --petclinic.security.enable=true --spring.docker.compose.enabled=false --spring.sql.init.mode=never
+17:34:28,202 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.6.6
+17:34:28,203 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Here is a list of configurators discovered as a service, by rank: 
+17:34:28,203 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+17:34:28,203 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+17:34:28,203 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+17:34:28,205 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+17:34:28,205 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+17:34:28,205 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+17:34:28,205 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+17:34:28,206 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml]
+17:34:28,239 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute set to true. Will scan for configuration file changes.
+17:34:28,240 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@1613674b - URL [jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml] is not of type file
+17:34:28,240 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Adding LoggerContextListener of type [ch.qos.logback.classic.jul.LevelChangePropagator] to the object stack
+17:34:28,244 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating INFO level on Logger[ROOT] onto the JUL framework
+17:34:28,244 |-INFO in ch.qos.logback.classic.model.processor.LoggerContextListenerModelHandler - Starting LoggerContextListener
+17:34:28,244 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+17:34:28,244 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+17:34:28,244 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Main configuration file URL: jar:nested:/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar/!BOOT-INF/classes/!/logback.xml
+17:34:28,244 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - FileWatchList= {}
+17:34:28,244 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - URLWatchList= {}
+17:34:28,246 |-INFO in ch.qos.logback.classic.model.processor.CallerInstructionLogic@4e096385 - No contradictions in caller extraction instruction were detected
+17:34:28,246 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+17:34:28,246 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+17:34:28,248 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+17:34:28,257 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+17:34:28,257 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+17:34:28,257 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+17:34:28,257 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.samples.petclinic] to DEBUG
+17:34:28,257 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@27ff5d15 - Propagating DEBUG level on Logger[org.springframework.samples.petclinic] onto the JUL framework
+17:34:28,257 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+17:34:28,258 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+17:34:28,258 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@649bec2e - End of configuration.
+17:34:28,258 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@693fe6c9 - Registering current configuration as safe fallback point
+17:34:28,258 |-INFO in ch.qos.logback.classic.util.ContextInitializer@5ace1ed4 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 53 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
 
-14:43:40,932 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
-14:43:40,932 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+17:34:28,393 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+17:34:28,393 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -46,25 +46,25 @@
 
  :: Spring Boot ::                (v4.2.0)
 
-INFO  PetClinicApplication - Starting PetClinicApplication v4.0.2 using Java 21.0.13.1 with PID 56139 (/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar started by marcelo in /Volumes/Storage/worktrees/jago-t29-1-rest/corpus/suites/spring-petclinic-rest)
+INFO  PetClinicApplication - Starting PetClinicApplication v4.0.2 using Java 21.0.13.1 with PID 28874 (/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar started by marcelo in /Volumes/Storage/worktrees/jago-t29-1-rest/corpus/suites/spring-petclinic-rest)
 DEBUG PetClinicApplication - Running with Spring Boot v4.2.0, Spring v7.1.0
 INFO  PetClinicApplication - The following 2 profiles are active: "postgres", "jdbc"
 INFO  Version - HV000001: Hibernate Validator 9.1.6.Final
 INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 40 ms. Found 0 JPA repository interfaces.
-INFO  TomcatWebServer - Tomcat initialized with port 54472 (http)
-INFO  Http11NioProtocol - Initializing ProtocolHandler ["http-nio-127.0.0.1-54472"]
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 7 ms. Found 0 JPA repository interfaces.
+INFO  TomcatWebServer - Tomcat initialized with port 55725 (http)
+INFO  Http11NioProtocol - Initializing ProtocolHandler ["http-nio-127.0.0.1-55725"]
 INFO  StandardService - Starting service [Tomcat]
 INFO  StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
-INFO  WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1890 ms
+INFO  WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 680 ms
 INFO  HikariDataSource - HikariPool-1 - Starting...
-INFO  HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@517fbf62
+INFO  HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@528e5e38
 INFO  HikariDataSource - HikariPool-1 - Start completed.
 INFO  jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
 INFO  core - HHH000001: Hibernate ORM core version 7.4.15.Final
 INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
 INFO  pooling - HHH10001005: Database info:
-	Database JDBC URL [jdbc:postgresql://127.0.0.1:54489/case_042]
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:55732/case_042]
 	Database driver: PostgreSQL JDBC Driver
 	Database dialect: PostgreSQLDialect
 	Database version: 18.3
@@ -80,14 +80,14 @@ INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFact
 WARN  InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
 WARN  UserDetailsServiceAutoConfiguration - 
 
-Using generated security password: cfc8bfb6-5ae4-45fc-8ef5-6730627528ef
+Using generated security password: 98ca2bab-48c3-4fdc-a77f-7a81422d50cb
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
 INFO  EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
-INFO  Http11NioProtocol - Starting ProtocolHandler ["http-nio-127.0.0.1-54472"]
-INFO  TomcatWebServer - Tomcat started on port 54472 (http) with context path '/petclinic'
-INFO  PetClinicApplication - Started PetClinicApplication in 4.542 seconds (process running for 5.661)
+INFO  Http11NioProtocol - Starting ProtocolHandler ["http-nio-127.0.0.1-55725"]
+INFO  TomcatWebServer - Tomcat started on port 55725 (http) with context path '/petclinic'
+INFO  PetClinicApplication - Started PetClinicApplication in 2.336 seconds (process running for 2.584)
 WARN  SpringDocAppInitializer - SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
 WARN  SpringDocAppInitializer - SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
 INFO  [/petclinic] - Initializing Spring DispatcherServlet 'dispatcherServlet'

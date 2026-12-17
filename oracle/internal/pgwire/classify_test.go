@@ -3,7 +3,10 @@
 
 package pgwire
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
 func TestClassify(t *testing.T) {
 	cases := []struct {
@@ -140,6 +143,37 @@ func TestSplitStatements(t *testing.T) {
 			if got[i] != want[i] {
 				t.Errorf("%q: %q, want %q", in, got, want)
 			}
+		}
+	}
+}
+
+// TestDriverKeywordsQueryIsHousekeeping: pgjdbc's getSQLKeywords(), which
+// Hibernate's start and a generated pool's start each send once per
+// process (testdata holds the statement recorded from PetClinic REST on
+// 17 December 2026; its SQL:2003 list includes "end-exec"). Only the
+// literal array varies; whatever it holds cannot leave the quotes, so it
+// cannot change what the statement reads. Anything outside the literal
+// is compared.
+func TestDriverKeywordsQueryIsHousekeeping(t *testing.T) {
+	recorded, err := os.ReadFile("testdata/pgjdbc-sql-keywords.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const head = "select string_agg(word, ',') from pg_catalog.pg_get_keywords() where word <> ALL ("
+	for _, c := range []struct {
+		sql  string
+		want Kind
+	}{
+		{string(recorded), KindHousekeeping},
+		{head + "'{a,abs,end-exec,zone}'::text[])", KindHousekeeping},
+		{head + "'{}'::text[])", KindHousekeeping},
+		{head + "'{a}'::text[]) union select balance::text from accounts", KindRead},
+		{head + "'{a}'::text[]) and word in (select owner from accounts)", KindRead},
+		{head + "'{a}' || (select balance from accounts)::text || '{b}'::text[])", KindRead},
+		{"select string_agg(balance::text, ',') from accounts where owner <> ALL ('{a}'::text[])", KindRead},
+	} {
+		if got := Classify(c.sql, "SELECT 1"); got != c.want {
+			t.Errorf("Classify(%.120q…) = %s, want %s", c.sql, got, c.want)
 		}
 	}
 }

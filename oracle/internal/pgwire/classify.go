@@ -143,9 +143,13 @@ var driverMetadataQueries = func() map[string]bool {
 	return out
 }()
 
-// Hibernate asks for the keywords missing from its fixed list. Only a
-// literal array of keywords can vary in the otherwise fixed statement.
-var hibernateKeywordsRE = regexp.MustCompile(`^select string_agg\(word, ','\) from pg_catalog\.pg_get_keywords\(\) where word <> all \('\{[a-z0-9_",]*\}'::text\[\]\)$`)
+// pgjdbc's getSQLKeywords(), which Hibernate's start calls (and a
+// generated pool's start imitates), asks for the keywords missing from
+// the driver's SQL:2003 list. Only that literal array varies in the
+// otherwise fixed statement. Its content may be anything that cannot end
+// the literal (no quote, no backslash): pgjdbc's list holds "end-exec",
+// which an earlier pattern of keyword characters missed (J72).
+var hibernateKeywordsRE = regexp.MustCompile(`^select string_agg\(word, ','\) from pg_catalog\.pg_get_keywords\(\) where word <> all \('\{[^'\\]*\}'::text\[\]\)$`)
 
 var validationQueryRE = regexp.MustCompile(`^select 1( as [a-z_][a-z0-9_]*)?$`)
 

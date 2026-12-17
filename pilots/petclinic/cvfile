@@ -13,5 +13,13 @@ GOPROXY = off
 # -parallel 8 (cv 5149, same 79 results and 43 caught faults at 4, 8 and
 # 16): 561s at 4, 334s at 8, 284s at 16. 8 keeps about four cores busy;
 # 16 saves 50s more for twice the JVMs and databases on a shared machine.
+# No jago pool (measured 2026-12-17 from cv's job records and loadmon's
+# samples): the long waits were not jago gates crowding each other. During
+# the 73- and 118-minute waits of cv 5265 and 5313, all jago cv jobs together
+# averaged 2.8 to 3.6 cores of 16, and each gate started within seconds or
+# minutes of a lab job with [needs: cpu=6] that had queued ahead of it
+# (5257, 5307): cv admits capacity strictly in order (cv 🎯T35). A gate's
+# CPU work is the same under contention (vets 1,128 to 1,354 CPU-seconds at
+# load 17 to 106), so a pool would add a second queue and save nothing.
 !vets [needs: cpu=4]: refusals
     go test -tags jpa_journey -count=1 -timeout 12m -parallel 8 -run TestStandaloneJPA -v ./pilots/petclinic

@@ -1,0 +1,9 @@
+name: generated-petclinic-vets
+command: [ "${env:PET_GO}" ]
+identity: [ "${env:PET_GO}", "--jago.identity" ]
+env:
+  HTTP_ADDR: ${HTTP_ADDR}
+  JDBC_URL: ${JDBC_URL}
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+ready: {http: /, status: [200]}

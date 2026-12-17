@@ -1,0 +1,10 @@
+# Run from Jago's root with cv -f pilots/petclinic/cvfile vets.
+GOWORK = off
+GOPROXY = off
+
+!quick:
+    go test ./internal/jparead ./rt/jpa ./pilots/petclinic
+    go vet ./internal/jparead ./rt/jpa ./rt/jdbc ./pilots/petclinic
+
+!vets: quick
+    pilots/petclinic/check.sh

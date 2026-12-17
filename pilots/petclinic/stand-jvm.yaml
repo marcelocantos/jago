@@ -1,0 +1,15 @@
+name: spring-petclinic
+command:
+  - java
+  - -XX:TieredStopAtLevel=1
+  - -jar
+  - ${env:PET_JAR}
+  - --spring.profiles.active=postgres
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+  - --server.address=127.0.0.1
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+ready: {http: /, status: [200]}

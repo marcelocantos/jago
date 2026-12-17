@@ -1,0 +1,146 @@
+# Spring Data JPA reads (🎯T22)
+
+The unit is an operation under a reference configuration. A successful
+read owns the HTTP response, all SQL in order with its binds, the
+transaction boundaries and the effect on subsequent requests. One missing
+piece leaves that operation on the JVM. The first experiment is the
+JSON GET /vets in spring-projects/spring-petclinic at corpus revision
+1a87d298. The HTML list uses a different overload. Owner search returns
+a view. Neither exercises the second milestone, a real derived query with
+a lazy relation in a separate service.
+
+## From the built service to a method
+
+1. Boot the actual jar once per configuration in an isolated build
+   environment. Key the facts by artifact and dependency hashes, active
+   profiles, resolved structural properties, dialect, server major and
+   pack version. Leave connection details out. Refuse a missing or stale
+   witness, a conflicting fact or an uncovered configuration at startup.
+   No request or reference recording is input to the generator.
+2. Get the selected repository bean and factory information from Spring
+   Data. Record interface, domain and ID types, fragment dispatch, erased
+   JVM descriptor, bridge target and return adaptation (optional, list,
+   collection, page). Take query lookup, named and annotated queries,
+   parsed PartTree property paths, sort and parameter roles from the
+   selected implementation. Record the actual ordered advisors, effective
+   transaction attributes, cache manager, key and conditions. A method
+   spelling alone proves none of these.
+3. Walk Hibernate's resolved mapping metamodel by entity and role.
+   Preserve inherited accessors, physical tables, identifier, selectable
+   order, column names, Java and JDBC types, nullability, join direction
+   and keys, collection semantics, fetch timing, style and batch size.
+   Record provider settings including padding and the enabled filters.
+   Resolve MVC mappings and Jackson properties separately. In particular,
+   the list returned by a getter may be sorted even though SQL is not.
+4. Validate each reachable call, result path and advice against a closed
+   set of supported shapes. Emit typed Go methods and immutable plans
+   for this configuration. Share bodies only for identical facts. A plan
+   contains statement variants, typed bind sources, decoding slots,
+   fetch dependencies, result assembly and explicit guards. Hash it into
+   build identity. Runtime arguments select among generated variants.
+   Changing a mapping, dependency, decision or profile invalidates proof.
+
+### Closure and the assessment contract
+
+Index accepted resolutions by configuration, selected receiver bean,
+declaring interface, method name and descriptor. At the invoke site in
+internal/closure, require one resolution for **every** feasible dispatch.
+Follow its generated dependencies including entity getters, serialization,
+cache and transaction advice. Discharge the repository type edge only
+where the entire use is covered. Keep the framework catalog default-deny.
+Do not whitelist JpaRepository, mark all abstract methods modelled, or
+treat a marker interface as a concrete implementation. A repository can
+serve findAll() while findAll(Pageable), save and a fragment remain open.
+A call through a parent interface still needs the resolved receiver.
+Report the first and remaining blockers via the existing operation report,
+with source location, method descriptor, configuration, reason and missing
+fact. Keep static closure separate from an oracle verdict for a particular
+build. A pilot with explicit glue has no right to change general closure.
+
+## Supported increments
+
+* Start with a single persistence unit, PostgreSQL, a single integer
+  identity, scalar text and integer fields including inherited ones,
+  read-only REQUIRED and open-in-view disabled. Implement unpaged findAll
+  and findById (null argument error, absent Optional, repeated identity).
+  Use Hibernate's identifier loader for the latter, which may join where
+  a criteria query fetches separately. Never add a default order.
+* For derived methods admit resolved scalar paths, equality, IsNull,
+  IsNotNull, less/greater comparisons and And, then explicit Or groups.
+  Handle the null equality variant with IS NULL. Fixed OrderBy and
+  allowlisted Sort keys map to generated physical expressions and
+  directions. Bind values, never concatenate user paths or values.
+  Refuse unknown properties, operators or sort combinations.
+* For Page emit the selected content **and Spring's resolved count**
+  plan, with their own binds. Respect PageableExecutionUtils short-page
+  elision, offset plus size on a nonempty partial later page, and the
+  count on a full or empty later page. Check page totals, ordering,
+  first/last/empty results and real SQL separately. A Slice is different.
+* For declared JPQL accept only a validated Hibernate semantic tree for
+  one entity root, entity selection, scalar comparisons to typed
+  parameters, null tests, boolean groups and scalar ordering. Preserve
+  parameter reuse, precedence and Spring's actual count derivation.
+  Reject other nodes, including joins outside a modelled fetch, functions,
+  projections, subqueries, bulk DML and native SQL.
+* Deny every unrecognised shape with a structured reason before emission.
+  This includes custom implementations, SpEL, write methods, dirty
+  checking, cascades, composite IDs, converters, inheritance strategies,
+  listeners, filters, locks, tenant switches, second-level or query caches,
+  unsupported advice, streaming, open-in-view and unproved exception paths.
+  Mapped superclasses are distinct from polymorphic inheritance.
+
+## Execution
+
+Use rt/jdbc's JpaTransactionManager with rt/tx and the transaction-bound
+connection. Bind a persistence context to the physical transaction,
+share it with REQUIRED participants, detach on commit or rollback and
+never reuse it across requests. Intern by persistence unit, entity root
+and typed ID before following edges. A collection is keyed by owner and
+role and distinguishes unloaded, loading, loaded empty, loaded nonempty
+and failed. Resolve cycles via the identity map. Finish eager work before
+returning. Load a lazy association on its first initializing access in
+the owning context, then reuse it. An initialized value survives detach.
+On detached uninitialized access raise Hibernate's LazyInitializationException
+with the witnessed role and cause, through the same exception translation
+and HTTP handling. No empty default, new session or silent extra query.
+
+For /vets the controller copies the cached no-argument result into Vets.
+The repository extends Repository, uses @Transactional(readOnly=true)
+and @Cacheable("vets"). Execute advice in witnessed order, including the
+hit path. Publish only complete successful results, isolate cached values
+according to the provider's copy policy and preserve empty hits. Follow
+the actual eager many-to-many collection loader, including owner-key
+order, batch width, partial batches and the one-key variant. Preserve
+root iteration order. Sort specialties by Java String order in the getter,
+derive the count and inherited properties, and wrap the list as Jackson
+does. Cache scope ends with the process in the isolated read-only pilot.
+
+## Proof and refusal
+
+Compile plans from provider-specific rules and mapping facts. Match
+Hibernate aliases, projection and join order, placeholders, bind types
+and values, nulls and batch partitioning. Never turn a captured query
+sequence, list of IDs, JSON or row data into a plan. Generate once, then
+use the same binary on fresh independent PostgreSQL databases. The
+unmodified JVM supplies expected outcomes via jago-oracle record and
+noise. Compare exact SQL including reads, transactions (grouping,
+read-only and outcome), HTTP including array order, and database state.
+Control schema initialization outside both processes for an existing
+database. State which startup checks are excluded, if any.
+
+Exercise empty, singleton, sparse nonmonotone IDs, shared and absent
+associations, reverse insertion order, Unicode, and more than one batch.
+Repeat in-process to observe caching. The next fixture needs two
+different predicate values and a null, duplicate sort keys, page edges,
+an eager and a lazy path, repeated lookup, a detached failure and a
+second request proving isolation. Verify reference responses before
+accepting a comparison. Record the build and cases judged.
+
+Negative controls must fail on their intended channel. Reverse the
+getter order (HTTP), omit an association fetch (SQL even for an empty
+relation), swap owner binds (SQL), remove the read-only boundary
+(transaction), bypass the cache (warm SQL), count on a short first page
+(SQL), reuse another transaction's entity or return an empty detached
+collection (HTTP). Reject unsupported overloads and malformed or stale
+facts in build tests. A missing dependency or inconclusive oracle is a
+failed check. A reviewer independent of the maker judges the result.

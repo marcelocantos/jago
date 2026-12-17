@@ -1,0 +1,36 @@
+name: petclinic-vets
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: petclinic
+  user: petclinic
+  password: petclinic
+  init: [schema.sql, data.sql]
+defaults:
+  headers: {Accept: application/json}
+cases:
+  - name: sample
+    operation: GET /vets
+    steps: &visits
+      - request: {name: cold, method: GET, path: /vets, expect: {status: 200}}
+      - request: {name: warm, method: GET, path: /vets, expect: {status: 200}}
+  - name: sparse
+    operation: GET /vets
+    setup:
+      - |
+        TRUNCATE vet_specialties, vets, specialties;
+        INSERT INTO vets (id, first_name, last_name)
+        SELECT 101 - i * 3, 'Zoë', i::text FROM generate_series(1, 19) AS i;
+        INSERT INTO specialties (id, name) VALUES (17, 'Zoology'), (31, 'Anatomy');
+        INSERT INTO vet_specialties (vet_id, specialty_id) VALUES (98, 17), (98, 31), (44, 17);
+    steps: *visits
+  - name: singleton
+    operation: GET /vets
+    setup:
+      - TRUNCATE vet_specialties, vets
+      - INSERT INTO vets (id, first_name, last_name) VALUES (47, 'Ada', 'Li')
+    steps: *visits
+  - name: empty
+    operation: GET /vets
+    setup: [TRUNCATE vet_specialties CASCADE, TRUNCATE vets CASCADE]
+    steps: *visits

@@ -446,7 +446,11 @@ func TestRefuseUnsupported(t *testing.T) {
 			t.Fatal(refusal)
 		}
 	})
-	for _, file := range []string{"Unsupported", "Inherited"} {
+	fixtures := []string{"Unsupported", "Inherited", "Mixins"}
+	if os.Getenv("JAGO_LEGACY_JAR") != "" {
+		fixtures = append(fixtures, "MixinsLegacy")
+	}
+	for _, file := range fixtures {
 		t.Run(file, func(t *testing.T) {
 			t.Parallel()
 			work := filepath.Join(dir, file)
@@ -454,11 +458,23 @@ func TestRefuseUnsupported(t *testing.T) {
 			if err := os.MkdirAll(build, 0700); err != nil {
 				t.Fatal(err)
 			}
-			extra, err := filepath.Abs("catalog/" + file + ".java")
+			extra, err := filepath.Abs("catalog/" + strings.TrimSuffix(file, "Legacy") + ".java")
 			if err != nil {
 				t.Fatal(err)
 			}
-			run(t, "", nil, 0, "catalog/build.sh", build, jar, extra)
+			libs := jar
+			if file == "MixinsLegacy" {
+				libs = os.Getenv("JAGO_LEGACY_JAR")
+				data, err := os.ReadFile(extra)
+				if err != nil {
+					t.Fatal(err)
+				}
+				extra = filepath.Join(work, "Mixins.java")
+				if err := os.WriteFile(extra, bytes.ReplaceAll(data, []byte("JacksonMixin"), []byte("JsonMixin")), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			run(t, "", nil, 0, "catalog/build.sh", build, libs, extra)
 			app := filepath.Join(build, "app.jar")
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, app)
 			witness := filepath.Join(work, "mapping.json")
@@ -469,6 +485,23 @@ func TestRefuseUnsupported(t *testing.T) {
 			b, err := os.ReadFile(witness)
 			if err != nil || json.Unmarshal(b, &w) != nil {
 				t.Fatal(err)
+			}
+			if strings.HasPrefix(file, "Mixins") {
+				brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", witness, app)
+				if w.Routes["/albums"] == nil {
+					t.Errorf("unaffected route blocked: %s", brief)
+				}
+				for path, reason := range map[string]string{"/mixin-super": "BaseMx", "/page": "Page"} {
+					if w.Routes[path] != nil || !strings.Contains(w.Denied[path], reason) {
+						t.Errorf("%s must name %s: %s", path, reason, brief)
+						continue
+					}
+					refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", witness, "-paths", path, "-out", filepath.Join(work, "out"), app)
+					if !strings.Contains(refusal, reason) {
+						t.Error(refusal)
+					}
+				}
+				return
 			}
 			if file == "Inherited" {
 				if !strings.Contains(w.Denied["/disjunction"], "JPQL requires scalar equality") || !strings.Contains(w.Denied["/native"], "NativeJpaQuery") {

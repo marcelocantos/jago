@@ -15,8 +15,9 @@ timeout 590 cv -f pilots/petclinic/cvfile -d -wait -label jago-jpa-two-apps vets
 
 The quick rule checks the planner, closure and absence of application
 branches first. The refusal checks run before recording. Each operation runs in
-its own directory with its own database. Four operations can run
-concurrently. The three JVM starts per case include schema setup and
+its own directory with its own database. Four groups can run concurrently, including the independent
+negative replays. Each replay has its own binary, report and database.
+Only the immutable JVM recording and noise file are shared. The three JVM starts per case include schema setup and
 the oracle's quiet period. The full check needs minutes because every
 operation has two or more fresh data sets.
 Each compiles its module before recording anything. The real application
@@ -30,11 +31,12 @@ observes the cache through the second request.
 ## What the applications test
 
 * Spring PetClinic itself must refuse GET /vets. The result wrapper
-  carries XmlRootElement and further cross-cutting blockers remain.
+  has a live JAXB XML writer alongside JSON. Cross-cutting blockers remain.
 * [The roster](catalog/Roster.java) exercises the supported cached
   findAll, eager set, sorted getter and count on the same real schema
-  and data. Sample, nineteen sparse keys, singleton and empty cases
-  each exercise cold and warm GET /roster. This is a separate jar and
+  and data. Its XML-annotated wrapper is served only as application/json.
+  Sample, nineteen sparse keys, singleton and empty cases
+  each exercise cold and warm GET /roster and a 406 for XML. This is a separate jar and
   its verdict grants no conversion credit to PetClinic.
 * [The music library](catalog/Library.java) is an independent application.
   Its build reuses only the launcher and dependency jars. Its
@@ -48,11 +50,21 @@ observes the cache through the second request.
   third empty database. A named JPQL equality orders by a second field.
   An annotated query with an unused argument must stay blocked.
 
+* [The layered service](orders/Orders.java) exercises a Spring service,
+  a shared persistence context, repeated and distinct identifiers,
+  ordered lazy loads, rollback on a missing row, ResponseEntity,
+  typed path variables and request parameters. The controller that
+  computes its own answer stays on Java.
+
 Test-only Go build overlays reverse the getter sort, omit a collection
 read even when it would return zero rows, bypass the cache, change the
 predicate bind, swap owner IDs in the array, change the JSON charset,
 suppress the detached exception, drop read-only mode, force a redundant
-count, corrupt the total and reverse the JPQL sort.
+count, corrupt the total and reverse the JPQL sort. Other controls
+change wrapper keys, remove media negotiation, bypass identity reuse,
+skip lazy loading, swap service arguments, commit on failure, change
+the error status or transaction mode, misbind a path or Boolean, narrow
+a long bind or result and turn Optional absence into a successful response.
 Each must produce a difference on the intended channel. Exit 2 never
 counts. No overlay changes a generated file.
 
@@ -119,8 +131,10 @@ and the refusal to emit a witnessed route when closure has a blocker.
 Set JAGO_LEGACY_JAR to a local Boot 3.5.16 application jar with
 Spring Data JPA 3.5.13, Hibernate 6.6.53.Final, Spring JDBC 6.2.19
 and pgjdbc 42.7.15 to exercise the same library against both lines.
-The legacy run checks the different provider startup and detached
-exception message. Its negative control substitutes the newer message.
+The older donor registers YAML too. The refusal suite checks an
+unrestricted mapping against that writer. The positive legacy run
+uses the same controller bodies with explicit JSON mappings and checks
+the different provider startup and detached exception message. Its negative control substitutes the newer message.
 The fixture build uses only the launcher and dependencies.
 
 An application that checks its migration history can supply an absolute

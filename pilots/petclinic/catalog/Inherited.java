@@ -63,3 +63,35 @@ class CustomPage extends tools.jackson.databind.ValueSerializer<org.springframew
         generator.writeString("custom");
     }
 }
+
+@org.springframework.stereotype.Service
+class Boundaries {
+    final Albums rows;
+    Boundaries(Albums rows) { this.rows=rows; }
+
+    @Transactional
+    public java.util.List<Album> write() { return rows.findAll(); }
+
+    @org.springframework.cache.annotation.Cacheable("different")
+    public java.util.List<Album> advised() { return rows.findAll(); }
+
+    public int transformed() { return rows.findAll().size(); }
+
+    public int select(Integer a, Integer b) { return 0; }
+}
+
+@RestController
+class BoundaryController {
+    final Boundaries service;
+    BoundaryController(Boundaries service) { this.service=service; }
+    @GetMapping("/write")
+    public java.util.List<Album> write() { return service.write(); }
+    @GetMapping("/advised")
+    public java.util.List<Album> advised() { return service.advised(); }
+    @GetMapping("/transformed")
+    public int transformed() { return service.transformed(); }
+    @GetMapping("/reversed")
+    public int reversed(@RequestParam("a") Integer a, @RequestParam("b") Integer b) {
+        return service.select(b,a);
+    }
+}

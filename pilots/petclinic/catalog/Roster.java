@@ -51,10 +51,25 @@ interface Practitioners extends JpaRepository<Practitioner,Integer> {
     List<Practitioner> findAll();
 }
 
+@jakarta.xml.bind.annotation.XmlRootElement
+class Directory {
+    private List<Practitioner> members;
+
+    @jakarta.xml.bind.annotation.XmlElement
+    public List<Practitioner> getMembers() {
+        if (members == null) members = new ArrayList<>();
+        return members;
+    }
+}
+
 @RestController
 class Roster {
     final Practitioners people;
     Roster(Practitioners people) { this.people=people; }
-    @GetMapping("/roster")
-    public List<Practitioner> list() { return people.findAll(); }
+    @GetMapping(value="/roster", produces="application/json")
+    public Directory list() {
+        var result = new Directory();
+        result.getMembers().addAll(people.findAll());
+        return result;
+    }
 }

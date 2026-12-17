@@ -54,7 +54,8 @@ type Route struct {
 	Service                                     *Service
 	Predicate, Order                            string
 	Descending                                  bool
-	Wrapper                                     string
+	Wrapper, WrapperType, WrapperGetter         string
+	JSONOnly                                    bool
 	Size, Inside                                bool
 	Failure                                     *Failure
 	Cache                                       string
@@ -402,7 +403,7 @@ type handler func(http.ResponseWriter, *web.Ctx)
 
 // registerReads installs only fully resolved reads. Calls of the same no-argument
 // repository method share one cache across its HTTP handlers.
-func registerReads(register func(string, string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
+func registerReads(register func(string, string, []string, handler) error, db *jdbc.Template, tm *tx.Manager, reads []Read) error {
 	caches := map[string]*atomic.Pointer[[]object]{}
 	for _, read := range reads {
 		repo := &repository{Read: read, db: db, tm: tm}
@@ -412,7 +413,11 @@ func registerReads(register func(string, string, handler) error, db *jdbc.Templa
 			}
 			repo.cached = caches[read.Cache]
 		}
-		if err := register(read.Path, read.Handler, repo.serve); err != nil {
+		var produces []string
+		if read.JSONOnly {
+			produces = []string{"application/json"}
+		}
+		if err := register(read.Path, read.Handler, produces, repo.serve); err != nil {
 			return err
 		}
 	}

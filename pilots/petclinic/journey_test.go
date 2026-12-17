@@ -112,6 +112,8 @@ func TestStandaloneJPA(t *testing.T) {
 			jar, paths := original, "/roster"
 			blocked, why := "/unsupported", "unsupported selected query SimpleJpaQuery"
 			faults := []fault{
+				{"negotiation", "if read.JSONOnly {", "if false {", "sample", "http"},
+				{"wrapper", "object{r.Wrapper: value}", "object{r.Wrapper+\"_wrong\": value}", "sample", "http"},
 				{"order", "a[link.Sort].(string), b[link.Sort].(string)", "b[link.Sort].(string), a[link.Sort].(string)", "sample", "http"},
 				{"ownerbind", "ps.SetIntArray(1, ids)", "wrong:=slices.Clone(ids); wrong[0],wrong[1]=wrong[1],wrong[0]; ps.SetIntArray(1, wrong)", "sample", "sql"},
 				{"missing", "EagerBatches(keys,", "EagerBatches(keys[:0],", "singleton", "sql"},
@@ -142,22 +144,23 @@ func TestStandaloneJPA(t *testing.T) {
 					{"identity", "if s.roots[id] == nil {", "if true {", "identity", "sql"},
 					{"lazy", "s.load([]int32{id})", "if false { s.load([]int32{id}) }", "identity", "sql"},
 					{"argument", "ids[i] = args[index].(int32)", "ids[i] = args[len(args)-1-index].(int32)", "identity", "sql"},
-					{"rollback", "respond(w, r.Service.MissingStatus, nil)", "respond(w, 500, nil)", "identity", "http"},
+					{"rollback", "r.tm.Rollback(th, status)", "r.tm.Commit(th, status)", "identity", "tx"},
+					{"missingrow", "respond(w, r.Service.MissingStatus, nil)", "respond(w, 500, nil)", "identity", "http"},
 					{"outer", "def.SetReadOnly(true)", "def.SetReadOnly(false)", "identity", "tx"},
 				}
 			} else {
-				libs := original
 				if name == "legacy" {
-					libs = legacy
+					run(t, "", nil, 0, "catalog/build.sh", build, legacy, "--json")
+				} else {
+					run(t, "", nil, 0, "catalog/build.sh", build, original)
 				}
-				run(t, "", nil, 0, "catalog/build.sh", build, libs)
 				jar = filepath.Join(build, "app.jar")
 				paths = "/albums,/album,/filter,/credits,/detached,/page,/named"
 
 				faults = []fault{
 					{"predicate", `case "derived":`, `case "derived": if args[0]!=nil{args[0]=args[0].(string)+"!"}`, "filter", "sql"},
 					{"detached", "panic(lazyInitializationException{link.Role, ids[0]})", "return", "detached", "http"},
-					{"charset", `"application/json"`, `"application/json;charset=ISO-8859-1"`, "detached", "http"},
+					{"charset", `Set("Content-Type", "application/json")`, `Set("Content-Type", "application/json;charset=ISO-8859-1")`, "detached", "http"},
 					{"declared", `case "jpql":`, `case "jpql": sql += " desc";`, "declared", "sql"},
 					{"count", "if page.needsCount(len(values)) {", "if true {", "page", "sql"},
 					{"total", `"totalElements": total`, `"totalElements": total+1`, "page", "http"},
@@ -309,7 +312,7 @@ func TestStandaloneJPA(t *testing.T) {
 						}
 					}
 					run(t, "", nil, 0, oracle, "selfcheck", "--suite", suite, "--ref", ref, "--noise", noise)
-					replay := func(bin string, exit int) string {
+					replay := func(t *testing.T, bin string, exit int) string {
 						file := filepath.Join(work, filepath.Base(bin)+".report.json")
 						log := run(t, "", []string{"APP_GO=" + bin}, exit, oracle, "replay", "--suite", suite, "--stand", "stand-go.yaml", "--ref", ref, "--noise", noise, "--report", file)
 						for line := range strings.Lines(log) {
@@ -319,14 +322,19 @@ func TestStandaloneJPA(t *testing.T) {
 						}
 						return file
 					}
-					replay(good, 0)
+					replay(t, good, 0)
 					t.Logf("verified executable %s", strings.TrimSpace(run(t, "", nil, 0, good, "--jago.identity")))
 					for _, f := range faults {
 						if !slices.ContainsFunc(scenarios, func(s map[string]any) bool { return s["name"] == f.scenario }) {
 							continue
 						}
-						report := replay(bins[f.name], 1)
-						t.Logf("%s: %s", f.name, run(t, "", nil, 0, oracle, "expect", "--report", report, "--case", f.scenario, "--channel", f.channel))
+						// Replays share the immutable reference and noise file.
+						// Each gets its own PostgreSQL instance, binary and report.
+						t.Run(f.name, func(t *testing.T) {
+							t.Parallel()
+							report := replay(t, bins[f.name], 1)
+							t.Logf("%s: %s", f.name, run(t, "", nil, 0, oracle, "expect", "--report", report, "--case", f.scenario, "--channel", f.channel))
+						})
 					}
 				})
 			}
@@ -442,7 +450,7 @@ func TestRefuseUnsupported(t *testing.T) {
 		brief := run(t, "", nil, 0, cli, "closure", "-brief", "-jpa-witness", facts, jar)
 		t.Log(brief)
 		refusal := run(t, "", nil, 1, cli, "jpa-read", "-witness", facts, "-paths", "/vets", "-out", filepath.Join(work, "candidate"), jar)
-		if !strings.Contains(refusal, "XmlRootElement") || !strings.Contains(brief, "XmlRootElement") {
+		if !strings.Contains(refusal, "application/xml") || !strings.Contains(brief, "application/xml") {
 			t.Fatal(refusal)
 		}
 	})
@@ -462,9 +470,8 @@ func TestRefuseUnsupported(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			libs := jar
 			if file == "MixinsLegacy" {
-				libs = os.Getenv("JAGO_LEGACY_JAR")
+				libs := os.Getenv("JAGO_LEGACY_JAR")
 				data, err := os.ReadFile(extra)
 				if err != nil {
 					t.Fatal(err)
@@ -473,8 +480,10 @@ func TestRefuseUnsupported(t *testing.T) {
 				if err := os.WriteFile(extra, bytes.ReplaceAll(data, []byte("JacksonMixin"), []byte("JsonMixin")), 0600); err != nil {
 					t.Fatal(err)
 				}
+				run(t, "", nil, 0, "catalog/build.sh", build, libs, "--json", extra)
+			} else {
+				run(t, "", nil, 0, "catalog/build.sh", build, jar, extra)
 			}
-			run(t, "", nil, 0, "catalog/build.sh", build, libs, extra)
 			app := filepath.Join(build, "app.jar")
 			run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", work, app)
 			witness := filepath.Join(work, "mapping.json")
@@ -490,6 +499,9 @@ func TestRefuseUnsupported(t *testing.T) {
 				writer := "json.write"
 				if file == "MixinsLegacy" {
 					writer = "generator"
+					if !strings.Contains(w.Denied["/unconstrained"], "application/yaml") {
+						t.Error(w.Denied)
+					}
 				}
 				for option, reason := range map[string]string{"mapper.use-static-typing": "USE_STATIC_TYPING", writer + ".write-numbers-as-strings": "WRITE_NUMBERS_AS_STRINGS"} {
 					t.Run(option, func(t *testing.T) {
@@ -523,6 +535,11 @@ func TestRefuseUnsupported(t *testing.T) {
 				return
 			}
 			if file == "Inherited" {
+				for path, why := range map[string]string{"/write": "read-only REQUIRED", "/advised": "Cacheable", "/transformed": "unsupported service body", "/reversed": "unsupported controller body"} {
+					if !strings.Contains(w.Denied[path], why) {
+						t.Errorf("%s want %s got %q", path, why, w.Denied[path])
+					}
+				}
 				if !strings.Contains(w.Denied["/page"], "CustomPage") {
 					t.Error(w.Denied)
 				}

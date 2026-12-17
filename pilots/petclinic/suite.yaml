@@ -14,6 +14,7 @@ cases:
     steps: &visits
       - request: {name: cold, method: GET, path: /roster, expect: {status: 200}}
       - request: {name: warm, method: GET, path: /roster, expect: {status: 200}}
+      - request: {name: xml, method: GET, path: /roster, headers: {Accept: application/xml}, expect: {status: 406}}
   - name: sparse
     operation: GET /roster
     setup:

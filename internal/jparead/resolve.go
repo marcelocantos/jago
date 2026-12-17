@@ -203,6 +203,13 @@ func resolve(r jpa.Route) (jpa.Read, error) {
 		}
 		seen[p.Name] = true
 	}
+	if r.Wrapper != "" {
+		if r.Kind != "all" || r.WrapperType == "" || r.WrapperGetter == "" {
+			return empty, fmt.Errorf("incomplete wrapper")
+		}
+	} else if r.WrapperType != "" || r.WrapperGetter != "" {
+		return empty, fmt.Errorf("unexpected wrapper mapping")
+	}
 	if r.Response != "" && (r.Wrapper != "" || r.Size || !(r.Response == "of" && r.Kind == "id" || r.Response == "ok" && (r.Kind == "derived" || r.Kind == "jpql" || r.Kind == "all"))) {
 		return empty, fmt.Errorf("unsupported ResponseEntity adaptation")
 	}
@@ -294,6 +301,9 @@ func match(app *appjar.App, ops []spring.Operation, r jpa.Route) error {
 	count := 0
 	for _, op := range ops {
 		if op.HTTPMethod == "GET" && op.Path == r.Path {
+			if r.JSONOnly != slices.Equal(op.Produces, []string{"application/json"}) || (!r.JSONOnly && len(op.Produces) > 0) {
+				return fmt.Errorf("response media mismatch")
+			}
 			if op.Class != r.Controller || op.Method != r.Handler || !op.Body {
 				return fmt.Errorf("handler mismatch")
 			}

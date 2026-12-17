@@ -63,13 +63,13 @@ public class ReadWitness {
         Map<Label,Integer> labels = new HashMap<>();
         Handle reference;
 
-        Body(Method method) throws IOException {
+        Body(Method method) throws IOException { this(method.getDeclaringClass(),key(method)); }
+        Body(Class<?> c,String member) throws IOException {
             super(ASM9);
-            var c = method.getDeclaringClass();
             try (var stream = c.getResourceAsStream("/" + owner(c) + ".class")) {
                 new ClassReader(stream).accept(new ClassVisitor(ASM9) {
                     public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] errors) {
-                        return (name + desc).equals(key(method)) ? Body.this : null;
+                        return (name + desc).equals(member) ? Body.this : null;
                     }
                 }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             }
@@ -315,7 +315,7 @@ public class ReadWitness {
 
     record Route(String path, String controller, String handler, String repository, String call,
         String kind, List<Param> params, Service service, String response, String predicate, String order, boolean descending,
-        String wrapper, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
+        String wrapper, String wrapperType, String wrapperGetter, boolean jsonOnly, boolean size, boolean inside, Failure failure, String cache, Entity root, Relation relation) {}
 
     static void readOnly(TransactionAttribute tx) {
         require(tx!=null && (tx.getQualifier()==null || tx.getQualifier().isEmpty())
@@ -325,7 +325,27 @@ public class ReadWitness {
             "need read-only REQUIRED advice");
     }
 
-    Route resolve(String path, Method method) throws Exception {
+    void responseWriter(Class<?> type,boolean jsonOnly) {
+        var adapter=ctx.getBean(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.class);
+        var jsonType=org.springframework.http.MediaType.APPLICATION_JSON;
+        var media=List.of(jsonType,org.springframework.http.MediaType.valueOf("application/*+json"));
+        Class<?> selected=null;
+        for (var converter:adapter.getMessageConverters()) {
+            if (!converter.canWrite(type,jsonOnly?jsonType:null)) continue;
+            var supported=converter.getSupportedMediaTypes(type);
+            // Boot 3 registers a second Jackson converter. MVC chooses
+            // the first writer for each media type. A later converter
+            // of the same class and media set cannot win this dispatch.
+            if (selected==converter.getClass() && media.equals(supported)) continue;
+            require(media.equals(supported) && json.writes(converter,type),
+                "unsupported response writer "+converter.getClass().getSimpleName()+" for "+supported);
+            selected=converter.getClass();
+            if (jsonOnly) break;
+        }
+        require(selected!=null,"missing JSON response writer");
+    }
+
+    Route resolve(String path, Method method, boolean jsonOnly) throws Exception {
         require(supportedSession, "need open-in-view off, no lazy loads outside transactions or second-level cache");
         Class<?> c = method.getDeclaringClass();
         require(AnnotatedElementUtils.hasAnnotation(c,ResponseBody.class) ||
@@ -373,7 +393,7 @@ public class ReadWitness {
         boolean optional=response.equals("of");
         boolean multiple=service!=null && b.fields.size()>1;
         require(!multiple || inside,"multiple reads require a transaction");
-        String wrapper="";
+        String wrapper="",wrapperType="",wrapperGetter="";
         boolean size=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,INVOKEVIRTUAL,CHECKCAST,INVOKEVIRTUAL,INVOKEINTERFACE,IRETURN);
         boolean one=b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ACONST_NULL,INVOKEVIRTUAL,CHECKCAST,ARETURN);
         boolean wrap=b.is(NEW,DUP,INVOKESPECIAL,ASTORE,ALOAD,INVOKEVIRTUAL,ALOAD,GETFIELD,INVOKEINTERFACE,INVOKEINTERFACE,POP,ALOAD,ARETURN);
@@ -386,7 +406,16 @@ public class ReadWitness {
                 && method.getReturnType()==org.springframework.data.domain.Page.class,"unsupported PageRequest");
         } else if (wrap) {
             var result=method.getReturnType();
-            ReadContract.annotations(result);
+            ReadContract.invisible(result);
+            ReadContract.annotations(result,jakarta.xml.bind.annotation.XmlRootElement.class);
+            responseWriter(result,jsonOnly);
+            var ctor=new Body(result,"<init>()V");
+            require(result.getSuperclass()==Object.class && result.getInterfaces().length==0 &&
+                result.getDeclaredFields().length==1 && result.getDeclaredMethods().length==1 &&
+                result.getDeclaredConstructors().length==1 && new Body(result,"<clinit>()V").ops.isEmpty() &&
+                ctor.is(ALOAD,INVOKESPECIAL,RETURN) && ctor.calls("java/lang/Object.<init>"),
+                "unsupported wrapper state or constructor");
+            ReadContract.annotations(result.getDeclaredConstructor());
             var prop=getters(result);
             require(prop.size()==1 && b.types.equals(List.of(owner(result))) && b.vars.equals(List.of(1,1,0,1))
                 && b.calls.get(0).equals(new Call(owner(result),"<init>","()V"))
@@ -394,7 +423,15 @@ public class ReadWitness {
             wrapper=prop.keySet().iterator().next();
             var getter=prop.get(wrapper);
             require(b.calls.get(1).resolve(result).equals(getter),"different list property");
-            new Body(getter).collection("java/util/ArrayList");
+            ReadContract.annotations(getter,jakarta.xml.bind.annotation.XmlElement.class);
+            var getterBody=new Body(getter);
+            var field=result.getDeclaredField(getterBody.collection("java/util/ArrayList"));
+            ReadContract.annotations(field);
+            require(getter.getReturnType()==List.class && field.getType()==List.class &&
+                !java.lang.reflect.Modifier.isStatic(field.getModifiers()) && !getterBody.jumps.isEmpty(),
+                "wrapper must initialize an empty list");
+            wrapperType=owner(result);
+            wrapperGetter=key(getter);
         } else if (!multiple) {
             require((size || one || b.is(ALOAD,GETFIELD,INVOKEINTERFACE,ARETURN)
                 || b.is(ALOAD,GETFIELD,ALOAD,INVOKEINTERFACE,ARETURN)) &&
@@ -523,8 +560,13 @@ public class ReadWitness {
                 }
             }
         }
+        if (!wrap) {
+            Class<?> payload=page?org.springframework.data.domain.PageImpl.class:
+                size || multiple?Integer.class:kind.equals("id")?model.type:ArrayList.class;
+            responseWriter(payload,jsonOnly);
+        }
         return new Route(path,owner(c),key(endpoint),owner(repo),call.name+call.descriptor,kind,params,service,response,
-            predicate,order,descending,wrapper,size,inside,size && !inside?failure(c):null,cache,entity,rel);
+            predicate,order,descending,wrapper,wrapperType,wrapperGetter,jsonOnly,size,inside,size && !inside?failure(c):null,cache,entity,rel);
     }
 
     static String profile(ApplicationContext ctx) {
@@ -564,10 +606,13 @@ public class ReadWitness {
                         continue;
                     }
                     try {
+                        var produces=mapping.getProducesCondition();
+                        boolean jsonOnly=produces.getExpressions().size()==1 &&
+                            produces.getProducibleMediaTypes().equals(Set.of(org.springframework.http.MediaType.APPLICATION_JSON));
                         require(mapping.getParamsCondition().isEmpty() && mapping.getHeadersCondition().isEmpty()
-                            && mapping.getProducesCondition().isEmpty() && mapping.getConsumesCondition().isEmpty(),
+                            && (produces.isEmpty() || jsonOnly) && mapping.getConsumesCondition().isEmpty(),
                             "conditional mapping");
-                        routes.put(path,witness.resolve(path,method));
+                        routes.put(path,witness.resolve(path,method,jsonOnly));
                     } catch (Exception ex) {
                         denied.put(path,ex instanceof UnsupportedOperationException ? ex.getMessage() : "cannot resolve "+method.getName()+": "+ex.getClass().getSimpleName());
                     }

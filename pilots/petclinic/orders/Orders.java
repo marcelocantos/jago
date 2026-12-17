@@ -99,7 +99,7 @@ class TicketController {
         return ResponseEntity.ok(service.byEffort(hours));
     }
 
-    @GetMapping("/status")
+    @GetMapping(value="/status", produces="application/json")
     public List<Ticket> status(@RequestParam(name="active", required=false) Boolean active) {
         return service.byStatus(active);
     }

@@ -167,7 +167,12 @@ report consumes the same trusted metadata when requested.
   the selected plans and rt/jpa, which calls rt/jdbc and rt/tx. Neither
   the compiler nor the runtime has a fixture template or recorded answers.
 * The generated reads cover findAll, Integer findById and a single
-  derived text equality with a fixed sort key, including null equality.
+  derived scalar equality with a fixed sort key, including null equality.
+  Required path variables and required or optional request parameters
+  use MVC conversion for String, Integer, Long and Boolean. Scalar types
+  must agree with the Hibernate mapping. Direct ResponseEntity.ok(list)
+  and ResponseEntity.of(optional) are supported. Only the latter turns
+  a missing row into an empty 404.
   A controller may forward its arguments unchanged to a concrete Spring
   service. Both injected receivers, the exact virtual and interface
   calls, and the effective read-only REQUIRED advice are witnessed.
@@ -205,13 +210,44 @@ witness, repository inheritance alone grants no credit.
 
 | Executable application | Before | After | What moved |
 |---|---:|---:|---|
-| Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets retains all 17 blockers. Its XML wrapper is explicitly refused. |
+| Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets retains all 17 blockers. Spring can select the JAXB XML writer. |
 | Music library | 5/6 | 7/8 | The two new operations close. The query with an unused argument remains blocked. |
 | FACT, jar SHA-256 beginning c0f8833a | 0/98 | 0/98 | No first blocker moves. JpaRepository is still first on 87 operations. |
 
 FACT contains Spring Data JPA 3.5.13, Hibernate 6.6.53.Final and pgjdbc
 42.7.15. The legacy witness resolved 35 FACT repository tables. No route
-advanced. Of the 60 GET mappings, 56 had mapping conditions. With
-open-in-view disabled the remaining four were three unsupported
-controller bodies and one view. The default configuration enables
-open-in-view and cannot satisfy this read contract.
+advanced. The default configuration enables open-in-view.
+After accepting application/json as a produces condition, 58 of 60 GET
+mappings reach that configuration check. A diagnostic rerun with
+open-in-view off still yields no supported routes. Rate limiting is
+the first witness refusal on 44, validation on 10, mapping conditions
+on two, documentation annotations on two, conditional registration on
+one and view rendering on one.
+
+### Layered services and serialization
+
+The following comparison uses the same jar for each pair of measurements.
+The starting point is 69caf62e. Each compiler gets its own fresh witness.
+
+| Application | Before | After |
+|---|---:|---:|
+| Layered ticket service | 0/6 | 5/6 |
+| Boot 4 music library | 7/8 | 7/8 |
+| Boot 3 music library with YAML and JSON | 7/8 | 0/8 |
+| Boot 3 music library declaring application/json | 0/8 | 7/8 |
+
+The older dependency set installs a YAML writer. An unrestricted
+operation can select it. The JSON-only compiler cannot replace that
+operation. The same rule keeps the real XML-capable /vets on Java.
+A JAXB root and element annotation on a plain list wrapper are inert
+when the witnessed JSON writer is the only eligible writer. Check the
+actual MVC converter and mapper, not only the bean type. Walk the
+serialized hierarchy including interfaces and Object, default and
+property inclusion, feature settings and the serializers for the page,
+page request and sort. A mix-in or unsupported serializer is a blocker.
+
+The remaining PetClinic work includes XML negotiation and serialization,
+Caffeine cache configuration, validation annotations and MVC extensions.
+The locale interceptor can change a session on a request carrying lang.
+A successful JSON replay without that parameter cannot justify removing
+the interceptor. No cross-cutting blocker is waived.

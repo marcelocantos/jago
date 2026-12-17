@@ -37,7 +37,12 @@ interface AnnotatedRows extends JpaRepository<AnnotatedRow,Integer> {}
 @RestController
 class MixingController {
     private final AnnotatedRows rows;
-    MixingController(AnnotatedRows rows) { this.rows=rows; }
+    MixingController(AnnotatedRows rows, Albums albums) { this.rows=rows; this.albums=albums; }
+
+    @GetMapping("/unconstrained")
+    public List<Album> unconstrained() { return albums.findAll(); }
+
+    private final Albums albums;
 
     @GetMapping("/mixin-super")
     public List<AnnotatedRow> all() { return rows.findAll(); }

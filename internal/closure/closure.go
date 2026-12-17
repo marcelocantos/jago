@@ -285,6 +285,7 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
+	wrapperType, wrapperGetter                                string
 	declared                                                  bool
 	page                                                      bool
 	cached                                                    bool
@@ -318,6 +319,7 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 			// mapped classes even when the return type is only List.
 			w.page = r.Kind == "page"
 			w.optional = r.Response == "of"
+			w.wrapperType, w.wrapperGetter = r.WrapperType, r.WrapperGetter
 			w.declared = r.Kind == "jpql"
 			w.cached = r.Cache != ""
 			w.enqueue(r.Root.ClassName, nil)
@@ -519,7 +521,8 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		// A verified plan discharges only the annotation at its exact
 		// site. Other methods, attributes and cross-cutters still walk.
 		declared := w.declared && at.Class == w.repo && at.Member == w.call && (an.TypeName() == "org/springframework/data/jpa/repository/Query" || an.TypeName() == "org/springframework/data/repository/query/Param")
-		handled := !w.cross && (declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
+		wrapper := w.wrapperType != "" && at.Class == w.wrapperType && ((at.Member == "" && an.TypeName() == "jakarta/xml/bind/annotation/XmlRootElement") || (at.Member == w.wrapperGetter && an.TypeName() == "jakarta/xml/bind/annotation/XmlElement"))
+		handled := !w.cross && (wrapper || declared || (w.cached && at.Class == w.repo && at.Member == w.call && an.TypeName() == "org/springframework/cache/annotation/Cacheable") ||
 			(w.batchOwner != "" && at.Class == w.batchOwner && at.Member == w.batchField && an.TypeName() == "org/hibernate/annotations/BatchSize"))
 		if !handled {
 			w.useType(an.TypeName(), at)

@@ -11,6 +11,12 @@ class JsonProperties {
     JsonProperties(ApplicationContext ctx) { mapper = ctx.getBean(ObjectMapper.class); }
     static String encode(Object data) throws Exception { return new ObjectMapper().writeValueAsString(data); }
 
+    boolean writes(org.springframework.http.converter.HttpMessageConverter<?> converter, Class<?> type) {
+        if (converter.getClass()!=org.springframework.http.converter.json.JacksonJsonHttpMessageConverter.class) return false;
+        var json=(org.springframework.http.converter.json.JacksonJsonHttpMessageConverter)converter;
+        return json.getMapper()==mapper && json.getMappersForType(type).isEmpty();
+    }
+
     void checkHierarchy(Class<?> type) {
         var cfg=mapper.serializationConfig();
         ReadContract.hierarchy(type,c->{

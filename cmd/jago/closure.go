@@ -10,6 +10,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/jparead"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -19,6 +20,7 @@ func init() {
 
 func runClosure(args []string) error {
 	fs := flag.NewFlagSet("closure", flag.ContinueOnError)
+	witness := fs.String("jpa-witness", "", "Spring/Hibernate read facts for this jar and profile")
 	brief := fs.Bool("brief", false, "one line per operation")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -27,7 +29,7 @@ func runClosure(args []string) error {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return fmt.Errorf("usage: jago closure [-brief] <app.jar>")
+		return fmt.Errorf("usage: jago closure [-brief] [-jpa-witness FILE] <app.jar>")
 	}
 	if err := requireExecutable(fs.Arg(0)); err != nil {
 		return err
@@ -45,6 +47,12 @@ func runClosure(args []string) error {
 		return err
 	}
 	an := closure.New(app, cat, model)
+	if *witness != "" {
+		an.JPA, err = jparead.Load(app, fs.Arg(0), *witness)
+		if err != nil {
+			return err
+		}
+	}
 	var results []*closure.Result
 	for _, op := range an.Ix.Operations() {
 		results = append(results, an.Analyze(op))
@@ -61,6 +69,9 @@ func runClosure(args []string) error {
 			first := "closes"
 			if r.First != nil {
 				first = fmt.Sprintf("first blocker: %s %s", r.First.Kind, r.First.Name)
+				if r.First.Reason != "" {
+					first += " (" + r.First.Reason + ")"
+				}
 			}
 			fmt.Printf("%-50s methods=%-3d blockers=%-3d %s\n", r.Operation.Name, len(r.Methods), len(r.Blockers), first)
 		}

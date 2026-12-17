@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// Mapping is the single eager, owning many-to-many shape. Its caller
+// Mapping is the single, owning many-to-many shape. Its caller
 // must establish the shape and dialect from the selected witness first.
 // Field lists are in hydration order, excluding the identifier.
 type Mapping struct {
@@ -34,13 +34,17 @@ var identifier = regexp.MustCompile("^[a-z][a-z0-9_]*$")
 // the two possible secondary selects. Literal case and spacing are part
 // of the JVM contract. Bind owner keys separately at execution.
 func FindAll(m Mapping) (Plan, error) {
-	if m.Batch < 1 {
+	return selectRows(m, true)
+}
+func selectRows(m Mapping, hasLink bool) (Plan, error) {
+	if hasLink && m.Batch < 1 {
 		return Plan{}, fmt.Errorf("findAll: unsupported batch size %d", m.Batch)
 	}
-	for _, names := range [][]string{
-		{m.Root, m.RootID, m.RootAlias, m.Link, m.OwnerKey, m.ElementKey, m.RoleAlias, m.Child, m.ChildID},
-		m.Fields, m.ChildFields,
-	} {
+	groups := [][]string{{m.Root, m.RootID, m.RootAlias}, m.Fields}
+	if hasLink {
+		groups = append(groups, []string{m.Link, m.OwnerKey, m.ElementKey, m.RoleAlias, m.Child, m.ChildID}, m.ChildFields)
+	}
+	for _, names := range groups {
 		for _, name := range names {
 			if !identifier.MatchString(name) {
 				return Plan{}, fmt.Errorf("findAll: unsupported unquoted identifier %q", name)
@@ -57,6 +61,9 @@ func FindAll(m Mapping) (Plan, error) {
 	}
 	root, link, child := m.RootAlias+"1_0", m.RoleAlias+"1_0", m.RoleAlias+"1_1"
 	selectRoot := fmt.Sprintf("select %s from %s %s", columns(root, m.RootID, m.Fields), m.Root, root)
+	if !hasLink {
+		return Plan{Root: selectRoot}, nil
+	}
 	owner := link + "." + m.OwnerKey
 	fetch := fmt.Sprintf("select %s,%s from %s %s join %s %s on %s.%s=%s.%s where %s",
 		owner, columns(child, m.ChildID, m.ChildFields), m.Link, link, m.Child, child, child, m.ChildID, link, m.ElementKey, owner)

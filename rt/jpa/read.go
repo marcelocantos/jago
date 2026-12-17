@@ -1,0 +1,293 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package jpa
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"slices"
+	"strconv"
+	"sync/atomic"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/jdbc"
+	"github.com/marcelocantos/jago/rt/tx"
+)
+
+// The generator resolves physical and JSON names independently. The
+// first column is the integer identifier. Other slots are nullable text.
+type Column struct{ Property, SQL, JSON string }
+type Entity struct {
+	Table, Alias  string
+	Columns       []Column
+	TransientFlag string
+}
+type Relation struct {
+	Role, Table, Alias, OwnerKey, ElementKey string
+	Batch                                    int
+	Lazy                                     bool
+	Child                                    Entity
+	JSON, Count, Sort                        string
+}
+type Failure struct {
+	Status              int
+	TypeKey, MessageKey string
+}
+type Route struct {
+	Path, Controller, Handler, Repository, Call string
+	Kind, Argument                              string
+	Required                                    bool
+	Predicate, Order                            string
+	Descending                                  bool
+	Wrapper                                     string
+	Size, Inside                                bool
+	Failure                                     *Failure
+	Cache                                       string
+	Root                                        Entity
+	Relation                                    *Relation
+}
+
+// Read is one fully selected repository method and its handler projection.
+// SQL is supplied by the generator. Only values enter from the request.
+type Read struct {
+	Route
+	Query, NullQuery, One, Many string
+}
+
+type object map[string]any
+type row struct {
+	value    object
+	children []object // nil until initialized, non-nil even for an empty set
+}
+
+func decode(rs *jdbc.ResultSet, e Entity, offset int32) (int32, object) {
+	id := rs.GetInt(offset)
+	value := object{e.Columns[0].JSON: id}
+	if e.TransientFlag != "" {
+		value[e.TransientFlag] = false
+	}
+	for i, c := range e.Columns[1:] {
+		s := rs.GetString(offset + 1 + int32(i))
+		if rs.WasNull() {
+			value[c.JSON] = nil
+		} else {
+			value[c.JSON] = s
+		}
+	}
+	return id, value
+}
+
+type repository struct {
+	Read
+	db *jdbc.Template
+	tm *tx.Manager
+	// SimpleKey.EMPTY. Only detached immutable values escape.
+	cached *atomic.Pointer[[]object]
+}
+
+type session struct {
+	repo     *repository
+	th       *java.Thread
+	status   *tx.Status
+	roots    map[int32]*row
+	children map[int32]object
+}
+
+type lazyInitializationException struct {
+	role string
+	key  int32
+}
+
+func (e lazyInitializationException) Error() string {
+	return fmt.Sprintf("Cannot lazily initialize collection of role '%s' with key '%d' (no session)", e.role, e.key)
+}
+
+// load is shared by eager and lazy initialization. A detached initialized
+// collection remains readable. An uninitialized one cannot acquire a new
+// connection after its transaction has closed.
+func (s *session) load(ids []int32) {
+	r := s.repo
+	link := r.Relation
+	if len(ids) == 1 && s.roots[ids[0]].children != nil {
+		return
+	}
+	if s.status.IsCompleted() {
+		panic(lazyInitializationException{link.Role, ids[0]})
+	}
+	for _, id := range ids {
+		s.roots[id].children = []object{}
+	}
+	query := r.Many
+	if len(ids) == 1 {
+		query = r.One
+	}
+	r.db.QueryHandleSetter(s.th, query, func(_ *java.Thread, ps *jdbc.PreparedStatement) {
+		if len(ids) == 1 {
+			ps.SetInt(1, ids[0])
+		} else {
+			ps.SetIntArray(1, ids)
+		}
+	}, func(_ *java.Thread, rs *jdbc.ResultSet) {
+		owner := s.roots[rs.GetInt(1)]
+		id := rs.GetInt(2)
+		child := s.children[id]
+		if child == nil {
+			_, child = decode(rs, link.Child, 2)
+			s.children[id] = child
+		}
+		owner.children = append(owner.children, child)
+	})
+}
+
+func (r *repository) execute(th *java.Thread, arg *string, id int32) any {
+	if r.cached != nil {
+		if hit := r.cached.Load(); hit != nil {
+			return *hit
+		}
+	}
+	def := tx.NewDefinition()
+	def.SetReadOnly(true)
+	status := r.tm.GetTransaction(th, def)
+	defer func() {
+		if !status.IsCompleted() {
+			r.tm.Rollback(th, status)
+		}
+	}()
+	s := session{r, th, status, map[int32]*row{}, map[int32]object{}}
+	sql := r.Query
+	var bind jdbc.PreparedStatementSetter
+	switch r.Kind {
+	case "id":
+		bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, id) }
+	case "derived":
+		if arg == nil {
+			sql = r.NullQuery
+		} else {
+			bind = func(_ *java.Thread, ps *jdbc.PreparedStatement) { ps.SetString(1, *arg) }
+		}
+	}
+	var keys []int32
+	values := []object{}
+	r.db.QueryHandleSetter(th, sql, bind, func(_ *java.Thread, rs *jdbc.ResultSet) {
+		key, value := decode(rs, r.Root, 1)
+		s.roots[key] = &row{value: value}
+		keys = append(keys, key)
+		values = append(values, value)
+	})
+	link := r.Relation
+	if link != nil && !link.Lazy {
+		for batch := range EagerBatches(keys, link.Batch) {
+			s.load(batch)
+		}
+	}
+	// With a read-only controller the repository participates in its
+	// enclosing REQUIRED transaction. Otherwise it detaches on return.
+	if !r.Inside {
+		r.tm.Commit(th, status)
+	}
+	if r.Size {
+		if len(keys) == 0 {
+			panic("java.util.NoSuchElementException")
+		}
+		s.load(keys)
+	}
+	if r.Inside {
+		r.tm.Commit(th, status)
+	}
+	if r.Size {
+		return len(s.roots[id].children)
+	}
+	if link != nil && !link.Lazy {
+		for _, record := range s.roots {
+			if link.Count != "" {
+				record.value[link.Count] = len(record.children)
+			}
+			if link.JSON != "" {
+				slices.SortStableFunc(record.children, func(a, b object) int {
+					return int(java.StringCompareTo(a[link.Sort].(string), b[link.Sort].(string)))
+				})
+				record.value[link.JSON] = record.children
+			}
+		}
+	}
+	if r.Kind == "id" {
+		if len(values) == 0 {
+			return nil
+		}
+		return values[0]
+	}
+	if r.cached != nil {
+		r.cached.Store(&values)
+	}
+	return values
+}
+
+func respond(w http.ResponseWriter, status int, result any) {
+	if result == nil {
+		w.WriteHeader(status)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(result); err != nil {
+		log.Print(err)
+	}
+}
+
+func (r *repository) serve(w http.ResponseWriter, req *http.Request) {
+	defer func() {
+		if problem := recover(); problem != nil {
+			if ex, ok := problem.(lazyInitializationException); ok && r.Failure != nil {
+				f := r.Failure
+				respond(w, f.Status, object{f.TypeKey: "org.hibernate.LazyInitializationException", f.MessageKey: ex.Error()})
+				return
+			}
+			log.Printf("%s.%s: %T", r.Repository, r.Call, problem)
+			http.Error(w, "read failed", http.StatusInternalServerError)
+		}
+	}()
+	var arg *string
+	var id int32
+	if r.Argument != "" {
+		values := req.URL.Query()[r.Argument]
+		if len(values) > 1 || len(values) == 0 && r.Required {
+			http.Error(w, "expected one parameter", 400)
+			return
+		}
+		if len(values) == 1 {
+			arg = &values[0]
+		}
+		if r.Kind == "id" {
+			n, err := strconv.ParseInt(*arg, 10, 32)
+			if err != nil {
+				http.Error(w, "invalid id", 400)
+				return
+			}
+			id = int32(n)
+		}
+	}
+	value := r.execute(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), arg, id)
+	if r.Wrapper != "" {
+		value = object{r.Wrapper: value}
+	}
+	respond(w, 200, value)
+}
+
+// Register installs only fully resolved reads. Calls of the same no-argument
+// repository method share one cache across its HTTP handlers.
+func Register(mux *http.ServeMux, db *jdbc.Template, tm *tx.Manager, reads []Read) {
+	caches := map[string]*atomic.Pointer[[]object]{}
+	for _, read := range reads {
+		repo := &repository{Read: read, db: db, tm: tm}
+		if read.Cache != "" {
+			if caches[read.Cache] == nil {
+				caches[read.Cache] = new(atomic.Pointer[[]object])
+			}
+			repo.cached = caches[read.Cache]
+		}
+		mux.HandleFunc("GET "+read.Path, repo.serve)
+	}
+}

@@ -144,3 +144,47 @@ relation), swap owner binds (SQL), remove the read-only boundary
 collection (HTTP). Reject unsupported overloads and malformed or stale
 facts in build tests. A missing dependency or inconclusive oracle is a
 failed check. A reviewer independent of the maker judges the result.
+
+## Implemented boundary, 17 December 2026
+
+The [two-application check](../../pilots/petclinic/README.md) replaces
+the original pinned pilot template. The implementation is a standalone
+read lane, accessible through jago jpa-read. The ordinary jago build
+pipeline still has its own wiring, body translation and evidence gates.
+
+* ReadWitness boots Spring against an empty PostgreSQL database. It
+  inspects MVC mappings, Spring Data base dispatch, the query object
+  selected by the repository proxy, transaction and cache advice,
+  Hibernate persisters and Jackson properties. The witness recognizes
+  a small set of controller and getter bytecodes using Spring ASM.
+  An unsupported method body, selected query or fetch shape becomes a
+  named refusal. The version-specific query lookup is intentional.
+  A method that looks derived may have resolved to a declared query.
+* internal/jparead checks the witness against the archive digest, GET
+  registration and actual invokeinterface receiver and descriptor. It
+  produces concrete, parameterised SQL variants. The Go module contains
+  the selected plans and rt/jpa, which calls rt/jdbc and rt/tx. Neither
+  the compiler nor the runtime has a fixture template or recorded answers.
+* The generated reads cover findAll, Integer findById and a single
+  derived text equality with a fixed sort key, including null equality.
+  Lazy access is limited to a witnessed collection size call. A second
+  lookup is a new request. Reuse across multiple repository calls in a
+  single outer transaction still needs a shared persistence context.
+  Pagination, JPQL, multi-part predicates and general controller translation
+  remain design work above.
+
+### Closure measured against 82c62e41
+
+These are whole-operation static results from jago closure -brief. The
+new run uses -jpa-witness for the two supported configurations. With no
+witness, repository inheritance alone grants no credit.
+
+| Executable application | Before | After | What moved |
+|---|---:|---:|---|
+| Spring PetClinic 1a87d298 | 0/17 | 0/17 | GET /vets moves from Repository to XmlRootElement, 17 blockers to 15. The HTML overload remains open. |
+| Music library | 0/6 | 5/6 | Five JpaRepository handlers close. The sixth resolves to SimpleJpaQuery and remains a blocker. |
+| FACT, jar SHA-256 beginning c0f8833a | 0/98 | 0/98 | No first blocker moves. JpaRepository is still first on 87 operations. |
+
+FACT contains Spring Data JPA 3.5.13, Hibernate 6.6.53.Final and pgjdbc
+42.7.15. The new witness and dialect rules target the 4.2.0 / 7.4.15.Final /
+42.7.14 line. No FACT profile was booted or passed off as supported.

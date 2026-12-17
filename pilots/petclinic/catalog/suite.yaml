@@ -1,0 +1,30 @@
+name: catalog
+sqlMode: exact
+postgres:
+  image: postgres:16
+  database: catalog
+  user: catalog
+  password: catalog
+  init: [schema.sql]
+defaults:
+  headers: {Accept: application/json}
+cases:
+  - name: library
+    operation: GET /albums
+    steps: &reads
+      - request: {name: list, method: GET, path: /albums, expect: {status: 200}}
+      - request: {name: present, method: GET, path: '/album?n=7', expect: {status: 200}}
+      - request: {name: absent, method: GET, path: '/album?n=888', expect: {status: 200}}
+      - request: {name: sorted, method: GET, path: '/filter?g=jazz', expect: {status: 200}}
+      - request: {name: other, method: GET, path: '/filter?g=folk', expect: {status: 200}}
+      - request: {name: nullable, method: GET, path: /filter, expect: {status: 200}}
+      - request: {name: inside, method: GET, path: '/credits?n=7', expect: {status: 200}}
+      - request: {name: empty, method: GET, path: '/credits?n=23', expect: {status: 200}}
+      - request: {name: outside, method: GET, path: '/detached?n=7', expect: {status: 409}}
+  - name: changed
+    operation: GET /albums
+    setup:
+      - UPDATE releases SET caption = 'Zig' WHERE catalog_no = 7
+      - DELETE FROM credits WHERE performer_id = 61
+      - INSERT INTO releases (catalog_no, category, caption) VALUES (55, 'jazz', 'Fine')
+    steps: *reads

@@ -1,78 +1,111 @@
-# PetClinic JPA read pilot
+# Two JPA applications through the same generator
 
-This experiment generates one standalone Go module for GET /vets in
-spring-projects/spring-petclinic at 1a87d298. See the
-[JPA read design](../../docs/design/jpa-read.md) for the wider contract.
-The similarly named petclinic-rest pilot is a different application.
+[The design](../../docs/design/jpa-read.md) separates static support for
+a method from an oracle verdict for a particular binary. This suite runs
+both. It needs Java 21, the Go module cache, local Docker image postgres:16,
+and the built spring-petclinic jar at corpus revision 1a87d298 in
+JAGO_INPUTS (default $(scratch-root)/jago-census). It uses no repository
+downloads and runs no service containers except disposable PostgreSQL.
 
-From the Jago root, with Java 21, Go and its module cache, a local
-postgres:16 image and the census build under JAGO_INPUTS (default
-$(scratch-root)/jago-census), run
+From the Jago root run
 
 ```sh
-timeout 590 cv -f pilots/petclinic/cvfile -d -wait -label jago-jpa-vets vets
+timeout 590 cv -f pilots/petclinic/cvfile -d -wait -label jago-jpa-two-apps vets
 ```
 
-The job prints its private scratch directory. The quick rule runs the
-plan, batch and refusal tests first. The full rule takes about a minute
-or two locally. It boots the witness once, then the actual application
-twelve times (four fresh databases, a reference and two noise controls).
-Each replay also runs the oracle's normal settling checks. The two
-negative controls reuse the original JVM evidence.
+The quick rule checks the planner, closure and absence of application
+branches first. The two journeys run concurrently in separate directories.
+Each compiles its module before recording anything. The real application
+runs three times on each data set (reference and two noise controls).
+Startup, SQL reads and binds, transactions, HTTP and final state are
+compared under the oracle's defaults. Database initialization uses the
+suite's template so that per-case changes survive a fresh JVM start.
+The oracle sets aside transport headers and driver housekeeping. It
+observes the cache through the second request.
 
-1. Verify the SHA-256 of the corpus jar. The pilot deliberately refuses
-   a different build, even at the same Git revision.
-2. On an empty PostgreSQL instance, start Spring and check the repository
-   dispatch, transaction, cache and fetch shape. Extract Hibernate's
-   physical names, alias stems and batch size. No request runs here.
-3. Emit the parameterised plans and typed Go repository into candidate
-   using Jago's runtime exporter. Build that module and two test variants.
-   The programs exist before the first recording. No Java process or
-   recording is needed to serve a request.
-4. Load the jar's PostgreSQL schema and seed into an oracle template.
-   Disable Spring SQL initialization to preserve the per-case setup.
-   Keep startup SQL comparison on. Compare the unmodified executable jar
-   to one Go binary on the sample data, nineteen sparse keys, one vet
-   without specialties, and no vets. Each process serves a cold and a
-   warm request. The candidate identity is its executable SHA-256.
-5. Require a reversed getter sort to differ on HTTP and a missing
-   collection read to differ on SQL even in the singleton case, where
-   the JSON alone cannot tell the difference. A failed start or an
-   inconclusive replay fails the check.
+## What the applications test
 
-## Scope
+* Spring PetClinic uses Repository.findAll(), a no-argument cache, an
+  inherited integer id and text properties, an eager many-to-many set,
+  a sorted getter, a count and a wrapper. Sample, nineteen sparse keys,
+  singleton and empty cases each exercise cold and warm GET /vets.
+* [The music library](catalog/Library.java) is an independent application.
+  Its build reuses only the launcher and dependency jars. Its
+  JpaRepository methods return a plain list, an optional by integer
+  id, and a real PartTree text equality with descending order. Both
+  databases exercise a hit and miss, two text binds, a null predicate,
+  two lazy collections inside a controller transaction, and one access
+  after detach. The exception handler exposes Hibernate's exception type
+  and exact message, including the role and key. The second data set
+  changes both the sort order and the relationship. An annotated query
+  with a derivable name must stay blocked.
 
-The controller, DTOs, getter semantics and no-argument cache policy are
-explicit pilot template code. The SQL planner and batch loader consume
-resolved facts. The cache shares an immutable result in a read-only
-process. The identity maps live for the one repository transaction.
-The suite covers sequential JSON reads with valid entities. It does
-not establish MVC negotiation, exception rendering, concurrent cache
-misses, null sort keys, tied specialty names, updates or eviction.
-The root path is only a readiness endpoint. There is no JVM fallback.
+Test-only Go build overlays reverse the getter sort, omit a collection
+read even when it would return zero rows, bypass the cache, change the
+predicate bind, suppress the detached exception and drop read-only mode.
+Each must produce a difference on the intended channel. Exit 2 never
+counts. No overlay changes a generated file.
 
-This pilot neither changes jago build nor grants closure credit. General
-repository dispatch, shared transaction contexts, findById, derived
-queries, JPQL, pagination and lazy initialization still need independent
-fixtures and integration into the ordinary build.
+## Trying the read lane separately
 
-## Measured on 17 December 2026
+The witness starts application code. Use only a trusted local jar whose
+startup dependencies are isolated. The script assigns a loopback port,
+a private database and the postgres profile. The current witness supports
+Spring Data JPA 4.2.0, Hibernate 7.4.15.Final, Spring JDBC 7.1.0 and
+pgjdbc 42.7.14 against PostgreSQL 16. It uses a version-specific Spring
+Data interceptor field to verify which query implementation was chosen.
 
-Local cv job 4824 took 98 seconds. All four cases passed with the same
-binary (SHA-256 f26037f9f170718683a69b969020229e03b70a0ea58ce1af100f61413018606b).
-Neither JVM control required any noise masks. The cold request committed
-one read-only transaction in each case. Warm requests issued no SQL.
+```sh
+export GOWORK=off GOPROXY=off
+run="$(mktemp -d "$(scratch-root)/jago-read.XXXXXXXX")"
+jar="${JAGO_INPUTS:-$(scratch-root)/jago-census}/spring-petclinic/src/target/spring-petclinic-4.0.0-SNAPSHOT.jar"
+go build -o "$run/jago" ./cmd/jago
+internal/jparead/witness/run.sh "$run" "$jar"
+"$run/jago" closure -brief -jpa-witness "$run/mapping.json" "$jar"
+"$run/jago" jpa-read -witness "$run/mapping.json" -paths /vets -out "$run/module" "$jar"
+(cd "$run/module" && go build -o "$run/read" .)
+```
 
-| Case | Vets | Cold SELECTs | Association bind |
-|---|---:|---:|---|
-| sample | 6 | 2 | One array beginning with the last owner |
-| sparse | 19 | 3 | Arrays of 16 and 3 keys |
-| singleton | 1 | 2 | One scalar, zero rows returned |
-| empty | 0 | 1 | None |
+The module needs HTTP_ADDR, JDBC_URL, DB_USER and DB_PASSWORD at runtime.
+Use a local test database and bind to loopback. GET /_jago/ready is its
+readiness check. It contains no JVM fallback.
 
-The reversed sort failed on HTTP in sample and sparse. Omitting the
-association read failed on SQL and transaction grouping in all nonempty
-cases, including singleton where HTTP matched. The oracle excludes driver
-housekeeping and transport headers. It observes the cache through the
-second request and checks returned rows through their effects on the
-response. This is evidence for the pilot alone.
+## Boundaries
+
+The generated module evaluates selected read plans. It is an isolated
+verification candidate, separate from the full jago build pipeline.
+The route compiler recognizes fixed GET handlers with one direct
+repository call. The current scalar predicate is equality on one text
+property, optionally with one fixed order key. Identifier lookup accepts
+an Integer and a lazy or absent relationship. Only one owning set with
+a batched secondary select is supported. A transaction spans one call,
+plus any witnessed outer size access. The identity maps have that
+lifetime. The cache assumes immutable detached results and no eviction.
+The tested JSON shapes do not establish arbitrary serializers, null or
+tied sort keys, general exception handling, missing parameters, advice
+chains, security, write paths or concurrent requests. In particular,
+the read module does not implement every cross-cutting application
+component. A closure blocker remains a blocker even if a selected HTTP
+case happens to pass.
+
+A bare closure invocation has no selected configuration. The optional
+witness is a trusted build input tied to its jar SHA-256, fixed handler
+and exact interface invocation. Unsupported overloads, declared queries
+and unrelated handlers keep their blockers. See the measurements in
+[the design](../../docs/design/jpa-read.md).
+
+## Measured 17 December 2026
+
+Local cv job 4826 passed both suites with no variable positions in the
+two JVM controls. The four PetClinic cases exercised eight requests
+and the two library cases exercised eighteen. All six negative controls
+produced their expected differences. The candidate binary hashes were
+
+* PetClinic ab081f6fd5f6984b62dfb527ecf1adddd339076c72be499abad803a7ded04b2f
+* Library 1221d8adbe1b927a0cf893c86ceedbc597b502f18cd9090c1dccb016f6170d28
+
+The job took 202 seconds under load 96. The parallel library and
+PetClinic checks took 151 and 196 seconds. The PetClinic reference
+cases took 6.2–7.1 seconds apiece, up from 3.5–3.8 in the earlier
+single-application run. This includes JVM startup, Docker and the
+oracle's quiet period. No comparison was disabled for speed.

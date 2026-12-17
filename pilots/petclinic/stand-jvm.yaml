@@ -1,9 +1,9 @@
-name: spring-petclinic
+name: spring-jpa
 command:
   - java
   - -XX:TieredStopAtLevel=1
   - -jar
-  - ${env:PET_JAR}
+  - ${env:APP_JAR}
   - --spring.profiles.active=postgres
   - --spring.docker.compose.enabled=false
   - --spring.sql.init.mode=never
@@ -12,4 +12,4 @@ command:
   - --spring.datasource.url=${JDBC_URL}
   - --spring.datasource.username=${DB_USER}
   - --spring.datasource.password=${DB_PASSWORD}
-ready: {http: /, status: [200]}
+ready: {http: /actuator/health, status: [200]}

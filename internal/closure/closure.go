@@ -17,6 +17,7 @@ import (
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/jparead"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/sweep"
 	"github.com/marcelocantos/jago/packs"
@@ -33,7 +34,8 @@ const (
 // Blocker is one thing in an operation's closure that is not
 // supported.
 type Blocker struct {
-	Kind string `json:"kind"`
+	Reason string `json:"reason,omitempty"`
+	Kind   string `json:"kind"`
 	// Name is the framework type or member, or the primitive.
 	Name string `json:"name"`
 	// Framework is the family the name belongs to.
@@ -71,6 +73,8 @@ type Result struct {
 
 // Analysis holds what every operation's closure shares.
 type Analysis struct {
+	// Optional, scoped to a witnessed configuration of this exact jar.
+	JPA   *jparead.Model
 	App   *appjar.App
 	Ix    *spring.Index
 	Cat   *packs.Catalog
@@ -281,20 +285,28 @@ func (a *Analysis) findCrossCutting() {
 }
 
 type walker struct {
-	a        *Analysis
-	seenM    map[string]bool
-	seenC    map[string]bool
-	seenB    map[string]bool
-	queue    []root
-	blockers []Blocker
-	cross    bool
-	digest   []string
-	tx       bool
+	repo, call, controller, handler, denied string
+	a                                       *Analysis
+	seenM                                   map[string]bool
+	seenC                                   map[string]bool
+	seenB                                   map[string]bool
+	queue                                   []root
+	blockers                                []Blocker
+	cross                                   bool
+	digest                                  []string
+	tx                                      bool
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
 	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	if a.JPA != nil && op.HTTPMethod == "GET" {
+		w.denied = a.JPA.Denied[op.Path]
+		if r, ok := a.JPA.Reads[op.Path]; ok && r.Controller == op.Class && r.Handler == op.Method {
+			w.repo, w.call, w.controller, w.handler = r.Repository, r.Call, r.Controller, r.Handler
+			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
+		}
+	}
 	if e, ok := a.App.Classes[op.Class]; ok {
 		name, desc := splitMember(op.Method)
 		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
@@ -514,6 +526,19 @@ func (w *walker) class(name string) {
 	hashAnnotations(h, c.Annotations)
 	w.useType(c.Super, at)
 	for _, i := range c.Interfaces {
+		// Only this receiver has a witnessed implementation. The same
+		// interface on a different route keeps its ordinary blockers.
+		if i == "org/springframework/data/repository/Repository" || i == "org/springframework/data/jpa/repository/JpaRepository" {
+			if name == w.repo && !w.cross {
+				continue
+			}
+			reason := w.denied
+			if reason == "" || w.cross {
+				reason = "no witnessed read for this receiver and handler"
+			}
+			w.block(Blocker{Kind: BlockSeamType, Name: i, Framework: w.a.Cat.FrameworkOf(i), Where: at, Reason: reason})
+			continue
+		}
 		w.useType(i, at)
 	}
 	w.annotations(c.Annotations, at)
@@ -659,6 +684,13 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	}
 	if w.a.kept[owner] {
 		w.class(owner)
+		if owner == w.repo && strings.HasPrefix(ref.Descriptor, "(") {
+			if !w.cross && at.Class == w.controller && at.Member == w.handler && ref.Name+ref.Descriptor == w.call {
+				w.tx = true
+				return
+			}
+			w.block(Blocker{Kind: BlockSeamMember, Name: ref.String(), Framework: "spring-data", Where: at, Reason: "unwitnessed repository call"})
+		}
 		if !strings.HasPrefix(ref.Descriptor, "(") {
 			return // a field
 		}

@@ -38,10 +38,16 @@ operations jago will not claim: they depend on configuration, they
 are scheduled, or they are registered in code. Closure claims are
 static. jago did not boot the application.
 
-## Known issue
+## Known issues
 
-A component-scan base outside the start class's annotation falls back
-to the start class's package. A confirming review is in progress.
+Fixes are in progress for the next release.
+
+- A handler whose class file has no Code attribute can still be reported "would convert".
+- Component scanning set by a composed annotation, `@EnableAutoConfiguration` without a scan, scan exclusions or imported configuration can report the wrong application's routes.
+- Missing framework classes can give a complete report with zero operations.
+- With `--build`, an unreadable file in the build output can defeat the choice of the newly built jar.
+- In incomplete reports the JSON field `closes` can still be true; read `verdict`.
+- `jago ops` and `jago closure` still accept malformed classes. Use `jago try`.
 
 ## A copied binary
 

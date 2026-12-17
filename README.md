@@ -9,8 +9,14 @@ brew install marcelocantos/tap/jago
 `jago try` assesses a built Spring Boot jar offline. It needs no JDK
 and makes no network calls. See [docs/install.md](docs/install.md).
 
-A component-scan base outside the start class's annotation falls back
-to the start class's package. A confirming review is in progress.
+Known issues, with fixes in progress for the next release:
+
+- A handler whose class file has no Code attribute can still be reported "would convert".
+- Component scanning set by a composed annotation, `@EnableAutoConfiguration` without a scan, scan exclusions or imported configuration can report the wrong application's routes.
+- Missing framework classes can give a complete report with zero operations.
+- With `--build`, an unreadable file in the build output can defeat the choice of the newly built jar.
+- In incomplete reports the JSON field `closes` can still be true; read `verdict`.
+- `jago ops` and `jago closure` still accept malformed classes. Use `jago try`.
 
 ## The idea
 

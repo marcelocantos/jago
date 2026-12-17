@@ -166,8 +166,8 @@ D47 and D48 in [DECISIONS.md](DECISIONS.md):
 
 ## Changed for the hybrid stands (17 December 2026)
 
-D50 to D53 in [DECISIONS.md](DECISIONS.md), from the first PetClinic
-REST replay after the catalog ruling (docs/judgement-calls.md J72):
+D50 to D54 in [DECISIONS.md](DECISIONS.md), from the first PetClinic
+REST replay after the catalog ruling and a reviewer's finding on bodies (docs/judgement-calls.md J72):
 
 - **Driver housekeeping is set aside wherever it is sent and by
   whichever process.** A hybrid stand has two processes with a driver
@@ -182,6 +182,12 @@ REST replay after the catalog ruling (docs/judgement-calls.md J72):
 - **A random id is one token.** A run of letters and digits with a
   letter in it is one word, so a session id's shape does not depend on
   whether it happens to start with a digit (D52). Derive noise again.
+- **A body is compared byte for byte.** A JSON body keeps its bytes and
+  is compared by its values and by its layout (whitespace, keys and
+  their order, escapes), so a trailing newline or a reordered key fails.
+  Framing (`Content-Length` or chunked) is listed as not compared; the
+  bytes are. Record references again: one recorded before is an error
+  (D54).
 - **Every stand listens on loopback.** Each stand command gets
   `SERVER_ADDRESS=127.0.0.1` (Spring Boot's and jago's `server.address`)
   unless the stand sets it, and a listener of the service's process

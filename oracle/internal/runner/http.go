@@ -124,9 +124,9 @@ func bodyOf(b []byte, contentType string) model.Body {
 	if len(b) == 0 {
 		return model.Body{Kind: "empty"}
 	}
-	if strings.Contains(strings.ToLower(contentType), "json") || json.Valid(b) {
+	if (strings.Contains(strings.ToLower(contentType), "json") || json.Valid(b)) && utf8.Valid(b) {
 		if v, err := pgval.DecodeJSON(b); err == nil {
-			return model.Body{Kind: "json", Value: v}
+			return model.Body{Kind: "json", Value: v, Raw: string(b)}
 		}
 	}
 	if utf8.Valid(b) {

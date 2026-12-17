@@ -1,0 +1,15 @@
+# JAXB annotations Jackson may see on a type that is written as JSON.
+# rt/json does not interpret them. The witness records whether a JAXB
+# annotation module is registered and the property names the mapper
+# built (rt/json/jaxb.go). Listing the annotation lets a class that
+# carries it convert; an annotation that is not listed stays a blocker.
+#
+# @XmlElementWrapper, @XmlAttribute, @XmlRootElement and the other JAXB
+# annotations are not modelled.
+pack: jaxb-json
+imports:
+  json: rt/json
+
+types:
+  jakarta/xml/bind/annotation/XmlElement:
+    all_members: true

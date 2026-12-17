@@ -4,7 +4,11 @@
 `ObjectMapper` does behind Spring's HTTP message converter: the same
 output text, the same input coercions, and the failures Spring turns
 into `HttpMessageNotReadableException` with Jackson's message. It does
-not interpret Jackson's annotations. The **witness** asks the
+not interpret Jackson's annotations, including JAXB annotations
+(`rt/json/jaxb.go`): a mapper with no JAXB annotation module, which is
+what spring-petclinic-rest records, writes the JavaBean names, and a
+module that is registered has already put its names in the witness
+dump. The **witness** asks the
 application's mapper, in a real JVM, for the serializer and
 deserializer it built for each type and records their properties; this
 package executes those descriptors.

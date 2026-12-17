@@ -25,35 +25,42 @@ Success. You can now start the database server using:
 
 initdb: warning: enabling "trust" authentication for local connections
 initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
-waiting for server to start....2026-12-10 01:57:16.613 UTC [52] LOG:  starting PostgreSQL 18.3 (Debian 18.3-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-10 01:57:16.613 UTC [52] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-10 01:57:16.614 UTC [58] LOG:  database system was shut down at 2026-12-10 01:57:14 UTC
-2026-12-10 01:57:16.615 UTC [52] LOG:  database system is ready to accept connections
+waiting for server to start....2026-12-17 03:40:14.533 UTC [52] LOG:  starting PostgreSQL 18.3 (Debian 18.3-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17 03:40:14.534 UTC [52] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17 03:40:14.535 UTC [58] LOG:  database system was shut down at 2026-12-17 03:40:11 UTC
+2026-12-17 03:40:14.536 UTC [52] LOG:  database system is ready to accept connections
  done
 server started
 
 /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
 
-waiting for server to shut down....2026-12-10 01:57:16.730 UTC [52] LOG:  received fast shutdown request
-2026-12-10 01:57:16.730 UTC [52] LOG:  aborting any active transactions
-2026-12-10 01:57:16.730 UTC [52] LOG:  background worker "logical replication launcher" (PID 61) exited with exit code 1
-2026-12-10 01:57:16.730 UTC [56] LOG:  shutting down
-2026-12-10 01:57:16.730 UTC [56] LOG:  checkpoint starting: shutdown immediate
-2026-12-10 01:57:16.731 UTC [56] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.000 s, total=0.001 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/175F920, redo lsn=0/175F920
-2026-12-10 01:57:16.733 UTC [52] LOG:  database system is shut down
+waiting for server to shut down....2026-12-17 03:40:14.658 UTC [52] LOG:  received fast shutdown request
+2026-12-17 03:40:14.659 UTC [52] LOG:  aborting any active transactions
+2026-12-17 03:40:14.660 UTC [52] LOG:  background worker "logical replication launcher" (PID 61) exited with exit code 1
+2026-12-17 03:40:14.660 UTC [56] LOG:  shutting down
+2026-12-17 03:40:14.660 UTC [56] LOG:  checkpoint starting: shutdown immediate
+2026-12-17 03:40:14.660 UTC [56] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.000 s, total=0.001 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/175F920, redo lsn=0/175F920
+2026-12-17 03:40:14.664 UTC [52] LOG:  database system is shut down
  done
 server stopped
 
 PostgreSQL init process complete; ready for start up.
 
-2026-12-10 01:57:16.845 UTC [1] LOG:  starting PostgreSQL 18.3 (Debian 18.3-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-2026-12-10 01:57:16.845 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
-2026-12-10 01:57:16.845 UTC [1] LOG:  listening on IPv6 address "::", port 5432
-2026-12-10 01:57:16.845 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-10 01:57:16.846 UTC [72] LOG:  database system was shut down at 2026-12-10 01:57:16 UTC
-2026-12-10 01:57:16.847 UTC [1] LOG:  database system is ready to accept connections
-2026-12-10 01:59:02.593 UTC [195] ERROR:  insert or update on table "visits" violates foreign key constraint "visits_pet_id_fkey"
-2026-12-10 01:59:02.593 UTC [195] DETAIL:  Key (pet_id)=(999999) is not present in table "pets".
-2026-12-10 01:59:02.593 UTC [195] STATEMENT:  INSERT INTO visits (pet_id, visit_date, description) VALUES($1, $2, $3)
+2026-12-17 03:40:14.773 UTC [1] LOG:  starting PostgreSQL 18.3 (Debian 18.3-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-17 03:40:14.773 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-17 03:40:14.773 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-17 03:40:14.773 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-17 03:40:14.774 UTC [72] LOG:  database system was shut down at 2026-12-17 03:40:14 UTC
+2026-12-17 03:40:14.776 UTC [1] LOG:  database system is ready to accept connections
+2026-12-17 03:41:02.887 UTC [188] ERROR:  insert or update on table "visits" violates foreign key constraint "visits_pet_id_fkey"
+2026-12-17 03:41:02.887 UTC [188] DETAIL:  Key (pet_id)=(999999) is not present in table "pets".
+2026-12-17 03:41:02.887 UTC [188] STATEMENT:  INSERT INTO visits (pet_id, visit_date, description) VALUES($1, $2, $3)
 	RETURNING "id"
-2026-12-10 02:00:25.573 UTC [309] LOG:  unexpected EOF on client connection with an open transaction
+2026-12-17 03:41:36.622 UTC [287] LOG:  unexpected EOF on client connection with an open transaction
+2026-12-17 03:44:23.499 UTC [839] ERROR:  insert or update on table "visits" violates foreign key constraint "visits_pet_id_fkey"
+2026-12-17 03:44:23.499 UTC [839] DETAIL:  Key (pet_id)=(999999) is not present in table "pets".
+2026-12-17 03:44:23.499 UTC [839] STATEMENT:  INSERT INTO visits (pet_id, visit_date, description) VALUES($1, $2, $3)
+	RETURNING "id"
+2026-12-17 03:44:36.786 UTC [891] LOG:  unexpected EOF on client connection with an open transaction
+2026-12-17 03:45:14.730 UTC [70] LOG:  checkpoint starting: time
+2026-12-17 03:46:54.161 UTC [1251] LOG:  unexpected EOF on client connection with an open transaction

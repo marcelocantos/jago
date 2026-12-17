@@ -115,3 +115,31 @@ cases:
       - request: {name: empty, method: GET, path: /owners/11/edit, expect: {status: 200}}
       - request: {name: wide, method: GET, path: /owners/2/edit, expect: {status: 200}}
       - request: {name: invalid, method: GET, path: /owners/abc/edit, headers: {Accept: text/html}, expect: {status: 400}}
+  - name: owner
+    operation: GET /owners/{ownerId}
+    steps:
+      - request: {name: visits, method: GET, path: /owners/6, expect: {status: 200}}
+      - request: {name: multi, method: GET, path: /owners/3, expect: {status: 200}}
+      - request: {name: one, method: GET, path: /owners/1, expect: {status: 200}}
+      - request: {name: missing, method: GET, path: /owners/9999, headers: {Accept: text/html}, expect: {status: 500}}
+      - request: {name: invalid, method: GET, path: /owners/abc, headers: {Accept: text/html}, expect: {status: 400}}
+      - request: {name: overflow, method: GET, path: /owners/99999999999, headers: {Accept: text/html}, expect: {status: 400}}
+  - name: owner-changed
+    operation: GET /owners/{ownerId}
+    setup:
+      - UPDATE owners SET first_name = 'Zoë & "猫" ''😀''', last_name = NULL, address = NULL, telephone = '' WHERE id = 6
+      - UPDATE owners SET first_name = NULL, last_name = NULL WHERE id = 3
+      - INSERT INTO owners (id, first_name, last_name, address, city, telephone) VALUES (11, 'No', 'Pets', 'a', 'b', '1')
+      - UPDATE types SET name = NULL WHERE id = 2
+      - UPDATE types SET name = '<cat> & ''dog''' WHERE id = 1
+      - UPDATE pets SET name = 'Max <&>', birth_date = '0001-01-01' WHERE id = 8
+      - UPDATE pets SET name = NULL, birth_date = NULL WHERE id = 7
+      - UPDATE pets SET owner_id = 6 WHERE owner_id IN (1, 2)
+      - INSERT INTO pets (id, name, birth_date, type_id, owner_id) SELECT i, 'p' || i, '9999-12-31', 1 + i % 6, 2 FROM generate_series(101, 120) AS i
+      - INSERT INTO visits (pet_id, visit_date, description) SELECT i, '2020-01-01', NULL FROM generate_series(101, 120, 3) AS i
+      - INSERT INTO visits (pet_id, visit_date, description) VALUES (3, NULL, 'x'), (8, '1999-12-31', '<b>'), (8, '1582-10-10', ' ')
+    steps:
+      - request: {name: visits, method: GET, path: /owners/6, expect: {status: 200}}
+      - request: {name: nulls, method: GET, path: /owners/3, expect: {status: 200}}
+      - request: {name: empty, method: GET, path: /owners/11, expect: {status: 200}}
+      - request: {name: wide, method: GET, path: /owners/2, expect: {status: 200}}

@@ -291,6 +291,7 @@ type walker struct {
 	wrapperType, wrapperGetter                                string
 	declared                                                  bool
 	graph                                                     bool
+	reload                                                    bool
 	page                                                      bool
 	cached                                                    bool
 	batchOwner, batchField                                    string
@@ -322,6 +323,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 				// Spring calls the model factory before the handler; the
 				// factory is the only caller of the witnessed lookup.
 				w.repo, w.call, w.dispatch, w.graph = g.Repository, g.Call, g.Factory, true
+				// With Reload the handler repeats the lookup and returns a
+				// ModelAndView; the witness proved its whole body.
+				w.reload = g.Reload
 			}
 			w.digest = append(w.digest, "JPA "+a.JPA.Digest)
 			// JVM descriptors erase generic element types. Keep both
@@ -534,6 +538,9 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if w.page && !w.cross && ((at.Class == w.controller && at.Member == w.handler) || (at.Class == w.caller && at.Member == w.dispatch)) && name == "org/springframework/data/domain/Page" {
 		return
 	}
+	if w.reloading(at) && name == modelAndView {
+		return
+	}
 	if name == "" || len(name) == 1 {
 		return
 	}
@@ -561,6 +568,14 @@ func (w *walker) useType(name string, at sweep.Where) {
 	if _, ok := w.a.Model.Types[name]; !ok {
 		w.block(Blocker{Kind: BlockSeamType, Name: name, Framework: fw, Where: at})
 	}
+}
+
+const modelAndView = "org/springframework/web/servlet/ModelAndView"
+
+// reloading reports a site in the handler of a graph view that loads the
+// entity again (jpa.Graph.Reload).
+func (w *walker) reloading(at sweep.Where) bool {
+	return w.reload && !w.cross && at.Class == w.controller && at.Member == w.handler
 }
 
 func isJDKName(name string) bool {
@@ -787,6 +802,10 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	if w.page && !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Owner == "org/springframework/data/domain/PageRequest" && ref.Name == "of" && ref.Descriptor == "(II)Lorg/springframework/data/domain/PageRequest;" {
 		return
 	}
+	if w.reloading(at) && ref.Owner == modelAndView && (ref.Name+ref.Descriptor == "<init>(Ljava/lang/String;)V" ||
+		ref.Name+ref.Descriptor == "addObject(Ljava/lang/Object;)L"+modelAndView+";") {
+		return
+	}
 	owner := strings.TrimLeft(ref.Owner, "[")
 	if strings.HasPrefix(owner, "L") && strings.HasSuffix(owner, ";") {
 		owner = owner[1 : len(owner)-1]
@@ -794,7 +813,7 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 	if w.a.kept[owner] {
 		w.class(owner)
 		if owner == w.repo && strings.HasPrefix(ref.Descriptor, "(") {
-			if !w.cross && at.Class == w.caller && at.Member == w.dispatch && ref.Name+ref.Descriptor == w.call {
+			if (!w.cross && at.Class == w.caller && at.Member == w.dispatch || w.reloading(at)) && ref.Name+ref.Descriptor == w.call {
 				w.tx = true
 				return
 			}

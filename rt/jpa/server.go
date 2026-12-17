@@ -68,6 +68,16 @@ func Serve(reads []Read, identity string) error {
 			return fmt.Errorf("missing %s", key)
 		}
 	}
+	// A view over a loaded graph must reproduce the witnessed renders
+	// before anything else starts.
+	for _, read := range reads {
+		if read.Graph != nil && read.Graph.Reload {
+			read.View.compile()
+			if err := read.View.verify(read.Graph.Model, &read.Graph.Root); err != nil {
+				return err
+			}
+		}
+	}
 	env, err := config.Load(&config.Args{Defaults: map[string]string{
 		"spring.datasource.url":      os.Getenv("JDBC_URL"),
 		"spring.datasource.username": os.Getenv("DB_USER"),

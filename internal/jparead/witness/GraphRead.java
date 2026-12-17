@@ -28,7 +28,8 @@ final class GraphRead {
     // The model attribute is the entity found by the repository call. A
     // missing row throws the factory's IllegalArgumentException, which
     // no resolver maps: Boot renders status 500.
-    record Graph(String model,String param,String factory,String repository,String call,Node root) {}
+    // reload: the handler loads the entity again and renders that one.
+    record Graph(String model,String param,String factory,String repository,String call,Node root,boolean reload) {}
 
     static final Set<Class<?>> SCALARS=Set.of(String.class,Integer.class,java.time.LocalDate.class);
 
@@ -116,12 +117,108 @@ final class GraphRead {
             } else {
                 ReadWitness.require(SCALARS.contains(t.getReturnedClass()) && !t.isAssociationType(),"unsupported scalar "+name);
                 ReadContract.scalar(mapping,name,t.getReturnedClass());
+                if (t.getReturnedClass()==java.time.LocalDate.class) dates(mapping,name);
                 attrs.add(new Attr(name,ReadWitness.single(entity.getPropertyColumnNames(name)),t.getReturnedClass().getName(),null));
             }
         }
         ReadWitness.require(depth!=2 || attrs.stream().allMatch(a->a.join()==null),"association on a batched element");
         return new Node(ReadWitness.owner(type),entity.getRootTableName(),alias,
             ReadWitness.single(entity.getIdentifierColumnNames()),attrs,plural);
+    }
+
+    // How the attribute's own extractor reads a PostgreSQL DATE: through
+    // java.sql.Date in the JVM's default zone and its Julian-Gregorian
+    // calendar. Every date keeps its fields except the ten days the 1582
+    // cutover skipped, which move ten days on (rt/jpa decodeNode). Where
+    // the default zone's clocks skip a local midnight, the date is read at
+    // the first time after the gap: such a date is probed too, and a gap
+    // that would carry it into the next day makes dates ambiguous.
+    static final Map<String,String> DATE_PROBES=new LinkedHashMap<>();
+    static {
+        for (String d:List.of("0001-01-01","0001-12-31","1500-03-01","1582-10-04","1582-10-15","1582-10-16","1900-01-01","1970-01-01","2000-02-29","9999-12-31"))
+            DATE_PROBES.put(d,d);
+        for (int day=5;day<=14;day++) DATE_PROBES.put(String.format("1582-10-%02d",day),String.format("1582-10-%02d",day+10));
+    }
+
+    void dates(org.hibernate.metamodel.mapping.AttributeMapping mapping,String name) throws Exception {
+        if (datesMeasured) return;
+        var zone=java.time.ZoneId.systemDefault();
+        var rules=zone.getRules();
+        var end=java.time.Instant.parse("9999-12-31T00:00:00Z");
+        var probes=new LinkedHashMap<>(DATE_PROBES);
+        for (var t=rules.nextTransition(java.time.Instant.parse("0001-01-01T00:00:00Z"));t!=null && t.getInstant().isBefore(end);t=rules.nextTransition(t.getInstant())) {
+            if (!t.isGap()) continue;
+            var midnight=t.getDateTimeBefore().toLocalDate().atStartOfDay();
+            if (midnight.isBefore(t.getDateTimeBefore())) midnight=midnight.plusDays(1);
+            if (!midnight.isBefore(t.getDateTimeAfter())) continue;
+            String day=midnight.toLocalDate().toString();
+            ReadWitness.require(midnight.plus(t.getDuration()).toLocalDate().equals(midnight.toLocalDate()) && probes.size()<DATE_PROBES.size()+100,
+                "default zone "+zone+" skips the day "+day+" or many midnights: dates are ambiguous");
+            probes.put(day,day);
+        }
+        var jdbc=((org.hibernate.metamodel.mapping.BasicValuedModelPart)mapping).getJdbcMapping();
+        try (var session=(org.hibernate.engine.spi.SessionImplementor)w.factory.openSession()) {
+            session.doWork(connection->{
+                for (var probe:probes.entrySet()) {
+                    try (var ps=connection.prepareStatement("select cast(? as date)")) {
+                        ps.setString(1,probe.getKey());
+                        try (var rs=ps.executeQuery()) {
+                            rs.next();
+                            Object read=jdbc.getJdbcValueExtractor().extract(rs,1,session);
+                            ReadWitness.require(read instanceof java.time.LocalDate d && d.toString().equals(probe.getValue()),
+                                "unmodelled date reading of "+name+": "+probe.getKey()+" reads "+read);
+                        }
+                    }
+                }
+            });
+        }
+        datesMeasured=true;
+    }
+    boolean datesMeasured;
+
+    // A handler that builds a ModelAndView for a constant view, loads the
+    // factory's entity again by the same path variable through the same
+    // repository call, and adds it under its conventional name, which is
+    // the factory's model name, so it replaces the factory's value. A
+    // missing row throws as the factory does; the factory throws first.
+    String reload(Class<?> controller,java.lang.reflect.Method handler,Graph graph) throws Exception {
+        var b=new ReadWitness.Body(handler);
+        String mav="org/springframework/web/servlet/ModelAndView";
+        String entity=graph.root().className();
+        ReadWitness.require(b.is(NEW,DUP,LDC,INVOKESPECIAL,ASTORE,ALOAD,GETFIELD,ILOAD,INVOKESTATIC,INVOKEINTERFACE,ASTORE,
+                ALOAD,ILOAD,INVOKEDYNAMIC,INVOKEVIRTUAL,CHECKCAST,ASTORE,ALOAD,ALOAD,INVOKEVIRTUAL,POP,ALOAD,ARETURN)
+            && b.vars.equals(List.of(2,0,1,3,3,1,4,2,4,2)) && b.types.equals(List.of(mav,entity))
+            && b.constants.size()==1 && b.constants.getFirst() instanceof String
+            && b.calls.equals(List.of(new ReadWitness.Call(mav,"<init>","(Ljava/lang/String;)V"),
+                new ReadWitness.Call("java/lang/Integer","valueOf","(I)Ljava/lang/Integer;"),
+                new ReadWitness.Call(graph.repository(),"findById","(Ljava/lang/Integer;)Ljava/util/Optional;"),
+                new ReadWitness.Call("java/util/Optional","orElseThrow","(Ljava/util/function/Supplier;)Ljava/lang/Object;"),
+                new ReadWitness.Call(mav,"addObject","(Ljava/lang/Object;)L"+mav+";")))
+            && graph.call().equals("findById(Ljava/lang/Integer;)Ljava/util/Optional;")
+            && b.fields.size()==1 && b.fields.getFirst().owner().equals(ReadWitness.owner(controller))
+            && controller.getDeclaredField(b.fields.getFirst().name()).getType().getName().replace('.','/').equals(graph.repository()),
+            "unsupported model and view handler");
+        ReadWitness.require(handler.getParameterCount()==1 && handler.getParameterTypes()[0]==int.class,"unsupported handler parameter");
+        var parameter=handler.getParameters()[0];
+        ReadContract.annotations(parameter,PathVariable.class);
+        var pv=parameter.getAnnotation(PathVariable.class);
+        ReadWitness.require(pv!=null && pv.required() && (pv.name().isEmpty()?pv.value():pv.name()).equals(graph.param()),
+            "handler reads a different path variable");
+        ReadWitness.require(b.lambda!=null && b.lambda.getTag()==H_INVOKESTATIC && b.lambda.getOwner().equals(ReadWitness.owner(controller))
+            && b.indy.getFirst().equals("(I)Ljava/util/function/Supplier;")
+            && b.lambda.getDesc().equals("(I)Ljava/lang/IllegalArgumentException;"),"unsupported missing row supplier");
+        var supplier=new ReadWitness.Body(controller,b.lambda.getName()+b.lambda.getDesc());
+        ReadWitness.require(supplier.is(NEW,DUP,ILOAD,INVOKEDYNAMIC,INVOKESPECIAL,ARETURN) && supplier.vars.equals(List.of(0))
+            && supplier.types.equals(List.of("java/lang/IllegalArgumentException"))
+            && supplier.bootstraps.equals(List.of("java/lang/invoke/StringConcatFactory.makeConcatWithConstants"))
+            && supplier.calls.equals(List.of(new ReadWitness.Call("java/lang/IllegalArgumentException","<init>","(Ljava/lang/String;)V"))),
+            "unsupported missing row exception");
+        var type=Class.forName(entity.replace('/','.'),false,controller.getClassLoader());
+        ReadWitness.require(org.springframework.util.ClassUtils.getShortNameAsProperty(type).equals(graph.model()),
+            "the handler's model name differs from the factory's");
+        ReadWitness.require(!org.springframework.core.annotation.AnnotatedElementUtils.hasAnnotation(controller,SessionAttributes.class),
+            "session attributes");
+        return (String)b.constants.getFirst();
     }
 
     // The factory must be the absent/present ternary that EmptyForm admits.
@@ -194,6 +291,6 @@ final class GraphRead {
             bean=proxy.getTargetSource().getTarget();
         }
         ReadWitness.require(transactional && bean!=null && bean.getClass()==SimpleJpaRepository.class,"missing repository transaction");
-        return new Graph(model,param,ReadWitness.key(factory),ReadWitness.owner(repo),call.name()+call.descriptor(),node(entity,0,((AbstractEntityPersister)w.factory.getMappingMetamodel().getEntityDescriptor(entity)).getSqlAliasStem()));
+        return new Graph(model,param,ReadWitness.key(factory),ReadWitness.owner(repo),call.name()+call.descriptor(),node(entity,0,((AbstractEntityPersister)w.factory.getMappingMetamodel().getEntityDescriptor(entity)).getSqlAliasStem()),false);
     }
 }

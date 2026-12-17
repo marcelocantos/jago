@@ -51,7 +51,8 @@ type fault struct{ name, from, to, scenario, channel string }
 // emitted file is edited or told which defect the oracle is checking.
 func variant(t *testing.T, out, dir string, f fault) string {
 	file := "rt/jpa/read.go"
-	if f.name == "field" || f.name == "action" || f.name == "locale" || f.name == "messages" || f.name == "links" || f.name == "escape" || f.name == "nullvalue" {
+	if slices.Contains([]string{"field", "action", "locale", "messages", "links", "escape", "nullvalue", "linksuffix",
+		"itersep", "nullname", "concatnull", "datefields", "evalescape", "eachorder", "linkbody"}, f.name) {
 		file = "rt/jpa/view.go"
 	}
 	if f.name == "markup" {
@@ -140,7 +141,7 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == "clinic" {
-				paths = "/owners/{ownerId}/edit,/oups,/owners/find,/owners/new,/vets,/"
+				paths = "/owners/{ownerId}/edit,/owners/{ownerId},/oups,/owners/find,/owners/new,/vets,/"
 				blocked = "/vets.html"
 				why = "view, not a response body"
 				faults = []fault{
@@ -161,6 +162,8 @@ func TestStandaloneJPA(t *testing.T) {
 					{"grapherror", "view := g.ErrorViews[strconv.Itoa(status)]", `view := g.ErrorViews[strconv.Itoa(500)]`, "edit", "http"},
 					{"escape", "b.WriteString(v.escapers[part.Escape].Replace(value))", "b.WriteString(value)", "edit-changed", "http"},
 					{"nullvalue", "case nil:", `case nil: b.WriteString("null")`, "edit-changed", "http"},
+					{"graphreload", "if model != nil && g.Graph.Reload {", "if false {", "owner", "sql"},
+					{"graphcutover", "day >= 5 && day <= 14", "day < 0", "owner-changed", "http"},
 				}
 			} else if name == "roster" {
 				source, err := filepath.Abs("catalog/Roster.java")
@@ -270,8 +273,8 @@ func TestStandaloneJPA(t *testing.T) {
 				good = buildReads(t, work, cli, jar, facts, strings.Split(paths, ","), name == "clinic")
 			}
 			// Keep all 25 original controls (6+11+7+1), plus the Orders
-			// negotiation fault and seventeen clinic replays. Locale is checked live.
-			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 17}
+			// negotiation fault and nineteen clinic replays. Locale is checked live.
+			expected := map[string]int{"roster": 6, "orders": 12, "catalog": 7, "legacy": 1, "clinic": 19}
 			if len(faults) != expected[name] {
 				t.Fatalf("%s: want %d controls, got %d", name, expected[name], len(faults))
 			}
@@ -313,6 +316,10 @@ func TestStandaloneJPA(t *testing.T) {
 				t.Run("locale", func(t *testing.T) {
 					t.Parallel()
 					localeJourney(t, work, jar, out, good, oracle)
+				})
+				t.Run("startup", func(t *testing.T) {
+					t.Parallel()
+					startupJourney(t, work, out)
 				})
 				t.Run("bytes", func(t *testing.T) {
 					t.Parallel()
@@ -585,6 +592,47 @@ func TestRefuseUnsupported(t *testing.T) {
 			}
 		}
 	})
+	// A view over a loaded graph accepts only what SymbolicView models from
+	// Thymeleaf's own parse; anything else is refused by name.
+	t.Run("Templates", func(t *testing.T) {
+		t.Parallel()
+		original := run(t, "", nil, 0, "unzip", "-p", jar, "BOOT-INF/classes/templates/owners/ownerDetails.html")
+		for name, edit := range map[string][2]string{
+			"unescaped text":         {`<dd th:text="${pet.name}"></dd>`, `<dd th:utext="${pet.name}"></dd>`},
+			"iteration status":       {`th:each="pet : ${owner.pets}"`, `th:each="pet, row : ${owner.pets}"`},
+			"value that can be null": {`<dd th:text="${pet.type}"></dd>`, `<dd th:text="${pet.type.name}"></dd>`},
+		} {
+			t.Run(strings.ReplaceAll(name, " ", "-"), func(t *testing.T) {
+				t.Parallel()
+				work := filepath.Join(dir, "template-"+strings.ReplaceAll(name, " ", "-"))
+				page := filepath.Join(work, "edit", "BOOT-INF", "classes", "templates", "owners")
+				if err := os.MkdirAll(page, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if strings.Count(original, edit[0]) != 1 {
+					t.Fatalf("lost template location %q", edit[0])
+				}
+				if err := os.WriteFile(filepath.Join(page, "ownerDetails.html"), []byte(strings.Replace(original, edit[0], edit[1], 1)), 0600); err != nil {
+					t.Fatal(err)
+				}
+				app := filepath.Join(work, "app.jar")
+				data, err := os.ReadFile(jar)
+				if err != nil || os.WriteFile(app, data, 0600) != nil {
+					t.Fatal("cannot copy the jar")
+				}
+				run(t, filepath.Join(work, "edit"), nil, 0, "zip", "-q", app, "BOOT-INF/classes/templates/owners/ownerDetails.html")
+				witness := filepath.Join(work, "witness")
+				if err := os.Mkdir(witness, 0700); err != nil {
+					t.Fatal(err)
+				}
+				run(t, "", nil, 0, "../../internal/jparead/witness/run.sh", witness, app, "--spring.profiles.active=postgres")
+				why := run(t, "", nil, 1, cli, "jpa-read", "-witness", filepath.Join(witness, "mapping.json"), "-paths", "/owners/{ownerId}", "-out", filepath.Join(work, "out"), app)
+				if !strings.Contains(why, name) {
+					t.Fatalf("%s not refused by name: %s", name, why)
+				}
+			})
+		}
+	})
 	fixtures := []string{"Unsupported", "Inherited", "Mixins", "Discovered"}
 	if os.Getenv("JAGO_LEGACY_JAR") != "" {
 		fixtures = append(fixtures, "MixinsLegacy")
@@ -812,7 +860,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 			}
 		}
 		result := journey{}
-		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-odd", "translated-tags", "translated-legacy"} {
+		for _, scenario := range []string{"locale", "translated", "translated-edit", "translated-owner", "translated-odd", "translated-tags", "translated-legacy"} {
 			data, err := os.ReadFile(filepath.Join(dir, "cases", scenario+".json"))
 			var rec struct {
 				HTTP []struct {
@@ -852,7 +900,7 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		return result
 	}
 	want := record("jvm-session", "jvm", "APP_JAR", jar)
-	for _, scenario := range []string{"translated", "translated-edit"} {
+	for _, scenario := range []string{"translated", "translated-edit", "translated-owner"} {
 		translated := want[scenario]
 		if translated[0].language != "de" || translated[1].language != "de" || translated[2].language != "en" || translated[3].language != "en" || translated[1].body == translated[2].body {
 			t.Fatalf("JVM did not translate, retain and reset %s", scenario)
@@ -883,6 +931,35 @@ func localeJourney(t *testing.T, work, jar, out, good, oracle string) {
 		t.Fatal("lost locale escaped comparison")
 	}
 	t.Log("locale fault caught on returning client")
+	// Links that embed loaded values carry the new session's id too.
+	f = fault{name: "linksuffix", from: "b.WriteString(v.address(part, model, r) + suffix)", to: "b.WriteString(v.address(part, model, r))"}
+	if record("lost-suffix", "go", "APP_GO", variant(t, out, work, f))["translated-owner"][0] == want["translated-owner"][0] {
+		t.Fatal("a value link without its session id escaped comparison")
+	}
+	t.Log("link suffix fault caught on the owner page")
+}
+
+// A view over a loaded graph is verified when the binary starts: it must
+// reproduce every sample the witness rendered through the app's own
+// engine. Each fault in how the runtime evaluates or writes such a view
+// must make the binary refuse to start, before any database or listener.
+func startupJourney(t *testing.T, work, out string) {
+	env := []string{"HTTP_ADDR=127.0.0.1:0", "JDBC_URL=jdbc:postgresql://127.0.0.1:1/none", "DB_USER=none", "DB_PASSWORD=none"}
+	for _, f := range []fault{
+		{name: "itersep", from: "b.WriteString(part.Sep)", to: "_ = part.Sep"},
+		{name: "nullname", from: "if name := eval(e.Args[1], model); name != nil {", to: "if name := eval(e.Args[1], model); true {"},
+		{name: "concatnull", from: `return "null"`, to: `return ""`},
+		{name: "datefields", from: `"MM", iso[5:7], "dd", iso[8:10]`, to: `"MM", iso[8:10], "dd", iso[5:7]`},
+		{name: "evalescape", from: "b.WriteString(v.escapers[escape].Replace(value))", to: "b.WriteString(value)"},
+		{name: "eachorder", from: "scope[part.Value] = element", to: "scope[part.Value] = eval(part.Expr, model).([]object)[0]; _ = element"},
+		{name: "linkbody", from: "v.write(&b, part.Body, model, r)", to: "v.write(&b, part.Body[:1], model, r)"},
+	} {
+		refusal := run(t, "", env, 1, variant(t, out, work, f))
+		if !strings.Contains(refusal, "differs from witnessed sample") {
+			t.Fatalf("%s: %s", f.name, refusal)
+		}
+	}
+	t.Log("seven view evaluation faults refused at startup")
 }
 
 func errorJourney(t *testing.T, work, jar, good, oracle, name string) {

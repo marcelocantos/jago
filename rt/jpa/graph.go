@@ -4,9 +4,11 @@
 package jpa
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/jdbc"
@@ -61,10 +63,17 @@ func decodeNode(rs *jdbc.ResultSet, n *GraphNode, offset int32, targets map[stri
 			scalar = rs.GetInt(index)
 		case "java.time.LocalDate":
 			// PostgreSQL's ISO text form of a DATE is the LocalDate's ISO form
-			// for years 1 to 9999. Other years are refused below.
+			// for years 1 to 9999 (others are refused below), except the
+			// days the 1582 cutover skipped: Hibernate reads through
+			// java.sql.Date, which moves them ten days on. The witness
+			// measured that on the attribute's own extractor and refused a
+			// zone that skips a midnight (GraphRead.dates).
 			text := rs.GetString(index)
 			if !rs.WasNull() && (len(text) != 10 || text[4] != '-') {
 				panic("jpa: unsupported date " + text)
+			}
+			if day, err := strconv.Atoi(strings.TrimPrefix(text, "1582-10-")); err == nil && len(text) == 10 && day >= 5 && day <= 14 {
+				text = fmt.Sprintf("1582-10-%02d", day+10)
 			}
 			scalar = text
 		default:
@@ -188,7 +197,14 @@ func (g *graphRead) serve(w http.ResponseWriter, c *web.Ctx) {
 	param := web.Param{Name: p.Name, Type: p.Type, Required: p.Required}
 	id := *web.PathVariable(c, &param, web.IntBox).(*int32)
 	req := c.Request
-	model := g.load(java.NewThread(req.Context(), req.Method+" "+req.URL.Path), id)
+	th := java.NewThread(req.Context(), req.Method+" "+req.URL.Path)
+	model := g.load(th, id)
+	if model != nil && g.Graph.Reload {
+		// The handler's own lookup, in its own transaction; the view
+		// renders this load. A row deleted in between throws as the
+		// factory's would.
+		model = g.load(th, id)
+	}
 	if model == nil {
 		// orElseThrow's IllegalArgumentException reaches no handler.
 		log.Printf("%s: no %s %d", g.Path, g.Graph.Model, id)

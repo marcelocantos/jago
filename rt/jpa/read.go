@@ -87,9 +87,12 @@ type GraphNode struct {
 
 // Graph is a model attribute loaded by identifier through a controller's
 // model factory. A missing row raises an unhandled exception.
+// With Reload, the handler loads the entity again and the view renders
+// that load, over the whole graph.
 type Graph struct {
 	Model, Param, Factory, Repository, Call string
 	Root                                    GraphNode
+	Reload                                  bool
 }
 
 type Route struct {

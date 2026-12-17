@@ -372,3 +372,57 @@ to regenerate it.
   redirect's flash map render them absent on a GET. A flash set by a POST
   that stays on Java does not cross to a GET served by Go; mixed-lane
   deployments must keep such pairs together.
+
+### Views over a loaded graph (🎯T29.3)
+
+GET /owners/{ownerId} renders the whole loaded graph: the owner, a loop
+over its pets and, inside it, a loop over each pet's visits.
+
+* **The handler.** `showOwner` builds a `ModelAndView` for a constant view,
+  loads the model factory's entity again through the same repository call
+  and adds it under the factory's model name (`GraphRead.reload` proves the
+  bytecode). Spring runs the factory first, so the route makes two
+  identifier loads in two read-only transactions and renders the second.
+  `jpa.Graph.Reload` carries that to the runtime.
+* **Symbolic compilation.** `ViewCompiler.symbolic` renders the template
+  through the app's own resolver with the graph symbolic. Every `${...}`
+  and `*{...}` that Thymeleaf evaluates goes through `SymbolicView`, which
+  parses it with Spring's SpEL parser and accepts only: properties read
+  by plain getters, the identifier, collections, `?.` on a value that can
+  be null (a bare property of one is refused, since SpEL fails the
+  render), string literals and integers, string concatenation with SpEL's
+  `"null"` for a null operand, `#temporals.format` with `yyyy`, `MM` and
+  `dd`, and an entity's `toString` when it returns `getName()` or a
+  constant for a null name. `th:each` without a status variable and
+  `th:if`/`th:unless` are taken over by processors that run just before
+  Thymeleaf's own. A condition is decided at compile time only when it
+  reads constants or names the model never holds; a condition on a loaded
+  value is refused. Anything else is refused by name
+  (`TestRefuseUnsupported/Templates`).
+* **Iteration whitespace** is Thymeleaf's own rule: for the element names
+  in `TemplateModelController`'s list, the whitespace text before the
+  element is written again before every element after the first.
+* **Escaping is measured,** not assumed: a second render writes every
+  text value as every character, and each value's table is read back.
+* **Samples.** The witness renders three sample graphs (nulls in varied
+  places, the special-character sample in every text column, lists of
+  several, one and no elements, dates at both ends of the four-digit
+  years) through the app's own dialect and SpEL evaluator, in six
+  locales including Thai Buddhist and Japanese imperial calendars, and
+  requires the same output in each. The generated binary renders the
+  same samples before it opens a database or a listener and refuses to
+  start on any difference. Seven faults in evaluation and writing are
+  refused this way in the journey (`startupJourney`).
+* **Dates.** Hibernate reads a DATE through `java.sql.Date` in the JVM's
+  default zone and Julian-Gregorian calendar. The witness probes the
+  attribute's own extractor: every date keeps its fields except the ten
+  days the 1582 cutover skipped (5 to 14 October), which move ten days
+  on, and the runtime does the same. A default zone whose clocks skip a
+  midnight is probed on each such date; a gap that would carry a date
+  into the next day (Pacific/Apia in 2011) makes dates ambiguous, and
+  the route is refused. The oracle checks 1582-10-10 against the JVM.
+* **Names the model never holds** (`${message}` and `${error}`, a
+  redirect's flash attributes) are absent on this route in Go. In a
+  hybrid deployment a POST served by Java that redirects here with a
+  flash message loses it; that, with the session-held locale, is the
+  session-split residue.

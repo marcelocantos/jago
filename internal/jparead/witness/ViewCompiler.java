@@ -27,6 +27,11 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     ResourceUrlProvider resources;
     EmptyForm form;
     int status;
+    // Set while compiling a view over a loaded graph (SymbolicView).
+    SymbolicView view;
+    boolean measuring;
+    final Map<String,Document> sources=new HashMap<>();
+    final List<ReadWitness.ViewPart> blocks=new ArrayList<>();
 
     public String getName() { return "symbolic"; }
     public Integer getOrder() { return 1; }
@@ -36,7 +41,39 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         return prefix+slots.size()+"X";
     }
 
+    // A value Thymeleaf writes, as a slot. While measuring, a text value is
+    // written as every character between bracketing markers.
+    String valueSlot(SymbolicView.Sym s) {
+        SymbolicView.Val v;
+        try { v=view.text(s.val); }
+        catch (RuntimeException e) { throw e; }
+        catch (Exception e) { throw new UnsupportedOperationException("unsupported view value",e); }
+        ReadWitness.require(v.kind()==SymbolicView.Kind.STRING || v.kind()==SymbolicView.Kind.INT || v.kind()==SymbolicView.Kind.ABSENT,
+            "view writes a "+v.kind()+" value");
+        slots.add(new ReadWitness.ViewPart("eval",v.kind().name(),"",v.expr(),List.of(),""));
+        int n=slots.size();
+        if (measuring && v.kind()==SymbolicView.Kind.STRING) return prefix+"B"+n+"X"+ALL+prefix+"F"+n+"X";
+        return prefix+n+"X";
+    }
+
+    int block(ReadWitness.ViewPart part) {
+        blocks.add(part);
+        return blocks.size();
+    }
+
     public String buildLink(IExpressionContext ctx,String base,Map<String,Object> params) {
+        // A relative link of a graph view, whose address may embed integer
+        // values. The resource chain matches no relative path, so the
+        // address is written as it is (checked on each sample).
+        if (view!=null && !base.startsWith("/")) {
+            ReadWitness.require((params==null || params.isEmpty()) && !base.contains("..")
+                && base.matches("(?:"+prefix+"\\d+X|[\\w.-])(?:"+prefix+"\\d+X|[\\w./-])*"),"unsupported template link");
+            var embedded=Pattern.compile(prefix+"(\\d+)X").matcher(base);
+            while (embedded.find()) ReadWitness.require(slots.get(Integer.parseInt(embedded.group(1))-1).value().equals("INT"),
+                "a link embeds a non-integer value");
+            ReadWitness.require(base.contains(prefix) || resources.getForLookupPath(base)==null,"versioned relative link");
+            return slot("link",base);
+        }
         ReadWitness.require(base.matches("/[\\w./-]*") && !base.startsWith("//") && !base.contains("..")
             && (params==null || params.isEmpty()),"unsupported template link");
         var versioned=resources.getForLookupPath(base);
@@ -79,6 +116,16 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                     (k.equals("th:case") && v.matches("[0-9]{3}|\\*")) ||
                     (k.equals("th:text") && v.equals("$"+"{message}")))) continue;
                 if (form!=null && formAttribute(k,v,scope)) continue;
+                // Over a loaded graph, Thymeleaf's own parse of each of these
+                // goes through SymbolicView, which accepts only what it models.
+                if (view!=null && switch(k) {
+                    case "th:each" -> v.matches("\\w+(, *\\w+)? : \\$\\{[\\w.]+\\}");
+                    case "th:if","th:unless" -> v.matches("\\$\\{\\w+\\}");
+                    case "th:object" -> v.matches("\\$\\{\\w+\\}");
+                    case "th:text" -> v.matches("[$*]\\{[^{}]+\\}");
+                    case "th:href" -> v.matches("@\\{(?:[\\w./-]|__\\$\\{[\\w.]+\\}__)+\\}");
+                    default -> false;
+                }) continue;
                 boolean ok=switch(k) {
                     case "th:fragment" -> true;
                     case "th:remove" -> v.equals("all");
@@ -88,7 +135,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
                     case "th:class" -> v.matches("[\\w-]+|'[\\w -]+'\\+\\$\\{\\w+\\}|\\$\\{\\w+==\\w+ \\? '[\\w -]+' : '[\\w -]+'\\}");
                     default -> false;
                 };
-                ReadWitness.require(ok,"unsupported template attribute "+k);
+                ReadWitness.require(ok,"unsupported template attribute "+k+(k.equals("th:utext")?" (unescaped text)":""));
                 var refs=Pattern.compile("(?:\\$\\{|==)([\\w.]+)").matcher(v);
                 while (refs.find()) ReadWitness.require(scope.contains(refs.group(1)),"unbound template variable "+refs.group(1));
             }
@@ -123,7 +170,9 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             in.transferTo(w);
             String src=w.toString();
             ReadWitness.require(!src.contains("[[") && !src.contains("[(") && !src.replaceAll("<!-- [ ()a-zA-Z:-]+ -->","").contains("<!--"),"inline template expression or comment");
-            validate(new DOMMarkupParser(ParseConfiguration.htmlConfiguration()).parse(src),Set.of());
+            var dom=new DOMMarkupParser(ParseConfiguration.htmlConfiguration()).parse(src);
+            sources.put(name,dom);
+            validate(dom,Set.of());
         } catch (java.io.IOException | org.attoparser.ParseException ex) {
             throw new UnsupportedOperationException("cannot read template "+name,ex);
         }
@@ -259,8 +308,9 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         return view;
     }
 
-    String render(String name,Map<String,Object> model) {
-        try { return engine.process(name,new Context(Locale.ROOT,model)); }
+    String render(String name,Map<String,Object> model) { return render(name,model,Locale.ROOT); }
+    String render(String name,Map<String,Object> model,Locale locale) {
+        try { return engine.process(name,new Context(locale,model)); }
         catch (RuntimeException ex) {
             for (Throwable t=ex;t!=null;t=t.getCause()) if (t instanceof UnsupportedOperationException u) throw u;
             throw new UnsupportedOperationException("unsupported template "+name+": "+ex.getMessage(),ex);
@@ -268,6 +318,192 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
     }
 
     SpringTemplateEngine engine;
+
+    // Compile a view over a loaded entity graph: render it once with the
+    // graph symbolic (SymbolicView), once more writing every text value as
+    // all characters to measure how its context escapes, then render
+    // sample graphs through the app's own Thymeleaf configuration in
+    // several locales. The runtime must reproduce each sample to serve.
+    public ReadWitness.View symbolic(ReadExtensions extensions,String name,GraphRead.Graph graph) throws Exception {
+        var ctx=extensions.ctx;
+        view=new SymbolicView(this);
+        engine=engine(ctx);
+        var evaluator=view.new Evaluator();
+        // The Spring dialect refuses a replacement evaluator through its
+        // setter; the standard dialect reads it through this getter.
+        engine.setDialect(new org.thymeleaf.spring6.dialect.SpringStandardDialect() {
+            @Override public org.thymeleaf.standard.expression.IStandardVariableExpressionEvaluator getVariableExpressionEvaluator() { return evaluator; }
+        });
+        engine.addDialect(view.new Dialect());
+        String layout=render(name,Map.of(graph.model(),view.root(graph.model(),graph.root())));
+        var found=new ArrayList<>(slots);
+        var marked=new ArrayList<>(blocks);
+        slots.clear();
+        blocks.clear();
+        measuring=true;
+        String measured=render(name,Map.of(graph.model(),view.root(graph.model(),graph.root())));
+        measuring=false;
+        ReadWitness.require(slots.equals(found) && blocks.equals(marked),"unstable template output");
+        var tables=new LinkedHashMap<Map<String,String>,String>();
+        var written=Pattern.compile(prefix+"B(\\d+)X(.*?)"+prefix+"F\\1X",Pattern.DOTALL).matcher(measured);
+        while (written.find()) {
+            int n=Integer.parseInt(written.group(1));
+            var table=measure(written.group(2));
+            tables.putIfAbsent(table,"e"+tables.size());
+            var slot=found.get(n-1);
+            ReadWitness.require(slot.kind().equals("eval") && slot.escape().isEmpty(),"unstable template output");
+            found.set(n-1,new ReadWitness.ViewPart("eval",slot.value(),tables.get(table),slot.expr(),List.of(),""));
+        }
+        var parts=parse(layout,found,marked);
+        var escapes=new TreeMap<String,Map<String,String>>();
+        tables.forEach((table,id)->escapes.put(id,table));
+
+        // The app's own dialect and evaluator over real entities.
+        engine=engine(ctx);
+        var samples=new ArrayList<ReadWitness.Sample>();
+        for (int seed=0;seed<SAMPLE_ROOTS.length;seed++) {
+            var model=sample(graph.root(),seed,0);
+            String output=null;
+            for (var locale:SAMPLE_LOCALES) {
+                slots.clear();
+                String out=canonical(render(name,Map.of(graph.model(),instance(graph.root(),model)),Locale.forLanguageTag(locale)));
+                ReadWitness.require(output==null || output.equals(out),"view output depends on the locale beyond its messages ("+locale+")");
+                output=out;
+            }
+            samples.add(new ReadWitness.Sample(model,output));
+        }
+        view=null;
+        return new ReadWitness.View(0,parts,bundles(ctx),escapes,samples);
+    }
+
+    // How a context wrote every character: the characters it changed.
+    static Map<String,String> measure(String written) {
+        var table=new TreeMap<String,String>();
+        int pos=0;
+        for (int i=0;i<ALL.length();) {
+            int cp=ALL.codePointAt(i);
+            String c=new String(Character.toChars(cp));
+            i+=c.length();
+            if (cp!='&' && written.startsWith(c,pos)) { pos+=c.length(); continue; }
+            int end=written.indexOf(';',pos);
+            ReadWitness.require(written.startsWith("&",pos) && end>pos && end-pos<12 && cp<0x10000,"unrecognised output escaping");
+            table.put(c,written.substring(pos,end+1));
+            pos=end+1;
+        }
+        ReadWitness.require(pos==written.length(),"unrecognised output escaping");
+        return table;
+    }
+
+    // Turn the marked layout into parts: slots, and each block's body
+    // between its markers. A link that embeds values gets them as body.
+    List<ReadWitness.ViewPart> parse(String layout,List<ReadWitness.ViewPart> found,List<ReadWitness.ViewPart> marked) {
+        var stack=new ArrayDeque<List<ReadWitness.ViewPart>>();
+        var open=new ArrayDeque<Integer>();
+        List<ReadWitness.ViewPart> current=new ArrayList<>();
+        var m=Pattern.compile(prefix+"([LE]?)(\\d+)X").matcher(layout);
+        int offset=0;
+        while (m.find()) {
+            if (offset<m.start()) current.add(new ReadWitness.ViewPart("text",layout.substring(offset,m.start())));
+            int n=Integer.parseInt(m.group(2));
+            switch (m.group(1)) {
+                case "L" -> { stack.push(current); open.push(n); current=new ArrayList<>(); }
+                case "E" -> {
+                    ReadWitness.require(!open.isEmpty() && open.pop()==n,"unbalanced template block");
+                    var b=marked.get(n-1);
+                    var body=current;
+                    current=stack.pop();
+                    current.add(new ReadWitness.ViewPart(b.kind(),b.value(),"",b.expr(),body,b.sep()));
+                }
+                default -> {
+                    var slot=found.get(n-1);
+                    if (slot.kind().equals("link") && slot.value().contains(prefix)) {
+                        var body=new ArrayList<ReadWitness.ViewPart>();
+                        var e=Pattern.compile(prefix+"(\\d+)X").matcher(slot.value());
+                        int at=0;
+                        while (e.find()) {
+                            if (at<e.start()) body.add(new ReadWitness.ViewPart("text",slot.value().substring(at,e.start())));
+                            body.add(value(found.get(Integer.parseInt(e.group(1))-1)));
+                            at=e.end();
+                        }
+                        if (at<slot.value().length()) body.add(new ReadWitness.ViewPart("text",slot.value().substring(at)));
+                        current.add(new ReadWitness.ViewPart("link","","",null,body,""));
+                    } else current.add(slot.kind().equals("eval") ? value(slot) : slot);
+                }
+            }
+            offset=m.end();
+        }
+        if (offset<layout.length()) current.add(new ReadWitness.ViewPart("text",layout.substring(offset)));
+        ReadWitness.require(open.isEmpty(),"unbalanced template block");
+        return current;
+    }
+
+    // A written value: text values carry their measured escape table.
+    static ReadWitness.ViewPart value(ReadWitness.ViewPart slot) {
+        ReadWitness.require(slot.kind().equals("eval") && (slot.value().equals("STRING")!=slot.escape().isEmpty()),"unmeasured view value");
+        return new ReadWitness.ViewPart("eval","",slot.escape(),slot.expr(),List.of(),"");
+    }
+
+    // Sample graphs: varied nulls, the special-character sample in every
+    // text column, collections of several, none and one element, and
+    // dates at both ends of the four-digit years.
+    static final int[] SAMPLE_ROOTS={3,0,1};
+    static final String[] SAMPLE_LOCALES={"und","th-TH-u-ca-buddhist-nu-thai","ar-EG","ja-JP-u-ca-japanese","fa-IR","hi-IN-u-nu-deva"};
+    int nextId;
+
+    Map<String,Object> sample(GraphRead.Node node,int seed,int depth) {
+        var m=new LinkedHashMap<String,Object>();
+        m.put("id",depth==0 && seed==2 ? Integer.MAX_VALUE : ++nextId);
+        int i=0;
+        for (var a:node.attrs()) {
+            i++;
+            Object v;
+            if (a.join()!=null) v=(seed+i)%3==1 ? null : sample(a.join(),seed+i,depth+1);
+            else v=switch (a.type()) {
+                case "java.lang.String" -> (seed+i)%3==1 ? null : SAMPLE+" "+a.property()+seed;
+                case "java.lang.Integer" -> (seed+i)%3==1 ? null : seed*1000+i;
+                case "java.time.LocalDate" -> (seed+i)%3==1 ? null :
+                    java.time.LocalDate.of(seed%2==0 ? 1+seed : 9999-seed,1+(seed*5+i)%12,1+(seed*7+i)%28).toString();
+                default -> throw new UnsupportedOperationException("unsupported sample type "+a.type());
+            };
+            m.put(a.property(),v);
+        }
+        if (node.plural()!=null) {
+            int count=depth==0 ? SAMPLE_ROOTS[seed] : seed%3;
+            var list=new ArrayList<Object>();
+            for (int k=0;k<count;k++) list.add(sample(node.plural().element(),seed+k+1,depth+1));
+            m.put(node.plural().property(),list);
+        }
+        return m;
+    }
+
+    @SuppressWarnings("unchecked")
+    static Object instance(GraphRead.Node node,Map<String,Object> json) throws Exception {
+        var type=SymbolicView.type(node);
+        var ctor=type.getDeclaredConstructor();
+        ctor.setAccessible(true);
+        Object o=ctor.newInstance();
+        set(o,"id",json.get("id"));
+        for (var a:node.attrs()) {
+            Object v=json.get(a.property());
+            if (v!=null && a.join()!=null) v=instance(a.join(),(Map<String,Object>)v);
+            else if (v!=null && a.type().equals("java.time.LocalDate")) v=java.time.LocalDate.parse((String)v);
+            set(o,a.property(),v);
+        }
+        if (node.plural()!=null) {
+            var f=GraphRead.field(type,node.plural().property());
+            f.setAccessible(true);
+            var c=(Collection<Object>)f.get(o);
+            ReadWitness.require(c!=null && c.isEmpty(),"collection "+node.plural().property()+" not initialized empty");
+            for (var e:(List<Map<String,Object>>)json.get(node.plural().property())) c.add(instance(node.plural().element(),e));
+        }
+        return o;
+    }
+
+    static void set(Object o,String property,Object value) throws Exception {
+        var f=GraphRead.field(o.getClass(),property);
+        f.setAccessible(true);
+        f.set(o,value);
+    }
 
     public ReadWitness.View compile(ReadExtensions extensions,Class<?> controller,String name,int status) throws Exception {
         this.status=status;
@@ -279,21 +515,7 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
 
     ReadWitness.View compile(ReadExtensions extensions,String name,Map<String,Object> model,Map<String,String> values) throws Exception {
         var ctx=extensions.ctx;
-        var actual=ctx.getBean(SpringTemplateEngine.class);
-        var view=ctx.getBean(ThymeleafViewResolver.class);
-        ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
-            && view.getTemplateEngine()==actual && view.getStaticVariables().isEmpty()
-            && view.getViewNames()==null && view.getExcludedViewNames()==null
-            && actual.getDialects().size()==1 && actual.getDialects().iterator().next().getClass()==org.thymeleaf.spring6.dialect.SpringStandardDialect.class
-            && actual.getTemplateResolvers().size()==1 && actual.getTemplateResolvers().iterator().next().getClass()==SpringResourceTemplateResolver.class
-            && actual.getLinkBuilders().size()==1 && actual.getLinkBuilders().iterator().next().getClass()==org.thymeleaf.linkbuilder.StandardLinkBuilder.class,
-            "unsupported Thymeleaf configuration");
-        resolver=(SpringResourceTemplateResolver)actual.getTemplateResolvers().iterator().next();
-        resources=ctx.getBean("mvcResourceUrlProvider",ResourceUrlProvider.class);
-        engine=new SpringTemplateEngine();
-        engine.setTemplateResolver(this);
-        engine.setLinkBuilder(this);
-        engine.setMessageResolver(this);
+        engine=engine(ctx);
         String layout=render(name,model);
         var parts=new ArrayList<ReadWitness.ViewPart>();
         var match=Pattern.compile(prefix+"V?(\\d+)X").matcher(layout);
@@ -306,7 +528,32 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
             offset=match.end();
         }
         if (offset<layout.length()) parts.add(new ReadWitness.ViewPart("text",layout.substring(offset)));
+        return new ReadWitness.View(status,parts,bundles(ctx));
+    }
 
+    // A fresh engine with the app's template resolver behind this one, for
+    // an engine and view resolver configured as Boot's defaults.
+    SpringTemplateEngine engine(ApplicationContext ctx) {
+        var actual=ctx.getBean(SpringTemplateEngine.class);
+        var view=ctx.getBean(ThymeleafViewResolver.class);
+        ReadWitness.require(actual.getClass()==SpringTemplateEngine.class && view.getClass()==ThymeleafViewResolver.class
+            && view.getTemplateEngine()==actual && view.getStaticVariables().isEmpty()
+            && view.getViewNames()==null && view.getExcludedViewNames()==null
+            && actual.getDialects().size()==1 && actual.getDialects().iterator().next().getClass()==org.thymeleaf.spring6.dialect.SpringStandardDialect.class
+            && actual.getTemplateResolvers().size()==1 && actual.getTemplateResolvers().iterator().next().getClass()==SpringResourceTemplateResolver.class
+            && actual.getLinkBuilders().size()==1 && actual.getLinkBuilders().iterator().next().getClass()==org.thymeleaf.linkbuilder.StandardLinkBuilder.class,
+            "unsupported Thymeleaf configuration");
+        resolver=(SpringResourceTemplateResolver)actual.getTemplateResolvers().iterator().next();
+        resources=ctx.getBean("mvcResourceUrlProvider",ResourceUrlProvider.class);
+        var fresh=new SpringTemplateEngine();
+        fresh.setTemplateResolver(this);
+        fresh.setLinkBuilder(this);
+        fresh.setMessageResolver(this);
+        return fresh;
+    }
+
+    // Every message the renders resolved, for each bundle the jar holds.
+    Map<String,Map<String,String>> bundles(ApplicationContext ctx) throws Exception {
         String base=ctx.getEnvironment().getProperty("spring.messages.basename","messages");
         ReadWitness.require(base.matches("[\\w/-]+") && ctx.getBean("messageSource").getClass()==
             org.springframework.context.support.ResourceBundleMessageSource.class,"custom message source");
@@ -335,6 +582,6 @@ final class ViewCompiler implements ReadWitness.ViewMapper, ITemplateResolver,
         for (String key:messages) fallback.put(key,org.unbescape.html.HtmlEscape.escapeHtml4Xml(
             ctx.getMessage(key,null,Locale.forLanguageTag("qaa"))));
         bundles.put("*",fallback);
-        return new ReadWitness.View(status,parts,bundles);
+        return bundles;
     }
 }

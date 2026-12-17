@@ -370,11 +370,29 @@ public class ReadWitness {
         return mapper.describe(this,types,xmlFirst);
     }
 
-    record ViewPart(String kind,String value,String escape) {
+    // An expression over the model, for a view compiled symbolically (see
+    // SymbolicView): op is var, prop, str, int, concat, text, date, add,
+    // sub or a comparison.
+    record Expr(String op,String value,List<Expr> args) {
+        static Expr of(String op,String value,Expr... args) { return new Expr(op,value,List.of(args)); }
+    }
+    // A text, message or link part, a value (value names a form property;
+    // expr, when set, is the value instead), or a block: each repeats body
+    // for every element of expr bound to value, writing sep before every
+    // element after the first; if writes body when expr holds. A link
+    // whose address embeds values has them as body.
+    record ViewPart(String kind,String value,String escape,Expr expr,List<ViewPart> body,String sep) {
+        ViewPart(String kind,String value,String escape) { this(kind,value,escape,null,List.of(),""); }
         ViewPart(String kind,String value) { this(kind,value,""); }
     }
+    // A view compiled symbolically carries samples: models of the loaded
+    // graph and the output the app's own engine rendered for each, with
+    // messages and links in canonical form. The runtime must reproduce
+    // every one before it serves the route.
+    record Sample(Map<String,Object> model,String output) {}
     // Escapes maps each measured table name to the characters it replaces.
-    record View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages,Map<String,Map<String,String>> escapes) {
+    record View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages,Map<String,Map<String,String>> escapes,List<Sample> samples) {
+        View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages,Map<String,Map<String,String>> escapes) { this(status,parts,messages,escapes,List.of()); }
         View(int status,List<ViewPart> parts, Map<String,Map<String,String>> messages) { this(status,parts,messages,Map.of()); }
     }
     interface ViewMapper {
@@ -382,6 +400,8 @@ public class ReadWitness {
         // A view whose model factory loads an entity graph by a path variable.
         GraphRead.Graph graph(ReadWitness witness,ReadExtensions extensions,Class<?> controller,String path) throws Exception;
         View compile(ReadExtensions extensions,Class<?> controller,String name,GraphRead.Graph graph) throws Exception;
+        // A view rendered from the whole loaded graph (SymbolicView).
+        View symbolic(ReadExtensions extensions,String name,GraphRead.Graph graph) throws Exception;
     }
     record ViewRoute(String path,String controller,String handler,String kind,ReadExtensions.Effects effects,View view,
         List<Param> params,GraphRead.Graph graph,Map<String,View> errorViews) {}
@@ -401,6 +421,28 @@ public class ReadWitness {
                 && body.calls.equals(List.of(new Call("java/lang/RuntimeException","<init>","(Ljava/lang/String;)V")));
             // A path variable can reach only a proven model factory.
             boolean variable=path.contains("{");
+            if (method.getReturnType()==org.springframework.web.servlet.ModelAndView.class) {
+                // The handler loads the model factory's entity a second time
+                // and renders that one with the whole graph.
+                require(!jsonOnly && variable,"model and view without a path variable");
+                require(!ReadContract.receiver(ctx,c,method,false).transactional(),"transactional view");
+                var extensions=new ReadExtensions(ctx);
+                var effects=extensions.resolve(true);
+                require(!effects.locale().isEmpty(),"unresolved view locale");
+                var compiler=viewCompiler();
+                var graph=compiler.graph(this,extensions,c,path);
+                String name=new GraphRead(this).reload(c,method,graph);
+                extensions.account(c,key(method));
+                graph=new GraphRead.Graph(graph.model(),graph.param(),graph.factory(),graph.repository(),graph.call(),graph.root(),true);
+                var view=compiler.symbolic(extensions,name,graph);
+                var errors=new TreeMap<String,View>();
+                for (int status:List.of(400,500)) errors.put(Integer.toString(status),viewCompiler().compile(extensions,null,"error",status));
+                responseWriter(LinkedHashMap.class,false,List.of());
+                json.errorBody();
+                ReadContract.controller(ctx,c,effects.roots());
+                return new ViewRoute(path,owner(c),key(method),"graph",effects,view,
+                    List.of(new Param(graph.param(),Integer.class.getName(),true,true)),graph,errors);
+            }
             require(!jsonOnly && method.getParameterCount()==0 && method.getReturnType()==String.class &&
                 (body.is(LDC,ARETURN) || throwsError) && body.constants.getFirst() instanceof String && ReadExtensions.plain(c)
                 && c.getInterfaces().length==0 && !(variable && throwsError),"view, not a response body: need a constant view name and empty model");

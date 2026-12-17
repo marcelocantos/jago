@@ -6,7 +6,9 @@ package jparead
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -137,6 +139,16 @@ func resolveGraph(r jpa.Route) (jpa.Read, error) {
 			return empty, err
 		}
 	}
+	if g.Reload {
+		if err := validateGraphView(r.View, g); err != nil {
+			return empty, err
+		}
+		root, one, many, err := graphSQL(g)
+		if err != nil {
+			return empty, err
+		}
+		return jpa.Read{Route: r, Query: root, One: one, Many: many}, nil
+	}
 	text := map[string]bool{}
 	for _, a := range g.Root.Attrs {
 		if a.Join == nil && a.Type == "java.lang.String" {
@@ -165,4 +177,157 @@ func validateEscapes(view *jpa.View) error {
 		}
 	}
 	return nil
+}
+
+// vtype is what a view expression yields: entity (with its node), list
+// (of node), string, int, date, or absent (a name the model never holds).
+type vtype struct {
+	kind string
+	node *jpa.GraphNode
+}
+
+var datePattern = regexp.MustCompile(`^(yyyy|MM|dd)([-/. ](yyyy|MM|dd))*$`)
+
+// validateGraphView checks a view the witness compiled over the whole
+// loaded graph: every expression is one the runtime evaluates, over names
+// in scope, reading properties the graph maps, with the type each use
+// needs, and the runtime has samples to reproduce before it serves.
+func validateGraphView(view *jpa.View, g *jpa.Graph) error {
+	if len(view.Parts) == 0 || len(view.Samples) == 0 || view.Messages["en"] == nil || view.Messages[""] == nil || view.Messages["*"] == nil {
+		return fmt.Errorf("graph view without parts, samples or message bundles")
+	}
+	if err := validateEscapes(view); err != nil {
+		return err
+	}
+	return checkParts(view, view.Parts, map[string]vtype{g.Model: {"entity", &g.Root}}, false)
+}
+
+func checkParts(view *jpa.View, parts []jpa.Part, scope map[string]vtype, link bool) error {
+	for _, part := range parts {
+		if part.Kind != "eval" && part.Escape != "" || part.Kind != "each" && part.Kind != "link" && len(part.Body) > 0 {
+			return fmt.Errorf("malformed %s part", part.Kind)
+		}
+		if link && part.Kind != "text" && part.Kind != "eval" {
+			return fmt.Errorf("%s part in a link", part.Kind)
+		}
+		switch part.Kind {
+		case "text":
+		case "message":
+			for _, bundle := range view.Messages {
+				if _, ok := bundle[part.Value]; !ok {
+					return fmt.Errorf("missing message %s", part.Value)
+				}
+			}
+		case "link":
+			if (part.Value == "") == (len(part.Body) == 0) {
+				return fmt.Errorf("malformed link")
+			}
+			if err := checkParts(view, part.Body, scope, true); err != nil {
+				return err
+			}
+		case "eval":
+			t, err := typeOf(part.Expr, scope)
+			if err != nil {
+				return err
+			}
+			switch {
+			case t.kind == "string" && !link && view.Escapes[part.Escape] != nil:
+			case (t.kind == "int" || t.kind == "absent" && !link) && part.Escape == "":
+			default:
+				return fmt.Errorf("unwritable %s view value", t.kind)
+			}
+		case "each":
+			t, err := typeOf(part.Expr, scope)
+			if err != nil {
+				return err
+			}
+			if _, bound := scope[part.Value]; t.kind != "list" || bound || !variableName.MatchString(part.Value) {
+				return fmt.Errorf("unsupported iteration %s", part.Value)
+			}
+			inner := maps.Clone(scope)
+			inner[part.Value] = vtype{"entity", t.node}
+			if err := checkParts(view, part.Body, inner, false); err != nil {
+				return err
+			}
+		default:
+			return fmt.Errorf("unknown graph view part %s", part.Kind)
+		}
+	}
+	return nil
+}
+
+func typeOf(e *jpa.Expr, scope map[string]vtype) (vtype, error) {
+	if e == nil {
+		return vtype{}, fmt.Errorf("missing view expression")
+	}
+	arity := map[string]int{"var": 0, "str": 0, "int": 0, "prop": 1, "date": 1, "concat": 2, "text": 2}
+	if n, ok := arity[e.Op]; !ok || len(e.Args) != n {
+		return vtype{}, fmt.Errorf("unknown view expression %s", e.Op)
+	}
+	var args []vtype
+	for _, a := range e.Args {
+		t, err := typeOf(a, scope)
+		if err != nil {
+			return vtype{}, err
+		}
+		args = append(args, t)
+	}
+	scalar := map[string]string{"java.lang.String": "string", "java.lang.Integer": "int", "java.time.LocalDate": "date"}
+	switch e.Op {
+	case "var":
+		if t, ok := scope[e.Value]; ok {
+			return t, nil
+		}
+		if !variableName.MatchString(e.Value) {
+			return vtype{}, fmt.Errorf("invalid view variable %q", e.Value)
+		}
+		return vtype{kind: "absent"}, nil
+	case "str":
+		return vtype{kind: "string"}, nil
+	case "int":
+		if _, err := strconv.ParseInt(e.Value, 10, 32); err != nil {
+			return vtype{}, fmt.Errorf("invalid view integer %q", e.Value)
+		}
+		return vtype{kind: "int"}, nil
+	case "prop":
+		n := args[0].node
+		if args[0].kind != "entity" {
+			return vtype{}, fmt.Errorf("property %s of a %s", e.Value, args[0].kind)
+		}
+		if e.Value == "id" {
+			return vtype{kind: "int"}, nil
+		}
+		for _, a := range n.Attrs {
+			if a.Property != e.Value {
+				continue
+			}
+			if a.Join != nil {
+				return vtype{"entity", a.Join}, nil
+			}
+			if kind := scalar[a.Type]; kind != "" {
+				return vtype{kind: kind}, nil
+			}
+		}
+		if n.Plural != nil && n.Plural.Property == e.Value {
+			return vtype{"list", &n.Plural.Element}, nil
+		}
+		return vtype{}, fmt.Errorf("unmapped view property %s of %s", e.Value, n.ClassName)
+	case "concat":
+		for _, a := range args {
+			if a.kind != "string" && a.kind != "int" {
+				return vtype{}, fmt.Errorf("concatenation of a %s", a.kind)
+			}
+		}
+		return vtype{kind: "string"}, nil
+	case "text":
+		if args[0].kind != "entity" || args[1].kind != "string" {
+			return vtype{}, fmt.Errorf("invalid entity text")
+		}
+		return vtype{kind: "string"}, nil
+	default: // date
+		if args[0].kind != "date" || !datePattern.MatchString(e.Value) {
+			return vtype{}, fmt.Errorf("invalid date format %q", e.Value)
+		}
+		return vtype{kind: "string"}, nil
+	}
 }

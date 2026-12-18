@@ -55,7 +55,7 @@ func (st *fstate) putNumberFill(sp *fspec, neg bool, prefix string, body []byte,
 	pad := 0
 	if sp.width >= 0 && int(sp.width) > n {
 		pad = int(sp.width) - n
-		checkFormatSize(len(b), n, pad+fill)
+		checkFormatSize(len(b), n, pad+fill, sp.flags&ffLeft != 0)
 	}
 	if pad > 0 && sp.flags&(ffLeft|ffZero) == 0 {
 		b = appendSpaces(b, pad)

@@ -113,7 +113,8 @@ translate-gen-check` re-runs the JVM and fails if a digest moved.
 | `maps` (HashMap, LinkedHashMap, TreeMap, EnumMap, the sets, views, sequenced views) | 13 × 5,000 | D63, D64, D84 |
 | `concurrent` (ConcurrentHashMap, CopyOnWriteArraySet, LinkedBlockingQueue, single-threaded) | 8 × 5,000 | D65 |
 | `queues` (ArrayDeque, Deque, Queue, reversed deques) | 8 × 5,000 | D66 |
-| `format` (Formatter, `String.format`, `formatted`, `printf`, Formattable) | 8 × 4,000 | D67 |
+| `format` (Formatter, `String.format`, `formatted`, `printf`, Formattable) | 8 × 4,000 | D67, D89 |
+| `formatb` (floating point, BigDecimal, malformed specifiers, indexes, date/time, Formattable) | 4 × 1,500 | D89 |
 | `time` (every modelled java.time type) | 8 × 4,000 | D68 |
 | `bignum` (BigDecimal, BigInteger, MathContext, RoundingMode) | 8 × 4,000 | D69 |
 | `strings` (String, StringBuilder, StringBuffer, Character, CharSequence) | 10 × 4,000 | D70, D84 |

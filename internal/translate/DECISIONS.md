@@ -1651,6 +1651,9 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
 
 ## D67. Formatter (family 5): the JDK's parser, checks and printers; Formattable; `%t` of a long
 
+*Superseded by D89: the file is now written clean-room. The behaviour listed
+below still holds; the claim that it follows the JDK's source does not.*
+
 - **Question.** `String.format` ran on a hand-written approximation: its
   own scanner, a check table, Go's float formatting rounded half-up. The
   reviewers found `%x`/`%o` of a `BigInteger`, `%c` of an invalid code
@@ -2389,3 +2392,132 @@ order before checking sizes, including dimensions after a zero.
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
   engine can be swapped again against the generators.
+
+## D89. java.util.Formatter is written clean-room and measured on the JVM (🎯T36; replaces the port of D67)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md) found
+  `rt/java/format.go`, 1,762 lines, to follow the JDK's `Formatter.java`
+  function for function. What replaces it?
+- **Choice.** Four files: `format.go` (406 lines: the exception classes,
+  `Formattable`, `Formatter`, `String.format`, the print loop, padding and
+  the plain conversions), `format_spec.go` (433: the specifier, its parse
+  and its checks), `format_num.go` (557: integers, `BigInteger`, floating
+  point, `BigDecimal`, hexadecimal floating point) and `format_time.go` (404:
+  the `%t` conversions over a calendar or a temporal), 1,800 lines in all.
+  The format string is parsed whole into specifiers before anything
+  prints; a specifier is a value (`fspec`) that knows how to check itself
+  and how to print its own message; decimal conversions work on one
+  shortest-digit string (`decimal`) that is rounded, laid out as fixed or
+  scientific, and zero-filled. The exported surface (`Formatter`,
+  `NewFormatter`, `Format`, `ToString`, `StringFormat`, `Formattable`,
+  `IllegalFormatException` and its subclasses) is unchanged.
+- **Sources.** Only: the public Javadoc of `java.util.Formatter`,
+  `Formattable`, `FormattableFlags` and the `IllegalFormatException`
+  family; the Javadoc of `Double.toString`, `Double.toHexString`,
+  `BigDecimal` and `BigInteger`; and the observable behaviour of JDK 21,
+  read by running it through the differential generators (`format`,
+  `formatb`) and the probe `scripts/fmtprobe` (`P.java` runs a file of
+  probes, `diff.sh` runs the same file through this runtime and prints the
+  probes that differ). Not opened: any OpenJDK source (`lib/src.zip` or any
+  file, local or online), any GPL fork, the bodies of the earlier
+  `format.go` and its helpers, and Apache Harmony's `Formatter` (optional
+  in the audit, not needed). Only the earlier file's exported declarations
+  and its callers (`system.go`, `io.go`, `default_locale.go`) were read, to
+  keep the API.
+- **Method.** The JVM first: for each conversion family a probe file, then
+  generator operations where `format` did not reach (new family `formatb`,
+  4 seeds × 1,500 committed: floating-point values at the edges,
+  `BigDecimal` scales and zero, integers of every width, text, every `%t`
+  suffix over every temporal type, malformed specifiers and index
+  forms, `Formattable` and `Formatter`'s own API). Then the rewrite, then
+  random probe matrices: 88,000 single-argument probes (every conversion
+  letter × flag subsets × width × precision × 50 typed arguments) and 39,000
+  random malformed specifier strings, all identical to the JVM's text or
+  exception; 2,366 `BigDecimal` `%e` probes. What the JVM does that the
+  Javadoc does not say, all fitted from observation:
+  1. Digits are `Double.toString`'s shortest digits, rounded half-up at the
+     precision and zero-filled; a `Float` is widened first. (`%a` rounds
+     half-even on the mantissa bits, precision 0 is 1, a subnormal is
+     normalised below 13 digits, and zero padding is counted before the
+     precision zeros are added.)
+  2. A zero `BigDecimal` prints `%g` as fixed at scale 0 and as scientific
+     with exponent `-scale` otherwise; `%f` of it always has the integer
+     part `0`; and a `BigDecimal` whose rounded `%e` mantissa has ten
+     digits and exponent 9 prints a one-digit exponent.
+  3. The whole specifier is scanned first; one that cannot be read to a
+     conversion letter is an `UnknownFormatConversionException` naming the
+     first character after `%`. Once a letter is reached the pending errors
+     come in a fixed order (index, duplicate flag, width overflow,
+     precision overflow, `t` suffix, unknown letter), and each conversion
+     checks in its own order (general: alt, width, flags; `c`: precision,
+     flags, width; integers: width and conflicts, precision, flags; `%`:
+     precision, flags, width; `n`: precision, width, flags; date/time:
+     precision, suffix, flags, width). The `<` flag overrides an index and
+     messages print flags, then index; `%`'s missing-width message names no
+     index.
+  4. A composite `%t` suffix names its innermost field in a mismatch
+     (`T` → `H`, `r` → `I`, `D` → `m`, `F` → `Y`, `c` → `a` or `Z`); a
+     `Long` or `Date` is read through a Gregorian calendar with the Julian
+     cutover and BC years in the default zone, and `%ts` of a `Long`
+     truncates milliseconds by 1000.
+  5. A width the JVM cannot allocate is `OutOfMemoryError`. Past the array
+     limit the message is "Required length exceeds implementation limit"
+     when the padding goes in front and the argument text is at least two
+     units longer than the output so far, else "Requested array size
+     exceeds VM limit" (measured over prefix lengths 0-9 and four
+     conversions). Below it, this runtime refuses at a quarter of a
+     gigabyte of output with "Java heap space"; the JVM's own limit is its
+     heap, so that threshold is not the JVM's.
+- **Evidence.** Generator seeds are compared with `scripts/gen-diff.py`,
+  which lists every differing operation per seed. The committed `format`
+  seeds (8 × 4,000) and `formatb` seeds (4 × 1,500) have 0 differing
+  operations, no tolerance loosened. Five seed sets recorded on JDK 21,
+  differing operations (new engine; old engine = master `92907d94`, a
+  separate worktree):
+
+  | set | seeds | new | old |
+  |---|---|---|---|
+  | format 1-8 (committed) | 8 × 4,000 | 0 | 0 |
+  | format 101-108 | 8 × 4,000 | 0 | 0 |
+  | format 501-508 | 8 × 4,000 | 0 | 0 |
+  | format 701-708 | 8 × 4,000 | 0 | 0 |
+  | **format 901-908 (final, unseen)** | 8 × 4,000 | **0** | 0 |
+  | formatb 1-4 (committed) | 4 × 1,500 | 0 | 0 before it stops |
+  | formatb 1-3 (3,000) | 3 × 3,000 | 0 | 0 before it stops |
+  | formatb 11-18 | 8 × 4,000 | 0 | stops |
+  | formatb 601-608 | 8 × 4,000 | 0 | stops |
+  | formatb 801-808 | 8 × 4,000 | 0 | stops |
+  | **formatb 951-958 (final, unseen)** | 8 × 4,000 | **0** | stops |
+
+  "Stops": the old engine's process dies on a width near 2³¹ (the JVM
+  throws `OutOfMemoryError`), so a seed that has one ends there and the
+  rest of it cannot be counted; it has 0 differences before that point in
+  every seed that gets that far. The first round of the new engine on the
+  committed `format` seeds differed in about 380 operations per seed; the
+  classes behind them are items 1-5. The sets used for diagnosis (formatb
+  1-3, 11-18, format 101-108 where the old engine is the check, and 501-508,
+  601-608, 701-708 and 801-808, each of which found one residual message
+  difference before being looked at again) are no longer held out; the
+  final pair (format 901-908, formatb 951-958) was recorded last, not
+  looked at, and agreed on its first run. JDK 25 traces for `formatb` are
+  not recorded (no JDK 25 on this machine; `JAGO_JAVA25_HOME`); `format`'s
+  are unchanged and agree.
+- **Performance.** `rt/java/format_bench_test.go`, the old engine against
+  the new on `StringFormat` (new over old, minimum of five runs of 300 ms,
+  Apple M4 Max; ns/op old → new): plain string 73.6 → 54.6 (0.74), `%d`
+  109 → 64.5 (0.59), `%,10d` 363 → 116 (0.32), mixed 479 → 184 (0.38),
+  `%.2f` 235 → 117 (0.50), wide fixed 255 → 120 (0.47), huge fixed 331 →
+  132 (0.40), `%e` 271 → 120 (0.44), `%g` 567 → 207 (0.36), hex 312 → 112
+  (0.36), hex float 153 → 72 (0.47), left-justified 243 → 105 (0.43),
+  bool/char/hash 354 → 168 (0.47), `BigDecimal` 477 → 137 (0.29),
+  `BigInteger` 396 → 214 (0.54), date 438 → 175 (0.40), date-time 651 → 286
+  (0.44), log line 895 → 363 (0.41). Every ratio is under 1.0; allocations
+  per call fall from 7-43 to 3-8. How: the state lives on the stack, the
+  specifiers parse into a fixed array before anything prints, the output
+  goes into a 160-byte scratch buffer, and digits are laid out in place.
+- **Cost.** The old engine was 1,762 lines in one file; this is 1,800 in
+  four. The size threshold for `OutOfMemoryError` is this runtime's, not
+  the JVM's (item 5). `%tZ` of a region zone other than UTC and GMT is
+  still refused with `UnsupportedOperationException` (as before; D67's list).
+- **Reversal.** Low: the exported surface is unchanged, and the engine
+  can be swapped again against the generators.

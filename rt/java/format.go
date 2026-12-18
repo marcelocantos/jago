@@ -242,7 +242,7 @@ func (st *fstate) justify(sp *fspec, s string) {
 		*st.bp = append(b, s...)
 		return
 	}
-	checkFormatSize(len(b), jlen(s), pad)
+	checkFormatSize(len(b), jlen(s), pad, sp.flags&ffLeft != 0)
 	if sp.flags&ffLeft != 0 {
 		b = append(b, s...)
 		b = appendSpaces(b, pad)
@@ -266,13 +266,13 @@ func appendSpaces(b []byte, n int) []byte {
 // limit is its heap; this is a fixed limit of a quarter of a gigabyte of
 // output. Past the array limit the JVM names one of two messages, and what
 // was measured is that it names "Required length exceeds implementation
-// limit" when the argument's text (n units) is at least two longer than
-// what the output already holds, and "Requested array size exceeds VM
-// limit" otherwise.
-func checkFormatSize(have, n, pad int) {
+// limit" when the padding goes in front and the argument's text (n units)
+// is at least two longer than what the output already holds, and
+// "Requested array size exceeds VM limit" otherwise.
+func checkFormatSize(have, n, pad int, left bool) {
 	if have+n+pad > 1<<28 {
 		if have+n+pad >= 1<<31-8 {
-			if n >= have+2 {
+			if !left && n >= have+2 {
 				panic(NewOutOfMemoryError("Required length exceeds implementation limit"))
 			}
 			panic(NewOutOfMemoryError("Requested array size exceeds VM limit"))

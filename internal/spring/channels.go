@@ -71,8 +71,9 @@ type registrationChannels struct {
 	dynamic     []DynamicRegistration
 	external    []string
 	contextPath string
-	// errorMapped are the classes that map the error path.
-	errorMapped map[string]bool
+	// errorMapped is, by class, mapsErrorPath when the class maps the
+	// error path, or why a mapping of it could not be resolved.
+	errorMapped map[string]string
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -772,26 +773,56 @@ func (c *registrationChannels) errorControllerGap(class string) string {
 	if d.Set && d.Value != "" {
 		errorPath = d.Value
 	}
-	// BasicErrorController's own mapping, ${server.error.path:${error.path:/error}},
-	// follows the error path when server.error.path is set, and when it
-	// is not, only if error.path is not set either.
-	placeholder := d.Set
-	if !placeholder {
-		legacy := c.ix.Property("error.path")
-		placeholder = legacy.Decided && !legacy.Set
-	}
+	// A mapping written with placeholders, as BasicErrorController's own
+	// ${server.error.path:${error.path:/error}}, is resolved against the
+	// reference configuration the way Spring resolves it, and counts only
+	// where it lands on the error path.
 	if c.errorMapped == nil {
-		c.errorMapped = map[string]bool{}
+		c.errorMapped = map[string]string{}
 		for _, op := range c.ix.Operations() {
-			if op.Kind == "http" && (op.Path == errorPath || placeholder && strings.HasPrefix(op.Path, "${"+errorPathProperty)) {
-				c.errorMapped[op.Class] = true
+			if op.Kind != "http" {
+				continue
+			}
+			path, why := c.resolvedMapping(op.Path)
+			switch {
+			case why != "":
+				if c.errorMapped[op.Class] == "" {
+					c.errorMapped[op.Class] = why
+				}
+			case path == errorPath:
+				c.errorMapped[op.Class] = mapsErrorPath
 			}
 		}
 	}
-	if c.errorMapped[class] {
+	switch why := c.errorMapped[class]; why {
+	case mapsErrorPath:
 		return ""
+	case "":
+		return "implements ErrorController and maps no " + errorPath + " handler (the error path): what a failing request answers is not modeled"
+	default:
+		return "implements ErrorController, and whether it maps the error path " + errorPath + " is not decided: " + why
 	}
-	return "implements ErrorController and maps no " + errorPath + " handler (the error path): what a failing request answers is not modeled"
+}
+
+// mapsErrorPath marks, in errorMapped, a class that maps the error path.
+const mapsErrorPath = "\x00maps"
+
+// resolvedMapping is a request mapping's path with its placeholders
+// resolved, as Spring resolves them before registering it. The operation
+// scan writes "${...}" with a leading slash, which Spring adds only when
+// the resolved path has none.
+func (c *registrationChannels) resolvedMapping(path string) (string, string) {
+	if !strings.Contains(path, "${") {
+		return path, ""
+	}
+	d := c.ix.ResolvePlaceholders(strings.TrimPrefix(path, "/"))
+	if !d.Decided {
+		return "", d.Why
+	}
+	if !strings.HasPrefix(d.Value, "/") {
+		return "/" + d.Value, ""
+	}
+	return d.Value, ""
 }
 
 const errorPathProperty = "server.error.path"

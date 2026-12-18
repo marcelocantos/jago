@@ -198,7 +198,11 @@ computation over the JDK packs (rt/java keeps Java's semantics,
 including `HashMap` iteration order, so no Go map order leaks in);
 `Workflow.newActivityStub` with `ActivityOptions` (task queue,
 start-to-close timeout, retry options with a maximum attempt count);
-`Workflow.currentTimeMillis` → `workflow.Now`; `Workflow.getInfo` (the
+`Workflow.currentTimeMillis` → `workflow.Now` (input `time`: on both
+SDKs the first workflow task's start as the history records it, and
+replaying a JVM history through the Go workflow computes the JVM's
+value; the run-dependent result keeps that case out of the history
+comparison); `Workflow.getInfo` (the
 namespace, workflow id, run ids, type, task queue and attempt);
 `Workflow.getLogger`, replay-aware as the Java SDK's
 `ReplayAwareLogger` is: silent while the workflow replays, asked of the
@@ -220,6 +224,25 @@ holds a timer, nor the JVM a Go one, so `Workflow.sleep` and
 this needs a Go SDK that takes a timer id, or rewriting timer ids in an
 interceptor; neither is done.
 
+**The rule: provenance.** A value workflow code reads must come from
+the workflow's history: its arguments, its activities' results and
+what `Workflow` reports, constants, and the objects it allocates and
+computes from these. Every other source differs between a run and its
+replay, and is refused: the clocks and randomness; the process's
+environment (`System`, `Runtime`, the default locale, zone and
+charset); identity (an identity hash, so the default `hashCode` and
+`toString`, and `Enum.hashCode`, which the JDK takes from identity: a
+`HashMap` keyed by an enum iterates in a different order in each
+process); state shared beyond the execution (statics that are not
+constants, Spring beans); I/O; and other threads. The lists below are
+that rule spelt out member by member. Implicit uses the closure cannot
+see (string concatenation's `toString`, a `HashMap`'s internal
+hashing) are caught at run time: rt/java's identity hash panics by
+name on a workflow's thread, failing the workflow task, never
+replaying differently (`TestWorkflowThreadRefusesNondeterminism`, and
+`TestWorkflowFromGoMatchesJVM` replaying a workflow that hashes an
+identity key).
+
 **Refused by name** at the place, when reached from a workflow method
 (`internal/closure/workflow.go`, `TestTryTemporalWorkflowDeterminism`
 with one case per rule, each seeded out and caught):
@@ -229,13 +252,18 @@ with one case per rule, each seeded out and caught):
   `Future`, locks, latches and semaphores, blocking queues; the `now()`
   of every `java.time` type, `Clock.system*`, `ZoneId.systemDefault`;
   `SecureRandom`, `UUID.randomUUID`, `System.identityHashCode`;
+  `Object.hashCode`, `Object.toString` and `Enum.hashCode` (identity),
+  also where a class inherits them: a kept class's member inherited
+  from a JDK type resolves to that type's model entry and its mark;
 - the platform list in the profile, modelled or not: the packages
   `java.io`, `java.nio`, `java.net`, `java.sql`, `javax.sql`,
-  `java.rmi`, `javax.net` and `java.lang.management`; `System` (but
+  `java.rmi`, `javax.net` and `java.lang.management` (but
+  `java.nio.charset`: charsets are values); `System` (but
   `arraycopy`), `Runtime`, processes, `Timer`, `Random`,
   `SplittableRandom`, `ThreadLocalRandom`, `Calendar`, `TimeZone`;
   `Math.random`, `new Date()`, `TimeUnit.sleep`, and the system-property
   readers `Integer.getInteger`, `Long.getLong` and `Boolean.getBoolean`;
+  `Locale.getDefault` and `Charset.defaultCharset`;
 - the Temporal workflow API jago does not model, each with its reason
   (🎯T41, `workflowTemporal`): `Async`, `Promise`; child and external
   workflow stubs; search attributes and memos; `Workflow.await`;
@@ -254,6 +282,14 @@ with one case per rule, each seeded out and caught):
   state, which workflow code reaches only through activity stubs;
 - `synchronized` blocks and methods, and writes to static fields
   outside the class initialiser;
+- reads of static fields, except a `static final` primitive or
+  `String` (set once by a class initialiser, which the profile walks for
+  a kept class), an enum constant, the compiler's synthetic statics
+  (enum switch maps, an enum's values, the assertion flag), a `static
+  final` slf4j `Logger` (it decides nothing; `Workflow.getLogger`'s is
+  replay-aware) and a JDK constant. An activity or a bean may change a
+  static, or the contents of a `static final` collection, between a run
+  and its replay;
 - a workflow class Spring would not leave plain: the starter makes each
   execution's instance with `createBean`, so a constructor with
   parameters, an injection or lifecycle annotation on a field or

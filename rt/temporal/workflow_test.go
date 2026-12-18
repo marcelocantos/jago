@@ -77,6 +77,9 @@ var flowLog = GetLoggerClass(flowClass)
 // called.
 func flowBody(th *java.Thread, value string) string {
 	flowLog.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
+	if value == "time" {
+		return strconv.FormatInt(CurrentTimeMillis(th), 10)
+	}
 	if value == "info" {
 		i := GetInfo(th)
 		return i.GetNamespace() + "|" + i.GetWorkflowId() + "|" + i.GetWorkflowType() + "|" + i.GetTaskQueue() +
@@ -105,7 +108,9 @@ func flow(body func(th *java.Thread, value string) string) func(ctx workflow.Con
 // Seeded faults in the Go workflow are each caught by the comparison.
 func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	cp := fixtureClasspath(t)
-	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info"}
+	// "time" returns Workflow.currentTimeMillis, which differs between
+	// runs, so its history is not compared; it is held below instead.
+	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info", "time"}
 	// FlowImpl's replay-aware logger writes here: once per Go execution,
 	// never while the replayer replays.
 	logs := &syncBuffer{}
@@ -167,6 +172,9 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 				t.Fatalf("%s run %d: no history: %v", in, k, r.err)
 			}
 		}
+		if in == "time" {
+			continue
+		}
 		if cand.result != ref.result {
 			t.Errorf("%s: result Go %q, JVM %q", in, cand.result, ref.result)
 		}
@@ -221,6 +229,54 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 			}
 		}
 	}
+	// An identity hash on the workflow's thread (a HashMap keyed by a
+	// plain Object, whose iteration order differs between processes)
+	// fails the workflow task by name, never replays differently.
+	if err := replay("identity", base[0][0].history, func(th *java.Thread, value string) string {
+		m := java.NewHashMap()
+		m.Put(java.NewObject(), "a")
+		return flowBody(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "identity hash") {
+		t.Errorf("a workflow hashing an identity key: replay error %v, want the identity hash named", err)
+	} else {
+		t.Logf("identity hash on the workflow thread named: %.160s", err)
+	}
+
+	// Workflow.currentTimeMillis is the workflow clock: on the JVM and on
+	// Go, the time the first workflow task started, as the history
+	// records it; and replaying a JVM history through the Go workflow
+	// computes the JVM's value. A Go workflow that read the wall clock
+	// (the seed) computes another on replay.
+	clock := indexOf(inputs, "time")
+	for k, r := range base[clock] {
+		if want := firstTaskStartedMillis(t, r.history); r.result != want {
+			t.Errorf("time, run %d: Workflow.currentTimeMillis returned %q, want the first workflow task's start %q", k, r.result, want)
+		}
+	}
+	replayed := func(h temporaltest.Run, body func(th *java.Thread, value string) string) string {
+		var got string
+		if err := replay("time", h, func(th *java.Thread, value string) string {
+			got = body(th, value)
+			return got
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	for k := range 2 {
+		if got := replayed(base[clock][k].history, flowBody); got != base[clock][k].result {
+			t.Errorf("time: replaying JVM run %d, the Go workflow computed %q, the JVM %q", k, got, base[clock][k].result)
+		}
+	}
+	time.Sleep(2 * time.Millisecond)
+	if got := replayed(base[clock][0].history, func(th *java.Thread, value string) string {
+		return strconv.FormatInt(time.Now().UnixMilli(), 10)
+	}); got == base[clock][0].result {
+		t.Errorf("seed: a Go workflow reading the wall clock replays the JVM's value, so the clock check is blind")
+	} else {
+		t.Logf("seed with the wall clock caught: replay computed %s, the JVM %s", got, base[clock][0].result)
+	}
+
 	// The replay-aware logger: each Go execution logged its line once,
 	// and the replays above logged none; a plain logger, the control,
 	// logs again on replay.
@@ -326,6 +382,22 @@ func recordWorkflow(cp, id, input string, goes bool, seed workflowSeed) (string,
 	}
 	history, err := server.History(ctx, "default", id)
 	return result, history, err
+}
+
+// firstTaskStartedMillis is the epoch millisecond at which a run's
+// first workflow task started, as its history records it.
+func firstTaskStartedMillis(t *testing.T, h temporaltest.Run) string {
+	for _, ev := range h.Events {
+		if ev["eventType"] == "EVENT_TYPE_WORKFLOW_TASK_STARTED" {
+			at, err := time.Parse(time.RFC3339Nano, ev["eventTime"].(string))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return strconv.FormatInt(at.UnixMilli(), 10)
+		}
+	}
+	t.Fatal("no workflow task started")
+	return ""
 }
 
 // syncBuffer is a bytes.Buffer the workers' goroutines write at once.

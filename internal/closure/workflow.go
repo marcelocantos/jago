@@ -72,6 +72,7 @@ var (
 	workflowPlatformPackages = map[string]string{
 		"java/io/":              "I/O",
 		"java/nio/":             "I/O",
+		"java/nio/charset/":     "", // charsets are values; Charset.defaultCharset is refused by name
 		"java/net/":             "network I/O",
 		"java/sql/":             "database I/O",
 		"javax/sql/":            "database I/O",
@@ -95,13 +96,16 @@ var (
 	}
 	workflowPlatformMembers = map[string]string{
 		"java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": "",
-		"java/lang/Math.random()D":                                            "randomness the history does not hold",
-		"java/lang/StrictMath.random()D":                                      "randomness the history does not hold",
-		"java/util/Date.<init>()V":                                            "the system clock",
-		"java/util/concurrent/TimeUnit.sleep(J)V":                             "a wall-clock wait",
-		"java/lang/Integer.getInteger(Ljava/lang/String;)Ljava/lang/Integer;": "a system property",
-		"java/lang/Long.getLong(Ljava/lang/String;)Ljava/lang/Long;":          "a system property",
-		"java/lang/Boolean.getBoolean(Ljava/lang/String;)Z":                   "a system property",
+		"java/lang/Math.random()D":                                                   "randomness the history does not hold",
+		"java/lang/StrictMath.random()D":                                             "randomness the history does not hold",
+		"java/util/Date.<init>()V":                                                   "the system clock",
+		"java/util/concurrent/TimeUnit.sleep(J)V":                                    "a wall-clock wait",
+		"java/lang/Integer.getInteger(Ljava/lang/String;)Ljava/lang/Integer;":        "a system property",
+		"java/lang/Long.getLong(Ljava/lang/String;)Ljava/lang/Long;":                 "a system property",
+		"java/lang/Boolean.getBoolean(Ljava/lang/String;)Z":                          "a system property",
+		"java/util/Locale.getDefault()Ljava/util/Locale;":                            "the process's default locale",
+		"java/util/Locale.getDefault(Ljava/util/Locale$Category;)Ljava/util/Locale;": "the process's default locale",
+		"java/nio/charset/Charset.defaultCharset()Ljava/nio/charset/Charset;":        "the process's default charset",
 	}
 )
 
@@ -117,12 +121,14 @@ func workflowPlatform(owner, name, desc string) string {
 	if why, ok := workflowPlatformTypes[owner]; ok {
 		return why
 	}
-	for p, why := range workflowPlatformPackages {
-		if strings.HasPrefix(owner, p) {
-			return why
+	// The longest package prefix decides: java/nio/charset is not I/O.
+	best, why := "", ""
+	for p, w := range workflowPlatformPackages {
+		if strings.HasPrefix(owner, p) && len(p) > len(best) {
+			best, why = p, w
 		}
 	}
-	return ""
+	return why
 }
 
 // workflowHandlers are the handler annotations of a workflow interface
@@ -182,9 +188,9 @@ func workflowTemporalRefusal(owner, name string) string {
 }
 
 // workflowRef refuses the instructions the profile marks: a
-// synchronized block, and a static field write outside the class
-// initialiser (state shared between executions, which a replay does not
-// restore). It reports true when r needs no further walking.
+// synchronized block, a static field write outside the class
+// initialiser, and a static field read that is not a constant (state
+// shared between executions, which a replay does not restore). It reports true when r needs no further walking.
 func (w *walker) workflowRef(class string, m *classfile.Member, r *classfile.Ref, at sweep.Where) bool {
 	switch {
 	case r.Op == classfile.OpMonitorenter:
@@ -192,8 +198,63 @@ func (w *walker) workflowRef(class string, m *classfile.Member, r *classfile.Ref
 		return true
 	case r.Op == classfile.OpPutstatic && m.Name != "<clinit>":
 		w.blockWorkflow(fmt.Sprintf("write to static field %s.%s in workflow code: state outlives the execution, and a replay does not restore it", r.Member.Owner, r.Member.Name), at)
+	case r.Op == classfile.OpGetstatic:
+		if why := w.a.workflowStaticRead(r.Member.Owner, r.Member.Name, r.Member.Descriptor); why != "" {
+			w.blockWorkflow(fmt.Sprintf("read of static field %s.%s in workflow code: %s, and %s", r.Member.Owner, r.Member.Name, why, replayNote), at)
+		}
 	}
 	return false
+}
+
+// workflowStaticRead is why workflow code may not read a static field,
+// or "". A static is shared by every execution in the process, and by
+// activities and beans, which may change it between a run and its
+// replay. Allowed are the values a replay reads as the run did: a static
+// final primitive or String (set once, by a class initialiser the
+// profile walks for a kept class); an enum constant; the compiler's
+// synthetic statics (enum switch maps, an enum's value array, the
+// assertion flag); and a static final slf4j Logger, which carries no
+// decision (Workflow.getLogger's is replay-aware). A JDK static is a
+// platform constant; the platform lists refuse System and the like by
+// type.
+func (a *Analysis) workflowStaticRead(owner, name, desc string) string {
+	if classfile.IsPlatformType(owner) {
+		return ""
+	}
+	f := a.staticField(owner, name, desc, map[string]bool{})
+	if f == nil {
+		return "its declaration is not in the jar, so it cannot be shown to be a constant"
+	}
+	const staticFinal = classfile.AccStatic | classfile.AccFinal
+	if f.Access&staticFinal == staticFinal {
+		switch {
+		case f.Access&(classfile.AccEnum|classfile.AccSynthetic) != 0,
+			len(desc) == 1, desc == "Ljava/lang/String;", desc == "Lorg/slf4j/Logger;":
+			return ""
+		}
+	}
+	return "state shared with other executions, activities and beans"
+}
+
+// staticField is the field a getstatic of owner.name resolves to: the
+// owner's own, else a supertype's.
+func (a *Analysis) staticField(owner, name, desc string, seen map[string]bool) *classfile.Member {
+	e := a.App.Classes[owner]
+	if e == nil || seen[owner] {
+		return nil
+	}
+	seen[owner] = true
+	for _, f := range e.Class.Fields {
+		if f.Name == name && f.Descriptor == desc {
+			return f
+		}
+	}
+	for _, s := range append([]string{e.Class.Super}, e.Class.Interfaces...) {
+		if f := a.staticField(s, name, desc, seen); f != nil {
+			return f
+		}
+	}
+	return nil
 }
 
 // workflowMethod refuses a synchronized method reached by workflow code.

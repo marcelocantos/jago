@@ -71,6 +71,27 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 		}, want: "synchronized method example/work/FlowImpl.run"},
 		{name: "a static write", edit: flow("static int runs;", "runs++;"),
 			want: "write to static field example/work/FlowImpl.runs"},
+		// Values that differ between executions and reach the workflow
+		// by an implicit path (🎯T39 review): identity, shared statics.
+		{name: "an identity toString", edit: flow("", "value += new Object().toString();"),
+			want: "java/lang/Object.toString()Ljava/lang/String; in workflow code"},
+		{name: "an identity hashCode", edit: flow("", "value += new Object().hashCode();"),
+			want: "java/lang/Object.hashCode()I in workflow code"},
+		{name: "an enum's hashCode", edit: flow("enum Mode { A }", "value += Mode.A.hashCode();"),
+			want: "java/lang/Enum.hashCode()I in workflow code"},
+		{name: "a static an activity sets", edit: func(s map[string]string) {
+			s["example/work/TasksImpl.java"] = strings.Replace(s["example/work/TasksImpl.java"],
+				`public String greet(String value) { return`, "public static String last = \"\";\n  public String greet(String value) { last = value; return", 1)
+			flow("", "value += TasksImpl.last;")(s)
+		}, want: "read of static field example/work/TasksImpl.last in workflow code"},
+		{name: "the default locale", edit: flow("", "value += java.util.Locale.getDefault();"),
+			want: "java/util/Locale.getDefault()Ljava/util/Locale; in workflow code: the process's default locale"},
+		{name: "a static final collection", edit: flow("static final java.util.List<String> SEEN = new java.util.ArrayList<>();", "value += SEEN.size();"),
+			want: "read of static field example/work/FlowImpl.SEEN in workflow code"},
+		{name: "constant statics, enum constants and an enum switch convert", edit: flow(
+			"static final int LIMIT = Integer.parseInt(\"3\"); static final String NAME = \"n\" + LIMIT; enum Mode { A, B }",
+			"Mode m = value.isEmpty() ? Mode.A : Mode.B; switch (m) { case A: value += NAME; break; default: value += LIMIT; }\n"+
+				"value = new String(value.getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.charset.StandardCharsets.UTF_8);")},
 		{name: "I/O", edit: flow("", "value += new java.io.File(value).exists();"),
 			want: "java/io/File"},
 		{name: "a Spring bean", edit: flow("@org.springframework.beans.factory.annotation.Autowired io.temporal.client.WorkflowClient client;", ""),

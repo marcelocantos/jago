@@ -260,6 +260,62 @@ func firstDivergence(want, got []byte) (line int, op, w, g string, ok bool) {
 	}
 }
 
+// opBlocks splits a trace into its operations: a block is an operation's
+// "#n ..." line and the lines under it, keyed by the "#n" prefix.
+func opBlocks(b []byte) (order []string, blocks map[string][]string) {
+	blocks = map[string][]string{}
+	key := ""
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	sc.Buffer(make([]byte, 1<<20), 1<<26)
+	for sc.Scan() {
+		line := sc.Text()
+		if strings.HasPrefix(line, "#") {
+			key = line
+			if i := strings.IndexByte(line, ' '); i > 0 {
+				key = line[:i]
+			}
+			order = append(order, key)
+		}
+		blocks[key] = append(blocks[key], line)
+	}
+	return order, blocks
+}
+
+// allDivergences lists every operation whose lines differ from the JVM's,
+// for JAGO_GEN_ALL: the first divergence of a seed hides the ones after
+// it, and a count of them is what says whether a change made matters
+// better or worse.
+func allDivergences(want, got []byte) (differ []string, total int) {
+	order, wb := opBlocks(want)
+	_, gb := opBlocks(got)
+	total = len(order)
+	for _, k := range order {
+		w, g := wb[k], gb[k]
+		bad := len(w) != len(g)
+		for i := 0; !bad && i < len(w); i++ {
+			bad = w[i] != g[i]
+		}
+		if !bad {
+			continue
+		}
+		show := func(l []string) string {
+			if len(l) == 0 {
+				return "<missing>"
+			}
+			return strings.Join(l, " / ")
+		}
+		differ = append(differ, fmt.Sprintf("%s ; jvm: %s ; go: %s", w[0], trunc(show(w[1:]), 300), trunc(show(g[min(1, len(g)):]), 300)))
+	}
+	return differ, total
+}
+
+func trunc(s string, n int) string {
+	if len(s) > n {
+		return s[:n] + "..."
+	}
+	return s
+}
+
 func TestGenerators(t *testing.T) {
 	families := genFamilyNames(t)
 	if len(families) == 0 {
@@ -328,6 +384,14 @@ func TestGenerators(t *testing.T) {
 						continue
 					}
 					t.Errorf("seed %s: still running after %v; where it was:\n%s", s.seed, genSeedTimeout, appFrames(stderr.String()))
+					continue
+				}
+				if os.Getenv("JAGO_GEN_ALL") != "" {
+					differ, total := allDivergences(want, stdout.Bytes())
+					t.Logf("seed %s: %d of %d operations differ from the JVM's", s.seed, len(differ), total)
+					for _, d := range differ {
+						t.Logf("seed %s: differs: %s", s.seed, d)
+					}
 					continue
 				}
 				if n, op, w, g, bad := firstDivergence(want, stdout.Bytes()); bad {

@@ -90,11 +90,33 @@ func (m *rxMachine) resetRegs() {
 	for i := 0; i < p.capEnd+p.ngroups+1; i++ {
 		m.regs[i] = -1
 	}
+	for g := 0; g <= p.ngroups; g++ {
+		m.regs[p.freezeBase+g] = 0
+	}
 	for k := 0; k < p.nloops; k++ {
 		m.regs[p.loopBase+2*k] = 0
 		m.regs[p.loopBase+2*k+1] = -1
 	}
 	m.stack = m.stack[:0]
+}
+
+// detCapture records the last iteration (start to end) of a counted loop
+// over a capture group, count iterations in all. The JVM freezes such a
+// group once a loop over it has taken more than its minimum: when an outer
+// loop runs the inner one again, its later iterations no longer reach the
+// group, which keeps what the first such run left (nested groups are not
+// frozen). Backtracking unsets the freeze like any capture.
+func (m *rxMachine) detCapture(in *rxInst, count, start, end int32) {
+	g := int(in.n)
+	fr := m.prog.freezeBase + g
+	if m.regs[fr] != 0 {
+		return
+	}
+	m.setReg(2*g, start)
+	m.setReg(2*g+1, end)
+	if count > in.min && in.mode != modeLazy {
+		m.setReg(fr, 1)
+	}
 }
 
 func (m *rxMachine) setReg(i int, v int32) {
@@ -107,6 +129,20 @@ func (m *rxMachine) setReg(i int, v int32) {
 // around, an atomic group or a possessive loop captured is not unset if
 // the rest of the pattern later fails (the JVM leaves it set).
 func (m *rxMachine) cut(base int) { m.stack = m.stack[:base] }
+
+// cutScope is cut for a nested run (look-around, atomic group, possessive
+// iteration): captures leak as with cut, but a freeze set inside the run
+// is dropped, since the JVM does not carry it past the run.
+func (m *rxMachine) cutScope(base int) {
+	if fb, n := m.prog.freezeBase, m.prog.ngroups+1; m.prog.hasFreeze {
+		for i := len(m.stack) - 1; i >= base; i-- {
+			if e := m.stack[i]; e.kind == eRestore && int(e.a) >= fb && int(e.a) < fb+n {
+				m.regs[e.a] = e.b
+			}
+		}
+	}
+	m.stack = m.stack[:base]
+}
 
 // unwind undoes everything above base.
 func (m *rxMachine) unwind(base int) {
@@ -145,9 +181,11 @@ func (m *rxMachine) wordAt(cp rune, pos int, ucc bool) bool {
 	if !rxMarkNsP(cp) {
 		return false
 	}
+	// The scan back reads single UTF-16 units: a supplementary letter before
+	// the mark is two surrogates, neither a letter, so it does not count.
 	for p := pos; p > m.from; {
-		c, w := m.cpBefore(p)
-		p -= w
+		p--
+		c := rune(m.text[p])
 		if rxLetterP(c) || rxDigitP(c) {
 			return true
 		}
@@ -538,7 +576,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 				}
 				_, matched = m.run(pc+1, pos, -1)
 			} else {
-				if m.prog.cpBehind {
+				if in.cpMode {
 					matched = m.lookBehindCP(in, pc, pos)
 				} else {
 					lo := int(int32(pos) - in.max) // 32-bit, as the study counted it
@@ -552,7 +590,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 			}
 			if in.neg {
 				if matched {
-					m.cut(b0)
+					m.cutScope(b0)
 					fail = true
 					break
 				}
@@ -561,7 +599,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 					fail = true
 					break
 				}
-				m.cut(b0)
+				m.cutScope(b0)
 			}
 			pos = startPos
 			pc = int(in.a)
@@ -605,8 +643,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 				m.stack = append(m.stack, rxEntry{kind: eDetG, pc: int32(pc), pos: int32(p), a: count, b: int32(auxBase)})
 			}
 			if in.n > 0 && count > 0 {
-				m.setReg(2*int(in.n), m.aux[auxBase+int(count)-1])
-				m.setReg(2*int(in.n)+1, int32(p))
+				m.detCapture(in, count, m.aux[auxBase+int(count)-1], int32(p))
 			}
 			pos = p
 			pc = int(in.a)
@@ -619,7 +656,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 				if !ok {
 					break
 				}
-				m.cut(b0)
+				m.cutScope(b0)
 				count++
 				if end == p { // an empty iteration: the rest would repeat it
 					if count < in.min {
@@ -646,7 +683,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 				fail = true
 				break
 			}
-			m.cut(b0)
+			m.cutScope(b0)
 			pos = end
 			pc = int(in.a)
 		}
@@ -705,8 +742,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 					m.stack = append(m.stack, rxEntry{kind: eDetG, pc: e.pc, pos: p, a: c, b: e.b})
 				}
 				if ri.n > 0 && c > 0 {
-					m.setReg(2*int(ri.n), m.aux[int(e.b)+int(c)-1])
-					m.setReg(2*int(ri.n)+1, p)
+					m.detCapture(ri, c, m.aux[int(e.b)+int(c)-1], p)
 				}
 				pc, pos = int(ri.a), int(p)
 				resumed = true
@@ -727,8 +763,7 @@ func (m *rxMachine) run(pc int, pos int, mustEnd int) (int, bool) {
 					m.stack = append(m.stack, rxEntry{kind: eDetL, pc: e.pc, pos: int32(end), a: e.a + 1})
 				}
 				if ri.n > 0 {
-					m.setReg(2*int(ri.n), e.pos)
-					m.setReg(2*int(ri.n)+1, int32(end))
+					m.detCapture(ri, e.a+1, e.pos, int32(end))
 				}
 				pc, pos = int(ri.a), end
 				resumed = true
@@ -766,7 +801,7 @@ func (m *rxMachine) attempt(start int) (int, bool) {
 // study's lengths count code points there, and a maximum that wrapped
 // negative reaches forward instead: the JVM measures it over the text after
 // pos, so a wrapped maximum of -n reaches back as far as n code points span
-// ahead (and the wrap to the minimum int reaches nowhere).
+// ahead (and the wrap to the minimum int reaches nowhere, except from the region's start).
 func (m *rxMachine) lookBehindCP(in *rxInst, pc, pos int) bool {
 	back := func(p int, n int64) int { // p moved back n code points, not past from
 		for ; n > 0 && p > m.from; n-- {
@@ -786,7 +821,12 @@ func (m *rxMachine) lookBehindCP(in *rxInst, pc, pos int) bool {
 	case mx == 0:
 		lo = pos
 	case mx == math.MinInt32:
-		return false
+		// The count it reaches back by is the text behind, negated: only at
+		// the start of the region is there nothing to overshoot.
+		if pos > m.from {
+			return false
+		}
+		lo = pos
 	default:
 		q, n := pos, int64(-mx)
 		for ; n > 0 && q < len(m.text); n-- {
@@ -800,11 +840,8 @@ func (m *rxMachine) lookBehindCP(in *rxInst, pc, pos int) bool {
 		}
 	}
 	j := pos
-	for n := in.min; n > 0; n-- {
-		if j <= m.from {
-			return false
-		}
-		j = back(j, 1)
+	for n := in.min; n > 0 && j > m.from; n-- {
+		j = back(j, 1) // with fewer than min code points behind, it starts at the region's start
 	}
 	for j >= lo {
 		if _, ok := m.run(pc+1, j, pos); ok {

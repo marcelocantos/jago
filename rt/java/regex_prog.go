@@ -38,6 +38,7 @@ type rxInst struct {
 	fold   int8
 	neg    bool
 	behind bool
+	cpMode bool // a look-behind that counts code points
 	atom   rxOp // for opRepAtom: opChar, opCharFold, opDot or opSet
 	n      int32
 	a, b   int32
@@ -50,18 +51,20 @@ type rxInst struct {
 }
 
 type rxProg struct {
-	insts    []rxInst
-	ngroups  int
-	nloops   int
-	capEnd   int // regs[0:capEnd] are the capture positions
-	tmpBase  int
-	loopBase int
-	nregs    int
-	anchored bool  // starts with ^ or \A: a search makes one attempt, at its start
-	minLen   int32 // the least a match can take: a search stops that far from the end
-	first    *rxFirst
-	nmemo    int  // loops that remember the states they failed from
-	cpBehind bool // the pattern text holds a surrogate: look-behind counts code points
+	insts      []rxInst
+	ngroups    int
+	nloops     int
+	capEnd     int // regs[0:capEnd] are the capture positions
+	tmpBase    int
+	loopBase   int
+	freezeBase int // one register per group: set once a loop over the group has frozen it
+	nregs      int
+	hasFreeze  bool  // some counted loop over a capture group can freeze it
+	anchored   bool  // starts with ^ or \A: a search makes one attempt, at its start
+	minLen     int32 // the least a match can take: a search stops that far from the end
+	first      *rxFirst
+	nmemo      int  // loops that remember the states they failed from
+	cpBehind   bool // the pattern text holds a surrogate: look-behind counts code points
 }
 
 // rxInfo is what a subtree's study reports about its length.
@@ -226,6 +229,7 @@ func rxStudyCurly(n *rxNode, in *rxInfo, check bool) {
 type rxCompiler struct {
 	insts  []rxInst
 	nloops int
+	freeze bool
 	nest   int  // how many look-arounds, atomic groups and loops enclose what is generated
 	memo   bool // loops at nest 0 may remember the states they failed from
 	nmemo  int
@@ -245,7 +249,7 @@ func rxCompile(root *rxNode, ngroups int) *rxProg {
 	for i := range c.insts {
 		rxAtomTable(&c.insts[i])
 	}
-	p := &rxProg{insts: c.insts, ngroups: ngroups, nloops: c.nloops, nmemo: c.nmemo}
+	p := &rxProg{insts: c.insts, ngroups: ngroups, nloops: c.nloops, nmemo: c.nmemo, hasFreeze: c.freeze}
 	p.anchored = rxStartsAnchored(root)
 	var study rxInfo
 	study.reset()
@@ -255,7 +259,8 @@ func rxCompile(root *rxNode, ngroups int) *rxProg {
 	p.capEnd = 2 * (ngroups + 1)
 	p.tmpBase = p.capEnd
 	p.loopBase = p.tmpBase + ngroups + 1
-	p.nregs = p.loopBase + 2*c.nloops
+	p.freezeBase = p.loopBase + 2*c.nloops
+	p.nregs = p.freezeBase + ngroups + 1
 	return p
 }
 
@@ -308,7 +313,7 @@ func (c *rxCompiler) gen(n *rxNode) {
 		if n.behind {
 			rxStudy(n.kids[0], &in)
 		}
-		at := c.emit(rxInst{op: opLook, neg: n.neg, behind: n.behind, min: in.min, max: in.max})
+		at := c.emit(rxInst{op: opLook, neg: n.neg, behind: n.behind, cpMode: n.cpMode, min: in.min, max: in.max})
 		c.nest++
 		c.gen(n.kids[0])
 		c.nest--
@@ -359,17 +364,25 @@ func (c *rxCompiler) genRepeat(n *rxNode) {
 		if in.det && in.maxValid && in.min == 0 && in.max == 0 && n.min == 0 {
 			// A group loop whose body has fixed length 0 never captures:
 			// the body is tried once, for what it leaks, and the loop is done.
-			if n.mode == modeGreedy {
-				inner := body
-				if inner.kind == rxGroupK {
-					inner = inner.kids[0]
-				}
-				at := c.emit(rxInst{op: opAtomic, neg: true})
-				c.nest++
-				c.gen(inner)
-				c.nest--
-				c.emit(rxInst{op: opSubEnd})
-				c.insts[at].a = c.pc()
+			// A lazy one tries the rest first and the body only when
+			// that fails, again for what it leaks, then the rest again.
+			inner := body
+			if inner.kind == rxGroupK {
+				inner = inner.kids[0]
+			}
+			sp := -1
+			if n.mode == modeLazy {
+				sp = c.emit(rxInst{op: opSplit})
+			}
+			bodyAt := c.pc()
+			at := c.emit(rxInst{op: opAtomic, neg: true})
+			c.nest++
+			c.gen(inner)
+			c.nest--
+			c.emit(rxInst{op: opSubEnd})
+			c.insts[at].a = c.pc()
+			if sp >= 0 {
+				c.insts[sp].a, c.insts[sp].b = c.pc(), bodyAt
 			}
 			return
 		}
@@ -385,6 +398,9 @@ func (c *rxCompiler) genRepeat(n *rxNode) {
 			inner, own := body, int32(0)
 			if body.kind == rxGroupK {
 				inner, own = body.kids[0], int32(body.n)
+			}
+			if own > 0 && n.min != n.max {
+				c.freeze = true
 			}
 			at := c.emit(rxInst{op: opDetLoop, n: own, min: n.min, max: n.max, mode: int8(n.mode)})
 			c.nest++

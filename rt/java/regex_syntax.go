@@ -66,6 +66,7 @@ type rxNode struct {
 	flags  int32
 	neg    bool
 	behind bool
+	cpMode bool // a look-behind that counts code points (see lookBehindCP)
 	single bool // a repetition of one character-width atom (not a group)
 }
 
@@ -397,6 +398,7 @@ func (p *rxParser) group() *rxNode {
 	var kind rxKind
 	var neg, behind bool
 	gnum := 0
+	start := p.cursor
 	p.skipComments()
 	if p.at(p.cursor) == '?' && p.more() {
 		p.cursor++
@@ -460,13 +462,24 @@ func (p *rxParser) group() *rxNode {
 	case capture:
 		return &rxNode{kind: rxGroupK, n: gnum, kids: []*rxNode{body}}
 	case kind == rxLookK:
-		return &rxNode{kind: rxLookK, neg: neg, behind: behind, kids: []*rxNode{body}}
+		n := &rxNode{kind: rxLookK, neg: neg, behind: behind, kids: []*rxNode{body}}
+		// The JVM measures a look-behind in code points when the pattern's
+		// own text holds a surrogate or a supplementary character anywhere
+		// from the look-behind to the end of the pattern (not before it, and
+		// not in an escape).
+		for _, c := range p.cps[start:] {
+			if c >= 0x10000 || (c >= 0xD800 && c <= 0xDFFF) {
+				n.cpMode = true
+				break
+			}
+		}
+		return n
 	case kind == rxAtomicK:
 		return &rxNode{kind: rxAtomicK, kids: []*rxNode{body}}
 	}
 	// A non-capturing group: its body, wrapped so that a quantifier
 	// applies to all of it.
-	if rxCurlyBody(body) || body.kind == rxCatK {
+	if rxCurlyBody(body) || body.kind == rxCatK || body.kind == rxGroupK {
 		return &rxNode{kind: rxCatK, n: 1, kids: []*rxNode{body}}
 	}
 	return body

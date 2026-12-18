@@ -157,12 +157,6 @@ func rxCompilePattern(regex string, flags int32) (p *Pattern, syn *rxSyntaxError
 		return nil, syn, why
 	}
 	p.prog = rxCompile(root, p.ngroups)
-	for _, c := range rxPatternToCodePoints(regex) {
-		if c >= 0x10000 || (c >= 0xD800 && c <= 0xDFFF) {
-			p.prog.cpBehind = true // judged on the pattern's own text, not on escapes
-			break
-		}
-	}
 	return p, nil, ""
 }
 

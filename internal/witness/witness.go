@@ -33,7 +33,7 @@ import (
 // application has Spring MVC and Jakarta Validation. Compile each Jackson
 // backend present so the witness can select the one MVC uses at runtime.
 //
-//go:embed java mvc jackson2 jackson3
+//go:embed java mvc jackson2 jackson3 validation
 var source embed.FS
 
 // Facts is what one witness boot reported.
@@ -317,13 +317,18 @@ func libraryClasses(lib string) (map[string]bool, error) {
 // sourceSets chooses the witness sources the class path can compile.
 func sourceSets(present map[string]bool) []string {
 	sets := []string{"java"}
-	if present["org/springframework/web/servlet/mvc/method/annotation/RequestMappingHandlerMapping.class"] && present["jakarta/validation/Validator.class"] {
+	if present["org/springframework/web/servlet/mvc/method/annotation/RequestMappingHandlerMapping.class"] {
 		sets = append(sets, "mvc")
 		if present["tools/jackson/databind/ObjectMapper.class"] {
 			sets = append(sets, "jackson3")
 		}
 		if present["com/fasterxml/jackson/databind/ObjectMapper.class"] {
 			sets = append(sets, "jackson2")
+		}
+		// The validation half only beside a Validator: without one the
+		// routes are still dumped (MvcDump reaches it by name).
+		if present["jakarta/validation/Validator.class"] {
+			sets = append(sets, "validation")
 		}
 	}
 	return sets

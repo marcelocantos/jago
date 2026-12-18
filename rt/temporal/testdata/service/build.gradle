@@ -31,9 +31,8 @@ def bootVersion = '4.0.2'
 dependencies {
     implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    // The witness's MVC dump is compiled only with Jakarta Validation
-    // on the class path (internal/witness/witness.go).
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // No spring-boot-starter-validation, on purpose: the witness dumps
+    // MVC routes without Jakarta Validation, and this fixture proves it.
     implementation 'io.temporal:temporal-spring-boot-starter:1.38.0'
 }
 

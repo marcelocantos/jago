@@ -145,6 +145,12 @@ type ModelType struct {
 	// Members is keyed by name+descriptor, or by bare name to model
 	// every overload.
 	Members map[string]ModelMember `yaml:"members"`
+	// Workflow is "forbidden" for a type no member of which Temporal
+	// workflow code may use: it does not replay as it ran
+	// (docs/design/temporal.md section 5). An operation of kind
+	// workflow refuses such a use by name; other operations are not
+	// affected.
+	Workflow string `yaml:"workflow"`
 }
 
 // ModelMember is the model entry for one member.
@@ -158,6 +164,9 @@ type ModelMember struct {
 	// Thread marks a member that reads or writes thread-bound state
 	// and so takes the logical-thread token.
 	Thread bool `yaml:"thread"`
+	// Workflow is "forbidden" for a member Temporal workflow code may
+	// not use (the system clock, randomness, threads), as on ModelType.
+	Workflow string `yaml:"workflow"`
 }
 
 // ModelBean says how Go builds a framework bean: a bean candidate
@@ -254,6 +263,14 @@ func LoadModel() (*Model, error) {
 		}
 		for name, t := range mf.Types {
 			name = strings.ReplaceAll(name, ".", "/")
+			if t.Workflow != "" && t.Workflow != "forbidden" {
+				return nil, fmt.Errorf("packs/models/%s: type %s: workflow is %q; the only mark is forbidden", e.Name(), name, t.Workflow)
+			}
+			for mname, mm := range t.Members {
+				if mm.Workflow != "" && mm.Workflow != "forbidden" {
+					return nil, fmt.Errorf("packs/models/%s: %s.%s: workflow is %q; the only mark is forbidden", e.Name(), name, mname, mm.Workflow)
+				}
+			}
 			if prev, dup := m.Pack[name]; dup {
 				return nil, fmt.Errorf("packs/models/%s: type %s already modelled by pack %s", e.Name(), name, prev)
 			}

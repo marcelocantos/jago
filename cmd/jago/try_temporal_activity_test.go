@@ -14,8 +14,9 @@ import (
 // its closure converts, the starter's registration of it is decided
 // (namespace, queue, an activity bean the scan owns), its payloads are
 // in the slice, and every other type registered on its queue converts
-// too. A queue shared with a workflow (which stays on Java until 🎯T39)
-// keeps the activity on Java, named at the activity. The JVM side of
+// too. A queue shared with a workflow that stays on Java (one the
+// determinism profile refuses, 🎯T39) keeps the activity on Java, named
+// at the activity. The JVM side of
 // the converted activity is rt/temporal's TestActivityFromGoMatchesJVM.
 func TestTryTemporalActivityQueue(t *testing.T) {
 	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
@@ -34,6 +35,11 @@ func TestTryTemporalActivityQueue(t *testing.T) {
 	}{
 		{name: "its own queue converts", edit: ownQueue, component: true, verdict: verdictConvertible},
 		{name: "a queue shared with a workflow on Java", component: true, verdict: verdictBlocked,
+			edit: func(s map[string]string) {
+				// The workflow reads the wall clock, so the determinism
+				// profile keeps it on Java (🎯T39), and its queue with it.
+				s["example/work/FlowImpl.java"] = strings.Replace(s["example/work/FlowImpl.java"], ".greet(value)", ".greet(value + java.time.Instant.now())", 1)
+			},
 			want: []string{"task queue fixture: temporal workflow PublicFlow stays on Java"}},
 		{name: "two activities, one blocked", component: true, verdict: verdictBlocked,
 			edit: func(s map[string]string) {

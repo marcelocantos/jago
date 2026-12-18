@@ -43,29 +43,23 @@ func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
 	}
 	for _, op := range rep.Operations {
 		if kind := want[op.Name]; kind != "" {
-			// GET /start's code converts (🎯T38), but this JVM ran the
+			// GET /start's code converts (🎯T38), and so do the workflow
+			// (🎯T39) and the activity (🎯T40), but this JVM ran the
 			// starter's in-process service: connection.target=local and
 			// test-server.enabled=true are refused by name, as values of
-			// the constrained region the Go binary has no counterpart for.
-			// The activity shares its queue with the workflow, which
-			// stays on Java (🎯T39), so the queue's worker stays whole on
-			// Java and the activity is blocked, named (🎯T40).
-			verdict := verdictUnconfirmed
-			if kind == "http" || kind == "activity" {
-				verdict = verdictBlocked
+			// the constrained region the Go binary has no counterpart
+			// for, at the client operation and at both workers, which
+			// poll through the same client.
+			if op.Kind != kind || op.Verdict != verdictBlocked {
+				t.Errorf("want a %s %s candidate, got %+v", verdictBlocked, kind, op)
 			}
-			if op.Kind != kind || op.Verdict != verdict {
-				t.Errorf("want a %s %s candidate, got %+v", verdict, kind, op)
+			var names []string
+			for _, b := range op.Blockers {
+				names = append(names, b.Name)
 			}
-			if kind == "http" {
-				var names []string
-				for _, b := range op.Blockers {
-					names = append(names, b.Name)
-				}
-				if len(names) != 2 || !strings.HasPrefix(names[0], "spring.temporal.connection.target=local ") ||
-					!strings.HasPrefix(names[1], "spring.temporal.test-server.enabled=true ") {
-					t.Errorf("want GET /start refused on connection.target=local and test-server.enabled=true only, got %q", names)
-				}
+			if len(names) != 2 || !strings.HasPrefix(names[0], "spring.temporal.connection.target=local ") ||
+				!strings.HasPrefix(names[1], "spring.temporal.test-server.enabled=true ") {
+				t.Errorf("%s: want a refusal on connection.target=local and test-server.enabled=true only, got %q", op.Name, names)
 			}
 			delete(want, op.Name)
 		}

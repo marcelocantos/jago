@@ -25,7 +25,7 @@ import (
 
 var listeners = []string{"a.B#on(java.lang.String)"}
 
-var activities = []string{"a.TasksImpl"}
+var queues = []string{"fixture", "fixture-activities"}
 
 func main() {
 	if probe(os.Args[1:]) {
@@ -53,14 +53,30 @@ func probe(args []string) bool {
 		}
 		return true
 	}
-	if len(args) == 1 && args[0] == "--jago.temporal-activities" {
-		for _, a := range activities {
-			fmt.Println(a)
+	// A jago_probe_1 binary predates the Temporal question: asked it,
+	// it would take the flag for a property and serve.
+	if probe2 && len(args) == 1 && args[0] == "--jago.temporal-queues" {
+		for _, q := range queues {
+			fmt.Println(q)
 		}
 		return true
 	}
 	return false
 }
+`
+
+const probe2On = `//go:build jago_probe_2
+
+package main
+
+const probe2 = true
+`
+
+const probe2Off = `//go:build !jago_probe_2
+
+package main
+
+const probe2 = false
 `
 
 const probeOff = `//go:build !jago_probe_1
@@ -73,7 +89,7 @@ func probe([]string) bool { return false }
 func buildStandIn(t *testing.T, tags ...string) string {
 	t.Helper()
 	dir := t.TempDir()
-	for name, src := range map[string]string{"go.mod": "module standin\n\ngo 1.22\n", "main.go": standIn, "on.go": probeOn, "off.go": probeOff} {
+	for name, src := range map[string]string{"go.mod": "module standin\n\ngo 1.22\n", "main.go": standIn, "on.go": probeOn, "off.go": probeOff, "on2.go": probe2On, "off2.go": probe2Off} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -105,9 +121,9 @@ func TestListenersNeverRunsABinaryWithoutTheProbe(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "rebuild it with jago build") {
 			t.Errorf("%s: Listeners err = %v, want a refusal naming the rebuild", name, err)
 		}
-		_, err = TemporalActivities(bin)
+		_, err = TemporalQueues(bin)
 		if err == nil || !strings.Contains(err.Error(), "rebuild it with jago build") {
-			t.Errorf("%s: TemporalActivities err = %v, want a refusal naming the rebuild", name, err)
+			t.Errorf("%s: TemporalQueues err = %v, want a refusal naming the rebuild", name, err)
 		}
 		if _, statErr := os.Stat(ran); statErr == nil {
 			t.Fatalf("%s: the binary was executed", name)
@@ -124,7 +140,7 @@ func script(t *testing.T, ran string) string {
 func TestListenersAsksABinaryWithTheProbe(t *testing.T) {
 	ran := filepath.Join(t.TempDir(), "ran")
 	t.Setenv("STANDIN_RAN", ran)
-	got, err := Listeners(buildStandIn(t, "netgo", ProbeTag))
+	got, err := Listeners(buildStandIn(t, append([]string{"netgo"}, strings.Split(ProbeTags, ",")...)...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,18 +152,38 @@ func TestListenersAsksABinaryWithTheProbe(t *testing.T) {
 	}
 }
 
-func TestTemporalActivitiesAsksABinaryWithTheProbe(t *testing.T) {
+func TestTemporalQueuesAsksABinaryWithTheProbe(t *testing.T) {
 	ran := filepath.Join(t.TempDir(), "ran")
 	t.Setenv("STANDIN_RAN", ran)
-	got, err := TemporalActivities(buildStandIn(t, ProbeTag))
+	got, err := TemporalQueues(buildStandIn(t, strings.Split(ProbeTags, ",")...))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"a.TasksImpl"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("TemporalActivities = %q, want %q", got, want)
+	if want := []string{"fixture", "fixture-activities"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("TemporalQueues = %q, want %q", got, want)
 	}
 	if _, err := os.Stat(ran); err == nil {
 		t.Fatal("the probe started the service")
+	}
+}
+
+// A binary from before the Temporal question (jago_probe_1 alone) is
+// not asked it: it would take the flag for a Spring property and start
+// the service. It serves no Temporal queue, and its listeners are still
+// asked.
+func TestTemporalQueuesNotAskedOfAnOlderProbe(t *testing.T) {
+	ran := filepath.Join(t.TempDir(), "ran")
+	t.Setenv("STANDIN_RAN", ran)
+	bin := buildStandIn(t, "jago_probe_1")
+	got, err := TemporalQueues(bin)
+	if err != nil || got != nil {
+		t.Errorf("TemporalQueues of a jago_probe_1 binary = %q, %v; want none", got, err)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Fatal("a jago_probe_1 binary was asked the Temporal question and started the service")
+	}
+	if ls, err := Listeners(bin); err != nil || len(ls) != 1 {
+		t.Errorf("Listeners of a jago_probe_1 binary = %q, %v", ls, err)
 	}
 }
 
@@ -160,9 +196,9 @@ func TestJavaArgs(t *testing.T) {
 	}
 	for _, c := range []Cuts{
 		{KafkaListeners: []string{"a.B.on"}},
-		{TemporalActivities: []string{"a.B;c.D"}},
-		{TemporalActivities: []string{"a.B#on()"}},
-		{TemporalActivities: []string{""}},
+		{TemporalQueues: []string{"a;b"}},
+		{TemporalQueues: []string{"a\nb"}},
+		{TemporalQueues: []string{""}},
 	} {
 		if _, err := JavaArgs("app.jar", t.TempDir(), c); err == nil {
 			t.Errorf("JavaArgs(%+v) accepted a malformed name", c)
@@ -171,13 +207,13 @@ func TestJavaArgs(t *testing.T) {
 }
 
 // Each cut compiles alone: a service without spring-kafka can still cut
-// its Temporal activities, and the reverse.
+// its Temporal queues, and the reverse.
 func TestSourcesPerCut(t *testing.T) {
 	k, err := sources(Cuts{KafkaListeners: []string{"a.B#on()"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	tc, err := sources(Cuts{TemporalActivities: []string{"a.B"}})
+	tc, err := sources(Cuts{TemporalQueues: []string{"fixture"}})
 	if err != nil {
 		t.Fatal(err)
 	}

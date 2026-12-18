@@ -1,0 +1,119 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/internal/spring"
+)
+
+// A workflow converts only when its closure holds to the determinism
+// profile (🎯T39, internal/closure/workflow.go): each case puts one use
+// the profile marks into the public fixture's FlowImpl and expects the
+// workflow operation refused by that name. The unedited fixture, whose
+// workflow only builds an activity stub, converts; its JVM side is
+// rt/temporal's TestWorkflowFromGoMatchesJVM and internal/build's
+// TestGeneratedTemporalServiceMatchesJVM.
+func TestTryTemporalWorkflowDeterminism(t *testing.T) {
+	fixture, libs := publicStarterFixture(t, "JAGO_TEMPORAL_FIXTURE_CLASSPATH", "temporal-")
+	// Workflow.getLogger returns an slf4j Logger, which a boot jar holds
+	// in BOOT-INF/lib; the fixture packs only the temporal- artifacts.
+	for _, jar := range filepath.SplitList(fixture.cp) {
+		if name := filepath.Base(jar); strings.HasPrefix(name, "slf4j-api-") {
+			libs["BOOT-INF/lib/"+name] = jar
+		}
+	}
+	const props = "spring.temporal.namespace=default\nspring.temporal.workers-auto-discovery.packages=example.work\n"
+	server := []string{"--spring.temporal.connection.target=127.0.0.1:7233"}
+	// body replaces run's body; fields adds members to FlowImpl.
+	flow := func(fields, body string) func(map[string]string) {
+		return func(s map[string]string) {
+			src := s["example/work/FlowImpl.java"]
+			src = strings.Replace(src, "public String run(String value) {", fields+"\n  public String run(String value) {\n"+body, 1)
+			s["example/work/FlowImpl.java"] = src
+		}
+	}
+	cases := []struct {
+		name string
+		edit func(map[string]string)
+		want string // a substring of a blocker's name; "": converts
+	}{
+		{name: "the fixture converts"},
+		{name: "Workflow.getInfo and a replay-aware logger convert", edit: flow(
+			"private static final org.slf4j.Logger log = Workflow.getLogger(FlowImpl.class);",
+			"log.info(\"run {} attempt {}\", Workflow.getInfo().getWorkflowId(), Workflow.getInfo().getAttempt());")},
+		{name: "a timer", edit: flow("", "Workflow.sleep(Duration.ofSeconds(1));"),
+			want: "io/temporal/workflow/Workflow.sleep(Ljava/time/Duration;)V"},
+		{name: "a wall clock", edit: flow("", "value += java.time.Instant.now();"),
+			want: "java/time/Instant.now()Ljava/time/Instant; in workflow code"},
+		{name: "the system clock", edit: flow("", "value += System.currentTimeMillis();"),
+			want: "java/lang/System.currentTimeMillis()J"},
+		{name: "a random UUID", edit: flow("", "value += java.util.UUID.randomUUID();"),
+			want: "java/util/UUID.randomUUID()Ljava/util/UUID; in workflow code"},
+		{name: "unseeded randomness", edit: flow("", "value += new java.security.SecureRandom().nextInt();"),
+			want: "java/security/SecureRandom"},
+		{name: "a thread", edit: flow("", "new Thread(() -> {}).start();"),
+			want: "java/lang/Thread.<init>"},
+		{name: "an executor", edit: flow("", "java.util.concurrent.Executors.newSingleThreadExecutor();"),
+			want: "java/util/concurrent/Executors.newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService; in workflow code"},
+		{name: "a CompletableFuture", edit: flow("", "value = java.util.concurrent.CompletableFuture.completedFuture(value).join();"),
+			want: "java/util/concurrent/CompletableFuture.completedFuture"},
+		{name: "a lock", edit: flow("", "new java.util.concurrent.locks.ReentrantLock().lock();"),
+			want: "java/util/concurrent/locks/ReentrantLock.<init>()V in workflow code"},
+		{name: "a synchronized block", edit: flow("", "synchronized (this) { value += \"!\"; }"),
+			want: "synchronized block in example/work/FlowImpl.run"},
+		{name: "a synchronized method", edit: func(s map[string]string) {
+			s["example/work/FlowImpl.java"] = strings.Replace(s["example/work/FlowImpl.java"], "public String run(", "public synchronized String run(", 1)
+		}, want: "synchronized method example/work/FlowImpl.run"},
+		{name: "a static write", edit: flow("static int runs;", "runs++;"),
+			want: "write to static field example/work/FlowImpl.runs"},
+		{name: "I/O", edit: flow("", "value += new java.io.File(value).exists();"),
+			want: "java/io/File"},
+		{name: "a Spring bean", edit: flow("@org.springframework.beans.factory.annotation.Autowired io.temporal.client.WorkflowClient client;", ""),
+			want: "org/springframework/beans/factory/annotation/Autowired on field example/work/FlowImpl.client"},
+		{name: "a constructor with parameters", edit: flow("public FlowImpl(io.temporal.client.WorkflowClient c) {}", ""),
+			want: "workflow class example/work/FlowImpl has constructor (Lio/temporal/client/WorkflowClient;)V"},
+		{name: "a Spring call", edit: flow("", "value += new org.springframework.web.client.RestTemplate().getForObject(\"http://x\", String.class);"),
+			want: "org/springframework/web/client/RestTemplate.<init>()V in workflow code"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			sources := temporalSources("", `"fixture"`, true)
+			if tc.edit != nil {
+				tc.edit(sources)
+			}
+			jar := fixture.jar(t, "example.App", sources, temporalConfig(props), libs)
+			rep, _ := assess(tryOptions{Path: jar, Reference: &spring.ReferenceConfig{Args: server}})
+			var wf *operationView
+			for i := range rep.Operations {
+				if rep.Operations[i].Name == "temporal workflow PublicFlow" {
+					wf = &rep.Operations[i]
+				}
+			}
+			if wf == nil {
+				t.Fatalf("no workflow operation:\n%s", renderTry(rep))
+			}
+			var names []string
+			for _, b := range wf.Blockers {
+				names = append(names, b.Name)
+			}
+			if tc.want == "" {
+				if wf.Verdict != verdictConvertible {
+					t.Fatalf("want %s, got %s with %q\n%s", verdictConvertible, wf.Verdict, names, renderTry(rep))
+				}
+				return
+			}
+			for _, n := range names {
+				if strings.Contains(n, tc.want) {
+					return
+				}
+			}
+			t.Fatalf("want a blocker naming %q, got %s with %q\n%s", tc.want, wf.Verdict, names, renderTry(rep))
+		})
+	}
+}

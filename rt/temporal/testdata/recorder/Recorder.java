@@ -53,6 +53,7 @@ import io.temporal.serviceclient.WorkflowServiceStubsOptions;
 import io.temporal.worker.Worker;
 import io.temporal.worker.WorkerFactory;
 import io.temporal.workflow.Workflow;
+import io.temporal.workflow.WorkflowInfo;
 import io.temporal.workflow.WorkflowInterface;
 import io.temporal.workflow.WorkflowMethod;
 import java.net.InetSocketAddress;
@@ -75,7 +76,17 @@ public class Recorder {
   static String activityQueue;
 
   public static class FlowImpl implements Flow {
+    // Replay-aware (Workflow.getLogger): logs once per execution.
+    private static final org.slf4j.Logger log = Workflow.getLogger(FlowImpl.class);
+
     public String run(String value) {
+      log.info("flow {}", Workflow.getInfo().getRunId());
+      if (value.equals("info")) {
+        WorkflowInfo i = Workflow.getInfo();
+        return i.getNamespace() + "|" + i.getWorkflowId() + "|" + i.getWorkflowType() + "|" + i.getTaskQueue()
+            + "|" + i.getAttempt() + "|" + i.getRunId().equals(i.getFirstExecutionRunId())
+            + "|" + i.getRunId().equals(i.getOriginalExecutionRunId());
+      }
       ActivityOptions.Builder options = ActivityOptions.newBuilder().setStartToCloseTimeout(Duration.ofSeconds(5));
       if (activityQueue != null) {
         options.setTaskQueue(activityQueue).setRetryOptions(RetryOptions.newBuilder().setMaximumAttempts(1).build());

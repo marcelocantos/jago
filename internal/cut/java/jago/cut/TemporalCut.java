@@ -3,50 +3,43 @@
 
 package jago.cut;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-import io.temporal.spring.boot.ActivityImpl;
-import io.temporal.spring.boot.autoconfigure.template.WorkersTemplate;
-import org.springframework.aop.support.AopUtils;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.config.BeanPostProcessor;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import io.temporal.common.WorkflowExecutionHistory;
+import io.temporal.worker.Worker;
+import io.temporal.worker.WorkerFactory;
+import io.temporal.worker.WorkerFactoryOptions;
+import io.temporal.worker.WorkerOptions;
+import io.temporal.worker.WorkerPlugin;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.context.event.ContextRefreshedEvent;
 
 /**
  * The Java side of a hybrid deployment's Temporal cut
- * (docs/design/temporal.md, "Hybrid deployment"): an {@code @ActivityImpl}
- * bean whose activities the Go binary runs is registered on no task queue
- * in the Java service. jago converts an activity only when every type on
- * its task queues converts, so those queues get no Java worker
- * registration at all, and a Temporal worker with nothing registered
- * never polls: the binary's worker is the queue's only one.
+ * (docs/design/temporal.md, "Hybrid deployment"): a task queue the Go
+ * binary serves gets no polling worker in the Java service. jago converts
+ * a workflow or activity only when every type on its task queues converts
+ * (🎯T39, 🎯T40), so the binary's worker is the queue's only one, and the
+ * cut is the whole queue: whatever the starter registers on it,
+ * workflows found by its class path scan and activity beans alike.
  *
  * <p>Registered through META-INF/spring.factories; enabled by the system
- * property {@code jago.cut.temporal-activities}, the bean classes'
- * binary names separated by semicolons. The starter's WorkersTemplate
- * discovers activity beans through its bean factory
- * ({@code getBeansWithAnnotation(ActivityImpl.class)}); this cut gives it
- * a view of the factory without the named beans. The beans themselves
- * stay in the context for anything else that uses them. A named class
- * that never shows up as an activity bean, or one registered by
- * explicit {@code spring.temporal.workers} configuration, stops the
- * service at startup: the Go binary and the Java service disagree about
- * the application.
+ * property {@code jago.cut.temporal-queues}, the queue names separated by
+ * semicolons. It adds a {@link WorkerPlugin} singleton, which the
+ * starter's root namespace passes to its WorkerFactory; the factory
+ * starts each worker through its plugins, and this one does not start
+ * the worker of a cut queue. The worker is still created, with its
+ * registrations, and never polls. A cut queue for which the starter
+ * creates no worker stops the service when the factory starts: the Go
+ * binary and the Java service disagree about the application.
  */
 public final class TemporalCut implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-    public static final String PROPERTY = "jago.cut.temporal-activities";
+    public static final String PROPERTY = "jago.cut.temporal-queues";
 
     @Override
     public void initialize(ConfigurableApplicationContext ctx) {
@@ -54,59 +47,69 @@ public final class TemporalCut implements ApplicationContextInitializer<Configur
         if (spec.isBlank()) {
             return;
         }
-        Set<String> converted = new TreeSet<>(Arrays.asList(spec.split(";")));
-        Set<String> seen = ConcurrentHashMap.newKeySet();
-        ConfigurableListableBeanFactory factory = ctx.getBeanFactory();
-        factory.addBeanPostProcessor(new BeanPostProcessor() {
-            @Override
-            public Object postProcessBeforeInitialization(Object bean, String name) throws BeansException {
-                // After the Aware callbacks, before the template is used.
-                if (bean instanceof WorkersTemplate template) {
-                    template.setBeanFactory(view(factory, converted, seen));
-                }
-                return bean;
-            }
-        });
-        ctx.addApplicationListener(event -> {
-            if (event instanceof ContextRefreshedEvent && event.getSource() == ctx) {
-                Set<String> missing = new TreeSet<>(converted);
-                missing.removeAll(seen);
-                if (!missing.isEmpty()) {
-                    throw new IllegalStateException("jago: the Go binary runs Temporal activities of beans the Java service does not register: " + missing);
-                }
-            }
-        });
+        Set<String> cut = new TreeSet<>(Arrays.asList(spec.split(";")));
+        ctx.getBeanFactory().registerSingleton("jagoTemporalCut", new Plugin(cut));
     }
 
-    /** The factory, as the starter's WorkersTemplate sees it. */
-    static ConfigurableListableBeanFactory view(ConfigurableListableBeanFactory factory, Set<String> converted, Set<String> seen) {
-        InvocationHandler h = (proxy, method, args) -> {
-            Object result;
-            try {
-                result = method.invoke(factory, args);
-            } catch (InvocationTargetException e) {
-                throw e.getCause();
+    static final class Plugin implements WorkerPlugin {
+        private final Set<String> cut;
+        private final Set<String> seen = ConcurrentHashMap.newKeySet();
+
+        Plugin(Set<String> cut) {
+            this.cut = cut;
+        }
+
+        @Override
+        public String getName() {
+            return "jago.cut";
+        }
+
+        @Override
+        public void configureWorkerFactory(WorkerFactoryOptions.Builder builder) {}
+
+        @Override
+        public void configureWorker(String taskQueue, WorkerOptions.Builder builder) {}
+
+        @Override
+        public void initializeWorker(String taskQueue, Worker worker) {
+            seen.add(taskQueue);
+        }
+
+        @Override
+        public void startWorker(String taskQueue, Worker worker, BiConsumer<String, Worker> next) {
+            if (cut.contains(taskQueue)) {
+                System.err.println("jago: Temporal task queue " + taskQueue
+                        + " runs in the Go binary; the Java service does not poll it");
+                return;
             }
-            if (method.getName().equals("getBeansWithAnnotation") && args.length == 1 && args[0] == ActivityImpl.class) {
-                Map<String, Object> kept = new LinkedHashMap<>();
-                for (Map.Entry<String, Object> e : ((Map<String, Object>) result).entrySet()) {
-                    String cls = AopUtils.getTargetClass(e.getValue()).getName();
-                    if (converted.contains(cls)) {
-                        seen.add(cls);
-                        System.err.println("jago: Temporal activity bean " + e.getKey() + " (" + cls + ") runs in the Go binary; the Java service registers it on no task queue");
-                        continue;
-                    }
-                    kept.put(e.getKey(), e.getValue());
-                }
-                return kept;
+            next.accept(taskQueue, worker);
+        }
+
+        @Override
+        public void shutdownWorker(String taskQueue, Worker worker, BiConsumer<String, Worker> next) {
+            next.accept(taskQueue, worker);
+        }
+
+        @Override
+        public void startWorkerFactory(WorkerFactory factory, Consumer<WorkerFactory> next) {
+            Set<String> missing = new TreeSet<>(cut);
+            missing.removeAll(seen);
+            if (!missing.isEmpty()) {
+                throw new IllegalStateException("jago: the Go binary serves Temporal task queues " + missing
+                        + ", for which the Java service creates no worker; the binary and the Java service disagree about the application");
             }
-            if (method.getName().equals("getBean") && result != null && converted.contains(AopUtils.getTargetClass(result).getName())) {
-                throw new IllegalStateException("jago: spring.temporal.workers registers " + AopUtils.getTargetClass(result).getName()
-                        + " explicitly, but the Go binary runs its activities");
-            }
-            return result;
-        };
-        return (ConfigurableListableBeanFactory) Proxy.newProxyInstance(TemporalCut.class.getClassLoader(),
-                new Class<?>[] {ConfigurableListableBeanFactory.class}, h);
+            next.accept(factory);
+        }
+
+        @Override
+        public void shutdownWorkerFactory(WorkerFactory factory, Consumer<WorkerFactory> next) {
+            next.accept(factory);
+        }
+
+        @Override
+        public void replayWorkflowExecution(Worker worker, WorkflowExecutionHistory history, ReplayCallback callback)
+                throws Exception {
+            callback.replay(worker, history);
+        }
     }
 }

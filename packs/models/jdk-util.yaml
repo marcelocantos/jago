@@ -485,6 +485,7 @@ types:
       "decode([B)[B": {go: Decode}
 
   java/security/SecureRandom:
+    workflow: forbidden
     go: "*java.SecureRandom"
     members:
       "<init>()V": {go: "java.NewSecureRandom()"}
@@ -697,7 +698,7 @@ types:
     supers: [java/lang/Comparable]
     members:
       "<init>(JJ)V": {go: "java.NewUUID($0, $1)"}
-      "randomUUID()Ljava/util/UUID;": {go: "java.UUIDRandom()"}
+      "randomUUID()Ljava/util/UUID;": {go: "java.UUIDRandom()", workflow: forbidden}
       "fromString(Ljava/lang/String;)Ljava/util/UUID;": {go: "java.UUIDFromString($0)"}
       "nameUUIDFromBytes([B)Ljava/util/UUID;": {go: "java.UUIDNameFromBytes($0)"}
       "getMostSignificantBits()J": {go: GetMostSignificantBits}

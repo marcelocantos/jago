@@ -616,7 +616,7 @@ types:
   java/lang/System:
     members:
       out: {go: "java.SystemOut"}
-      "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)"}
+      "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)", workflow: forbidden}
       "arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": {go: "java.ArrayCopyAny($0, $1, $2, $3, $4)"}
 
   java/io/PrintStream:
@@ -706,6 +706,7 @@ types:
       "getDeclaringClass()Ljava/lang/Class;": {go: GetDeclaringClass}
 
   java/lang/Thread:
+    workflow: forbidden
     go: "*java.Thread"
     embed: java.Thread
     members:
@@ -728,6 +729,7 @@ types:
       "isInterrupted()Z": {go: IsInterrupted}
 
   java/lang/ThreadLocal:
+    workflow: forbidden
     go: "*java.ThreadLocal"
     members:
 

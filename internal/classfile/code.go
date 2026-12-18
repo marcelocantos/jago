@@ -126,6 +126,7 @@ const (
 	OpLdc             = 0x12
 	OpGetstatic       = 0xb2
 	OpPutstatic       = 0xb3
+	OpMonitorenter    = 0xc2
 	OpGetfield        = 0xb4
 	OpPutfield        = 0xb5
 	OpInvokevirtual   = 0xb6
@@ -686,7 +687,12 @@ func (c *Class) code(r *reader) *Code {
 			emit = true
 			st.pop()
 			st.push(sval{})
-		case op == 0xc2, op == 0xc3:
+		case op == 0xc2:
+			// monitorenter: recorded, so a closure can see a
+			// synchronized block (a Temporal workflow's may not hold one).
+			st.pop()
+			emit = true
+		case op == 0xc3:
 			st.pop()
 		case op == 0xc5:
 			ref.Class = c.className(u2(operand))

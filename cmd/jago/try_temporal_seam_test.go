@@ -80,6 +80,9 @@ import io.temporal.workflow.Workflow;
 import java.time.Duration;
 @WorkflowImpl(taskQueues="fixture") public class FlowImpl implements Flow {
   public String run(String value) {
+    // Unmodelled by design (packs/models/temporal.yaml): the marker of
+    // the workflow's own code in a closure.
+    Workflow.sleep(Duration.ofMillis(1));
     return Workflow.newActivityStub(Tasks.class, ActivityOptions.newBuilder()
         .setStartToCloseTimeout(Duration.ofSeconds(5)).build()).greet(value);
   }
@@ -136,11 +139,22 @@ import io.temporal.spring.boot.ActivityImpl;
 	if flow["io/temporal/spring/boot/ActivityImpl"] {
 		t.Errorf("the workflow inherited the activity implementation's blockers: %v", flow)
 	}
-	if !flow["io/temporal/workflow/Workflow"] {
-		t.Errorf("the workflow lost its own blocker io/temporal/workflow/Workflow: %v", flow)
+	sleeps := func(names map[string]bool) bool {
+		for n := range names {
+			if strings.Contains(n, "io/temporal/workflow/Workflow.sleep") {
+				return true
+			}
+		}
+		return false
+	}
+	if sleeps(start) {
+		t.Errorf("GET /start inherited the workflow's Workflow.sleep: %v", start)
+	}
+	if !sleeps(flow) {
+		t.Errorf("the workflow lost its own blocker io/temporal/workflow/Workflow.sleep: %v", flow)
 	}
 	// A locally allocated implementation is a local call.
-	if !local["io/temporal/workflow/Workflow"] {
+	if !sleeps(local) {
 		t.Errorf("GET /local calls the implementation it allocated, but its closure lost it: %v", local)
 	}
 	// A stub held in a field, or passed in, is not traced: refused.

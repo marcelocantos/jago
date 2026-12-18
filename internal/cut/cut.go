@@ -22,7 +22,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
@@ -33,26 +32,37 @@ import (
 //go:embed java
 var source embed.FS
 
-// ProbeTag is the build tag under which a generated binary answers
-// --jago.kafka-listeners and --jago.temporal-activities (jago build sets
-// it; internal/gen's jago_probe.go). Go records build tags in the binary's build
-// information, where Listeners reads it without running the binary.
-const ProbeTag = "jago_probe_1"
+// The probe tags are the build tags under which a generated binary
+// answers jago hybrid's questions (jago build sets them; internal/gen's
+// jago_probe.go). Go records build tags in the binary's build
+// information, where probeVersion reads them without running the
+// binary. Each version adds questions, and a binary is asked only what
+// its version answers: jago_probe_1 (🎯T45) answers
+// --jago.kafka-listeners; jago_probe_2 (🎯T39, 🎯T40) adds
+// --jago.temporal-queues, and refuses any --jago. flag it does not know
+// instead of taking it for a Spring property and starting the service.
+// A binary carries every version up to its own, so an older jago hybrid
+// still asks it what it knows.
+const (
+	ProbeTag  = "jago_probe_2"
+	ProbeTags = "jago_probe_1,jago_probe_2"
+)
 
 // Property is the system property KafkaCut reads.
 const Property = "jago.cut.kafka-listeners"
 
 // TemporalProperty is the system property TemporalCut reads.
-const TemporalProperty = "jago.cut.temporal-activities"
+const TemporalProperty = "jago.cut.temporal-queues"
 
 // Cuts are what the Go binary does that the Java service must not.
 type Cuts struct {
 	// KafkaListeners are the converted @KafkaListener methods, as the
 	// binary names them (--jago.kafka-listeners): class#name(types).
 	KafkaListeners []string
-	// TemporalActivities are the @ActivityImpl bean classes whose
-	// activities the binary runs (--jago.temporal-activities).
-	TemporalActivities []string
+	// TemporalQueues are the task queues the binary's Temporal workers
+	// serve (--jago.temporal-queues): every type on each converted, so
+	// the Java service polls none of them.
+	TemporalQueues []string
 }
 
 // cutSources are the Java sources and initializers a set of cuts needs.
@@ -75,10 +85,10 @@ func sources(c Cuts) (cutSources, error) {
 		out.files = append(out.files, "java/jago/cut/KafkaCut.java")
 		inits = append(inits, "jago.cut.KafkaCut")
 	}
-	if len(c.TemporalActivities) > 0 {
-		for _, a := range c.TemporalActivities {
-			if a == "" || strings.ContainsAny(a, "; \t\n#()/") {
-				return out, fmt.Errorf("cut: %q is not an activity bean class (a binary class name)", a)
+	if len(c.TemporalQueues) > 0 {
+		for _, q := range c.TemporalQueues {
+			if q == "" || strings.ContainsAny(q, ";\n\r") {
+				return out, fmt.Errorf("cut: %q is not a task queue name the cut can carry (empty, or holding ; or a line break)", q)
 			}
 		}
 		out.files = append(out.files, "java/jago/cut/TemporalCut.java")
@@ -118,8 +128,8 @@ func JavaArgs(jar, dir string, c Cuts) ([]string, error) {
 	if len(c.KafkaListeners) > 0 {
 		args = append(args, "-D"+Property+"="+strings.Join(c.KafkaListeners, ";"))
 	}
-	if len(c.TemporalActivities) > 0 {
-		args = append(args, "-D"+TemporalProperty+"="+strings.Join(c.TemporalActivities, ";"))
+	if len(c.TemporalQueues) > 0 {
+		args = append(args, "-D"+TemporalProperty+"="+strings.Join(c.TemporalQueues, ";"))
 	}
 	return append(args, "-cp", strings.Join(append(cp, classes), string(os.PathListSeparator)), start), nil
 }
@@ -161,16 +171,23 @@ func build(javac, dir, classpath string, src cutSources) error {
 // before the probe or not from jago, would take the flag for a Spring
 // property and start the whole service, so it is refused by name and
 // never executed.
-func Listeners(bin string) ([]string, error) { return ask(bin, "--jago.kafka-listeners") }
+func Listeners(bin string) ([]string, error) { return ask(bin, "--jago.kafka-listeners", 1) }
 
-// TemporalActivities asks a generated binary which @ActivityImpl bean
-// classes it runs the activities of, under the same rule as Listeners:
-// a binary without the probe is refused by name and never executed.
-func TemporalActivities(bin string) ([]string, error) { return ask(bin, "--jago.temporal-activities") }
+// TemporalQueues asks a generated binary which task queues its Temporal
+// workers serve, under the same rule as Listeners: a binary without the
+// probe is refused by name and never executed. A jago_probe_1 binary is
+// not asked: it predates Temporal workers in Go, so it serves none.
+func TemporalQueues(bin string) ([]string, error) { return ask(bin, "--jago.temporal-queues", 2) }
 
-func ask(bin, flag string) ([]string, error) {
-	if err := probeable(bin); err != nil {
+// ask runs bin with flag when its probe version is at least since, the
+// version that added flag; an older probe answers nothing for it.
+func ask(bin, flag string, since int) ([]string, error) {
+	v, err := probeVersion(bin)
+	if err != nil {
 		return nil, err
+	}
+	if v < since {
+		return nil, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -187,22 +204,34 @@ func ask(bin, flag string) ([]string, error) {
 	return ls, nil
 }
 
-// probeable reads bin's build information, without running it, and
-// reports whether it answers jago hybrid's probes.
-func probeable(bin string) error {
+// probeVersion reads bin's build information, without running it, and
+// returns the highest probe version it was built with: the questions it
+// answers. A binary with none is refused.
+func probeVersion(bin string) (int, error) {
 	refuse := func(why string) error {
-		return fmt.Errorf("cut: %s %s, so it is not run to ask what it converted (Kafka listeners, Temporal activities): rebuild it with jago build (the probe, build tag %s, is in binaries built since 🎯T45)", bin, why, ProbeTag)
+		return fmt.Errorf("cut: %s %s, so it is not run to ask what it converted (Kafka listeners, Temporal task queues): rebuild it with jago build (the probe, build tag %s, is in binaries built since 🎯T45)", bin, why, ProbeTag)
 	}
 	info, err := buildinfo.ReadFile(bin)
 	if err != nil {
-		return refuse("has no Go build information (" + err.Error() + ")")
+		return 0, refuse("has no Go build information (" + err.Error() + ")")
 	}
+	v := 0
 	for _, st := range info.Settings {
-		if st.Key == "-tags" && slices.Contains(strings.Split(st.Value, ","), ProbeTag) {
-			return nil
+		if st.Key != "-tags" {
+			continue
+		}
+		for _, tag := range strings.Split(st.Value, ",") {
+			for i, known := range strings.Split(ProbeTags, ",") {
+				if tag == known && i+1 > v {
+					v = i + 1
+				}
+			}
 		}
 	}
-	return refuse("was not built with the listener probe")
+	if v == 0 {
+		return 0, refuse("was not built with the probe")
+	}
+	return v, nil
 }
 
 // Launch is jago hybrid's start of the Java service beside bin: it asks
@@ -214,9 +243,9 @@ func Launch(bin, jar, dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	activities, err := TemporalActivities(bin)
+	queues, err := TemporalQueues(bin)
 	if err != nil {
 		return nil, err
 	}
-	return JavaArgs(jar, dir, Cuts{KafkaListeners: listeners, TemporalActivities: activities})
+	return JavaArgs(jar, dir, Cuts{KafkaListeners: listeners, TemporalQueues: queues})
 }

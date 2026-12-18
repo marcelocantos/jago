@@ -175,8 +175,8 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	temporal := st.Analysis.Ix.TemporalOperations()
 	copied := false
 	for _, op := range temporal {
-		if op.Kind == "activity" && len(op.Temporal.TaskQueues) == 0 && later[op.Name] == nil {
-			why := "the activity's task queue is not decided"
+		if (op.Kind == "activity" || op.Kind == "workflow") && len(op.Temporal.TaskQueues) == 0 && later[op.Name] == nil {
+			why := "the " + op.Kind + "'s task queue is not decided"
 			for _, g := range op.Temporal.Unresolved {
 				if g.Fact == spring.TemporalTaskQueue {
 					why += ": " + g.Reason
@@ -294,7 +294,7 @@ func temporalQueues(plan *Plan, temporal []spring.Operation) {
 		changed = false
 		for _, op := range temporal {
 			po := lane[op.Name]
-			if op.Kind != "activity" || po == nil || po.Lane != "go" {
+			if (op.Kind != "activity" && op.Kind != "workflow") || po == nil || po.Lane != "go" {
 				continue
 			}
 			for _, other := range temporal {

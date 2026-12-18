@@ -15,7 +15,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -26,19 +25,20 @@ import (
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 )
 
-// TestGeneratedTemporalServiceMatchesJVM is 🎯T38's and 🎯T40's
-// end-to-end proof, and the converter side of 🎯T42's replay: jago build
-// converts GET /start of rt/temporal's fixture service as a client
-// operation and the PublicGreeting activity, alone on its task queue, as
-// a Go worker (the workflow stays on Java). Deployed as jago hybrid
-// deploys it, on a fresh Temporal dev server, the generated binary
-// serves GET /start and runs the activity, and the JVM service, cut by
-// internal/cut's TemporalCut, runs the workflow and registers the
-// activity bean on no task queue. The body and the history are the
-// JVM's own, two JVM runs deciding the noise, and the history shows the
-// binary's process ran the activity. A seeded run without the cut, so
-// that both processes serve the activity's queue, must fail those
-// checks.
+// TestGeneratedTemporalServiceMatchesJVM is 🎯T38's, 🎯T40's and
+// 🎯T39's end-to-end proof, and the converter side of 🎯T42's replay:
+// jago build converts GET /start of rt/temporal's fixture service as a
+// client operation, the PublicGreeting activity as a Go activity worker
+// and the PublicFlow workflow as a Go workflow worker. Deployed as jago
+// hybrid deploys it, on a fresh Temporal dev server, the generated
+// binary serves GET /start and runs the workflow and the activity, and
+// the JVM service, cut by internal/cut's TemporalCut, polls neither
+// task queue. The body and the history are the JVM's own, two JVM runs
+// deciding the noise, and the history shows the binary's process took
+// every task. A seeded run without the cut, so that both processes
+// serve the queues, must fail those checks. The binary then replays
+// both JVM histories (--jago.temporal-replay), and fails one whose
+// activity type was changed.
 // It needs a JDK 21 and Docker; JAGO_TEMPORAL_E2E=1 opts in
 // (`cv -d temporal-test` sets it), because it builds the fixture, boots
 // the witness and compiles the output.
@@ -113,28 +113,12 @@ facts: %s
 		}
 		return m
 	}
-	// The workflow does not close (workflows are not modelled, 🎯T39):
-	// it is a question, kept on Java. The activity converts (🎯T40).
-	_, err = Build(manifest("schema: 1\ndecisions: []\n"), &Options{Version: "test", NoCheck: true})
+	// Every operation converts: GET /start as a client operation, the
+	// PublicGreeting activity (🎯T40) and the PublicFlow workflow
+	// (🎯T39), whose closure the determinism profile admits. A question
+	// is a failure.
+	res, err := Build(manifest("schema: 1\ndecisions: []\n"), &Options{Version: "test", Provisional: true})
 	var qe *QuestionsError
-	var keep []string
-	if errors.As(err, &qe) {
-		var unexpected []string
-		for _, q := range qe.Questions {
-			if !strings.Contains(q.ID, "temporal workflow ") {
-				obs, _ := json.Marshal(q.Observed)
-				unexpected = append(unexpected, q.ID+": "+string(obs))
-				continue
-			}
-			keep = append(keep, fmt.Sprintf("  - id: %q\n    kind: keep-on-java\n    fingerprint: %s\n    by: temporal_test\n    reason: Temporal workflows are not modelled yet\n", q.ID, q.Fingerprint))
-		}
-		if len(unexpected) > 0 {
-			t.Fatalf("questions beyond the worker side's:\n%s", strings.Join(unexpected, "\n"))
-		}
-	} else if err != nil {
-		t.Fatal(err)
-	}
-	res, err := Build(manifest("schema: 1\ndecisions:\n"+strings.Join(keep, "")), &Options{Version: "test", Provisional: true})
 	if errors.As(err, &qe) {
 		for _, q := range qe.Questions {
 			obs, _ := json.Marshal(q.Observed)
@@ -144,9 +128,14 @@ facts: %s
 	if err != nil {
 		t.Fatal(err)
 	}
-	stub, err := os.ReadFile(filepath.Join(res.Dir, "app", "jago_temporal.go"))
-	if err != nil || !strings.Contains(string(stub), `"PublicFlow"`) || !strings.Contains(string(stub), `RegisterActivity("PublicGreeting"`) {
-		t.Fatalf("no workflow stub for PublicFlow or activity worker for PublicGreeting in the output: %v\n%s", err, stub)
+	gen, err := os.ReadFile(filepath.Join(res.Dir, "app", "jago_temporal.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`RegisterWorkflow("PublicFlow"`, `RegisterActivity("PublicGreeting"`, `__temporalActivityStub`, `__temporalStub`} {
+		if !strings.Contains(string(gen), want) {
+			t.Fatalf("the output's jago_temporal.go has no %s:\n%s", want, gen)
+		}
 	}
 
 	// Each case on its own fresh server, in parallel: the JVM alone twice
@@ -182,20 +171,84 @@ facts: %s
 	for _, d := range cmp.Diffs {
 		t.Error(d)
 	}
-	// The positive control: the JVM alone shows the starter registering
-	// the activity, so the log check below is not blind.
-	if !slices.ContainsFunc(ranOnGo(ref), func(f string) bool { return strings.Contains(f, "registered it") }) {
-		t.Errorf("JVM reference: the log does not show the starter registering the activity (%q), so the hybrid check would be blind", starterRegisters)
+	// The positive control: on the JVM alone, the checks below flag
+	// every task, so they are not blind.
+	if f := ranOnGo(ref); len(f) < 3 {
+		t.Errorf("JVM reference: the go-only check flags %d of its tasks, want every workflow and activity task:\n%s", len(f), strings.Join(f, "\n"))
 	}
 	if f := ranOnGo(hybrid); len(f) != 0 {
-		t.Errorf("hybrid: the binary's worker did not run the activity alone:\n%s\n%s", strings.Join(f, "\n"), hybrid.logs)
+		t.Errorf("hybrid: the binary's workers did not run the workflow and the activity alone:\n%s\n%s", strings.Join(f, "\n"), hybrid.logs)
 	}
 	if f := ranOnGo(out[3]); len(f) == 0 {
-		t.Errorf("seed: without the cut both processes serve the activity's queue, and nothing noticed")
+		t.Errorf("seed: without the cut both processes serve the queues, and nothing noticed")
 	} else {
 		t.Logf("seed without the cut caught: %s", f[0])
 	}
+
+	// FlowImpl logs its workflow id and task queue (Workflow.getInfo)
+	// through Workflow.getLogger, replay-aware: once per execution, by
+	// the JVM alone and by the binary in the hybrid.
+	logged := func(logs, process string) int {
+		n := 0
+		for _, l := range strings.Split(logs, "\n") {
+			if strings.HasPrefix(l, process+": ") && strings.Contains(l, "PublicFlow "+e2eWorkflowID+" on fixture") {
+				n++
+			}
+		}
+		return n
+	}
+	if j, g := logged(ref.logs, "java"), logged(hybrid.logs, "go"); j != 1 || g != 1 {
+		t.Errorf("FlowImpl's log line: the JVM alone logged it %d times, the hybrid's binary %d; want once each\n%s", j, g, hybrid.logs)
+	}
+
+	// Replay (🎯T39): the binary's converted PublicFlow replays both
+	// histories the JVM recorded, and fails a history whose activity
+	// type differs from the one the workflow schedules.
+	replay := func(name string, events []map[string]any) (string, error) {
+		data, err := json.Marshal(map[string]any{"events": events})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := filepath.Join(dir, name+".replay.json")
+		if err := os.WriteFile(f, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command(res.Binary, "--jago.temporal-replay", f).CombinedOutput()
+		return string(out), err
+	}
+	for i, r := range runs[:2] {
+		if out, err := replay(fmt.Sprintf("jvm%d", i), out[i].history.Events); err != nil {
+			t.Errorf("%s: the binary's PublicFlow does not replay the JVM's history: %v\n%s", r.name, err, out)
+		}
+	}
+	var changed []map[string]any
+	if err := remarshal(ref.history.Events, &changed); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, ev := range changed {
+		if attrs, ok := ev["activityTaskScheduledEventAttributes"].(map[string]any); ok {
+			attrs["activityType"] = map[string]any{"name": "ChangedGreeting"}
+			n++
+		}
+	}
+	if n == 0 {
+		t.Fatal("the JVM's history schedules no activity, so the replay seed would change nothing")
+	}
+	if out, err := replay("changed", changed); err == nil {
+		t.Errorf("seed: a history whose activity type differs replays on the binary's PublicFlow")
+	} else {
+		t.Logf("seed with a changed activity type caught: %s", strings.TrimSpace(out))
+	}
 	t.Logf("hybrid GET /start: body %q; history %d events, %d fields compared exactly, %d noise", hybrid.body, cmp.Events, cmp.Compared, len(cmp.Noise))
+}
+
+func remarshal(from, to any) error {
+	data, err := json.Marshal(from)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, to)
 }
 
 // e2eDeployment is how a case runs the fixture service.
@@ -220,26 +273,37 @@ type e2eOutcome struct {
 	err            error
 }
 
-// starterRegisters is the line the starter logs as it registers an
-// auto-discovered activity bean on a worker (WorkersTemplate, 1.38.0).
-const starterRegisters = "Registering auto-discovered activity bean"
+// cutLine is the line internal/cut's TemporalCut logs for each task
+// queue it keeps the starter from polling.
+const cutLine = "runs in the Go binary; the Java service does not poll it"
 
-// ranOnGo lists why a case's activity did not run on the binary's worker
-// alone: the JVM's starter registered the activity bean, or the
-// activity's task was taken by a process other than the binary.
+// e2eQueues are the fixture's task queues, all served by the binary.
+var e2eQueues = []string{"fixture", "fixture-activities"}
+
+// ranOnGo lists why a case's workflow and activity did not run on the
+// binary's workers alone: the JVM did not log the cut of each queue, or
+// a workflow or activity task was taken by a process other than the
+// binary.
 func ranOnGo(o e2eOutcome) []string {
 	var why []string
-	if strings.Contains(o.logs, "java: ") && strings.Contains(o.logs, starterRegisters) {
-		why = append(why, "the JVM's starter registered it ("+starterRegisters+")")
+	for _, q := range e2eQueues {
+		if !strings.Contains(o.logs, "Temporal task queue "+q+" "+cutLine) {
+			why = append(why, fmt.Sprintf("the JVM did not log the cut of task queue %s", q))
+		}
 	}
 	for _, ev := range o.history.Events {
-		attrs, ok := ev["activityTaskStartedEventAttributes"].(map[string]any)
-		if !ok {
+		var id, kind string
+		if attrs, ok := ev["activityTaskStartedEventAttributes"].(map[string]any); ok {
+			id, _ = attrs["identity"].(string)
+			kind = "activity"
+		} else if attrs, ok := ev["workflowTaskStartedEventAttributes"].(map[string]any); ok {
+			id, _ = attrs["identity"].(string)
+			kind = "workflow"
+		} else {
 			continue
 		}
-		id, _ := attrs["identity"].(string)
 		if pid, _, _ := strings.Cut(id, "@"); o.goPid == 0 || pid != fmt.Sprint(o.goPid) {
-			why = append(why, fmt.Sprintf("the activity task was started by %s, not the binary (pid %d)", id, o.goPid))
+			why = append(why, fmt.Sprintf("a %s task was started by %s, not the binary (pid %d)", kind, id, o.goPid))
 		}
 	}
 	return why

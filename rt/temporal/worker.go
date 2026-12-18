@@ -14,7 +14,7 @@ import (
 )
 
 // A Worker is the starter's worker for one task queue whose every
-// registered type converted (🎯T40): today, activities. A queue with
+// registered type converted: activities (🎯T40) and workflows (🎯T39). A queue with
 // any type that stays on Java keeps its worker on the JVM; jago build
 // makes none for it, so the two never poll the same queue.
 type Worker struct {

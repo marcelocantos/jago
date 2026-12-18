@@ -110,15 +110,7 @@ func (ix *Index) temporalCandidates(scan ScanAttestation) []AssessedOperation {
 					}
 					kind, remoteName = "workflow", TemporalWorkflowType(ix, contract, method)
 				case activity && activityType != nil:
-					kind = "activity"
-					if ann := ix.Find(method.Annotations, temporalActivityMethod); ann != nil {
-						remoteName = ann.Attrs.String("name")
-					}
-					if remoteName == "" {
-						letters := []rune(method.Name)
-						letters[0] = unicode.ToUpper(letters[0])
-						remoteName = activityType.Attrs.String("namePrefix") + string(letters)
-					}
+					kind, remoteName = "activity", TemporalActivityType(ix, contract, method)
 				default:
 					continue
 				}
@@ -159,14 +151,28 @@ func (ix *Index) TemporalOperations() []Operation {
 }
 
 // attestActivity attests the starter's registration of an activity
-// (🎯T40): its namespace and task queues decided, registered as a
-// Spring bean the scan owns, unconditionally. Whether its queue moves
-// to Go whole is the report's to decide, across operations.
+// (🎯T40) or a workflow (🎯T39): its namespace and task queues decided,
+// and, for an activity, registered as a Spring bean the scan owns,
+// unconditionally; for a workflow, under a decided workflow package
+// with no condition the starter's class path scan would evaluate.
+// Whether its queue moves to Go whole is the report's to decide, across
+// operations.
 func (a ScanAttestation) attestActivity(ix *Index, op Operation) RegistrationAttestation {
 	f := op.Temporal
-	if op.Kind != "activity" || f == nil || len(f.Unresolved) != 0 || len(f.TaskQueues) == 0 || f.Namespace == "" ||
-		!f.RegistersActivityBeans || !a.Registers(ix.App, op.Class) || ix.Has(ix.ClassAnnotations(op.Class), annConditional) ||
-		ix.ClassCondition(op.Class).Outcome != ConditionActive {
+	if f == nil || len(f.Unresolved) != 0 || len(f.TaskQueues) == 0 || f.Namespace == "" ||
+		ix.Has(ix.ClassAnnotations(op.Class), annConditional) {
+		return RegistrationAttestation{}
+	}
+	switch op.Kind {
+	case "activity":
+		if !f.RegistersActivityBeans || !a.Registers(ix.App, op.Class) || ix.ClassCondition(op.Class).Outcome != ConditionActive {
+			return RegistrationAttestation{}
+		}
+	case "workflow":
+		if len(f.Packages) == 0 {
+			return RegistrationAttestation{}
+		}
+	default:
 		return RegistrationAttestation{}
 	}
 	return RegistrationAttestation{app: ix.App, name: op.Name, class: op.Class, method: op.Method}
@@ -331,6 +337,26 @@ func coveredByPackage(pkg string, roots []string) bool {
 		}
 	}
 	return false
+}
+
+// TemporalActivityType is the activity type name of an @ActivityInterface
+// method: @ActivityMethod(name), else the interface's namePrefix and the
+// method's name with its first letter capitalised.
+func TemporalActivityType(ix *Index, iface string, method *classfile.Member) string {
+	if ann := ix.Find(method.Annotations, temporalActivityMethod); ann != nil {
+		if name := ann.Attrs.String("name"); name != "" {
+			return name
+		}
+	}
+	prefix := ""
+	if e := ix.App.Classes[iface]; e != nil {
+		if ann := ix.Find(e.Class.Annotations, temporalActivityInterface); ann != nil {
+			prefix = ann.Attrs.String("namePrefix")
+		}
+	}
+	letters := []rune(method.Name)
+	letters[0] = unicode.ToUpper(letters[0])
+	return prefix + string(letters)
 }
 
 // Temporal stub factories: each returns a proxy of the interface its

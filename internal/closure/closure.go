@@ -398,11 +398,17 @@ type walker struct {
 	unresolvedInterceptors bool
 	// temporalClient is set when the closure uses a Temporal client type.
 	temporalClient bool
+	// workflow is set for an operation of kind workflow: its closure
+	// is held to the determinism profile (workflow.go).
+	workflow bool
 }
 
 // Analyze computes the closure of one operation.
 func (a *Analysis) Analyze(op spring.Operation) *Result {
-	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}, workflow: op.Kind == "workflow"}
+	if w.workflow {
+		w.workflowInstance(op)
+	}
 	name, desc := splitMember(op.Method)
 	entry := a.findMethod(op.Class, name, desc, true)
 	if entry != nil && entry.method.Access&classfile.AccAbstract == 0 {
@@ -457,7 +463,10 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	if spring.IsKafkaOperation(op) {
 		w.kafkaBlockers(op)
 	}
-	if w.temporalClient {
+	// A worker (an activity's or a workflow's) polls through the root
+	// namespace's client whether or not its code names one, so the
+	// client's region refusals are the worker's too.
+	if w.temporalClient || op.Kind == "activity" || op.Kind == "workflow" {
 		w.temporalBlockers()
 	}
 	for _, r := range a.Ix.TemporalActivityRefusals(op) {
@@ -853,6 +862,9 @@ func (w *walker) method(class string, m *classfile.Member) {
 		h.Write(m.Code.Digest[:])
 	}
 	w.digest = append(w.digest, "M "+class+"."+m.Name+m.Descriptor+" "+hex.EncodeToString(h.Sum(nil)))
+	if w.workflow {
+		w.workflowMethod(class, m, at)
+	}
 
 	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
 		w.useType(t, at)
@@ -913,6 +925,7 @@ func (w *walker) method(class string, m *classfile.Member) {
 					}
 				}
 			}
+		case w.workflow && w.workflowRef(class, m, r, rat):
 		case r.RecvCall != nil && w.remoteStub(r, rat):
 		case r.Member.Owner != "":
 			w.untracedStub(r, rat)
@@ -1003,6 +1016,9 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		if !concrete && !objectMethod(ref) {
 			w.unresolved = append(w.unresolved, ref.String()+": no concrete declaration was resolved")
 		}
+		return
+	}
+	if w.workflow && w.workflowMember(owner, ref, at) {
 		return
 	}
 	if strings.HasPrefix(owner, temporalClientPrefix) {

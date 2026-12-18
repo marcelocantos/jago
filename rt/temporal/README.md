@@ -9,15 +9,22 @@ Java side on the server. Design: [docs/design/temporal.md](../../docs/design/tem
 The client side (🎯T37, 🎯T38): an HTTP operation that starts a
 workflow through the starter's `WorkflowClient` converts. Activities
 (🎯T40): an activity converts when every type on its task queues does,
-and runs in a Go worker the binary starts; `jago hybrid` starts the
-Java service with internal/cut's `TemporalCut`, so the queue has no
-Java poller. Workflows stay on the JVM (🎯T39).
+and runs in a Go worker the binary starts. Workflows (🎯T39): a
+workflow converts when its closure holds to the determinism profile
+(docs/design/temporal.md section 5) and every type on its task queues
+converts, and runs in a Go worker on `Run`. `jago hybrid` starts the
+Java service with internal/cut's `TemporalCut`, which keeps the
+starter from starting the workers of the queues the binary serves, so
+no queue has pollers on both sides.
 
 | Java | Go | Held to |
 |---|---|---|
 | `DefaultDataConverter` for `java.lang.String` and null | `NewDataConverter`: the Java chain, with `json/plain` written by `rt/json` under the Java SDK's own `ObjectMapper` configuration | `TestPayloadsMatchJVM`: 8 recorded values, metadata, data and the whole `Payload` proto byte for byte, and read back |
 | the starter's `WorkflowClient` bean | `NewClient(env, jdk)` (bean.go): binds `spring.temporal`, refuses what the slice does not cover, connects lazily as the Java stubs do | `TestStartFromGoMatchesJVM`, `TestGeneratedTemporalServiceMatchesJVM` |
 | the starter's worker for an `@ActivityImpl` bean's queue | `Client.NewWorker`, `RegisterActivity` under the decided type name, `Invoke` on the bean (worker.go); started by the generated `jagoStartTemporal` once `ActivityDiscovery` (discovery.go) finds the starter would register the bean | `TestActivityFromGoMatchesJVM`, `TestActivityDiscovery`, `TestGeneratedTemporalServiceMatchesJVM` |
+| the starter's worker for a `@WorkflowImpl` class's queue | `RegisterWorkflow` under the decided type name, `Run` on a new instance per execution, on a logical thread bound to the workflow (`java.BindWorkflow`), once `WorkflowDiscovery` finds the starter's scan would register the class; `Replay` for `--jago.temporal-replay` (workflow.go) | `TestWorkflowFromGoMatchesJVM`: five recorded cases, replay of every JVM history and a seeded change; `TestWorkflowDiscovery`; `TestGeneratedTemporalServiceMatchesJVM` |
+| `Workflow.newActivityStub`, `ActivityOptions`, `RetryOptions.setMaximumAttempts` | `NewActivityStub` and the builders; `ActivityStub.Execute` names each activity with the Java SDK's id (`WorkflowStateMachines.randomUUID`) and fails the workflow with the Java SDK's failure (failures_java.go) | `TestWorkflowFromGoMatchesJVM` |
+| `Workflow.currentTimeMillis`, `Workflow.getInfo`, `Workflow.getLogger` | `CurrentTimeMillis` (`workflow.Now`); `GetInfo` and `WorkflowInfo`'s getters; `GetLoggerClass` and `GetLogger`, replay-aware (`log.Logger.ReplayAware`) | the same, input `info`, and the logger logging once per Go execution and never on replay |
 | a Java exception leaving an activity | `JavaError`, written by the Java-form failure converter (failure.go): the class as the application failure type, the message, retryable, the causes | `TestActivityFromGoMatchesJVM`: four recorded cases |
 | `WorkflowOptions.newBuilder().setWorkflowId().setTaskQueue().build()` | `NewWorkflowOptionsBuilder` and its setters | the same |
 | `client.newWorkflowStub(I.class, options)` | `Client.NewWorkflowStub`: the stub jago build generates for `I` (`jago_temporal.go`, registered with `RegisterWorkflowStub`) | the same |

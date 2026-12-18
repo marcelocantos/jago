@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -16,10 +17,11 @@ import (
 
 	failurepb "go.temporal.io/api/failure/v1"
 	"go.temporal.io/sdk/converter"
-	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/log"
 	"github.com/marcelocantos/jago/rt/temporal/temporaltest"
 	"github.com/marcelocantos/jago/rt/web/webjava"
 )
@@ -63,19 +65,32 @@ type workflowSeed struct {
 	body func(th *java.Thread, value string) string
 }
 
+var flowClass = java.NewClass("Recorder$FlowImpl", "FlowImpl", java.KindClass)
+
+// flowLog is FlowImpl's static Workflow.getLogger(FlowImpl.class),
+// made outside any workflow, as a static initialiser makes it.
+var flowLog = GetLoggerClass(flowClass)
+
 // flowBody is what jago build generates for Recorder's FlowImpl.run on
 // the activity test's queue: the options built through the modelled
 // builders, the stub made by Workflow.newActivityStub, its method
 // called.
 func flowBody(th *java.Thread, value string) string {
+	flowLog.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
+	if value == "info" {
+		i := GetInfo(th)
+		return i.GetNamespace() + "|" + i.GetWorkflowId() + "|" + i.GetWorkflowType() + "|" + i.GetTaskQueue() +
+			"|" + strconv.Itoa(int(i.GetAttempt())) + "|" + strconv.FormatBool(i.GetRunId() == i.GetFirstExecutionRunId()) +
+			"|" + strconv.FormatBool(i.GetRunId() == i.GetOriginalExecutionRunId())
+	}
 	o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
 	o.SetTaskQueue(activityQueue).SetRetryOptions(NewRetryOptionsBuilder().SetMaximumAttempts(1).Build())
 	return NewActivityStub(th, tasksClass, o.Build()).(*tasksStub).Greet(value)
 }
 
-func flow(w *Worker, body func(th *java.Thread, value string) string) func(ctx workflow.Context, value string) (string, error) {
+func flow(body func(th *java.Thread, value string) string) func(ctx workflow.Context, value string) (string, error) {
 	return func(ctx workflow.Context, value string) (string, error) {
-		return Run(ctx, w, func(th *java.Thread) string { return body(th, value) })
+		return Run(ctx, func(th *java.Thread) string { return body(th, value) })
 	}
 }
 
@@ -90,7 +105,14 @@ func flow(w *Worker, body func(th *java.Thread, value string) string) func(ctx w
 // Seeded faults in the Go workflow are each caught by the comparison.
 func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	cp := fixtureClasspath(t)
-	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull"}
+	inputs := []string{"sample", "fail:boom", "failcause:boom", "failnull", "info"}
+	// FlowImpl's replay-aware logger writes here: once per Go execution,
+	// never while the replayer replays.
+	logs := &syncBuffer{}
+	if err := log.Configure(&log.Config{Out: logs}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { log.Configure(&log.Config{}) })
 	seeds := []workflowSeed{
 		{name: "activity ids seeded from another run id", input: "sample", body: func(th *java.Thread, value string) string {
 			o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
@@ -176,14 +198,21 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 	// Replay: every JVM history, with the Go workflow; then a changed
 	// workflow (a different activity type) against the first.
 	replay := func(name string, h temporaltest.Run, body func(th *java.Thread, value string) string) error {
+		// Through Replay, from the JSON file the server's export writes,
+		// as a generated binary's --jago.temporal-replay does.
 		hist, err := h.Proto()
 		if err != nil {
 			return err
 		}
-		r := worker.NewWorkflowReplayer()
-		w := &Worker{Queue: "fixture", names: map[string]bool{}}
-		r.RegisterWorkflowWithOptions(flow(w, body), workflow.RegisterOptions{Name: "PublicFlow"})
-		return r.ReplayWorkflowHistory(nil, hist)
+		data, err := protojson.Marshal(hist)
+		if err != nil {
+			return err
+		}
+		f := filepath.Join(t.TempDir(), "history.json")
+		if err := os.WriteFile(f, data, 0o644); err != nil {
+			return err
+		}
+		return Replay(map[string]any{"PublicFlow": flow(body)}, []string{f})
 	}
 	for i, in := range inputs {
 		for k := range 2 {
@@ -191,6 +220,34 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 				t.Errorf("%s: the Go workflow does not replay JVM run %d: %v", in, k, err)
 			}
 		}
+	}
+	// The replay-aware logger: each Go execution logged its line once,
+	// and the replays above logged none; a plain logger, the control,
+	// logs again on replay.
+	runID := func(h temporaltest.Run) string {
+		attrs, _ := h.Events[0]["workflowExecutionStartedEventAttributes"].(map[string]any)
+		id, _ := attrs["originalExecutionRunId"].(string)
+		return id
+	}
+	for i, in := range inputs {
+		if n := strings.Count(logs.String(), "flow "+runID(base[i][2].history)); n != 1 {
+			t.Errorf("%s: the Go execution logged its line %d times, want once", in, n)
+		}
+		for k := range 2 {
+			if id := runID(base[i][k].history); id == "" || strings.Contains(logs.String(), id) {
+				t.Errorf("%s: replaying JVM run %d (%q) logged through the replay-aware logger:\n%s", in, k, id, logs.String())
+			}
+		}
+	}
+	plain := log.GetLoggerClass(flowClass)
+	if err := replay("plain logger", base[0][0].history, func(th *java.Thread, value string) string {
+		plain.Log(log.Info, "flow {}", []any{GetInfo(th).GetRunId()})
+		return flowBody(th, value)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(logs.String(), runID(base[0][0].history)) {
+		t.Errorf("control: a plain logger logs nothing on replay either, so the replay-aware check is blind")
 	}
 	changed := func(th *java.Thread, value string) string {
 		o := NewActivityOptionsBuilder().SetStartToCloseTimeout(java.DurationOfSeconds(5))
@@ -234,7 +291,7 @@ func recordWorkflow(cp, id, input string, goes bool, seed workflowSeed) (string,
 		if seed.body != nil {
 			body = seed.body
 		}
-		w.RegisterWorkflow("PublicFlow", flow(w, body))
+		w.RegisterWorkflow("PublicFlow", flow(body))
 		if err := w.Start(); err != nil {
 			return "", temporaltest.Run{}, err
 		}
@@ -269,6 +326,24 @@ func recordWorkflow(cp, id, input string, goes bool, seed workflowSeed) (string,
 	}
 	history, err := server.History(ctx, "default", id)
 	return result, history, err
+}
+
+// syncBuffer is a bytes.Buffer the workers' goroutines write at once.
+type syncBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
 }
 
 // mutateAll changes every failure the converter writes.

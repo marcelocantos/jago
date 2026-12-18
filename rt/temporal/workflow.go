@@ -14,9 +14,11 @@ import (
 
 	failurepb "go.temporal.io/api/failure/v1"
 	"go.temporal.io/sdk/temporal"
+	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/log"
 )
 
 // Workflows (🎯T39, docs/design/temporal.md section 5). A converted
@@ -25,6 +27,10 @@ import (
 // thread start fail loudly on such a thread (java.BindWorkflow), and
 // what Workflow offers (activity stubs, the workflow clock, the
 // workflow's info) is reached through the thread.
+
+// WorkflowContext is the Go SDK's workflow context, which a generated
+// workflow function receives.
+type WorkflowContext = workflow.Context
 
 // RegisterWorkflow registers fn as the workflow type name, the name
 // temporalCandidates decides (@WorkflowMethod(name), else the
@@ -86,7 +92,7 @@ func state(th *java.Thread) *workflowState {
 // Any other exception fails the workflow task, as the Java SDK does
 // for an exception that is not a TemporalFailure: the Go SDK retries
 // the task, and the workflow waits for a fix, as on the JVM.
-func Run[R any](ctx workflow.Context, w *Worker, body func(th *java.Thread) R) (r R, err error) {
+func Run[R any](ctx workflow.Context, body func(th *java.Thread) R) (r R, err error) {
 	info := workflow.GetInfo(ctx)
 	runID := info.OriginalRunID
 	if runID == "" {
@@ -106,6 +112,80 @@ func Run[R any](ctx workflow.Context, w *Worker, body func(th *java.Thread) R) (
 		}
 	}()
 	return body(th), nil
+}
+
+// Replay replays each history file (Temporal's JSON form, as the server
+// and the CLI export it) against workflows, the converted workflow
+// functions by type name, as worker.WorkflowReplayer does: a workflow
+// whose commands differ from the history's events fails with the Go
+// SDK's nondeterminism error, naming the file.
+func Replay(workflows map[string]any, files []string) error {
+	if len(files) == 0 {
+		return errors.New("rt/temporal: no history to replay")
+	}
+	r := worker.NewWorkflowReplayer()
+	for name, fn := range workflows {
+		r.RegisterWorkflowWithOptions(fn, workflow.RegisterOptions{Name: name})
+	}
+	for _, f := range files {
+		if err := r.ReplayWorkflowHistoryFromJSONFile(nil, f); err != nil {
+			return fmt.Errorf("%s: %w", f, err)
+		}
+	}
+	return nil
+}
+
+// GetLoggerClass is Workflow.getLogger(Class): the class's logger,
+// replay-aware as the Java SDK's ReplayAwareLogger is (javap,
+// temporal-sdk 1.38.0): it logs nothing, and reports every level off,
+// while the calling workflow replays its history, so a line is logged
+// once per execution and not again when a worker rebuilds the state.
+// The Java SDK's enableLoggingInReplay option is not modelled
+// (rt/temporal/slice refuses the worker options it does not model).
+func GetLoggerClass(c *java.Class) *log.Logger {
+	return log.GetLoggerClass(c).ReplayAware(replaying)
+}
+
+// GetLogger is Workflow.getLogger(String), as GetLoggerClass.
+func GetLogger(name string) *log.Logger { return log.GetLogger(name).ReplayAware(replaying) }
+
+// replaying is WorkflowInternal.isReplaying, of the calling thread: the
+// logger may be made anywhere (a static field's initialiser, as the
+// Java SDK's samples do) but is used in workflow code.
+func replaying() bool { return workflow.IsReplaying(state(java.CurrentThread()).ctx) }
+
+// WorkflowInfo is io.temporal.workflow.WorkflowInfo, as Workflow.getInfo
+// returns it, with the getters the model lists. Each was recorded
+// against the JVM's (TestWorkflowFromGoMatchesJVM, input "info").
+type WorkflowInfo struct {
+	java.Object
+	info *workflow.Info
+}
+
+// GetInfo is Workflow.getInfo.
+func GetInfo(th *java.Thread) *WorkflowInfo {
+	i := &WorkflowInfo{info: workflow.GetInfo(state(th).ctx)}
+	i.SetSelf(i)
+	return i
+}
+
+func (i *WorkflowInfo) GetNamespace() string    { return i.info.Namespace }
+func (i *WorkflowInfo) GetWorkflowId() string   { return i.info.WorkflowExecution.ID }
+func (i *WorkflowInfo) GetRunId() string        { return i.info.WorkflowExecution.RunID }
+func (i *WorkflowInfo) GetWorkflowType() string { return i.info.WorkflowType.Name }
+func (i *WorkflowInfo) GetTaskQueue() string    { return i.info.TaskQueueName }
+func (i *WorkflowInfo) GetAttempt() int32       { return i.info.Attempt }
+
+// GetFirstExecutionRunId is the run id of the chain's first execution.
+func (i *WorkflowInfo) GetFirstExecutionRunId() string { return i.info.FirstRunID }
+
+// GetOriginalExecutionRunId is the run id the execution started with,
+// before any reset.
+func (i *WorkflowInfo) GetOriginalExecutionRunId() string {
+	if i.info.OriginalRunID != "" {
+		return i.info.OriginalRunID
+	}
+	return i.info.WorkflowExecution.RunID
 }
 
 // CurrentTimeMillis is Workflow.currentTimeMillis: the workflow clock,

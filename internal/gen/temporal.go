@@ -8,6 +8,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/marcelocantos/jago/internal/translate"
 )
 
 // TemporalStub is one application @WorkflowInterface that converted code
@@ -33,6 +35,29 @@ type TemporalActivity struct {
 	Queues []string
 }
 
+// TemporalWorkflow is one converted workflow method: a @WorkflowImpl
+// class's implementation of a @WorkflowMethod (🎯T39).
+type TemporalWorkflow struct {
+	// Key is the implementation's symbol key, owner.name+descriptor.
+	Key string
+	// Type is the workflow type name temporalCandidates decides.
+	Type string
+	// Queues are @WorkflowImpl's taskQueues as written.
+	Queues []string
+	// Package is the class's package, dotted, which the starter's
+	// workflow packages must cover (rt/temporal.WorkflowDiscovery).
+	Package string
+}
+
+// TemporalActivityStub is one application @ActivityInterface converted
+// workflow code builds an activity stub of (🎯T39).
+type TemporalActivityStub struct {
+	Interface string
+	// ActivityTypes maps the symbol key of each interface method to
+	// the activity type its call schedules.
+	ActivityTypes map[string]string
+}
+
 // temporal emits jago_temporal.go: for each stub interface, a type that
 // implements the translated Go interface by starting the workflow
 // through rt/temporal and waiting for its result, as the Java SDK's stub
@@ -47,13 +72,18 @@ func (e *emitter) temporal() string {
 	e.imports = map[string]bool{}
 	var b strings.Builder
 	imports := []string{q(a.Module + "/rt/config"), q(a.Module + "/rt/wiring")}
-	if len(a.TemporalStubs) > 0 || len(a.TemporalActivities) > 0 {
+	workers := len(a.TemporalActivities) > 0 || len(a.TemporalWorkflows) > 0
+	if len(a.TemporalStubs) > 0 || len(a.TemporalActivityStubs) > 0 || workers {
 		imports = append(imports, q(a.Module+"/rt/java"), q(a.Module+"/rt/temporal"))
 	}
-	if len(a.TemporalActivities) > 0 {
-		imports = append(imports, q("context"), q("fmt"))
+	if workers {
+		imports = append(imports, q("fmt"))
 	}
-	e.temporalActivities(&b)
+	if len(a.TemporalActivities) > 0 {
+		imports = append(imports, q("context"))
+	}
+	e.temporalWorkers(&b)
+	e.temporalActivityStubs(&b)
 	for _, s := range a.TemporalStubs {
 		cs, ok := e.sym.Classes[s.Interface]
 		if !ok || !cs.Interface {
@@ -113,34 +143,36 @@ func (e *emitter) temporal() string {
 	return head + "\n" + e.importBlock(imports...) + b.String()
 }
 
-// temporalActivities emits jagoTemporalActivityBeans, which
-// --jago.temporal-activities prints for jago hybrid (whose Java service
-// then registers those beans on no task queue, internal/cut), and
-// jagoStartTemporal, which starts one worker per task queue the
-// converted activities name, each activity registered under its type
-// name and run by Invoke on the bean, and returns the function that
-// stops them. jago try converts an activity only when every type on its
-// queues converts, so no queue here has a Java worker.
-func (e *emitter) temporalActivities(b *strings.Builder) {
+// temporalWorkers emits jagoTemporalQueues, which --jago.temporal-queues
+// prints for jago hybrid (whose Java service then polls none of them,
+// internal/cut), and jagoStartTemporal, which starts one worker per task
+// queue the converted workflows and activities name, each workflow run
+// by Run on a new instance of its class and each activity by Invoke on
+// its bean, and returns the function that stops them. jago build
+// converts a workflow or activity only when every type on its queues
+// converts, so no queue here has a Java worker.
+func (e *emitter) temporalWorkers(b *strings.Builder) {
 	a := e.a
-	var classes []string
-	for _, act := range a.TemporalActivities {
-		owner, _, _ := strings.Cut(act.Key, ".")
-		if c := strings.ReplaceAll(owner, "/", "."); !slices.Contains(classes, c) {
-			classes = append(classes, c)
-		}
+	var queues []string
+	for _, w := range a.TemporalWorkflows {
+		queues = append(queues, w.Queues...)
 	}
-	sort.Strings(classes)
-	b.WriteString("\n// jagoTemporalActivityBeans are the @ActivityImpl bean classes whose\n// activities this binary runs, as --jago.temporal-activities prints them.\nvar jagoTemporalActivityBeans = []string{")
-	for i, c := range classes {
+	for _, act := range a.TemporalActivities {
+		queues = append(queues, act.Queues...)
+	}
+	slices.Sort(queues)
+	queues = slices.Compact(queues)
+	b.WriteString("\n// jagoTemporalQueues are the task queues this binary's workers serve,\n// as --jago.temporal-queues prints them.\nvar jagoTemporalQueues = []string{")
+	for i, qu := range queues {
 		if i > 0 {
 			b.WriteString(", ")
 		}
-		b.WriteString(q(c))
+		b.WriteString(q(qu))
 	}
 	b.WriteString("}\n")
-	if len(a.TemporalActivities) == 0 {
-		b.WriteString("\n// jagoStartTemporal starts no worker: no activity converted.\nfunc jagoStartTemporal(k *wiring.Container, env *config.Environment) (func() error, error) {\n\treturn func() error { return nil }, nil\n}\n")
+	if len(queues) == 0 {
+		b.WriteString("\n// jagoStartTemporal starts no worker: no workflow or activity converted.\nfunc jagoStartTemporal(k *wiring.Container, env *config.Environment) (func() error, error) {\n\treturn func() error { return nil }, nil\n}\n")
+		e.temporalWorkflowFuncs(b)
 		return
 	}
 	b.WriteString(`
@@ -160,11 +192,19 @@ func jagoStartTemporal(k *wiring.Container, env *config.Environment) (stop func(
 		}
 		return v
 	}
-	// The JVM registers the beans only under these settings.
-	if err := temporal.ActivityDiscovery(env); err != nil {
-		return nil, err
+`)
+	if len(a.TemporalActivities) > 0 {
+		b.WriteString("\t// The JVM registers the activity beans only under these settings.\n\tif err := temporal.ActivityDiscovery(env); err != nil {\n\t\treturn nil, err\n\t}\n")
 	}
-	cv, err := k.Get("io/temporal/client/WorkflowClient", "", "", false)
+	var pkgs []string
+	for _, w := range a.TemporalWorkflows {
+		pkgs = append(pkgs, w.Package)
+	}
+	slices.Sort(pkgs)
+	for _, p := range slices.Compact(pkgs) {
+		fmt.Fprintf(b, "\t// The JVM's class path scan finds the workflows of %s only under these settings.\n\tif err := temporal.WorkflowDiscovery(env, %q); err != nil {\n\t\treturn nil, err\n\t}\n", p, p)
+	}
+	b.WriteString(`	cv, err := k.Get("io/temporal/client/WorkflowClient", "", "", false)
 	if err != nil {
 		return nil, err
 	}
@@ -181,6 +221,19 @@ func jagoStartTemporal(k *wiring.Container, env *config.Environment) (stop func(
 		return w
 	}
 `)
+	stringsOnly := func(m translate.MethodSymbol) bool {
+		return m.Result == "string" && !slices.ContainsFunc(m.Params, func(p string) bool { return p != "string" })
+	}
+	queueList := func(qs []string) string {
+		var out []string
+		for _, qu := range qs {
+			out = append(out, fmt.Sprintf("resolve(%q)", qu))
+		}
+		return strings.Join(out, ", ")
+	}
+	for _, wf := range a.TemporalWorkflows {
+		fmt.Fprintf(b, "\tfor _, queue := range []string{%s} {\n\t\tworker(queue).RegisterWorkflow(%q, jagoTemporalWorkflows[%q])\n\t}\n", queueList(wf.Queues), wf.Type, wf.Type)
+	}
 	for _, act := range a.TemporalActivities {
 		owner, nd, _ := strings.Cut(act.Key, ".")
 		_, m, ok := e.method(owner, nd)
@@ -188,7 +241,7 @@ func jagoStartTemporal(k *wiring.Container, env *config.Environment) (stop func(
 			e.fail("temporal activity %s was not translated", act.Key)
 			continue
 		}
-		if m.Result != "string" || slices.ContainsFunc(m.Params, func(p string) bool { return p != "string" }) {
+		if !stringsOnly(m) {
 			e.fail("temporal activity %s is translated as (%s) %s; rt/temporal holds only String payloads", act.Key, strings.Join(m.Params, ", "), m.Result)
 			continue
 		}
@@ -197,16 +250,13 @@ func jagoStartTemporal(k *wiring.Container, env *config.Environment) (stop func(
 			// The starter registers the bean, so its proxy is called.
 			m.GoName, m.Thread = m.GoName+"__proxy", true
 		}
-		var params, args, queues []string
+		var params, args []string
 		for i := range m.Params {
 			params = append(params, fmt.Sprintf("a%d string", i))
 			args = append(args, fmt.Sprintf("a%d", i))
 		}
-		for _, qu := range act.Queues {
-			queues = append(queues, fmt.Sprintf("resolve(%q)", qu))
-		}
 		fmt.Fprintf(b, "\t{\n\t\tbean := jagoBean[%s](k, %q)\n", cs.GoType, owner)
-		fmt.Fprintf(b, "\t\tfor _, queue := range []string{%s} {\n\t\t\tw := worker(queue)\n", strings.Join(queues, ", "))
+		fmt.Fprintf(b, "\t\tfor _, queue := range []string{%s} {\n\t\t\tw := worker(queue)\n", queueList(act.Queues))
 		fmt.Fprintf(b, "\t\t\tw.RegisterActivity(%q, func(ctx context.Context%s) (string, error) {\n", act.Type, strings.Join(prepend(", ", params), ""))
 		fmt.Fprintf(b, "\t\t\t\treturn temporal.Invoke(ctx, w, func(th *java.Thread) string {\n\t\t\t\t\treturn %s\n\t\t\t\t})\n\t\t\t})\n\t\t}\n\t}\n", call("bean", m, "th", args))
 	}
@@ -226,6 +276,114 @@ func jagoStartTemporal(k *wiring.Container, env *config.Environment) (stop func(
 	}, nil
 }
 `)
+	e.temporalWorkflowFuncs(b)
+}
+
+// temporalWorkflowFuncs emits jagoTemporalWorkflows, the converted
+// workflow types by name, each a Go workflow function that runs its
+// method by Run on a new instance of its class, as the starter makes
+// one per execution; the workers register them, and
+// jagoTemporalReplay, which --jago.temporal-replay runs, replays
+// histories against them.
+func (e *emitter) temporalWorkflowFuncs(b *strings.Builder) {
+	a := e.a
+	b.WriteString("\n// jagoTemporalWorkflows are the converted workflow types by name.\nvar jagoTemporalWorkflows = map[string]any{\n")
+	for _, wf := range a.TemporalWorkflows {
+		owner, nd, _ := strings.Cut(wf.Key, ".")
+		_, m, ok := e.method(owner, nd)
+		if !ok || m.Stub {
+			e.fail("temporal workflow %s was not translated", wf.Key)
+			continue
+		}
+		if m.Result != "string" || slices.ContainsFunc(m.Params, func(p string) bool { return p != "string" }) {
+			e.fail("temporal workflow %s is translated as (%s) %s; rt/temporal holds only String payloads", wf.Key, strings.Join(m.Params, ", "), m.Result)
+			continue
+		}
+		_, ctor, ok := e.method(owner, "<init>()V")
+		if !ok || ctor.Stub {
+			e.fail("temporal workflow %s: the no-argument constructor of its class was not translated", wf.Key)
+			continue
+		}
+		var params, args []string
+		for i := range m.Params {
+			params = append(params, fmt.Sprintf("a%d string", i))
+			args = append(args, fmt.Sprintf("a%d", i))
+		}
+		fmt.Fprintf(b, "\t%q: func(ctx temporal.WorkflowContext%s) (string, error) {\n", wf.Type, strings.Join(prepend(", ", params), ""))
+		b.WriteString("\t\treturn temporal.Run(ctx, func(th *java.Thread) string {\n")
+		b.WriteString("\t\t\t// The starter makes a new instance per execution.\n")
+		fmt.Fprintf(b, "\t\t\timpl := %s\n\t\t\treturn %s\n\t\t})\n\t},\n", call("", ctor, "th", nil), call("impl", m, "th", args))
+	}
+	b.WriteString("}\n")
+	b.WriteString("\n// jagoTemporalReplay replays the histories in files (the Temporal JSON\n// form) against jagoTemporalWorkflows, and says why one failed.\nfunc jagoTemporalReplay(files []string) string {\n")
+	if len(a.TemporalWorkflows) == 0 {
+		b.WriteString("\treturn \"this binary converted no Temporal workflow\"\n}\n")
+		return
+	}
+	b.WriteString("\tif err := temporal.Replay(jagoTemporalWorkflows, files); err != nil {\n\t\treturn err.Error()\n\t}\n\treturn \"\"\n}\n")
+}
+
+// temporalActivityStubs emits, for each @ActivityInterface converted
+// workflow code builds a stub of (Workflow.newActivityStub), a type
+// that implements the translated interface by scheduling each method's
+// activity type through rt/temporal and waiting for its result, as the
+// Java SDK's stub does, registered for newActivityStub at init.
+func (e *emitter) temporalActivityStubs(b *strings.Builder) {
+	for _, s := range e.a.TemporalActivityStubs {
+		cs, ok := e.sym.Classes[s.Interface]
+		if !ok || !cs.Interface {
+			e.fail("temporal activity stub: %s was not translated as an interface", s.Interface)
+			continue
+		}
+		stub := cs.GoType + "__temporalActivityStub"
+		fmt.Fprintf(b, "\n// %s is the activity stub of %s.\ntype %s struct {\n\tjava.Object\n\tstub *temporal.ActivityStub\n}\n\n", stub, strings.ReplaceAll(s.Interface, "/", "."), stub)
+		fmt.Fprintf(b, "func init() {\n\ttemporal.RegisterActivityStub(%s_class, func(st *temporal.ActivityStub) any {\n\t\ts := &%s{stub: st}\n\t\ts.SetSelf(s)\n\t\treturn s\n\t})\n}\n", cs.GoType, stub)
+		var keys []string
+		for k := range e.sym.Methods {
+			owner, _, _ := strings.Cut(k, ".")
+			if e.a.Ix.IsA(s.Interface, owner) && e.sym.Classes[owner].Interface && !e.sym.Methods[k].Static {
+				keys = append(keys, k)
+			}
+		}
+		sort.Strings(keys)
+		seen := map[string]bool{}
+		for _, k := range keys {
+			m := e.sym.Methods[k]
+			if seen[m.GoName] {
+				continue
+			}
+			seen[m.GoName] = true
+			var params, args []string
+			if m.Thread {
+				params = append(params, "th *java.Thread")
+			}
+			for i, p := range m.Params {
+				params = append(params, fmt.Sprintf("a%d %s", i, p))
+				args = append(args, fmt.Sprintf("a%d", i))
+			}
+			sig := "(" + strings.Join(params, ", ") + ")"
+			if m.Result != "" {
+				sig += " " + m.Result
+			}
+			var body string
+			at, ok := s.ActivityTypes[k]
+			switch {
+			case !ok:
+				body = fmt.Sprintf("\tpanic(java.New1((*java.UnsupportedOperationException).InitM, %q))\n", "rt/temporal: "+JavaMethodName(k)+" on an activity stub is not modelled")
+			case (m.Result != "string" && m.Result != "") || slices.ContainsFunc(m.Params, func(p string) bool { return p != "string" }):
+				e.fail("temporal activity stub %s: %s is translated as (%s) %s; rt/temporal holds only String payloads", s.Interface, k, strings.Join(m.Params, ", "), m.Result)
+				continue
+			case m.Result == "":
+				body = fmt.Sprintf("\tthis.stub.Execute(%q, nil%s)\n", at, strings.Join(prepend(", ", args), ""))
+			default:
+				body = fmt.Sprintf("\tvar r string\n\tthis.stub.Execute(%q, &r%s)\n\treturn r\n", at, strings.Join(prepend(", ", args), ""))
+			}
+			fmt.Fprintf(b, "\nfunc (this *%s) %s%s {\n%s}\n", stub, m.GoName, sig, body)
+			if e.advised(k) {
+				fmt.Fprintf(b, "\nfunc (this *%s) %s__proxy%s {\n%s}\n", stub, m.GoName, sig, body)
+			}
+		}
+	}
 }
 
 func prepend(sep string, xs []string) []string {

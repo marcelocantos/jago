@@ -56,25 +56,42 @@ The thinnest slice is therefore `GET /start` in Go with `PublicFlow`
 and `PublicGreeting` still on the JVM. It needs a Go client, the
 workflow stub, the options and the payload converter, and no Go worker.
 
-**Hybrid deployment (🎯T40).** `jago try` and `jago build` apply the
-same rule: an activity converts only when every type on each of its
-task queues converts, and while workflows stay on Java (🎯T39) that
-means an activity on a queue of its own. The generated binary starts
-one worker per such queue on the root namespace's client, with each
-activity registered under its type name and run on its bean, once the
-context is ready, as the starter's `WorkerFactoryStarter` does. At
+**Hybrid deployment (🎯T40, 🎯T39).** `jago try` and `jago build` apply
+the same rule: a workflow or activity converts only when every type on
+each of its task queues converts (the plan's queue fixpoint), so a
+queue moves to Go whole or stays on the JVM whole. The generated binary
+starts one worker per Go queue on the root namespace's client, once the
+context is ready, as the starter's `WorkerFactoryStarter` does: each
+activity registered under its type name and run on its bean, each
+workflow under its type name and run by `rt/temporal.Run` on a new
+instance of its class (the starter makes one per execution). At
 startup it refuses by name a configuration under which the starter
-would not register activity beans (`rt/temporal.ActivityDiscovery`:
-`workers-auto-discovery`, explicit `spring.temporal.workers`,
-`start-workers`). The binary answers `--jago.temporal-activities` with
-the bean classes whose activities it runs (only when built with the
-probe tag, `cut.ProbeTag`; `jago hybrid` never runs a binary without
-it). `jago hybrid` starts the Java service with internal/cut's
-`TemporalCut`, which hides those beans from the starter's activity
-discovery: they stay in the context, are registered on no task queue,
-and a queue with nothing registered has no Java poller. A named class
-the starter never discovers, or one that explicit worker configuration
-registers, stops the Java service at startup.
+would not register those types: `rt/temporal.ActivityDiscovery`
+(`workers-auto-discovery`, explicit `spring.temporal.workers`,
+`start-workers`) and `WorkflowDiscovery` (the workflow's package must
+be under `packages` or `workflow-packages`, which the starter's class
+path scan reads).
+
+The binary answers `--jago.temporal-queues` with the task queues its
+workers serve. `jago hybrid` asks only a binary whose build tags carry
+the probe marker of a version that knows the question (`cut.ProbeTags`:
+`jago_probe_1` answers Kafka, `jago_probe_2` adds the Temporal queues),
+read from the binary's build information without running it; a
+probe-tagged binary refuses any `--jago.` question it does not know
+(exit 2) instead of starting the service. `jago hybrid` starts the Java
+service with internal/cut's `TemporalCut`, a `WorkerPlugin` the starter
+applies to every worker: the worker of a cut queue is built and its
+types registered as usual, but never started, so the JVM does not poll
+it, and it logs `jago: Temporal task queue <q> runs in the Go binary;
+the Java service does not poll it`. A cut queue the starter never
+builds a worker for stops the Java service at startup.
+
+The binary also answers `--jago.temporal-replay FILE...`: it replays
+each history (Temporal's JSON form) against its converted workflows
+with the Go SDK's `WorkflowReplayer`, and exits 1 naming the file and
+the nondeterminism when one does not replay. `internal/build`'s
+`TestGeneratedTemporalServiceMatchesJVM` replays the JVM's own
+histories through it.
 
 ## 3. Interfaces, annotations and type names
 
@@ -166,33 +183,82 @@ Workflow code is replayed from history, so every decision it makes must
 be a function of the history. Java and Go SDKs impose the same
 discipline; jago enforces it statically and again at run time.
 
-**Translated** (inside a workflow's closure): computation over the JDK
-packs (rt/java keeps Java's semantics, including `HashMap` iteration
-order, so no Go map order leaks in), activity stubs,
-`Workflow.sleep` → `workflow.Sleep`, `Workflow.currentTimeMillis` →
-`workflow.Now`, `Workflow.getInfo`, `Workflow.getLogger` (replay-aware),
-and later `Async` and `Promise` → `workflow.Go` and futures.
+**Translated** (inside a workflow's closure), each recorded against the
+JVM's history by `rt/temporal`'s `TestWorkflowFromGoMatchesJVM`:
+computation over the JDK packs (rt/java keeps Java's semantics,
+including `HashMap` iteration order, so no Go map order leaks in);
+`Workflow.newActivityStub` with `ActivityOptions` (task queue,
+start-to-close timeout, retry options with a maximum attempt count);
+`Workflow.currentTimeMillis` → `workflow.Now`; `Workflow.getInfo` (the
+namespace, workflow id, run ids, type, task queue and attempt);
+`Workflow.getLogger`, replay-aware as the Java SDK's
+`ReplayAwareLogger` is: silent while the workflow replays, asked of the
+calling thread at each call, so a logger made in a static initialiser
+works. `Async` and `Promise` are 🎯T41's.
 
-**Refused by name** at the place, when reached from a workflow method:
-`Thread`, `ExecutorService` and every `java.util.concurrent` executor,
-`CompletableFuture`, `synchronized` blocks and locks;
-`System.currentTimeMillis`, `System.nanoTime`, `Instant.now`,
-`LocalDate(Time).now`, `Clock`; `Math.random`, an unseeded `Random`,
-`UUID.randomUUID`; `Workflow.randomUUID` and `Workflow.newRandom`
-until Java's seeding is reproduced and recorded; I/O of any kind
-(JDBC, HTTP clients, files, messaging); writes to static fields; and
-any Spring bean other than an activity stub reached from the workflow.
+**Activity ids.** The Go SDK matches a replayed command to its history
+event by activity id, so a Go workflow must name its activities as the
+JVM does: `WorkflowStateMachines.randomUUID`, a name-based (version 3)
+UUID of `<originalExecutionRunId>:<counter>`, one counter per
+execution. `rt/temporal`'s stub does the same, and `temporaltest`
+checks every activity id in a recorded history against that derivation.
 
-The mechanism is a profile on the closure walk: an operation of kind
-`workflow` checks each modeled member it reaches against a
-`workflow: forbidden` mark in the model files, and an unmodeled member
-is already refused. Belt and braces: a logical thread bound to a
-`workflow.Context` makes rt/java's clock, random and thread-start entry
-points fail loudly, so a gap in the static list is a named failure and
-never a non-deterministic workflow. A workflow that replays differently
-is caught by the Go SDK's own replayer, which the pack's tests run over
-JVM-recorded histories (`worker.WorkflowReplayer`), so a converted
-workflow is proven to replay what the JVM wrote. (🎯T39)
+**Not modelled, by design: timers.** The Java SDK names each timer with
+the same counter; the Go SDK numbers timers itself and offers no way to
+set the id. A Go worker therefore could not replay a JVM history that
+holds a timer, nor the JVM a Go one, so `Workflow.sleep` and
+`Workflow.newTimer` are refused by name (an unmodelled member). Lifting
+this needs a Go SDK that takes a timer id, or rewriting timer ids in an
+interceptor; neither is done.
+
+**Refused by name** at the place, when reached from a workflow method
+(`internal/closure/workflow.go`, `TestTryTemporalWorkflowDeterminism`
+with one case per rule, each seeded out and caught):
+
+- members and types marked `workflow: forbidden` in the JDK packs:
+  `Thread`, `ThreadLocal`, every executor, `CompletableFuture`,
+  `Future`, locks, latches and semaphores, blocking queues; the `now()`
+  of every `java.time` type, `Clock.system*`, `ZoneId.systemDefault`;
+  `SecureRandom`, `UUID.randomUUID`, `System.identityHashCode`;
+- the platform list in the profile, modelled or not: the packages
+  `java.io`, `java.nio`, `java.net`, `java.sql`, `javax.sql`,
+  `java.rmi`, `javax.net` and `java.lang.management`; `System` (but
+  `arraycopy`), `Runtime`, processes, `Timer`, `Random`,
+  `SplittableRandom`, `ThreadLocalRandom`, `Calendar`, `TimeZone`;
+  `Math.random`, `new Date()`, `TimeUnit.sleep`, and the system-property
+  readers `Integer.getInteger`, `Long.getLong` and `Boolean.getBoolean`;
+- `Workflow.randomUUID` and `Workflow.newRandom`, until Java's seeding
+  is reproduced and recorded (unmodelled);
+- every framework family but Temporal's own, logging and the pure
+  value libraries (Jackson, Lombok): the others are I/O or a bean's
+  state, which workflow code reaches only through activity stubs;
+- `synchronized` blocks and methods, and writes to static fields
+  outside the class initialiser;
+- a workflow class Spring would not leave plain: the starter makes each
+  execution's instance with `createBean`, so a constructor with
+  parameters, an injection or lifecycle annotation on a field or
+  method, a Spring supertype, or any registered `@Aspect` is refused.
+
+The mechanism is a profile on the closure walk for operations of kind
+`workflow`. Belt and braces: `rt/temporal.Run` binds the workflow's
+logical thread (`java.BindWorkflow`), on which rt/java's clocks,
+randomness, thread start, scheduled executors and timed futures panic
+with a named fault, so a gap in the static list fails the workflow task
+loudly and never replays differently. A workflow that replays
+differently is caught by the Go SDK's own replayer, run over
+JVM-recorded histories in `rt/temporal` and through the generated
+binary (`--jago.temporal-replay`).
+
+**Set aside in the comparison.** `workflowTaskCompletedEventAttributes.
+sdkMetadata` is the SDK's own record of the flags and language it ran
+with, so it differs between the Java and Go SDKs by construction. The
+Go replayer replays the JVM's histories, Java metadata and all; whether
+the JVM replays a history a Go worker wrote (a queue moved back to
+Java with executions in flight) is not tested. The history size
+the server records after it follows. Each Go worker's workflow-task
+requests are otherwise the JVM's: an empty worker version (the Java
+SDK sends no build id) and the sticky queue named as the Java SDK names
+it (`<identity>:<uuid>`).
 
 ## 6. Payloads
 
@@ -299,5 +365,5 @@ gap is caught (seeded in `TestCompareRecordedHistories`).
 | 🎯T38 | packs/models/temporal.yaml: the client seam and the beans; the closure treats a workflow stub call as remote; the generator emits stubs; `GET /start` would convert | T37, T32 |
 | 🎯T42 | oracle: the workflow channel and the Temporal dependency; `GET /start` replays green with its history | T38 |
 | 🎯T40 | activities in Go: activity stub, options, worker registration, error mapping | T37, T42 |
-| 🎯T39 | workflows in Go: determinism profile, replay of JVM histories | T40 |
+| 🎯T39 | workflows in Go: determinism profile, replay of JVM histories, the queue-level cut | T40 |
 | 🎯T41 | signals, queries, updates, child workflows, `Async`, search attributes | T39 |

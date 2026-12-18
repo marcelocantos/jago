@@ -15,19 +15,20 @@ import (
 
 // Access flags used by the readers of this package.
 const (
-	AccPublic     = 0x0001
-	AccPrivate    = 0x0002
-	AccProtected  = 0x0004
-	AccStatic     = 0x0008
-	AccFinal      = 0x0010
-	AccInterface  = 0x0200
-	AccAbstract   = 0x0400
-	AccSynthetic  = 0x1000
-	AccAnnotation = 0x2000
-	AccEnum       = 0x4000
-	AccModule     = 0x8000
-	AccBridge     = 0x0040 // methods
-	AccNative     = 0x0100 // methods
+	AccPublic       = 0x0001
+	AccPrivate      = 0x0002
+	AccProtected    = 0x0004
+	AccStatic       = 0x0008
+	AccFinal        = 0x0010
+	AccInterface    = 0x0200
+	AccAbstract     = 0x0400
+	AccSynthetic    = 0x1000
+	AccAnnotation   = 0x2000
+	AccEnum         = 0x4000
+	AccModule       = 0x8000
+	AccBridge       = 0x0040 // methods
+	AccNative       = 0x0100 // methods
+	AccSynchronized = 0x0020 // methods
 )
 
 // Class is one parsed class file. Names are internal names

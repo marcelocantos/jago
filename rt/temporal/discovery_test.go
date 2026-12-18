@@ -57,3 +57,36 @@ func TestActivityDiscovery(t *testing.T) {
 		}
 	}
 }
+
+// A converted workflow runs only where the starter's class path scan
+// would find its class: under packages or workflow-packages.
+func TestWorkflowDiscovery(t *testing.T) {
+	const d = "spring.temporal.workers-auto-discovery."
+	for _, tc := range []struct {
+		name string
+		env  mapEnv
+		ok   bool
+		why  string
+	}{
+		{"workflow-packages", mapEnv{d + "workflow-packages": "a.b"}, true, ""},
+		{"enclosing package", mapEnv{d + "workflow-packages": "a"}, true, ""},
+		{"packages", mapEnv{d + "packages": "x, a.b"}, true, ""},
+		{"indexed, relaxed", mapEnv{"spring.temporal.workersAutoDiscovery.workflowPackages[1]": "a.b"}, true, ""},
+		{"a prefix that is not a package", mapEnv{d + "workflow-packages": "a.bc"}, false, "does not cover"},
+		{"nothing set", mapEnv{}, false, "does not cover"},
+		{"another package", mapEnv{d + "workflow-packages": "a.c"}, false, "does not cover"},
+		{"packages beside workflow-packages", mapEnv{d + "packages": "a.b", d + "workflow-packages": "a.b"}, false, "the starter refuses"},
+		{"start-workers false", mapEnv{d + "workflow-packages": "a.b", "spring.temporal.start-workers": "false"}, false, "start-workers"},
+		{"explicit workers", mapEnv{d + "workflow-packages": "a.b", "spring.temporal.workers[0].task-queue": "q"}, false, "spring.temporal.workers"},
+	} {
+		err := WorkflowDiscovery(tc.env, "a.b")
+		switch {
+		case tc.ok && err != nil:
+			t.Errorf("%s: refused: %v", tc.name, err)
+		case !tc.ok && err == nil:
+			t.Errorf("%s: accepted", tc.name)
+		case !tc.ok && !strings.Contains(err.Error(), tc.why):
+			t.Errorf("%s: %v does not say %q", tc.name, err, tc.why)
+		}
+	}
+}

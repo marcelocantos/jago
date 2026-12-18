@@ -379,6 +379,9 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 			return o
 		}
 	}
+	// The host's zone and locale are pinned on both sides, as the other
+	// recorders pin them: a comparison must not vary with the machine.
+	launch = append([]string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US"}, launch...)
 	java := exec.CommandContext(ctx, filepath.Join(home, "bin", "java"), launch...)
 	port, err := run("java", java)
 	defer stop(java)
@@ -390,6 +393,7 @@ func startCase(home, jar, bin string, mode e2eDeployment, work string) (o e2eOut
 	if mode != e2eJVM {
 		g := exec.CommandContext(ctx, bin)
 		g.Dir = os.TempDir()
+		g.Env = append(os.Environ(), "JAGO_USER_TIMEZONE=UTC", "JAGO_USER_LANGUAGE=en", "JAGO_USER_COUNTRY=US")
 		port, err = run("go", g)
 		defer stop(g)
 		if err != nil {

@@ -1534,7 +1534,7 @@ const (
 )
 
 func calendarOf(millis int64) *gregorianCalendar {
-	g := &gregorianCalendar{millis: millis, offsetSeconds: int64(DefaultZone.seconds)}
+	g := &gregorianCalendar{millis: millis, offsetSeconds: int64(DefaultZone().seconds)}
 	local := millis + g.offsetSeconds*1000
 	epochDay := floorDiv(local, 86_400_000)
 	ms := floorMod(local, 86_400_000)
@@ -1738,7 +1738,7 @@ func (sp *fmtSpec) zoneName(t fmtTime, c uint16) string {
 	var zone *ZoneOffset
 	switch v := t.(type) {
 	case *gregorianCalendar:
-		zone = DefaultZone
+		zone = DefaultZone()
 		if zone.region == "" && zone.loc == nil && zone.seconds == 0 {
 			return "UTC"
 		}

@@ -138,6 +138,10 @@ type jvm struct {
 	lines *bufio.Scanner
 }
 
+// pinnedJVM pins the JVM's process defaults to what the Go runtime
+// answers when JAGO_USER_TIMEZONE and JAGO_USER_LANGUAGE are unset.
+var pinnedJVM = []string{"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US"}
+
 func startJVM(cp string, args ...string) (*jvm, error) {
 	dir, err := filepath.Abs("testdata/recorder")
 	if err != nil {
@@ -147,7 +151,10 @@ func startJVM(cp string, args ...string) (*jvm, error) {
 	if home := os.Getenv("JAVA_HOME"); home != "" {
 		java = filepath.Join(home, "bin", "java")
 	}
-	cmd := exec.Command(java, append([]string{"-cp", cp, "Recorder.java"}, args...)...)
+	// The host's zone and locale are pinned, as the other recorders'
+	// are: the Go side answers UTC and en (rt/java's DefaultZone and
+	// defaultLocale), and a recording must not vary with the machine.
+	cmd := exec.Command(java, append(append(append([]string{}, pinnedJVM...), "-cp", cp, "Recorder.java"), args...)...)
 	cmd.Dir = dir
 	cmd.Stderr = os.Stderr
 	stdin, err := cmd.StdinPipe()

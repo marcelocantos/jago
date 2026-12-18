@@ -4,20 +4,30 @@
 package temporal
 
 import (
+	"bytes"
 	"context"
 	"crypto/md5"
 	"errors"
 	"fmt"
+	"os"
+	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
+	enumspb "go.temporal.io/api/enums/v1"
 	failurepb "go.temporal.io/api/failure/v1"
+	historypb "go.temporal.io/api/history/v1"
+	"go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/converter"
+	"go.temporal.io/sdk/interceptor"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/json"
 	"github.com/marcelocantos/jago/rt/log"
 )
 
@@ -116,23 +126,196 @@ func Run[R any](ctx workflow.Context, body func(th *java.Thread) R) (r R, err er
 
 // Replay replays each history file (Temporal's JSON form, as the server
 // and the CLI export it) against workflows, the converted workflow
-// functions by type name, as worker.WorkflowReplayer does: a workflow
-// whose commands differ from the history's events fails with the Go
-// SDK's nondeterminism error, naming the file.
-func Replay(workflows map[string]any, files []string) error {
-	if len(files) == 0 {
+// functions by type name, as worker.WorkflowReplayer does, with the
+// payload and failure converters a Go worker uses (jdk binds the JDK
+// types): a workflow whose commands differ from the history's events
+// fails with the Go SDK's nondeterminism error, naming the file.
+//
+// The Go SDK matches the closing command to the closing event by type
+// alone (internal_task_handlers.go, isCommandMatchEvent, v1.53.0), so a
+// workflow that completes with another result would replay cleanly.
+// Replay also compares what the workflow returned with what the history
+// records: the result payload of a completed execution, byte for byte;
+// the failure of a failed one (message, type, non-retryable flag and
+// causes). A history that closes any other way is refused by name; an
+// open one has nothing to compare.
+//
+// A history file does not hold the execution's namespace or workflow
+// id, and the Go SDK's replayer stands in placeholders for them. A
+// History names them when they are known; when the workflow reads one
+// that is not, a differing outcome says so.
+func Replay(jdk *json.JDK, workflows map[string]any, histories []History) error {
+	if len(histories) == 0 {
 		return errors.New("rt/temporal: no history to replay")
 	}
-	r := worker.NewWorkflowReplayer()
+	dc, err := NewDataConverter(jdk)
+	if err != nil {
+		return err
+	}
+	failures := newJavaFailures(dc)
+	out := &replayOutcome{}
+	r, err := worker.NewWorkflowReplayerWithOptions(worker.WorkflowReplayerOptions{
+		DataConverter: dc, FailureConverter: failures,
+		Interceptors: []interceptor.WorkerInterceptor{out},
+	})
+	if err != nil {
+		return err
+	}
 	for name, fn := range workflows {
 		r.RegisterWorkflowWithOptions(fn, workflow.RegisterOptions{Name: name})
 	}
-	for _, f := range files {
-		if err := r.ReplayWorkflowHistoryFromJSONFile(nil, f); err != nil {
+	for _, hf := range histories {
+		f := hf.File
+		h, err := readHistory(f)
+		if err != nil {
+			return fmt.Errorf("%s: %w", f, err)
+		}
+		*out = replayOutcome{namespace: hf.Namespace, workflowID: hf.WorkflowID}
+		opts := worker.ReplayWorkflowHistoryOptions{}
+		opts.OriginalExecution.ID = hf.WorkflowID
+		if err := r.ReplayWorkflowHistoryWithOptions(nil, h, opts); err != nil {
+			return fmt.Errorf("%s: %w", f, err)
+		}
+		if err := out.matches(h, dc, failures); err != nil {
+			if len(out.unknown) > 0 {
+				err = fmt.Errorf("%w; the workflow read its %s, which the history file does not hold (name it: --namespace=, --workflow-id=)", err, strings.Join(out.unknown, " and "))
+			}
 			return fmt.Errorf("%s: %w", f, err)
 		}
 	}
 	return nil
+}
+
+// History is one history file to replay, with the execution's namespace
+// and workflow id when they are known ("": not known).
+type History struct{ File, Namespace, WorkflowID string }
+
+// ReplayArgs reads --jago.temporal-replay's arguments: history files,
+// each preceded by any --namespace=NS and --workflow-id=ID, which apply
+// to the files after them.
+func ReplayArgs(args []string) ([]History, error) {
+	var out []History
+	var ns, id string
+	for _, a := range args {
+		switch {
+		case strings.HasPrefix(a, "--namespace="):
+			ns = strings.TrimPrefix(a, "--namespace=")
+		case strings.HasPrefix(a, "--workflow-id="):
+			id = strings.TrimPrefix(a, "--workflow-id=")
+		case strings.HasPrefix(a, "-"):
+			return nil, fmt.Errorf("rt/temporal: replay takes history files, --namespace= and --workflow-id=, not %s", a)
+		default:
+			out = append(out, History{File: a, Namespace: ns, WorkflowID: id})
+		}
+	}
+	return out, nil
+}
+
+func readHistory(file string) (*historypb.History, error) {
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return client.HistoryFromJSON(f, client.HistoryJSONOptions{})
+}
+
+// replayOutcome records what the replayed workflow function returned,
+// and holds the execution facts the history file does not.
+type replayOutcome struct {
+	interceptor.WorkerInterceptorBase
+	namespace, workflowID string
+	// unknown lists the facts the workflow read that were not given.
+	unknown []string
+	done    bool
+	result  any
+	err     error
+}
+
+type replayKey struct{}
+
+// read notes that the workflow read a fact of its execution.
+func (o *replayOutcome) read(fact, given string) {
+	if given == "" && !slices.Contains(o.unknown, fact) {
+		o.unknown = append(o.unknown, fact)
+	}
+}
+
+func (o *replayOutcome) InterceptWorkflow(ctx workflow.Context, next interceptor.WorkflowInboundInterceptor) interceptor.WorkflowInboundInterceptor {
+	i := &outcomeInbound{o: o}
+	i.Next = next
+	return i
+}
+
+type outcomeInbound struct {
+	interceptor.WorkflowInboundInterceptorBase
+	o *replayOutcome
+}
+
+func (i *outcomeInbound) ExecuteWorkflow(ctx workflow.Context, in *interceptor.ExecuteWorkflowInput) (any, error) {
+	res, err := i.Next.ExecuteWorkflow(workflow.WithValue(ctx, replayKey{}, i.o), in)
+	i.o.done, i.o.result, i.o.err = true, res, err
+	return res, err
+}
+
+// matches compares the outcome with the history's closing event.
+func (o *replayOutcome) matches(h *historypb.History, dc converter.DataConverter, failures converter.FailureConverter) error {
+	events := h.GetEvents()
+	if len(events) == 0 {
+		return nil
+	}
+	last := events[len(events)-1]
+	switch last.GetEventType() {
+	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED:
+		if !o.done {
+			return errors.New("the history completes, and the replayed workflow did not")
+		}
+		if o.err != nil {
+			return fmt.Errorf("the history completes, and the replayed workflow failed: %v", o.err)
+		}
+		want := last.GetWorkflowExecutionCompletedEventAttributes().GetResult().GetPayloads()
+		got, err := dc.ToPayloads(o.result)
+		if err != nil {
+			return fmt.Errorf("encoding the replayed result: %w", err)
+		}
+		if len(want) != len(got.GetPayloads()) {
+			return fmt.Errorf("the replayed workflow returned %d payloads, the history %d", len(got.GetPayloads()), len(want))
+		}
+		for k, w := range want {
+			g := got.GetPayloads()[k]
+			if !bytes.Equal(g.GetData(), w.GetData()) || !bytes.Equal(g.GetMetadata()["encoding"], w.GetMetadata()["encoding"]) {
+				return fmt.Errorf("the replayed workflow returned %s %q, and the history records %s %q: the workflow computes another result than the run that recorded it",
+					g.GetMetadata()["encoding"], g.GetData(), w.GetMetadata()["encoding"], w.GetData())
+			}
+		}
+		return nil
+	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_FAILED:
+		want := last.GetWorkflowExecutionFailedEventAttributes().GetFailure()
+		if !o.done || o.err == nil {
+			return fmt.Errorf("the history fails with %q, and the replayed workflow did not fail", want.GetMessage())
+		}
+		got := failures.ErrorToFailure(o.err)
+		for depth := 0; want != nil || got != nil; depth++ {
+			if (want == nil) != (got == nil) || got.GetMessage() != want.GetMessage() ||
+				got.GetApplicationFailureInfo().GetType() != want.GetApplicationFailureInfo().GetType() ||
+				got.GetApplicationFailureInfo().GetNonRetryable() != want.GetApplicationFailureInfo().GetNonRetryable() {
+				return fmt.Errorf("the replayed workflow failed with %s, and the history records %s (cause depth %d)", describeFailure(got), describeFailure(want), depth)
+			}
+			want, got = want.GetCause(), got.GetCause()
+		}
+		return nil
+	case enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CANCELED, enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TERMINATED,
+		enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_TIMED_OUT, enumspb.EVENT_TYPE_WORKFLOW_EXECUTION_CONTINUED_AS_NEW:
+		return fmt.Errorf("the history closes with %s; replay compares the outcome of a completed or failed execution only", last.GetEventType())
+	}
+	return nil
+}
+
+func describeFailure(f *failurepb.Failure) string {
+	if f == nil {
+		return "no failure"
+	}
+	return fmt.Sprintf("%q (type %q, non-retryable %v)", f.GetMessage(), f.GetApplicationFailureInfo().GetType(), f.GetApplicationFailureInfo().GetNonRetryable())
 }
 
 // GetLoggerClass is Workflow.getLogger(Class): the class's logger,
@@ -160,17 +343,39 @@ func replaying() bool { return workflow.IsReplaying(state(java.CurrentThread()).
 type WorkflowInfo struct {
 	java.Object
 	info *workflow.Info
+	// replay is Replay's outcome while replaying, else nil.
+	replay *replayOutcome
 }
 
 // GetInfo is Workflow.getInfo.
 func GetInfo(th *java.Thread) *WorkflowInfo {
-	i := &WorkflowInfo{info: workflow.GetInfo(state(th).ctx)}
+	ctx := state(th).ctx
+	r, _ := ctx.Value(replayKey{}).(*replayOutcome)
+	i := &WorkflowInfo{info: workflow.GetInfo(ctx), replay: r}
 	i.SetSelf(i)
 	return i
 }
 
-func (i *WorkflowInfo) GetNamespace() string    { return i.info.Namespace }
-func (i *WorkflowInfo) GetWorkflowId() string   { return i.info.WorkflowExecution.ID }
+// GetNamespace is the execution's namespace. Under Replay it is the one
+// the history was named with: the Go SDK's replayer stands in a
+// placeholder.
+func (i *WorkflowInfo) GetNamespace() string {
+	if i.replay != nil {
+		i.replay.read("namespace", i.replay.namespace)
+		if i.replay.namespace != "" {
+			return i.replay.namespace
+		}
+	}
+	return i.info.Namespace
+}
+
+// GetWorkflowId is the execution's workflow id.
+func (i *WorkflowInfo) GetWorkflowId() string {
+	if i.replay != nil {
+		i.replay.read("workflow id", i.replay.workflowID)
+	}
+	return i.info.WorkflowExecution.ID
+}
 func (i *WorkflowInfo) GetRunId() string        { return i.info.WorkflowExecution.RunID }
 func (i *WorkflowInfo) GetWorkflowType() string { return i.info.WorkflowType.Name }
 func (i *WorkflowInfo) GetTaskQueue() string    { return i.info.TaskQueueName }

@@ -81,6 +81,10 @@ public class Recorder {
 
     public String run(String value) {
       log.info("flow {}", Workflow.getInfo().getRunId());
+      if (value.equals("date")) {
+        // The default zone, which the harness pins (start_test.go pinnedJVM).
+        return new java.util.Date(0L).toString();
+      }
       if (value.equals("time")) {
         return String.valueOf(Workflow.currentTimeMillis());
       }

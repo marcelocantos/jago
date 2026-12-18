@@ -18,7 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed catalog.yaml jdk-packages.txt models participants.yaml
+//go:embed catalog.yaml jdk-packages.txt models participants.yaml process_defaults.txt
 var files embed.FS
 
 // Framework is one replaced framework family.
@@ -166,7 +166,12 @@ type ModelMember struct {
 	Thread bool `yaml:"thread"`
 	// Workflow is "forbidden" for a member Temporal workflow code may
 	// not use (the system clock, randomness, threads), as on ModelType.
+	// LoadModel also sets it on every member whose Go reads a process
+	// default (process_defaults.go).
 	Workflow string `yaml:"workflow"`
+	// Reads is what process defaults the member's Go reads (the default
+	// locale, the log level), derived by LoadModel; empty for none.
+	Reads string `yaml:"-"`
 }
 
 // ModelBean says how Go builds a framework bean: a bean candidate
@@ -278,6 +283,11 @@ func LoadModel() (*Model, error) {
 			m.Pack[name] = mf.Pack
 		}
 	}
+	reads, err := processDefaults()
+	if err != nil {
+		return nil, err
+	}
+	m.markProcessDefaults(reads)
 	return m, nil
 }
 

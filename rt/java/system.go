@@ -188,6 +188,7 @@ func LineSeparator() string { return "\n" }
 
 // SystemGetenv is System.getenv(String).
 func SystemGetenv(name string) string {
+	ProcessDefault("an environment variable")
 	v, ok := os.LookupEnv(argString(name))
 	if !ok {
 		return NullString
@@ -198,6 +199,7 @@ func SystemGetenv(name string) string {
 // SystemGetProperty is System.getProperty(String) for the few
 // properties with a fixed meaning here.
 func SystemGetProperty(name string) string {
+	ProcessDefault("a system property")
 	switch argString(name) {
 	case "line.separator":
 		return "\n"

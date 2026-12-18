@@ -51,8 +51,12 @@ func (w *walker) workflowMember(owner string, ref classfile.MemberRef, at sweep.
 		w.blockWorkflow(fmt.Sprintf("%s.%s%s in workflow code: %s", owner, ref.Name, ref.Descriptor, why), at)
 		return true
 	}
-	if w.a.workflowForbidden(owner, ref.Name, ref.Descriptor, map[string]bool{}) {
-		w.blockWorkflow(fmt.Sprintf("%s.%s%s in workflow code: %s", owner, ref.Name, ref.Descriptor, replayNote), at)
+	if forbidden, reads := w.a.workflowForbidden(owner, ref.Name, ref.Descriptor, map[string]bool{}); forbidden {
+		why := replayNote
+		if reads != "" {
+			why = "it reads " + reads + ", which comes from the host and not from the history, and " + replayNote
+		}
+		w.blockWorkflow(fmt.Sprintf("%s.%s%s in workflow code: %s", owner, ref.Name, ref.Descriptor, why), at)
 		return true
 	}
 	if fw := w.a.Cat.FrameworkOf(owner); fw != "" && !workflowFrameworks[fw] {
@@ -332,22 +336,23 @@ func injecting(annotation string) bool {
 
 // workflowForbidden reports whether the model marks a member, its type,
 // or the modelled or class-file supertype that declares it, as
-// forbidden in workflow code.
-func (a *Analysis) workflowForbidden(owner, name, desc string, seen map[string]bool) bool {
+// forbidden in workflow code, and what process defaults the member
+// reads when that is why (packs.ModelMember.Reads).
+func (a *Analysis) workflowForbidden(owner, name, desc string, seen map[string]bool) (bool, string) {
 	if seen[owner] {
-		return false
+		return false, ""
 	}
 	seen[owner] = true
 	mt, ok := a.Model.Types[owner]
 	if ok {
 		if mt.Workflow == "forbidden" {
-			return true
+			return true, ""
 		}
 		if mm, ok := mt.Members[name+desc]; ok {
-			return mm.Workflow == "forbidden"
+			return mm.Workflow == "forbidden", mm.Reads
 		}
 		if mm, ok := mt.Members[name]; ok {
-			return mm.Workflow == "forbidden"
+			return mm.Workflow == "forbidden", mm.Reads
 		}
 	}
 	supers := append([]string{}, mt.Supers...)
@@ -358,9 +363,9 @@ func (a *Analysis) workflowForbidden(owner, name, desc string, seen map[string]b
 		supers = append(supers, e.Class.Interfaces...)
 	}
 	for _, s := range supers {
-		if a.workflowForbidden(s, name, desc, seen) {
-			return true
+		if forbidden, reads := a.workflowForbidden(s, name, desc, seen); forbidden {
+			return true, reads
 		}
 	}
-	return false
+	return false, ""
 }

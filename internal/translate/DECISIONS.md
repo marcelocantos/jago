@@ -2389,3 +2389,75 @@ order before checking sizes, including dimensions after a zero.
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
   engine can be swapped again against the generators.
+
+## D89. java.net.URI is written clean-room and measured on the JVM (🎯T36; replaces the port of D81)
+
+- **Question.** The audit found `rt/java/uri.go`, 1,505 lines, to be a
+  statement-for-statement port of the JDK's GPL `URI.java` (its
+  `parseIPv4Address`, `parseHostname`, the "start of last label" variable and
+  the message text). What replaces it?
+- **Choice.** Three files, 1,371 lines in all: `uri.go` (the value, its
+  components, equality, ordering, resolve, normalize, `URISyntaxException`;
+  449), `uri_text.go` (character categories, the escape-insensitive
+  compare and hash, UTF-8 escaping; 374) and `uri_parse.go` (the parser;
+  548). The parser is one pass over the grammar of RFC 2396/2732 that
+  records a fault (reason, index) instead of throwing, and reads the
+  authority as two scans (a server-character scan and a registry-name scan)
+  followed by the server parse; nothing follows the JDK's structure. The
+  public Go API, and the model rows in packs/models/jdk-util.yaml, are
+  unchanged.
+- **Sources.** Used: the public Javadoc of `java.net.URI` and
+  `URISyntaxException`; RFC 2396 as amended by RFC 2732; and JDK 21
+  (Temurin 21.0.13.1) observed by running it. Not opened by the author:
+  any OpenJDK source (src.zip or any file, local or online), any GPL fork,
+  the bodies of the earlier file (only its exported declarations and its
+  callers were read), and Apache Harmony. The header of uri.go says so.
+  The earlier file is byte-identical to master `92907d94`'s (the regex
+  branch does not touch it), which is the old engine every comparison
+  below ran.
+- **Method.** The `uri` generator (8 seeds × 3,000) holds the recorded
+  traces. Everything the Javadoc leaves open was fitted from the JVM with
+  a probe harness (scripts/uriprobe: `U.java` runs a probe file on the JVM,
+  `TestURIProbe` runs it on the Go side, `diff.sh` lists the probes that
+  differ), by random and exhaustive probe sets, not by reading: the hash
+  recurrence (127 per component, scheme case-folded, `1949 * port` always,
+  hex digits of an escape upper-cased), the ordering (raw unit differences,
+  lower-cased scheme and host, escape digits lower-cased: found late, a
+  hex digit against a decimal digit differs by 32 the other way), the
+  resolve and normalize rules (including that the `/` prefix on a
+  relative merge applies only when the base has a scheme, and that
+  a built URI writes its raw ssp as quote(decode(component))), the order
+  of the parser's checks, and the reason and index of each syntax error.
+  The IPv6 interior was a Python state machine fitted against 82,000 JVM
+  probes before it was ported. Final probe sets, JVM against Go, all
+  identical: whole-URI parse (99,314 and 59,571), normalize (59,616),
+  resolve(String) (59,629), resolve(URI) (59,579), compareTo/equals/hash
+  (59,610), and every authority made of six characters from
+  `a [ ] % z @` (55,986: this found that a `]` at the start of an
+  authority makes the escape check run, where a `]` elsewhere does not).
+- **Evidence.** Differing operations per engine per seed set, counted by
+  `scripts/gen-diff.py` (every operation, not the first per seed), all
+  recorded on JDK 21; old engine / new engine: committed seeds 1-8, 0 / 0;
+  set A (101-108 × 3,000), 0 / 0; set B (201-208), 0 / 0; set C
+  (301-308), recorded last, never looked at before the final run, 0 / 0.
+  Sets A and B were used to diagnose differences and are no longer held
+  out. The first run of the new engine on the committed seeds differed in
+  9,205 of 9,260 operations of seed 1 (an authority with a `%` was
+  rejected); every difference the old engine did not have is fixed and no
+  tolerance was loosened.
+- **Performance.** Benchmarks in rt/java/uri_bench_test.go, new over old on
+  the same API (minimum of five runs of 300 ms, Apple M4 Max): parse of a
+  full URI 0.36, simple 0.37, IPv6 0.29, opaque 0.32, parse failure 0.65,
+  getters 0.98, `toASCIIString` 0.88, resolve 0.73, `resolve(String)` 0.61,
+  normalize 0.75, equals and hash 0.29, `compareTo` 0.54. `toString` of a
+  parsed URI showed 1.16 in that run (1.5 ns against 1.3, a field read);
+  five runs of 2 s each give 1.01 against 1.28 (0.79), so the 1.16 was
+  noise. Nothing is above 1.0. The speed-ups: an ASCII fast path in the
+  parser that reads bytes without building UTF-16 units, one pass for the
+  components, and a hash and comparison that fold in place.
+- **Cost.** The parser is written as the grammar and then fitted with
+  special cases the JVM requires (the authority's two scans, the `]` rule
+  above, the scope-id character set, the IPv6 counting checks); each is
+  a few lines and is covered by a probe file or the generators.
+- **Reversal.** Low: the API is unchanged and the old file stays in
+  history (master `92907d94`).

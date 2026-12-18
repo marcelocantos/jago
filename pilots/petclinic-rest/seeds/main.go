@@ -86,8 +86,10 @@ type seed struct {
 	kind string
 	// ops are labels of plan operations ("GET /api/owners"), whose cases
 	// the seed is replayed on.
-	ops  []string
-	want string // the channel the fault should show on
+	ops []string
+	// want is the channel the fault should show on, or several joined by
+	// "|" when it shows on whichever the oracle reaches first.
+	want string
 	// unreachable, when set, is why no request of the suite can reach the
 	// fault: a seed that is missed then is "not applicable", with this as
 	// the reason. A seed that is caught is caught, whatever is declared.
@@ -551,8 +553,10 @@ func settle(res *seedResult, s seed) {
 		}
 	case "caught":
 		for _, ch := range res.Channels {
-			if ch == s.want {
-				return
+			for _, want := range strings.Split(s.want, "|") {
+				if ch == want {
+					return
+				}
 			}
 		}
 		res.Verdict = verdictElsewhere
@@ -675,6 +679,14 @@ var statusPattern = regexp.MustCompile(`int\(web\.HttpStatus\((\d+)\)\)`)
 
 // ---- seeds
 
+// wantAccess are the channels a dropped role check can show on: the
+// response's status, or the unauthorised request's first statement or
+// transaction. The oracle stops a replay at the first write the reference
+// did not make, before it compares the response, so whether the fault shows
+// as http or as tx (or sql) depends on how far the request got (the
+// delete-owner and add-user role seeds showed on tx alone in cv 5648).
+const wantAccess = "http|sql|tx"
+
 func allSeeds(p *plan) []seed {
 	var out []seed
 	for _, o := range p.Operations {
@@ -729,7 +741,7 @@ func allSeeds(p *plan) []seed {
 					return strings.Replace(src, guard, "\t\tif validation != nil && !strings.HasSuffix(key, \".\"+"+strconv.Quote(method)+") {\n", 1), nil
 				})
 			}},
-			seed{name: "role-" + slug, kind: "dropped role check", ops: []string{o.Name}, want: "http", edit: func(t *tree) error {
+			seed{name: "role-" + slug, kind: "dropped role check", ops: []string{o.Name}, want: wantAccess, edit: func(t *tree) error {
 				return t.editFile(proxies, func(src string) (string, error) {
 					if !strings.Contains(src, "func (this *"+className(o.Class)+") ") {
 						return "", fmt.Errorf("%w: %s has no method proxy, its access is decided by the filter chain", errNotApplicable, className(o.Class))

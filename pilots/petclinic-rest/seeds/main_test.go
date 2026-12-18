@@ -353,3 +353,25 @@ func TestUsageErrorsExitNonZero(t *testing.T) {
 		t.Fatal("an empty -oracle exited 0")
 	}
 }
+
+// A dropped role check shows on whichever channel the oracle reaches first;
+// a wrong status does not show on sql.
+func TestSettleChannels(t *testing.T) {
+	for _, tc := range []struct {
+		want     string
+		channels []string
+		verdict  string
+	}{
+		{wantAccess, []string{"tx"}, "caught"},
+		{wantAccess, []string{"http", "tx"}, "caught"},
+		{wantAccess, []string{"peer"}, verdictElsewhere},
+		{"http", []string{"tx"}, verdictElsewhere},
+		{"tx", []string{"tx"}, "caught"},
+	} {
+		res := seedResult{Verdict: "caught", Channels: tc.channels}
+		settle(&res, seed{want: tc.want})
+		if res.Verdict != tc.verdict {
+			t.Errorf("want %q, saw %v: %q, want %q", tc.want, tc.channels, res.Verdict, tc.verdict)
+		}
+	}
+}

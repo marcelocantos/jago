@@ -31,6 +31,15 @@ one whose fault no request of the suite can reach (`saveOwner`,
 `savePetType`, `saveSpecialty`: validation answers 400 first), which is
 still replayed, so a case that later reaches it makes the seed caught.
 
+A seed is `caught` only on the channel it was written for (`want`): a wrong
+status on http, a changed statement on sql, a commit on failure on tx or
+peer. A dropped role check is the exception, `http|sql|tx`: the oracle stops
+a replay at the first write the reference did not make, before it compares
+the response, so the fault shows as the status or as the unauthorised
+request's first statement or transaction, whichever it reaches first
+(`role-delete-api-owners-ownerid` and `role-post-api-users` showed on tx
+alone, cv 5648).
+
 
 Seeds per operation: wrong success status, wrong status on a missing id
 (404 to 400), dropped role check, dropped method validation (the `@Min` path variable guard; not applicable without a path variable), and for a handler that redirects, the target changed and the context path dropped. Repository seeds: UPDATE loses a column

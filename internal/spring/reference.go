@@ -45,6 +45,9 @@ type propertyState struct {
 	// with no reference given, by the classes that asked.
 	conditionMu       sync.Mutex
 	outsideConditions map[string]map[string]bool
+	// outsideEntries are entry properties (prefix -> family) asked for
+	// with no reference given.
+	outsideEntries map[string]string
 }
 
 // The one rule for a Spring property. This file is the only code in
@@ -122,12 +125,21 @@ func (ix *Index) PropertyList(key string) (PropertyDecision, []string) {
 	return PropertyDecision{Decided: true, Set: len(out) != 0, Value: strings.Join(out, ",")}, out
 }
 
-// PropertyKeys decides which keys the reference configuration sets
-// under prefix, as the binder sees them (every source, relaxed names):
+// EntryKeys decides which keys the reference configuration sets under
+// prefix, a property that registers a family's entry points by name:
+// every key the binder sees there (every source, relaxed names),
 // sorted, each spelled prefix.rest. A prefix that a map cannot bind is
-// not decided.
-func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
-	ix.noteOutside(prefix)
+// not decided. With no reference given the prefix is recorded for the
+// run's configuration gap under the family, whatever operations exist.
+func (ix *Index) EntryKeys(prefix, family string) (PropertyDecision, []string) {
+	if ix.Reference == nil {
+		ix.props.conditionMu.Lock()
+		if ix.props.outsideEntries == nil {
+			ix.props.outsideEntries = map[string]string{}
+		}
+		ix.props.outsideEntries[prefix] = family
+		ix.props.conditionMu.Unlock()
+	}
 	env, d := ix.environment(prefix)
 	if env == nil {
 		return d, nil
@@ -142,6 +154,18 @@ func (ix *Index) PropertyKeys(prefix string) (PropertyDecision, []string) {
 	}
 	sort.Strings(keys)
 	return PropertyDecision{Decided: true, Set: len(keys) != 0}, keys
+}
+
+// OutsideEntries maps each entry property asked for with no reference
+// configuration to the family whose entry points it registers.
+func (ix *Index) OutsideEntries() map[string]string {
+	ix.props.conditionMu.Lock()
+	defer ix.props.conditionMu.Unlock()
+	out := map[string]string{}
+	for k, v := range ix.props.outsideEntries {
+		out[k] = v
+	}
+	return out
 }
 
 // noteOutside records, when no reference was given, that a decision

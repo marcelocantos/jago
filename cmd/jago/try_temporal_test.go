@@ -43,8 +43,14 @@ func TestTryTemporalInventoryAgainstJVM(t *testing.T) {
 	}
 	for _, op := range rep.Operations {
 		if kind := want[op.Name]; kind != "" {
-			if op.Kind != kind || op.Verdict != verdictUnconfirmed {
-				t.Errorf("want an unconfirmed %s candidate, got %+v", kind, op)
+			// With the starter's providers admitted, GET /start is decided
+			// by what its code uses: WorkflowClient has no model.
+			verdict := verdictUnconfirmed
+			if kind == "http" {
+				verdict = verdictBlocked
+			}
+			if op.Kind != kind || op.Verdict != verdict {
+				t.Errorf("want a %s %s candidate, got %+v", verdict, kind, op)
 			}
 			if kind == "http" && (op.First == nil || op.First.Name != "io/temporal/client/WorkflowClient") {
 				t.Errorf("want WorkflowClient as the first blocker, got %+v", op.First)
@@ -323,6 +329,11 @@ func publicStarterFixture(t *testing.T, variable, prefix string) (springFixture,
 	t.Helper()
 	classpathFile := os.Getenv(variable)
 	if classpathFile == "" {
+		// The gate (make test) builds the class paths and requires them:
+		// there a missing one fails rather than passing unrun.
+		if os.Getenv("JAGO_REQUIRE_STARTER_FIXTURES") != "" {
+			t.Fatalf("%s is not set; make starter-classpaths resolves it (cmd/jago/testdata/try-starters)", variable)
+		}
 		t.Skipf("set %s to the public starter classpath file", variable)
 	}
 	data, err := os.ReadFile(classpathFile)

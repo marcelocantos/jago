@@ -22,7 +22,7 @@ import (
 // sources, credits what outside configuration can replace; it failed
 // review four times in four places (T32, T35, T34, T33) before this
 // rule. Every property read goes through Index.Property, PropertyList
-// or PropertyKeys, which decide only against a reference configuration
+// or EntryKeys, which decide only against a reference configuration
 // that rt/config.Load resolved.
 //
 // Outside reference.go a file may not import rt/config or a YAML
@@ -36,7 +36,7 @@ func TestOnePropertyReader(t *testing.T) {
 		bad = append(bad, directPropertyReads(t, dir)...)
 	}
 	if len(bad) != 0 {
-		t.Fatalf("packaged configuration read outside reference.go; decide properties through Index.Property, PropertyList or PropertyKeys:\n%s", strings.Join(bad, "\n"))
+		t.Fatalf("packaged configuration read outside reference.go; decide properties through Index.Property, PropertyList or EntryKeys:\n%s", strings.Join(bad, "\n"))
 	}
 }
 

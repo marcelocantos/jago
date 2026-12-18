@@ -10,10 +10,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -348,6 +350,32 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		}
 		a.KafkaListeners = append(a.KafkaListeners, gen.KafkaListener{Key: op.Class + "." + op.Method, ID: spec.ID,
 			ExplicitID: spec.ExplicitID, IDIsGroup: spec.IDIsGroup, GroupID: spec.GroupID, Topics: spec.Topics})
+	}
+	// Workflow stubs (docs/design/temporal.md section 3): every
+	// @WorkflowInterface whose methods a converted closure reaches through
+	// a stub call, with the workflow type each @WorkflowMethod starts.
+	stubs := map[string]*gen.TemporalStub{}
+	for _, r := range in.converted {
+		for _, key := range r.Methods {
+			owner, nd, _ := strings.Cut(key, ".")
+			e := ix.App.Classes[owner]
+			if e == nil || e.Class.Access&classfile.AccInterface == 0 || !ix.Has(e.Class.Annotations, spring.TemporalWorkflowInterfaceAnnotation) {
+				continue
+			}
+			s := stubs[owner]
+			if s == nil {
+				s = &gen.TemporalStub{Interface: owner, WorkflowTypes: map[string]string{}}
+				stubs[owner] = s
+			}
+			for _, m := range e.Class.Methods {
+				if m.Name+m.Descriptor == nd && ix.Find(m.Annotations, spring.TemporalWorkflowMethodAnnotation) != nil {
+					s.WorkflowTypes[key] = spring.TemporalWorkflowType(ix, owner, m)
+				}
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(stubs)) {
+		a.TemporalStubs = append(a.TemporalStubs, *stubs[name])
 	}
 	for _, opName := range in.ops {
 		op := convertedOp[opName].Operation

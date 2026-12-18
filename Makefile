@@ -17,10 +17,29 @@ vet:
 # them rather than passing unrun.
 # External Spring jars aren't inputs of Go's result cache. Always run
 # that package, then let Go cache the rest, including its subpackages.
-test: apt-libs
+test: apt-libs starter-classpaths
 	go test -count=1 ./rt/security
 	@rest=$$(go list -f '{{if ne .ImportPath "github.com/marcelocantos/jago/rt/security"}}{{.ImportPath}}{{end}}' ./...) && \
-		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) go test $$rest
+		test -n "$$rest" && JAGO_APT_LIBS=$(APT_LIBS) $(STARTER_ENV) go test $$rest
+
+# The public starter witnesses (cmd/jago/testdata/try-starters): their
+# class paths, resolved with Maven from the POMs into the scratch root
+# and reused while the POM is unchanged. The test target requires them
+# (JAGO_REQUIRE_STARTER_FIXTURES), so a missing one fails the gate
+# instead of skipping its tests. MVN is a Maven: mvn on PATH, else the
+# wrapper distributions under ~/.m2.
+STARTER_CP := $(shell scratch-root)/jago-starter-classpaths
+MVN ?= $(or $(shell command -v mvn 2>/dev/null),$(lastword $(sort $(wildcard $(HOME)/.m2/wrapper/dists/apache-maven-3.*/*/bin/mvn $(HOME)/.m2/wrapper/dists/apache-maven-3.*/*/*/bin/mvn))))
+STARTER_ENV := JAGO_REQUIRE_STARTER_FIXTURES=1 JAGO_TEMPORAL_FIXTURE_CLASSPATH=$(STARTER_CP)/temporal.txt JAGO_OTEL_FIXTURE_CLASSPATH=$(STARTER_CP)/otel.txt
+
+.PHONY: starter-classpaths
+starter-classpaths: $(STARTER_CP)/temporal.txt $(STARTER_CP)/otel.txt
+
+# Maven writes the file only when it resolves the whole class path.
+$(STARTER_CP)/%.txt: cmd/jago/testdata/try-starters/%/pom.xml
+	@test -n "$(MVN)" || { echo "starter-classpaths needs Maven to resolve $<: set MVN" >&2; exit 1; }
+	mkdir -p $(STARTER_CP)
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" "$(MVN)" -B -q -f $< dependency:build-classpath -Dmdep.outputFile=$@
 
 # Check callback reachability before provisioning the integration suite.
 closure-check:

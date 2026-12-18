@@ -260,3 +260,27 @@ func BenchmarkMapHashEquals(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkMapConcurrentComputeIfAbsent(b *testing.B) {
+	mk := func(k any) any { return BoxInt(1) }
+	for i := 0; i < b.N; i++ {
+		m := NewConcurrentHashMap()
+		for j := 0; j < 2; j++ {
+			for _, k := range mapBenchStrs {
+				m.ComputeIfAbsent(k, mk)
+			}
+		}
+	}
+}
+
+func BenchmarkMapConcurrentMerge(b *testing.B) {
+	add := func(a, b any) any { return a }
+	for i := 0; i < b.N; i++ {
+		m := NewConcurrentHashMap()
+		for j := 0; j < 2; j++ {
+			for _, k := range mapBenchStrs {
+				m.Merge(k, BoxInt(1), add)
+			}
+		}
+	}
+}

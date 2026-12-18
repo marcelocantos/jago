@@ -5,6 +5,7 @@ import gen.common.Rng;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -842,6 +843,132 @@ public class Main {
         }
     }
 
+
+    // ---- recursion: a function that updates the map it was called from ------
+
+    static final StringBuilder trail = new StringBuilder();
+    static boolean threw;
+
+    static Object rkey(Rng r, boolean trees) {
+        if (trees && r.chance(70)) {
+            return new Hk(r.nextInt(2) + 12 * r.nextInt(8));
+        }
+        return Integer.valueOf(r.nextInt(48));
+    }
+
+    /**
+     * An update of m by a function that m is running, or a read. Every
+     * choice is drawn before the call, so an exception does not change
+     * what is drawn after it.
+     */
+    static Object nested(ConcurrentHashMap<Object, Object> m, Rng r, int depth, boolean trees) {
+        Object k = rkey(r, trees);
+        int c = r.nextInt(14);
+        int many = 1 + r.nextInt(30);
+        boolean catches = r.chance(25);
+        trail.append(c).append(':').append(k).append(' ');
+        try {
+            switch (c) {
+                case 0:
+                    return m.put(k, 7);
+                case 1:
+                    return m.putIfAbsent(k, 8);
+                case 2:
+                    return m.remove(k);
+                case 3:
+                    return m.computeIfAbsent(k, kk -> depth > 0 ? nested(m, r, depth - 1, trees) : Integer.valueOf(9));
+                case 4:
+                    return m.compute(k, (kk, v) -> depth > 0 ? nested(m, r, depth - 1, trees) : Integer.valueOf(10));
+                case 5:
+                    return m.merge(k, 11, (a, b) -> depth > 0 ? nested(m, r, depth - 1, trees) : Integer.valueOf(12));
+                case 6:
+                    return m.computeIfPresent(k, (kk, v) -> Integer.valueOf(13));
+                case 7:
+                    return m.replace(k, 14);
+                case 8:
+                    return m.get(k);
+                case 9:
+                    return m.size();
+                case 10:
+                    m.clear();
+                    return "clear";
+                case 11:
+                    return m.keySet().remove(k);
+                case 12:
+                    for (int i = 0; i < many; i++) {
+                        m.put(Integer.valueOf(100 + i * 7), i);
+                    }
+                    return "many";
+                default:
+                    return m.containsKey(k);
+            }
+        } catch (IllegalStateException e) {
+            threw = true;
+            if (catches) {
+                return "caught " + e.getMessage();
+            }
+            throw e;
+        }
+    }
+
+    static void recursion(long seed) {
+        for (int round = 0; round < 40; round++) {
+            Rng r = new Rng(seed * 53 + round);
+            boolean trees = r.chance(25);
+            ConcurrentHashMap<Object, Object> m = r.chance(70) ? new ConcurrentHashMap<>() : new ConcurrentHashMap<>(new int[] {1, 4, 16, 64}[r.nextInt(4)]);
+            int fill = new int[] {0, 1, 2, 3, 6, 10, 12, 20, 40}[r.nextInt(9)];
+            if (trees) {
+                for (int i = 0; i < 10; i++) {
+                    m.put(new Hk(i % 2 + 12 * i), i);
+                }
+            }
+            for (int i = 0; i < fill; i++) {
+                m.put(rkey(r, false), i);
+            }
+            Object k = rkey(r, trees);
+            int c = r.nextInt(4);
+            int depth = r.nextInt(2);
+            trail.setLength(0);
+            threw = false;
+            Out.op("recursion " + round + ": " + new String[] {"computeIfAbsent", "compute", "computeIfPresent", "merge"}[c] + " " + k + " over " + show(m));
+            try {
+                Object res;
+                switch (c) {
+                    case 0:
+                        res = m.computeIfAbsent(k, kk -> nested(m, r, depth, trees));
+                        break;
+                    case 1:
+                        res = m.compute(k, (kk, v) -> nested(m, r, depth, trees));
+                        break;
+                    case 2:
+                        res = m.computeIfPresent(k, (kk, v) -> nested(m, r, depth, trees));
+                        break;
+                    default:
+                        res = m.merge(k, 5, (a, b) -> nested(m, r, depth, trees));
+                        break;
+                }
+                Out.val(res);
+            } catch (Throwable t) {
+                threw = true;
+                Out.ex(t);
+            }
+            Out.line("nested " + trail);
+            if (threw) {
+                // The JVM's doubling that throws on a reserved bin has moved the
+                // bins above it and gone no further, so the table's order is not
+                // one the doubling would give: say what is in it, not in what order.
+                ArrayList<String> all = new ArrayList<>();
+                for (Map.Entry<Object, Object> e : m.entrySet()) {
+                    all.add(e.getKey() + "=" + e.getValue());
+                }
+                Collections.sort(all);
+                Out.state(all + " size=" + m.size());
+            } else {
+                Out.state(show(m) + " size=" + m.size());
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         long seed = Long.parseLong(args[0]);
         int ops = Integer.parseInt(args[1]);
@@ -862,6 +989,7 @@ public class Main {
             }
         }
         collisions(seed);
+        recursion(seed);
         Out.flush();
     }
 }

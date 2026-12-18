@@ -57,13 +57,30 @@ package java
 // with no other writer; m.mu guards the table's contents and is held for
 // writing only while a structure changes (never while a user function
 // runs, so the function may read the map). Readers take m.mu for reading.
-// A function that updates the map it is called from deadlocks, where the
-// JDK throws IllegalStateException ("Recursive update") or livelocks.
+//
+// A function that updates the map it is called from runs, as on the JVM,
+// in the goroutine that holds m.writers: that goroutine is recognised, when
+// it finds m.writers taken while a function runs, by having runFn of this
+// map on its own stack (insideFn), and its nested update goes ahead without
+// taking m.writers again, while every other goroutine waits. Nothing is
+// noted when a function starts but a count, so a function that does not
+// touch the map costs no more than it did. As on the JVM, the nested update throws
+// IllegalStateException("Recursive update") when it reaches the bin that a
+// computeIfAbsent or compute on an empty bin has reserved (checkBin), when
+// it would double the table while such a bin is reserved (moveToNext), and,
+// as for computeIfAbsent and compute that add a node to a chain, when the
+// function has added one to that chain itself. Any other nested update goes
+// ahead, and the update that called the function carries on from the links
+// it found before, as the JDK's does; m.frames lists the functions running.
 
 import (
+	"fmt"
 	"math"
+	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"unsafe"
 )
 
 const (
@@ -84,13 +101,30 @@ type ConcurrentHashMap struct {
 	Object
 	writers sync.Mutex
 	mu      sync.RWMutex
-	table   []*hashNode
-	count   int64
+	// fnActive counts the user functions of the compute family that are
+	// running (their goroutine holds writers); frames, only touched under
+	// writers, lists them, outermost first.
+	fnActive atomic.Int32
+	frames   []cmapFrame
+	table    []*hashNode
+	count    int64
 	// ctl is the length the first table will have (0: the default), and
 	// once there is a table, the count at which it next doubles.
 	ctl int32
 	// the views, one of each, as handed out by keySet, values, entrySet.
 	ks, vs, es *cmapView
+}
+
+// cmapFrame is a compute-family function in progress: the table and slot
+// of its key, and whether the slot was empty (the JDK reserves such a slot).
+type cmapFrame struct {
+	tab      []*hashNode
+	i        int
+	reserved bool
+}
+
+func recursiveUpdate() Throwable {
+	return NewIllegalStateException("Recursive update")
 }
 
 // cmapTree is a tree bin: its chain (the order iteration follows) and
@@ -158,14 +192,82 @@ func cmapKeyHash(key any) int32 {
 }
 
 // lock and unlock bracket an update that calls no function of the user's.
-func (m *ConcurrentHashMap) lock() {
-	m.writers.Lock()
+// lock reports whether the update is nested in a function that the same
+// goroutine is running for the map's own update, which already holds
+// m.writers; unlock takes that report back.
+func (m *ConcurrentHashMap) lock() (nested bool) {
+	if !m.writers.TryLock() {
+		if m.fnActive.Load() > 0 && m.insideFn() {
+			nested = true
+		} else {
+			m.writers.Lock()
+		}
+	}
 	m.mu.Lock()
+	return nested
 }
 
-func (m *ConcurrentHashMap) unlock() {
+func (m *ConcurrentHashMap) unlock(nested bool) {
 	m.mu.Unlock()
-	m.writers.Unlock()
+	if !nested {
+		m.writers.Unlock()
+	}
+}
+
+// checkBin is what an update does once it has found the slot i of tab: if a
+// function is running that reserved this slot, the update throws.
+func (m *ConcurrentHashMap) checkBin(tab []*hashNode, i int) {
+	for k := range m.frames {
+		if f := &m.frames[k]; f.reserved && f.i == i && sameTable(f.tab, tab) {
+			panic(recursiveUpdate())
+		}
+	}
+}
+
+// runFn runs a user function. It is its own frame, never inlined, and
+// keeps m live across the call so that a stack trace prints m's address
+// as its first argument: insideFn reads that.
+//
+//go:noinline
+func (m *ConcurrentHashMap) runFn(g func() any) any {
+	v := g()
+	runtime.KeepAlive(m)
+	return v
+}
+
+// insideFn reports whether the calling goroutine is running a function that
+// this map's compute family called (so that it holds m.writers). Go gives a
+// goroutine no identity, so it looks at the goroutine's own stack trace for
+// a runFn frame whose receiver is m. This is the slow path of a contended
+// update while such a function runs.
+func (m *ConcurrentHashMap) insideFn() bool {
+	buf := make([]byte, 4096)
+	for {
+		n := runtime.Stack(buf, false)
+		if n < len(buf) {
+			buf = buf[:n]
+			break
+		}
+		buf = make([]byte, 2*len(buf))
+	}
+	want := fmt.Sprintf("0x%x", uintptr(unsafe.Pointer(m)))
+	const frame = "(*ConcurrentHashMap).runFn("
+	for _, line := range strings.Split(string(buf), "\n") {
+		i := strings.Index(line, frame)
+		if i < 0 {
+			continue
+		}
+		arg, _, _ := strings.Cut(line[i+len(frame):], ",")
+		arg, _, _ = strings.Cut(arg, ")")
+		if strings.TrimSuffix(arg, "?") == want {
+			return true
+		}
+	}
+	return false
+}
+
+func sameTable(a, b []*hashNode) bool {
+	return len(a) == len(b) && (len(a) == 0 || &a[0] == &b[0])
 }
 
 // --- size ---
@@ -314,6 +416,13 @@ func (m *ConcurrentHashMap) adjustCount(x int64, check int) {
 // with forwarding nodes, which a walker that began on it follows.
 func (m *ConcurrentHashMap) moveToNext() {
 	tab := m.table
+	for k := range m.frames {
+		if f := &m.frames[k]; f.reserved && sameTable(f.tab, tab) {
+			// The JDK throws on reaching the reserved slot, having moved
+			// the slots above it; this throws before moving any.
+			panic(recursiveUpdate())
+		}
+	}
 	n := len(tab)
 	next := make([]*hashNode, n<<1)
 	fwd := &hashNode{hash: cmapMoved, value: next}
@@ -549,8 +658,8 @@ func (m *ConcurrentHashMap) storeEntry(key, value any, onlyIfAbsent bool) any {
 		panic(cmapNPE())
 	}
 	h := cmapSpread(HashCode(key))
-	m.lock()
-	defer m.unlock()
+	nested := m.lock()
+	defer m.unlock(nested)
 	binCount := 0
 	for {
 		tab := m.table
@@ -560,6 +669,9 @@ func (m *ConcurrentHashMap) storeEntry(key, value any, onlyIfAbsent bool) any {
 			continue
 		}
 		i := int(h) & (n - 1)
+		if len(m.frames) > 0 {
+			m.checkBin(tab, i)
+		}
 		f := tab[i]
 		if f == nil {
 			tab[i] = &hashNode{hash: h, key: key, value: value}
@@ -606,13 +718,17 @@ func (m *ConcurrentHashMap) storeEntry(key, value any, onlyIfAbsent bool) any {
 func (m *ConcurrentHashMap) Put(key, value any) any         { return m.storeEntry(key, value, false) }
 func (m *ConcurrentHashMap) PutIfAbsent(key, value any) any { return m.storeEntry(key, value, true) }
 
+func (m *ConcurrentHashMap) presize(size int32) {
+	nested := m.lock()
+	defer m.unlock(nested)
+	m.makeRoomFor(size)
+}
+
 func (m *ConcurrentHashMap) PutAll(src Map) {
 	if src == nil {
 		panic(nullMapArg())
 	}
-	m.lock()
-	m.makeRoomFor(src.Size())
-	m.unlock()
+	m.presize(src.Size())
 	for it := src.EntrySet().Iterator(); it.HasNext(); {
 		e := it.Next().(MapEntry)
 		m.storeEntry(e.GetKey(), e.GetValue(), false)
@@ -626,14 +742,17 @@ func (m *ConcurrentHashMap) PutAll(src Map) {
 // the node's value. It returns the value the node had, or nil if there was
 // no change.
 func (m *ConcurrentHashMap) swapOrRemove(h int32, key, value, cv any) any {
-	m.lock()
-	defer m.unlock()
+	nested := m.lock()
+	defer m.unlock(nested)
 	tab := m.table
 	n := len(tab)
 	if n == 0 {
 		return nil
 	}
 	i := int(h) & (n - 1)
+	if len(m.frames) > 0 {
+		m.checkBin(tab, i)
+	}
 	f := tab[i]
 	if f == nil {
 		return nil
@@ -704,8 +823,8 @@ func (m *ConcurrentHashMap) ReplaceEntry(key, old, value any) bool {
 }
 
 func (m *ConcurrentHashMap) Clear() {
-	m.lock()
-	defer m.unlock()
+	nested := m.lock()
+	defer m.unlock(nested)
 	delta := int64(0)
 	for i, f := range m.table {
 		if f == nil {
@@ -733,33 +852,43 @@ func (m *ConcurrentHashMap) Clear() {
 
 // cmapLocker holds m.writers for an update and m.mu except while a user
 // function runs; locked says whether m.mu is held, for the deferred end.
+// nested is set for an update that a function of another update (the
+// same goroutine's) is running: that one holds m.writers.
 type cmapLocker struct {
 	m      *ConcurrentHashMap
 	locked bool
+	nested bool
 }
 
 func (m *ConcurrentHashMap) begin() *cmapLocker {
-	m.writers.Lock()
-	m.mu.Lock()
-	return &cmapLocker{m: m, locked: true}
+	nested := m.lock()
+	return &cmapLocker{m: m, locked: true, nested: nested}
 }
 
 func (l *cmapLocker) end() {
 	if l.locked {
 		l.m.mu.Unlock()
 	}
-	l.m.writers.Unlock()
+	if !l.nested {
+		l.m.writers.Unlock()
+	}
 }
 
-// call runs g (a user function) with m.mu released.
-func (l *cmapLocker) call(g func() any) any {
-	l.m.mu.Unlock()
+// call runs g (a user function) for the key whose slot is i of tab, with
+// m.mu released.
+func (l *cmapLocker) call(tab []*hashNode, i int, g func() any) any {
+	m := l.m
+	m.frames = append(m.frames, cmapFrame{tab: tab, i: i, reserved: tab[i] == nil})
+	m.fnActive.Add(1)
+	m.mu.Unlock()
 	l.locked = false
 	defer func() {
-		l.m.mu.Lock()
+		m.mu.Lock()
 		l.locked = true
+		m.fnActive.Add(-1)
+		m.frames = m.frames[:len(m.frames)-1]
 	}()
-	return g()
+	return m.runFn(g)
 }
 
 // unlinkFrom takes e (whose predecessor is pred, or nil) out of the chain
@@ -790,10 +919,14 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 			continue
 		}
 		i := int(h) & (n - 1)
+		if len(m.frames) > 0 {
+			m.checkBin(tab, i)
+		}
 		first := tab[i]
 		if first == nil {
 			binCount = 1
-			if val = l.call(func() any { return f(key) }); val != nil {
+			val = l.call(tab, i, func() any { return f(key) })
+			if val != nil {
 				tab[i] = &hashNode{hash: h, key: key, value: val}
 			}
 			break
@@ -807,7 +940,10 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 				}
 				pred := e
 				if e = e.next; e == nil {
-					if val = l.call(func() any { return f(key) }); val != nil {
+					if val = l.call(tab, i, func() any { return f(key) }); val != nil {
+						if pred.next != nil {
+							panic(recursiveUpdate())
+						}
 						added = true
 						pred.next = &hashNode{hash: h, key: key, value: val}
 					}
@@ -819,7 +955,7 @@ func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
 			t := first.value.(*cmapTree)
 			if p := findInTree(t.root, h, key, nil, false); p != nil {
 				val = p.value
-			} else if val = l.call(func() any { return f(key) }); val != nil {
+			} else if val = l.call(tab, i, func() any { return f(key) }); val != nil {
 				added = true
 				t.put(h, key, val)
 			}
@@ -856,6 +992,9 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 			continue
 		}
 		i := int(h) & (n - 1)
+		if len(m.frames) > 0 {
+			m.checkBin(tab, i)
+		}
 		first := tab[i]
 		if first == nil {
 			break
@@ -866,7 +1005,8 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 			for e := first; ; binCount++ {
 				if e.hash == h && keysMatch(key, e.key) {
 					old := e.value
-					if val = l.call(func() any { return f(key, old) }); val != nil {
+					val = l.call(tab, i, func() any { return f(key, old) })
+					if val != nil {
 						e.value = val
 					} else {
 						delta = -1
@@ -884,7 +1024,8 @@ func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
 			t := first.value.(*cmapTree)
 			if p := findInTree(t.root, h, key, nil, false); p != nil {
 				old := p.value
-				if val = l.call(func() any { return f(key, old) }); val != nil {
+				val = l.call(tab, i, func() any { return f(key, old) })
+				if val != nil {
 					p.value = val
 				} else {
 					delta = -1
@@ -922,10 +1063,14 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 			continue
 		}
 		i := int(h) & (n - 1)
+		if len(m.frames) > 0 {
+			m.checkBin(tab, i)
+		}
 		first := tab[i]
 		if first == nil {
 			binCount = 1
-			if val = l.call(func() any { return f(key, nil) }); val != nil {
+			val = l.call(tab, i, func() any { return f(key, nil) })
+			if val != nil {
 				delta = 1
 				tab[i] = &hashNode{hash: h, key: key, value: val}
 			}
@@ -937,7 +1082,8 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 			for e := first; ; binCount++ {
 				if e.hash == h && keysMatch(key, e.key) {
 					old := e.value
-					if val = l.call(func() any { return f(key, old) }); val != nil {
+					val = l.call(tab, i, func() any { return f(key, old) })
+					if val != nil {
 						e.value = val
 					} else {
 						delta = -1
@@ -947,7 +1093,10 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 				}
 				pred = e
 				if e = e.next; e == nil {
-					if val = l.call(func() any { return f(key, nil) }); val != nil {
+					if val = l.call(tab, i, func() any { return f(key, nil) }); val != nil {
+						if pred.next != nil {
+							panic(recursiveUpdate())
+						}
 						delta = 1
 						pred.next = &hashNode{hash: h, key: key, value: val}
 					}
@@ -962,7 +1111,7 @@ func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
 			if p != nil {
 				pv = p.value
 			}
-			val = l.call(func() any { return f(key, pv) })
+			val = l.call(tab, i, func() any { return f(key, pv) })
 			switch {
 			case val != nil && p != nil:
 				p.value = val
@@ -1005,6 +1154,9 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 			continue
 		}
 		i := int(h) & (n - 1)
+		if len(m.frames) > 0 {
+			m.checkBin(tab, i)
+		}
 		first := tab[i]
 		if first == nil {
 			tab[i] = &hashNode{hash: h, key: key, value: value}
@@ -1017,7 +1169,8 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 			for e := first; ; binCount++ {
 				if e.hash == h && keysMatch(key, e.key) {
 					old := e.value
-					if val = l.call(func() any { return f(old, value) }); val != nil {
+					val = l.call(tab, i, func() any { return f(old, value) })
+					if val != nil {
 						e.value = val
 					} else {
 						delta = -1
@@ -1039,7 +1192,7 @@ func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
 			val = value
 			if p != nil {
 				old := p.value
-				val = l.call(func() any { return f(old, value) })
+				val = l.call(tab, i, func() any { return f(old, value) })
 			}
 			switch {
 			case val != nil && p != nil:

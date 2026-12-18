@@ -2565,13 +2565,48 @@ order before checking sizes, including dimensions after a zero.
   the ConcurrentHashMap, LinkedHashMap and set benchmarks because every
   node carried the tree and order links (104 bytes); moving them into an
   extension allocated with only the linked and tree nodes fixed it.
-- **Cost.** A function given to `compute`, `computeIfAbsent` or `merge` that
-  updates the same ConcurrentHashMap deadlocks, where the JDK throws
-  `IllegalStateException("Recursive update")` or livelocks (as in D12; the
-  generators never do it). The JDK 25 digests and traces of `concurrent`
-  are those of the program before the second phase: JDK 25 is not
-  installed here (only 21 and 24), so they were not re-measured and
-  `record -gen-check` with `JAGO_JAVA25_HOME` will report them as
-  differing until someone re-records with it.
+- **Cost.** The JDK 25 digests and traces of `concurrent` are those of the
+  program before the second and third phases: JDK 25 is not installed here
+  (only 21 and 24), so they were not re-measured and `record -gen-check`
+  with `JAGO_JAVA25_HOME` will report them as differing until someone
+  re-records with it.
+- **Recursive update.** A function that `computeIfAbsent`, `compute`,
+  `computeIfPresent` or `merge` runs may update the map it was called from.
+  The JVM (measured, and checked against the public-domain JSR-166 source for
+  the rule) throws `IllegalStateException("Recursive update")` when the
+  nested update reaches the bin that a `computeIfAbsent` or `compute` on an
+  empty bin has reserved, when a nested update doubles the table while such a
+  bin is reserved, and, when the function adds a node to a non-empty chain,
+  if the chain has grown in the meantime. A nested update of any other bin
+  goes ahead (so memoising through `computeIfAbsent` works until the bins
+  collide), and the update that called the function carries on from the
+  links it had found. The first runtime of this family deadlocked in all of
+  these cases. Now the goroutine that runs the function is recognised when
+  its update finds the map's writer lock taken while a function runs: Go
+  gives a goroutine no identity cheaply (reading its id from the stack trace
+  costs 1 to 10 µs, which made a trivial `merge` 30 times slower), so the
+  function is called through a frame (`runFn`) that keeps the map as its
+  first argument, and the contended update looks for that frame, with this
+  map's address, in its own stack trace. A goroutine without such a frame
+  waits as before; the only cost of a function that does not touch the map
+  is two atomic adds (ComputeIfAbsent 0.90, Merge 0.93 of the earlier commit,
+  Put 1.03, Get 0.99). `TestRecursiveUpdate` holds the cases measured on
+  the JVM, `TestRecursiveUpdateOtherGoroutineWaits` that another goroutine's
+  update waits for the function while a read does not, and a watchdog turns
+  a deadlock into a failure. The `concurrent` generator has a third phase of
+  40 rounds per seed (computeIfAbsent, compute, computeIfPresent and merge
+  whose functions put, remove, compute, merge, clear, bulk-put into
+  the same map, over tree bins and chains, up to two deep, some catching
+  the exception): 0 differing operations on 18 fresh seeds, and four
+  mutants (no reserved-bin check, no chain-grown check, a doubling that
+  throws whenever any function runs, a doubling that never throws) are each
+  detected. Differences that remain, by choice: where the JDK throws while
+  doubling and has moved the bins above the reserved one, leaving a table
+  that its own later operations finish only in part, this runtime throws
+  before moving any, so the generator prints such a round's contents
+  sorted, not in iteration order; and a nested `clear` or removal of the
+  node that the function's own update then changes, which the JDK carries
+  out on stale links, is carried out on the same links here (no check was
+  added), so the result is the JDK's.
 - **Reversal.** Low for callers: the exported API is unchanged. The
   probe scripts and generators hold any replacement to the same traces.

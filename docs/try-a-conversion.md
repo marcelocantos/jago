@@ -6,7 +6,7 @@ One operation, checked against the JVM. The checked run is
 GOWORK=off go test -count=1 -timeout 20m -run '^TestSeedVerifiedReplay$' ./internal/build
 ```
 
-It records the seed application on the JVM, generates Go, serves `GET /greeting` from Go and `GET /env` from Java, replays that build, and fails the replay when the greeting body changes. __TIMING__ JDK 21 and Gradle are required. Nothing here needs Docker.
+It records the seed application on the JVM, generates Go, serves `GET /greeting` from Go and `GET /env` from Java, replays that build, and fails the replay when the greeting body changes. The time depends on what else the machine is doing, because most of it is JVM starts: on 16 cores it took 73 s at load average 35, 85 s at 110 and 134 s at 200. It was first reported as 54 s. JDK 21 and Gradle are required. Nothing here needs Docker.
 
 `GET /greeting` is the operation that converts. `GET /env` stays on Java because it reads Spring's `Environment`. A client gets the same response headers Java sends. For a replay, `--jago.served-by-header=true` makes each converted handler set `X-Jago-Handler` to its method key: the recording then shows which requests Go served (a proxied response does not have it), and the suite names the header in `ignoreResponseHeaders`. It is off by default, because the method key is internal. A replay with it on and a suite that does not ignore the header fails.
 

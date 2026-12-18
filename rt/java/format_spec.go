@@ -414,7 +414,12 @@ func (sp *fspec) checkPercent() {
 	if sp.flags&^(ffLeft|ffUpper) != 0 {
 		panic(sp.illegalFlags())
 	}
-	sp.leftNeedsWidth()
+	if sp.flags&ffLeft != 0 && sp.width < 0 {
+		// The message of this one names neither index nor width.
+		bare := *sp
+		bare.idx = 0
+		panic(bare.missingWidth())
+	}
 }
 
 func (sp *fspec) checkLine() {

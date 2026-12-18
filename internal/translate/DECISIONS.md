@@ -1706,6 +1706,13 @@ below still holds; the claim that it follows the JDK's source does not.*
   points, `%t` of a long, partial `printf` output.
 ## D68. java.time (family 6): the JDK's classes ported; the default zone is an input
 
+*The core types of `rt/java/time.go` (LocalDate, LocalTime, LocalDateTime,
+Instant, Duration, Period, ZoneOffset, DayOfWeek, Month, ChronoUnit) are
+superseded by D-time: they are written clean-room. The behaviour listed
+below still holds; the claim that they are ported from the JDK's source
+does not. `timefmt.go`, `time_fields.go`, `time_offset.go`, `time_parse.go`
+and `zone.go` are not yet rewritten.*
+
 - **Question.** `java.time` ran on a hand approximation: arithmetic
   without the JDK's range checks and overflow rules, units and fields
   the JDK supports answered as unsupported, `until`/`between` across
@@ -2663,3 +2670,167 @@ order before checking sizes, including dimensions after a zero.
   int range (item 5).
 - **Reversal.** Low: only `Sqrt` is new on the exported surface. The engine can
   be swapped again against the generators.
+
+## D-time. The java.time core is written clean-room and measured on the JVM (🎯T36; replaces the port of D68 for these types)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md) found
+  `rt/java/time.go` to be ported from JDK 21's source: `LocalDateOfEpochDay`
+  was `LocalDate.ofEpochDay` line for line, and 41 rare identifiers
+  (`plusWithOverflow`, `curNoD`, `newNofd`, `packed1`) matched. What
+  replaces it?
+- **Choice.** `time.go` is cut to the type, variable and constant
+  declarations (174 lines) and the 327 functions are written again in four
+  files: `time_units.go` (ChronoUnit, DayOfWeek, Month, the calendar
+  helpers, the epoch-day conversions), `time_date.go` (LocalDate, Period),
+  `time_clock.go` (LocalTime, LocalDateTime) and `time_instant.go`
+  (ZoneOffset, Instant, Duration): 2,352 lines of function code for the
+  2,144 that were cut (more doc comments, and the four members the new
+  family needed). The functions were cut out of the file by AST line range
+  without being read. The exported surface is unchanged except for
+  `LocalDateTime.PlusAmount` and `MinusAmount` (new, for `plus(TemporalAmount)`)
+  and the model entries listed below. `time_fields.go`, `time_offset.go`,
+  `time_parse.go`, `zone.go`, `format_time.go` and `timefmt.go` were not
+  touched: they compile against the same unexported helpers (`floorDiv`,
+  `floorMod`, `monthLength`, `isLeap`, `pad`, `localTimeOfNanoOfDay`,
+  `createPeriod`, `needUnit`, `needOffset`, `zoneOffsetOfHMS`, the
+  `prolepticMonth`/`era`/`withEra`/`compare`/`with`/`plain`/`isOffset`
+  methods), which keep their names and signatures. New members modelled
+  for the new family (`packs/models/jdk-time.yaml`, 11 rows in
+  `jdk-coverage.tsv`): `LocalTime.minusNanos`, `plus(long, unit)`,
+  `minus(long, unit)`, `until`; `LocalDateTime.minusNanos`,
+  `plus`/`minus(TemporalAmount)`; `Instant.minusNanos`, `until`;
+  `Duration.minusNanos`, `plus(long, unit)`.
+- **Sources.** Only: the Javadoc of `java.time` and `java.time.temporal`
+  (ranges, the exceptions each method throws, the text forms, the rule
+  that `Duration.toMillis` truncates and that `until` counts whole units);
+  the ISO 8601 proleptic Gregorian calendar, with the epoch-day conversion
+  derived here from the 400-year cycle of 146,097 days counted from 1 March
+  (the usual "March-based year" device, shifted by a whole number of cycles
+  so the arithmetic is unsigned), checked against Go's own calendar for
+  years 1 to 9999 (`time_core_test.go`); and the observable behaviour of
+  JDK 21, read through the generators `time` (8 × 4,000, committed) and
+  the new `timeb`. Not opened: any OpenJDK source (lib/src.zip or any
+  file, local or online), any GPL fork, the ThreeTen-Backport and
+  Joda-Time (permitted, not used, so no notice is carried), and the bodies
+  of the 327 replaced functions. Disclosures, in the spirit of D89 and
+  D-bigdecimal:
+  1. A command meant to show three one-line wrappers of the old file
+     (`LocalDateNow`, `InstantNow`, `LocalDateTimeNow`) printed on past the
+     last of them, into the head of the old `toEpochDay`: its signature and
+     its first three lines (`y, m := ...`, `total := 365 * y`,
+     `if y >= 0 {`). The
+     new conversion was written before that and differs in structure (the
+     March-based cycle count, with a month table); the `365*y + y/4 -
+     y/100 + y/400` core is the standard form of the same calendar and
+     appears in every treatment of it.
+  2. The author knows how the JDK's `java.time` is structured from general
+     reading, not from this task, so several shapes were chosen with that in
+     mind: `plusDays` taking its month-adjacent path first (and so the
+     message of a move past `LocalDate.MAX`: the Year range, not EpochDay);
+     the `LocalDateTime` time-unit arithmetic as a sum of days and a
+     nanosecond-of-day remainder, moved last into the date; `HALF_DAYS` as
+     n/256 days and (n%256)×12 hours; `Instant.plus` as two `addExact`s and a
+     carry; `Duration` multiplication and division through one exact
+     nanosecond count and the "Exceeds capacity of Duration" message;
+     `Duration.between` as nanoseconds, falling back to seconds. Each was
+     kept only where the traces agreed (the seeded-fault rounds below show
+     which of them the generators can tell apart from a simpler choice).
+  3. What was fitted from the JVM, because the Javadoc does not say and the
+     first round of a set differed: `Instant.until` in micro- and
+     milliseconds truncates the whole difference toward zero, and when the
+     seconds had to be adjusted for the sign of the nanoseconds the JVM
+     still throws if the unadjusted seconds, scaled, overflow a long (first
+     round, committed `time` and `timeb`: 4 operations); `Instant.toEpochMilli`
+     counts a negative instant with a fraction from the next second up, so
+     the most negative millisecond count is reachable (held-out H2: 1);
+     the wording of the zone offset messages for minutes and seconds
+     ("value 60 is not in the range -59 to 59", held-out H1 and H2: 1
+     each); and a `Duration` whose seconds are exactly `Long.MIN_VALUE` is
+     within capacity (a negative power of two has one bit less than its
+     magnitude; held-out H2 with the second generator: 1, and the old
+     engine has the same fault).
+- **Method.** The JVM first: family 6 already covered the whole surface,
+  so the new family `timeb` (4 seeds × 3,000 committed) adds what it reached
+  only by chance: epoch days at the ends of the range and either side,
+  leap days and month ends, additions that cross a month, a year or the
+  range by one, amounts at the limits of an int and a long, every unit on
+  every type (printed together, so one operation tells a family of paths
+  apart), `until` in every unit with operands of opposite sign, periods and
+  durations near overflow and their normalisation, `Long.MIN_VALUE` on
+  every `minus`, the raw values of `compareTo` and `hashCode`, and the
+  message of every exception. Its operations were shaped by a seeded-fault
+  round of my own (not an independent one): the first generator let one
+  single-line fault in `Duration.plus(micros)` through, so the "every unit"
+  and "`Long.MIN_VALUE`" operations were added. Of 17 single-line faults in
+  the new code (the `HALF_DAYS` split, the `plusDays` month path, the
+  micro- and millisecond rules of `Instant` and `Duration`, the overflow of a
+  unit multiplied by an amount, the `minus` of `Long.MIN_VALUE` on each type,
+  the month length in `Period.between`, the day adjustment in
+  `LocalDateTime.until`, the unadjusted overflow check, a negative
+  `Duration`'s nanosecond conversions, the sub-day wrap of `LocalTime`
+  and `LocalDateTime`), 15 were caught on the committed seeds of the final
+  generators. The two survivors are an equivalent fault (`Duration.minusDays`
+  negating `Long.MIN_VALUE`, which throws the same message either way) and
+  one in a path nothing used (`Instant.minus(Duration)`, now a thin call of
+  `minus(TemporalAmount)`). A mutation round by another provider is still
+  owed.
+- **Evidence.** Operations that differ from the JVM, by `scripts/gen-diff.py`
+  (which lists every difference per seed); the old engine is the parent
+  commit's, run in a separate worktree (given the four modelled members it
+  lacked, as a shim, so it could run `timeb`):
+
+  | set | seeds | new | old |
+  |---|---|---|---|
+  | time 1-8 (committed) | 8 × 4,000 | 0 | 0 |
+  | timeb 1-4 (committed) | 4 × 3,000 | 0 | 0 |
+  | time 102-109 (H1) | 8 × 4,000 | 0 | 0 |
+  | timeb 102-107 (H1) | 6 × 3,000 | 0 | 0 |
+  | time 202-209 (H2) | 8 × 4,000 | 0 | 0 |
+  | timeb 202-207 (H2) | 6 × 3,000 | 0 | 1 |
+  | **time 302-309 (final, unseen)** | 8 × 4,000 | **0** | 0 |
+  | **timeb 302-307 (final, unseen)** | 6 × 3,000 | **0** | 0 |
+
+  The first round of the new engine, before any fix: committed `time` 4
+  (all `Instant` until in micro- and milliseconds), committed `timeb` 4
+  (the same rule), H1 `time` 1 (offset message), H2 `time` 1 and `timeb` 1
+  (offset message; `toEpochMilli`). H1 and H2 were then re-recorded with the
+  strengthened `timeb`, and H2 found the `Long.MIN_VALUE` seconds of
+  `multipliedBy` (the one operation the old engine differs on). The final
+  pair F was recorded with the re-recorded H1 and H2, run only after the
+  `multipliedBy` fix, and agreed on its first run; after the performance
+  edits all eight sets were run again and all still agree. The old engine agrees on nearly everything because it was a
+  line-by-line port; the point of the table is that the rewrite does too. JDK
+  25 traces for `timeb` are not recorded (no JDK 25 on this machine); the
+  `time` traces of JDK 21 and 25 are identical.
+- **Performance.** `rt/java/time_bench_test.go` (37 benchmarks of the
+  operations application code uses), old against new, on Apple M4 Max.
+  The protocol of the brief (minimum of five runs of 300 ms) could not be
+  used as written: the machine was at a load average of 60 to 175 from
+  other workers throughout, and the same unchanged code moved by +-30 % from
+  run to run. So the two test binaries were run alternately, benchmark by
+  benchmark, 9 times of 100 ms each (25 times for the ten benchmarks that
+  showed above 1.04 in the first pass), and the minimum of each kept. Result,
+  ns/op old to new (new over old, allocations when they changed): DateOf 16.8→13.5 (0.80, 1); DateOfEpochDay 7.6→8.3 (1.09, 1); DateToEpochDay 9.8→8.6 (0.88, 1); DatePlusDays 10.4→10.3 (0.99, 1); DatePlusMonths 15.1→14.7 (0.97, 1); DatePlusYears 12.1→12.4 (1.02, 1); DateUntilPeriod 19.9→16.7 (0.84, 2); DateUntilDays 12.2→10.8 (0.89, 1); DateToString 83.5→42.2 (0.51, 4→2); DateDayOfWeek 3.3→2.9 (0.88, 0); DateCompare 13.4→10.4 (0.78, 1); TimePlusMinutes 6.8→6.7 (0.99, 1); TimeTruncatedTo 8.2→8.2 (1.00, 1); TimeToString 110.2→49.6 (0.45, 5→2); LdtOf 40.8→29.8 (0.73, 3); LdtPlusHours 56.5→41.4 (0.73, 3); LdtPlusMonths 36.6→30.2 (0.83, 2); LdtUntilHours 14.7→11.7 (0.80, 1); LdtUntilMonths 20.2→20.2 (1.00, 1); LdtToString 232.1→83.9 (0.36, 9→2); LdtOfEpochSecond 22.8→22.4 (0.98, 3); InstantPlusSeconds 17.8→18.5 (1.04, 1); InstantPlusMillis 11.7→9.4 (0.80, 1); InstantUntilMillis 11.7→12.4 (1.06, 1); InstantToEpochMilli 9.8→9.4 (0.96, 1); InstantToString 512.8→79.7 (0.16, 13→2); InstantTruncatedTo 15.2→11.6 (0.76, 1); DurationPlus 10.8→8.1 (0.75, 1); DurationOfMillis 13.4→9.2 (0.69, 1); DurationMultipliedBy 143.3→12.8 (0.09, 5→1); DurationDividedBy 78.0→7.7 (0.10, 6→1); DurationToString 95.7→43.0 (0.45, 5→2); DurationBetween 16.7→16.1 (0.96, 1); DurationToMillis 8.9→8.0 (0.90, 1); PeriodNormalized 8.9→7.8 (0.88, 1); PeriodPlusDate 19.0→19.1 (1.01, 2); PeriodToString 89.7→52.0 (0.58, 4→2).
+  The largest ratio is 1.09 (`LocalDate.ofEpochDay`, one nanosecond: the
+  month table and the unsigned divisions cost a little more than the old
+  conversion's compare chain, and it was not worth another algorithm). What
+  made the rest cheap: `toString` of the five types by appending into a
+  stack buffer (13 allocations to 2 for `Instant`), the `Math.*Exact` checks
+  with their panic moved out of line so they inline, no 64-bit division in
+  the overflow check of a multiplication, a jump table on the unit's
+  ordinal, a 128-bit fast path for `Duration.multipliedBy` and `dividedBy`
+  (math/big only when the result may not fit), and the time-unit moves of a
+  `LocalDateTime` as one (days, nanoseconds) pair.
+- **Cost.** `HALF_DAYS` on a `LocalDateTime` and the micro- and millisecond
+  `until` of an `Instant` rest on rules fitted to the traces; a window of
+  operands in which a split other than n/256 and the unadjusted-overflow rule
+  would differ is tiny (about 127 days at the ends of the range) and the
+  generators have crossed it. `ZonedDateTime`, `OffsetDateTime`, the parsers
+  and `DateTimeFormatter` are not part of this round (the audit's `timefmt.go`
+  row stays open); the region zones come from Go's tz database and stay as
+  D68 left them. Nothing of the old file's behaviour is knowingly not
+  reproduced; where the old engine differed from the JVM (a `Duration` of
+  `Long.MIN_VALUE` seconds multiplied) the new one follows the JVM.
+- **Reversal.** Low. The rewrite keeps every exported name and the
+  unexported helpers the other files call, so it can be swapped for the old
+  file with `git revert` of the commit, against the same generators.

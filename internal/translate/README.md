@@ -115,7 +115,8 @@ translate-gen-check` re-runs the JVM and fails if a digest moved.
 | `queues` (ArrayDeque, Deque, Queue, reversed deques) | 8 × 5,000 | D66 |
 | `format` (Formatter, `String.format`, `formatted`, `printf`, Formattable) | 8 × 4,000 | D67, D89 |
 | `formatb` (floating point, BigDecimal, malformed specifiers, indexes, date/time, Formattable) | 4 × 1,500 | D89 |
-| `time` (every modelled java.time type) | 8 × 4,000 | D68 |
+| `time` (every modelled java.time type) | 8 × 4,000 | D68, D-time |
+| `timeb` (java.time's core at its edges: epoch days at the range limits, leap days and month ends, every unit on every type, `until` in every unit, overflow of every `Math.*Exact`, `Long.MIN_VALUE` on every `minus`, period and duration normalisation, raw `compareTo` and `hashCode`, every exception message) | 4 × 3,000 | D-time |
 | `bignum` (BigDecimal, BigInteger, MathContext, RoundingMode) | 8 × 4,000 | D69, D-bigdecimal |
 | `bignumb` (BigDecimal division, rounding and scale at their edges: ties, preferred scales, scales near the int limits, `sqrt`, every ArithmeticException message) | 4 × 1,500 | D-bigdecimal |
 | `strings` (String, StringBuilder, StringBuffer, Character, CharSequence) | 10 × 4,000 | D70, D84 |

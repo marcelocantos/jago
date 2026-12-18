@@ -108,6 +108,10 @@ var OutsidePackages = map[string][]string{
 	"go.temporal.io/sdk/worker": {"Options", "ReplayWorkflowHistoryOptions", "WorkflowReplayerOptions",
 		"WorkflowRegistry.RegisterWorkflowWithOptions", "ActivityRegistry.RegisterActivityWithOptions",
 		"NewWorkflowReplayerWithOptions", "WorkflowReplayer", "WorkflowReplayer.ReplayWorkflowHistoryWithOptions", "Worker"},
+	// path/filepath: the lexical functions are pure. Abs reads the working
+	// directory, and the walking and globbing functions read the file
+	// system, so only what is listed is pure.
+	"path/filepath": {"Join", "IsAbs"},
 	// Pure: values, encodings, algorithms, synchronisation, and the
 	// Temporal API types and workflow API, whose values come from the
 	// history.
@@ -115,7 +119,7 @@ var OutsidePackages = map[string][]string{
 	"crypto/pbkdf2": {"*"}, "crypto/sha1": {"*"}, "crypto/sha256": {"*"}, "crypto/subtle": {"*"},
 	"encoding/base64": {"*"}, "encoding/binary": {"*"}, "encoding/hex": {"*"}, "encoding/json": {"*"},
 	"errors": {"*"}, "hash": {"*"}, "html": {"*"}, "io": {"*"}, "io/fs": {"*"}, "iter": {"*"}, "maps": {"*"},
-	"math": {"*"}, "math/big": {"*"}, "math/bits": {"*"}, "net/textproto": {"*"}, "net/url": {"*"},
+	"math": {"*"}, "math/big": {"*"}, "math/bits": {"*"}, "net/textproto": {"*"}, "net/url": {"*"}, "path": {"*"},
 	"regexp": {"*"}, "slices": {"*"}, "sort": {"*"}, "strconv": {"*"}, "strings": {"*"},
 	"sync/atomic": {"*"}, "unicode": {"*"}, "unicode/utf16": {"*"}, "unicode/utf8": {"*"},
 	"unsafe":                     {"*"},

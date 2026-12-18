@@ -167,8 +167,17 @@ func (l *Logger) effective() Level {
 	}
 }
 
-// IsEnabled is isTraceEnabled() and the rest.
+// IsEnabled is isTraceEnabled() and the rest. The level is a process
+// default (configuration, and on a Temporal workflow whether it is
+// replaying), so the answer is one too.
 func (l *Logger) IsEnabled(level Level) bool {
+	java.ProcessDefault("the log level")
+	return l.enabled(level)
+}
+
+// enabled is IsEnabled for writing a line: what is logged is not a
+// value the program reads.
+func (l *Logger) enabled(level Level) bool {
 	if l.skip != nil && l.skip() {
 		return false
 	}
@@ -178,7 +187,7 @@ func (l *Logger) IsEnabled(level Level) bool {
 // Log is one slf4j call: the message pattern and its arguments (a
 // Throwable among them as slf4j treats it).
 func (l *Logger) Log(level Level, pattern string, args []any) {
-	if !l.IsEnabled(level) {
+	if !l.enabled(level) {
 		return
 	}
 	msg, thrown := Format(pattern, args)

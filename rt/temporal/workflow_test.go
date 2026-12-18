@@ -157,6 +157,12 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 			})
 		}
 	}
+	// The JVM's default zone, pinned as the Go runtime's is: a JVM run
+	// only, since Date.toString on a Go workflow thread fails by name.
+	var date run
+	wg.Go(func() {
+		date.result, date.history, date.err = recordWorkflow(cp, "workflow-date", "date", false, workflowSeed{})
+	})
 	for i, s := range seeds {
 		wg.Go(func() {
 			idx := indexOf(inputs, s.input)
@@ -165,6 +171,9 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 		})
 	}
 	wg.Wait()
+	if want := "Thu Jan 01 00:00:00 UTC 1970"; date.result != want {
+		t.Errorf("the JVM's Date(0).toString() is %q (%v), want %q: its default zone is not pinned to the Go runtime's", date.result, date.err, want)
+	}
 	for i, in := range inputs {
 		ref, control, cand := base[i][0], base[i][1], base[i][2]
 		for k, r := range base[i] {
@@ -205,7 +214,7 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 
 	// Replay: every JVM history, with the Go workflow; then a changed
 	// workflow (a different activity type) against the first.
-	replay := func(name string, h temporaltest.Run, body func(th *java.Thread, value string) string) error {
+	replay := func(name string, h temporaltest.Run, body func(th *java.Thread, value string) string, facts ...string) error {
 		// Through Replay, from the JSON file the server's export writes,
 		// as a generated binary's --jago.temporal-replay does.
 		hist, err := h.Proto()
@@ -220,14 +229,33 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 		if err := os.WriteFile(f, data, 0o644); err != nil {
 			return err
 		}
-		return Replay(map[string]any{"PublicFlow": flow(body)}, []string{f})
+		args := append(facts, f)
+		histories, err := ReplayArgs(args)
+		if err != nil {
+			return err
+		}
+		return Replay(webjava.JDK(), map[string]any{"PublicFlow": flow(body)}, histories)
+	}
+	// A history file holds neither the namespace nor the workflow id;
+	// "info" reads both, so its replay is told them (from the JVM's
+	// result, which reports them), and without them says why it differs.
+	facts := func(in string, r run) []string {
+		if in != "info" {
+			return nil
+		}
+		f := strings.Split(r.result, "|")
+		return []string{"--namespace=" + f[0], "--workflow-id=" + f[1]}
 	}
 	for i, in := range inputs {
 		for k := range 2 {
-			if err := replay(in, base[i][k].history, flowBody); err != nil {
+			if err := replay(in, base[i][k].history, flowBody, facts(in, base[i][k])...); err != nil {
 				t.Errorf("%s: the Go workflow does not replay JVM run %d: %v", in, k, err)
 			}
 		}
+	}
+	info := indexOf(inputs, "info")
+	if err := replay("info", base[info][0].history, flowBody); err == nil || !strings.Contains(err.Error(), "the workflow read its namespace and workflow id, which the history file does not hold") {
+		t.Errorf("info replayed without its namespace and workflow id: error %v, want them named", err)
 	}
 	// An identity hash on the workflow's thread (a HashMap keyed by a
 	// plain Object, whose iteration order differs between processes)
@@ -269,12 +297,47 @@ func TestWorkflowFromGoMatchesJVM(t *testing.T) {
 		}
 	}
 	time.Sleep(2 * time.Millisecond)
-	if got := replayed(base[clock][0].history, func(th *java.Thread, value string) string {
+	if err := replay("time", base[clock][0].history, func(th *java.Thread, value string) string {
 		return strconv.FormatInt(time.Now().UnixMilli(), 10)
-	}); got == base[clock][0].result {
-		t.Errorf("seed: a Go workflow reading the wall clock replays the JVM's value, so the clock check is blind")
+	}); err == nil || !strings.Contains(err.Error(), "computes another result") {
+		t.Errorf("seed: a Go workflow reading the wall clock: replay error %v, want the result named", err)
 	} else {
-		t.Logf("seed with the wall clock caught: replay computed %s, the JVM %s", got, base[clock][0].result)
+		t.Logf("seed with the wall clock caught: %.200s", err)
+	}
+
+	// The Go SDK's replayer matches the closing command by type alone;
+	// Replay compares the outcome too. Seeds: another result (what
+	// Date.toString answers in another zone), and a workflow that
+	// completes where the history fails. Date.toString itself on a
+	// workflow thread fails by name: it reads the default zone.
+	if err := replay("other result", base[0][0].history, func(th *java.Thread, value string) string {
+		flowBody(th, value)
+		return "Thu Jan 01 10:00:00 AEST 1970"
+	}); err == nil || !strings.Contains(err.Error(), "computes another result") {
+		t.Errorf("seed: a workflow returning another result: replay error %v, want the result named", err)
+	} else {
+		t.Logf("seed with another result caught: %.200s", err)
+	}
+	failed := indexOf(inputs, "fail:boom")
+	if err := replay("completes where the history fails", base[failed][0].history, func(th *java.Thread, value string) (s string) {
+		defer func() {
+			if recover() != nil {
+				s = "recovered"
+			}
+		}()
+		return flowBody(th, value)
+	}); err == nil || !strings.Contains(err.Error(), "did not fail") {
+		t.Errorf("seed: a workflow completing where the history fails: replay error %v, want the failure named", err)
+	} else {
+		t.Logf("seed completing where the history fails caught: %.200s", err)
+	}
+	if err := replay("Date.toString", base[0][0].history, func(th *java.Thread, value string) string {
+		flowBody(th, value)
+		return java.NewDateMillis(0).ToString()
+	}); err == nil || !strings.Contains(err.Error(), "the default time zone") {
+		t.Errorf("Date.toString on a workflow thread: replay error %v, want the default time zone named", err)
+	} else {
+		t.Logf("Date.toString on the workflow thread named: %.200s", err)
 	}
 
 	// The replay-aware logger: each Go execution logged its line once,

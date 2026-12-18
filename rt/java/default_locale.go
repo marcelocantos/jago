@@ -30,6 +30,7 @@ var (
 )
 
 func defaultLocale() (lang, country string) {
+	ProcessDefault("the default locale")
 	defaultLocaleOnce.Do(func() {
 		defaultLang = os.Getenv("JAGO_USER_LANGUAGE")
 		if defaultLang == "" {

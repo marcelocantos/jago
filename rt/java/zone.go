@@ -283,7 +283,7 @@ func ZonedDateTimeNowZone(zone *ZoneOffset) *ZonedDateTime {
 }
 
 // ZonedDateTimeNow is ZonedDateTime.now(): the default zone.
-func ZonedDateTimeNow() *ZonedDateTime { return ZonedDateTimeNowZone(DefaultZone) }
+func ZonedDateTimeNow() *ZonedDateTime { return ZonedDateTimeNowZone(DefaultZone()) }
 
 // ZonedDateTimeNowClock is ZonedDateTime.now(Clock).
 func ZonedDateTimeNowClock(c *Clock) *ZonedDateTime {
@@ -546,7 +546,7 @@ func newClock(zone *ZoneOffset, fixed *Instant) *Clock {
 func ClockSystemUTC() *Clock { return newClock(zoneUTC, nil) }
 
 // ClockSystemDefaultZone is Clock.systemDefaultZone.
-func ClockSystemDefaultZone() *Clock { return newClock(DefaultZone, nil) }
+func ClockSystemDefaultZone() *Clock { return newClock(DefaultZone(), nil) }
 
 // ClockSystem is Clock.system(ZoneId).
 func ClockSystem(zone *ZoneOffset) *Clock { return newClock(needZone(zone), nil) }

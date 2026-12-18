@@ -86,6 +86,31 @@ func TestTryTemporalWorkflowDeterminism(t *testing.T) {
 		}, want: "read of static field example/work/TasksImpl.last in workflow code"},
 		{name: "the default locale", edit: flow("", "value += java.util.Locale.getDefault();"),
 			want: "java/util/Locale.getDefault()Ljava/util/Locale; in workflow code: the process's default locale"},
+		// Process defaults: marked at their source in the runtime and
+		// derived into the model (packs/process_defaults.go).
+		{name: "a log level query", edit: flow(
+			"private static final org.slf4j.Logger log = Workflow.getLogger(FlowImpl.class);",
+			"if (log.isInfoEnabled()) value += \"on\";"),
+			want: "org/slf4j/Logger.isInfoEnabled()Z in workflow code: it reads the log level"},
+		{name: "a LoggerFactory level query", edit: flow(
+			"private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowImpl.class);",
+			"if (log.isDebugEnabled()) value += \"on\";"),
+			want: "org/slf4j/Logger.isDebugEnabled()Z in workflow code: it reads the log level"},
+		{name: "default-locale toUpperCase", edit: flow("", "value = value.toUpperCase();"),
+			want: "java/lang/String.toUpperCase()Ljava/lang/String; in workflow code: it reads the default locale"},
+		{name: "default-locale toLowerCase", edit: flow("", "value = value.toLowerCase();"),
+			want: "java/lang/String.toLowerCase()Ljava/lang/String; in workflow code: it reads the default locale"},
+		{name: "default-locale String.format", edit: flow("", "value = String.format(\"%s!\", value);"),
+			want: "java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String; in workflow code: it reads the default locale"},
+		{name: "a default-locale Formatter", edit: flow("", "value += new java.util.Formatter().format(\"%s\", value);"),
+			want: "java/util/Formatter.<init>()V in workflow code: it reads the default locale"},
+		{name: "a default-locale DateTimeFormatter", edit: flow("", "value += java.time.format.DateTimeFormatter.ofPattern(\"yyyy\");"),
+			want: "java/time/format/DateTimeFormatter.ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter; in workflow code: it reads the default locale"},
+		{name: "a Date in the default zone", edit: flow("", "value += new java.util.Date(0L).toString();"),
+			want: "java/util/Date.toString()Ljava/lang/String; in workflow code: it reads the default time zone"},
+		{name: "plain log calls and an explicit locale convert", edit: flow(
+			"private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowImpl.class);",
+			"log.info(\"run {}\", value); value = value.toUpperCase(java.util.Locale.ROOT);")},
 		{name: "a static final collection", edit: flow("static final java.util.List<String> SEEN = new java.util.ArrayList<>();", "value += SEEN.size();"),
 			want: "read of static field example/work/FlowImpl.SEEN in workflow code"},
 		{name: "constant statics, enum constants and an enum switch convert", edit: flow(

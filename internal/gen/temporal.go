@@ -320,7 +320,8 @@ func (e *emitter) temporalWorkflowFuncs(b *strings.Builder) {
 		b.WriteString("\treturn \"this binary converted no Temporal workflow\"\n}\n")
 		return
 	}
-	b.WriteString("\tif err := temporal.Replay(jagoTemporalWorkflows, files); err != nil {\n\t\treturn err.Error()\n\t}\n\treturn \"\"\n}\n")
+	b.WriteString("\thistories, err := temporal.ReplayArgs(files)\n\tif err != nil {\n\t\treturn err.Error()\n\t}\n")
+	b.WriteString("\tif err := temporal.Replay(webjava.JDK(), jagoTemporalWorkflows, histories); err != nil {\n\t\treturn err.Error()\n\t}\n\treturn \"\"\n}\n")
 }
 
 // temporalActivityStubs emits, for each @ActivityInterface converted

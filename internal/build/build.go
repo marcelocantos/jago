@@ -1048,6 +1048,9 @@ func frontEnd(st *State, work string) (*model.Model, error) {
 // runtimePacks lists the runtime packages the output imports.
 func runtimePacks(e *gen.EmitArgs) []string {
 	set := map[string]bool{"java": true, "config": true, "log": true, "web": true, "web/webjava": true, "json": true, "json/witness": true, "wiring": true}
+	if len(e.KafkaListeners) > 0 {
+		set["kafka"], set["kafka/slice"] = true, true
+	}
 	for _, path := range e.Model.Imports {
 		p := strings.TrimPrefix(path, "rt/")
 		set[p] = true

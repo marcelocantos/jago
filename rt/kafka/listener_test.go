@@ -23,11 +23,11 @@ import (
 // tombstone, malformed UTF-8 and an empty value; the orders listener
 // (literal topic, groupId from a property) parses JSON in its body and
 // fails on a negative quantity and on text that is not JSON.
-var fixtureScenario = scenario{
-	name:   "fixture",
-	topics: map[string]int32{"text": 1, "orders": 1},
-	groups: []string{"text-group", "orders-group"},
-	input: []kafkatest.Record{
+var fixtureScenario = kafkatest.Scenario{
+	Name:   "fixture",
+	Topics: map[string]int32{"text": 1, "orders": 1},
+	Groups: []string{"text-group", "orders-group"},
+	Input: []kafkatest.Record{
 		{Topic: "text", Value: "a"},
 		{Topic: "text", Value: "fail-1"},
 		{Topic: "text", Value: "b"},
@@ -44,7 +44,7 @@ var fixtureScenario = scenario{
 	},
 }
 
-func goImpl(bin, seed string) impl {
+func goImpl(bin, seed string) kafkatest.Impl {
 	return func(ctx context.Context, addr string, args []string) (*exec.Cmd, io.ReadCloser, error) {
 		res, err := filepath.Abs("testdata/listener/src/main/resources")
 		if err != nil {
@@ -75,7 +75,7 @@ func buildGo(t *testing.T) string {
 // (reference and control) and in Go, each on its own fresh broker with
 // the same input, and requires identical outcomes: every delivery the
 // listener saw, in order (retries included), and every group's committed
-// offsets. The control shows the outcome is deterministic, so any
+// offsets. The control shows the kafkatest.Outcome is deterministic, so any
 // difference is the candidate's.
 func TestListenerMatchesJVM(t *testing.T) {
 	if testing.Short() {
@@ -85,18 +85,18 @@ func TestListenerMatchesJVM(t *testing.T) {
 	bin := buildGo(t)
 	runs := []struct {
 		name  string
-		start impl
+		start kafkatest.Impl
 	}{
-		{"JVM reference", jvmImpl(jar)},
-		{"JVM control", jvmImpl(jar)},
+		{"JVM reference", kafkatest.JVM(jar)},
+		{"JVM control", kafkatest.JVM(jar)},
 		{"Go candidate", goImpl(bin, "")},
 	}
-	out := make([]outcome, len(runs))
+	out := make([]kafkatest.Outcome, len(runs))
 	errs := make([]error, len(runs))
 	logs := make([]string, len(runs))
 	var wg sync.WaitGroup
 	for i, r := range runs {
-		wg.Go(func() { out[i], logs[i], errs[i] = run(context.Background(), fixtureScenario, r.start) })
+		wg.Go(func() { out[i], logs[i], errs[i] = kafkatest.Run(context.Background(), fixtureScenario, r.start) })
 	}
 	wg.Wait()
 	for i, r := range runs {
@@ -126,25 +126,25 @@ func TestSeededFaultsAreCaught(t *testing.T) {
 	jar := fixtureJar(t)
 	bin := buildGo(t)
 	seeds := []string{"group", "topic", "reset"}
-	impls := []impl{jvmImpl(jar)}
+	impls := []kafkatest.Impl{kafkatest.JVM(jar)}
 	for _, s := range seeds {
 		impls = append(impls, goImpl(bin, s))
 	}
-	out := make([]outcome, len(impls))
+	out := make([]kafkatest.Outcome, len(impls))
 	errs := make([]error, len(impls))
 	// A seed that never reaches the end offsets is caught by its limit.
 	// The Go side settles in about 3 s (measured: retries are in place,
 	// then 1.5 s of quiet), so 20 s is generous; the JVM keeps the
 	// default, since it alone takes about 15 s to start.
 	seeded := fixtureScenario
-	seeded.limit = 20 * time.Second
+	seeded.Limit = 20 * time.Second
 	var wg sync.WaitGroup
 	for i, im := range impls {
 		sc := fixtureScenario
 		if i > 0 {
 			sc = seeded
 		}
-		wg.Go(func() { out[i], _, errs[i] = run(context.Background(), sc, im) })
+		wg.Go(func() { out[i], _, errs[i] = kafkatest.Run(context.Background(), sc, im) })
 	}
 	wg.Wait()
 	if errs[0] != nil {

@@ -32,7 +32,7 @@ the group: the same partition assignment protocol and the same commit
 discipline. `rt/kafka` therefore offers kafka-clients' default
 `partition.assignment.strategy`, `[RangeAssignor,
 CooperativeStickyAssignor]`, in that order (sourced: `ConsumerConfig` in
-kafka-clients 3.9.2), so a mixed group agrees on range as a Java-only
+kafka-clients 3.9.2 and 4.1.1), so a mixed group agrees on range as a Java-only
 group does. A mixed-group test is not yet written (section 8).
 
 ## 3. What a `@KafkaListener` is in Go
@@ -62,8 +62,10 @@ reg.StartAll(env, []*kafka.Listener{{
 
 ## 4. Semantics that must match the JVM
 
-Each row says what spring-kafka does (Boot 3.5.16, spring-kafka 3.3.16,
-kafka-clients 3.9.2 unless noted), what `rt/kafka` does, and the state.
+Each row says what spring-kafka does (recorded on Boot 3.5.16,
+spring-kafka 3.3.16, kafka-clients 3.9.2, and again on Boot 4.0.2,
+spring-kafka 4.0.2, kafka-clients 4.1.1 with identical outcomes, unless
+noted), what `rt/kafka` does, and the state.
 
 | Area | spring-kafka | rt/kafka | State |
 |---|---|---|---|
@@ -168,6 +170,13 @@ terms, until the oracle grows the channel:
   before judging Go.
 - **Seeded faults.** Six in the runtime and three in the Go side's
   configuration, each caught (rt/kafka/README.md).
+- **The generated binary.** `internal/build`'s
+  `TestGeneratedKafkaListenerMatchesJVM` runs `jago build` on the
+  fixture (the JSON listener is kept on Java by decision, since no pack
+  models its `ObjectMapper`) and compares the generated Go binary with
+  the JVM on the text listener's nine records: 17 deliveries and the
+  commit of `text-0:9` on both. Two generator seeds are caught by it
+  (topics passed unresolved; the payload dropped).
 
 **Oracle channel (follow-up for the oracle maker).** A suite step
 `produce: {topic, partition, key, value, headers}`, the consumer-group
@@ -185,11 +194,17 @@ included.
 - A tombstone retried ten times instead of failing once is not caught:
   the listener is never called either way, and only the log differs.
   The runtime follows the JVM's classification as its log records it.
-- The fixture is Boot 3.5 / spring-kafka 3.3; the owner's service is
-  Boot 4 / spring-kafka 4.0. That the slice behaves the same on 4.0 is
-  a judgement, not yet checked against its documentation or recorded.
-  Re-recording needs Boot 4 in the Gradle cache, which needs the network
-  once.
+- In a hybrid deployment the Java service behind the Go binary still
+  starts its own container for a converted listener, in the same group,
+  so the two split the partitions between them. They agree on
+  assignment and commit discipline (section 2), but no test yet runs a
+  mixed group (step 8), and turning the JVM's container off for a
+  converted listener is not built.
+- A listener without an `id` gets the container id
+  `org.springframework.kafka.KafkaListenerEndpointContainer#<n>`, with
+  `n` counted over the converted listeners in operation order; Spring
+  counts every listener in registration order. Only the consumer
+  thread's name shows it.
 
 ## 8. Order of work
 
@@ -197,9 +212,9 @@ included.
 |---|---|---|
 | 1 | `rt/kafka`: container, String payload, BATCH, DefaultErrorHandler default; JVM comparison | done |
 | 2 | `jago try`: registration, slice refusals by name, configuration through the one reader | done |
-| 3 | Generator: lift `emitargs`' "only HTTP operations are generated" for attested Kafka listeners; emit the `kafka.Listener` table and start and stop it in `jagoRun`; prove the generated binary with the same comparison | next |
+| 3 | Generator: lift `emitargs`' "only HTTP operations are generated" for attested Kafka listeners; emit the `kafka.Listener` table and start and stop it in `jagoRun`; prove the generated binary with the same comparison | done |
 | 4 | Oracle: produce step and offsets channel | oracle maker |
 | 5 | JSON (container-side), `byte[]`, `@Header` and `ConsumerRecord` parameters | after 3 |
 | 6 | RECORD and MANUAL ack modes, concurrency | after 3 |
 | 7 | Custom error handler and back-off, dead-letter topic, `@SendTo` (with the producer pack) | after 5 |
-| 8 | Mixed JVM and Go group; Boot 4 re-recording | after 3 |
+| 8 | Mixed JVM and Go group; the JVM's container off for a converted listener | next |

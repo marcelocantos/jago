@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The spring-kafka listener fixture rt/kafka is held to.
-// Build: gradle --offline -p rt/kafka/testdata/listener bootJar
+// Build: gradle -p rt/kafka/testdata/listener bootJar (--offline once the
+// Gradle cache holds Boot 4.0.2's spring-boot-kafka)
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.16'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot' version '4.0.2'
 }
 
 group = 'jago.fixture'
@@ -22,10 +22,12 @@ repositories {
     mavenCentral()
 }
 
+// Boot 4.0, the owner's service's line (docs/design/kafka.md section 7).
+def bootVersion = '4.0.2'
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-json'
-    implementation 'org.springframework.kafka:spring-kafka'
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -44,4 +46,15 @@ bootJar {
 
 jar {
     enabled = false
+}
+
+// The compile class path, for jago build's manifest (internal/build's
+// end-to-end Kafka test).
+tasks.register('printClasspath') {
+    def cp = sourceSets.main.compileClasspath
+    def out = layout.buildDirectory.file('classpath.txt')
+    outputs.file(out)
+    doLast {
+        out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
+    }
 }

@@ -120,6 +120,10 @@ type Processor struct {
 	// "BACKGROUND", an enum constant's name or a constant's text) that
 	// make the processor act where the covering statement does not reach.
 	UnlessAppMethodAnnotated map[string]string `yaml:"unless_app_method_annotated"`
+	// UnlessAppBeanType names types an application @Bean method may
+	// return (that type or a subtype) that make the processor act where
+	// the covering statement does not reach (KafkaAdmin and NewTopic).
+	UnlessAppBeanType []string `yaml:"unless_app_bean_type"`
 	// UnlessAdvised makes it a question when a converted operation's
 	// wiring proxies a method (an advised method, internal/gen G6): the
 	// processor then changes the proxies those operations go through.
@@ -189,6 +193,7 @@ func LoadParticipants() (*Participants, error) {
 		}
 		v.UnlessAppAnnotated = ins(v.UnlessAppAnnotated)
 		v.UnlessAppImplements = ins(v.UnlessAppImplements)
+		v.UnlessAppBeanType = ins(v.UnlessAppBeanType)
 		methodAnn := map[string]string{}
 		for k, val := range v.UnlessAppMethodAnnotated {
 			i := strings.LastIndexByte(k, '.')

@@ -60,9 +60,24 @@ func (p *PrintStream) write(s string, newline bool) {
 	if newline {
 		_ = p.w.WriteByte('\n')
 	}
-	if p == SystemErr {
+	if p == SystemErr || (p == SystemOut && outImmediate.Load()) {
 		_ = p.w.Flush()
 	}
+}
+
+// outImmediate is set by a long-running program (a generated service):
+// see StandardOutImmediate.
+var outImmediate atomic.Bool
+
+// StandardOutImmediate makes every write to System.out reach the
+// process's standard output at once, as the JVM's does (measured: JDK
+// 21 on a pipe, a print without a newline is readable before the next
+// write). A batch program keeps the buffer and flushes at exit; a
+// service, which is stopped rather than exiting, must not hold its
+// output.
+func StandardOutImmediate() {
+	outImmediate.Store(true)
+	SystemOut.Flush()
 }
 
 // writeJavaText writes a String as the JVM encodes it in UTF-8: an

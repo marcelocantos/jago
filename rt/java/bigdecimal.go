@@ -110,16 +110,6 @@ var (
 	BigDecimalTen  = &BigDecimal{big.NewInt(10), 0}
 )
 
-func newBigDecimal(u *big.Int, scale int64) *BigDecimal {
-	if scale > math.MaxInt32 || scale < math.MinInt32 {
-		if scale > 0 {
-			panic(NewArithmeticException("Underflow"))
-		}
-		panic(NewArithmeticException("Overflow"))
-	}
-	return &BigDecimal{u, int32(scale)}
-}
-
 func (d *BigDecimal) Class_() *Class { return bigDecimalClass }
 
 // BigDecimalValueOf is BigDecimal.valueOf(long).
@@ -329,15 +319,30 @@ func need(d *BigDecimal) *BigDecimal {
 	return d
 }
 
-// align returns both unscaled values at the larger scale.
+// align returns both unscaled values at the larger scale. The operand with
+// the smaller scale is multiplied by a power of ten, unless it is zero; a
+// difference that does not fit an int, or a power too large for a
+// BigInteger, is an ArithmeticException.
 func align(a, b *BigDecimal) (*big.Int, *big.Int, int32) {
 	switch {
 	case a.scale == b.scale:
 		return a.unscaled, b.unscaled, a.scale
 	case a.scale > b.scale:
-		return a.unscaled, new(big.Int).Mul(b.unscaled, pow10(int64(a.scale)-int64(b.scale))), a.scale
+		if b.unscaled.Sign() == 0 {
+			return a.unscaled, b.unscaled, a.scale
+		}
+		return a.unscaled, mulTen(b.unscaled, scaleGap(int64(a.scale)-int64(b.scale))), a.scale
 	}
-	return new(big.Int).Mul(a.unscaled, pow10(int64(b.scale)-int64(a.scale))), b.unscaled, b.scale
+	if a.unscaled.Sign() == 0 {
+		return a.unscaled, b.unscaled, b.scale
+	}
+	return mulTen(a.unscaled, scaleGap(int64(b.scale)-int64(a.scale))), b.unscaled, b.scale
+}
+
+// scaleGap checks a difference of scales that is to become a power of ten.
+func scaleGap(diff int64) int64 {
+	checkedScale(diff, false)
+	return diff
 }
 
 func (d *BigDecimal) Add(o *BigDecimal) *BigDecimal {
@@ -379,363 +384,6 @@ func digitCount(u *big.Int) int32 {
 	return int32(len(new(big.Int).Abs(u).String()))
 }
 
-// divRound divides num by den (den != 0) and rounds the quotient to an
-// integer under mode.
-func divRound(num, den *big.Int, mode *RoundingMode) *big.Int {
-	q, r := new(big.Int).QuoRem(num, den, new(big.Int))
-	if r.Sign() == 0 {
-		return q
-	}
-	sign := num.Sign() * den.Sign()
-	// cmp compares 2|r| with |den|.
-	cmp := new(big.Int).Abs(r)
-	cmp.Lsh(cmp, 1)
-	half := cmp.Cmp(new(big.Int).Abs(den))
-	up := false
-	switch mode {
-	case RoundingModeUnnecessary:
-		panic(NewArithmeticException("Rounding necessary"))
-	case RoundingModeUp:
-		up = true
-	case RoundingModeDown:
-	case RoundingModeCeiling:
-		up = sign > 0
-	case RoundingModeFloor:
-		up = sign < 0
-	case RoundingModeHalfUp:
-		up = half >= 0
-	case RoundingModeHalfDown:
-		up = half > 0
-	case RoundingModeHalfEven:
-		up = half > 0 || half == 0 && q.Bit(0) == 1
-	default:
-		panic(NewNullPointerException(NullString))
-	}
-	if up {
-		q.Add(q, big.NewInt(int64(sign)))
-	}
-	return q
-}
-
-// SetScaleMode is setScale(int, RoundingMode).
-func (d *BigDecimal) SetScaleMode(scale int32, mode *RoundingMode) *BigDecimal {
-	if mode == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	switch {
-	case scale == d.scale:
-		return d
-	case scale > d.scale:
-		return &BigDecimal{new(big.Int).Mul(d.unscaled, pow10(int64(scale)-int64(d.scale))), scale}
-	}
-	return &BigDecimal{divRound(d.unscaled, pow10(int64(d.scale)-int64(scale)), mode), scale}
-}
-
-// SetScale is setScale(int): rounding must not be needed.
-func (d *BigDecimal) SetScale(scale int32) *BigDecimal {
-	return d.SetScaleMode(scale, RoundingModeUnnecessary)
-}
-
-// SetScaleInt is setScale(int, int) with a legacy ROUND_* constant.
-func (d *BigDecimal) SetScaleInt(scale, mode int32) *BigDecimal {
-	if mode < 0 || mode > 7 {
-		panic(NewIllegalArgumentException("Invalid rounding mode"))
-	}
-	return d.SetScaleMode(scale, roundingModes[mode])
-}
-
-func divisionByZero(d *BigDecimal) Throwable {
-	if d.unscaled.Sign() == 0 {
-		return NewArithmeticException("Division undefined")
-	}
-	return NewArithmeticException("Division by zero")
-}
-
-// DivideScale is divide(divisor, scale, roundingMode).
-func (d *BigDecimal) DivideScale(o *BigDecimal, scale int32, mode *RoundingMode) *BigDecimal {
-	need(o)
-	if mode == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	if o.unscaled.Sign() == 0 {
-		panic(NewArithmeticException(d.zeroDivisorMessage(scale, o.scale)))
-	}
-	// d/o × 10^scale = (ud × 10^(scale - sd + so)) / uo
-	num, den := new(big.Int).Set(d.unscaled), new(big.Int).Set(o.unscaled)
-	shift := int64(scale) - int64(d.scale) + int64(o.scale)
-	if shift >= 0 {
-		num.Mul(num, pow10(shift))
-	} else {
-		den.Mul(den, pow10(-shift))
-	}
-	return &BigDecimal{divRound(num, den, mode), scale}
-}
-
-// DivideMode is divide(divisor, roundingMode): the dividend's scale.
-func (d *BigDecimal) DivideMode(o *BigDecimal, mode *RoundingMode) *BigDecimal {
-	return d.DivideScale(o, d.scale, mode)
-}
-
-// DivideScaleInt is divide(divisor, scale, int roundingMode).
-func (d *BigDecimal) DivideScaleInt(o *BigDecimal, scale, mode int32) *BigDecimal {
-	if mode < 0 || mode > 7 {
-		panic(NewIllegalArgumentException("Invalid rounding mode"))
-	}
-	return d.DivideScale(o, scale, roundingModes[mode])
-}
-
-// DivideInt is divide(divisor, int roundingMode).
-func (d *BigDecimal) DivideInt(o *BigDecimal, mode int32) *BigDecimal {
-	return d.DivideScaleInt(o, d.scale, mode)
-}
-
-// zeroDivisorMessage is the message of divide(divisor, scale,
-// roundingMode) when the divisor is zero: the JDK's long division says
-// "/ by zero", its BigInteger division "BigInteger divide by zero", and
-// which one runs depends on whether the dividend, scaled to the
-// quotient's scale, still fits a long.
-func (d *BigDecimal) zeroDivisorMessage(scale, divisorScale int32) string {
-	const long, bigint = "/ by zero", "BigInteger divide by zero"
-	if !isCompact(d.unscaled) {
-		return bigint
-	}
-	if int64(scale)+int64(divisorScale) > int64(d.scale) {
-		raise := int64(scale) + int64(divisorScale) - int64(d.scale)
-		if raise < 19 && isCompact(new(big.Int).Mul(d.unscaled, pow10(raise))) {
-			return long
-		}
-		return bigint
-	}
-	raise := int64(d.scale) - int64(scale) - int64(divisorScale)
-	if raise < 19 {
-		return long
-	}
-	return bigint
-}
-
-// isCompact is whether the JDK holds an unscaled value in its long
-// (intCompact): it fits and is not Long.MIN_VALUE (INFLATED).
-func isCompact(u *big.Int) bool {
-	return u.IsInt64() && u.Int64() != math.MinInt64
-}
-
-// checkScaleNonZero is BigDecimal.checkScaleNonZero.
-func checkScaleNonZero(v int64) int64 {
-	if v > math.MaxInt32 {
-		panic(NewArithmeticException("Underflow"))
-	}
-	if v < math.MinInt32 {
-		panic(NewArithmeticException("Overflow"))
-	}
-	return v
-}
-
-func saturateScale(v int64) int32 {
-	return int32(max(min(v, math.MaxInt32), math.MinInt32))
-}
-
-// stripZerosToMatchScale is BigDecimal.createAndStripZerosToMatchScale:
-// trailing zeros come off while the value is at least ten and the scale
-// is above the preferred one.
-func stripZerosToMatchScale(u *big.Int, scale, preferred int64) *BigDecimal {
-	u = new(big.Int).Set(u)
-	q, r := new(big.Int), new(big.Int)
-	for new(big.Int).Abs(u).Cmp(bigTen) >= 0 && scale > preferred {
-		q.QuoRem(u, bigTen, r)
-		if r.Sign() != 0 {
-			break
-		}
-		u.Set(q)
-		scale = checkScaleNonZero(scale - 1)
-	}
-	return newBigDecimal(u, scale)
-}
-
-// divideAndRound is BigDecimal.divideAndRound: the quotient at scale,
-// rounded; an exact one has its zeros stripped toward preferred.
-func divideAndRound(num, den *big.Int, scale int64, mode *RoundingMode, preferred int64) *BigDecimal {
-	q, r := new(big.Int).QuoRem(num, den, new(big.Int))
-	if r.Sign() != 0 {
-		return newBigDecimal(divRound(num, den, mode), scale)
-	}
-	if preferred != scale {
-		return stripZerosToMatchScale(q, scale, preferred)
-	}
-	return newBigDecimal(q, scale)
-}
-
-// compareMagnitudeNormalized compares |xs| / 10^xprec with |ys| / 10^yprec.
-func compareMagnitudeNormalized(xs *big.Int, xprec int64, ys *big.Int, yprec int64) int {
-	x, y := new(big.Int).Abs(xs), new(big.Int).Abs(ys)
-	if d := xprec - yprec; d < 0 {
-		x.Mul(x, pow10(-d))
-	} else if d > 0 {
-		y.Mul(y, pow10(d))
-	}
-	return x.Cmp(y)
-}
-
-// divideMC is the JDK's divide(xs, xscale, ys, yscale, preferredScale,
-// mc) for a non-zero dividend and divisor: the quotient at the scale
-// that gives it exactly mc.precision digits, rounded; an exact one
-// stripped toward the preferred scale; then doRound for a carry.
-func (d *BigDecimal) divideMC(o *BigDecimal, mc *MathContext) *BigDecimal {
-	preferred := int64(d.scale) - int64(o.scale)
-	xprec, yprec := int64(d.Precision()), int64(o.Precision())
-	if compareMagnitudeNormalized(d.unscaled, xprec, o.unscaled, yprec) > 0 {
-		yprec--
-	}
-	mcp := int64(mc.precision)
-	scl := checkScaleNonZero(preferred + yprec - xprec + mcp)
-	var q *BigDecimal
-	if raise := checkScaleNonZero(mcp + yprec - xprec); raise > 0 {
-		q = divideAndRound(new(big.Int).Mul(d.unscaled, pow10(raise)), o.unscaled, scl, mc.mode, checkScaleNonZero(preferred))
-	} else {
-		newScale := checkScaleNonZero(xprec - mcp)
-		raise := checkScaleNonZero(newScale - yprec)
-		q = divideAndRound(d.unscaled, new(big.Int).Mul(o.unscaled, pow10(raise)), scl, mc.mode, checkScaleNonZero(preferred))
-	}
-	return q.roundPrecision(mc)
-}
-
-// Divide is divide(divisor): the quotient divide(divisor, mc) gives
-// at the precision the JDK chooses (the dividend's digits plus
-// ceil(10/3 of the divisor's)) with UNNECESSARY rounding, any failure
-// of which is the non-terminating expansion; then the preferred scale.
-func (d *BigDecimal) Divide(o *BigDecimal) *BigDecimal {
-	need(o)
-	if o.unscaled.Sign() == 0 {
-		panic(divisionByZero(d))
-	}
-	preferred := saturateScale(int64(d.scale) - int64(o.scale))
-	if d.unscaled.Sign() == 0 {
-		return &BigDecimal{new(big.Int), preferred}
-	}
-	p := min(int64(d.Precision())+int64(math.Ceil(10.0*float64(o.Precision())/3.0)), math.MaxInt32)
-	mc := &MathContext{precision: int32(p), mode: RoundingModeUnnecessary}
-	q := func() (q *BigDecimal) {
-		defer func() {
-			if r := recover(); r != nil {
-				if _, ok := r.(*ArithmeticException); ok {
-					panic(NewArithmeticException("Non-terminating decimal expansion; no exact representable decimal result."))
-				}
-				panic(r)
-			}
-		}()
-		return d.divideMC(o, mc)
-	}()
-	if preferred > q.scale {
-		return q.SetScaleMode(preferred, RoundingModeUnnecessary)
-	}
-	return q
-}
-
-// roundPrecision rounds to mc's precision (0 is unlimited).
-func (d *BigDecimal) roundPrecision(mc *MathContext) *BigDecimal {
-	if mc.precision == 0 {
-		return d
-	}
-	drop := int64(d.Precision()) - int64(mc.precision)
-	if drop <= 0 {
-		return d
-	}
-	u := divRound(d.unscaled, pow10(drop), mc.mode)
-	r := newBigDecimal(u, int64(d.scale)-drop)
-	// Rounding can carry into one more digit (999 -> 1000).
-	if r.Precision() > mc.precision {
-		return r.roundPrecision(mc)
-	}
-	return r
-}
-
-// Round is round(MathContext).
-func (d *BigDecimal) Round(mc *MathContext) *BigDecimal {
-	if mc == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	return d.roundPrecision(mc)
-}
-
-// DivideContext is divide(divisor, MathContext).
-func (d *BigDecimal) DivideContext(o *BigDecimal, mc *MathContext) *BigDecimal {
-	need(o)
-	if mc == nil {
-		panic(NewNullPointerException("Cannot read field \"precision\" because \"mc\" is null"))
-	}
-	if mc.precision == 0 {
-		return d.Divide(o)
-	}
-	preferred := int64(d.scale) - int64(o.scale)
-	if o.unscaled.Sign() == 0 {
-		panic(divisionByZero(d))
-	}
-	if d.unscaled.Sign() == 0 {
-		return &BigDecimal{new(big.Int), saturateScale(preferred)}
-	}
-	return d.divideMC(o, mc)
-}
-
-// MultiplyContext is multiply(BigDecimal, MathContext).
-func (d *BigDecimal) MultiplyContext(o *BigDecimal, mc *MathContext) *BigDecimal {
-	return d.Multiply(o).Round(mc)
-}
-
-// AddContext is add(BigDecimal, MathContext).
-func (d *BigDecimal) AddContext(o *BigDecimal, mc *MathContext) *BigDecimal {
-	return d.Add(o).Round(mc)
-}
-
-// SubtractContext is subtract(BigDecimal, MathContext).
-func (d *BigDecimal) SubtractContext(o *BigDecimal, mc *MathContext) *BigDecimal {
-	return d.Subtract(o).Round(mc)
-}
-
-// DivideToIntegralValue is divideToIntegralValue(divisor), as the JDK
-// computes it: a quotient to enough digits rounded DOWN, cut to an
-// integer, stripped toward the preferred scale and padded up to it.
-func (d *BigDecimal) DivideToIntegralValue(o *BigDecimal) *BigDecimal {
-	need(o)
-	preferred := saturateScale(int64(d.scale) - int64(o.scale))
-	if d.compareMagnitude0(o) < 0 {
-		return &BigDecimal{new(big.Int), preferred}
-	}
-	if d.unscaled.Sign() == 0 && o.unscaled.Sign() != 0 {
-		return d.SetScaleMode(preferred, RoundingModeUnnecessary)
-	}
-	scaleDiff := int64(d.scale) - int64(o.scale)
-	if scaleDiff < 0 {
-		scaleDiff = -scaleDiff
-	}
-	maxDigits := min(int64(d.Precision())+int64(math.Ceil(10.0*float64(o.Precision())/3.0))+scaleDiff+2, math.MaxInt32)
-	q := d.DivideContext(o, &MathContext{precision: int32(maxDigits), mode: RoundingModeDown})
-	if q.scale > 0 {
-		q = q.SetScaleMode(0, RoundingModeDown)
-		q = stripZerosToMatchScale(q.unscaled, int64(q.scale), int64(preferred))
-	}
-	if q.scale < preferred {
-		q = q.SetScaleMode(preferred, RoundingModeUnnecessary)
-	}
-	return q
-}
-
-// compareMagnitude0 is compareMagnitude with the JDK's zero cases.
-func (d *BigDecimal) compareMagnitude0(o *BigDecimal) int32 {
-	switch {
-	case d.unscaled.Sign() == 0 && o.unscaled.Sign() == 0:
-		return 0
-	case d.unscaled.Sign() == 0:
-		return -1
-	case o.unscaled.Sign() == 0:
-		return 1
-	}
-	return d.compareMagnitude(o)
-}
-
-// Remainder is remainder(divisor): this - divideToIntegralValue × divisor.
-func (d *BigDecimal) Remainder(o *BigDecimal) *BigDecimal {
-	return d.DivideAndRemainder(o)[1]
-}
-
 // Pow is pow(int).
 func (d *BigDecimal) Pow(n int32) *BigDecimal {
 	if n < 0 || n > 999999999 {
@@ -763,24 +411,6 @@ func (d *BigDecimal) CompareTo(other any) int32 {
 		return -m
 	}
 	return m
-}
-
-// compareMagnitude is BigDecimal.compareMagnitude: values whose
-// adjusted exponents differ are ordered by them, without matching
-// scales (which may be 2^32 apart).
-func (d *BigDecimal) compareMagnitude(o *BigDecimal) int32 {
-	if d.scale != o.scale {
-		xae := int64(d.Precision()) - int64(d.scale)
-		yae := int64(o.Precision()) - int64(o.scale)
-		if xae < yae {
-			return -1
-		}
-		if xae > yae {
-			return 1
-		}
-	}
-	x, y, _ := align(d, o)
-	return int32(new(big.Int).Abs(x).Cmp(new(big.Int).Abs(y)))
 }
 
 func (d *BigDecimal) Equals(other any) bool {
@@ -830,15 +460,6 @@ func (d *BigDecimal) MovePointLeft(n int32) *BigDecimal {
 	return r
 }
 
-// checkScale is BigDecimal.checkScale: a scale out of the int range is
-// Underflow or Overflow for a non-zero value and saturates for zero.
-func (d *BigDecimal) checkScale(v int64) int32 {
-	if v != int64(int32(v)) && d.unscaled.Sign() != 0 {
-		checkScaleNonZero(v)
-	}
-	return saturateScale(v)
-}
-
 func (d *BigDecimal) MovePointRight(n int32) *BigDecimal {
 	if n == 0 && d.scale >= 0 {
 		return d
@@ -852,21 +473,6 @@ func (d *BigDecimal) MovePointRight(n int32) *BigDecimal {
 
 func (d *BigDecimal) ScaleByPowerOfTen(n int32) *BigDecimal {
 	return &BigDecimal{d.unscaled, d.checkScale(int64(d.scale) - int64(n))}
-}
-
-func (d *BigDecimal) StripTrailingZeros() *BigDecimal {
-	if d.unscaled.Sign() == 0 {
-		return BigDecimalZero
-	}
-	u, s, m := d.unscaled, int64(d.scale), new(big.Int)
-	for {
-		q, r := new(big.Int).QuoRem(u, bigTen, m)
-		if r.Sign() != 0 {
-			break
-		}
-		u, s = q, s-1
-	}
-	return newBigDecimal(u, s)
 }
 
 // ToString is BigDecimal.toString: scientific notation when the
@@ -977,11 +583,6 @@ func (d *BigDecimal) ToBigInteger() *BigInteger { return &BigInteger{d.toBig()} 
 
 // LongValue is longValue: the low 64 bits of the integer part.
 func (d *BigDecimal) LongValue() int64 { return lowBits(d.toBig()) }
-
-func lowBits(v *big.Int) int64 {
-	m := new(big.Int).And(v, new(big.Int).SetUint64(math.MaxUint64))
-	return int64(m.Uint64())
-}
 
 func (d *BigDecimal) IntValue() int32 { return int32(d.LongValue()) }
 

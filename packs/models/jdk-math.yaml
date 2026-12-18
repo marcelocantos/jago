@@ -39,6 +39,7 @@ types:
     supers: [java/lang/Number, java/lang/Comparable]
     members:
       "ulp()Ljava/math/BigDecimal;": {go: Ulp}
+      "sqrt(Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: Sqrt}
       "divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;": {go: DivideAndRemainder}
       ZERO: {go: "java.BigDecimalZero"}
       ONE: {go: "java.BigDecimalOne"}

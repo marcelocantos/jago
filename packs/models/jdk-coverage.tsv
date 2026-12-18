@@ -668,6 +668,7 @@ java/math/BigDecimal.setScale(I)Ljava/math/BigDecimal;	case	case bigdecimal skip
 java/math/BigDecimal.setScale(II)Ljava/math/BigDecimal;	gen	gen bignum seed 1 skip
 java/math/BigDecimal.setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;	case	case bigdecimal skip
 java/math/BigDecimal.signum()I	case	case bigdecimal skip
+java/math/BigDecimal.sqrt(Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	gen bignumb seed 1 skip
 java/math/BigDecimal.stripTrailingZeros()Ljava/math/BigDecimal;	case	case bigdecimal skip
 java/math/BigDecimal.subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	case	case bigdecimal skip
 java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	gen	gen bignum seed 1 skip

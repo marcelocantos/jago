@@ -1,0 +1,5 @@
+# The model types the bignumb generator answers for.
+java/math/BigDecimal
+java/math/BigInteger
+java/math/MathContext
+java/math/RoundingMode

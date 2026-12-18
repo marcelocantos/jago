@@ -13,7 +13,7 @@ import (
 // the wider corpus found missing.
 
 // Ulp is BigDecimal.ulp(): one unit in the last place.
-func (d *BigDecimal) Ulp() *BigDecimal { return newBigDecimal(big.NewInt(1), int64(d.scale)) }
+func (d *BigDecimal) Ulp() *BigDecimal { return &BigDecimal{big.NewInt(1), d.scale} }
 
 // DivideAndRemainder is BigDecimal.divideAndRemainder.
 func (d *BigDecimal) DivideAndRemainder(o *BigDecimal) []*BigDecimal {

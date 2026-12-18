@@ -46,8 +46,10 @@ func mapperConfig(jdk *json.JDK) *json.Config {
 var stringType = &json.Type{Kind: json.KindString, Java: "java.lang.String", Class: "java.lang.String", Declared: "java.lang.String"}
 
 // NewDataConverter is the data converter of a converted service: the
-// Java SDK's DefaultDataConverter chain (null, byte[], protobuf JSON,
-// protobuf, Jackson JSON) with the JSON link writing Jackson's bytes
+// Java SDK's DefaultDataConverter chain cut to the links a fixture
+// records: null and Jackson JSON. The byte[] and protobuf links are
+// absent, so such a value, or a payload in their encodings, is refused
+// at runtime as it is at plan time. The JSON link writes Jackson's bytes
 // through rt/json instead of encoding/json, which escapes HTML
 // characters and line separators and writes supplementary characters
 // raw where Jackson 2 escapes them. jdk is the binding of the JDK types
@@ -59,9 +61,6 @@ func NewDataConverter(jdk *json.JDK) (converter.DataConverter, error) {
 	}
 	return converter.NewCompositeDataConverter(
 		&nullConverter{null: jdk.NullString},
-		converter.NewByteSlicePayloadConverter(),
-		converter.NewProtoJSONPayloadConverter(),
-		converter.NewProtoPayloadConverter(),
 		&jacksonConverter{mapper: m, null: jdk.NullString},
 	), nil
 }

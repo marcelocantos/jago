@@ -18,6 +18,11 @@ import (
 // activity's blockers, and the workflow does not inherit the
 // activity's. A call on an implementation the caller allocated itself
 // is an ordinary local call and keeps the implementation in the closure.
+// A call on such an interface whose receiver jago does not trace, to a
+// stub factory or to an allocation, may be either (a stub held in a
+// field or passed in, or a bean): it is refused by name. Every converted
+// stub call names the failure-type limit: Go throws RuntimeException
+// where Java throws WorkflowFailedException and its kin.
 // The JVM witness is the same public fixture as
 // TestTryTemporalInventoryAgainstJVM: GET /start answers through the
 // server and the worker.
@@ -41,12 +46,23 @@ import io.temporal.client.*;
 import org.springframework.web.bind.annotation.*;
 @RestController public class Api {
   private final WorkflowClient client;
-  public Api(WorkflowClient client) { this.client = client; }
+  private final Flow held;
+  public Api(WorkflowClient client) {
+    this.client = client;
+    this.held = client.newWorkflowStub(Flow.class, WorkflowOptions.newBuilder()
+        .setTaskQueue("fixture").setWorkflowId("held-flow").build());
+  }
   @GetMapping("/start") public String start() {
     var flow = client.newWorkflowStub(Flow.class, WorkflowOptions.newBuilder()
         .setTaskQueue("fixture").setWorkflowId("fixture-flow").build());
     return flow.run("sample");
   }
+  @GetMapping("/held") public String held() { return held.run("held"); }
+  @GetMapping("/passed") public String passed() {
+    return call(client.newWorkflowStub(Flow.class, WorkflowOptions.newBuilder()
+        .setTaskQueue("fixture").setWorkflowId("passed-flow").build()));
+  }
+  private String call(Flow flow) { return flow.run("passed"); }
   @GetMapping("/local") public String local() {
     Flow flow = new FlowImpl();
     return flow.run("local");
@@ -87,7 +103,9 @@ import io.temporal.spring.boot.ActivityImpl;
 	rep, _ := assess(tryOptions{Path: jar})
 	t.Log("\n" + renderTry(rep))
 	blockers := map[string]map[string]bool{}
+	notes := map[string][]string{}
 	for _, op := range rep.Operations {
+		notes[op.Name] = op.ScopeNotes
 		names := map[string]bool{}
 		if op.First != nil {
 			names[op.First.Name] = true
@@ -124,5 +142,30 @@ import io.temporal.spring.boot.ActivityImpl;
 	// A locally allocated implementation is a local call.
 	if !local["io/temporal/workflow/Workflow"] {
 		t.Errorf("GET /local calls the implementation it allocated, but its closure lost it: %v", local)
+	}
+	// A stub held in a field, or passed in, is not traced: refused.
+	untraced := func(names map[string]bool) bool {
+		for n := range names {
+			if strings.Contains(n, "example/work/Flow.run") && strings.Contains(n, "not traced") {
+				return true
+			}
+		}
+		return false
+	}
+	for _, name := range []string{"GET /held", "GET /passed"} {
+		if !untraced(blockers[name]) {
+			t.Errorf("%s calls a stub jago does not trace, but it is not refused by name: %v", name, blockers[name])
+		}
+	}
+	if untraced(start) || untraced(local) {
+		t.Errorf("a traced stub or a local allocation was refused as untraced: start %v, local %v", start, local)
+	}
+	// The failure-type limit is named on the converted stub call.
+	var named bool
+	for _, n := range notes["GET /start"] {
+		named = named || strings.Contains(n, "example/work/Flow.run") && strings.Contains(n, "WorkflowFailedException")
+	}
+	if !named {
+		t.Errorf("GET /start does not name the failure-type limit of its stub call: %q", notes["GET /start"])
 	}
 }

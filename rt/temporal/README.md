@@ -84,10 +84,22 @@ dev server image `temporalio/temporal:1.11.0` (Server 1.33.0):
 - A failed start or workflow throws `RuntimeException` with the Go
   SDK's message; Java throws `WorkflowExecutionAlreadyStarted`,
   `WorkflowFailedException` and their kin. No fixture case fails, so
-  the slice does not claim failure parity.
-- A stub reached through a field or across branches is not tracked by
-  `jago try`'s receiver analysis: its calls fall back to an ordinary
-  (local) call, which over-approximates the closure.
+  the slice does not claim failure parity, and `jago try` names the
+  limit as a scope note on every converted stub call. Mapping the Go
+  SDK's errors to the Java types needs those types modelled in rt/java
+  first.
+- A stub reached through a field, a parameter or a merged branch is not
+  traced by `jago try`'s receiver analysis, so a call on a
+  `@WorkflowInterface` or `@ActivityInterface` whose receiver is traced
+  neither to a stub factory nor to an allocation is refused by name: it
+  could run on the server or locally.
+- Payloads are String only, at runtime as at plan time: the converter
+  chain holds the null and Jackson links alone, so a byte array, a
+  protobuf message, or a payload in their encodings, is refused.
+- `spring.temporal.connection.target` must be `host:port` with a host
+  name or IP address: a scheme (`https://`, `dns:///`) or user info is
+  refused, since the Go SDK would not read such a gRPC target as Java
+  does.
 
 ## Running
 

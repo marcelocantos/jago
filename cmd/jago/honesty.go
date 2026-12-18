@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -355,7 +356,7 @@ func finishReport(rep *tryReport, e assessmentEvidence, operations []operationEv
 // override, and that no reference configuration was given. Each such
 // operation stays unconfirmed; the properties are not repeated on every
 // operation, whose own detail (Temporal facts) already names what it lacks.
-func outsideConfigurationGap(properties []string, operations []operationView) (*Gap, []outsideProperty) {
+func outsideConfigurationGap(properties []string, conditions map[string][]string, operations []operationView) (*Gap, []outsideProperty) {
 	var http, temporal int
 	for _, op := range operations {
 		switch {
@@ -378,23 +379,61 @@ func outsideConfigurationGap(properties []string, operations []operationView) (*
 			detail = append(detail, outsideProperty{Name: p, Operations: http})
 		}
 	}
+	// Class-level conditions that read a property: an operation depends on
+	// the properties its class (or the class it is nested in) asked for.
+	dependent := func(op operationView, classes []string) bool {
+		for _, class := range classes {
+			if op.Class == class || strings.HasPrefix(op.Class, class+"$") {
+				return true
+			}
+		}
+		return false
+	}
+	var guarded []string
+	for p := range conditions {
+		guarded = append(guarded, p)
+	}
+	sort.Strings(guarded)
+	classes := map[string]bool{}
+	for _, p := range guarded {
+		n := 0
+		for _, op := range operations {
+			if dependent(op, conditions[p]) {
+				n++
+			}
+		}
+		for _, c := range conditions[p] {
+			classes[c] = true
+		}
+		detail = append(detail, outsideProperty{Name: p, Operations: n})
+	}
 	if len(detail) == 0 {
 		return nil, nil
 	}
 	var parts []string
-	total := 0
+	depends := 0
+	for _, op := range operations {
+		on := op.Temporal != nil && len(workers) != 0 || op.Temporal == nil && op.Kind == "http" && len(routes) != 0
+		for _, p := range guarded {
+			on = on || dependent(op, conditions[p])
+		}
+		if on {
+			depends++
+		}
+	}
 	if len(routes) != 0 {
 		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(http, "HTTP operation"), strings.Join(routes, ", ")))
-		total += http
 	}
 	if len(workers) != 0 {
 		parts = append(parts, fmt.Sprintf("%s depend on %s", counted(temporal, "Temporal declaration"), strings.Join(workers, ", ")))
-		total += temporal
+	}
+	if len(guarded) != 0 {
+		parts = append(parts, fmt.Sprintf("%s have conditions on %s", counted(len(classes), "class"), strings.Join(guarded, ", ")))
 	}
 	return &Gap{Stage: stageConfig, Reason: fmt.Sprintf(
 		"%s depend on Spring properties that the environment, command-line arguments, SPRING_APPLICATION_JSON, system properties and files outside the jar can override, and no reference configuration was given: %s. They stay unconfirmed. "+
 			"Give the configuration the application starts with: --config-dir DIR (required; an empty directory means no other files), --config-arg ARG, --config-env KEY=VALUE and --config-sysprop KEY=VALUE for java -D (each repeatable).",
-		counted(total, "operation"), strings.Join(parts, "; "))}, detail
+		counted(depends, "operation"), strings.Join(parts, "; "))}, detail
 }
 
 func counted(n int, noun string) string {

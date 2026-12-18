@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/internal/spring"
 )
 
 // 🎯T35: a condition the wiring table answers is applied to registration and
@@ -100,10 +102,10 @@ func TestTryClassConditionsAgainstJVM(t *testing.T) {
 			resources: map[string]string{"application.yml": "fixture:\n  enabled: true\n"}, registered: true, jago: active},
 		{name: "property_yaml_false", annotation: `@ConditionalOnProperty("fixture.enabled")`,
 			resources: map[string]string{"application.yml": "fixture:\n  enabled: false\n"}, jago: omitted},
-		// YAML 1.1 reads the key on as the boolean true, so the key is not the one asked for.
+		// YAML 1.1 reads the key on as the boolean true, so fixture.on is not set.
+		// rt/config.Load reads it the same way.
 		{name: "yaml_key_is_a_boolean", annotation: `@ConditionalOnProperty("fixture.on")`,
-			resources: map[string]string{"application.yml": "fixture:\n  on: true\n"}, jago: unknown,
-			text: []string{"fixture.on"}},
+			resources: map[string]string{"application.yml": "fixture:\n  on: true\n"}, jago: omitted},
 		// YAML 1.1 reads off as the boolean false; jago's loader agrees.
 		{name: "yaml_off_is_false", annotation: `@ConditionalOnProperty("fixture.enabled")`,
 			resources: map[string]string{"application.yml": "fixture:\n  enabled: off\n"}, jago: omitted},
@@ -135,21 +137,18 @@ func TestTryClassConditionsAgainstJVM(t *testing.T) {
 			text: []string{"example.OnFixture"}},
 		{name: "on_bean_stays_named", annotation: `@ConditionalOnBean(type = "no.such.Bean")`, jago: unknown,
 			text: []string{"ConditionalOnBean"}},
-		// Only the packaged base configuration is the reference. Anything that
-		// can supply the property from elsewhere in the packaged files leaves
-		// the decision to a boot, and the text names why.
+		// What a property file, an import, a placeholder or a spelling does is
+		// rt/config.Load's to decide, against the reference configuration.
 		{name: "profile_file", annotation: `@ConditionalOnProperty("fixture.on")`,
-			resources: map[string]string{"application-default.properties": "fixture.on=true\n"}, registered: true, jago: unknown,
-			text: []string{"application-default.properties"}},
+			resources: map[string]string{"application-default.properties": "fixture.on=true\n"}, registered: true, jago: active},
 		{name: "placeholder_value", annotation: `@ConditionalOnProperty("fixture.on")`,
-			resources: map[string]string{"application.properties": "fixture.on=${FIXTURE_ON:true}\n"}, registered: true, jago: unknown,
-			text: []string{"fixture.on"}},
+			resources: map[string]string{"application.properties": "fixture.on=${FIXTURE_ON:true}\n"}, registered: true, jago: active},
 		{name: "relaxed_key_spelling", annotation: `@ConditionalOnProperty("fixture.some-flag")`,
-			resources: map[string]string{"application.properties": "fixture.someFlag=true\n"}, registered: true, jago: unknown,
-			text: []string{"fixture.some-flag"}},
-		{name: "config_import", annotation: `@ConditionalOnProperty("fixture.on")`,
-			resources: map[string]string{"application.properties": "spring.config.import=optional:file:./extra.properties\n"}, jago: unknown,
-			text: []string{"spring.config.import"}},
+			resources: map[string]string{"application.properties": "fixture.someFlag=true\n"}, registered: true, jago: active},
+		{name: "empty_value", annotation: `@ConditionalOnProperty("fixture.on")`,
+			resources: map[string]string{"application.properties": "fixture.on=\n"}, registered: true, jago: active},
+		{name: "config_import_absent_file", annotation: `@ConditionalOnProperty("fixture.on")`,
+			resources: map[string]string{"application.properties": "spring.config.import=optional:file:./extra.properties\n"}, jago: omitted},
 		// The JVM running a different Java is not the packaged configuration.
 		{name: "java_version", annotation: `@ConditionalOnJava(JavaVersion.SEVENTEEN)`, registered: true, jago: unknown,
 			text: []string{"ConditionalOnJava"}},
@@ -385,6 +384,160 @@ public class App {` + main + `}`,
 			}
 			if err != nil || rep.Status != "complete" || fmt.Sprint(rep.PackagedPropertySources) != fmt.Sprint(tc.sources) {
 				t.Fatalf("want a complete report with sources %v, got err=%v sources=%v\n%s", tc.sources, err, rep.PackagedPropertySources, rep.Diagnostic)
+			}
+		})
+	}
+}
+
+// condArgsApp is the witness application with the command-line arguments the
+// reference configuration gives, passed to the JVM through FIXTURE_ARGS.
+var condArgsApp = func() string {
+	app := strings.Replace(condApp, "org.springframework.boot.SpringApplication.run(App.class,", "org.springframework.boot.SpringApplication.run(App.class, withFixtureArgs(", 1)
+	app = strings.Replace(app, `HibernateJpaAutoConfiguration")) {`, `HibernateJpaAutoConfiguration"))) {`, 1)
+	return strings.TrimSuffix(app, "}") + `
+  static String[] withFixtureArgs(String... base) {
+    var all = new java.util.ArrayList<String>(java.util.List.of(base));
+    String extra = System.getenv("FIXTURE_ARGS");
+    if (extra != null) for (String a : extra.split(" ")) if (!a.isEmpty()) all.add(a);
+    return all.toArray(new String[0]);
+  }
+}`
+}()
+
+func condBootEnv(t *testing.T, fixture springFixture, sources, resources map[string]string, env []string) (string, string) {
+	t.Helper()
+	files := map[string][]byte{}
+	for name, body := range resources {
+		files["BOOT-INF/classes/"+name] = []byte(body)
+	}
+	all := map[string]string{"example/App.java": condArgsApp, "example/Always.java": condAlways}
+	for name, body := range sources {
+		all[name] = body
+	}
+	jar := fixture.jar(t, "example.App", all, files, nil)
+	jvm, err := fixture.bootEnv(t, jar, "example.App", nil, env)
+	if err != nil || !strings.Contains(jvm, "GET [/always]") {
+		t.Fatalf("JVM did not boot the fixture: %v\n%s", err, jvm)
+	}
+	return jar, jvm
+}
+
+// The environment, the command line and SPRING_APPLICATION_JSON can flip a
+// class-level @ConditionalOnProperty either way. With the configuration the
+// application starts with given, rt/config.Load decides; with none, nothing
+// is decided and the run states one configuration gap.
+func TestTryConditionsAgainstReferenceAgainstJVM(t *testing.T) {
+	fixture := newSpringFixture(t)
+	on := `@ConditionalOnProperty("fixture.on")`
+	mode := `@ConditionalOnProperty(prefix = "fixture", name = "mode", havingValue = "fast")`
+	for _, tc := range []struct {
+		name       string
+		annotation string
+		resources  map[string]string
+		args, env  []string // what the application starts with
+		registered bool
+	}{
+		{name: "environment_replaces_packaged", annotation: on, resources: map[string]string{"application.properties": "fixture.on=false\n"},
+			env: []string{"FIXTURE_ON=true"}, registered: true},
+		{name: "environment_turns_packaged_off", annotation: on, resources: map[string]string{"application.properties": "fixture.on=true\n"},
+			env: []string{"FIXTURE_ON=false"}},
+		{name: "environment_sets_absent", annotation: on, env: []string{"FIXTURE_ON=true"}, registered: true},
+		{name: "environment_leaves_packaged", annotation: on, resources: map[string]string{"application.properties": "fixture.on=true\n"},
+			env: []string{"UNRELATED=1"}, registered: true},
+		{name: "argument_replaces_packaged", annotation: on, resources: map[string]string{"application.properties": "fixture.on=false\n"},
+			args: []string{"--fixture.on=true"}, registered: true},
+		{name: "argument_turns_packaged_off", annotation: on, resources: map[string]string{"application.properties": "fixture.on=true\n"},
+			args: []string{"--fixture.on=false"}},
+		{name: "argument_beats_environment", annotation: on, env: []string{"FIXTURE_ON=true"}, args: []string{"--fixture.on=false"}},
+		{name: "application_json", annotation: on, env: []string{`SPRING_APPLICATION_JSON={"fixture":{"on":true}}`}, registered: true},
+		{name: "environment_having_value", annotation: mode, resources: map[string]string{"application.properties": "fixture.mode=slow\n"},
+			env: []string{"FIXTURE_MODE=fast"}, registered: true},
+		{name: "environment_other_value", annotation: mode, resources: map[string]string{"application.properties": "fixture.mode=fast\n"},
+			env: []string{"FIXTURE_MODE=slow"}},
+		{name: "environment_kebab_name", annotation: `@ConditionalOnProperty("fixture.some-flag")`, env: []string{"FIXTURE_SOMEFLAG=true"}, registered: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			sources := map[string]string{"example/Gated.java": condGated(tc.annotation)}
+			jar, jvm := condBootEnv(t, fixture, sources, tc.resources, append(append([]string(nil), tc.env...), "FIXTURE_ARGS="+strings.Join(tc.args, " ")))
+			if got := strings.Contains(jvm, "GET [/gated]"); got != tc.registered {
+				t.Fatalf("witness: JVM registered /gated = %v, the case says %v\n%s", got, tc.registered, jvm)
+			}
+			// With the reference configuration the application started with, jago agrees.
+			rep, err := assess(tryOptions{Path: jar, Reference: &spring.ReferenceConfig{Args: tc.args, Environ: tc.env}})
+			var gated *operationView
+			for i, op := range rep.Operations {
+				if op.Name == "GET /gated" {
+					gated = &rep.Operations[i]
+				}
+			}
+			if tc.registered {
+				if err != nil || rep.Status != "complete" || gated == nil || !gated.WouldConvert || len(rep.Unknowns) != 0 {
+					t.Fatalf("want an active /gated, got err=%v gated=%+v\n%s", err, gated, renderTry(rep))
+				}
+			} else if gated != nil || err != nil || len(rep.Operations) != 1 {
+				t.Fatalf("want /gated omitted, got err=%v ops=%v\n%s", err, rep.Operations, renderTry(rep))
+			}
+			// With none, jago decides nothing: the operation stays, unconfirmed, and one
+			// run-level gap names the property under its own heading.
+			rep, err = assess(tryOptions{Path: jar, NoReference: true})
+			gaps := configurationGaps(rep)
+			if err == nil || rep.Status != "incomplete" || len(gaps) != 1 {
+				t.Fatalf("want one configuration gap, got err=%v gaps=%v\n%s", err, rep.Gaps, renderTry(rep))
+			}
+			for _, want := range []string{"1 class have conditions on", "--config-env", "--config-arg", "--config-dir"} {
+				if !strings.Contains(gaps[0].Reason, want) {
+					t.Errorf("the gap does not say %q: %s", want, gaps[0].Reason)
+				}
+			}
+			gated = nil
+			for i, op := range rep.Operations {
+				if op.Name == "GET /gated" {
+					gated = &rep.Operations[i]
+				}
+			}
+			if gated == nil || gated.Verdict != verdictUnconfirmed || gated.Closes || gated.ConfigurationDependent {
+				t.Fatalf("want /gated kept and unconfirmed with nothing said on the operation, got %+v", gated)
+			}
+			if len(rep.Unknowns) != 0 {
+				t.Fatalf("a property decided nowhere is stated once, not per operation: %+v", rep.Unknowns)
+			}
+		})
+	}
+	// A conditional registration reads the same reference.
+	for _, tc := range []struct {
+		name       string
+		annotation string
+		env        []string
+		registered bool
+	}{
+		{name: "scan_environment_on", annotation: `@ConditionalOnProperty("fixture.on") @ComponentScan("remote")`, env: []string{"FIXTURE_ON=true"}, registered: true},
+		{name: "scan_environment_off", annotation: `@ConditionalOnProperty("fixture.on") @ComponentScan("remote")`, env: []string{"FIXTURE_ON=false"}},
+		{name: "import_environment_on", annotation: `@ConditionalOnProperty("fixture.on") @Import(remote.Api.class)`, env: []string{"FIXTURE_ON=true"}, registered: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			sources := map[string]string{"example/Settings.java": condConfig(tc.annotation), "remote/Api.java": condRemote}
+			jar, jvm := condBootEnv(t, fixture, sources, map[string]string{"application.properties": "fixture.on=" + fmt.Sprint(!tc.registered) + "\n"},
+				append(append([]string(nil), tc.env...), "FIXTURE_ARGS="))
+			if got := strings.Contains(jvm, "GET [/remote]"); got != tc.registered {
+				t.Fatalf("witness: JVM registered /remote = %v, the case says %v\n%s", got, tc.registered, jvm)
+			}
+			rep, err := assess(tryOptions{Path: jar, Reference: &spring.ReferenceConfig{Environ: tc.env}})
+			var names []string
+			for _, op := range rep.Operations {
+				names = append(names, op.Name)
+			}
+			want := "[GET /always]"
+			if tc.registered {
+				want = "[GET /always GET /remote]"
+			}
+			if err != nil || rep.Status != "complete" || fmt.Sprint(sortedCopy(names)) != want {
+				t.Fatalf("want %s, got err=%v ops=%v\n%s", want, err, names, rep.Diagnostic)
+			}
+			rep, err = assess(tryOptions{Path: jar, NoReference: true})
+			if err == nil || rep.Status != "incomplete" || len(configurationGaps(rep)) != 1 || rep.Totals.WouldConvert != 0 {
+				t.Fatalf("with no reference the registration is not decided: err=%v status=%s\n%s", err, rep.Status, renderTry(rep))
 			}
 		})
 	}

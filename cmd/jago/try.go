@@ -445,7 +445,7 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 		})
 		rep.Operations = append(rep.Operations, view)
 	}
-	if gap, detail := outsideConfigurationGap(ix.OutsideProperties(), rep.Operations); gap != nil {
+	if gap, detail := outsideConfigurationGap(ix.OutsideProperties(), ix.OutsideConditions(), rep.Operations); gap != nil {
 		gaps = append(gaps, *gap)
 		rep.OutsideConfiguration = detail
 	}
@@ -598,7 +598,9 @@ const (
 // only when the scan is not attested and jago keeps the operation.
 func conditionWhy(ix *spring.Index, app *appjar.App, op spring.Operation) string {
 	var parts []string
-	if c := ix.ClassCondition(op.Class); c.Outcome != spring.ConditionActive {
+	// A property condition left undecided for want of a reference
+	// configuration is stated once for the run, not here.
+	if c := ix.ClassCondition(op.Class); c.Outcome != spring.ConditionActive && c.Why != "" {
 		parts = append(parts, "class "+c.Why)
 	}
 	anns := op.HandlerAnnotations()

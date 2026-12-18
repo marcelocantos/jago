@@ -4,15 +4,18 @@
 package security_test
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/marcelocantos/jago/rt/security"
+	"github.com/marcelocantos/jago/rt/security/sectest"
 )
 
 const (
@@ -41,6 +44,90 @@ var runLineProc = func(which, boot string) ([]byte, error) {
 	return cmd.CombinedOutput()
 }
 
+// The line children are the slowest part of the suite (the encoder
+// replay and the encoder differential: about half a minute of CPU a
+// line each, bcrypt, scrypt and PBKDF2 at their real costs, on distinct
+// inputs), and they share nothing with the tests that run in this
+// process. TestMain starts them before the first test, so they run
+// beside the in-process tests instead of after them, and the two tests
+// that need them collect the result. Starting them is all it changes:
+// each child, its arguments and the checks on its output are the same
+// ones runAcrossLines applies to a child it starts itself.
+var earlyLineTests = map[string]string{
+	"TestPasswordEncoderDifferential": "diff",
+	"TestEncodersAgainstSpring":       "replay",
+}
+
+type earlyLine struct {
+	done chan struct{}
+	out  []byte
+	err  error
+}
+
+var (
+	earlyMu    sync.Mutex
+	earlyLines = map[string]*earlyLine{}
+)
+
+func TestMain(m *testing.M) {
+	flag.Parse()
+	startEarlyLines()
+	code := m.Run()
+	sectest.CloseShared()
+	os.Exit(code)
+}
+
+// startEarlyLines starts the children of the tests this run selects.
+// A spawned child, a track-only run and a listing start nothing.
+func startEarlyLines() {
+	if os.Getenv(securityChildEnv) == "1" || os.Getenv(securityTrackEnv) == "1" {
+		return
+	}
+	if f := flag.Lookup("test.list"); f != nil && f.Value.String() != "" {
+		return
+	}
+	selected := func(flagName, test string, none bool) bool {
+		f := flag.Lookup(flagName)
+		if f == nil || f.Value.String() == "" {
+			return none
+		}
+		// Only the top-level name decides: a pattern is split on '/'
+		// by the testing package, and so is it here.
+		top, _, _ := strings.Cut(f.Value.String(), "/")
+		re, err := regexp.Compile(top)
+		return err == nil && re.MatchString(test)
+	}
+	for test, which := range earlyLineTests {
+		if !selected("test.run", test, true) || selected("test.skip", test, false) {
+			continue
+		}
+		for _, line := range bootLines {
+			e := &earlyLine{done: make(chan struct{})}
+			earlyMu.Lock()
+			earlyLines[which+"/"+line.boot] = e
+			earlyMu.Unlock()
+			go func(which, boot string) {
+				defer close(e.done)
+				e.out, e.err = runLineProc(which, boot)
+			}(which, line.boot)
+		}
+	}
+}
+
+// lineResultOf is the child's output: the one TestMain started, or one
+// started now.
+func lineResultOf(which, boot string) ([]byte, error) {
+	earlyMu.Lock()
+	e := earlyLines[which+"/"+boot]
+	delete(earlyLines, which+"/"+boot)
+	earlyMu.Unlock()
+	if e == nil {
+		return runLineProc(which, boot)
+	}
+	<-e.done
+	return e.out, e.err
+}
+
 // runAcrossLines runs every line in its own process. UseVersion is
 // process-wide, so the lines cannot be goroutines. The parent opens
 // inputs itself: a child-only open is invisible to the test cache.
@@ -64,7 +151,7 @@ func runAcrossLines(t *testing.T, which string, lines []bootLine, inputs []strin
 		wg.Add(1)
 		go func(i int, line bootLine) {
 			defer wg.Done()
-			out, err := runLineProc(which, line.boot)
+			out, err := lineResultOf(which, line.boot)
 			text := string(out)
 			results[i] = lineResult{
 				boot: line.boot,

@@ -564,7 +564,7 @@ java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	case
 java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	case	case adv_clinit_order skip
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	case	case deques skip
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	case	case string_api skip
-java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	gen	gen strings seed 1 skip
+java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	gen	gen regexb seed 1 skip
 java/lang/StringBuilder.charAt(I)C	case	case string_api skip
 java/lang/StringBuilder.chars()Ljava/util/stream/IntStream;	gen	gen strings seed 1 skip
 java/lang/StringBuilder.compareTo(Ljava/lang/StringBuilder;)I	case	case equality perturb
@@ -2016,9 +2016,12 @@ java/util/regex/Matcher.lookingAt()Z	case	case regex_basic skip
 java/util/regex/Matcher.matches()Z	case	case model_probe_reviewer skip
 java/util/regex/Matcher.quoteReplacement(Ljava/lang/String;)Ljava/lang/String;	case	case regex_basic skip
 java/util/regex/Matcher.region(II)Ljava/util/regex/Matcher;	case	case regex_basic skip
+java/util/regex/Matcher.regionEnd()I	gen	gen regexb seed 1 skip
+java/util/regex/Matcher.regionStart()I	gen	gen regexb seed 1 skip
 java/util/regex/Matcher.replaceAll(Ljava/lang/String;)Ljava/lang/String;	gen	gen regex seed 1 skip
 java/util/regex/Matcher.replaceAll(Ljava/util/function/Function;)Ljava/lang/String;	case	case regex_basic skip
 java/util/regex/Matcher.replaceFirst(Ljava/lang/String;)Ljava/lang/String;	gen	gen regex seed 1 skip
+java/util/regex/Matcher.requireEnd()Z	gen	gen regexb seed 1 skip
 java/util/regex/Matcher.reset()Ljava/util/regex/Matcher;	case	case regex_basic skip
 java/util/regex/Matcher.reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;	gen	gen regex seed 1 skip
 java/util/regex/Matcher.start()I	case	case regex_basic skip

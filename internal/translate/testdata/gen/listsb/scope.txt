@@ -1,0 +1,8 @@
+# The model types (or type.member prefixes) the listsb generator answers for.
+java/util/Arrays.sort
+java/util/Collections.sort
+java/util/List.sort
+java/util/ArrayList.sort
+java/util/LinkedList
+java/lang/Comparable
+java/util/Comparator

@@ -2389,3 +2389,141 @@ order before checking sizes, including dimensions after a zero.
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
   engine can be swapped again against the generators.
+
+## D-sorted. TreeMap, TreeSet and the merge sort are written clean-room and measured on the JVM (🎯T36; replaces the ports of D63 and the TimSort file)
+
+(The landing worker gives this entry its number.)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md) found
+  `treemap.go` (1,869 lines) and `timsort.go` (552) to be transcriptions of
+  the JDK's GPL source: `fixAfterDeletion` and `mergeLo` statement for
+  statement, most private names the same. What replaces them?
+- **Choice.** `rt/java/treemap.go` (the tree, 961 lines), `treemap_views.go`
+  (key set, values, entry set; 261), `treemap_sub.go` (one sub-map type for
+  ascending, descending and nested ranges; 602), `treeset.go` (102) and
+  `timsort.go` (542): 2,468 lines for the two files' 2,421, plus
+  `sortcmp.go` (71, see disclosures). The tree is the red-black tree of
+  CLRS, one node type, parent pointers, rotations, the fix-ups of the
+  book. The sort is Tim Peters' design from `listsort.txt`: natural runs
+  extended to a minimum length by binary insertion, a stack of pending
+  runs, merges of neighbours with the shorter run copied aside, galloping.
+- **Sources.** Only: the public Javadoc of `TreeMap`, `TreeSet`,
+  `NavigableMap`, `SortedMap`, `Map.Entry`, `List.sort`, `Arrays.sort`,
+  `Collections.sort`; CLRS "Red-Black Trees"; Tim Peters' description of
+  the list sort as I know it; and the observable behaviour of JDK 21 read
+  by running it. **Not opened:** any OpenJDK source (no src.zip, no `.java`
+  file of the JDK, local or online), any GPL fork, **CPython's
+  `listobject.c`** (so no PSF notice is needed or kept), and the bodies of
+  the old `treemap.go` and `timsort.go`. Of the old files I read exported
+  declarations and signatures and their callers.
+- **Disclosures** (so a reviewer can weigh them).
+  1. `sortcmp.go` is lines 19-84 of the old `timsort.go` moved by `sed`
+     without being read: the comparator adapters (`sortCmp`,
+     `comparatorCmp`, `naturalCmp`) and `naturalCompare`, which shapes the
+     NullPointerException and ClassCastException a natural-order compare
+     raises (messages are the JVM's, but the code is the old file's). It is
+     71 lines of the 2,421 and is **not** clean-room; a follow-up should
+     rewrite it from the JVM's messages.
+  2. While looking for a line number I displayed about 16 lines of the
+     old `timSort` start (doc comment, the `n < 2` return, the short-array
+     branch, the run-length variable) and the 8-line `sortObjects`. The new
+     `timSort` was written afterwards from the design and the probes, and
+     its structure differs (a `sorter` type with methods, not a state
+     struct and free functions).
+  3. The `NavigableMap` and `NavigableSet` interface declarations in
+     `treemap.go` are the declarations of the old file (exported API, read
+     as such).
+  4. `scripts/sortedprobe/T.java` reads the private run-time field values
+     of a live `java.util.TreeMap` (`root`, `left`, `right`, `key`,
+     `value`, `color`) by reflection under `--add-opens`. That is the JVM's
+     observable state, as in the regex data generators, not its source.
+- **Method.** Probe the JVM, write, diff, as in D88.
+  *TimSort.* `scripts/sortedprobe/S.java` runs the JVM's sorts with a
+  comparator that logs every call (and can flip one answer, answer
+  inconsistently, or throw at the K-th call, printing the array left
+  behind) and `sort_probe_test.go` runs the same probe file through the
+  Go sort; `diff.sh` compares the two. ~16,000 probes (arrays of 0 to
+  400,000 elements, ranges, natural order with nulls, near-consistent
+  comparators, exceptions) agree call for call. The constants the
+  Javadoc does not give were fitted so: minimum merge length 32 (arrays
+  shorter than that are one run extended by binary insertion; longer ones
+  are cut into runs of a length from 16 to 32, found by halving with a
+  sticky bit),
+  initial gallop threshold 7 (lowered by one per gallop round, raised by
+  two on leaving, floor 1), and the stack invariant (merge `i` and its
+  smaller neighbour while `z[i-1] <= z[i]+z[i+1]` or `z[i-2] <= z[i-1]+z[i]`,
+  else while `z[i] <= z[i+1]`; force-collapse merges at `len-2`, or at
+  `len-3` when `z[len-3] < z[len-1]`). The stack-size thresholds of the JDK
+  only pick an array length, which no program can see, so they are not
+  reproduced. Observable details found by probing: a merge first trims
+  the left run's already-placed head and the right run's tail with a
+  gallop from the near end; the shorter run is copied; an inconsistent
+  comparator throws `IllegalArgumentException("Comparison method violates
+  its general contract!")` from the merge loops only; in natural order the
+  only places a null can be seen are the run-extension and insertion
+  compares (`a[runHi]`, `pivot` in the NullPointerException).
+  *TreeMap.* `T.java`/`tdiff.sh` build a tree on the JVM by a script of
+  puts, removals, builds, iterator removals and clears, then print the
+  shape, the colours and what entries held from `entrySet()` show: ~3,100
+  scripts (including sizes 0-259 built by `new TreeMap(SortedMap)` and
+  `putAll`, which showed the build shape: left count `(n-1)/2`, the
+  bottom level red exactly when `n+1` is not a power of two) agree with
+  the Go tree node for node. Generators: `maps` (existing) and the new
+  `mapsb` (6 × 3,000): entry identity after every mutation, sub-maps nested
+  with every bound kind, descending views, views of views kept across
+  mutations, the compute family on sub-maps, comparator-call counts, key
+  sets and sets built from views. `mapsb` pinned a number of quirks that
+  the Javadoc leaves open and a program can see: an entry-set size that
+  caches its count and, when the count throws, keeps a count of zero;
+  `isEmpty` of a sub-map that tests the high bound twice; the compute
+  family on an empty map calling the function before the key's `compare`;
+  an out-of-range `computeIfAbsent` that throws only when the function
+  returns a value; the reverse of a reverse being a new view with its own
+  cache. `listsb` (6 × 400): every sort entry point, natural and
+  comparator, consistent and not, with the full call log up to 48
+  elements and a count and hash beyond.
+- **Evidence.** All committed seeds (maps 13 + mapsb 6, lists 10 + listsb
+  6) agree with JDK 21 traces: 0 differing operations, no tolerance
+  loosened. Held-out sets, recorded on the JVM (maps 8 × 5,000, lists
+  8 × 5,000, mapsb 4 × 3,000, listsb 4 × 400 per set; seeds 1xxx, 2xxx,
+  3xxx), differing operations, new engine against the old one on the same
+  traces (`scripts/gen-diff.py`, every operation counted):
+
+  | set | old maps+mapsb | new maps+mapsb | old lists+listsb | new lists+listsb |
+  |---|---|---|---|---|
+  | A (first run) | 0 | 1 | 371 | 0 |
+  | B | 0 | 0 | 404 | 0 |
+  | C (unseen until the last run) | 0 | 0 | 409 | 0 |
+
+  The one new-engine difference of set A (`mapsb` 1302: the reverse of a
+  reverse sub-map returned the original view, which shares its size
+  cache; the JVM builds a new one) was fixed, and the fix verified on A and
+  on the committed seeds; B and C were then clean. Sets A and B were used
+  to find differences; C was not looked at before the final run.
+  **The old engine's listsb counts are a pre-existing fault the new
+  generator found, not a regression:** all 1,184 of them (371 + 404 + 409)
+  begin an operation that calls `Arrays.sort`, which sorted object arrays
+  with Go's `sort.SliceStable`, a different algorithm, so the comparator
+  saw a different sequence of calls. `ArraysSortWith` now calls the same
+  merge sort as `List.sort`, over a copy that remembers where each element
+  came from so the array is left partly sorted when a comparator throws,
+  as on the JVM.
+- **Performance.** `rt/java/sorted_bench_test.go`, old against new on the
+  same API (new over old, minimum of five runs of 300 ms, Apple M4 Max):
+  TreeMap put 0.91, get 0.93, remove 0.90, poll first 0.86, navigate (floor
+  and ceiling) 1.00, sub-map iterate 0.98, iterate 1.09, build from sorted
+  1.09, TreeSet add 0.93; sort of 20,000 elements random natural 0.98,
+  random comparator 0.88, sorted 1.04, reversed 1.04, runs 0.72,
+  duplicates 0.72; `Arrays.sort(T[], Comparator)` 0.30 (it was Go's sort).
+  The two at 1.09 are inside the run-to-run spread of the same
+  benchmark on the old code (the old iterate ranged 100-109 µs across the
+  five runs).
+- **Cost.** 71 lines of `sortcmp.go` stay from the old file (disclosure 1).
+  The comparator equality that `putAll` and `TreeSet.addAll` use for
+  "same comparator" is a function-pointer identity (`funcID`), as before;
+  two separately written but equal comparators are not equal, as in the
+  JVM for lambdas. Iterator and view class names (the `getClass()` that
+  `jdk_internal_classes` pins) are the JVM's, from observation: the gate
+  caught `TreeSet.descendingIterator` before the final run and it was fixed.
+- **Reversal.** Low for callers: no exported name changed. A review on a
+  different provider is still required before merge.

@@ -191,19 +191,44 @@ func ArraysSortStrings(a []string) {
 }
 
 // ArraysSortObjects is Arrays.sort(Object[]) by natural order, stable.
-func ArraysSortObjects(a []any) {
-	sort.SliceStable(a, func(i, j int) bool { return CompareTo(a[i], a[j]) < 0 })
+func ArraysSortObjects(a []any) { sortObjects(a, 0, len(a), nil) }
+
+// sortItem is an element of an array being sorted by ArraysSortWith: the
+// interface value the comparator sees, and where the element came from.
+type sortItem struct {
+	v any
+	i int
 }
 
 // ArraysSortWith is Arrays.sort(T[], Comparator) over an array of any
 // reference element type; conv turns an element into an interface
-// value.
+// value. It sorts with the same merge sort as List.sort, so the
+// comparator is called in the same order, and an exception leaves the
+// array as the JVM does, partly sorted.
 func ArraysSortWith[T any](a []T, c Comparator, conv func(T) any) {
-	if c == nil {
-		sort.SliceStable(a, func(i, j int) bool { return CompareTo(conv(a[i]), conv(a[j])) < 0 })
+	n := len(a)
+	if n < 2 {
 		return
 	}
-	sort.SliceStable(a, func(i, j int) bool { return c(conv(a[i]), conv(a[j])) < 0 })
+	items := make([]sortItem, n)
+	elems := make([]any, n)
+	for i := range a {
+		items[i] = sortItem{conv(a[i]), i}
+		elems[i] = &items[i]
+	}
+	src := slices.Clone(a)
+	base := sortCmp(naturalCmp)
+	if c != nil {
+		base = comparatorCmp(c)
+	}
+	defer func() {
+		for i, e := range elems {
+			a[i] = src[e.(*sortItem).i]
+		}
+	}()
+	timSort(elems, 0, n, func(x, y any, site string) int32 {
+		return base(x.(*sortItem).v, y.(*sortItem).v, site)
+	})
 }
 
 // ArraysEquals is Arrays.equals on primitive arrays.

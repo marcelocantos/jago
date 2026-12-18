@@ -1,0 +1,7 @@
+# The model types (or type.member prefixes) the second TreeMap generator answers for.
+java/util/TreeMap
+java/util/TreeSet
+java/util/NavigableMap
+java/util/NavigableSet
+java/util/SortedMap
+java/util/SortedSet

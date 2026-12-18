@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +26,11 @@ import java.util.concurrent.TimeUnit;
  * BlockingQueue method that does not wait). A ConcurrentHashMap or a
  * LinkedBlockingQueue is not modified while one of its iterators is
  * live, except through that iterator: their iterators are weakly
- * consistent (a Known difference).
+ * consistent (a Known difference). After the random operations, a second
+ * phase (collisions) puts ConcurrentHashMaps through colliding keys and
+ * takes iterators across the changes they themselves make: bins that
+ * treeify and untreeify, doublings that split them, copies and putAll
+ * that presize.
  *
  * Arguments: seed, number of operations.
  */
@@ -510,6 +515,333 @@ public class Main {
         }
     }
 
+    // ---- collisions: tree bins, transfer order, iteration across changes ------
+
+    static final int[] HASHES = {0, 1, 5, 0x45, 0x85, 0x105, 0x1000, 0x1001, 0x10001, 0x20000, 0x30001, 0x40000};
+
+    /**
+     * A comparable key that collides: its hash code is one of twelve,
+     * chosen by id, so that equal keys hash alike and a hundred keys fill
+     * a few bins deep enough to become trees.
+     */
+    static final class Hk implements Comparable<Hk> {
+        final int id;
+
+        Hk(int id) {
+            this.id = id;
+        }
+
+        @Override
+        public int hashCode() {
+            return HASHES[id % HASHES.length];
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Hk k && k.id == id;
+        }
+
+        @Override
+        public int compareTo(Hk o) {
+            return Integer.compare(id, o.id);
+        }
+
+        @Override
+        public String toString() {
+            return "H" + id;
+        }
+    }
+
+    /**
+     * Keys that are not Comparable, of two classes. Only one key of each
+     * class has any hash code, so two of them never tie on class and hash
+     * code (a tie falls to the identity hash code, which differs per run).
+     */
+    static final class Za {
+        final int h;
+
+        Za(int h) {
+            this.h = h;
+        }
+
+        @Override
+        public int hashCode() {
+            return h;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Za z && z.h == h;
+        }
+
+        @Override
+        public String toString() {
+            return "A" + h;
+        }
+    }
+
+    static final class Zb {
+        final int h;
+
+        Zb(int h) {
+            this.h = h;
+        }
+
+        @Override
+        public int hashCode() {
+            return h;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Zb z && z.h == h;
+        }
+
+        @Override
+        public String toString() {
+            return "B" + h;
+        }
+    }
+
+    /** A key that is never null: a ConcurrentHashMap has none. */
+    static Object hkey(Rng r) {
+        int k = r.nextInt(100);
+        if (k < 66) {
+            return new Hk(r.nextInt(150));
+        }
+        if (k < 74) {
+            int h = HASHES[r.nextInt(HASHES.length)];
+            return r.chance(50) ? new Za(h) : new Zb(h);
+        }
+        if (k < 84) {
+            return Integer.valueOf(HASHES[r.nextInt(HASHES.length)] + (r.chance(30) ? 64 : 0));
+        }
+        return r.chance(50) ? KEYS[r.nextInt(KEYS.length)] : "k" + r.nextInt(40);
+    }
+
+    static Object hval(Rng r) {
+        return r.chance(85) ? Integer.valueOf(r.nextInt(10)) : "v" + r.nextInt(4);
+    }
+
+    /** A key of group g: they all hash alike. */
+    static Hk group(Rng r, int g) {
+        return new Hk(g + HASHES.length * r.nextInt(13));
+    }
+
+    static void collisionMap(Rng r, int round) {
+        int cap = new int[] {1, 2, 4, 16, 64, 128, 512}[r.nextInt(7)];
+        ConcurrentHashMap<Object, Object> m;
+        String name;
+        switch (r.nextInt(4)) {
+            case 0:
+                m = new ConcurrentHashMap<>();
+                name = "chm";
+                break;
+            case 1:
+                m = new ConcurrentHashMap<>(cap);
+                name = "chm(" + cap + ")";
+                break;
+            case 2:
+                m = new ConcurrentHashMap<>(cap, 0.5f);
+                name = "chm(" + cap + ",0.5)";
+                break;
+            default:
+                m = new ConcurrentHashMap<>(cap, 1.5f);
+                name = "chm(" + cap + ",1.5)";
+                break;
+        }
+        name = name + "#" + round;
+        Out.op("new " + name);
+        for (int step = 0; step < 90; step++) {
+            int c = r.nextInt(100);
+            try {
+                if (c < 22) {
+                    Object k = hkey(r);
+                    Object v = hval(r);
+                    Out.op(name + " put " + k + " " + v);
+                    Out.val(m.put(k, v));
+                } else if (c < 40) {
+                    int g = r.nextInt(HASHES.length);
+                    int n = r.between(3, 30);
+                    Out.op(name + " put " + n + " keys of group " + g);
+                    int added = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (m.put(group(r, g), Integer.valueOf(i)) == null) {
+                            added++;
+                        }
+                    }
+                    Out.val(added);
+                } else if (c < 49) {
+                    Object k = hkey(r);
+                    Out.op(name + " remove " + k);
+                    Out.val(m.remove(k));
+                } else if (c < 55) {
+                    int g = r.nextInt(HASHES.length);
+                    int n = r.between(1, 20);
+                    Out.op(name + " remove " + n + " keys of group " + g);
+                    int gone = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (m.remove(group(r, g)) != null) {
+                            gone++;
+                        }
+                    }
+                    Out.val(gone);
+                } else if (c < 61) {
+                    int every = r.between(1, 5);
+                    Out.op(name + " iterate removing every " + every);
+                    StringBuilder b = new StringBuilder();
+                    int i = 0;
+                    for (Iterator<Map.Entry<Object, Object>> it = m.entrySet().iterator(); it.hasNext(); ) {
+                        Map.Entry<Object, Object> e = it.next();
+                        b.append(e.getKey()).append(' ');
+                        if (i++ % every == 0) {
+                            it.remove();
+                        }
+                    }
+                    Out.val(b.toString());
+                    StringBuilder after = new StringBuilder();
+                    for (Object k : m.keySet()) {
+                        after.append(k).append(' ');
+                    }
+                    Out.val("after", after.toString());
+                } else if (c < 68) {
+                    // The iterator is weakly consistent: it goes on across the
+                    // doublings that putting and removing bring about.
+                    int every = r.between(1, 6);
+                    int kind = r.nextInt(3);
+                    Out.op(name + " iterate " + kind + " changing every " + every);
+                    Iterator<?> it = kind == 0 ? m.keySet().iterator() : kind == 1 ? m.values().iterator() : m.entrySet().iterator();
+                    StringBuilder b = new StringBuilder();
+                    int i = 0;
+                    while (it.hasNext() && i < 600) {
+                        b.append(it.next()).append(' ');
+                        if (++i % every == 0) {
+                            if (r.chance(33)) {
+                                m.remove(hkey(r));
+                            } else {
+                                m.put(hkey(r), "n");
+                            }
+                        }
+                    }
+                    Out.val(b.toString());
+                } else if (c < 72) {
+                    Object k = r.chance(60) ? group(r, r.nextInt(HASHES.length)) : hkey(r);
+                    Object res = r.chance(25) ? null : hval(r);
+                    Out.op(name + " computeIfAbsent " + k + " -> " + res);
+                    Out.val(m.computeIfAbsent(k, x -> res));
+                } else if (c < 77) {
+                    Object k = r.chance(60) ? group(r, r.nextInt(HASHES.length)) : hkey(r);
+                    Object res = r.chance(25) ? null : hval(r);
+                    Out.op(name + " compute " + k + " -> " + res);
+                    Out.val(m.compute(k, (x, old) -> res));
+                } else if (c < 82) {
+                    Object k = r.chance(60) ? group(r, r.nextInt(HASHES.length)) : hkey(r);
+                    Out.op(name + " merge " + k);
+                    Out.val(m.merge(k, Integer.valueOf(1), (a, b) -> a instanceof Integer i && i > 3 ? null : "m"));
+                } else if (c < 85) {
+                    Object k = r.chance(60) ? group(r, r.nextInt(HASHES.length)) : hkey(r);
+                    Object res = r.chance(25) ? null : hval(r);
+                    Out.op(name + " computeIfPresent " + k + " -> " + res);
+                    Out.val(m.computeIfPresent(k, (x, old) -> res));
+                } else if (c < 90) {
+                    Map<Object, Object> src = r.chance(50) ? new LinkedHashMap<>() : new HashMap<>();
+                    int n = r.chance(25) ? r.between(0, 2) : r.between(0, 40);
+                    int g = r.nextInt(HASHES.length);
+                    for (int i = 0; i < n; i++) {
+                        src.put(r.chance(70) ? group(r, g) : hkey(r), Integer.valueOf(i));
+                    }
+                    Out.op(name + " putAll " + src.size() + " entries");
+                    m.putAll(src);
+                } else if (c < 92) {
+                    Out.op(name + " copy");
+                    m = new ConcurrentHashMap<>(m);
+                    name = name + "'";
+                } else if (c < 94) {
+                    int which = r.nextInt(3);
+                    Out.op(name + " removeIf " + which);
+                    if (which == 0) {
+                        Out.val(m.keySet().removeIf(k -> k.hashCode() % 3 == 0));
+                    } else if (which == 1) {
+                        Out.val(m.values().removeIf(v -> v.equals(3)));
+                    } else {
+                        Out.val(m.entrySet().removeIf(e -> e.getKey() instanceof Hk h && h.id % 3 == 0));
+                    }
+                } else if (c < 96) {
+                    Out.op(name + " replaceAll and forEach");
+                    m.replaceAll((k, v) -> v);
+                    StringBuilder b = new StringBuilder();
+                    m.forEach((k, v) -> b.append(k).append(v).append(' '));
+                    Out.val(b.toString());
+                } else if (c < 97) {
+                    Out.op(name + " clear");
+                    m.clear();
+                } else if (c < 99) {
+                    // A tree bin an iterator thins to one node keeps its tree
+                    // shape through a doubling (the iterator's removal does not
+                    // turn a thin tree back into a chain).
+                    int g = r.nextInt(HASHES.length);
+                    Out.op(name + " isolate group " + g + " then grow");
+                    for (int i = 0; i < 12; i++) {
+                        m.put(new Hk(g + HASHES.length * i), Integer.valueOf(i));
+                    }
+                    boolean kept = false;
+                    for (Iterator<Object> it = m.keySet().iterator(); it.hasNext(); ) {
+                        if (it.next() instanceof Hk h && h.id % HASHES.length == g) {
+                            if (kept) {
+                                it.remove();
+                            } else {
+                                kept = true;
+                            }
+                        }
+                    }
+                    for (int i = 0; i < 70; i++) {
+                        m.put(Integer.valueOf(8 + i), Integer.valueOf(i));
+                    }
+                    int[] later = {22, 20, 23, 21};
+                    for (int i = 0; i < 4; i++) {
+                        m.put(new Hk(g + HASHES.length * later[i]), Integer.valueOf(-i));
+                    }
+                } else {
+                    Object k = hkey(r);
+                    Out.op(name + " get " + k);
+                    Out.val(m.get(k));
+                }
+            } catch (Throwable t) {
+                Out.ex(t);
+            }
+            Out.state(name + " " + show(m) + " " + m.mappingCount());
+        }
+    }
+
+    /**
+     * ConcurrentHashMap under colliding keys: more keys in one bin than
+     * a table of that size can hold become a tree or double the table;
+     * a doubling splits a bin, reversing the part of its chain before the
+     * last run that goes one way; copies and putAll presize. The state
+     * after every operation is the iteration order, which is the order
+     * of the table's bins.
+     */
+    static void collisions(long seed) {
+        Rng r = new Rng(seed * 31 + 17);
+        for (int cap = 0; cap < 4; cap++) {
+            // A table of two or four: what putAll makes room for is measured
+            // against the table that is there.
+            ConcurrentHashMap<Object, Object> m = new ConcurrentHashMap<>(cap);
+            Out.op("new ConcurrentHashMap(" + cap + "), put one, putAll one, putAll two");
+            m.put(Integer.valueOf(2), Integer.valueOf(1));
+            Map<Object, Object> one = new HashMap<>();
+            one.put(Integer.valueOf(1), Integer.valueOf(2));
+            m.putAll(one);
+            Out.state(show(m));
+            one.put(Integer.valueOf(3), Integer.valueOf(3));
+            m.putAll(one);
+            Out.state(show(m));
+        }
+        for (int round = 0; round < 8; round++) {
+            collisionMap(r, round);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         long seed = Long.parseLong(args[0]);
         int ops = Integer.parseInt(args[1]);
@@ -529,6 +861,7 @@ public class Main {
                 opQueue();
             }
         }
+        collisions(seed);
         Out.flush();
     }
 }

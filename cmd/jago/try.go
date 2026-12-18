@@ -443,7 +443,8 @@ func fillReport(rep *tryReport, source jarSource, ref *spring.ReferenceConfig) e
 		})
 		rep.Operations = append(rep.Operations, view)
 	}
-	if gap, detail := outsideConfigurationGap(ix.OutsideProperties(), ix.OutsideConditions(), rep.Operations); gap != nil {
+	gap, detail := outsideConfigurationGap(ix.OutsideProperties(), ix.OutsideConditions(), rep.Operations)
+	if gap = withEntryNote(gap, outsideEntryNote(ix.OutsideEntries())); gap != nil {
 		gaps = append(gaps, *gap)
 		rep.OutsideConfiguration = detail
 	}

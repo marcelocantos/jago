@@ -87,6 +87,13 @@ type Catalog struct {
 	// any operation's closure; it only decides which metadata
 	// registrations the try report refuses by name.
 	RouteChecked []string `yaml:"route_checked"`
+	// EntryProperties maps a route-checked family to the property
+	// prefixes that register entry points into application code by
+	// name. A provider of the family is refused while the reference
+	// configuration sets any key under one (or cannot be read); with no
+	// reference configuration the prefix is named in the run's
+	// configuration gap (internal/spring EntryKeys).
+	EntryProperties map[string][]string `yaml:"entry_properties"`
 }
 
 // IsRouteChecked reports whether a family's providers are admitted

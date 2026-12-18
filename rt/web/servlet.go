@@ -203,6 +203,25 @@ func (r *ServletRequest) GetRemoteAddr() string {
 	return host
 }
 
+// GetRemotePort is getRemotePort(): the client's port.
+func (r *ServletRequest) GetRemotePort() int32 {
+	_, port, err := net.SplitHostPort(r.c.orig.RemoteAddr)
+	if err != nil {
+		return 0
+	}
+	n, _ := strconv.Atoi(port)
+	return int32(n)
+}
+
+// GetProtocol is getProtocol(): "HTTP/1.1".
+func (r *ServletRequest) GetProtocol() string { return r.c.orig.Proto }
+
+// BestMatchingPattern is the template of the mapping that took the
+// request, as Spring's HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE
+// holds it, or "" when no mapping did (no match, a method or media type
+// the mapping refuses, the answer to OPTIONS).
+func (r *ServletRequest) BestMatchingPattern() string { return r.c.pattern }
+
 func (r *ServletRequest) GetAttribute(name string) any        { return r.attributes[name] }
 func (r *ServletRequest) SetAttribute(name string, value any) { r.attributes[name] = value }
 func (r *ServletRequest) RemoveAttribute(name string)         { delete(r.attributes, name) }

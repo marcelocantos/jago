@@ -718,6 +718,23 @@ targets:
     - sweep
     origin: manual
     discovered: 2026-12-10
+  T45:
+    name: A typical spring-kafka `@KafkaListener` converts to Go and matches the JVM on the same broker
+    status: identified
+    value: 0.0
+    cost: 0.0
+    acceptance:
+    - docs/design/kafka.md says what a `@KafkaListener` is in Go (library and licence checked), which JVM semantics must match (deserialisation, group and topic resolution through the one configuration reader, concurrency, ack mode, DefaultErrorHandler retries and back-off, dead-letter topic, `@SendTo`, headers), and what `jago try` refuses by name outside the slice.
+    - rt/kafka runs a listener with a String or JSON payload, one literal or property-resolved topic, a group id, the default container factory and the DefaultErrorHandler default; a test runs the Java listener and the Go listener against the same Redpanda with the same input messages and finds identical side effects, committed offsets, and deliveries including retries; at least three seeded faults are each caught by it.
+    - '`jago try` on a jar whose listener is inside the slice reports that Kafka entry point would convert; a listener outside the slice (ack mode, concurrency, container factory, error handler, @SendTo, batch, SpEL topic, unsupported parameter) is would-not-convert with the attribute named.'
+    - Every container the tests start carries an owner-pid label and is swept by the next start when its owner is gone.
+    context: 'The owner''s work service has one Kafka entry point; once its report is complete it would be ''would not convert'' because no pack models spring-kafka (work-report ledger 2026-12-18, E9). Goal: port all of the code.'
+    tags:
+    - kafka
+    - try
+    - rt
+    origin: work-report ledger 2026-12-18 E9 (Overseer brief)
+    discovered: 2026-12-18
   T5:
     name: jago reads a built Spring Boot app into a fully typed model of the app's own code
     status: achieved

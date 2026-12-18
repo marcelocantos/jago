@@ -10,8 +10,9 @@ The recipe for rewriting a JDK class against the JVM (🎯T36):
      seeds did not reach. Every operation that differs is listed, not only
      the first of each seed, so two implementations can be compared by count.
 
-usage: gen-diff.py FAMILY   (a name selects every family it prefixes: regex runs regexb too)
-      gen-diff.py FAMILY [--root DIR] [--traces DIR] [--first] [--show N]
+usage: gen-diff.py FAMILY[,FAMILY...]   (exactly the families named: "regex,regexb" runs both)
+      gen-diff.py FAMILY [--root DIR] [--traces DIR] [--first] [--show N] [--prefix]
+  --prefix      select every family FAMILY prefixes, as a regexp does (format runs formatb too)
   --root DIR    the jago checkout to test (default: this one)
   --traces DIR  read seeds and traces from DIR/FAMILY instead of
                 internal/translate/testdata/gen/FAMILY (JAGO_GEN_TRACES)
@@ -24,14 +25,19 @@ import argparse, gzip, os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser()
-ap.add_argument("family")
+ap.add_argument("family")  # one name, or several separated by commas
 ap.add_argument("--root", default=os.path.dirname(here))
 ap.add_argument("--traces")
 ap.add_argument("--first", action="store_true")
 ap.add_argument("--show", type=int, default=3)
+ap.add_argument("--prefix", action="store_true")
 a = ap.parse_args()
 
-env = dict(os.environ, GOWORK="off", JAGO_GEN=a.family, JAGO_GEN_TIMEOUT="60s")
+names = a.family.split(",")
+sel = "|".join(re.escape(n) for n in names)
+if not a.prefix:
+    sel = "^(" + sel + ")$"
+env = dict(os.environ, GOWORK="off", JAGO_GEN=sel, JAGO_GEN_TIMEOUT="60s")
 if a.traces:
     env["JAGO_GEN_TRACES"] = a.traces
 if not a.first:
@@ -48,7 +54,7 @@ if a.first:
         if not m:
             continue
         seed, line = m.group(1), int(m.group(2))
-        tr = gzip.open(os.path.join(tdir, a.family, f"trace-{seed}.txt.gz"), "rt", encoding="utf-8").read().split("\n")
+        tr = gzip.open(os.path.join(tdir, names[0], f"trace-{seed}.txt.gz"), "rt", encoding="utf-8").read().split("\n")
         j = line - 1
         while j > 0 and not re.match(r"#\d+ ", tr[j]):
             j -= 1
@@ -65,7 +71,7 @@ if a.first:
 total = 0
 seeds = 0
 shown = {}
-fam = a.family
+fam = names[0]
 for line in out.split("\n"):
     m = re.search(r"=== RUN\s+TestGenerators/(\S+)", line)
     if m:
@@ -82,10 +88,11 @@ for line in out.split("\n"):
         n = shown.get(m.group(1), 0)
         if n < a.show:
             print("   ", m.group(2)[:600])
-            # The operation belongs to the nearest pattern before it.
+            # The regex families group operations under a pattern; the
+            # operation belongs to the nearest one before it.
             tdir = a.traces or os.path.join(a.root, "internal/translate/testdata/gen")
             tp = os.path.join(tdir, fam, f"trace-{m.group(1)}.txt.gz")
-            if os.path.exists(tp):
+            if fam.startswith("regex") and os.path.exists(tp):
                 tr = gzip.open(tp, "rt", encoding="utf-8").read().split("\n")
                 num = re.match(r"(#\d+) ", m.group(2)).group(1) + " "
                 at = next((i for i, l in enumerate(tr) if l.startswith(num)), None)

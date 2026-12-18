@@ -74,6 +74,8 @@ type registrationChannels struct {
 	// errorMapped is, by class, mapsErrorPath when the class maps the
 	// error path, or why a mapping of it could not be resolved.
 	errorMapped map[string]string
+	// factoriesRead caches factoriesAutoConfigurationRead.
+	factoriesRead *bool
 }
 
 // AssessChannels applies the closed registration rule: every channel
@@ -181,6 +183,9 @@ func (c *registrationChannels) classpathMetadata() []string {
 				if name == springFactories || strings.HasSuffix(name, ".imports") {
 					class = c.springProviderClass(class)
 				}
+				if !c.registers(name, registration.key, class) {
+					continue
+				}
 				if !c.modeledProvider(class, file.Jar) {
 					gaps = append(gaps, file.Jar+"!"+name+": unsupported provider "+registration.provider+c.providerRefusal(class, file.Jar))
 				}
@@ -259,6 +264,90 @@ func metadataProviders(name string, data []byte) []metadataRegistration {
 		}
 	}
 	return registrations
+}
+
+// registers reports whether Spring registers the provider at all. A
+// provider Spring never loads can neither change a route nor supply a
+// bean, so it is not judged. Two things decide that from the archive
+// alone: Spring Boot 3 and later read auto-configurations only from the
+// AutoConfiguration.imports files, so spring.factories'
+// EnableAutoConfiguration key registers nothing when the packaged
+// AutoConfigurationImportSelector never asks for it; and Spring applies
+// a configuration's class-level conditions before registering anything
+// from it, so one the fold table decides false is skipped. Everything
+// else (a condition that needs a boot, a property with no reference
+// configuration) leaves the provider to be judged.
+func (c *registrationChannels) registers(resource, key, class string) bool {
+	if resource == springFactories && key == enableAutoConfiguration && !c.factoriesAutoConfigurationRead() {
+		return false
+	}
+	return !conditionGatedRegistration(resource, key) || c.ix.ClassCondition(class).Outcome != ConditionInactive
+}
+
+const enableAutoConfiguration = "org.springframework.boot.autoconfigure.EnableAutoConfiguration"
+
+// factoriesAutoConfigurationRead reports whether the packaged Spring Boot
+// reads auto-configurations from spring.factories. Boot 2 does it in
+// AutoConfigurationImportSelector through
+// SpringFactoriesLoader.loadFactoryNames; Boot 3 and later dropped it.
+// Any doubt (no selector, several definitions, unreadable code) is a
+// yes.
+func (c *registrationChannels) factoriesAutoConfigurationRead() bool {
+	if c.factoriesRead != nil {
+		return *c.factoriesRead
+	}
+	read := true
+	const selector = "org/springframework/boot/autoconfigure/AutoConfigurationImportSelector"
+	if e := c.ix.App.Classes[selector]; e != nil && e.Class != nil && c.ix.App.ClassIssue(selector) == "" {
+		read = false
+		loads := func(r classfile.MemberRef) bool {
+			return r.Owner == "org/springframework/core/io/support/SpringFactoriesLoader" && r.Name == "loadFactoryNames"
+		}
+		for _, m := range e.Class.Methods {
+			if m.Code == nil {
+				continue
+			}
+			if m.Code.Err != nil {
+				read = true
+			}
+			for _, ref := range m.Code.Refs {
+				if loads(ref.Member) {
+					read = true
+				}
+				if h, ok := ref.Const.(classfile.MethodHandle); ok && loads(h.Ref) {
+					read = true
+				}
+			}
+		}
+		for _, b := range e.Class.Bootstrap {
+			for _, arg := range b.Args {
+				if h, ok := arg.(classfile.MethodHandle); ok && loads(h.Ref) {
+					read = true
+				}
+			}
+		}
+	}
+	c.factoriesRead = &read
+	return read
+}
+
+// conditionGatedRegistration reports whether Spring processes the
+// providers registered under this metadata key as configuration classes,
+// applying their class-level conditions before registering anything:
+// auto-configurations and management-context configurations. Other
+// spring.factories keys (listeners, initializers, environment post
+// processors) are instantiated directly, and conditions on them mean
+// nothing.
+func conditionGatedRegistration(resource, key string) bool {
+	switch {
+	case resource == springFactories:
+		return key == enableAutoConfiguration
+	case strings.HasSuffix(resource, ".imports"):
+		base := resource[strings.LastIndexByte(resource, '/')+1:]
+		return base == "org.springframework.boot.autoconfigure.AutoConfiguration.imports" ||
+			strings.HasSuffix(base, ".ManagementContextConfiguration.imports")
+	}
+	return false
 }
 
 func nonRegistrationFactory(key string) bool {

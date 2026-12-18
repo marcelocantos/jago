@@ -33,7 +33,35 @@ discipline. `rt/kafka` therefore offers kafka-clients' default
 `partition.assignment.strategy`, `[RangeAssignor,
 CooperativeStickyAssignor]`, in that order (sourced: `ConsumerConfig` in
 kafka-clients 3.9.2 and 4.1.1), so a mixed group agrees on range as a Java-only
-group does. A mixed-group test is not yet written (section 8).
+group does. That matters for a rolling migration between Go replicas
+and Java replicas of one listener; it is not how `jago hybrid` runs.
+
+### Hybrid deployment
+
+`jago hybrid` runs the Java service behind the Go binary. If both ran
+a container for a converted listener they would be two members of its
+group, each assigned only part of the partitions: a silent loss of half
+the traffic on each side. So the Java service runs no container for a
+listener the binary converted:
+
+- the binary names its listeners (`--jago.kafka-listeners`, one
+  `class#name(parameter types)` per line, as `java.lang.reflect` spells
+  them);
+- `jago hybrid` starts the Java service exploded, with `jago.cut.KafkaCut`
+  (`internal/cut`) on its class path and the names in the system
+  property `jago.cut.kafka-listeners`;
+- KafkaCut, an `ApplicationContextInitializer` registered through
+  `spring.factories`, registers the listener endpoint registry under
+  spring-kafka's bean name before any configuration class is read.
+  `KafkaBootstrapConfiguration` registers its own only when that name is
+  free (sourced: its bytecode, spring-kafka 4.0.2). The subclass skips
+  the endpoints of the named methods, so they get no container, and
+  registers every other one as usual;
+- a named method that never registers stops the Java service at
+  startup with an `IllegalStateException` naming it, so a binary and a
+  Java service that disagree about the application cannot run.
+
+The proof is `hybridCut` in `internal/build`'s end-to-end test.
 
 ## 3. What a `@KafkaListener` is in Go
 
@@ -170,6 +198,17 @@ terms, until the oracle grows the channel:
   before judging Go.
 - **Seeded faults.** Six in the runtime and three in the Go side's
   configuration, each caught (rt/kafka/README.md).
+- **The hybrid cut.** The Java service, started with the cut, and the
+  generated binary share one broker: text on four partitions, orders
+  on one, the input produced only once both groups have been stable for
+  3 s, so a stray member would hold partitions. Every text record is
+  handled by Go and every order by Java, with the commits of the Java
+  service alone, and each group has one member. Seeds kept in the test
+  and caught: the Java service started without the cut (text-group has
+  two members; Java handled 13 of the 17 text deliveries), and the cut
+  given the orders listener (orders-group never gets a member). A
+  mutated KafkaCut that names methods by simple class name stops the
+  Java service at startup, naming the listener.
 - **The generated binary.** `internal/build`'s
   `TestGeneratedKafkaListenerMatchesJVM` runs `jago build` on the
   fixture (the JSON listener is kept on Java by decision, since no pack
@@ -194,12 +233,11 @@ included.
 - A tombstone retried ten times instead of failing once is not caught:
   the listener is never called either way, and only the log differs.
   The runtime follows the JVM's classification as its log records it.
-- In a hybrid deployment the Java service behind the Go binary still
-  starts its own container for a converted listener, in the same group,
-  so the two split the partitions between them. They agree on
-  assignment and commit discipline (section 2), but no test yet runs a
-  mixed group (step 8), and turning the JVM's container off for a
-  converted listener is not built.
+- The hybrid test drives the cut as `jago hybrid` does (the same
+  `internal/cut` calls), not the `jago hybrid` command itself, whose
+  merged output cannot say which process handled a record.
+- No test runs Go and Java replicas of one listener in one group (a
+  rolling migration, section 2).
 - A listener without an `id` gets the container id
   `org.springframework.kafka.KafkaListenerEndpointContainer#<n>`, with
   `n` counted over the converted listeners in operation order; Spring
@@ -217,4 +255,5 @@ included.
 | 5 | JSON (container-side), `byte[]`, `@Header` and `ConsumerRecord` parameters | after 3 |
 | 6 | RECORD and MANUAL ack modes, concurrency | after 3 |
 | 7 | Custom error handler and back-off, dead-letter topic, `@SendTo` (with the producer pack) | after 5 |
-| 8 | Mixed JVM and Go group; the JVM's container off for a converted listener | next |
+| 8 | Hybrid: the Java service runs no container for a converted listener; mixed-group test | done |
+| 9 | Go and Java replicas of one listener in one group | when a rolling migration needs it |

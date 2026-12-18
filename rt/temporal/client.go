@@ -36,6 +36,8 @@ type ClientOptions struct {
 	Namespace string
 	// JDK binds the JDK types for payloads (rt/web/webjava.JDK).
 	JDK *json.JDK
+	// lazy connects on first use, as the starter's service stubs do.
+	lazy bool
 }
 
 // Client is the starter's WorkflowClient bean.
@@ -71,7 +73,7 @@ func Dial(ctx context.Context, o *ClientOptions) (*Client, error) {
 	if ns == "" {
 		ns = "default"
 	}
-	c, err := client.DialContext(ctx, client.Options{
+	c, err := dial(ctx, client.Options{
 		HostPort:      o.Target,
 		Namespace:     ns,
 		Identity:      JavaIdentity(),
@@ -79,7 +81,7 @@ func Dial(ctx context.Context, o *ClientOptions) (*Client, error) {
 		ConnectionOptions: client.ConnectionOptions{
 			DialOptions: []grpc.DialOption{grpc.WithChainUnaryInterceptor(javaRequests)},
 		},
-	})
+	}, o.lazy)
 	if err != nil {
 		return nil, fmt.Errorf("rt/temporal: connecting to %s: %w", o.Target, err)
 	}

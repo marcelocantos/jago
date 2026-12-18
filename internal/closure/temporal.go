@@ -48,5 +48,32 @@ func (w *walker) remoteStub(r *classfile.Ref, at sweep.Where) bool {
 	// The declaration the stub implements: its descriptor and annotations
 	// (@WorkflowMethod, @ActivityMethod) are the caller's; no override is.
 	w.enqueue(f.class, f.method)
+	if want == spring.TemporalWorkflowInterfaceAnnotation {
+		for _, r := range w.a.Ix.TemporalStubCallRefusals(f.class, f.method) {
+			w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal", Where: at})
+		}
+	}
 	return true
+}
+
+// temporalClientPrefix is the package of the Temporal client types; a
+// closure that uses any of them uses the starter's root WorkflowClient.
+const temporalClientPrefix = "io/temporal/client/"
+
+// temporalBlockers adds what rt/temporal does not model about the
+// starter's client to an operation whose closure uses it
+// (docs/design/temporal.md section 4). The client's types are modelled,
+// so without these an operation would close on its code alone.
+func (w *walker) temporalBlockers() {
+	ix := w.a.Ix
+	if w.a.Config != nil {
+		ix = w.a.Config
+	}
+	for _, r := range ix.TemporalClientRefusals() {
+		cross := w.cross
+		w.cross = r.CrossCutting
+		w.block(Blocker{Kind: BlockFeature, Name: r.Name, Framework: "temporal",
+			Where: sweep.Where{Class: r.Class, Member: r.Member}})
+		w.cross = cross
+	}
 }

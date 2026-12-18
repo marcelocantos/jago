@@ -396,6 +396,8 @@ type walker struct {
 	unresolved             []string
 	scopeNotes             map[string]bool
 	unresolvedInterceptors bool
+	// temporalClient is set when the closure uses a Temporal client type.
+	temporalClient bool
 }
 
 // Analyze computes the closure of one operation.
@@ -454,6 +456,9 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	if spring.IsKafkaOperation(op) {
 		w.kafkaBlockers(op)
+	}
+	if w.temporalClient {
+		w.temporalBlockers()
 	}
 	baseBlockers := len(w.blockers)
 	if op.Kind == "http" {
@@ -683,6 +688,9 @@ func (w *walker) useType(name string, at sweep.Where) {
 	}
 	if name == "" || len(name) == 1 {
 		return
+	}
+	if strings.HasPrefix(name, temporalClientPrefix) {
+		w.temporalClient = true
 	}
 	if w.a.kept[name] {
 		w.class(name)
@@ -992,6 +1000,9 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 			w.unresolved = append(w.unresolved, ref.String()+": no concrete declaration was resolved")
 		}
 		return
+	}
+	if strings.HasPrefix(owner, temporalClientPrefix) {
+		w.temporalClient = true
 	}
 	if w.a.App.Classes[owner] == nil && !classfile.IsPlatformType(owner) && !strings.HasPrefix(ref.Owner, "[") {
 		w.unresolved = append(w.unresolved, ref.String()+": reference owner is missing")

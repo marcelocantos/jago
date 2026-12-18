@@ -38,6 +38,15 @@ import (
 // for the pipe to close and kills its own group, itself included.
 const guardScript = `trap '' HUP INT QUIT TERM; read -r _; kill -9 0`
 
+// guardShell runs guardScript: dash where there is one, which costs half
+// what macOS's /bin/sh does to start.
+var guardShell = sync.OnceValue(func() string {
+	if _, err := os.Stat("/bin/dash"); err == nil {
+		return "/bin/dash"
+	}
+	return "/bin/sh"
+})
+
 // waitDelay bounds Wait once the child has exited or been killed: a
 // descendant still holding its output open cannot hang the caller, and
 // is killed with the group.
@@ -104,7 +113,7 @@ func (c *Cmd) Start() error {
 	if err != nil {
 		return fmt.Errorf("child guard: %w", err)
 	}
-	guard := exec.Command("/bin/sh", "-c", guardScript, "jago-child-guard")
+	guard := exec.Command(guardShell(), "-c", guardScript, "jago-child-guard")
 	guard.Stdin = r
 	guard.Env = []string{}
 	guard.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}

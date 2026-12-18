@@ -22,6 +22,7 @@ import (
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/internal/cut"
 	"github.com/marcelocantos/jago/internal/decisions"
 	"github.com/marcelocantos/jago/internal/frontend"
 	"github.com/marcelocantos/jago/internal/gen"
@@ -542,7 +543,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// Stage 6: check.
 	if !a.opt.NoCheck {
 		bin := filepath.Join(a.out, "bin", m.Name)
-		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", bin, ".")
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-tags", cut.ProbeTag, "-o", bin, ".")
 		cmd.Dir = a.out
 		cmd.Env = reproducibleEnv()
 		if data, err := cmd.CombinedOutput(); err != nil {

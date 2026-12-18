@@ -10,12 +10,14 @@ package cut
 
 import (
 	"context"
+	"debug/buildinfo"
 	"embed"
 	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -25,6 +27,12 @@ import (
 
 //go:embed java
 var source embed.FS
+
+// ProbeTag is the build tag under which a generated binary answers
+// --jago.kafka-listeners (jago build sets it; internal/gen's
+// jago_probe.go). Go records build tags in the binary's build
+// information, where Listeners reads it without running the binary.
+const ProbeTag = "jago_probe_1"
 
 // Property is the system property KafkaCut reads.
 const Property = "jago.cut.kafka-listeners"
@@ -99,10 +107,16 @@ func build(javac, dir, classpath string) error {
 		[]byte("org.springframework.context.ApplicationContextInitializer=jago.cut.KafkaCut\n"), 0o644)
 }
 
-// Listeners asks a generated binary which @KafkaListener methods it runs.
+// Listeners asks a generated binary which @KafkaListener methods it
+// runs. It runs the binary only when the binary's build information
+// says it was built with the probe (ProbeTag): a binary without it, from
+// before the probe or not from jago, would take the flag for a Spring
+// property and start the whole service, so it is refused by name and
+// never executed.
 func Listeners(bin string) ([]string, error) {
-	// A binary from before the flag would take it as a Spring argument
-	// and serve: bounded, and that is an error.
+	if err := probeable(bin); err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, bin, "--jago.kafka-listeners").Output()
@@ -116,4 +130,22 @@ func Listeners(bin string) ([]string, error) {
 		}
 	}
 	return ls, nil
+}
+
+// probeable reads bin's build information, without running it, and
+// reports whether it answers --jago.kafka-listeners.
+func probeable(bin string) error {
+	refuse := func(why string) error {
+		return fmt.Errorf("cut: %s %s, so it is not run to ask for its Kafka listeners: rebuild it with jago build (the listener probe, build tag %s, is in binaries built since 🎯T45)", bin, why, ProbeTag)
+	}
+	info, err := buildinfo.ReadFile(bin)
+	if err != nil {
+		return refuse("has no Go build information (" + err.Error() + ")")
+	}
+	for _, st := range info.Settings {
+		if st.Key == "-tags" && slices.Contains(strings.Split(st.Value, ","), ProbeTag) {
+			return nil
+		}
+	}
+	return refuse("was not built with the listener probe")
 }

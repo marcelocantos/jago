@@ -229,5 +229,10 @@ public class Main {
         } catch (NullPointerException e) {
             System.out.println("throw null: " + e.getMessage());
         }
+        try {
+            throw new ClassCastException("explicit " + data.length);
+        } catch (ClassCastException e) {
+            System.out.println(e.getMessage() + " | " + e);
+        }
     }
 }

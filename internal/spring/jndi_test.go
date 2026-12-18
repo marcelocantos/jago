@@ -13,7 +13,7 @@ import (
 // @ConditionalOnJndi folds to false only when no provider can exist:
 // no jndi.properties and, with a reference configuration, no
 // java.naming.factory.initial in it. Without a reference the build
-// universe keeps G27.
+// universe keeps G27. Every answer says why.
 func TestJndiProviderIsDecidedThroughTheReader(t *testing.T) {
 	app := func(res map[string][]byte) *appjar.App {
 		return &appjar.App{Resources: res, Classes: map[string]*appjar.Entry{}, LibResources: map[string]bool{}}
@@ -27,11 +27,11 @@ func TestJndiProviderIsDecidedThroughTheReader(t *testing.T) {
 	}{
 		{name: "build universe (G27)", absent: true, why: "G27"},
 		{name: "reference without the property", ref: &ReferenceConfig{}, absent: true, why: "reference configuration sets no java.naming.factory.initial"},
-		{name: "system property", ref: &ReferenceConfig{SystemProperties: []string{"java.naming.factory.initial=com.example.Factory"}}},
-		{name: "JAVA_TOOL_OPTIONS", ref: &ReferenceConfig{Environ: []string{"JAVA_TOOL_OPTIONS=-Djava.naming.factory.initial=com.example.Factory"}}},
-		{name: "reference that does not load", ref: &ReferenceConfig{Environ: []string{`JAVA_TOOL_OPTIONS=-Dx="y"`}}},
-		{name: "jndi.properties", res: map[string][]byte{"jndi.properties": []byte("java.naming.factory.initial=x\n")}, ref: &ReferenceConfig{}},
-		{name: "jndi.properties, no reference", res: map[string][]byte{"jndi.properties": nil}},
+		{name: "system property", ref: &ReferenceConfig{SystemProperties: []string{"java.naming.factory.initial=com.example.Factory"}}, why: "reference configuration sets java.naming.factory.initial"},
+		{name: "JAVA_TOOL_OPTIONS", ref: &ReferenceConfig{Environ: []string{"JAVA_TOOL_OPTIONS=-Djava.naming.factory.initial=com.example.Factory"}}, why: "reference configuration sets java.naming.factory.initial"},
+		{name: "reference that does not load", ref: &ReferenceConfig{Environ: []string{`JAVA_TOOL_OPTIONS=-Dx="y"`}}, why: "is not decided"},
+		{name: "jndi.properties", res: map[string][]byte{"jndi.properties": []byte("java.naming.factory.initial=x\n")}, ref: &ReferenceConfig{}, why: "jndi.properties on the class path"},
+		{name: "jndi.properties, no reference", res: map[string][]byte{"jndi.properties": nil}, why: "jndi.properties on the class path"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			res := tc.res

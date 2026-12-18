@@ -362,15 +362,19 @@ func (ix *Index) ResolvePlaceholders(text string) PropertyDecision {
 // a system property is outside the build's configuration.
 func (ix *Index) jndiProvider() (absent bool, why string) {
 	if hasResource(ix.App, "jndi.properties") { // config:ok: a JNDI resource, not a Spring property file
-		return false, ""
+		return false, "jndi.properties on the class path names a JNDI provider, which the runtime decides"
 	}
 	if ix.Reference == nil {
 		return true, "no JNDI provider (no jndi.properties on the class path; G27 leaves a java.naming.factory.initial system property outside the build's configuration)"
 	}
-	if d := ix.Property(jndiFactory); d.Decided && !d.Set {
+	d := ix.Property(jndiFactory)
+	switch {
+	case d.Decided && !d.Set:
 		return true, "no JNDI provider (no jndi.properties on the class path, and the reference configuration sets no " + jndiFactory + ")"
+	case d.Decided:
+		return false, "the reference configuration sets " + jndiFactory + ", so the runtime decides whether its JNDI provider answers"
 	}
-	return false, ""
+	return false, "whether the reference configuration sets " + jndiFactory + " is not decided"
 }
 
 const jndiFactory = "java.naming.factory.initial"

@@ -158,3 +158,17 @@ func TestTryReferenceSystemProperties(t *testing.T) {
 		})
 	}
 }
+
+// An empty --config-dir is named as empty whether or not another
+// --config-* flag is given, never read as no reference at all.
+func TestTryEmptyConfigDirAlone(t *testing.T) {
+	for _, args := range [][]string{
+		{"--config-dir", "", "app.jar"},
+		{"--config-dir=", "app.jar"},
+		{"--config-dir", "", "--config-sysprop", "a=b", "app.jar"},
+	} {
+		if err := runTry(args); err == nil || !strings.Contains(err.Error(), "--config-dir is empty") {
+			t.Errorf("%q: want the empty --config-dir named, got %v", args, err)
+		}
+	}
+}

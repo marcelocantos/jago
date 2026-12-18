@@ -67,10 +67,12 @@ func runTry(args []string) error {
 		return fmt.Errorf("try: one jar or project directory is required")
 	}
 	opt := tryOptions{Path: fs.Arg(0), Build: *build}
-	if *refDir != "" || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
+	// A --config-dir given empty is a mistake to name, alone or not: it
+	// never means "no reference configuration".
+	dirGiven := false
+	fs.Visit(func(f *flag.Flag) { dirGiven = dirGiven || f.Name == "config-dir" })
+	if dirGiven || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
 		if *refDir == "" {
-			dirGiven := false
-			fs.Visit(func(f *flag.Flag) { dirGiven = dirGiven || f.Name == "config-dir" })
 			fs.Usage()
 			if dirGiven {
 				return fmt.Errorf("try: --config-dir is empty: give the directory the application starts in, where Spring reads ./application.* and ./config/ (an empty directory if it reads no files outside the jar)")

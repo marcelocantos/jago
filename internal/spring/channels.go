@@ -6,7 +6,6 @@ package spring
 import (
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
@@ -394,7 +393,7 @@ func (c *registrationChannels) routingReference() []string {
 		if prefix, literal := literalContextPath(d.Value); literal {
 			c.contextPath = prefix
 		} else {
-			gaps = append(gaps, servletContextPath+": "+strconv.Quote(d.Value)+" is not a literal path")
+			gaps = append(gaps, servletContextPath+" is not a literal path")
 		}
 	}
 	return gaps

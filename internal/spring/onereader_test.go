@@ -51,12 +51,25 @@ import (
 //   - Only the appjar functions and methods listed in appjarAPI are
 //     called. A new helper on the archive is refused until it is read
 //     and listed.
-//   - The archive, or a resource map or file, is handed only to the
-//     functions of other packages listed in archiveHandoffs. A helper
-//     elsewhere that could read configuration is refused until listed.
+//     The field is matched as appjar's own, so reaching it through a
+//     struct that embeds the archive is the same use.
+//   - A value that holds the archive, a resource map or a resource file
+//     (directly or through pointers, fields, elements or embedding) is
+//     handed only to this package, internal/spring, appjar, or a
+//     function listed in archiveHandoffs, in any module: a helper that
+//     could read configuration, an encoder that copies it out
+//     (json.Marshal takes any) or a function value is refused until
+//     listed. Converting such a value to an interface (a conversion, an
+//     assignment, a return, a composite literal or a send) is refused
+//     too, since an interface value can be handed anywhere.
 //   - No file imports rt/config or a YAML parser, calls
 //     appjar.IsBootConfiguration, or names a .properties, .yml or .yaml
 //     file in a string literal.
+//
+// reference.go and resources.go are the readers and are not checked by
+// this rule: TestResourceReadersRefuseBootConfiguration tests that no
+// reader in resources.go hands out a Boot configuration file, and
+// reference.go reads configuration only through rt/config.Load.
 //
 // A line that does one of these for another reason (a message, a
 // non-Spring resource) says so with "config:ok" on it.
@@ -125,6 +138,42 @@ import _ "github.com/marcelocantos/jago/internal/appjar"
 
 func seededRead(ix *Index) int { return len(ix.App.AllBodies("application.yml")) }
 `, "calls appjar."},
+		"promoted field": {`package spring
+
+import "github.com/marcelocantos/jago/internal/appjar"
+
+type box struct{ *appjar.App }
+
+func seededRead(ix *Index, name string) []byte { b := box{ix.App}; return b.Resources[name] }
+`, "indexes appjar.App.Resources by a computed name"},
+		"encoder outside the module": {`package spring
+
+import "encoding/json"
+
+func seededRead(ix *Index) ([]byte, error) { return json.Marshal(ix.App) }
+`, "hands the archive to encoding/json.Marshal"},
+		"encoder through a holder": {`package spring
+
+import "encoding/json"
+
+type holder struct{ ix *Index }
+
+func seededRead(ix *Index) ([]byte, error) { return json.Marshal(holder{ix}) }
+`, "hands the archive to encoding/json.Marshal"},
+		"interface by assignment": {`package spring
+
+func seededRead(ix *Index) any { var v any; v = ix.App; return v }
+`, "stores the archive in an interface"},
+		"interface by return": {`package spring
+
+func seededRead(ix *Index) any { return ix.App.LibMeta }
+`, "returns the archive as an interface"},
+		"function value": {`package spring
+
+import "encoding/json"
+
+func seededRead(ix *Index) ([]byte, error) { f := json.Marshal; return f(ix) }
+`, "hands the archive to a function value"},
 		"helper in another package": {`package spring
 
 import "github.com/marcelocantos/jago/internal/sweep"
@@ -177,19 +226,28 @@ var appjarAPI = map[string]bool{
 // it decides no Spring property from packaged configuration.
 var archiveHandoffs = map[string]bool{
 	// The closure and the model read class files only.
-	"github.com/marcelocantos/jago/internal/closure.New":         true,
-	"github.com/marcelocantos/jago/internal/closure.NewWithScan": true,
-	"github.com/marcelocantos/jago/internal/closure.Covers":      true,
-	"github.com/marcelocantos/jago/internal/model.Build":         true,
+	"github.com/marcelocantos/jago/internal/closure.New":                true,
+	"github.com/marcelocantos/jago/internal/closure.NewWithScan":        true,
+	"github.com/marcelocantos/jago/internal/closure.Attestation.Covers": true,
+	"github.com/marcelocantos/jago/internal/model.Build":                true,
 	// The sweep reads every resource for class names, which only adds
 	// classes to what is examined; it decides no property.
-	"github.com/marcelocantos/jago/internal/sweep.Covers":       true,
-	"github.com/marcelocantos/jago/internal/sweep.RunWithFacts": true,
+	"github.com/marcelocantos/jago/internal/sweep.BodyAttestation.Covers": true,
+	"github.com/marcelocantos/jago/internal/sweep.RunWithFacts":           true,
 	// jago census and jago wiringcheck, not jago try: the census names
 	// the environments a service's files declare, and the wiring check
 	// compares the build's own candidates.
 	"github.com/marcelocantos/jago/internal/census.Measure":          true,
 	"github.com/marcelocantos/jago/internal/build.CompareCandidates": true,
+	// jago wiringcheck and jago wiringplan generate and run a build: the
+	// resources are embedded for the generated program, whose own
+	// rt/config decides its properties at run time.
+	"github.com/marcelocantos/jago/internal/build.CheckWiring": true,
+	"github.com/marcelocantos/jago/internal/gen.PlanWiring":    true,
+	// Generic container helpers copy what they are given and read no
+	// resource themselves.
+	"slices.Collect": true, "slices.Sorted": true, "maps.Keys": true,
+	"sort.Slice": true, "sort.SliceStable": true,
 }
 
 var (
@@ -277,6 +335,7 @@ func propertyReads(t *testing.T, pkgDir, overlay string) []string {
 	info := &types.Info{
 		Types:      map[ast.Expr]types.TypeAndValue{},
 		Uses:       map[*ast.Ident]types.Object{},
+		Defs:       map[*ast.Ident]types.Object{},
 		Selections: map[*ast.SelectorExpr]*types.Selection{},
 	}
 	conf := types.Config{Importer: exportImporter(t, fset), Error: func(err error) {
@@ -291,10 +350,55 @@ func propertyReads(t *testing.T, pkgDir, overlay string) []string {
 		return appjar.IsBootConfiguration(s) || strings.HasSuffix(s, ".properties") ||
 			strings.HasSuffix(s, ".yml") || strings.HasSuffix(s, ".yaml")
 	}
-	archiveType := func(tp types.Type) bool {
-		s := types.TypeString(tp, nil)
-		return strings.Contains(s, appjarPath+".App") || strings.Contains(s, appjarPath+".LibFile") || s == "map[string][]byte"
+	// holdsArchive reports whether a value of type tp can reach the
+	// archive, a resource map or a resource file.
+	seen := map[types.Type]bool{}
+	var holdsArchive func(tp types.Type) bool
+	holdsArchive = func(tp types.Type) bool {
+		if v, ok := seen[tp]; ok {
+			return v
+		}
+		seen[tp] = false
+		var r bool
+		switch x := tp.(type) {
+		case *types.Named:
+			if o := x.Obj(); o.Pkg() != nil && o.Pkg().Path() == appjarPath && (o.Name() == "App" || o.Name() == "LibFile") {
+				r = true
+			} else {
+				r = holdsArchive(x.Underlying())
+			}
+		case *types.Alias:
+			r = holdsArchive(types.Unalias(x))
+		case *types.Pointer:
+			r = holdsArchive(x.Elem())
+		case *types.Slice:
+			r = holdsArchive(x.Elem())
+		case *types.Array:
+			r = holdsArchive(x.Elem())
+		case *types.Chan:
+			r = holdsArchive(x.Elem())
+		case *types.Map:
+			r = holdsArchive(x.Key()) || holdsArchive(x.Elem())
+		case *types.Struct:
+			// Only exported fields: code outside the declaring package
+			// reaches an unexported one only through that package's own
+			// functions, which are handoffs of their own.
+			for i := 0; i < x.NumFields() && !r; i++ {
+				if f := x.Field(i); f.Exported() || f.Pkg() == nil || f.Pkg().Path() == bp.ImportPath {
+					r = holdsArchive(f.Type())
+				}
+			}
+		}
+		seen[tp] = r
+		return r
 	}
+	// A resource map handed on by itself is the archive's too; one held
+	// in another structure is that structure's own data.
+	resourceMap := types.NewMap(types.Typ[types.String], types.NewSlice(types.Typ[types.Byte]))
+	holds := func(tp types.Type) bool {
+		return tp != nil && (types.Identical(tp.Underlying(), resourceMap) || holdsArchive(tp))
+	}
+	isInterface := func(tp types.Type) bool { return tp != nil && types.IsInterface(tp) }
 	for _, f := range files {
 		file := fset.Position(f.Pos()).Filename
 		reader := filepath.Clean(filepath.Dir(file)) == filepath.Clean(pkgDir) &&
@@ -330,8 +434,7 @@ func propertyReads(t *testing.T, pkgDir, overlay string) []string {
 			case *ast.SelectorExpr:
 				if sel := info.Selections[x]; sel != nil && sel.Kind() == types.FieldVal {
 					field := sel.Obj()
-					recv := types.TypeString(sel.Recv(), nil)
-					if field.Pkg() != nil && field.Pkg().Path() == appjarPath && strings.HasSuffix(recv, appjarPath+".App") {
+					if field.Pkg() != nil && field.Pkg().Path() == appjarPath {
 						switch field.Name() {
 						case "Resources", "LibMeta", "LibResources", "DuplicateConfiguration":
 							what := "uses appjar.App." + field.Name()
@@ -362,26 +465,120 @@ func propertyReads(t *testing.T, pkgDir, overlay string) []string {
 					}
 				}
 			case *ast.CallExpr:
+				if tv, ok := info.Types[x.Fun]; ok && tv.IsType() {
+					// A conversion: to an interface, the value can go anywhere.
+					if len(x.Args) == 1 && isInterface(tv.Type) && holds(info.TypeOf(x.Args[0])) {
+						report(x.Pos(), "converts the archive to "+types.TypeString(tv.Type, nil)+", which can be handed anywhere")
+					}
+					break
+				}
 				var callee types.Object
-				switch fn := x.Fun.(type) {
+				switch fn := ast.Unparen(x.Fun).(type) {
 				case *ast.SelectorExpr:
 					callee = info.Uses[fn.Sel]
 				case *ast.Ident:
 					callee = info.Uses[fn]
+				case *ast.IndexExpr: // an instantiated generic function
+					if id, ok := fn.X.(*ast.SelectorExpr); ok {
+						callee = info.Uses[id.Sel]
+					} else if id, ok := fn.X.(*ast.Ident); ok {
+						callee = info.Uses[id]
+					}
 				}
-				fn, ok := callee.(*types.Func)
-				if !ok || fn.Pkg() == nil || !strings.HasPrefix(fn.Pkg().Path(), "github.com/marcelocantos/jago/") ||
-					fn.Pkg().Path() == appjarPath || fn.Pkg().Path() == bp.ImportPath ||
-					fn.Pkg().Path() == "github.com/marcelocantos/jago/internal/spring" {
+				if _, ok := callee.(*types.Builtin); ok {
 					break
 				}
+				name := "a function value"
+				if fn, ok := callee.(*types.Func); ok && fn.Pkg() != nil {
+					if p := fn.Pkg().Path(); p == appjarPath || p == bp.ImportPath || p == "github.com/marcelocantos/jago/internal/spring" {
+						break
+					}
+					name = fn.Pkg().Path() + "." + fn.Name()
+					if recv := fn.Type().(*types.Signature).Recv(); recv != nil {
+						name = fn.Pkg().Path() + "." + strings.TrimPrefix(types.TypeString(recv.Type(), func(*types.Package) string { return "" }), "*") + "." + fn.Name()
+					}
+				}
 				for _, arg := range x.Args {
-					if tv, ok := info.Types[arg]; ok && archiveType(tv.Type) {
-						name := fn.Pkg().Path() + "." + fn.Name()
+					if holds(info.TypeOf(arg)) {
 						if !archiveHandoffs[name] {
 							report(x.Pos(), "hands the archive to "+name+", which is not in archiveHandoffs: read it, then list it")
 						}
 						break
+					}
+				}
+			case *ast.AssignStmt:
+				if x.Tok == token.ASSIGN && len(x.Lhs) == len(x.Rhs) {
+					for i, r := range x.Rhs {
+						if isInterface(info.TypeOf(x.Lhs[i])) && holds(info.TypeOf(r)) {
+							report(r.Pos(), "stores the archive in an interface, which can be handed anywhere")
+						}
+					}
+				}
+			case *ast.ValueSpec:
+				if x.Type != nil && isInterface(info.TypeOf(x.Type)) {
+					for _, v := range x.Values {
+						if holds(info.TypeOf(v)) {
+							report(v.Pos(), "stores the archive in an interface, which can be handed anywhere")
+						}
+					}
+				}
+			case *ast.SendStmt:
+				if ch, ok := info.TypeOf(x.Chan).Underlying().(*types.Chan); ok && isInterface(ch.Elem()) && holds(info.TypeOf(x.Value)) {
+					report(x.Value.Pos(), "sends the archive as an interface, which can be handed anywhere")
+				}
+			case *ast.CompositeLit:
+				var elem func(i int, e ast.Expr) types.Type
+				switch u := info.TypeOf(x).Underlying().(type) {
+				case *types.Slice:
+					elem = func(int, ast.Expr) types.Type { return u.Elem() }
+				case *types.Array:
+					elem = func(int, ast.Expr) types.Type { return u.Elem() }
+				case *types.Map:
+					elem = func(int, ast.Expr) types.Type { return u.Elem() }
+				case *types.Struct:
+					elem = func(i int, e ast.Expr) types.Type {
+						if kv, ok := e.(*ast.KeyValueExpr); ok {
+							if id, ok := kv.Key.(*ast.Ident); ok {
+								if o := info.Uses[id]; o != nil {
+									return o.Type()
+								}
+							}
+							return nil
+						}
+						if i < u.NumFields() {
+							return u.Field(i).Type()
+						}
+						return nil
+					}
+				}
+				if elem != nil {
+					for i, e := range x.Elts {
+						v := e
+						if kv, ok := e.(*ast.KeyValueExpr); ok {
+							v = kv.Value
+						}
+						if isInterface(elem(i, e)) && holds(info.TypeOf(v)) {
+							report(v.Pos(), "stores the archive in an interface, which can be handed anywhere")
+						}
+					}
+				}
+			case *ast.ReturnStmt:
+				var sig *types.Signature
+				for i := len(stack) - 2; i >= 0 && sig == nil; i-- {
+					switch fn := stack[i].(type) {
+					case *ast.FuncDecl:
+						if o, ok := info.Defs[fn.Name].(*types.Func); ok {
+							sig = o.Type().(*types.Signature)
+						}
+					case *ast.FuncLit:
+						sig, _ = info.TypeOf(fn).(*types.Signature)
+					}
+				}
+				if sig != nil && sig.Results().Len() == len(x.Results) {
+					for i, r := range x.Results {
+						if isInterface(sig.Results().At(i).Type()) && holds(info.TypeOf(r)) {
+							report(r.Pos(), "returns the archive as an interface, which can be handed anywhere")
+						}
 					}
 				}
 			case *ast.BasicLit:

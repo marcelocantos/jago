@@ -27,6 +27,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -35,6 +36,9 @@ import (
 const (
 	// Label marks every container this harness starts.
 	Label = "jago-jdbc"
+	// OwnerLabel carries the pid of the process that started the
+	// container, so a later start can tell it was abandoned.
+	OwnerLabel = "jago-jdbc.owner-pid"
 	// Image is the PostgreSQL the fixtures are recorded against.
 	Image = "postgres:16"
 	// Zone is the default time zone of the JVM that recorded the
@@ -92,7 +96,12 @@ func StartPostgres(ctx context.Context) (*Postgres, error) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		return nil, fmt.Errorf("jdbctest: docker is required: %w", err)
 	}
-	run := []string{"run", "-d", "--rm", "--label", Label}
+	// A run killed before Close (a test timeout, a cancelled job) leaves
+	// its container running; --rm only acts when the container stops.
+	// Every container carries its owner's pid, and each start removes
+	// the containers whose owner has gone.
+	sweepStale(ctx)
+	run := []string{"run", "-d", "--rm", "--label", Label, "--label", OwnerLabel + "=" + strconv.Itoa(os.Getpid())}
 	for _, l := range ExtraLabels {
 		run = append(run, "--label", l)
 	}
@@ -341,3 +350,36 @@ func (p *Peer) Query(ctx context.Context, sql string) ([]string, error) {
 
 // Close closes the peer connection.
 func (p *Peer) Close() { p.conn.Close(context.Background()) }
+
+// sweepStale removes containers this harness started whose owning
+// process no longer exists. Containers without an owner label (started
+// by an older harness) are left alone, as are those whose owner lives.
+func sweepStale(ctx context.Context) {
+	out, err := exec.CommandContext(ctx, "docker", "ps", "-a", "--filter", "label="+Label,
+		"--format", `{{.ID}} {{.Label "`+OwnerLabel+`"}}`).Output()
+	if err != nil {
+		return
+	}
+	var dead []string
+	for _, line := range strings.Split(string(out), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 2 {
+			continue
+		}
+		if pid, err := strconv.Atoi(f[1]); err == nil && !processAlive(pid) {
+			dead = append(dead, f[0])
+		}
+	}
+	if len(dead) > 0 {
+		exec.CommandContext(ctx, "docker", append([]string{"rm", "-f", "-v"}, dead...)...).Run()
+	}
+}
+
+func processAlive(pid int) bool {
+	proc, err := os.FindProcess(pid)
+	if err != nil {
+		return false
+	}
+	err = proc.Signal(syscall.Signal(0))
+	return err == nil || errors.Is(err, syscall.EPERM)
+}

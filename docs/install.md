@@ -102,8 +102,10 @@ esac
 
 `docs/try/petclinic.txt` and `docs/try/fact.txt` (and the JSON beside
 them) are the reports for the Spring PetClinic jar and the HMCTS FACT
-jar. The `input` line is the path you passed, and `revision` is the
-commit you built. The operation lines, the blocker lines, and the
+jar, run with an empty `--config-dir`. The `input` line is the path you
+passed, `revision` is the commit you built, and the `reference
+configuration` line names your temporary directory; the recipe drops
+all three. The operation lines, the blocker lines, and the
 totals match the reference:
 
 ```sh
@@ -112,8 +114,8 @@ totals match the reference:
   reports=$(mktemp -d)
   trap 'rm -r "$reports"' EXIT
   ./jago try --config-dir "$(mktemp -d)" /path/to/spring-petclinic.jar > "$reports/actual"
-  sed '/^input:/d; /^revision:/d; /^tool:/d' petclinic.txt > "$reports/reference"
-  sed '/^input:/d; /^revision:/d; /^tool:/d' "$reports/actual" > "$reports/normalized"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' petclinic.txt > "$reports/reference"
+  sed '/^input:/d; /^revision:/d; /^tool:/d; /^reference configuration:/d' "$reports/actual" > "$reports/normalized"
   diff -u "$reports/reference" "$reports/normalized"
 )
 ```

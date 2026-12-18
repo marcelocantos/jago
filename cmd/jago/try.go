@@ -69,7 +69,12 @@ func runTry(args []string) error {
 	opt := tryOptions{Path: fs.Arg(0), Build: *build}
 	if *refDir != "" || len(refArgs) != 0 || len(refEnv) != 0 || len(refSys) != 0 {
 		if *refDir == "" {
+			dirGiven := false
+			fs.Visit(func(f *flag.Flag) { dirGiven = dirGiven || f.Name == "config-dir" })
 			fs.Usage()
+			if dirGiven {
+				return fmt.Errorf("try: --config-dir is empty: give the directory the application starts in, where Spring reads ./application.* and ./config/ (an empty directory if it reads no files outside the jar)")
+			}
 			return fmt.Errorf("try: --config-arg, --config-env and --config-sysprop also need --config-dir, the directory the application starts in, where Spring reads ./application.* and ./config/ (give an empty directory if it reads no files outside the jar)")
 		}
 		opt.Reference = &spring.ReferenceConfig{Args: refArgs, Environ: refEnv, SystemProperties: refSys, Dir: *refDir}

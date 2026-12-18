@@ -113,6 +113,9 @@ func TestTryReferenceSystemProperties(t *testing.T) {
 	if err := runTry([]string{"--config-env", "A=B", "app.jar"}); err == nil || !strings.Contains(err.Error(), "--config-dir") {
 		t.Fatalf("--config-env without --config-dir must be refused, naming --config-dir; got %v", err)
 	}
+	if err := runTry([]string{"--config-dir", "", "--config-env", "A=B", "app.jar"}); err == nil || !strings.Contains(err.Error(), "--config-dir is empty") {
+		t.Fatalf("an empty --config-dir must be named as empty, not as missing; got %v", err)
+	}
 	fixture := newSpringFixture(t)
 	jar := fixture.jar(t, "example.App", map[string]string{
 		"example/App.java": "package example;\n@org.springframework.boot.autoconfigure.SpringBootApplication public class App {" + bootDumpMain + "}",

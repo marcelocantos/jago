@@ -436,10 +436,10 @@ func (b *universeBuilder) importTarget(target, importer string, importerClass *c
 	}
 	if p.ImportsFromResource != "" {
 		var lines []byte
-		for _, f := range b.ix.App.LibMeta[p.ImportsFromResource] {
+		for _, f := range libMetaFiles(b.ix.App, p.ImportsFromResource) {
 			lines = append(append(lines, f.Data...), '\n')
 		}
-		if data, ok := b.ix.App.Resources[p.ImportsFromResource]; ok {
+		if data, ok := resourceData(b.ix.App, p.ImportsFromResource); ok {
 			lines = append(lines, data...)
 		}
 		for _, line := range strings.Split(string(lines), "\n") {
@@ -1053,8 +1053,7 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 			ok := true
 			for _, r := range at.Strings("resources") {
 				r = strings.TrimPrefix(strings.TrimPrefix(r, "classpath:"), "/")
-				_, inApp := ix.App.Resources[r]
-				ok = ok && (inApp || ix.App.LibResources[r])
+				ok = ok && hasResource(ix.App, r)
 			}
 			out = append(out, wiring.Guard{Kind: wiring.Folded, Value: ok, Why: short + " " + strings.Join(at.Strings("resources"), ", ")})
 		case condPkg + "ConditionalOnJava":
@@ -1113,13 +1112,11 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 	for _, g := range out {
 		if g.Kind == wiring.Custom && g.Class == onJndiCondition {
 			// JNDI is available to a JVM only through a provider named
-			// by a jndi.properties resource or a JVM system property
-			// (javax.naming.InitialContext). The class path is fixed,
-			// and a JVM system property is not configuration the
-			// application is given (DECISIONS.md G27).
-			_, inApp := b.ix.App.Resources["jndi.properties"]        // config:ok: JNDI provider presence (G27), not a Spring property
-			if !inApp && !b.ix.App.LibResources["jndi.properties"] { // config:ok
-				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": no JNDI provider (no jndi.properties on the class path; JVM system properties are not part of the configuration)"})
+			// by a jndi.properties resource or the
+			// java.naming.factory.initial system property
+			// (javax.naming.InitialContext); jndiProvider decides it.
+			if absent, why := b.ix.jndiProvider(); absent {
+				expanded = append(expanded, wiring.Guard{Kind: wiring.Folded, Value: false, Why: g.Why + ": " + why})
 				continue
 			}
 		}

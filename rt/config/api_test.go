@@ -179,3 +179,25 @@ func TestBindListFirstSource(t *testing.T) {
 		t.Fatalf("BindList(q) = %v, %v, %v; want unset", list, ok, err)
 	}
 }
+
+// ResolvePlaceholders resolves nested defaults as a request mapping's
+// ${server.error.path:${error.path:/error}} is resolved.
+func TestResolvePlaceholders(t *testing.T) {
+	const mapping = "/${server.error.path:${error.path:/error}}"
+	for _, tc := range []struct {
+		files map[string]string
+		want  string
+	}{
+		{nil, "//error"},
+		{map[string]string{"application.properties": "error.path=/legacy\n"}, "//legacy"},
+		{map[string]string{"application.properties": "error.path=/legacy\nserver.error.path=/oops\n"}, "//oops"},
+	} {
+		env := loadMap(t, tc.files, nil)
+		if got, err := env.ResolvePlaceholders(mapping); err != nil || got != tc.want {
+			t.Errorf("%v: %q, %v; want %q", tc.files, got, err, tc.want)
+		}
+	}
+	if _, err := loadMap(t, nil, nil).ResolvePlaceholders("${nope}"); err == nil {
+		t.Error("an unresolvable placeholder resolved")
+	}
+}

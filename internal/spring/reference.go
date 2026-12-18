@@ -313,12 +313,64 @@ func packagedKeys(data []byte, yaml bool) ([]string, error) {
 	return keys, nil
 }
 
-// configurationKeys is packagedKeys for a resource named as Boot names
-// its configuration files; ok is false for any other resource.
-func configurationKeys(name string, data []byte) (keys []string, ok bool, err error) {
-	if !appjar.IsBootConfiguration(name) {
-		return nil, false, nil
+// eachPackagedConfiguration calls f with the keys, never the values, of
+// every Boot configuration file the application and its dependencies
+// package, labelled by where it is. It is for refusing: a packaged key
+// can only say that outside the reference something may be set.
+func (ix *Index) eachPackagedConfiguration(f func(label string, keys []string, err error)) {
+	for name, data := range ix.App.Resources {
+		if appjar.IsBootConfiguration(name) {
+			keys, err := packagedKeys(data, path.Ext(name) != ".properties")
+			f(name, keys, err)
+		}
 	}
-	keys, err = packagedKeys(data, path.Ext(name) != ".properties")
-	return keys, true, err
+	for name, files := range ix.App.LibMeta {
+		if !appjar.IsBootConfiguration(name) {
+			continue
+		}
+		for _, file := range files {
+			keys, err := packagedKeys(file.Data, path.Ext(name) != ".properties")
+			f(file.Jar+"!"+name, keys, err)
+		}
+	}
 }
+
+// ResolvePlaceholders decides text with its ${key} and ${key:default}
+// placeholders resolved against the reference configuration, as Spring
+// resolves a request mapping. Value is the resolved text.
+func (ix *Index) ResolvePlaceholders(text string) PropertyDecision {
+	env, why := ix.referenceEnvironment()
+	if env == nil {
+		if why == "" {
+			why = "no reference configuration was given"
+		}
+		return PropertyDecision{Why: strconv.Quote(text) + ": " + why}
+	}
+	out, err := env.ResolvePlaceholders(text)
+	if err != nil {
+		return PropertyDecision{Why: strconv.Quote(text) + " in the reference configuration: " + err.Error()}
+	}
+	return PropertyDecision{Decided: true, Set: true, Value: out}
+}
+
+// jndiProvider says whether a JNDI provider may be present. Java reads
+// one from a jndi.properties resource or the java.naming.factory.initial
+// system property. With a reference configuration the property is
+// decided through it (any source that sets it counts, to be safe), so
+// absent is true only when neither can supply a provider. Without one
+// the build universe keeps DECISIONS.md G27: the class path is fixed and
+// a system property is outside the build's configuration.
+func (ix *Index) jndiProvider() (absent bool, why string) {
+	if hasResource(ix.App, "jndi.properties") { // config:ok: a JNDI resource, not a Spring property file
+		return false, ""
+	}
+	if ix.Reference == nil {
+		return true, "no JNDI provider (no jndi.properties on the class path; G27 leaves a java.naming.factory.initial system property outside the build's configuration)"
+	}
+	if d := ix.Property(jndiFactory); d.Decided && !d.Set {
+		return true, "no JNDI provider (no jndi.properties on the class path, and the reference configuration sets no " + jndiFactory + ")"
+	}
+	return false, ""
+}
+
+const jndiFactory = "java.naming.factory.initial"

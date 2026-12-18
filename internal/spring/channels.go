@@ -152,16 +152,15 @@ func defaultBootMain(start string, m *classfile.Member) bool {
 // provider from that library. Artifact filenames alone grant no proof.
 func (c *registrationChannels) classpathMetadata() []string {
 	var gaps []string
-	for name, data := range c.ix.App.Resources {
-		if !registrationResource(name) || strings.TrimSpace(string(data)) == "" {
-			continue
+	eachResource(c.ix.App, func(name string, data []byte) {
+		if registrationResource(name) && strings.TrimSpace(string(data)) != "" {
+			gaps = append(gaps, name+": application registration metadata needs Spring evidence")
 		}
-		gaps = append(gaps, name+": application registration metadata needs Spring evidence")
-	}
+	})
 	war := strings.HasSuffix(c.launcher, ".WarLauncher")
-	for name, files := range c.ix.App.LibMeta {
+	eachLibMeta(c.ix.App, func(name string, files []appjar.LibFile) {
 		if !registrationResource(name) || strings.HasSuffix(name, ".xml") && !war {
-			continue
+			return
 		}
 		for _, file := range files {
 			if strings.TrimSpace(string(file.Data)) == "" {
@@ -184,7 +183,7 @@ func (c *registrationChannels) classpathMetadata() []string {
 				}
 			}
 		}
-	}
+	})
 	return gaps
 }
 
@@ -349,14 +348,9 @@ func (c *registrationChannels) routingProperties() []string {
 	for _, name := range duplicatePackagedConfiguration(c.ix.App) {
 		gaps = append(gaps, name+": duplicate packaged configuration resource")
 	}
-	for name, data := range c.ix.App.Resources {
-		gaps = append(gaps, c.checkRoutingProperties(name, name, data)...)
-	}
-	for name, files := range c.ix.App.LibMeta {
-		for _, f := range files {
-			gaps = append(gaps, c.checkRoutingProperties(name, f.Jar+"!"+name, f.Data)...)
-		}
-	}
+	c.ix.eachPackagedConfiguration(func(label string, keys []string, err error) {
+		gaps = append(gaps, c.checkRoutingProperties(label, keys, err)...)
+	})
 	return append(gaps, c.routingReference()...)
 }
 
@@ -406,11 +400,7 @@ func (c *registrationChannels) routingReference() []string {
 	return gaps
 }
 
-func (c *registrationChannels) checkRoutingProperties(name, label string, data []byte) []string {
-	keys, ok, err := configurationKeys(name, data)
-	if !ok {
-		return nil
-	}
+func (c *registrationChannels) checkRoutingProperties(label string, keys []string, err error) []string {
 	if err != nil {
 		return []string{label + ": " + err.Error()}
 	}

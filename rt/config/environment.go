@@ -547,6 +547,24 @@ func (e *Environment) BindList(name string) (list []string, ok bool, err error) 
 	return v.([]string), true, nil
 }
 
+// ResolvePlaceholders is Environment.resolveRequiredPlaceholders: every
+// ${key} and ${key:default} in text replaced from the environment. A
+// placeholder with no value and no default is a *PlaceholderError.
+func (e *Environment) ResolvePlaceholders(text string) (string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	p := e.ps
+	r := &placeholderResolver{cache: p.lookupCache, lookup: func(k string) (string, bool, error) {
+		v, ok := p.findPropertyValue(k)
+		if !ok {
+			return "", false, nil
+		}
+		s, err := v.use()
+		return s, err == nil, err
+	}}
+	return r.resolve(text, nil)
+}
+
 // Sub is Bind for a prefix that can be bound; it panics when Bind fails,
 // as Boot throws a BindException.
 func (e *Environment) Sub(prefix string) map[string]string {

@@ -415,8 +415,8 @@ func (ix *Index) checkPropertySource(ann *classfile.Annotation) string {
 			strings.HasPrefix(name, "../") || strings.ContainsAny(name, "$#{}*?\\:") {
 			return "uses an unsupported resource " + location
 		}
-		data, appFile := ix.App.Resources[name]
-		libraries := ix.App.LibMeta[name]
+		data, appFile := resourceData(ix.App, name)
+		libraries := libMetaFiles(ix.App, name)
 		switch {
 		case appFile && len(libraries) == 0:
 		case !appFile && len(libraries) == 1:
@@ -424,7 +424,7 @@ func (ix *Index) checkPropertySource(ann *classfile.Annotation) string {
 		default:
 			return "resource is missing or ambiguous: " + location
 		}
-		if slices.Contains(ix.App.DuplicateConfiguration, name) {
+		if duplicatedResource(ix.App, name) {
 			return "resource has duplicate application entries: " + location
 		}
 		keys, err := packagedKeys(data, false)

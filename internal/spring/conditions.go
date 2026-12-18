@@ -206,9 +206,9 @@ type conditionFacts struct {
 func (ix *Index) conditionFacts() *conditionFacts {
 	ix.conditionFactsOnce.Do(func() {
 		f := &conditionFacts{sourced: ix.declaresPropertySource()}
-		switch {
-		case len(ix.App.DuplicateConfiguration) != 0:
-			f.notModelled = ix.App.DuplicateConfiguration[0] + " is packaged more than once"
+		switch dup := duplicatedResources(ix.App); {
+		case len(dup) != 0:
+			f.notModelled = dup[0] + " is packaged more than once"
 		default:
 			f.notModelled = ix.environmentContributors()
 		}
@@ -293,11 +293,13 @@ func (ix *Index) evaluateProperty(g wiring.Guard, class string) (state propState
 				return propFalse, key + " is not set", nil
 			}
 		case g.HavingValue == "":
+			// A reason names the key, never the value the reference
+			// configuration gives it.
 			if strings.EqualFold(d.Value, "false") {
-				return propFalse, key + " is " + d.Value, nil
+				return propFalse, key + " is false", nil
 			}
 		case !strings.EqualFold(d.Value, g.HavingValue):
-			return propFalse, key + " is " + d.Value + ", not " + g.HavingValue, nil
+			return propFalse, key + " is not " + g.HavingValue, nil
 		}
 	}
 	return state, why, outside

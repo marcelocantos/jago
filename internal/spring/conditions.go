@@ -52,7 +52,7 @@ func (ix *Index) ClassCondition(class string) ClassCondition {
 	if issue := ix.App.ClassIssue(class); issue != "" {
 		return ClassCondition{Outcome: ConditionUnknown, Why: "the class has no single definition: " + issue}
 	}
-	out := ix.conditionOutcome(e.Class.Annotations, class)
+	out := ix.conditionOutcome(e.Class.Annotations, class, true)
 	if out.Outcome == ConditionInactive {
 		return out
 	}
@@ -93,7 +93,23 @@ func (ix *Index) ConditionText(anns []*classfile.Annotation) string {
 	return strings.Join(parts, ", ")
 }
 
-func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) ClassCondition {
+// InactiveByOwnCondition reports whether the class's own conditions are
+// decided false: the one outcome that says Spring skips it. It records
+// nothing for the run's configuration gap, so a caller that only needs to
+// know whether a class is skipped (a provider, which is not an operation)
+// does not add the properties it reads to that gap.
+func (ix *Index) InactiveByOwnCondition(class string) bool {
+	e := ix.App.Classes[class]
+	if e == nil || e.Class == nil || ix.App.ClassIssue(class) != "" {
+		return false
+	}
+	return ix.conditionOutcome(e.Class.Annotations, class, false).Outcome == ConditionInactive
+}
+
+// conditionOutcome decides the conditions on anns. With note set, the
+// properties left undecided for want of a reference configuration are
+// recorded for the run's configuration gap.
+func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string, note bool) ClassCondition {
 	b := &universeBuilder{ix: ix, u: &Universe{Gates: map[string]*wiring.Gate{}}}
 	guards := b.conditions(anns, class, "")
 	if len(guards) == 0 {
@@ -152,7 +168,9 @@ func (ix *Index) conditionOutcome(anns []*classfile.Annotation, class string) Cl
 	case inactive != "":
 		return ClassCondition{Outcome: ConditionInactive, Why: inactive}
 	case len(unknown) != 0 || len(pending) != 0:
-		ix.noteOutsideCondition(pending, class)
+		if note {
+			ix.noteOutsideCondition(pending, class)
+		}
 		return ClassCondition{Outcome: ConditionUnknown, Why: strings.Join(unknown, ", "), Outside: dedupe(pending)}
 	}
 	return ClassCondition{}

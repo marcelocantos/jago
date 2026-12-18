@@ -281,7 +281,7 @@ func (c *registrationChannels) registers(resource, key, class string) bool {
 	if resource == springFactories && key == enableAutoConfiguration && !c.factoriesAutoConfigurationRead() {
 		return false
 	}
-	return !conditionGatedRegistration(resource, key) || c.ix.ClassCondition(class).Outcome != ConditionInactive
+	return !conditionGatedRegistration(resource, key) || !c.ix.InactiveByOwnCondition(class)
 }
 
 const enableAutoConfiguration = "org.springframework.boot.autoconfigure.EnableAutoConfiguration"

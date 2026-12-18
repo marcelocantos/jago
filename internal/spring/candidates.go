@@ -1206,6 +1206,14 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 				g.Why += " (" + why + ")"
 			}
 		}
+		// @ConditionalOnExpression over configuration alone is
+		// evaluated in Go (wiring.ParseExpression); any other
+		// expression keeps Boot's class and stays opaque.
+		if g.Kind == wiring.Custom && g.Class == onExpressionCondition {
+			if _, err := wiring.ParseExpression(g.Attrs["value"]); err == nil {
+				g.Class = wiring.ExpressionCondition
+			}
+		}
 		if g.Kind == wiring.Custom {
 			if gs, ns, ok := b.nested(g.Class, source, beanType, 0); ok {
 				for _, n := range ns {
@@ -1227,10 +1235,11 @@ func (b *universeBuilder) conditions(anns []*classfile.Annotation, source, beanT
 }
 
 const (
-	onJndiCondition = "org/springframework/boot/autoconfigure/condition/OnJndiCondition"
-	nestedAll       = "org/springframework/boot/autoconfigure/condition/AllNestedConditions"
-	nestedAny       = "org/springframework/boot/autoconfigure/condition/AnyNestedCondition"
-	nestedNone      = "org/springframework/boot/autoconfigure/condition/NoneNestedConditions"
+	onJndiCondition       = "org/springframework/boot/autoconfigure/condition/OnJndiCondition"
+	onExpressionCondition = "org/springframework/boot/autoconfigure/condition/OnExpressionCondition"
+	nestedAll             = "org/springframework/boot/autoconfigure/condition/AllNestedConditions"
+	nestedAny             = "org/springframework/boot/autoconfigure/condition/AnyNestedCondition"
+	nestedNone            = "org/springframework/boot/autoconfigure/condition/NoneNestedConditions"
 )
 
 // nested turns a condition class extending one of Boot's nested

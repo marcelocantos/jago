@@ -24,5 +24,15 @@ func Builtin() map[string]CustomCondition {
 			}
 			return true, nil
 		},
+		// @ConditionalOnExpression over configuration alone
+		// (ParseExpression); the planner gives a guard this class
+		// only when its expression parses.
+		ExpressionCondition: func(ctx *Context, g *Guard) (bool, error) {
+			e, err := ParseExpression(g.Attrs["value"])
+			if err != nil {
+				return false, err
+			}
+			return e.Eval(ctx.Env)
+		},
 	}
 }

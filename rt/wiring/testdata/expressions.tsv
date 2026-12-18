@@ -1,0 +1,31 @@
+starter-unset	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	-
+starter-target	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.connection.target=localhost:7233
+starter-empty-target	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.connection.target=
+starter-test-server	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=true
+starter-test-server-upper	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=TRUE
+starter-test-server-false	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=false
+starter-test-server-padded	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled= true 
+starter-test-server-yes	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=yes
+starter-test-server-null	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=null
+starter-test-server-one	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.test-server.enabled=1
+starter-target-doubled-quote	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.connection.target=a''b
+starter-target-quote	${spring.temporal.test-server.enabled:false} || '${spring.temporal.connection.target:}'.length() > 0	spring.temporal.connection.target=a'b
+bool-null-alone	${x}	x=null
+bool-null-not	!${x}	x=null
+bool-missing	${x}	-
+bool-default-true	${x:true}	-
+not	!${x:false}	-
+and	${x:true} && ${y:false}	-
+and-both	${x:true} && ${y:false}	y=true
+or-precedence	${x:true} || ${y:false} && ${z:false}	-
+parens	(${x:true} || ${y:false}) && ${z:false}	-
+spel-wrapped	#{${x:false}}	x=true
+length-missing	'${x}'.length() > 0	-
+length-missing-gt	'${x}'.length() > 4	-
+length-ge	'${x:}'.length() >= 3	x=abc
+length-lt	'${x:}'.length() < 3	x=abc
+length-eq	'${x:}'.length() == 3	x=abc
+length-ne	'${x:}'.length() != 3	x=abc
+length-le	'${x:}'.length() <= 2	x=abc
+length-utf16	'${x:}'.length() == 2	x=😀
+length-default	'${x:abc}'.length() == 3	-

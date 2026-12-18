@@ -1,0 +1,31 @@
+starter-unset	false
+starter-target	true
+starter-empty-target	false
+starter-test-server	true
+starter-test-server-upper	true
+starter-test-server-false	false
+starter-test-server-padded	true
+starter-test-server-yes	error org.springframework.beans.factory.BeanExpressionException
+starter-test-server-null	error org.springframework.beans.factory.BeanExpressionException
+starter-test-server-one	error org.springframework.beans.factory.BeanExpressionException
+starter-target-doubled-quote	true
+starter-target-quote	error org.springframework.beans.factory.BeanExpressionException
+bool-null-alone	false
+bool-null-not	error org.springframework.beans.factory.BeanExpressionException
+bool-missing	error org.springframework.beans.factory.BeanExpressionException
+bool-default-true	true
+not	true
+and	false
+and-both	true
+or-precedence	true
+parens	false
+spel-wrapped	true
+length-missing	true
+length-missing-gt	false
+length-ge	true
+length-lt	false
+length-eq	true
+length-ne	false
+length-le	false
+length-utf16	true
+length-default	true

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -27,8 +28,11 @@ const (
 )
 
 type node struct {
-	kind nodeKind
-	text string // nText, nOther: the source text
+	kind   nodeKind
+	text   string       // nText, nOther: the source text
+	inline []inlinePart // nText with [[...]] in it; nil otherwise
+
+	unmatched bool // nOther: a close tag that closes nothing
 
 	// nElem
 	tpl       *template
@@ -147,11 +151,18 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 				return nil, p.errorf("unterminated close tag")
 			}
 			name := strings.TrimSpace(rest[2:end])
-			if len(stack) == 1 || top().name != name {
+			switch {
+			case len(stack) > 1 && top().name == name:
+				top().closeRaw = p.advance(end + 1)
+				stack = stack[:len(stack)-1]
+			case slices.ContainsFunc(stack[1:], func(n *node) bool { return strings.EqualFold(n.name, name) }):
 				return nil, p.errorf("close tag </%s> does not match the open element: unbalanced markup is not supported", name)
+			default:
+				// A close tag that closes nothing is written as it
+				// stands.
+				add(nOther, p.advance(end+1))
+				top().children[len(top().children)-1].unmatched = true
 			}
-			top().closeRaw = p.advance(end + 1)
-			stack = stack[:len(stack)-1]
 		case rest[0] == '<' && len(rest) > 1 && isNameStart(rest[1]):
 			n, err := p.openTag()
 			if err != nil {
@@ -181,11 +192,10 @@ func parseTemplate(tpl *template, src string) ([]*node, error) {
 			for end < len(rest) && !markupAt(rest[end:]) {
 				end++
 			}
-			text := p.advance(end)
-			if inlined(text) {
-				return nil, p.errorf("inlined expression [[...]] is not supported")
-			}
-			add(nText, text)
+			line := p.line
+			add(nText, p.advance(end))
+			t := top().children[len(top().children)-1]
+			t.tpl, t.line = tpl, line
 		}
 	}
 	if len(stack) != 1 {

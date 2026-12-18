@@ -27,15 +27,31 @@ plain text) fails the rendering, again writing nothing.
   `th:block`.
 - `th:text` (escaped), `th:if`, `th:unless`, `th:switch` and
   `th:case` (including `*`), `th:with`, `th:remove="all"`,
-  `th:href`, `th:src`, `th:class`, `th:title`. They apply in
-  Thymeleaf's precedence order, and a rewritten attribute keeps its
-  "=" spacing and quotes.
-- Expressions: `${name}`, `#{key}`, `@{path}`, string and integer
+  `th:href`, `th:src`, `th:action`, `th:value`, `th:class`,
+  `th:title`, `th:for`, `th:min`. They apply in Thymeleaf's
+  precedence order, and a rewritten attribute keeps its "=" spacing
+  and quotes. A minimized element given a body is written as a pair of
+  tags.
+- `th:each` over a list or null, with one variable, repeating the
+  whitespace before the element where Thymeleaf does.
+- Forms: `th:object="${name}"`, `*{...}`, `th:field` on a text, date or
+  hidden `<input>` and on a single `<select>` with its options, and
+  `th:errors`, as thymeleaf-spring6 and Spring's `BindStatus` do them:
+  Spring's own HTML escaping for a field's value (`Zo&euml;`), a
+  `@DateTimeFormat` pattern of yyyy, MM, dd and separators, the
+  rejected value of a field in error, and messages resolved from the
+  error codes.
+- Expressions: `${...}`, `#{key}`, `@{path}`, string and integer
   literals, tokens, `+`, `==`, `!=`, `!`, `? :`, parentheses. Inside
   `${...}` they follow SpEL (no conversion between text and numbers;
-  `!` and `? :` take booleans only), outside it Thymeleaf's own rules.
-- Preprocessing (`__${...}__`) inside a link only, and only for values
-  that are plain text.
+  `!` and `? :` take booleans only), with property access (`a.b`,
+  `a?.b`, `a['b']`), `-` and the order comparisons on integers, and
+  `#fields.hasErrors`, `#fields.hasAnyErrors`, `#fields.allErrors`,
+  `#temporals.format`, `#numbers.sequence` (ascending) and
+  `#strings.listJoin`. Outside it they follow Thymeleaf's own rules.
+- `[[...]]` in text, escaped.
+- Preprocessing (`__${...}__`) inside a link, for values that are
+  plain text, and as the field name of a `*{...}`.
 - Character references in `th:` values, those ending in `;`.
 - Messages: UTF-8 `.properties` bundles, looked up in the order of
   Java's `ResourceBundle` (scripts and the Chinese regions included)
@@ -44,23 +60,41 @@ plain text) fails the rendering, again writing nothing.
 - Links: context-relative and page-relative; the request's `EncodeURL`
   is applied.
 
+## The model
+
+nil, `string`, `bool`, integers, `LocalDate`, `[]any` (any Java
+collection) and `Object` (any other Java object: properties and
+`toString`; `DateProperties` and `Printed` add a `@DateTimeFormat`
+pattern and a `Formatter`'s text). A form's errors sit under
+`BindingResultPrefix + name`, as a `*BindingResult` or any `Errors`.
+
 ## Not implemented (each is a refusal, not a guess)
 
-`th:each`, `th:object` and `*{...}`, `th:field`, `th:errors`,
-`th:value`, `th:for`, `th:min`, `th:action`, `th:utext`, `th:attr`,
-`data-th-*`, and any `th:` name not written in lower case; inlined
-`[[...]]` in text, comments and scripts; property, index and method
-access in `${...}`; the expression objects (`#fields`, `#temporals`,
-`#numbers`, `#strings`); comparison and arithmetic other than `+`; the
-no-op token `_`; `null` or a boolean beside `+` outside `${...}`;
-message parameters and quoted keys; link parameters and absolute
-links; a body written into a minimized or void element; unbalanced
-markup; a repeated attribute; recursive fragments; other values of
-`th:remove`; Norwegian locales.
+`th:utext`, `th:attr`, `data-th-*`, other `th:` attributes, and any
+`th:` name not written in lower case; `th:each` with a status variable
+(declared or `...Stat`), on a fragment's own element or with
+`th:insert`; `th:field` on a checkbox, radio, password, number, range
+or other input type, on a textarea or a multiple select, beside
+`th:value`, or for an object held in a template variable; `[(...)]`,
+and inlining in comments and scripts; index and method access;
+other expression objects; `*`, `/`, `%`; comparisons and `-` outside
+`${...}`; the no-op token `_`; `null` or a boolean beside `+` outside
+`${...}`; message parameters and quoted keys; link parameters and
+absolute links; a body written into a void element, or a fragment into
+a minimized one; unbalanced markup; a repeated attribute; recursive
+fragments; other values of `th:remove`; dates without a pattern;
+`MessageFormat` syntax in a message with arguments; Norwegian locales.
 
 Outside this package, and supplied by the caller through
 `RequestContext`: locale resolution, session id rewriting, and
 Spring's resource URL versions.
+
+## The parser check
+
+`CheckEvents(name, events)` compares this package's reading of a
+template with the events of Thymeleaf's own parser; a template read
+differently is refused from then on. All 12 of PetClinic's agree.
+`jago build` does not call it yet: the build has no view stage.
 
 ## Evidence
 
@@ -69,28 +103,32 @@ Measured, against Spring PetClinic at corpus revision 1a87d298 (Boot
 [testdata/petclinic/README.md](testdata/petclinic/README.md) and
 [testdata/edge/README.md](testdata/edge/README.md).
 
-- `TestPetClinicPagesMatchTheJVM`: 69 recorded responses, rendered and
-  compared byte for byte, all equal: 23 of the welcome page (200), 23
-  of the error page after an exception (500) and 23 for a missing page
-  (404), each with no session and, per language (ten and an unknown
-  one), a new and an established one. The test names every case. It
-  supplies the URL encoder (webjar versions and the session id from
-  the recording's `Set-Cookie`); that behaviour belongs to the web
-  pack and is not proven here.
+- `TestRecordedViewsMatchTheJVM`: 108 pages of all 9 views rendered
+  from the models the JVM gave them (36 requests, in en, de and fa),
+  byte for byte, all equal: paged lists, owners with pets and visits,
+  and each form empty, filled and with errors. The test pins the count
+  per view.
+- `TestPetClinicPagesMatchTheJVM`: 69 recorded responses of the
+  welcome and error pages, per language (ten and an unknown one), with
+  a new and an established session, and with none. The test names
+  every case. In both tests the test supplies the URL encoder (webjar
+  versions and the session id from the recording's `Set-Cookie`); that
+  behaviour belongs to the web pack and is not proven here.
 - `TestEdgeCasesMatchTheJVM`: templates written for the corners of the
   subset, recorded from the real Thymeleaf inside the same
-  application: one page of escaping, expressions, attribute rewriting,
-  switch, fragments and links, and seven pages of bundle lookup.
-- `TestSeededFaultsDiffer`: a control and four seeded changes (a space
-  added in the layout, a message from another locale, a changed
-  message, a markup character in a message), each of which makes the
-  page differ from the JVM's.
-- `TestRefused` and `TestPreprocessedValueIsText`: what the subset
-  does not model is refused by template and line, and renders nothing.
-- `TestSupportedViews`: of PetClinic's 12 templates, `welcome`,
-  `error` and `fragments/layout` are supported; the other nine are
-  refused with a line and a construct.
+  application: escaping, expressions, attribute rewriting, switch,
+  fragments, links, bundle lookup, loops and their whitespace, form
+  fields and inlining.
+- `TestParseMatchesThymeleaf`: the parser check, above.
+- `TestSeededFaultsDiffer`: a control and four seeded changes, each of
+  which makes the page differ from the JVM's.
+- `TestRefused`, `TestRefusedAtRender` and
+  `TestPreprocessedValueIsText`: what the subset does not model is
+  refused by template and line, and nothing is written.
 
-Known limits of the evidence: the attribute-whitespace rule rests on a
-few tags, and a preprocessed value is limited to letters, digits and
-`/ . _ -`, which is narrower than what Thymeleaf would take.
+Known limits of the evidence: two rules have no JVM recording and rest
+on Spring's code (a field in error shows the rejected value;
+`th:field` for a template variable is refused); the
+attribute-whitespace rule rests on a few tags; and a preprocessed
+value is limited to letters, digits and `/ . _ -`, which is narrower
+than what Thymeleaf would take.

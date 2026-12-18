@@ -27,6 +27,8 @@ type scope struct {
 	vars   map[string]any
 	parent *scope
 	sw     *switchState // the th:switch this scope opened
+	sel    *selection   // the th:object this scope selected
+	bound  *bound       // the field of the <select> this scope is in
 }
 
 type switchState struct {
@@ -45,6 +47,26 @@ func (sc *scope) lookup(name string) (any, bool) {
 
 func (sc *scope) child() *scope {
 	return &scope{r: sc.r, vars: map[string]any{}, parent: sc}
+}
+
+// local reports whether name is a variable a template declared, not one
+// of the model's.
+func (sc *scope) local(name string) bool {
+	for s := sc; s.parent != nil; s = s.parent {
+		if _, ok := s.vars[name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (sc *scope) selectField() *bound {
+	for s := sc; s != nil; s = s.parent {
+		if s.bound != nil {
+			return s.bound
+		}
+	}
+	return nil
 }
 
 func (sc *scope) switching() *switchState {
@@ -73,20 +95,70 @@ func (r *render) link(url string) (string, error) {
 }
 
 func (r *render) nodes(nodes []*node, sc *scope) error {
+	var previous *node
 	for _, n := range nodes {
-		if n.kind != nElem {
+		switch {
+		case n.kind == nElem:
+			if err := r.elem(n, previous, sc); err != nil {
+				return err
+			}
+		case n.inline != nil:
+			if err := r.inline(n, sc); err != nil {
+				return err
+			}
+		default:
 			r.out.WriteString(n.text)
+		}
+		previous = n
+	}
+	return nil
+}
+
+// inline writes text with [[...]] in it.
+func (r *render) inline(n *node, sc *scope) error {
+	for _, p := range n.inline {
+		if p.e == nil {
+			r.out.WriteString(p.text)
 			continue
 		}
-		if err := r.elem(n, sc); err != nil {
-			return err
+		v, err := p.e.eval(sc)
+		if err == nil && v != nil {
+			var s string
+			if s, err = toString(v); err == nil {
+				r.out.WriteString(escapeHTML(s))
+			}
+		}
+		if err != nil {
+			return fmt.Errorf("%s:%d: inlined expression: %w", n.tpl.name, n.line, err)
 		}
 	}
 	return nil
 }
 
-func (r *render) elem(n *node, sc *scope) error {
-	if n.procs == nil && !n.block {
+// iterationSpaced are the elements before whose second and later
+// iterations Thymeleaf repeats the whitespace that precedes them
+// (TemplateModelController's list).
+var iterationSpaced = map[string]bool{
+	"address": true, "article": true, "aside": true, "audio": true, "blockquote": true, "canvas": true,
+	"dd": true, "div": true, "dl": true, "dt": true, "fieldset": true, "figcaption": true, "figure": true,
+	"footer": true, "form": true, "h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true,
+	"header": true, "hgroup": true, "hr": true, "li": true, "main": true, "nav": true, "noscript": true,
+	"ol": true, "option": true, "output": true, "p": true, "pre": true, "section": true, "table": true,
+	"tbody": true, "td": true, "tfoot": true, "th": true, "tr": true, "ul": true, "video": true,
+}
+
+// pending is an element as its processors have left it so far.
+type pending struct {
+	tag    tagBuf
+	sc     *scope
+	body   *string // a body that replaces the children
+	insert *Fragment
+}
+
+// elem writes an element; previous is the node before it.
+func (r *render) elem(n *node, previous *node, sc *scope) error {
+	option := sc.selectField() != nil && strings.EqualFold(n.name, "option")
+	if n.procs == nil && !n.block && !option {
 		r.out.WriteString(n.rawOpen)
 		if err := r.nodes(n.children, sc); err != nil {
 			return err
@@ -94,15 +166,29 @@ func (r *render) elem(n *node, sc *scope) error {
 		r.out.WriteString(n.closeRaw)
 		return nil
 	}
-	tag := tagBuf(slices.Clone(n.attrs))
-	var text *string
-	var insert *Fragment
-	for _, p := range n.procs {
+	space := ""
+	if previous != nil && previous.kind == nText && previous.inline == nil &&
+		strings.TrimLeft(previous.text, " \t\r\n\f") == "" && iterationSpaced[strings.ToLower(n.name)] {
+		space = previous.text
+	}
+	return r.apply(n, pending{tag: tagBuf(slices.Clone(n.attrs)), sc: sc}, n.procs, space)
+}
+
+// apply runs an element's processors, in precedence order, and writes
+// what they leave.
+func (r *render) apply(n *node, el pending, procs []*processor, space string) error {
+	sc := el.sc
+	for i, p := range procs {
 		var v any
 		var err error
-		if p.e != nil && p.kind != pSwitch {
-			if v, err = p.e.eval(sc); err != nil {
-				return r.fail(n, p.attr, err)
+		switch p.kind {
+		case pSwitch, pField, pErrors, pEach:
+			// Evaluated below, or (the switch) by each case.
+		default:
+			if p.e != nil {
+				if v, err = p.e.eval(sc); err != nil {
+					return r.fail(n, p.attr, err)
+				}
 			}
 		}
 		switch p.kind {
@@ -113,7 +199,38 @@ func (r *render) elem(n *node, sc *scope) error {
 			if !ok {
 				return r.fail(n, p.attr, fmt.Errorf("value is not a fragment"))
 			}
-			insert = f
+			el.insert = f
+		case pEach:
+			items, err := p.e.eval(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			var list []any
+			switch items := items.(type) {
+			case nil:
+			case []any:
+				list = items
+			default:
+				return r.fail(n, p.attr, unsupported("iteration over %s", kind(items)))
+			}
+			el.tag.remove(p.attr)
+			for j, item := range list {
+				if j > 0 {
+					r.out.WriteString(space)
+				}
+				item, err := value(item)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				next := el
+				next.tag = slices.Clone(el.tag)
+				next.sc = sc.child()
+				next.sc.vars[p.to] = item
+				if err := r.apply(n, next, procs[i+1:], ""); err != nil {
+					return err
+				}
+			}
+			return nil
 		case pSwitch:
 			sc = sc.child()
 			sc.sw = &switchState{e: p.e}
@@ -143,6 +260,13 @@ func (r *render) elem(n *node, sc *scope) error {
 			if toBool(v) == (p.kind == pUnless) {
 				return nil
 			}
+		case pObject:
+			if v == nil {
+				return r.fail(n, p.attr, unsupported("selecting null"))
+			}
+			local := sc.local(p.to)
+			sc = sc.child()
+			sc.sel = &selection{name: p.to, value: v, local: local}
 		case pWith:
 			sc = sc.child()
 			for _, a := range p.with {
@@ -160,10 +284,10 @@ func (r *render) elem(n *node, sc *scope) error {
 				}
 			}
 			if s == "" && p.removeEmpty {
-				tag.remove(p.to)
+				el.tag.remove(p.to)
 				break
 			}
-			tag.replace(p.attr, p.to, escapeHTML(s))
+			el.tag.replace(p.attr, p.to, escapeHTML(s))
 			continue
 		case pText:
 			s := ""
@@ -173,29 +297,68 @@ func (r *render) elem(n *node, sc *scope) error {
 				}
 			}
 			s = escapeHTML(s)
-			text = &s
+			el.body = &s
+		case pField:
+			field, err := p.e.(fieldExpr).field(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			el.tag.remove(p.attr)
+			if p.to == "select" {
+				b, err := sc.bind(field)
+				if err != nil {
+					return r.fail(n, p.attr, err)
+				}
+				el.tag.identify(field)
+				el.tag.set("name", field)
+				sc = sc.child()
+				sc.bound = b
+			} else if err := r.inputField(&el.tag, field, sc); err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			continue
+		case pErrors:
+			field, err := p.e.(fieldExpr).field(sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			body, some, err := r.fieldErrors(field, sc)
+			if err != nil {
+				return r.fail(n, p.attr, err)
+			}
+			if !some {
+				return nil
+			}
+			el.body = &body
 		case pRemove:
 			return nil
 		}
-		tag.remove(p.attr)
+		el.tag.remove(p.attr)
 	}
+	if b := sc.selectField(); b != nil && strings.EqualFold(n.name, "option") {
+		if err := r.option(&el.tag, b); err != nil {
+			return r.fail(n, "th:field", err)
+		}
+	}
+	// A minimized element given a body becomes a pair of tags.
+	opened := n.selfClose && el.body != nil
 	if !n.block {
 		r.out.WriteString("<" + n.name)
-		for _, a := range tag {
+		for _, a := range el.tag {
 			r.out.WriteString(a.pre + a.String())
 		}
 		r.out.WriteString(n.trail)
-		if n.selfClose {
+		if n.selfClose && !opened {
 			r.out.WriteString("/>")
 		} else {
 			r.out.WriteString(">")
 		}
 	}
 	switch {
-	case text != nil:
-		r.out.WriteString(*text)
-	case insert != nil:
-		if err := r.fragment(n, "th:insert", insert, sc); err != nil {
+	case el.body != nil:
+		r.out.WriteString(*el.body)
+	case el.insert != nil:
+		if err := r.fragment(n, "th:insert", el.insert, sc); err != nil {
 			return err
 		}
 	default:
@@ -203,7 +366,11 @@ func (r *render) elem(n *node, sc *scope) error {
 			return err
 		}
 	}
-	if !n.block {
+	switch {
+	case n.block:
+	case opened:
+		r.out.WriteString("</" + n.name + ">")
+	default:
 		r.out.WriteString(n.closeRaw)
 	}
 	return nil
@@ -238,7 +405,7 @@ func (r *render) fragment(n *node, attr string, v any, sc *scope) error {
 				fsc.vars[name] = f.args[i]
 			}
 		}
-		if err := r.elem(root, fsc); err != nil {
+		if err := r.elem(root, nil, fsc); err != nil {
 			return err
 		}
 	}
@@ -270,6 +437,16 @@ func (t *tagBuf) remove(name string) {
 		(*t)[i+1].pre = (*t)[i].pre
 	}
 	*t = slices.Delete(*t, i, i+1)
+}
+
+// set writes an attribute a processor adds or overwrites: in place,
+// or after the others.
+func (t *tagBuf) set(name, value string) {
+	if i := t.index(name); i >= 0 {
+		(*t)[i].assign(name, value)
+		return
+	}
+	*t = append(*t, attr{pre: " ", name: name, hasValue: true, op: "=", quote: `"`, value: value})
 }
 
 func (a *attr) assign(name, value string) {

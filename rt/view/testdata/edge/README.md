@@ -9,6 +9,11 @@ with these templates and messages put in place of the application's and
 
     ../record.sh <spring-petclinic.jar> edge recorded
 
+`owner.<id>.first` is `owners/ownerDetails.html` at `/owners/<id>`,
+added later the same day with the same jar (the other recordings are
+unchanged); the test renders it from the model that
+`../petclinic/views` recorded for that request.
+
 `page.en.next` is `error.html`, rendered for a missing path as Boot's
 error view (status 404, error "Not Found", path and message).
 `welcome.<locale>.<state>` is `welcome.html` at `/`.

@@ -20,8 +20,8 @@ import (
 //
 // Every expression is parsed when the template is compiled. A
 // preprocessed part (__${x}__) is a hole in an already parsed
-// expression: it is allowed only where its value can be nothing but
-// text (inside a link), and the value is checked to be such text.
+// expression: it is allowed only inside a link and as the field name of
+// a *{...}, and the value is checked to be plain text or a name.
 
 type expr interface {
 	eval(c *scope) (any, error)
@@ -34,7 +34,28 @@ type (
 	// textExpr is literal text with preprocessed holes.
 	textExpr struct{ parts []prePart }
 	linkExpr struct{ base expr }
-	addExpr  struct {
+	// fieldExpr is a name in a *{...}: a property of the selected
+	// object, written out or preprocessed.
+	fieldExpr struct {
+		name string
+		hole expr
+	}
+	propExpr struct {
+		x    expr
+		name string
+		safe bool // ?.
+	}
+	callExpr struct {
+		name string
+		f    function
+		args []expr
+	}
+	// intExpr is SpEL's "-", "<", ">", "<=" and ">=" on integers.
+	intExpr struct {
+		l, r expr
+		op   string
+	}
+	addExpr struct {
 		l, r expr
 		spel bool
 	}
@@ -71,6 +92,7 @@ type exprParser struct {
 	pos    int
 	spel   bool   // inside ${...}
 	inLink bool   // inside @{...}, where a hole is allowed
+	sel    bool   // inside *{...}, where names are properties
 	holes  []expr // preprocessed expressions, by placeholder number
 	frags  *[]*fragExpr
 }
@@ -156,7 +178,7 @@ func (p *exprParser) whole() (expr, error) {
 func (p *exprParser) shown(s string) string { return holeText.ReplaceAllString(s, "__..__") }
 
 func (p *exprParser) sub(s string, spel, inLink bool) *exprParser {
-	return &exprParser{tpl: p.tpl, s: s, spel: spel, inLink: inLink, holes: p.holes, frags: p.frags}
+	return &exprParser{tpl: p.tpl, s: s, spel: spel, inLink: inLink, sel: p.sel && spel, holes: p.holes, frags: p.frags}
 }
 
 func (p *exprParser) ws() {
@@ -207,6 +229,18 @@ func (p *exprParser) equality() (expr, error) {
 	}
 	p.ws()
 	rest := p.s[p.pos:]
+	if p.spel && rest != "" && (rest[0] == '<' || rest[0] == '>') {
+		op := rest[:1]
+		if strings.HasPrefix(rest[1:], "=") {
+			op = rest[:2]
+		}
+		p.pos += len(op)
+		r, err := p.additive()
+		if err != nil {
+			return nil, err
+		}
+		return intExpr{l, r, op}, nil
+	}
 	if strings.HasPrefix(rest, "==") || strings.HasPrefix(rest, "!=") {
 		p.pos += 2
 		r, err := p.additive()
@@ -229,7 +263,18 @@ func (p *exprParser) additive() (expr, error) {
 	if err != nil {
 		return nil, err
 	}
-	for p.accept("+") {
+	for {
+		if p.spel && p.accept("-") {
+			r, err := p.unary()
+			if err != nil {
+				return nil, err
+			}
+			l = intExpr{l, r, "-"}
+			continue
+		}
+		if !p.accept("+") {
+			return l, nil
+		}
 		r, err := p.unary()
 		if err != nil {
 			return nil, err
@@ -246,7 +291,6 @@ func (p *exprParser) additive() (expr, error) {
 		}
 		l = addExpr{l, r, p.spel}
 	}
-	return l, nil
 }
 
 func (p *exprParser) unary() (expr, error) {
@@ -259,7 +303,92 @@ func (p *exprParser) unary() (expr, error) {
 		}
 		return notExpr{x, p.spel}, nil
 	}
-	return p.primary()
+	e, err := p.primary()
+	if err != nil || !p.spel {
+		return e, err
+	}
+	return p.postfix(e)
+}
+
+var (
+	indexName = regexp.MustCompile(`^\[\s*'([A-Za-z][A-Za-z0-9_]*)'\s*\]`)
+	methodRef = regexp.MustCompile(`^#([A-Za-z]+)\.([A-Za-z]+)\(`)
+)
+
+// postfix reads the property accesses after a SpEL term: ".name",
+// "?.name" and "['name']".
+func (p *exprParser) postfix(e expr) (expr, error) {
+	for p.pos < len(p.s) {
+		rest := p.s[p.pos:]
+		switch {
+		case rest[0] == '.' || strings.HasPrefix(rest, "?."):
+			safe := rest[0] == '?'
+			p.pos++
+			if safe {
+				p.pos++
+			}
+			name := spelName.FindString(p.s[p.pos:])
+			if name == "" || strings.HasPrefix(p.s[p.pos+len(name):], "(") {
+				return nil, unsupported("property or method access in ${%s}", p.shown(p.s))
+			}
+			p.pos += len(name)
+			e = propExpr{e, name, safe}
+		case rest[0] == '[':
+			m := indexName.FindStringSubmatch(rest)
+			if m == nil {
+				return nil, unsupported("index access in ${%s}", p.shown(p.s))
+			}
+			p.pos += len(m[0])
+			e = propExpr{e, m[1], false}
+		default:
+			return e, nil
+		}
+	}
+	return e, nil
+}
+
+// call reads #object.method(arguments).
+func (p *exprParser) call() (expr, error) {
+	m := methodRef.FindStringSubmatch(p.s[p.pos:])
+	if m == nil {
+		return nil, unsupported("expression object in ${%s}", p.shown(p.s))
+	}
+	name := m[1] + "." + m[2]
+	f, ok := functions[name]
+	if !ok {
+		return nil, unsupported("method #%s", name)
+	}
+	p.pos += len(m[0])
+	c := callExpr{name: name, f: f}
+	for !p.accept(")") {
+		if len(c.args) > 0 && !p.accept(",") {
+			return nil, unsupported("arguments of #%s in ${%s}", name, p.shown(p.s))
+		}
+		a, err := p.ternary()
+		if err != nil {
+			return nil, err
+		}
+		c.args = append(c.args, a)
+	}
+	if len(c.args) != f.args {
+		return nil, unsupported("#%s with %d arguments", name, len(c.args))
+	}
+	return c, nil
+}
+
+// selectionBody parses the inside of *{...}.
+func (p *exprParser) selectionBody(body string) (expr, error) {
+	body = strings.TrimSpace(body)
+	if m := holeText.FindStringSubmatch(body); m != nil && m[0] == body {
+		n, err := strconv.Atoi(m[1])
+		if err != nil || n >= len(p.holes) {
+			return nil, unsupported("preprocessing in *{%s}", p.shown(body))
+		}
+		return fieldExpr{hole: p.holes[n]}, nil
+	}
+	s := p.sub(body, true, false)
+	s.sel = true
+	return s.whole()
 }
 
 // braced returns the text between the "{" at p.pos and its matching
@@ -328,6 +457,8 @@ func (p *exprParser) primary() (expr, error) {
 		next = p.s[p.pos+1]
 	}
 	switch {
+	case p.spel && c == '#':
+		return p.call()
 	case c == '(':
 		p.pos++
 		e, err := p.ternary()
@@ -362,7 +493,7 @@ func (p *exprParser) primary() (expr, error) {
 			}
 			return p.sub(body, true, false).whole()
 		case '*':
-			return nil, unsupported("selection expression *{%s}", p.shown(body))
+			return p.selectionBody(body)
 		case '#':
 			key := strings.TrimSpace(body)
 			if !messageKey.MatchString(key) {
@@ -413,15 +544,15 @@ func (p *exprParser) primary() (expr, error) {
 		}
 		return litExpr{tok}, nil
 	}
-	if rest := p.s[p.pos:]; rest != "" {
-		switch {
-		case strings.IndexByte(".[(", rest[0]) >= 0:
-			return nil, unsupported("property, index or method access after %q in ${%s}", tok, p.shown(p.s))
-		case strings.HasPrefix(rest, "?."):
-			return nil, unsupported("safe navigation after %q in ${%s}", tok, p.shown(p.s))
-		case rest[0] == '#':
-			return nil, unsupported("expression object in ${%s}", p.shown(p.s))
-		}
+	if rest := p.s[p.pos:]; strings.HasPrefix(rest, "(") || strings.HasPrefix(rest, "#") {
+		return nil, unsupported("method access after %q in ${%s}", tok, p.shown(p.s))
+	}
+	if p.sel {
+		return fieldExpr{name: tok}, nil
+	}
+	// th:each would also declare <name>Stat, which is not modelled.
+	if strings.HasSuffix(tok, "Stat") {
+		return nil, unsupported("iteration status variable %s", tok)
 	}
 	return varExpr{tok}, nil
 }
@@ -580,6 +711,87 @@ func (e msgExpr) eval(c *scope) (any, error) {
 	return c.r.eng.messages.message(e.key, c.r.rc.Locale)
 }
 
+// field is the property name a *{...} names.
+func (e fieldExpr) field(c *scope) (string, error) {
+	if e.hole == nil {
+		return e.name, nil
+	}
+	v, err := e.hole.eval(c)
+	if err != nil {
+		return "", err
+	}
+	s, ok := v.(string)
+	if !ok || spelName.FindString(s) != s || s == "" || operatorWords[s] || s == "true" || s == "false" || s == "null" {
+		return "", unsupported("preprocessed field name %v", v)
+	}
+	return s, nil
+}
+
+func (e fieldExpr) eval(c *scope) (any, error) {
+	name, err := e.field(c)
+	if err != nil {
+		return nil, err
+	}
+	sel, err := c.selected()
+	if err != nil {
+		return nil, err
+	}
+	return property(sel.value, name)
+}
+
+func (e propExpr) eval(c *scope) (any, error) {
+	v, err := e.x.eval(c)
+	if err != nil || v == nil && e.safe {
+		return nil, err
+	}
+	return property(v, e.name)
+}
+
+func (e callExpr) eval(c *scope) (any, error) {
+	args := make([]any, len(e.args))
+	for i, a := range e.args {
+		v, err := a.eval(c)
+		if err != nil {
+			return nil, err
+		}
+		args[i] = v
+	}
+	v, err := e.f.call(c, args)
+	if err != nil {
+		return nil, fmt.Errorf("#%s: %w", e.name, err)
+	}
+	return v, nil
+}
+
+func (e intExpr) eval(c *scope) (any, error) {
+	l, err := e.l.eval(c)
+	if err != nil {
+		return nil, err
+	}
+	r, err := e.r.eval(c)
+	if err != nil {
+		return nil, err
+	}
+	a, b, err := integers(l, r, e.op)
+	if err != nil {
+		return nil, err
+	}
+	switch e.op {
+	case "<":
+		return a < b, nil
+	case ">":
+		return a > b, nil
+	case "<=":
+		return a <= b, nil
+	case ">=":
+		return a >= b, nil
+	}
+	if n := a - b; n >= math.MinInt32 && n <= math.MaxInt32 {
+		return n, nil
+	}
+	return nil, unsupported("integer arithmetic outside 32 bits")
+}
+
 // eval splices the holes into the text. The JVM parses the spliced
 // attribute again, so a value that is not plainly text is an error.
 func (e textExpr) eval(c *scope) (any, error) {
@@ -731,12 +943,11 @@ func (e *fragExpr) eval(c *scope) (any, error) {
 	return f, nil
 }
 
-// Values. A model value is nil, a string, a bool or an integer;
-// integers are int64 from here on.
+// Values: see model.go. Integers are int64 from here on.
 
 func value(v any) (any, error) {
 	switch v := v.(type) {
-	case nil, string, bool, int64, *Fragment:
+	case nil, string, bool, int64, *Fragment, LocalDate, Object, []any, *BindingResult, Errors:
 		return v, nil
 	case int:
 		return int64(v), nil
@@ -758,6 +969,12 @@ func kind(v any) string {
 		return "a number"
 	case *Fragment:
 		return "a fragment"
+	case LocalDate:
+		return "a date"
+	case []any:
+		return "a list"
+	case Object:
+		return "an object"
 	}
 	return fmt.Sprintf("a %T", v)
 }
@@ -773,6 +990,10 @@ func toString(v any) (string, error) {
 		return strconv.FormatInt(v, 10), nil
 	case bool:
 		return strconv.FormatBool(v), nil
+	case LocalDate:
+		return v.String(), nil
+	case Object:
+		return v.String(), nil
 	}
 	return "", unsupported("%s as text", kind(v))
 }
@@ -801,8 +1022,8 @@ func number(v any) (*big.Rat, bool) {
 // thymeleafEquals is EqualsExpression: two things that read as numbers
 // compare by value; otherwise by equality of the same type.
 func thymeleafEquals(l, r any) (bool, error) {
-	if l == nil {
-		return r == nil, nil
+	if l == nil || r == nil {
+		return l == nil && r == nil, nil
 	}
 	if ln, ok := number(l); ok {
 		if rn, ok := number(r); ok {

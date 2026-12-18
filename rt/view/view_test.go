@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -174,6 +174,19 @@ func TestEdgeCasesMatchTheJVM(t *testing.T) {
 		model["message"] = "No static resource " + path[1:] + "."
 		compare(t, e, "error", model, RequestContext{Locale: "en"}, p.body)
 	})
+	// owners/ownerDetails.html: loops, th:object, *{...}, inlining,
+	// minimized tags and a close tag that closes nothing, over the model
+	// recorded for the same request.
+	models := map[string]map[string]any{}
+	for _, c := range recordedViews(t) {
+		models[c.name] = c.model
+	}
+	for name, step := range map[string]string{"owner.1.first": "en/owner-details", "owner.6.first": "en/owner-details-visits"} {
+		t.Run(name, func(t *testing.T) {
+			p := readRecorded(t, edgeRecorded, name, 200)
+			compare(t, e, "owners/ownerDetails", models[step], RequestContext{Locale: "en"}, p.body)
+		})
+	}
 	for _, name := range []string{
 		"welcome.en.next", "welcome.en_US.first", "welcome.xx.first", "welcome.zh.first",
 		"welcome.zh_HK.first", "welcome.zh_TW.first", "welcome.zh_TW_#Hant.first",
@@ -214,6 +227,28 @@ func TestRefused(t *testing.T) {
 		"missing template":            `<div th:replace="~{nowhere :: x}"></div>`,
 		"a th attribute on th:block":  `<th:block class="x" th:text="'y'"></th:block>`,
 		"unsupported th:utext":        `<p th:utext="'x'">x</p>`,
+		"unbalanced markup":           `<div><p></div></p>`,
+		"iteration status":            `<p th:each="x, s : ${l}">x</p>`,
+		"implicit status variable":    `<p th:each="x : ${l}" th:text="${xStat}">x</p>`,
+		"iterated fragment":           `<p th:fragment="f" th:each="x : ${l}"></p><div th:replace="~{:: f}"></div>`,
+		"field on a checkbox":         `<input type="checkbox" th:field="*{x}">`,
+		"field on a textarea":         `<textarea th:field="*{x}"></textarea>`,
+		"field on a multiple select":  `<select multiple th:field="*{x}"></select>`,
+		"field with th:value":         `<input th:field="*{x}" th:value="'y'">`,
+		"field of a variable":         `<input th:field="${x}">`,
+		"object that is a selection":  `<div th:object="*{x}"></div>`,
+		"object that is a property":   `<div th:object="${a.b}"></div>`,
+		"errors not of a field":       `<p th:errors="${x}">x</p>`,
+		"body in a void element":      `<input th:text="'x'">`,
+		"unescaped inlining":          `<p>[(${x})]</p>`,
+		"entity in inlining":          `<p>[[${x} + '&amp;']]</p>`,
+		"unterminated inlining":       `<p>[[${x}</p>`,
+		"unknown expression object":   `<p th:text="${#dates.format(x, 'yyyy')}">x</p>`,
+		"wrong argument count":        `<p th:text="${#temporals.format(x)}">x</p>`,
+		"method call":                 `<p th:text="${a.size()}">x</p>`,
+		"index":                       `<p th:text="${a[0]}">x</p>`,
+		"multiplication":              `<p th:text="${a * b}">x</p>`,
+		"comparison outside ${}":      `<p th:if="1 > 0">x</p>`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			e, err := Compile(fstest.MapFS{"templates/v.html": {Data: []byte("\n" + src)}}, Options{})
@@ -267,38 +302,22 @@ func context(got, want []byte) string {
 	return "--- got\n" + cut(got) + "\n--- want\n" + cut(want)
 }
 
-// TestSupportedViews pins which of PetClinic's views are inside the
-// subset: the two that need no model object, and no other. The rest
-// are refused by name, with the construct and its line.
+// TestSupportedViews pins that all twelve of PetClinic's templates are
+// inside the subset.
 func TestSupportedViews(t *testing.T) {
 	e := petclinic(t)
-	if n := len(e.Templates()); n != 12 {
-		t.Fatalf("%d templates, want 12: %v", n, e.Templates())
+	want := []string{
+		"error", "fragments/inputField", "fragments/layout", "fragments/selectField",
+		"owners/createOrUpdateOwnerForm", "owners/findOwners", "owners/ownerDetails", "owners/ownersList",
+		"pets/createOrUpdatePetForm", "pets/createOrUpdateVisitForm", "vets/vetList", "welcome",
 	}
-	var ok []string
-	for _, name := range e.Templates() {
-		errs := e.Check(name)
-		if len(errs) == 0 {
-			ok = append(ok, name)
-			continue
-		}
-		for _, err := range errs {
-			if !strings.Contains(err.Error(), "not supported") && !strings.Contains(err.Error(), "unsupported") {
-				t.Errorf("%s: a refusal that does not say what is unsupported: %v", name, err)
-			}
-			if !regexp.MustCompile(`^[\w/]+:\d+: `).MatchString(err.Error()) {
-				t.Errorf("%s: a refusal without template and line: %v", name, err)
-			}
-		}
-		t.Logf("%s: refused, %d reasons, first: %v", name, len(errs), errs[0])
-		var buf bytes.Buffer
-		if err := e.Render(&buf, name, nil, RequestContext{Locale: "en"}); err == nil || buf.Len() != 0 {
-			t.Errorf("%s: a refused view rendered (%d bytes, err %v)", name, buf.Len(), err)
-		}
+	if got := e.Templates(); !slices.Equal(got, want) {
+		t.Fatalf("templates %v, want %v", got, want)
 	}
-	sort.Strings(ok)
-	if got, want := strings.Join(ok, " "), "error fragments/layout welcome"; got != want {
-		t.Errorf("supported templates: %s, want %s", got, want)
+	for _, name := range want {
+		if errs := e.Check(name); len(errs) != 0 {
+			t.Errorf("%s: refused: %v", name, errs)
+		}
 	}
 }
 

@@ -34,4 +34,22 @@ then `/oups?lang=L` with a new jar. The translated `notfound` pages
 en_AU) are recorded by [../record.sh](../record.sh):
 `record.sh <jar> notfound <dir>`.
 
+## views/
+
+`views/<locale>/<step>` holds, for each step of `cases.json` in en, de
+and fa, the response (`.hdr`, `.html`; a redirect has no body) and,
+where a view rendered it, `.json`: the view's name, the locale, whether
+the session was new, the model the view was handed (path variables
+included) and the binding errors. `views/events.json` is every template
+as Thymeleaf's parser read it. Recorded on 19 December 2026 from the
+same jar, one session per locale, the steps in order (they create and
+change owners, pets and visits, so the order is part of the data):
+
+    go run ./internal/witness/recordviews -jar <jar> \
+        -cases rt/view/testdata/petclinic/cases.json \
+        -out rt/view/testdata/petclinic/views
+
+The recorder is an interceptor added to the application's class path
+(`internal/witness/views`); the application is unchanged.
+
 These files are frozen. A change is its own commit with the reason.

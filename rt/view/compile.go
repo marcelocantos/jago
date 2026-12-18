@@ -4,6 +4,7 @@
 package view
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -19,16 +20,19 @@ type procKind int
 const (
 	pReplace procKind = iota
 	pInsert
+	pEach
 	pSwitch
 	pCase
 	pIf
 	pUnless
+	pObject
 	pWith
-	pSet      // th:X sets X
-	pText     // th:text
-	pStrip    // the attribute is only removed
-	pRemove   // th:remove="all"
-	precNever = 1 << 30
+	pSet    // th:X sets X
+	pText   // th:text
+	pStrip  // the attribute is only removed
+	pField  // th:field
+	pErrors // th:errors
+	pRemove // th:remove="all"
 )
 
 // processor is one th: attribute, with Thymeleaf's precedence for it:
@@ -37,7 +41,7 @@ type processor struct {
 	kind procKind
 	prec int
 	attr string // the th: attribute
-	to   string // pSet: the attribute written
+	to   string // pSet: the attribute written; pEach: the variable; pObject: its name; pField: the element
 	e    expr
 	// removeEmpty is Thymeleaf's "removable attribute": an empty value
 	// removes the attribute instead of writing it empty.
@@ -56,11 +60,20 @@ type fragSig struct {
 	params []string
 }
 
-// setters are the attribute modifiers this pack implements, and
-// whether an empty value removes the attribute.
-var setters = map[string]bool{
-	"href": false, "src": false, "class": true, "title": true,
+// setters are the attribute modifiers this pack implements, with
+// Thymeleaf's precedence and whether an empty value removes the
+// attribute.
+var setters = map[string]struct {
+	prec        int
+	removeEmpty bool
+}{
+	"href": {1000, false}, "src": {1000, false}, "action": {1000, false},
+	"class": {1000, true}, "title": {1000, true}, "for": {1000, true}, "min": {1000, true},
+	"value": {1010, false},
 }
+
+// fieldTypes are the input types whose th:field is modelled.
+var fieldTypes = map[string]bool{"text": true, "date": true, "hidden": true}
 
 func (t *template) refuse(n *node, err error) {
 	t.errs = append(t.errs, fmt.Errorf("%s:%d: <%s>: %w", t.name, n.line, n.name, err))
@@ -72,6 +85,9 @@ func (t *template) refuse(n *node, err error) {
 func (t *template) compile(nodes []*node, params []string) {
 	for _, n := range nodes {
 		if n.kind != nElem {
+			if n.kind == nText {
+				t.inline(n)
+			}
 			continue
 		}
 		inner := t.compileElem(n, params)
@@ -148,8 +164,19 @@ func (t *template) compileElem(n *node, params []string) []string {
 	for _, p := range n.procs {
 		body[p.kind] = true
 	}
-	if (body[pText] || body[pInsert]) && (n.void || n.selfClose) && !n.block {
-		t.refuse(n, unsupported("a body written into a void or minimized element"))
+	writes := body[pText] || body[pErrors]
+	if (writes || body[pInsert]) && n.void && !n.block || body[pInsert] && n.selfClose && !n.block {
+		t.refuse(n, unsupported("a body written into a void element, or a fragment into a minimized one"))
+	}
+	if body[pEach] && body[pInsert] {
+		t.refuse(n, unsupported("th:each with th:insert"))
+	}
+	if body[pField] && body[pSet] {
+		for _, p := range n.procs {
+			if p.kind == pSet && p.to == "value" {
+				t.refuse(n, unsupported("th:value with th:field"))
+			}
+		}
 	}
 	if body[pText] && body[pInsert] {
 		t.refuse(n, unsupported("th:text with th:insert"))
@@ -189,6 +216,40 @@ func (t *template) compileAttr(n *node, attrName, src string, params []string) {
 		default:
 			t.refuse(n, unsupported("%s=%q: not a fragment expression", attrName, src))
 		}
+	case name == "each":
+		p.kind, p.prec = pEach, 200
+		variable, list, ok := strings.Cut(src, ":")
+		variable = strings.TrimSpace(variable)
+		if !ok || !plainToken.MatchString(variable) || strings.Contains(variable, "-") {
+			t.refuse(n, unsupported("%s=%q: one variable, a colon and a list", attrName, src))
+			return
+		}
+		p.to, p.e = variable, parse(strings.TrimSpace(list))
+	case name == "object":
+		p.kind, p.prec = pObject, 500
+		p.e = parse(src)
+		v, ok := p.e.(varExpr)
+		if !ok || !strings.HasPrefix(strings.TrimSpace(src), "${") {
+			t.refuse(n, unsupported("%s=%q: only ${name}", attrName, src))
+			return
+		}
+		p.to = v.name
+	case name == "field", name == "errors":
+		p.kind, p.prec = pField, 1700
+		if name == "errors" {
+			p.kind = pErrors
+		}
+		p.e = parse(src)
+		if _, ok := p.e.(fieldExpr); !ok || !strings.HasPrefix(strings.TrimSpace(src), "*{") {
+			t.refuse(n, unsupported("%s=%q: only *{field}", attrName, src))
+			return
+		}
+		if name == "field" {
+			p.to = strings.ToLower(n.name)
+			if !t.fieldElement(n) {
+				t.refuse(n, unsupported("th:field on <%s>", n.name))
+			}
+		}
 	case name == "switch":
 		p.kind, p.prec, p.e = pSwitch, 250, parse(src)
 	case name == "case":
@@ -226,14 +287,40 @@ func (t *template) compileAttr(n *node, attrName, src string, params []string) {
 			t.refuse(n, unsupported("th:remove=%q", src))
 		}
 	default:
-		removeEmpty, ok := setters[name]
+		set, ok := setters[name]
 		if !ok {
 			t.refuse(n, unsupported("attribute %s", attrName))
 			return
 		}
-		p.kind, p.prec, p.to, p.removeEmpty, p.e = pSet, 1000, name, removeEmpty, parse(src)
+		p.kind, p.prec, p.to, p.removeEmpty, p.e = pSet, set.prec, name, set.removeEmpty, parse(src)
 	}
 	n.procs = append(n.procs, p)
+}
+
+// fieldElement reports whether th:field on n is modelled: a text, date
+// or hidden <input>, or a single <select>.
+func (t *template) fieldElement(n *node) bool {
+	kind, multiple := "", false
+	for _, a := range n.attrs {
+		switch strings.ToLower(a.name) {
+		case "type":
+			kind = a.value
+			if !fieldTypes[kind] {
+				return false
+			}
+		case "th:type":
+			return false
+		case "multiple":
+			multiple = true
+		}
+	}
+	switch strings.ToLower(n.name) {
+	case "input":
+		return true
+	case "select":
+		return !multiple
+	}
+	return false
 }
 
 // parseSignature parses th:fragment: "name" or "name (p1, p2)".
@@ -320,6 +407,9 @@ func (e *Engine) resolve() {
 	within = func(n *node) {
 		for _, f := range uses[n] {
 			for _, target := range f.nodes {
+				if slices.ContainsFunc(target.procs, func(p *processor) bool { return p.kind == pEach }) {
+					n.tpl.refuse(n, unsupported("a fragment whose element iterates"))
+				}
 				if state[target] == 1 {
 					n.tpl.refuse(n, unsupported("fragment %q reaches itself", f.selector))
 					continue
@@ -348,4 +438,78 @@ func (e *Engine) resolve() {
 			}
 		}
 	}
+}
+
+// inlinePart is literal text, or the expression of one [[...]].
+type inlinePart struct {
+	text string
+	e    expr
+	src  string // the expression as written, between the brackets
+}
+
+// inline splits a text at its [[...]] expressions.
+func (t *template) inline(n *node) {
+	if !inlined(n.text) {
+		return
+	}
+	refuse := func(err error) {
+		t.errs = append(t.errs, fmt.Errorf("%s:%d: inlined text: %w", t.name, n.line, err))
+	}
+	rest := n.text
+	for {
+		i := strings.Index(rest, "[[")
+		if j := strings.Index(rest, "[("); j >= 0 && (i < 0 || j < i) {
+			refuse(unsupported("unescaped inlining [(...)]"))
+			return
+		}
+		if i < 0 {
+			n.inline = append(n.inline, inlinePart{text: rest})
+			return
+		}
+		body := rest[i+2:]
+		end := closing(body)
+		if end < 0 {
+			refuse(unsupported("unterminated [[...]]"))
+			return
+		}
+		if strings.Contains(body[:end], "&") {
+			refuse(unsupported("a \"&\" inside [[...]]"))
+			return
+		}
+		e, frags, err := expression(t, body[:end])
+		if err != nil || len(frags) > 0 {
+			refuse(fmt.Errorf("[[%s]]: %w", body[:end], cmp.Or(err, unsupported("a fragment"))))
+			return
+		}
+		n.inline = append(n.inline, inlinePart{text: rest[:i]}, inlinePart{e: e, src: body[:end]})
+		rest = body[end+2:]
+	}
+}
+
+// closing is where the "]]" that ends an inlined expression starts,
+// quotes and brackets respected; -1 when there is none.
+func closing(s string) int {
+	depth := 0
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			}
+		case c == '\'':
+			quote = c
+		case c == '[':
+			depth++
+		case c == ']':
+			if depth == 0 {
+				if strings.HasPrefix(s[i:], "]]") {
+					return i
+				}
+				return -1
+			}
+			depth--
+		}
+	}
+	return -1
 }

@@ -54,6 +54,10 @@ edge)
 		name=${l/\%23/#}
 		fetch "welcome.$name.first" "/?lang=$l"
 	done
+	# owners/ownerDetails.html with the model of a seeded owner: the
+	# same one testdata/petclinic/views recorded for that request.
+	fetch owner.1.first /owners/1
+	fetch owner.6.first /owners/6
 	# A template Thymeleaf itself rejects leaves a truncated page.
 	if grep -m3 -A3 -E 'TemplateProcessingException|TemplateInputException' "$work/app.log" >&2; then
 		echo "record.sh: a template failed on the JVM" >&2

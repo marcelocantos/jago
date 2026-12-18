@@ -498,9 +498,9 @@ func (d *ArrayDeque) clearRange(i, end int32) {
 func (d *ArrayDeque) ToArray() []any {
 	es := d.slots
 	if d.front <= d.back {
-		return append(make([]any, 0, d.back-d.front), es[d.front:d.back]...)
+		return append(newArrayOf(d.back-d.front), es[d.front:d.back]...)
 	}
-	a := make([]any, 0, int32(len(es))-d.front+d.back)
+	a := newArrayOf(int32(len(es)) - d.front + d.back)
 	a = append(a, es[d.front:]...)
 	return append(a, es[:d.back]...)
 }

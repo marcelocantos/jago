@@ -312,7 +312,7 @@ func (l *LinkedList) LastIndexOf(o any) int32 {
 }
 
 func (l *LinkedList) ToArray() []any {
-	a := make([]any, 0, l.size)
+	a := newArrayOf(l.size)
 	for n := l.head; n != nil; n = n.next {
 		a = append(a, n.item)
 	}

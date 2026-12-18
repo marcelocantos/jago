@@ -95,6 +95,11 @@ func NewArrayListOf(c Collection) List {
 	return l
 }
 
+// newArrayOf is an empty slice with room for n, to append the elements of
+// an array a program is to be given: it always has storage of its own, as
+// every array has an identity (two empty ones are never the same array).
+func newArrayOf(n int32) []any { return make([]any, 0, max(n, 1)) }
+
 func (l *ArrayList) As_ArrayList() *ArrayList { return l }
 func (l *ArrayList) Class_() *Class           { return arrayListClass }
 func (l *ArrayList) randomAccess()            {}
@@ -159,7 +164,7 @@ func (l *ArrayList) IndexOf(o any) int32     { return l.findFirst(o, 0, l.size) 
 func (l *ArrayList) LastIndexOf(o any) int32 { return l.findLast(o, 0, l.size) }
 
 func (l *ArrayList) ToArray() []any {
-	return append(make([]any, 0, l.size), l.elems[:l.size]...)
+	return append(newArrayOf(l.size), l.elems[:l.size]...)
 }
 
 func (l *ArrayList) Get(i int32) any {
@@ -795,7 +800,7 @@ func (s *arraySubList) RemoveIf(p Predicate) bool {
 
 func (s *arraySubList) ToArray() []any {
 	s.check()
-	return append(make([]any, 0, s.size), s.root.elems[s.offset:s.offset+s.size]...)
+	return append(newArrayOf(s.size), s.root.elems[s.offset:s.offset+s.size]...)
 }
 
 func (s *arraySubList) Equals(o any) bool {

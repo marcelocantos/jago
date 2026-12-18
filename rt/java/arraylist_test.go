@@ -204,3 +204,19 @@ func TestArrayListTakesToArrayNotSize(t *testing.T) {
 		}
 	}
 }
+
+// toArray of an empty list is a new array each time, however empty: two of
+// them are never the same array (D87 refuses to say they are).
+func TestToArrayOfEmptyHasIdentity(t *testing.T) {
+	for name, c := range map[string]Collection{
+		"ArrayList":  NewArrayList(),
+		"sub-list":   NewArrayList().SubList(0, 0),
+		"LinkedList": NewLinkedList(),
+		"ArrayDeque": NewArrayDeque(),
+	} {
+		a, b := c.ToArray(), c.ToArray()
+		if Same(any(a), any(b)) || !Same(any(a), any(a)) {
+			t.Errorf("%s: toArray() of an empty collection is not a fresh array", name)
+		}
+	}
+}

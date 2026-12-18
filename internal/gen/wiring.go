@@ -516,6 +516,14 @@ func (p *WiringPlan) collect(model *packs.Model) {
 					keys["spring.autoconfigure.exclude"] = true
 					continue
 				}
+				if g.Class == wiring.ExpressionCondition {
+					if e, err := wiring.ParseExpression(g.Attrs["value"]); err == nil {
+						for _, k := range e.Keys() {
+							keys[k] = true
+						}
+					}
+					continue
+				}
 				if builtin[g.Class] != nil || model.Conditions[g.Class] != "" {
 					continue
 				}

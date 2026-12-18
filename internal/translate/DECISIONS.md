@@ -2509,15 +2509,18 @@ order before checking sizes, including dimensions after a zero.
   came from so the array is left partly sorted when a comparator throws,
   as on the JVM.
 - **Performance.** `rt/java/sorted_bench_test.go`, old against new on the
-  same API (new over old, minimum of five runs of 300 ms, Apple M4 Max):
-  TreeMap put 0.91, get 0.93, remove 0.90, poll first 0.86, navigate (floor
-  and ceiling) 1.00, sub-map iterate 0.98, iterate 1.09, build from sorted
-  1.09, TreeSet add 0.93; sort of 20,000 elements random natural 0.98,
-  random comparator 0.88, sorted 1.04, reversed 1.04, runs 0.72,
-  duplicates 0.72; `Arrays.sort(T[], Comparator)` 0.30 (it was Go's sort).
-  The two at 1.09 are inside the run-to-run spread of the same
-  benchmark on the old code (the old iterate ranged 100-109 µs across the
-  five runs).
+  same API (new over old, minimum of ten runs of 200 ms, Apple M4 Max, on a
+  machine under load from other jobs, so each benchmark's spread is also
+  reported in the worker's report): TreeMap put 0.91, get 0.92, remove
+  0.88, poll first 0.87, navigate (floor and ceiling) 1.03, sub-map
+  iterate 1.02, iterate 1.00, build from sorted 1.08, TreeSet add 0.90;
+  sort of 20,000 elements: random natural 0.90, random comparator 0.86,
+  sorted 1.07, reversed 1.05, runs 0.70, duplicates 0.76;
+  `Arrays.sort(T[], Comparator)` 0.30 (it was Go's sort). Nothing is over
+  1.1. One real regression was found and fixed on the way: the iterator
+  compared every entry's key with its stop key even when there was none
+  (iterate 1.11 before, 1.00 after); the compare is now skipped for an
+  unbounded iterator.
 - **Cost.** 71 lines of `sortcmp.go` stay from the old file (disclosure 1).
   The comparator equality that `putAll` and `TreeSet.addAll` use for
   "same comparator" is a function-pointer identity (`funcID`), as before;

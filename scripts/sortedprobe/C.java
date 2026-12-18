@@ -49,6 +49,8 @@ public class C {
             case "e2": return new StringBuilder("b");
             case "g1": return new BigInteger("1");
             case "g2": return new BigInteger("2");
+            case "m1": return new java.math.BigDecimal("1.5");
+            case "m2": return new java.math.BigDecimal("2.5");
             case "u1": return new U(1);
             case "u2": return new U(2);
         }

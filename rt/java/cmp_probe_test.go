@@ -106,6 +106,10 @@ func cmpProbeMake(t string) any {
 		return BigIntegerValueOf(1)
 	case "g2":
 		return BigIntegerValueOf(2)
+	case "m1":
+		return NewBigDecimalString("1.5")
+	case "m2":
+		return NewBigDecimalString("2.5")
 	case "u1":
 		return &cmpProbeUser{1}
 	case "u2":

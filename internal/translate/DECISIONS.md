@@ -2402,8 +2402,9 @@ order before checking sizes, including dimensions after a zero.
   (key set, values, entry set; 261), `treemap_sub.go` (one sub-map type for
   ascending, descending and nested ranges; 602), `treeset.go` (102) and
   `timsort.go` (542): 2,468 lines for the two files' 2,421, plus
-  `sortcmp.go` (119; the comparison adapters, rewritten from the natural-order
-  probe, see *Natural order* below). The tree is the red-black tree of
+  `sortcmp.go` (139; the comparison adapters, rewritten from the natural-order
+  probe by an author who never saw the old text, see disclosure 4 and
+  *Natural order* below). The tree is the red-black tree of
   CLRS, one node type, parent pointers, rotations, the fix-ups of the
   book. The sort is Tim Peters' design from `listsort.txt`: natural runs
   extended to a minimum length by binary insertion, a stack of pending
@@ -2431,33 +2432,44 @@ order before checking sizes, including dimensions after a zero.
      of a live `java.util.TreeMap` (`root`, `left`, `right`, `key`,
      `value`, `color`) by reflection under `--add-opens`. That is the JVM's
      observable state, as in the regex data generators, not its source.
-  4. `sortcmp.go` was first kept from the old file (moved unread), and was
-     rewritten afterwards (the second round of this decision). The author
-     of the rewrite had printed the whole moved file (71 lines) to the
-     terminal once, in the earlier round, while checking a caller, so the
-     rewrite is not from a mind that had never seen the old text. It was
-     written from the probe's output, not from that text, and its
-     structure differs (a generic argument check, one function per
-     concern); a reviewer who wants to be sure can compare the two (the old
-     file is `sortcmp.go` in `daad4273`).
+  4. `sortcmp.go` was first kept from the old file (moved unread), then
+     rewritten by an author who had once displayed the old file; that
+     exposure is why it was written a third time. **The current
+     `sortcmp.go` was written by an author who never saw the old text:**
+     the file was deleted from the working tree without being opened, and
+     the author did not open, print, diff or log it on any branch or
+     commit, nor `timsort.go` at or before `daad4273`, nor any OpenJDK
+     source or GPL fork. Sources used: the compile errors and the call sites
+     of the sort, search, min/max, TreeMap and comparator code (for the
+     function names and signatures the build needs: `sortCmp`,
+     `naturalCmp`, `comparatorCmp`, `naturalCompare`,
+     `naturalCompareWhy`); the Javadoc of `Comparable`, `Comparator`,
+     `Collections`, `Arrays`, `TreeMap`, `Map.Entry` and the box classes;
+     the `Comparable` helpers already in the runtime (`CompareTo`,
+     `IsComparable`, `classCast`); and the JDK 21 probe harness
+     (`scripts/sortedprobe/C.java`, `cmp-gen.py`, `cdiff.sh`,
+     `rt/java/cmp_probe_test.go`), which tests behaviour, not
+     implementation. The harness gained `BigDecimal` tokens (a gap in the
+     generator: a null argument to `BigDecimal.compareTo` names the field
+     `scale` and the parameter `val`).
 - **Method.** Probe the JVM, write, diff, as in D88.
-  *Natural order* (`sortcmp.go`, second round). `scripts/sortedprobe/C.java`
-  runs 11,628 probes on the JVM, `rt/java/cmp_probe_test.go` runs them
-  through the Go code, `cdiff.sh` compares (`cmp-gen.py` writes the
+  *Natural order* (`sortcmp.go`, third round). `scripts/sortedprobe/C.java`
+  runs 13,464 probes (11,628 before the `BigDecimal` tokens) on the
+  JVM, `rt/java/cmp_probe_test.go` runs them through the Go code, `cdiff.sh` compares (`cmp-gen.py` writes the
   probes): 17 comparison sites (five sort shapes, a sort with
   `Comparator.naturalOrder()`, with `reverseOrder()` and with a comparator
   that is always zero, `Collections.binarySearch` on an ArrayList and a
   LinkedList, `max`, `min`, `TreeMap.put`, `naturalOrder().compare`,
   `reverseOrder().compare`, `Map.Entry.comparingByKey` and
-  `comparingByValue`) against 28 element tokens (null, String, every box
-  type including NaN, `Object`, `ArrayList`, `StringBuilder`, `BigInteger`
-  and a class of the probe's own) in every pairing. The probes were written
+  `comparingByValue`) against 30 element tokens (null, String, every box
+  type including NaN, `Object`, `ArrayList`, `StringBuilder`, `BigInteger`,
+  `BigDecimal` and a class of the probe's own) in every pairing. The probes were written
   first and failed against a stub that calls `CompareTo` (1,499 of 11,628
   differ); against the file being replaced they failed 768 times, all of
   them pairings that involve a `StringBuilder` or a `BigInteger` (where
   the JVM throws a ClassCastException or a NullPointerException with a
   message, the old code threw a NullPointerException with none). The rewrite
-  agrees on all 11,628, and the earlier sort probes (natural order with
+  agrees on all 13,464 (the third-round rewrite too), and the earlier sort probes (natural order with
   nulls, 3,000; the three others, 7,300) still agree.
   *TimSort.* `scripts/sortedprobe/S.java` runs the JVM's sorts with a
   comparator that logs every call (and can flip one answer, answer
@@ -2542,6 +2554,23 @@ order before checking sizes, including dimensions after a zero.
   compared every entry's key with its stop key even when there was none
   (iterate 1.11 before, 1.00 after); the compare is now skipped for an
   unbounded iterator.
+  *Third round (`sortcmp.go` rewritten again, 🎯T36).* The 13,464 natural-
+  order probes agree; the committed seeds (maps 13 + mapsb 6, lists 10 +
+  listsb 6) have 0 differing operations; held-out sets A, B and C (seeds
+  1001-1008, 2001-2008, 3001-3008 for maps and lists, 1001-1004 and so on
+  for mapsb and listsb at 3,000 and 400 operations) have 0, 0 and 1
+  differing operation of maps+mapsb and 0, 0, 0 of lists+listsb. The one
+  (set C, maps seed 3003, a `LinkedHashMap` `keySet().removeIf/retainAll`
+  order) is the same on `144c466a`, so it is not from this round, and is in
+  `LinkedHashMap`, not the sort or the tree. Benchmarks (new over
+  `144c466a`, process CPU time, GOMAXPROCS=1, GC off, minimum of seven
+  runs, the same iteration count for both): nothing over 1.01; the natural-
+  order paths are 0.42 to 0.70 (TreeMap put 0.52, get 0.48, remove 0.51,
+  navigate 0.42, poll 0.56, TreeSet add 0.53, natural sort of 20,000
+  0.45, natural string sort 0.67) because the natural comparison of two
+  like `Integer`, `Long`, `Double` or `String` values is one type switch
+  instead of three; a first draft without that fast path was 1.12 to 1.18
+  on those same benchmarks and was rejected.
 - **Cost.** `StringBuilder.compareTo` and `BigInteger.compareTo` called
   directly (not through a sort, a search or a tree) still give a
   NullPointerException without the JVM's message and a ClassCastException

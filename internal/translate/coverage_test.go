@@ -144,6 +144,7 @@ func readCover(path string) map[string]bool {
 }
 
 func TestJDKCoverage(t *testing.T) {
+	overlap(t)
 	if os.Getenv("JAGO_GEN") != "" || os.Getenv("JAGO_CASE") != "" {
 		t.Skip("the coverage table needs every generator and every case")
 	}
@@ -160,6 +161,14 @@ func TestJDKCoverage(t *testing.T) {
 
 	// The generators, every committed seed.
 	m := exportGen(t, work, families, nil)
+	// Each family is translated here and built together with the others:
+	// the builds are separate go commands that share nothing.
+	type genBuild struct {
+		fam, bin string
+		out      []byte
+		err      error
+	}
+	var builds []*genBuild
 	for _, fam := range families {
 		classes := append(classesOf(m, "gen/"+fam), classesOf(m, "gen/common")...)
 		res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classes, Cover: true})
@@ -171,9 +180,21 @@ func TestJDKCoverage(t *testing.T) {
 			continue
 		}
 		writeGenPackage(t, res, root, fam)
-		bin := filepath.Join(work, "bin-"+fam)
-		if out, err := goCmd(root, "build", "-o", bin, "./gen/"+fam).CombinedOutput(); err != nil {
-			t.Errorf("%s: build: %v\n%s", fam, err, out)
+		builds = append(builds, &genBuild{fam: fam, bin: filepath.Join(work, "bin-"+fam)})
+	}
+	var built sync.WaitGroup
+	for _, b := range builds {
+		built.Add(1)
+		go func() {
+			defer built.Done()
+			b.out, b.err = goCmd(root, "build", "-o", b.bin, "./gen/"+b.fam).CombinedOutput()
+		}()
+	}
+	built.Wait()
+	for _, b := range builds {
+		fam, bin := b.fam, b.bin
+		if b.err != nil {
+			t.Errorf("%s: build: %v\n%s", fam, b.err, b.out)
 			continue
 		}
 		for _, s := range genSeeds(t, fam) {
@@ -183,8 +204,6 @@ func TestJDKCoverage(t *testing.T) {
 	}
 
 	// The cases, of every release whose JDK is at hand.
-	emitCaseCover = true
-	defer func() { emitCaseCover = false }()
 	groups, rels := releaseGroups("cases", caseNames(t))
 	var caseNamesRun []string
 	have25 := false
@@ -198,7 +217,7 @@ func TestJDKCoverage(t *testing.T) {
 		}
 		cm := exportCorpusAt(t, filepath.Join(work, fmt.Sprintf("jdk%d", rel)), groups[rel], home, fmt.Sprint(rel))
 		for _, name := range groups[rel] {
-			emitCase(t, cm, pm, root, name)
+			emitCaseCover(t, cm, pm, root, name, true)
 			caseNamesRun = append(caseNamesRun, name)
 		}
 	}
@@ -234,7 +253,7 @@ func TestJDKCoverage(t *testing.T) {
 	parallel := func(jobs []job, do func(job)) {
 		ch := make(chan job)
 		var wg sync.WaitGroup
-		for w := 0; w < min(runtime.GOMAXPROCS(0), max(2, runtime.NumCPU()/2)); w++ {
+		for w := 0; w < runtime.GOMAXPROCS(0); w++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()

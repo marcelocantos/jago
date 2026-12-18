@@ -216,6 +216,7 @@ const bootDumpMain = `
 `
 
 func TestTryChannelsAgainstJVM(t *testing.T) {
+	t.Parallel()
 	fixture := newSpringFixture(t)
 	t.Run("AutoConfigImportsInApp", func(t *testing.T) {
 		t.Parallel()

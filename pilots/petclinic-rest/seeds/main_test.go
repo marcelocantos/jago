@@ -375,3 +375,43 @@ func TestSettleChannels(t *testing.T) {
 		}
 	}
 }
+
+// The baseline cut into shards: each shard is one run of the oracle, the
+// merged report is the baseline, and one failing shard fails it.
+func TestShardedBaseline(t *testing.T) {
+	f := newFixture(t)
+	must(t, os.WriteFile(f.plan, []byte(`{"operations":[
+		{"name":"GET /api/things","class":"pkg/ThingsController","method":"list()I","lane":"go"},
+		{"name":"POST /api/owners","class":"pkg/ThingsController","method":"list()I","lane":"go"}]}`), 0o644))
+	if got := f.exec(t, f.reportFile(t, "pass.json", "pass"), "0", "-mode", "baseline", "-j", "2"); got != 0 {
+		t.Fatalf("a passing sharded baseline exited %d", got)
+	}
+	var m map[string]any
+	b, err := os.ReadFile(f.out)
+	must(t, err)
+	must(t, json.Unmarshal(b, &m))
+	if m["shards"] != float64(2) || m["result"] != "pass" || m["passed"] != float64(2) {
+		t.Fatalf("merged report %v, want 2 shards, pass, 2 passed", m)
+	}
+	g := newFixture(t)
+	must(t, os.WriteFile(g.plan, []byte(`{"operations":[
+		{"name":"GET /api/things","class":"pkg/ThingsController","method":"list()I","lane":"go"},
+		{"name":"POST /api/owners","class":"pkg/ThingsController","method":"list()I","lane":"go"}]}`), 0o644))
+	if got := g.exec(t, g.reportFile(t, "fail.json", "fail", "sql"), "1", "-mode", "baseline", "-j", "2"); got == 0 {
+		t.Fatal("a failing sharded baseline exited 0")
+	}
+}
+
+func TestMergeShardReportsDoesNotTrustAShardsPass(t *testing.T) {
+	dir := t.TempDir()
+	a := filepath.Join(dir, "a.json")
+	// The shard's own result says pass, one of its cases does not.
+	must(t, os.WriteFile(a, []byte(`{"result":"pass","cases":[{"case":"x","result":"fail"}]}`), 0o644))
+	out := filepath.Join(dir, "out.json")
+	must(t, mergeShardReports([]string{a}, out))
+	var r report
+	must(t, readJSON(out, &r))
+	if r.Result == "pass" {
+		t.Fatal("a merged report with a failing case is a pass")
+	}
+}

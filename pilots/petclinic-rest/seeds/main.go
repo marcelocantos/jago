@@ -398,17 +398,56 @@ func baseline(c *config) error {
 		names = strings.Split(c.cases, ",")
 	}
 	fmt.Fprintf(c.log, "baseline: %d cases of the %d converted operations\n", len(names), len(goLabels(p)))
-	ref := filepath.Join(c.work, "baseline-ref")
-	noise, err := subsetRef(c.ref, ref, names)
-	if err != nil {
-		return err
-	}
 	bin, err := build(c, filepath.Join(c.work, "baseline"), nil)
 	if err != nil {
 		return err
 	}
-	r, err := replay(c, bin, ref, noise, absPath(c.out), c.repeat)
-	if err != nil {
+	// The oracle replays a run's cases one after another; the cases share
+	// nothing (each has its own port, work directory and container), so the
+	// list is cut into -j runs of the oracle at once. One shard is the single
+	// run the committed reports come from.
+	shards := min(c.jobs, len(names))
+	if shards < 1 {
+		shards = 1
+	}
+	chunks := make([][]string, shards)
+	for i, n := range names {
+		chunks[i*shards/len(names)] = append(chunks[i*shards/len(names)], n)
+	}
+	files := make([]string, shards)
+	errs := make([]error, shards)
+	var wg sync.WaitGroup
+	for i := range chunks {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			dir := filepath.Join(c.work, fmt.Sprintf("baseline-shard-%d", i))
+			ref := filepath.Join(dir, "ref")
+			noise, err := subsetRef(c.ref, ref, chunks[i])
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			files[i] = filepath.Join(dir, "report.json")
+			if shards == 1 {
+				files[i] = absPath(c.out)
+			}
+			_, errs[i] = replay(c, bin, ref, noise, files[i], c.repeat)
+		}()
+	}
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
+	}
+	if shards > 1 {
+		if err := mergeShardReports(files, absPath(c.out)); err != nil {
+			return err
+		}
+	}
+	var r report
+	if err := readJSON(absPath(c.out), &r); err != nil {
 		return err
 	}
 	for _, cs := range r.Cases {
@@ -421,6 +460,59 @@ func baseline(c *config) error {
 		return failed{fmt.Sprintf("the baseline is %q, not pass (report %s)", r.Result, c.out)}
 	}
 	return nil
+}
+
+// mergeShardReports writes one report from the reports of the shards: their
+// cases in order, the counts and the result recomputed from them. The
+// suite-wide statistics of a single run (the precision and limits
+// statements, the recordings' paths) are not carried over: a baseline for
+// the seeds needs the cases, and the committed report is the single run.
+func mergeShardReports(files []string, out string) error {
+	var cases []any
+	result := "pass"
+	passed, failed, errors := 0, 0, 0
+	var head map[string]any
+	for _, f := range files {
+		var m map[string]any
+		if err := readJSON(f, &m); err != nil {
+			return err
+		}
+		if head == nil {
+			head = map[string]any{}
+			for _, k := range []string{"tool", "suite"} {
+				head[k] = m[k]
+			}
+		}
+		cs, _ := m["cases"].([]any)
+		for _, c := range cs {
+			cases = append(cases, c)
+			switch r, _ := c.(map[string]any)["result"].(string); r {
+			case "pass":
+				passed++
+			case "fail":
+				failed++
+			default:
+				errors++
+			}
+		}
+		switch m["result"] {
+		case "pass":
+		case "fail":
+			if result == "pass" {
+				result = "fail"
+			}
+		default:
+			result = "error"
+		}
+	}
+	// A shard that says pass with a case that does not is not a pass.
+	if result == "pass" && (failed > 0 || errors > 0) {
+		result = "error"
+	}
+	head["result"], head["passed"], head["failed"], head["errors"] = result, passed, failed, errors
+	head["cases"] = cases
+	head["shards"] = len(files)
+	return writeJSON(out, head)
 }
 
 type seedResult struct {

@@ -19,6 +19,10 @@
     "petclinic-seeds": {
       "floor": "4m",
       "reason": "Critical path is CPU, not waiting: about 143 seeds build (rsync and go build) and replay about 3 cases each, a JVM start and a PostgreSQL container per case. Seeds share nothing, so they can all run at once. cv 5550/5567, run with -j 3 by hand, ran 8 to 20 minutes at 2.7 of 16 cores, because three seeds at a time left the other cores idle: the cap was my own -j 3, not the work. cv 5582 (-j 12) ran 7m32s with the same verdict on every seed (139 caught, 4 missed, 97 not applicable, 0 errors) and used 4550 CPU seconds, 10 of 16 cores, at load 44; four role seeds were caught on only the tx channel instead of five. The CPU the work needs is about 2750 seconds (the -j 3 run), which over 16 cores is about 3 minutes; the extra at -j 12 is contention. The floor is 4 minutes. Not yet measured: a -j near 6 to 8 that stays under the load of 44, and a cached Go build per seed."
+    },
+    "petclinic-seeds-baseline": {
+      "floor": "45s",
+      "reason": "Critical path, not the sum: 114 cases, each one Go process start and one PostgreSQL container, about 3.4 s of work and almost no CPU (cv 5576: 228 case runs in 786 s). The cases share nothing (own port, work directory and container), so cut into 12 shards that run the oracle at once a shard is 10 cases, about 34 s, after one rsync and go build of the unmodified tree (about 10 s): the floor is 45 seconds. Before the cut the driver ran the oracle once over all 114 cases, 6.5 minutes at about one core of 16 (cv 5648 had run 10 minutes at 0.9 cores, most of it waiting for a pool and for capacity); the serial loop inside the oracle stays as it is, in oracle/, and the driver shards around it."
     }
   }
 }

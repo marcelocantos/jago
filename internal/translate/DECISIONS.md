@@ -235,7 +235,8 @@ JDK's behaviour without a check, *judgement* means a design choice.
   from deadlocks here and is an error on the JVM.
 - **Evidence.** Measured: `concurrent_hashmap` (orders after growth,
   with colliding keys, after `putAll` and the copy constructor).
-  Sourced: the resize and split rules, from the JDK 21 source.
+  Sourced: the resize and split rules, from the JDK 21 source (the file
+  was rewritten clean-room in D89).
 - **Reversal.** Low: one file.
 
 ## D13. CompletableFuture follows the JDK's implementation, not its specification
@@ -1527,7 +1528,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   read-only `LinkedHashMap`, `EnumMap`/`EnumSet` built on `TreeMap`.
 - **Choice.** As for the lists (D56): the JDK's classes, each with what
   its class overrides. `HashMap` keeps its table (already the JDK's) and
-  gains tree bins (`hashmap_tree.go`, a port of `TreeNode`: treeify,
+  gains tree bins (`hashmap_tree.go`, a port of `TreeNode`, rewritten
+  clean-room in D89: treeify,
   `putTreeVal`, `removeTreeNode`, `split`, `untreeify`, the balancing,
   new node objects when a bin changes form, an iterator's remove by the
   node's stored hash). `TreeMap` is the JDK's red-black tree with
@@ -1592,7 +1594,8 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   The JVM's `Traverser` reads the live table (a key added ahead of it is
   visited, a resize is followed through the forwarding nodes); the
   runtime's iterates a snapshot. Match it, or name it?
-- **Choice.** Name it. The specification promises only weak consistency,
+- **Choice.** Name it (matched since D89, which reads the table live
+  as the JVM's traverser does). The specification promises only weak consistency,
   the order a thread sees depends on where in the table its keys land
   relative to the traversal, and the reviewer judged it acceptable once
   named. The concurrent generator therefore never modifies a
@@ -2389,3 +2392,186 @@ order before checking sizes, including dimensions after a zero.
   per memoised loop, allocated on first use.
 - **Reversal.** Low for callers: `Pattern` and `Matcher` are unchanged. The
   engine can be swapped again against the generators.
+
+## D89. HashMap, HashSet, ConcurrentHashMap and the unmodifiable wrappers are written clean-room and measured on the JVM (🎯T36; replaces the ports of D12 and D63)
+
+- **Question.** The audit (docs/audits/gpl-provenance-2026-12-18.md) found
+  `hashmap.go` (1,297 lines, with HashSet, LinkedHashSet, the views and the
+  unmodifiable wrappers), `hashmap_tree.go` (735) and `chm.go` (895) to be
+  transcriptions of the JDK's GPL source: `loHead`/`hiTail` splits,
+  `xp`/`xpp`/`xppl` rebalancing, `lastRun`/`runBit`, `sizeCtl`. What
+  replaces them?
+- **Choice.** New files in `rt/java`, with names of their own: `hmap.go`
+  (table core, HashMap and LinkedHashMap), `hmap_tree.go` (tree bins),
+  `hmap_views.go` (iterators and views), `hset.go` (HashSet,
+  LinkedHashSet), `unmod.go` (`Collections.unmodifiable*`), `cmap.go` and
+  `cmap_views.go` (ConcurrentHashMap, its iterators, entries and views):
+  3,846 lines in place of 2,927, because the new files hold the
+  unmodifiable wrappers and ConcurrentHashMap's iterators and views that
+  the old file shared with others. The exported API is unchanged, and
+  `MapReplaceEntry` moved to hmap.go. Two structural decisions:
+  1. every node is one `hashNode`, with the links a plain node does not
+     need (the insertion order of a linked map; the parent, children,
+     chain predecessor and colour of a tree node) in one extension
+     allocated with it, so a plain node is 64 bytes;
+  2. the red-black fix-ups are CLRS's (rotations, insertion fix-up,
+     deletion by the successor with the fix-up on the way up), written
+     once and shared by HashMap's and ConcurrentHashMap's tree bins.
+- **Sources.** Used: the public Javadoc of HashMap, LinkedHashMap, HashSet,
+  LinkedHashSet, Map, Set, Collection, Collections, ConcurrentHashMap and
+  ConcurrentMap; CLRS (Introduction to Algorithms) for the red-black tree;
+  the JVM's observable behaviour (JDK 21) read by `scripts/mapsprobe`
+  (a JVM-side program that reads the table of a map by reflection after
+  each operation of a script, a Go-side twin, and a diff script); and, for
+  ConcurrentHashMap only, the JSR-166 original of `ConcurrentHashMap.java`.
+  That file's header reads "Written by Doug Lea with assistance from members
+  of JCP JSR-166 Expert Group and released to the public domain, as
+  explained at http://creativecommons.org/publicdomain/zero/1.0/" and
+  Doug Lea's concurrency-interest project page (gee.cs.oswego.edu/dl/
+  concurrency-interest) states that all code in `java.util.concurrent`
+  and its subpackages (except CopyOnWriteArrayList) is released to the
+  public domain; both were read before the file was used, as the audit
+  required. The copy read is the GitHub mirror of that repository
+  (kabutz/jsr166, `src/main/java/util/concurrent/ConcurrentHashMap.java`,
+  carrying the public-domain header and no Oracle or GPL text), and it was read for the table,
+  sizing, transfer, tree-bin and traverser rules, then written afresh for
+  a Go runtime with a different lock design and names of its own. The
+  JSR-166 head may differ from JDK 21 in details, so every rule taken from
+  it was checked on the JVM (below). Not opened: OpenJDK's source
+  (`lib/src.zip` or any JDK `.java`, locally or online), GPL forks of it,
+  and the bodies of the Go files replaced (a signature listing of the old
+  exports was read, as the brief allows). Two accidents are recorded: an
+  early `grep` for names printed a few lines of the old `chm.go` and
+  `hashmap_tree.go`, and signature and var-block listings of the old
+  `chm.go` showed its struct declaration with its comment (the writer mutex
+  and the read-write mutex that D12 describes) and its view class names. The lock design
+  came from D12's text, which is the project's own, and none of the printed
+  lines was used for the algorithm.
+- **Method (probe first, then generator).** For each construct family:
+  probe the JVM, fit the rule, write the code, compare. The probe is a
+  script of commands (`new`, `put`, `rm`, `cia`, `cmp`, `mrg`, `putall`,
+  `iter-rm`, `iter-grow`, `dump` and others) run on the JVM and on the
+  runtime, which prints the table length, the threshold or control word
+  and every bin in chain order after each command. What it fixed, none of
+  it guessed:
+  1. the threshold: `(int)(capacity*load)`, recomputed from the new
+     capacity below 16 slots and doubled from 16 on, so a load factor that
+     is not a power of two drifts (a grid of capacities and load factors
+     by put counts, for `hm`, `lhm` and `chm`: 43,681 commands each,
+     identical);
+  2. a bin of 8 treeifies when a ninth is *appended* by put, but a 7-node
+     bin treeifies when compute, computeIfAbsent or merge *inserts* (at
+     the head, where put appends), and a table under 64 slots doubles
+     instead; the compute family has no resize check after the insert
+     but one before it;
+  3. a tree bin's nodes are copies; the tree is built in chain order, the
+     root moved to the front; a put into a tree bin links the new node
+     after its tree parent; a removal through the map untreeifies a thin
+     bin and otherwise moves the root to the front, an iterator's does
+     neither;
+  4. a lone node of a tree bin moves at a doubling before the tree case is
+     considered, so it stays a tree node (it is visible when new keys come
+     into the bin afterwards, each next to its parent);
+  5. `new HashMap(map)` and `putAll` size the table from the argument and,
+     into an existing table, resize in a loop while the argument's size is
+     past the threshold (and the table is under 2^30 slots);
+  6. HashSet's capacity from a collection, and LinkedHashSet's, from the
+     size; `Collections.unmodifiableX` returns an argument of its own kind
+     as it is, and the NullPointerException messages of every method with a
+     null;
+  7. ConcurrentHashMap: its sizing control word (`1 + capacity/load`
+     rounded up to a power of two; 16 for the copy constructor, grown by a
+     presize of `1.5 n + 1` that starts a doubling when it exceeds the
+     control word), a doubling at count ≥ 0.75 n (repeated while the count
+     is still at or over it), the split that keeps the run of nodes at the
+     end of a chain that all go one way and copies the nodes before it
+     onto the front of their new chains (reversing them), tree bins whose
+     chain takes new nodes at the front and has no root-first rule, an
+     iterator that reads the table that was current when it began, follows
+     forwarding nodes into the table that replaced it and visits the slot
+     i and then i+n, and goes on from a node through its own `next`
+     (so a key put ahead of it is seen and one put behind is not).
+  The probe harness and the random tree-stress scripts with colliding keys
+  of comparable, non-comparable and equal-hash classes agree (`hm`, `lhm`:
+  seeds 1-12; `chm`: seeds 1-60 and 101-112 of 3,000 operations each;
+  5,512 commands for iteration across doublings; 1,168 for the copy
+  constructor and putAll of every size); the only difference is the message of a null-key `get`
+  after the JVM has thrown that exception enough times to give the
+  pre-allocated one without a message (an oracle effect, 1 to 3 commands
+  per script).
+- **Generators extended.** `maps` and `concurrent` have a second phase,
+  after the unchanged random loop (every committed trace is a prefix of
+  the new one), that puts hashed maps, sets and ConcurrentHashMaps through
+  colliding keys: a comparable class with 12 hash codes (`Hk`), two
+  non-Comparable classes with one key per hash code (so no tie falls to the
+  identity hash, which differs per JVM run), Integers on the same hash
+  codes and strings; bulk puts and removals of one hash group, iterator
+  removal followed by a second pass ("iteration after removal"),
+  compute, merge, putAll of every size, copies, removeIf on each view,
+  replaceAll, a tree bin thinned to one node by an iterator and then
+  doubled and filled, tiny ConcurrentHashMaps, and, for ConcurrentHashMap,
+  iterators that go on across their own puts and removals. The state
+  after every operation is the iteration order, which is the order of the
+  bins. The proof that the generators reach what they were written for:
+  23 mutants of the new engine (each one change: the treeify length, the
+  untreeify and minimum-capacity constants, the compute-family threshold,
+  the putAll resize loop, the tie-break sign, the root move, the thin-tree
+  test of both kinds of bin, the compute-family insert position, the
+  transfer run kept or copied, the lone-node rule, the control-word
+  after a transfer, the presize formula, the doubling test, the tree
+  insert position) were run against `maps` and `concurrent` on a fresh
+  seed set (set A below). 19 were detected (for instance the treeify length
+  8 to 9 gives 4,389 differing operations in `maps` and 4,078 in
+  `concurrent`, and the lone-tree-node rule 176). Three survive and none is
+  a behaviour: a no-op edit; `<=` to `<` on the
+  identity hashes of two different keys, which cannot be equal; and
+  `c <= sc` to `c < sc` in ConcurrentHashMap's presize, which differs only
+  when the presize equals the control word, and the next put then doubles
+  the table anyway.
+- **Evidence.** Differing operations, new engine against old (master
+  `92907d94` with the new generator and the branch's `gen_test.go`, in a
+  separate worktree), by `scripts/gen-diff.py`, which counts every differing
+  operation, not the first of a seed:
+  | seed set | maps new | maps old | concurrent new | concurrent old |
+  |---|---|---|---|---|
+  | committed (13 maps seeds, 8 concurrent seeds) | 0 | 0 | 0 | 0 |
+  | A, 301-308 / 301-306 (used to diagnose and to run the mutants) | 0 | 176 | 0 | 4,315 |
+  | B, 401-408 / 401-406 | 0 | 192 | 0 | 4,258 |
+  | C, 701-708 / 701-706, recorded last, never looked at before the final run | 0 | 175 | 0 | 4,313 |
+  Each maps seed has about 5,900 operations. The old engine's differences
+  are its own: it lacked ConcurrentHashMap's tree-bin and ordering
+  behaviour, and handled a HashMap tree bin with a lone node differently. The
+  rewrite found one regression through another family: the `lists`
+  generator (seeds 206 and 223) showed `forEachRemaining` of an
+  unmodifiable collection's iterator going through `next` instead of the
+  wrapped iterator's own `forEachRemaining`; fixed, and now 0 over every
+  generator family (`TestGenerators`). No tolerance was loosened.
+  ConcurrentHashMap's iteration across the map's own changes was "named,
+  not matched" (D65); it is now matched, and the generator exercises it.
+- **Performance.** `rt/java/hashmap_bench_test.go`, 24 benchmarks on the
+  public API, old engine against new (new over old, minimum of five runs of
+  200 ms, M4 Max): ConcurrentGet 0.88, ConcurrentIterate 1.11,
+  ConcurrentPut 1.02, HashComputeIfAbsent 0.82, HashCopy 0.69, HashEquals
+  0.73, HashForEach 0.51, HashGetHit 0.95, HashGetInt 1.02, HashGetMiss
+  0.97, HashIterate 0.70, HashKeySetIterate 0.63, HashMerge 0.80,
+  HashPutInt 0.73, HashPutPresized 0.81, HashPutString 0.83, HashRemove
+  0.96, HashToString 0.90, LinkedGet 0.85, LinkedPut 1.01, TreeGet 0.96,
+  TreePut 1.07, SetHashAddContains 0.77, SetLinkedAddIterate 0.96. The one
+  over 1.1 is ConcurrentIterate: the iterator is live (it reads the table
+  as it goes, so that a key put ahead of it is seen, as on the JVM) and takes
+  the read lock once per element where the old one iterated a snapshot;
+  an uncontended `RWMutex` read-lock pair costs 3.9 ns here and the
+  difference is 3.6 ns per element. The first draft was 1.4 to 3.5 times slower on
+  the ConcurrentHashMap, LinkedHashMap and set benchmarks because every
+  node carried the tree and order links (104 bytes); moving them into an
+  extension allocated with only the linked and tree nodes fixed it.
+- **Cost.** A function given to `compute`, `computeIfAbsent` or `merge` that
+  updates the same ConcurrentHashMap deadlocks, where the JDK throws
+  `IllegalStateException("Recursive update")` or livelocks (as in D12; the
+  generators never do it). The JDK 25 digests and traces of `concurrent`
+  are those of the program before the second phase: JDK 25 is not
+  installed here (only 21 and 24), so they were not re-measured and
+  `record -gen-check` with `JAGO_JAVA25_HOME` will report them as
+  differing until someone re-records with it.
+- **Reversal.** Low for callers: the exported API is unchanged. The
+  probe scripts and generators hold any replacement to the same traces.
